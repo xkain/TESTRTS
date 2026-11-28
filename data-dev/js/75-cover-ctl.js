@@ -47,13 +47,11 @@ const coverCtl = {
     },
 
     html(sh) {
-        dashScene.initTiles();
         const t = sh.shadeType, k = this.kind(t), id = sh.shadeId, h = this.horiz(t);
         const pos = this.hasPos(sh), tog = somfy.toggleShadeTypes.includes(t), tilt = this.tiltOnly(sh);
-        const back = k === 'gate' ? '' : `<div class="dcard-art-back"><svg viewBox="${dashScene.CROP[k === 'garage' ? 'garage' : 'shutter']}" preserveAspectRatio="none" aria-hidden="true"><use href="#dtw-${dashScene.ICON[k === 'garage' ? 5 : 4]}" width="48" height="48"></use></svg></div>`;
         const aria = pos ? `role="slider" tabindex="0" aria-label="${escAttr(tr(tilt ? 'OPT_PAGE_TILT' : 'IS_POSITION'))}" aria-valuemin="0" aria-valuemax="100" aria-orientation="${h && !tilt ? 'horizontal' : 'vertical'}"` : '';
         const sun = `<button type="button" class="cmd-button button-sunflag cover-sun-btn" data-cmd="sunflag" data-shadeid="${id}" data-on="${(sh.flags & 0x01) ? 'true' : 'false'}" title="${escAttr(tr('VR_SUN_FLAG'))}" style="${sh.sunSensor ? '' : 'display:none'}"><svg><use href="#svg-sun"></use></svg></button>`;
-        const draw = `<div class="cover-draw${k === 'drapery' || k === 'awning' ? ' is-drape' : ''}" data-shadeid="${id}" ${aria}>${back}<svg class="cover-fx" aria-hidden="true"></svg>
+        const draw = `<div class="cover-draw${k === 'drapery' || k === 'awning' ? ' is-drape' : ''}" data-shadeid="${id}" ${aria}>${dashScene.tileArt(sh, this.disp(sh))}
             <span class="cover-chip"></span>${sun}<i class="cover-target${h && !tilt ? ' is-v' : ''}"><span></span></i>
             <svg class="cover-dir" viewBox="-20 -20 40 40" aria-hidden="true"><g><path d="M-9 10L0 1L9 10" opacity=".45"/><path d="M-9 -1L0 -10L9 -1"/></g></svg>
             ${tog ? `<p class="cover-hint"><span>${tr(this.disp(sh) >= 50 ? 'CARD_SWIPE_OPEN' : 'CARD_SWIPE_CLOSE')}</span></p>` : ''}</div>`;
@@ -283,7 +281,7 @@ const coverCtl = {
         if (this.tiltOnly(sh)) {
             const P = 12 * q, n = Math.ceil(H / P), th = Math.max(1.2 * q, (P - q) * (1 - open));
             for (let i = 0; i < n; i++) body += slat(i * P + (P - th) / 2, th);
-            body += this.gauge(sh, W, H, ball, want);
+            if (ball != null) body += this.gauge(sh, W, H, ball, want);
         }
         else if (k === 'blind') {
             const PITCH = 10 * q, STACK = .6 * q, FLAT = .8 * q, HEAD = 8.8 * q;
@@ -297,7 +295,7 @@ const coverCtl = {
             [.22, .78].forEach(x => { body += `<rect class="cover-cord" x="${f(W * x - .7 * q)}" width="${f(1.4 * q)}" height="${f(c[n - 1] + q)}"/>`; });
             const by = c[n - 1] - th / 2 - q, bh = Math.max(2 * q, th * .6);
             body += bar(by, bh) + `<rect class="cover-slat cover-head" width="${W}" height="${f(HEAD)}"/>`;
-            if (this.mix(sh)) body += this.gauge(sh, W, H, ball, want);
+            if (this.mix(sh) && ball != null) body += this.gauge(sh, W, H, ball, want);
             gh(by + bh / 2);
         }
         else if (k === 'drapery') {

@@ -4184,6 +4184,12 @@ class Somfy {
         this.renderCfgPage('shade');
         let shadeControls = get('divShadeControls');
         shadeControls.innerHTML = divCtl;
+        this._artRO?.disconnect();
+        this._artRO = new ResizeObserver(list => list.forEach(e => {
+            const id = parseInt(e.target.parentElement.dataset.shadeid, 10), sh = (this.shades || []).find(s => s.shadeId === id);
+            if (sh) this.dashDrawArt(e.target, sh);
+        }));
+        shadeControls.querySelectorAll('.dcard-art:has(> svg.cover-fx)').forEach(el => this._artRO.observe(el));
         this.checkEmptyState();
         this.bindShadeCmdButtons(shadeControls);
         // Préférences d'interface persistées par équipement (cf. getShadeUIPrefs), posées sur le DOM rendu.
@@ -4215,7 +4221,7 @@ class Somfy {
         }
         const mode = flip ? `<button type="button" class="dcard-flip" aria-pressed="false" aria-label="${tr('SETUP_T_TILT')}" onclick="somfy.dashTiltMode(${id});"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg></button>` : '';
         return `<div class="somfyShadeCtl dcard${flip ? ' has-flip' : ''}" style="${visible ? '' : 'display:none'}" data-shadeid="${id}" data-roomid="${shade.roomId}" data-direction="${shade.direction}" data-remoteaddress="${shade.remoteAddress}" data-position="${shade.position}" data-target="${shade.target}" data-mypos="${shade.myPos}" data-mytiltpos="${shade.myTiltPos}" data-shadetype="${type}" data-tilt="${shade.tiltType}" data-tiltposition="${shade.tiltPosition}" data-tilttarget="${shade.tiltTarget}" data-tiltdirection="${shade.tiltDirection || 0}" data-flipposition="${shade.flipPosition ? 'true' : 'false'}" data-windy="${(shade.flags & 0x10) === 0x10 ? 'true' : 'false'}" data-sunny="${(shade.flags & 0x20) === 0x20 ? 'true' : 'false'}" data-open="${this.dashIsOpen(shade) ? 'true' : 'false'}" data-tmode="${tiltOnly ? 'tilt' : 'pos'}">
-            <div class="dcard-art${dashScene.tileArtClass(type)}" onclick="if (!event.target.closest('button')) somfy.openCardSheet('shade', ${id});">${dashScene.tileArt(shade, p, t)}${this.dashChipHtml(shade)}
+            <div class="dcard-art${dashScene.tileArtClass(type)}" onclick="if (!event.target.closest('button')) somfy.openCardSheet('shade', ${id});">${dashScene.tileArt(shade, p)}${this.dashChipHtml(shade)}
             <button type="button" class="cmd-button button-sunflag dcard-fsun" data-cmd="sunflag" data-shadeid="${id}" data-on="${(shade.flags & 0x01) ? 'true' : 'false'}" title="${tr('VR_SUN_FLAG')}" aria-label="${tr('VR_SUN_FLAG')}" style="${shade.sunSensor ? '' : 'display:none'}">${use('svg-sun')}</button>${mode}</div>
             <div class="dcard-body">
             <button type="button" class="dcard-name" onclick="somfy.openCardSheet('shade', ${id});"><span class="shadectl-name">${escHtml(shade.name)}</span></button>
@@ -4252,16 +4258,14 @@ class Somfy {
         card.dataset.open = this.dashIsOpen(shade) ? 'true' : 'false';
         const chip = card.querySelector('.dcard-chip');
         if (chip) chip.outerHTML = this.dashChipHtml(shade);
-        const p = shade.flipPosition ? 100 - shade.position : shade.position, t = shade.tiltType ? shade.tiltPosition : 0;
-        if (dashScene.kind(shade.shadeType) === 'gate') {
-            const art = card.querySelector('.dcard-art-svg');
-            if (art) art.outerHTML = dashScene.gateArt(shade.shadeType, p);
-        }
-        else card.querySelectorAll('.dcard-art-svg').forEach(el => {
-            el.style.setProperty('--shade-position', p);
-            el.style.setProperty('--fpos', p + '%');
-            el.style.setProperty('--shade-tilt', t);
-        });
+        const art = card.querySelector('.dcard-art');
+        if (art?.querySelector('svg.cover-fx')) this.dashDrawArt(art, shade);
+        else card.querySelectorAll('.dcard-art-svg').forEach(el => el.style.setProperty('--shade-position', shade.flipPosition ? 100 - shade.position : shade.position));
+    }
+    dashDrawArt(art, shade) {
+        const W = art.clientWidth, H = art.clientHeight, fx = art.querySelector('svg.cover-fx');
+        if (!W || !H || !fx) return;
+        fx.outerHTML = coverCtl.svg(shade, { dpos: coverCtl.disp(shade), wv: 0, ph: 0 }, W, H, null, shade.tiltType ? shade.tiltPosition : 0, null).svg;
     }
     dashTiltMode(shadeId) {
         const card = document.querySelector(`#divShadeControls .dcard[data-shadeid="${shadeId}"]`);
