@@ -1085,6 +1085,7 @@ void Transceiver::beginTransmit() {
       ELECHOUSE_cc1101.SetTx(this->config.frequency);
     }
 }
+bool Transceiver::rxBusy() { return somfy_rx.cpt_synchro_hw > 0; }
 void Transceiver::endTransmit() {
     if(this->config.enabled) {
       ELECHOUSE_cc1101.setSidle();

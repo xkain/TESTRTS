@@ -10,6 +10,7 @@
 #include "Web.h"
 #include "WebCommon.h"
 #include "WebRadioCommands.h"
+#include "somfy/RadioJobs.h"
 #include "../JsonHelpers.h"
 
 extern ConfigSettings settings;
@@ -69,10 +70,13 @@ namespace WebRadioCommands {
       SomfyShade* shade = somfy.getShadeById(shadeId);
       if (shade) {
         // Send the command to the shade.
-        if (target <= 100)
-            shade->moveToTarget(shade->transformPosition(target));
-        else
-            shade->sendCommand(command, repeat > 0 ? repeat : shade->repeats, stepSize);
+        bool queued = target <= 100
+            ? radioJobs.shadeTarget(shadeId, shade->transformPosition(target))
+            : radioJobs.shadeCommand(shadeId, command, repeat > 0 ? repeat : RADIO_REPEAT_DEFAULT, stepSize);
+        if(!queued) {
+          webServer.sendError(request, 503, "Radio queue full.");
+          return;
+        }
         JsonAsyncResponse resp;
         resp.beginResponse(request);
         resp.beginObject();
@@ -219,8 +223,13 @@ namespace WebRadioCommands {
       SomfyGroup * group = somfy.getGroupById(groupId);
       if (group) {
         // Send the command to the group.
-        if (target <= 100) group->moveToTarget((float)target, -1.0f);
-        else group->sendCommand(command, repeat >= 0 ? repeat : group->repeats, stepSize);
+        bool queued = target <= 100
+            ? radioJobs.groupTarget(groupId, (float)target, -1.0f)
+            : radioJobs.groupCommand(groupId, command, repeat >= 0 ? repeat : RADIO_REPEAT_DEFAULT, stepSize);
+        if(!queued) {
+          webServer.sendError(request, 503, "Radio queue full.");
+          return;
+        }
         JsonAsyncResponse resp;
         resp.beginResponse(request);
         resp.beginObject();
@@ -281,10 +290,13 @@ namespace WebRadioCommands {
       SomfyShade* shade = somfy.getShadeById(shadeId);
       if (shade) {
         // Send the command to the shade.
-        if(target <= 100)
-          shade->moveToTiltTarget(shade->transformPosition(target));
-        else
-          shade->sendTiltCommand(command);
+        bool queued = target <= 100
+            ? radioJobs.shadeTiltTarget(shadeId, shade->transformPosition(target))
+            : radioJobs.shadeTilt(shadeId, command);
+        if(!queued) {
+          webServer.sendError(request, 503, "Radio queue full.");
+          return;
+        }
         JsonAsyncResponse resp;
         resp.beginResponse(request);
         resp.beginObject();
@@ -378,8 +390,10 @@ namespace WebRadioCommands {
     if(shadeId != 255) {
       SomfyShade *shade = somfy.getShadeById(shadeId);
       if(shade) {
-        shade->sendSensorCommand(windy, sunny, repeat >= 0 ? (uint8_t)repeat : shade->repeats);
-        shade->emitState();
+        if(!radioJobs.shadeSensor(shadeId, windy, sunny, repeat >= 0 ? (uint8_t)repeat : shade->repeats)) {
+          webServer.sendError(request, 503, "Radio queue full.");
+          return;
+        }
         JsonAsyncResponse resp;
         resp.beginResponse(request);
         resp.beginObject();
@@ -394,8 +408,10 @@ namespace WebRadioCommands {
     else if(groupId != 255) {
       SomfyGroup *group = somfy.getGroupById(groupId);
       if(group) {
-        group->sendSensorCommand(windy, sunny, repeat >= 0 ? (uint8_t)repeat : group->repeats);
-        group->emitState();
+        if(!radioJobs.groupSensor(groupId, windy, sunny, repeat >= 0 ? (uint8_t)repeat : group->repeats)) {
+          webServer.sendError(request, 503, "Radio queue full.");
+          return;
+        }
         JsonAsyncResponse resp;
         resp.beginResponse(request);
         resp.beginObject();
@@ -673,10 +689,10 @@ namespace WebRadioCommands {
         webServer.sendError(request, 500, "Shade not found to unpair");
       }
       else {
-        if(shade->bitLength == 56)
-          shade->sendCommand(somfy_commands::Prog, 7);
-        else
-          shade->sendCommand(somfy_commands::Prog, 1);
+        if(!radioJobs.shadeCommand(shadeId, somfy_commands::Prog, shade->bitLength == 56 ? 7 : 1)) {
+          webServer.sendError(request, 503, "Radio queue full.");
+          return;
+        }
         shade->paired = false;
         shade->save();
         JsonAsyncResponse resp;

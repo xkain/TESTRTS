@@ -10,6 +10,7 @@
 #include "Sockets.h"
 #include "MQTT.h"
 #include "somfy/Somfy.h"
+#include "somfy/RadioJobs.h"
 #include "ConfigFile.h"
 #include "FwInfo.h"
 #include "SunCalc.h"
@@ -863,16 +864,16 @@ void ScheduleController::executeAction(const pending_action_t &act) {
     }
     if(isMy) {
       DBG_PRINTF("Schedule %u: shade %u (%s) -> MY command\n", act.ruleId, act.targetId, shade->name);
-      shade->sendCommand(somfy_commands::My);
+      radioJobs.shadeCommand(shade->getShadeId(), somfy_commands::My);
     }
     else if(isTiltOnly) {
       DBG_PRINTF("Schedule %u: shade %u (%s) tilt only -> target=%d%%\n", act.ruleId, act.targetId, shade->name, act.targetTilt);
       // Hauteur inchangée (on repasse la position actuelle) : cf. SomfyGroup::moveTiltOnly.
-      shade->moveToTarget(shade->currentPos, (float)act.targetTilt);
+      radioJobs.shadeTarget(shade->getShadeId(), -1.0f, (float)act.targetTilt);
     }
     else {
       DBG_PRINTF("Schedule %u: shade %u (%s) -> target=%u%%\n", act.ruleId, act.targetId, shade->name, act.targetPos);
-      shade->moveToTarget((float)act.targetPos, act.targetTilt >= 0 ? (float)act.targetTilt : -1.0f);
+      radioJobs.shadeTarget(shade->getShadeId(), (float)act.targetPos, act.targetTilt >= 0 ? (float)act.targetTilt : -1.0f);
     }
   }
   else {
@@ -883,15 +884,15 @@ void ScheduleController::executeAction(const pending_action_t &act) {
     }
     if(isMy) {
       DBG_PRINTF("Schedule %u: group %u -> MY command\n", act.ruleId, act.targetId);
-      group->sendCommand(somfy_commands::My);
+      radioJobs.groupCommand(group->getGroupId(), somfy_commands::My);
     }
     else if(isTiltOnly) {
       DBG_PRINTF("Schedule %u: group %u -> tilt only %d%%\n", act.ruleId, act.targetId, act.targetTilt);
-      group->moveTiltOnly((float)act.targetTilt);
+      radioJobs.groupTiltOnly(group->getGroupId(), (float)act.targetTilt);
     }
     else {
       DBG_PRINTF("Schedule %u: group %u -> %u%%\n", act.ruleId, act.targetId, act.targetPos);
-      group->moveToTarget((float)act.targetPos, act.targetTilt >= 0 ? (float)act.targetTilt : -1.0f);
+      radioJobs.groupTarget(group->getGroupId(), (float)act.targetPos, act.targetTilt >= 0 ? (float)act.targetTilt : -1.0f);
     }
   }
 }
@@ -921,7 +922,7 @@ void ScheduleController::checkVerifications() {
       if(!shade) { rule->verifyAttemptsLeft = 0; continue; }
       if(isMy) {
         DBG_PRINTF("Schedule %u: reliability retry (shade %u, MY command)\n", rule->getId(), rule->targetId);
-        shade->sendCommand(somfy_commands::My);
+        radioJobs.shadeCommand(shade->getShadeId(), somfy_commands::My);
         continue;
       }
       if(isTiltOnly) {
@@ -931,7 +932,7 @@ void ScheduleController::checkVerifications() {
         }
         DBG_PRINTF("Schedule %u: estimated tilt (%.1f%%) != target (%d%%), retrying (tilt only)\n",
           rule->getId(), shade->currentTiltPos, rule->targetTilt);
-        shade->moveToTarget(shade->currentPos, (float)rule->targetTilt);
+        radioJobs.shadeTarget(shade->getShadeId(), -1.0f, (float)rule->targetTilt);
         continue;
       }
       if(fabs(shade->currentPos - (float)rule->targetPos) < 1.0f) {
@@ -940,22 +941,22 @@ void ScheduleController::checkVerifications() {
       }
       DBG_PRINTF("Schedule %u: estimated position (%.1f%%) != target (%u%%), retrying command\n",
         rule->getId(), shade->currentPos, rule->targetPos);
-      shade->moveToTarget((float)rule->targetPos, rule->targetTilt >= 0 ? (float)rule->targetTilt : -1.0f);
+      radioJobs.shadeTarget(shade->getShadeId(), (float)rule->targetPos, rule->targetTilt >= 0 ? (float)rule->targetTilt : -1.0f);
     }
     else {
       SomfyGroup *group = somfy.getGroupById(rule->targetId);
       if(!group) { rule->verifyAttemptsLeft = 0; continue; }
       if(isMy) {
         DBG_PRINTF("Schedule %u: reliability retry (group %u, MY command)\n", rule->getId(), rule->targetId);
-        group->sendCommand(somfy_commands::My);
+        radioJobs.groupCommand(group->getGroupId(), somfy_commands::My);
       }
       else if(isTiltOnly) {
         DBG_PRINTF("Schedule %u: reliability retry (group %u, tilt only)\n", rule->getId(), rule->targetId);
-        group->moveTiltOnly((float)rule->targetTilt);
+        radioJobs.groupTiltOnly(group->getGroupId(), (float)rule->targetTilt);
       }
       else {
         DBG_PRINTF("Schedule %u: reliability retry (group %u)\n", rule->getId(), rule->targetId);
-        group->moveToTarget((float)rule->targetPos, rule->targetTilt >= 0 ? (float)rule->targetTilt : -1.0f);
+        radioJobs.groupTarget(group->getGroupId(), (float)rule->targetPos, rule->targetTilt >= 0 ? (float)rule->targetTilt : -1.0f);
       }
     }
   }

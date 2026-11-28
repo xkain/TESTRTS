@@ -11,6 +11,7 @@
 #include "ConfigFile.h"
 #include "FwInfo.h"
 #include "Schedule.h"
+#include "RadioJobs.h"
 
 // Cycle de vie et CRUD du contrôleur : chargement/sauvegarde du fichier de config (begin/commit/
 // writeBackup/loadLegacy), création/suppression d'équipements/groupes/pièces/répéteurs, attribution
@@ -862,6 +863,7 @@ void SomfyShadeController::loop() {
     }
   }
   this->transceiver.loop();
+  radioJobs.loop();
   for(uint8_t i = 0; i < SOMFY_MAX_SHADES; i++) {
     if(this->shades[i].getShadeId() != 255) {
       this->shades[i].checkMovement();

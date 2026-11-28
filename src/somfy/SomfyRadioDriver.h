@@ -123,6 +123,7 @@ class Transceiver {
     void sendFrame(byte *frame, uint8_t sync, uint8_t bitLength = 56);
     void beginTransmit();
     void endTransmit();
+    bool rxBusy();
     void emitFrame(somfy_frame_t *frame, somfy_rx_t *rx = nullptr);
     // Le scan de fréquence est DIFFÉRÉ vers la tâche principale.
     // Ces deux méthodes pilotent directement le CC1101 en SPI, appellent attachInterrupt/

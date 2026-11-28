@@ -11,6 +11,7 @@
 #include "ConfigSettings.h"
 #include "MQTT.h"
 #include "somfy/Somfy.h"
+#include "somfy/RadioJobs.h"
 #include "Schedule.h"
 #include "NetManager.h"
 #include "Utils.h"
@@ -129,17 +130,15 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
     if (shade) {
       // Écrêtage explicite de chaque commande : la valeur vient du réseau, et les setters en
       // aval supposent tous une plage déjà validée.
-      if(strcmp(command, "target") == 0) shade->moveToTarget(shade->transformPosition(constrain(val, 0, 100)));
-      else if(strcmp(command, "tiltTarget") == 0) shade->moveToTiltTarget(constrain(val, 0, 100));
+      if(strcmp(command, "target") == 0) radioJobs.shadeTarget(shade->getShadeId(), shade->transformPosition(constrain(val, 0, 100)));
+      else if(strcmp(command, "tiltTarget") == 0) radioJobs.shadeTiltTarget(shade->getShadeId(), constrain(val, 0, 100));
       else if(strcmp(command, "direction") == 0) {
-        if(val < 0) shade->sendCommand(somfy_commands::Up);
-        else if(val > 0) shade->sendCommand(somfy_commands::Down);
-        else shade->sendCommand(somfy_commands::My);
+        radioJobs.shadeCommand(shade->getShadeId(), val < 0 ? somfy_commands::Up : val > 0 ? somfy_commands::Down : somfy_commands::My);
       }
       // -1 est la valeur conventionnelle "pas de position My definie", d'ou la borne basse.
       else if(strcmp(command, "mypos") == 0) shade->setMyPosition(constrain(val, -1, 100));
       else if(strcmp(command, "myTiltPos") == 0) shade->setMyPosition(shade->myPos, constrain(val, -1, 100));
-      else if(strcmp(command, "sunFlag") == 0) shade->sendCommand(val > 0 ? somfy_commands::SunFlag : somfy_commands::Flag);
+      else if(strcmp(command, "sunFlag") == 0) radioJobs.shadeCommand(shade->getShadeId(), val > 0 ? somfy_commands::SunFlag : somfy_commands::Flag);
       else if(strcmp(command, "position") == 0) {
         shade->target = shade->currentPos = shade->transformPosition((float)constrain(val, 0, 100));
         shade->emitState();
@@ -148,26 +147,24 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
         shade->tiltTarget = shade->currentTiltPos = (float)constrain(val, 0, 100);
         shade->emitState();
       }
-      else if(strcmp(command, "sunny") == 0) shade->sendSensorCommand(-1, constrain(val, 0, 1), shade->repeats);
-      else if(strcmp(command, "windy") == 0) shade->sendSensorCommand(constrain(val, 0, 1), -1, shade->repeats);
+      else if(strcmp(command, "sunny") == 0) radioJobs.shadeSensor(shade->getShadeId(), -1, constrain(val, 0, 1), shade->repeats);
+      else if(strcmp(command, "windy") == 0) radioJobs.shadeSensor(shade->getShadeId(), constrain(val, 0, 1), -1, shade->repeats);
     }
   }
   else if(strcmp(entityType, "groups") == 0) {
     SomfyGroup* group = somfy.getGroupById(atoi(entityId));
     if (group) {
       if(strcmp(command, "direction") == 0) {
-        if(val < 0) group->sendCommand(somfy_commands::Up);
-        else if(val > 0) group->sendCommand(somfy_commands::Down);
-        else group->sendCommand(somfy_commands::My);
+        radioJobs.groupCommand(group->getGroupId(), val < 0 ? somfy_commands::Up : val > 0 ? somfy_commands::Down : somfy_commands::My);
       }
       // `Flag` fait p_sunFlag(false) et `SunFlag` fait p_sunFlag(true) (cf. SomfyDispatch.cpp), et
       // l'appareil PUBLIE `sunFlag: 1` quand le drapeau est actif (cf. SomfyExpose.cpp) : publier 1
       // sur groups/<id>/sunFlag/set doit donc envoyer SunFlag, pas Flag -- sinon le suivi soleil se
       // désactive, et une domotique qui relit 1 puis le réécrit à l'identique inverse l'état du groupe.
-      else if(strcmp(command, "target") == 0) group->moveToTarget((float)constrain(val, 0, 100), -1.0f);
-      else if(strcmp(command, "sunFlag") == 0) group->sendCommand(val > 0 ? somfy_commands::SunFlag : somfy_commands::Flag);
-      else if(strcmp(command, "sunny") == 0) group->sendSensorCommand(-1, constrain(val, 0, 1), group->repeats);
-      else if(strcmp(command, "windy") == 0) group->sendSensorCommand(constrain(val, 0, 1), -1, group->repeats);
+      else if(strcmp(command, "target") == 0) radioJobs.groupTarget(group->getGroupId(), (float)constrain(val, 0, 100), -1.0f);
+      else if(strcmp(command, "sunFlag") == 0) radioJobs.groupCommand(group->getGroupId(), val > 0 ? somfy_commands::SunFlag : somfy_commands::Flag);
+      else if(strcmp(command, "sunny") == 0) radioJobs.groupSensor(group->getGroupId(), -1, constrain(val, 0, 1), group->repeats);
+      else if(strcmp(command, "windy") == 0) radioJobs.groupSensor(group->getGroupId(), constrain(val, 0, 1), -1, group->repeats);
     }
   }
   else if(strcmp(entityType, "schedules") == 0) {
