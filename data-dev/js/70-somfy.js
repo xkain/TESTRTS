@@ -1134,15 +1134,19 @@ class Somfy {
     // de garage et le store banne en sont exclus (Tout ouvrir ouvrirait l'un, Tout fermer déploierait
     // l'autre), comme les contacts secs, qui n'ont ni haut ni bas.
     houseShades() { return (this.shades || []).filter(sh => [0, 1, 2, 4, 7, 8].includes(sh.shadeType)); }
-    // Une commande par équipement, l'une après l'autre : chaque ordre attend la réponse du précédent.
-    // Stop n'envoie My qu'aux équipements en mouvement -- à l'arrêt, My les enverrait à leur position favorite.
+    // La liste des types de houseShades() est dupliquée dans RadioJobQueue::homeCommand (firmware).
     houseCommand(cmd, roomId) {
-        const moving = (sh) => (parseInt(sh.direction, 10) || 0) !== 0 || (parseInt(sh.tiltDirection, 10) || 0) !== 0;
-        const inRoom = (sh) => roomId === undefined || sh.roomId === roomId;
-        const list = (cmd === 'stop' ? (this.shades || []).filter(moving) : this.houseShades()).filter(inRoom);
-        const radioCmd = cmd === 'stop' ? 'my' : cmd;
-        const next = (i) => { if (i < list.length) this.sendCommand(list[i].shadeId, radioCmd, undefined, () => next(i + 1)); };
-        next(0);
+        putJSON('/homeCommand', roomId === undefined ? { command: cmd } : { command: cmd, roomId: roomId }, (err) => { if (err) ui.serviceError(err); });
+    }
+    homeLabel(key) { return (typeof general !== 'undefined' && general._homeName) || tr(key); }
+    applyHomeName() {
+        document.querySelectorAll('[tr="DASH_HOUSE_ALL"], [tr="DASH_HOUSE_TITLE"]').forEach(el => {
+            const label = this.homeLabel(el.getAttribute('tr'));
+            if (el.hasAttribute('title')) el.title = label;
+            else el.textContent = label;
+        });
+        const pill = document.querySelector('.room-pill[data-roomid="0"] .room-pill-name');
+        if (pill) pill.textContent = this.homeLabel('DASH_HOUSE_TITLE');
     }
     cmdSegHtml(roomId, moving) {
         const btn = (cmd, key, icon) => `<button type="button" class="cmd-seg-btn${cmd === 'stop' ? ' is-stop' + (moving ? ' is-moving' : '') : ''}" onclick="somfy.houseCommand('${cmd}', ${roomId});" aria-label="${escAttr(tr(key))}" title="${escAttr(tr(key))}">${icon}</button>`;
@@ -1161,7 +1165,7 @@ class Somfy {
             const cmds = id !== 0 && this.houseShades().filter(sh => sh.roomId === id).length > 1 ? this.cmdSegHtml(id, moving > 0) : '';
             return `<div class="room-sheet-row${id === active ? ' is-active' : ''}"><button type="button" class="room-sheet-name" data-close onclick="somfy.selectRoom(${id});"><b>${escHtml(name)}</b>${sum}</button>${cmds}</div>`;
         };
-        return row(0, tr('DASH_HOUSE_ALL')) + _rooms.filter(r => r.roomId !== 0).map(r => row(r.roomId, r.name)).join('');
+        return row(0, this.homeLabel('DASH_HOUSE_ALL')) + _rooms.filter(r => r.roomId !== 0).map(r => row(r.roomId, r.name)).join('');
     }
     openRoomSheet() {
         const div = document.createElement('div');
@@ -1176,6 +1180,7 @@ class Somfy {
     // Ligne « Toute la maison » et message de mouvement : relus à chaque récapitulatif.
     syncHouseBar() {
         this.syncRoomSums();
+        this.applyHomeName();
         const house = this.houseShades();
         const houseOpen = house.filter(sh => sh.position !== this.closedPosition(sh.shadeType, sh.flipPosition)).length;
         document.querySelectorAll('.dash-house-sum').forEach(el => { el.textContent = tr('IS_SUMMARY_OPEN').replace('{n}', houseOpen).replace('{t}', house.length); });
@@ -3785,7 +3790,7 @@ class Somfy {
         const homeName = tr('HOME');
         const slider = get('divRoomSelector');
         // Nom, nombre, puis un résumé que seule la colonne des pièces (ordinateur) affiche.
-        let divPills = `<div class="room-pill active" data-roomid="0" onclick="somfy.selectRoom(0)"><span class="room-pill-name">${tr('DASH_HOUSE_TITLE')}</span><span class="room-count">0</span><small class="room-pill-sum">${tr('DASH_SHOW_ALL')}</small></div>`;
+        let divPills = `<div class="room-pill active" data-roomid="0" onclick="somfy.selectRoom(0)"><span class="room-pill-name">${escHtml(this.homeLabel('DASH_HOUSE_TITLE'))}</span><span class="room-count">0</span><small class="room-pill-sum">${tr('DASH_SHOW_ALL')}</small></div>`;
         let divOpts = `<option value="0">${homeName}</option>`;
         _rooms = [{ roomId: 0, name: homeName }];
 

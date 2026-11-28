@@ -245,6 +245,28 @@ namespace WebRadioCommands {
       webServer.rejectMethod(request);
   }
 
+  void handleHomeCommand(AsyncWebServerRequest *request) {
+    if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
+    if(!webServer.isAuthenticated(request, false)) return;
+    WebRequestMethodComposite method = request->method();
+    if(method != AsyncHttp::PUT && method != AsyncHttp::POST) { webServer.rejectMethod(request); return; }
+    if(!asyncHasBody(request)) { webServer.sendError(request, 500, "No command supplied."); return; }
+    DynamicJsonDocument doc(256);
+    DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
+    if(err) { webServer.handleDeserializationError(request, err); return; }
+    JsonObject obj = doc.as<JsonObject>();
+    const char *scmd = obj["command"] | "";
+    somfy_commands cmd;
+    if(strcmp(scmd, "up") == 0) cmd = somfy_commands::Up;
+    else if(strcmp(scmd, "down") == 0) cmd = somfy_commands::Down;
+    else if(strcmp(scmd, "stop") == 0) cmd = somfy_commands::My;
+    else { webServer.sendError(request, 400, "Command must be up, down or stop."); return; }
+    uint8_t roomId = 255;
+    jget(obj, "roomId", roomId);
+    if(radioJobs.homeCommand(cmd, roomId) > 0) { webServer.sendError(request, 503, "Radio queue full."); return; }
+    request->send(200, _encoding_json, "{\"status\":\"SUCCESS\"}");
+  }
+
   void handleTiltCommand(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, false)) return;
@@ -1197,6 +1219,7 @@ namespace WebRadioCommands {
     server.on("/repeatCommand", AsyncHttp::ANY, handleRepeatCommand, nullptr, asyncBodyHandler);
     server.on("/shadeCommand", AsyncHttp::ANY, handleShadeCommand, nullptr, asyncBodyHandler);
     server.on("/groupCommand", AsyncHttp::ANY, handleGroupCommand, nullptr, asyncBodyHandler);
+    server.on("/homeCommand", AsyncHttp::ANY, handleHomeCommand, nullptr, asyncBodyHandler);
     server.on("/setPositions", AsyncHttp::ANY, handleSetPositions, nullptr, asyncBodyHandler);
     server.on("/setSensor", AsyncHttp::ANY, handleSetSensor, nullptr, asyncBodyHandler);
     server.on("/setMyPosition", AsyncHttp::ANY, handleSetMyPosition, nullptr, asyncBodyHandler);

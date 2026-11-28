@@ -470,6 +470,7 @@ void Web::begin() {
   apiServer.on("/controller", AsyncHttp::ANY, WebSystem::handleController);
   apiServer.on("/shadeCommand", AsyncHttp::ANY, WebRadioCommands::handleShadeCommand, nullptr, asyncBodyHandler);
   apiServer.on("/groupCommand", AsyncHttp::ANY, WebRadioCommands::handleGroupCommand, nullptr, asyncBodyHandler);
+  apiServer.on("/homeCommand", AsyncHttp::ANY, WebRadioCommands::handleHomeCommand, nullptr, asyncBodyHandler);
   apiServer.on("/tiltCommand", AsyncHttp::ANY, WebRadioCommands::handleTiltCommand, nullptr, asyncBodyHandler);
   apiServer.on("/repeatCommand", AsyncHttp::ANY, WebRadioCommands::handleRepeatCommand, nullptr, asyncBodyHandler);
   apiServer.on("/room", AsyncHttp::GET, WebShadesRest::handleRoom);

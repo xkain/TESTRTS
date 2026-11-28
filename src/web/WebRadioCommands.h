@@ -21,6 +21,7 @@ namespace WebRadioCommands {
   void handleRepeatCommand(AsyncWebServerRequest *request);
   void handleSetPositions(AsyncWebServerRequest *request);
   void handleSetSensor(AsyncWebServerRequest *request);
+  void handleHomeCommand(AsyncWebServerRequest *request);
   void registerRoutes(AsyncWebServer &server);
 }
 #endif

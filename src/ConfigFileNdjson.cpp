@@ -86,6 +86,7 @@ bool ShadeConfigFile::backupNdjson(SomfyShadeController *s) {
   fmt.addElem("ledRfBlink", settings.ledRfBlink);
   fmt.addElem("dashCompact", settings.dashCompact);
   fmt.addElem("dashOrder", settings.dashOrder);
+  fmt.addElem("homeName", settings.homeName);
   fmt.addElem("geoLat", settings.geoLat);
   fmt.addElem("geoLon", settings.geoLon);
   ok &= this->writeNdjsonLine(fmt, buff, "settings");

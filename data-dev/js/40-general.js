@@ -518,6 +518,8 @@ class General {
                 dashCompact: (parseInt(settings.dashCompact, 10) || 0) & 3
             };
             this.applyDashboardPrefs(this._dashboardPrefs);
+            this._homeName = (settings.homeName || '').trim();
+            if (typeof somfy !== 'undefined') somfy.applyHomeName();
             const dashOrder = (parseInt(settings.dashOrder, 10) || 0) & 3;
             if (dashOrder !== (this._dashOrder || 0)) {
                 this._dashOrder = dashOrder;
@@ -764,6 +766,8 @@ class General {
             id: 'dashPrefs', icon: 'svg-tabHome', skin: 'fw', titleKey: 'DASHB_PREFS_TITLE', descKey: 'DASHB_PREFS_MODAL_DESC',
             stateKey: tr('DASHB_PREFS_PREVIEW'), stateValue: '', sectionKey: 'DASHB_PREFS_SECTION', hintKey: '', footId: 'dashPrefsFoot',
             bodyHtml: `
+            <h3 class="dp-sec">${tr('DASHB_PREFS_SECTION_HOME')}</h3>
+            ${row('DASHB_PREFS_HOME_NAME', 'DASHB_PREFS_HOME_NAME_DESC', `<span class="gen-input-box dp-sel"><input id="inpHomeName" class="gen-input" type="text" maxlength="20" value="${escAttr(this._homeName || '')}" placeholder="${escAttr(tr('DASH_HOUSE_TITLE'))}"></span>`)}
             <h3 class="dp-sec">${tr('DASHB_PREFS_SECTION_HEADER_1')}</h3>
             ${row('DASHB_PREFS_COMPACT_CARDS', 'DASHB_PREFS_COMPACT_CARDS_DESC', sel('selDashCompact', [[0, 'DASHB_PREFS_COMPACT_NONE'], [1, 'SUBTAB_GROUPS'], [2, 'SUBTAB_DEVICES'], [3, 'DASHB_PREFS_COMPACT_BOTH']], p.dashCompact))}
             ${row('DASHB_PREFS_MOVEMENT_INDICATOR', 'DASHB_PREFS_MOVEMENT_INDICATOR_DESC', bool('cbShowMovementIndicator', p.showMovementIndicator))}
@@ -806,12 +810,15 @@ class General {
                 defaultMobileTab: div.querySelector('input[name="defaultMobileTab"]:checked')?.value || 'groups',
                 showRadioActivity: div.querySelector('#cbShowRadioActivity').checked,
                 showMovementIndicator: div.querySelector('#cbShowMovementIndicator').checked,
-                dashCompact: parseInt(div.querySelector('#selDashCompact').value, 10) || 0
+                dashCompact: parseInt(div.querySelector('#selDashCompact').value, 10) || 0,
+                homeName: div.querySelector('#inpHomeName').value.trim()
             };
             putJSONSync('/setgeneral', payload, (err) => {
                 if (err) { ui.serviceError(err); return; }
                 this._dashboardPrefs = payload;
                 this.applyDashboardPrefs(payload);
+                this._homeName = payload.homeName;
+                if (typeof somfy !== 'undefined') somfy.applyHomeName();
                 // Contrairement à l'application au chargement (loadGeneral(), gardée à UNE seule
                 // fois pour ne pas arracher l'utilisateur de l'onglet où il se trouve lors d'un
                 // rechargement de settings passif), ici l'utilisateur vient de choisir CET onglet

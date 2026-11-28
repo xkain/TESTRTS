@@ -296,6 +296,7 @@ bool ConfigSettings::load() {
   this->showMovementIndicator = pref.getBool("showMoveInd", true);
   this->dashCompact = pref.getUChar("dashCompact", 0) & 0x03;
   this->dashOrder = pref.getUChar("dashOrder", 0) & 0x03;
+  pref.getString("homeName", this->homeName, sizeof(this->homeName));
   this->geoLat = pref.getFloat("geoLat", 99.0f);
   this->geoLon = pref.getFloat("geoLon", 0.0f);
   this->connType = static_cast<conn_types_t>(pref.getChar("connType", 0x00));
@@ -356,6 +357,7 @@ bool ConfigSettings::save() {
   ok &= nvsPutOk(pref.putBool("showMoveInd", this->showMovementIndicator));
   ok &= nvsPutOk(pref.putUChar("dashCompact", this->dashCompact));
   ok &= nvsPutOk(pref.putUChar("dashOrder", this->dashOrder));
+  ok &= nvsPutOk(pref.putString("homeName", this->homeName), this->homeName);
   ok &= nvsPutOk(pref.putFloat("geoLat", this->geoLat));
   ok &= nvsPutOk(pref.putFloat("geoLon", this->geoLon));
   ok &= nvsPutOk(pref.putString("pendingLang", this->pendingLang), this->pendingLang);
@@ -390,6 +392,7 @@ void ConfigSettings::toJSON(JsonFormatter &json) {
   json.addElem("showMovementIndicator", this->showMovementIndicator);
   json.addElem("dashCompact", this->dashCompact);
   json.addElem("dashOrder", this->dashOrder);
+  json.addElem("homeName", this->homeName);
   json.addElem("geoLat", this->geoLat);
   json.addElem("geoLon", this->geoLon);
 }
@@ -425,6 +428,7 @@ bool ConfigSettings::fromJSON(JsonObject &obj) {
     jget(obj, "showMovementIndicator", this->showMovementIndicator);
     if(obj.containsKey("dashCompact")) this->dashCompact = obj["dashCompact"].as<uint8_t>() & 0x03;
     if(obj.containsKey("dashOrder")) this->dashOrder = obj["dashOrder"].as<uint8_t>() & 0x03;
+    if(obj.containsKey("homeName")) this->parseValueString(obj, "homeName", this->homeName, sizeof(this->homeName));
     // Validation de plage (-90..90 / -180..180) en amont, dans /setgeneral. Arrondi à 2 décimales
     // ici quelle que soit la précision reçue : c'est la seule jamais persistée.
     if(obj.containsKey("geoLat")) this->geoLat = roundf(obj["geoLat"].as<float>() * 100.0f) / 100.0f;

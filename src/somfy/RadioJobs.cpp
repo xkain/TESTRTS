@@ -11,6 +11,7 @@ RadioJobQueue radioJobs;
 
 static bool isGroupJob(const radio_job &j) { return j.kind >= radio_job_t::GroupCmd; }
 static bool isStop(const radio_job &j) {
+  if(j.kind == radio_job_t::ShadeHalt) return true;
   return (j.kind == radio_job_t::ShadeCmd || j.kind == radio_job_t::GroupCmd || j.kind == radio_job_t::ShadeTilt) && j.cmd == somfy_commands::My;
 }
 static bool isMove(const radio_job &j) {
@@ -87,7 +88,8 @@ uint32_t RadioJobQueue::nextAddress(radio_job &job, uint8_t &member) {
   member = 255;
   if(!isGroupJob(job)) {
     SomfyShade *shade = somfy.getShadeById(job.id);
-    return shade ? shade->getRemoteAddress() : 0;
+    if(!shade || (job.kind == radio_job_t::ShadeHalt && shade->isIdle())) return 0;
+    return shade->getRemoteAddress();
   }
   SomfyGroup *group = somfy.getGroupById(job.id);
   if(!group) return 0;
@@ -114,6 +116,7 @@ void RadioJobQueue::run(radio_job &job, uint8_t member) {
       case radio_job_t::ShadeTilt: shade->sendTiltCommand(job.cmd); break;
       case radio_job_t::ShadeTiltTarget: shade->moveToTiltTarget(job.pos); break;
       case radio_job_t::ShadeSensor: shade->sendSensorCommand(job.windy, job.sunny, rep); shade->emitState(); break;
+      case radio_job_t::ShadeHalt: if(!shade->isIdle()) shade->sendCommand(somfy_commands::My, rep); break;
       default: break;
     }
     return;
@@ -200,4 +203,23 @@ bool RadioJobQueue::groupTiltOnly(uint8_t id, float tilt) {
 bool RadioJobQueue::groupSensor(uint8_t id, int8_t windy, int8_t sunny, uint8_t repeat) {
   radio_job j; j.kind = radio_job_t::GroupSensor; j.id = id; j.windy = windy; j.sunny = sunny; j.repeat = repeat;
   return this->push(j);
+}
+
+static bool isHomeType(shade_types t) {
+  return t == shade_types::roller || t == shade_types::blind || t == shade_types::ldrapery
+    || t == shade_types::shutter || t == shade_types::rdrapery || t == shade_types::cdrapery;
+}
+uint8_t RadioJobQueue::homeCommand(somfy_commands cmd, uint8_t roomId) {
+  uint8_t refused = 0;
+  for(uint8_t i = 0; i < SOMFY_MAX_SHADES; i++) {
+    SomfyShade &shade = somfy.shades[i];
+    uint8_t id = shade.getShadeId();
+    if(id == 255 || (roomId != 255 && shade.roomId != roomId)) continue;
+    radio_job j; j.id = id;
+    if(cmd == somfy_commands::My) j.kind = radio_job_t::ShadeHalt;
+    else if(isHomeType(shade.shadeType)) { j.kind = radio_job_t::ShadeCmd; j.cmd = cmd; }
+    else continue;
+    if(!this->push(j)) refused++;
+  }
+  return refused;
 }

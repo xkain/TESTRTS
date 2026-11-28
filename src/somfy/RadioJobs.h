@@ -10,7 +10,7 @@
 #define RADIO_REPEAT_DEFAULT 255
 
 enum class radio_job_t : uint8_t {
-  ShadeCmd, ShadeTarget, ShadeTilt, ShadeTiltTarget, ShadeSensor,
+  ShadeCmd, ShadeTarget, ShadeTilt, ShadeTiltTarget, ShadeSensor, ShadeHalt,
   GroupCmd, GroupTarget, GroupTiltOnly, GroupSensor
 };
 
@@ -40,6 +40,7 @@ class RadioJobQueue {
     bool groupTarget(uint8_t id, float pos, float tilt = -1.0f);
     bool groupTiltOnly(uint8_t id, float tilt);
     bool groupSensor(uint8_t id, int8_t windy, int8_t sunny, uint8_t repeat);
+    uint8_t homeCommand(somfy_commands cmd, uint8_t roomId);
     void loop();
     uint8_t pending();
     uint32_t dropped() { return this->droppedCount; }
