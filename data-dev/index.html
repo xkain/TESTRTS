@@ -2285,9 +2285,9 @@
                     <div class="dash-house is-active" onclick="if (!event.target.closest('button')) somfy.selectRoom(0);">
                         <div class="dash-house-txt"><b tr="DASH_HOUSE_ALL">Toute la maison</b><span class="dash-house-sum"></span></div>
                         <div class="cmd-seg" role="group" tr="DASH_HOUSE_ALL" title="">
-                            <button type="button" class="cmd-seg-btn" onclick="somfy.houseCommand('up');" tr="DASH_OPEN_ALL" title=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
-                            <button type="button" class="cmd-seg-btn is-stop dash-house-stop" onclick="somfy.houseCommand('stop');" tr="DASH_STOP_ALL" title=""><i></i></button>
-                            <button type="button" class="cmd-seg-btn" onclick="somfy.houseCommand('down');" tr="DASH_CLOSE_ALL" title=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                            <button type="button" class="cmd-seg-btn" onclick="somfy.houseCommand('up');" tr="DASH_OPEN_ALL" title=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><span class="dash-house-lbl" tr="BT_OPEN">Ouvrir</span></button>
+                            <button type="button" class="cmd-seg-btn is-stop dash-house-stop" onclick="somfy.houseCommand('stop');" tr="DASH_STOP_ALL" title=""><i></i><span class="dash-house-lbl" tr="BT_STOP">Arrêter</span></button>
+                            <button type="button" class="cmd-seg-btn" onclick="somfy.houseCommand('down');" tr="DASH_CLOSE_ALL" title=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="dash-house-lbl" tr="BT_CLOSE">Fermer</span></button>
                         </div>
                     </div>
                     <div class="dash-rooms-label" tr="SUBTAB_ROOMS">Pièces</div>

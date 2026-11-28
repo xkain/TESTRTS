@@ -1441,7 +1441,6 @@ body.is-home-welcome .container {
     justify-content: space-between;
     gap: 10px;
     padding: 0 5px 12px 5px;
-    border-bottom: 2px solid var(--color-border-alt);
 }
 
 .column-title {
@@ -5696,6 +5695,7 @@ input.gen-input.mqtt-mono {
 #divHomePnl .dash-house-txt { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 #divHomePnl .dash-house-txt b { font-size: .95em; font-weight: 800; color: var(--color-text-main); }
 #divHomePnl .dash-house-sum { font-size: .75em; color: var(--color-text-secondary); }
+#divHomePnl .dash-house-lbl { display: none; }
 #divHomePnl .dash-rooms-label { display: none; font-size: .75em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-secondary); }
 #divHomePnl .dash-rooms-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
 #divHomePnl .dash-rooms-row[hidden] { display: none; }
@@ -5734,11 +5734,25 @@ body.dash-house-off .mobile-house { display: none !important; }
     #divHomePnl .dash-rooms { gap: 14px; padding: 28px 22px; overflow-y: auto; background: var(--color-bg-surface-1); }
     #divHomePnl .dash-rooms-title { font-size: 1.7em; }
     #divHomePnl .dash-tool-btn { width: 32px; height: 32px; }
-    #divHomePnl .dash-house { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: var(--r-4); background: var(--surface); cursor: pointer; }
-    #divHomePnl .dash-house.is-active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-    #divHomePnl .dash-house .cmd-seg { align-self: stretch; }
-    #divHomePnl .dash-house .cmd-seg-btn { flex: 1; width: auto; }
-    #divHomePnl .dash-rooms-label { display: block; }
+    #divHomePnl .dash-house { gap: 10px; margin-bottom: -10px; padding: 10px 10px 10px 12px; border-radius: 14px; cursor: pointer; }
+    #divHomePnl .dash-house.is-active { background: var(--color-text-main); color: var(--color-bg-card); }
+    #divHomePnl .dash-house.is-active .dash-house-txt b,
+    #divHomePnl .dash-house.is-active .dash-house-sum { color: inherit; }
+    #divHomePnl .dash-house.is-active .dash-house-sum { opacity: .7; }
+    #divHomePnl .dash-house .cmd-seg { border-color: color-mix(in srgb, currentColor 24%, transparent); background: transparent; color: inherit; }
+    #divHomePnl .dash-house .cmd-seg-btn:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+    #divHomePnl.no-rooms { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    #divHomePnl.no-rooms .dash-rooms { gap: 12px; padding: 28px clamp(16px, 2.6vw, 40px) 14px; background: none; overflow: visible; }
+    #divHomePnl.no-rooms .dash-house { flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; padding: 0; background: none; color: inherit; cursor: default; }
+    #divHomePnl.no-rooms .dash-house-txt { flex: none; flex-direction: row; align-items: baseline; gap: 6px; }
+    #divHomePnl.no-rooms .dash-house-txt b { font-size: .85em; }
+    #divHomePnl.no-rooms .dash-house-txt b::after { content: "·"; margin-left: 6px; font-weight: 400; color: var(--color-text-secondary); }
+    #divHomePnl.no-rooms .dash-house-sum { font-size: .85em; opacity: 1; }
+    #divHomePnl.no-rooms .dash-house .cmd-seg { width: 270px; height: 40px; border-color: var(--border); background: var(--surface); }
+    #divHomePnl.no-rooms .dash-house .cmd-seg-btn { display: flex; flex: 1; align-items: center; justify-content: center; gap: 4px; width: auto; height: 34px; font-size: .78em; font-weight: 700; text-transform: none; letter-spacing: normal; }
+    #divHomePnl.no-rooms .dash-house .cmd-seg-btn:hover { background: var(--surface-2); }
+    #divHomePnl.no-rooms .dash-house .cmd-seg-btn svg { width: 17px; height: 17px; }
+    #divHomePnl.no-rooms .dash-house-lbl { display: inline; }
     #divHomePnl .dash-rooms-row { display: block; }
     #divHomePnl .dash-rooms-more,
     #divHomePnl .dash-rooms .room-pill[data-roomid="0"] { display: none; }
@@ -5752,6 +5766,7 @@ body.dash-house-off .mobile-house { display: none !important; }
     #divHomePnl .dashboard-split-container { flex-direction: column; flex: none; gap: 10px; max-width: none; margin: 0; padding: 4px clamp(16px, 2.6vw, 40px) 32px; overflow: visible !important; }
     #divHomePnl.reverse-columns .dashboard-split-container { flex-direction: column-reverse; }
     #divHomePnl .dashboard-column { flex: none !important; width: 100%; height: auto; }
+    #divHomePnl .column-header { justify-content: flex-start; }
     #divHomePnl #divShadeControls, #divHomePnl #divGroupControls { overflow: visible !important; padding: 10px 0 0 !important; -webkit-mask-image: none; mask-image: none; }
 }
 /* Tablette et mobile : puces des pièces, puis « Toute la maison » sur toute la largeur. */
