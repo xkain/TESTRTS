@@ -2135,10 +2135,29 @@
                                             <p class="gen-tile-desc" tr="RADIO_GROUP_TX_DESC"></p>
                                         </div>
                                         <div class="gen-tile">
+                                            <h3 class="gen-tile-title" tr="RADIO_TX_GAP_TITLE"></h3>
+                                            <div class="gen-field">
+                                                <label class="gen-field-label" for="selRadioTxGap" tr="RADIO_TX_GAP"></label>
+                                                <div class="gen-input-box dirty-target">
+                                                    <select id="selRadioTxGap" class="gen-input" name="txGap" data-bind="transceiver.config.txGap" data-datatype="int">
+                                                        <option value="0" tr="NONE"></option>
+                                                        <option value="100">100 ms</option>
+                                                        <option value="200">200 ms</option>
+                                                        <option value="300">300 ms</option>
+                                                        <option value="500">500 ms</option>
+                                                        <option value="1000">1000 ms</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <p class="gen-tile-desc" tr="RADIO_TX_GAP_DESC"></p>
+                                            <p id="spanRadioTxDropped" class="gen-tile-desc is-warning" hidden></p>
+                                        </div>
+                                        <div class="gen-tile">
                                             <h3 class="gen-tile-title" tr="RADIO_HELP_TX_TITLE"></h3>
                                             <dl class="rdc-help-list">
                                                 <div><dt tr="RADIO_TX_FREQUENCY"></dt><dd tr="RADIO_HELP_TX_FREQUENCY"></dd></div>
                                                 <div><dt tr="RADIO_TX_POWER"></dt><dd tr="RADIO_HELP_TX_POWER"></dd></div>
+                                                <div><dt tr="RADIO_TX_GAP"></dt><dd tr="RADIO_HELP_TX_GAP"></dd></div>
                                             </dl>
                                         </div>
                                     </div>

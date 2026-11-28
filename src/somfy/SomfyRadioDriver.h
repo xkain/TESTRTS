@@ -36,6 +36,7 @@ struct transceiver_config_t {
     float rxFrequency = 433.42;       // Fréquence d'ÉCOUTE, celle des télécommandes : leurs résonateurs dérivent, pas les moteurs.
     float rxBandwidth = 99.97;        // Receive bandwidth in kHz.  Value from 58.03 to 812.50.  Default is 99.97kHz.
     int8_t txPower = 10;              // Transmission power, table exacte : {-30, -20, -15, -10, -6, 0, 5, 7, 10, 11, 12}.
+    uint16_t txGap = 100;
 /*
     bool internalCCMode = false;      // Use internal transmission mode FIFO buffers.
     byte modulationMode = 2;          // Modulation mode. 0 = 2-FSK, 1 = GFSK, 2 = ASK/OOK, 3 = 4-FSK, 4 = MSK.

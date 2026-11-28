@@ -186,7 +186,7 @@ class Somfy {
         this.loadPins('input', get('selTransRXPin'));
 
         if (!this._radioApplied) ui.toElement(get('divTransceiverSettings'), {
-            transceiver: { config: { proto: 0, radioBoardType: 0, SCKPin: 18, CSNPin: 5, MOSIPin: 23, MISOPin: 19, TXPin: 13, RXPin: 12, frequency: 433.42, rxFrequency: 433.42, rxBandwidth: 97.96, type: 56, txPower: 10, enabled: false } }
+            transceiver: { config: { proto: 0, radioBoardType: 0, SCKPin: 18, CSNPin: 5, MOSIPin: 23, MISOPin: 19, TXPin: 13, RXPin: 12, frequency: 433.42, rxFrequency: 433.42, rxBandwidth: 97.96, type: 56, txPower: 10, txGap: 100, enabled: false } }
         });
 
         this.loadPins('out', get('selShadeGPIOUp'));
@@ -2474,7 +2474,7 @@ class Somfy {
     // fichiers. txPower vaut bien 10 dans le code -- le commentaire qui l'accompagne annonce 12,
     // il est faux.
     get radioDefaults() {
-        return { frequency: 433.42, rxFrequency: 433.42, rxBandwidth: 99.97, txPower: 10 };
+        return { frequency: 433.42, rxFrequency: 433.42, rxBandwidth: 99.97, txPower: 10, txGap: 100 };
     }
     // "Reinitialiser" et non "Par defaut" : le bouton ne se contente plus de reposer les valeurs
     // d'usine, il jette aussi la reference de balayage. Les deux vont ensemble -- garder une
@@ -2512,6 +2512,7 @@ class Somfy {
         put('slidRxBandwidth', Math.round(d.rxBandwidth * 100), 'rxBandwidthChanged');
         const iTx = this.txPowerLevels.indexOf(d.txPower);
         if (iTx >= 0) put('slidTxPower', iTx, 'txPowerChanged');
+        put('selRadioTxGap', d.txGap, null);
         // Protocole et longueur de trame : du PROTOCOLE, sans consequence physique, donc
         // legitimement reinitialisables. L'assignation GPIO (selRadioBoardType) reste
         // volontairement INTOUCHEE -- en changer reecrit les six broches via
@@ -2572,6 +2573,11 @@ class Somfy {
             if (err || !res || !res.config) return copy();
             this._radioApplied = Object.assign({}, res.config);
             ui.toElement(get('divTransceiverSettings'), { transceiver: res });
+            const dropped = get('spanRadioTxDropped');
+            if (dropped) {
+                dropped.hidden = !res.txDropped;
+                dropped.textContent = tr('RADIO_TX_DROPPED').replace('{n}', res.txDropped || 0);
+            }
             const cb = get('cbEnableRadio');
             if (cb) {
                 cb.checked = !!res.config.enabled;
@@ -2663,6 +2669,7 @@ class Somfy {
             f('TAB_RADIO', 'cbEnableRadio', !!a.enabled, get('cbEnableRadio').checked, (v) => tr(v ? 'BT_YES' : 'BT_NO')),
             f('RADIO_TX_FREQUENCY', 'slidFrequency', +a.frequency.toFixed(3), +num('slidFrequency', 1000).toFixed(3), mhz),
             f('RADIO_TX_POWER', 'slidTxPower', a.txPower, this.txPowerLevels[parseInt(get('slidTxPower').value, 10)], (v) => v + ' ' + tr('UNIT_DBM')),
+            f('RADIO_TX_GAP', 'selRadioTxGap', a.txGap ?? 100, parseInt(get('selRadioTxGap').value, 10), (v) => optText('selRadioTxGap', v)),
             f('RADIO_RX_FREQUENCY', 'slidRxFrequency', +(a.rxFrequency ?? a.frequency).toFixed(3), +num('slidRxFrequency', 1000).toFixed(3), mhz),
             f('RADIO_RX_BANDWIDTH', 'slidRxBandwidth', +a.rxBandwidth.toFixed(2), +num('slidRxBandwidth', 100).toFixed(2), (v) => v.toFixed(2) + ' ' + tr('UNIT_KHZ')),
             f('PROTOCOL', 'selRadioProto', a.proto, parseInt(get('selRadioProto').value, 10), (v) => optText('selRadioProto', v)),

@@ -147,7 +147,7 @@ void RadioJobQueue::loop() {
   uint32_t addr = this->nextAddress(job, member);
   bool groupFanOut = job.kind == radio_job_t::GroupTarget || job.kind == radio_job_t::GroupTiltOnly;
   if(addr != 0) {
-    if(addr != this->lastAddr && millis() - this->lastEndMs < this->gapMs) return;
+    if(addr != this->lastAddr && millis() - this->lastEndMs < somfy.transceiver.config.txGap) return;
     this->run(job, member);
     this->lastAddr = addr;
     this->lastEndMs = millis();

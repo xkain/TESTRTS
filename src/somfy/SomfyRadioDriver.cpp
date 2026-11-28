@@ -12,6 +12,7 @@
 #include "ConfigSettings.h"
 #include "Utils.h"   // isUsableOutputPin()
 #include "Somfy.h"
+#include "RadioJobs.h"
 #include "Sockets.h"
 #include "StatusLed.h"
 #include "../JsonHelpers.h"
@@ -534,6 +535,7 @@ void Transceiver::toJSON(JsonFormatter& json) {
     json.beginObject("config");
     this->config.toJSON(json);
     json.endObject();
+    json.addElem("txDropped", radioJobs.dropped());
 }
 bool Transceiver::fromJSON(JsonObject& obj) {
     if (obj.containsKey("config")) {
@@ -661,6 +663,7 @@ void transceiver_config_t::fromJSON(JsonObject& obj) {
       if(ok) this->txPower = (int8_t)p;
       else Serial.printf("Radio: txPower=%d not in table, value ignored\n", p);
     }
+    if(obj.containsKey("txGap")) this->txGap = (uint16_t)constrain(obj["txGap"].as<int>(), 0, 1000);
     if(obj.containsKey("proto")) this->proto = static_cast<radio_proto>(obj["proto"].as<uint8_t>());
     jget(obj, "radioBoardType", this->radioBoardType);
     DBG_PRINTF("SCK:%u MISO:%u MOSI:%u CSN:%u RX:%u TX:%u\n", this->SCKPin, this->MISOPin, this->MOSIPin, this->CSNPin, this->RXPin, this->TXPin);
@@ -677,6 +680,7 @@ void transceiver_config_t::toJSON(JsonFormatter &json) {
     json.addElem("frequency", this->frequency);  // float
     json.addElem("rxFrequency", this->rxFrequency);  // float
     json.addElem("txPower", this->txPower);
+    json.addElem("txGap", this->txGap);
     json.addElem("proto", static_cast<uint8_t>(this->proto));
     json.addElem("enabled", this->enabled);
     json.addElem("radioInit", this->radioInit);
@@ -699,6 +703,7 @@ void transceiver_config_t::save() {
     pref.putBool("enabled", this->enabled);
     pref.putBool("radioInit", true);
     pref.putChar("txPower", this->txPower);
+    pref.putUShort("txGap", this->txGap);
     pref.putChar("proto", static_cast<uint8_t>(this->proto));
     pref.putUChar("radioBoardType", this->radioBoardType);
 
@@ -825,6 +830,7 @@ void transceiver_config_t::load() {
     this->rxFrequency = pref.getFloat("rxFrequency", this->frequency);  // float
     this->enabled = pref.getBool("enabled", this->enabled);
     this->txPower = pref.getChar("txPower", this->txPower);
+    this->txGap = min<uint16_t>(pref.getUShort("txGap", this->txGap), 1000);
     this->rxBandwidth = pref.getFloat("rxBandwidth", this->rxBandwidth);
     this->proto = static_cast<radio_proto>(pref.getChar("proto", static_cast<uint8_t>(this->proto)));
     #if defined(HARDWARE_BOX_WIFI)

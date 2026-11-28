@@ -138,6 +138,7 @@ bool ShadeConfigFile::backupNdjson(SomfyShadeController *s) {
   fmt.addElem("rxFrequency", cfg.rxFrequency);
   fmt.addElem("rxBandwidth", cfg.rxBandwidth);
   fmt.addElem("txPower", cfg.txPower);
+  fmt.addElem("txGap", cfg.txGap);
   ok &= this->writeNdjsonLine(fmt, buff, "radio");
 
   for(uint8_t i = 0; i < SOMFY_MAX_ROOMS; i++) {

@@ -31,7 +31,6 @@ struct radio_job {
 
 class RadioJobQueue {
   public:
-    uint16_t gapMs = 100;
     bool shadeCommand(uint8_t id, somfy_commands cmd, uint8_t repeat = RADIO_REPEAT_DEFAULT, uint8_t stepSize = 0);
     bool shadeTarget(uint8_t id, float pos, float tilt = -1.0f);
     bool shadeTilt(uint8_t id, somfy_commands cmd);
