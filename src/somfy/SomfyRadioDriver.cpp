@@ -680,7 +680,7 @@ void transceiver_config_t::toJSON(JsonFormatter &json) {
     json.addElem("frequency", this->frequency);  // float
     json.addElem("rxFrequency", this->rxFrequency);  // float
     json.addElem("txPower", this->txPower);
-    json.addElem("txGap", this->txGap);
+    json.addElem("txGap", static_cast<uint32_t>(this->txGap));
     json.addElem("proto", static_cast<uint8_t>(this->proto));
     json.addElem("enabled", this->enabled);
     json.addElem("radioInit", this->radioInit);
