@@ -403,6 +403,8 @@ namespace WebSystem {
         // Un firmware plus ancien ignore `target` sur /groupCommand et envoie My : le client doit
         // vérifier ce drapeau avant de s'en servir.
         j->addElem("groupTarget", true);
+        j->addElem("homeCommand", true);
+        j->addElem("homeName", settings.homeName);
         j->addElem("chipModel", settings.chipModel);
         j->addElem("connType", st->connType);
         j->addElem("checkForUpdate", settings.checkForUpdate);

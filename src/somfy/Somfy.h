@@ -628,6 +628,7 @@ class SomfyShadeController {
     void publishListenerDisco(somfy_listener_t *l);
     void unpublishListenerDisco(uint32_t address);
     void publishListeners();
+    void publishHomeDisco();
     uint8_t listenerCount();
     // Premier équipement dont une télécommande liée porte cette adresse, nullptr sinon. Sert à
     // AVERTIR au scan (l'appui ferait aussi bouger cet équipement), jamais à refuser.

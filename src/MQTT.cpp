@@ -167,6 +167,12 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
       else if(strcmp(command, "windy") == 0) radioJobs.groupSensor(group->getGroupId(), constrain(val, 0, 1), -1, group->repeats);
     }
   }
+  else if(strcmp(entityType, "home") == 0) {
+    if(strcmp(command, "direction") == 0) {
+      uint8_t roomId = (uint8_t)atoi(entityId);
+      radioJobs.homeCommand(val < 0 ? somfy_commands::Up : val > 0 ? somfy_commands::Down : somfy_commands::My, roomId == 0 ? 255 : roomId);
+    }
+  }
   else if(strcmp(entityType, "schedules") == 0) {
     if(strcmp(command, "enabled") == 0) {
       uint8_t id = (uint8_t)atoi(entityId);
@@ -255,6 +261,7 @@ bool MQTTClass::connect() {
     this->subscribe("groups/+/sunny/set");
     this->subscribe("groups/+/windy/set");
     this->subscribe("schedules/+/enabled/set");
+    this->subscribe("home/+/direction/set");
 
     mqttClient.setCallback(MQTTClass::receive);
     // Une reconnexion réussie doit réarmer le diagnostic ci-dessous, sans quoi un courtier qui
@@ -309,6 +316,7 @@ bool MQTTClass::disconnect() {
     this->unsubscribe("groups/+/sunny/set");
     this->unsubscribe("groups/+/windy/set");
     this->unsubscribe("schedules/+/enabled/set");
+    this->unsubscribe("home/+/direction/set");
     mqttClient.disconnect();
   }
   this->pubIp = 0;

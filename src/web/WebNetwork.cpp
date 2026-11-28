@@ -283,6 +283,7 @@ namespace WebNetwork {
           bool checkForUpdate = settings.checkForUpdate;
           settings.fromJSON(obj);
           settings.save();
+          if(obj.containsKey("homeName")) somfy.publishHomeDisco();
           if(settings.checkForUpdate != checkForUpdate) FwInfo::emit();
           if(obj.containsKey("ledPin") || obj.containsKey("ledActiveLow")
              || obj.containsKey("ledAddressable")

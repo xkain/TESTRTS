@@ -422,6 +422,11 @@ void SomfyShade::unpublishDisco() {
 }
 // Balayage de toutes les fiches, pour le compte de /connectmqtt.
 void SomfyShadeController::unpublishDisco() {
+  if(mqtt.connected() && settings.MQTT.pubDisco) {
+    char topic[128];
+    snprintf(topic, sizeof(topic), "%s/cover/home/config", settings.MQTT.discoTopic);
+    mqtt.unpublishDisco(topic);
+  }
   for(uint8_t i = 0; i < SOMFY_MAX_SHADES; i++) {
     if(this->shades[i].getShadeId() == 255) continue;
     this->shades[i].unpublishDisco();
@@ -754,6 +759,26 @@ void SomfyShadeController::publish() {
   }
   this->publishRoomIndex();
   this->publishListeners();
+  this->publishHomeDisco();
+}
+void SomfyShadeController::publishHomeDisco() {
+  if(!mqtt.connected() || !settings.MQTT.pubDisco) return;
+  char topic[128] = "";
+  DynamicJsonDocument doc(1536);
+  JsonObject obj = doc.to<JsonObject>();
+  snprintf(topic, sizeof(topic), "%s/home/0", settings.MQTT.rootTopic);
+  obj["~"] = topic;
+  mqtt.discoDevice(obj);
+  obj["name"] = settings.homeName[0] ? settings.homeName : "Home";
+  snprintf(topic, sizeof(topic), "mqtt_%s_home", settings.serverId);
+  obj["unique_id"] = topic;
+  obj["command_topic"] = "~/direction/set";
+  obj["payload_open"] = "-1";
+  obj["payload_close"] = "1";
+  obj["payload_stop"] = "0";
+  obj["enabled_by_default"] = true;
+  snprintf(topic, sizeof(topic), "%s/cover/home/config", settings.MQTT.discoTopic);
+  mqtt.publishDisco(topic, obj, true);
 }
 
 // --- Télécommandes écoutées ---
