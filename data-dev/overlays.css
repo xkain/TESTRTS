@@ -1707,7 +1707,6 @@ button[line].fw-sidebar-button:hover {
     .dcard .dcard-trio { gap: 4px; }
     .dcard .dcard-kb { height: 38px; }
 }
-#divHomePnl.dash-compact-shades .dcard-art { height: 84px; }
 
 /* --- Carte de groupe (gcard) : pastilles des membres, nom, touches de la carte d'équipement --- */
 .somfyGroupCtl.gcard { flex-direction: column; gap: 10px; padding: 12px; border-radius: 20px; box-shadow: none; background: var(--color-bg-card); }
@@ -1727,6 +1726,34 @@ button[line].fw-sidebar-button:hover {
 #divHomePnl.dash-compact-groups .gcard-head .cfg-tile-stack svg { width: 15px; height: 15px; }
 #divHomePnl.dash-compact-groups .gcard .dcard-trio { flex: 0 0 150px; gap: 6px; }
 #divHomePnl.dash-compact-groups .gcard .dcard-kb { height: 40px; }
+#divHomePnl.dash-compact-groups .gcard .dcard-sun-btn { display: none !important; }
+#divHomePnl:not(.dash-compact-groups) .gcard .cc-sunb { display: none; }
+
+/* --- Carte d'équipement compacte (cc) : l'en-tête de la carte de groupe à la place du dessin --- */
+.somfyShadeCtl.dcard.cc { gap: 10px; padding: 12px; }
+.cc-head { display: flex; align-items: center; gap: 12px; min-width: 0; padding-left: 2px; }
+.cc-head .cfg-tile-stack { flex: none; }
+.cc-head .cfg-tile-stack > span { border-color: var(--color-bg-card); }
+.cc[data-open="false"] .cfg-tile-stack > span { background: var(--surface-2); color: var(--text-3); }
+.cc .shadectl-name { display: block; font-size: 1rem; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-state { display: flex; min-width: 0; }
+.cc .dcard-chip, .cc .dcard-chip.is-moving { position: static; flex-direction: row; gap: 5px; height: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--color-text-secondary); font-size: .8em; font-weight: 600; line-height: 1.2; }
+.cc .dcard-chip.is-moving, .cc .dcard-chip.is-moving .dcard-verb { color: var(--color-accent); }
+.cc .dcard-dot { width: 6px; height: 6px; }
+.cc-sunb { position: absolute; right: -1px; bottom: -1px; z-index: 1; display: grid; place-items: center; width: 16px; height: 16px; color: #f5b301; filter: drop-shadow(0 0 1px var(--color-bg-card)) drop-shadow(0 0 1px var(--color-bg-card)); }
+.cc-sunb svg { width: 16px; height: 16px; fill: currentColor; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.cc-sunb[data-on="false"] { display: none; }
+.cc-meta { display: flex; align-items: center; gap: 8px; min-height: 4px; margin: -2px 2px 0; }
+.cc-bars { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
+.cc-bars:has(.is-tilt) { gap: 1px; }
+.cc-bar { display: block; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.cc-bars:has(.is-tilt) .cc-bar { height: 2px; }
+.cc-bar b { display: block; height: 100%; border-radius: 2px; background: var(--color-accent); }
+.cc-bar.is-tilt b { background: var(--dt-tilt); }
+.cc-flip, .cc-flip:hover { position: relative; width: 22px; height: 22px; margin: -10px 0 -8px; }
+.cc-flip::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+.cc-flip svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cc[data-tmode="tilt"] .cc-flip { background: var(--on-fill); color: var(--on-fill-text); opacity: 1; }
 
 /* --- Témoin de mouvement ------------------------------------------------
    Deux organes complémentaires : un halo qui respire sur toute la carte, et l'icône de la commande

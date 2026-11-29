@@ -4237,8 +4237,19 @@ class Somfy {
                 + btn('my', hasMy ? 'My' : tr('BT_STOP'), '<span class="dcard-my">my</span><i class="dcard-sq"></i>', ` is-mid${hasMy ? '' : ' no-my'}`)
                 + btn('down', tr(awn ? 'SETUP_DO_DEPLOY' : 'BT_CLOSE'), ico('down', slat));
         }
+        const attrs = ` data-shadeid="${id}" data-roomid="${shade.roomId}" data-direction="${shade.direction}" data-remoteaddress="${shade.remoteAddress}" data-position="${shade.position}" data-target="${shade.target}" data-mypos="${shade.myPos}" data-mytiltpos="${shade.myTiltPos}" data-shadetype="${type}" data-tilt="${shade.tiltType}" data-tiltposition="${shade.tiltPosition}" data-tilttarget="${shade.tiltTarget}" data-tiltdirection="${shade.tiltDirection || 0}" data-flipposition="${shade.flipPosition ? 'true' : 'false'}" data-windy="${(shade.flags & 0x10) === 0x10 ? 'true' : 'false'}" data-sunny="${(shade.flags & 0x20) === 0x20 ? 'true' : 'false'}" data-open="${this.dashIsOpen(shade) ? 'true' : 'false'}" data-tmode="${tiltOnly ? 'tilt' : 'pos'}"`;
+        if (get('divHomePnl')?.classList.contains('dash-compact-shades')) {
+            const ind = (this.shadeTypes.find(x => x.type === type) || { indic: 'svg-indicRoller' }).indic;
+            const tool = flip ? `<button type="button" class="dcard-sun-btn cc-flip" aria-pressed="false" aria-label="${tr('SETUP_T_TILT')}" onclick="somfy.dashTiltMode(${id});"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg></button>` : '';
+            return `<div class="somfyShadeCtl dcard cc" style="${visible ? '' : 'display:none'}"${attrs}>
+            <div class="cc-head"><span class="cfg-tile-stack"><span>${use(ind)}</span>${this.ccSunHtml(`data-shadeid="${id}" data-on="${(shade.flags & 0x01) ? 'true' : 'false'}"`, shade.sunSensor)}</span>
+            <button type="button" class="gcard-name" onclick="somfy.openCardSheet('shade', ${id});"><span class="shadectl-name">${escHtml(shade.name)}</span><span class="cc-state">${this.dashChipHtml(shade)}</span></button></div>
+            <div class="cc-meta">${this.ccBarsHtml(shade)}${tool}</div>
+            <div class="dcard-trio">${trio}</div>
+            </div>`;
+        }
         const mode = flip ? `<button type="button" class="dcard-flip" aria-pressed="false" aria-label="${tr('SETUP_T_TILT')}" onclick="somfy.dashTiltMode(${id});"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg></button>` : '';
-        return `<div class="somfyShadeCtl dcard${flip ? ' has-flip' : ''}" style="${visible ? '' : 'display:none'}" data-shadeid="${id}" data-roomid="${shade.roomId}" data-direction="${shade.direction}" data-remoteaddress="${shade.remoteAddress}" data-position="${shade.position}" data-target="${shade.target}" data-mypos="${shade.myPos}" data-mytiltpos="${shade.myTiltPos}" data-shadetype="${type}" data-tilt="${shade.tiltType}" data-tiltposition="${shade.tiltPosition}" data-tilttarget="${shade.tiltTarget}" data-tiltdirection="${shade.tiltDirection || 0}" data-flipposition="${shade.flipPosition ? 'true' : 'false'}" data-windy="${(shade.flags & 0x10) === 0x10 ? 'true' : 'false'}" data-sunny="${(shade.flags & 0x20) === 0x20 ? 'true' : 'false'}" data-open="${this.dashIsOpen(shade) ? 'true' : 'false'}" data-tmode="${tiltOnly ? 'tilt' : 'pos'}">
+        return `<div class="somfyShadeCtl dcard${flip ? ' has-flip' : ''}" style="${visible ? '' : 'display:none'}"${attrs}>
             <div class="dcard-art${dashScene.tileArtClass(type)}" onclick="if (!event.target.closest('button')) somfy.openCardSheet('shade', ${id});">${dashScene.tileArt(shade, p)}${this.dashChipHtml(shade)}
             <button type="button" class="cmd-button button-sunflag dcard-fsun" data-cmd="sunflag" data-shadeid="${id}" data-on="${(shade.flags & 0x01) ? 'true' : 'false'}" title="${tr('VR_SUN_FLAG')}" aria-label="${tr('VR_SUN_FLAG')}" style="${shade.sunSensor ? '' : 'display:none'}">${use('svg-sun')}</button>${mode}</div>
             <div class="dcard-body">
@@ -4271,10 +4282,19 @@ class Somfy {
         if (mv) return `<span class="dcard-chip is-moving"><span class="dcard-verb">${this.shadeStateText(shade)}</span><span class="dcard-vals">${dot}${vals}${tl}${ind}</span></span>`;
         return `<span class="dcard-chip">${dot}${vals}${tl}${ind}</span>`;
     }
+    ccSunHtml(attrs, shown) {
+        return `<i class="cc-sunb" ${attrs} role="img" aria-label="${tr('VR_SUN_FLAG')}" style="${shown ? '' : 'display:none'}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg></i>`;
+    }
+    ccBarsHtml(shade) {
+        const bar = (v, cls) => `<i class="cc-bar${cls}"><b style="width:${v}%"></b></i>`;
+        return `<span class="cc-bars">${shade.tiltType === 3 ? '' : bar(shade.position, '')}${shade.tiltType > 0 ? bar(shade.tiltPosition || 0, ' is-tilt') : ''}</span>`;
+    }
     syncDashCard(card, shade) {
         card.dataset.open = this.dashIsOpen(shade) ? 'true' : 'false';
         const chip = card.querySelector('.dcard-chip');
         if (chip) chip.outerHTML = this.dashChipHtml(shade);
+        const bars = card.querySelector('.cc-bars');
+        if (bars) { bars.outerHTML = this.ccBarsHtml(shade); return; }
         const art = card.querySelector('.dcard-art');
         if (art?.querySelector('svg.cover-fx')) this.dashDrawArt(art, shade);
         else card.querySelectorAll('.dcard-art-svg').forEach(el => el.style.setProperty('--shade-position', shade.flipPosition ? 100 - shade.position : shade.position));
@@ -4289,7 +4309,7 @@ class Somfy {
         if (!card) return;
         const tilt = card.dataset.tmode !== 'tilt';
         card.dataset.tmode = tilt ? 'tilt' : 'pos';
-        card.querySelector('.dcard-flip')?.setAttribute('aria-pressed', tilt);
+        card.querySelector('.dcard-flip, .cc-flip')?.setAttribute('aria-pressed', tilt);
     }
     // Appui long sur les boutons de commande : maintenir 2s sur up/down déclenche
     // l'inclinaison (équipements avec tilt) -- PLUS sur "my", qui a son propre bouton dédié
@@ -4862,7 +4882,7 @@ class Somfy {
 
 
         }
-        document.querySelectorAll(`.button-sunflag[data-shadeid="${sId}"]`).forEach(btn => {
+        document.querySelectorAll(`:is(.button-sunflag, .cc-sunb)[data-shadeid="${sId}"]`).forEach(btn => {
             btn.style.display = state.sunSensor ? '' : 'none';
             btn.dataset.on = (state.flags & 0x01) === 0x01;
         });
@@ -5556,7 +5576,7 @@ class Somfy {
         const key = (cmd, label, inner, cls = '') => `<button type="button" class="cmd-button dcard-kb${cls}" data-cmd="${cmd}" data-groupid="${id}" aria-label="${label}">${inner}</button>`;
         return `<div class="somfyGroupCtl gcard" style="${visible ? '' : 'display:none'}" data-groupid="${id}" data-roomid="${group.roomId}" data-remoteaddress="${group.remoteAddress}">
             <div class="gcard-head">
-            <span class="cfg-tile-stack">${members.length ? this.groupStackIcons(members) : '<span><svg><use href="#svg-group"></use></svg></span>'}</span>
+            <span class="cfg-tile-stack">${members.length ? this.groupStackIcons(members) : '<span><svg><use href="#svg-group"></use></svg></span>'}${this.ccSunHtml(`data-groupid="${id}" data-on="${sunOn}"`, group.sunSensor)}</span>
             <button type="button" class="gcard-name" onclick="somfy.openCardSheet('group', ${id});"><span class="groupctl-name">${escHtml(group.name)}</span><span class="groupctl-open gcard-sum">${summary}</span></button>
             <button type="button" class="cmd-button button-sunflag dcard-sun-btn" data-cmd="sunflag" data-groupid="${id}" data-on="${sunOn}" title="${tr('VR_SUN_FLAG')}" style="${group.sunSensor ? '' : 'display:none'}"><svg><use href="#svg-sun"></use></svg></button>
             </div>
@@ -5576,7 +5596,7 @@ class Somfy {
             this.setVRSunFlag(state.flags);
             this.setVRSunSensor(!!state.sunSensor);
         }
-        let flags = document.querySelectorAll(`.button-sunflag[data-groupid="${state.groupId}"]`);
+        let flags = document.querySelectorAll(`:is(.button-sunflag, .cc-sunb)[data-groupid="${state.groupId}"]`);
         for (let i = 0; i < flags.length; i++) {
             flags[i].style.display = state.sunSensor ? '' : 'none';
             // SunFlag = 0x01 (Sunny = 0x20 est l'état du capteur, pas celui du mode soleil) :

@@ -750,7 +750,9 @@ class General {
             homePnl.classList.toggle('dash-mlist', p.dashMobile === 1);
             // dashCompact : bit 0 = groupes sur une ligne, bit 1 = équipements sans scène.
             homePnl.classList.toggle('dash-compact-groups', !!(p.dashCompact & 1));
+            const wasCompact = homePnl.classList.contains('dash-compact-shades');
             homePnl.classList.toggle('dash-compact-shades', !!(p.dashCompact & 2));
+            if (wasCompact !== !!(p.dashCompact & 2) && typeof somfy !== 'undefined' && somfy.shades) somfy.setShadesList(somfy.shades);
         }
     }
     // Réglage serveur (NVS + /setgeneral), contrairement aux retours d'appui ci-dessus qui restent
