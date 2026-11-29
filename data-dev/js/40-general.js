@@ -516,7 +516,8 @@ class General {
                 // qu'une double négation.
                 showMovementIndicator: settings.showMovementIndicator !== false,
                 dashCompact: (parseInt(settings.dashCompact, 10) || 0) & 3,
-                dashLayout: (parseInt(settings.dashLayout, 10) || 0) & 1
+                dashLayout: (parseInt(settings.dashLayout, 10) || 0) & 1,
+                dashMobile: (parseInt(settings.dashLayout, 10) || 0) >> 1 & 1
             };
             this.applyDashboardPrefs(this._dashboardPrefs);
             this._homeName = (settings.homeName || '').trim();
@@ -746,6 +747,7 @@ class General {
         if (homePnl) {
             homePnl.classList.toggle('reverse-columns', !!p.reverseDashboardColumns);
             homePnl.classList.toggle('dash-side', p.dashLayout === 1);
+            homePnl.classList.toggle('dash-mlist', p.dashMobile === 1);
             // dashCompact : bit 0 = groupes sur une ligne, bit 1 = équipements sans scène.
             homePnl.classList.toggle('dash-compact-groups', !!(p.dashCompact & 1));
             homePnl.classList.toggle('dash-compact-shades', !!(p.dashCompact & 2));
@@ -757,7 +759,7 @@ class General {
     // champ. Ici s'ajoute une raison propre au réseau : une coupure en cours de modification ne
     // doit pas laisser un sous-ensemble de champs appliqué silencieusement.
     _dashPrefs() {
-        return this._dashboardPrefs || { headerMobileDisplay: 0, reverseDashboardColumns: false, defaultMobileTab: 'groups', showRadioActivity: false, showMovementIndicator: true, dashCompact: 0, dashLayout: 0 };
+        return this._dashboardPrefs || { headerMobileDisplay: 0, reverseDashboardColumns: false, defaultMobileTab: 'groups', showRadioActivity: false, showMovementIndicator: true, dashCompact: 0, dashLayout: 0, dashMobile: 0 };
     }
     _dashChoice(name, opts, val) {
         return `<span class="dp-lay">${opts.map(([v, k]) => `<label><input type="radio" name="${name}" value="${v}"${v === val ? ' checked' : ''}><svg viewBox="0 0 56 38" aria-hidden="true"></svg><span>${tr(k)}</span></label>`).join('')}</span>`;
@@ -777,6 +779,12 @@ class General {
         }
         return o;
     }
+    _dashMobIco(list, rev) {
+        const r = (x, y, w, h, g) => `<rect${g ? ' class="g"' : ''} x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/>`;
+        if (!list) return r(rev ? 30 : 2, 2, 24, 5, 1) + r(rev ? 2 : 30, 2, 24, 5) + [[2, 11], [30, 11], [2, 24], [30, 24]].map(([x, y]) => r(x, y, 24, 11)).join('');
+        const gy = rev ? 28 : 2, ty = rev ? 2 : 13;
+        return r(2, gy, 52, 8, 1) + [[2, 0], [30, 0], [2, 12], [30, 12]].map(([x, y]) => r(x, ty + y, 24, 10)).join('');
+    }
     dashPrefsBody(flat) {
         const p = this._dashPrefs();
         const bool = (id, on) => `<span class="gen-seg gen-seg-bool"><input id="${id}" type="checkbox"${on ? ' checked' : ''}>
@@ -792,6 +800,7 @@ class General {
             ${row('DASHB_PREFS_MOVEMENT_INDICATOR', 'DASHB_PREFS_MOVEMENT_INDICATOR_DESC', bool('cbShowMovementIndicator', p.showMovementIndicator))}
             <h3 class="dp-sec">${tr('DASHB_PREFS_SECTION_HEADER_2')}</h3>
             ${row('DASHB_PREFS_LAYOUT', 'DASHB_PREFS_LAYOUT_DESC', this._dashChoice('dashLayout', [['0', 'DASHB_PREFS_LAYOUT_STACK'], ['1', 'DASHB_PREFS_LAYOUT_SIDE']], String(p.dashLayout || 0)))}
+            ${row('DASHB_PREFS_MOBILE', 'DASHB_PREFS_MOBILE_DESC', this._dashChoice('dashMobile', [['0', 'DASHB_PREFS_MOBILE_TABS'], ['1', 'DASHB_PREFS_LAYOUT_STACK']], String(p.dashMobile || 0)))}
             ${row('DASHB_PREFS_FIRST', p.dashLayout ? 'DASHB_PREFS_FIRST_DESC_SIDE' : 'DASHB_PREFS_FIRST_DESC_STACK', this._dashChoice('dashFirst', [['groups', 'SUBTAB_GROUPS'], ['devices', 'SUBTAB_DEVICES']], p.reverseDashboardColumns ? 'devices' : 'groups'))}
             ${row('DASH_ORDER_BY_ROOM', flat ? 'DASH_ORDER_BY_ROOM_OFF' : 'DASH_ORDER_BY_ROOM_ON', bool('cbDordRooms', !flat))}
             ${row('DASHB_PREFS_DEFAULT_TAB', 'DASHB_PREFS_DEFAULT_TAB_DESC', `<span class="gen-seg">
@@ -811,7 +820,7 @@ class General {
         const side = div.querySelector('input[name="dashLayout"]:checked')?.value === '1';
         const rev = div.querySelector('input[name="dashFirst"]:checked')?.value === 'devices';
         div.querySelectorAll('.dp-lay input').forEach(i => {
-            i.nextElementSibling.innerHTML = i.name === 'dashLayout' ? this._dashIco(i.value === '1', rev) : this._dashIco(side, i.value === 'devices');
+            i.nextElementSibling.innerHTML = i.name === 'dashLayout' ? this._dashIco(i.value === '1', rev) : i.name === 'dashMobile' ? this._dashMobIco(i.value === '1', rev) : this._dashIco(side, i.value === 'devices');
         });
         div.querySelector('input[name="dashFirst"]').closest('.gen-row').querySelector('.gen-row-text > span').textContent = tr(side ? 'DASHB_PREFS_FIRST_DESC_SIDE' : 'DASHB_PREFS_FIRST_DESC_STACK');
         prev.classList.toggle('is-stack', !side);
@@ -825,7 +834,7 @@ class General {
             // L'en-tête mobile n'affiche plus réseau ni durée : la valeur stockée est renvoyée telle quelle.
             headerMobileDisplay: this._dashPrefs().headerMobileDisplay,
             reverseDashboardColumns: div.querySelector('input[name="dashFirst"]:checked')?.value === 'devices',
-            dashLayout: parseInt(div.querySelector('input[name="dashLayout"]:checked')?.value, 10) || 0,
+            dashLayout: (parseInt(div.querySelector('input[name="dashLayout"]:checked')?.value, 10) || 0) | (div.querySelector('input[name="dashMobile"]:checked')?.value === '1' ? 2 : 0),
             defaultMobileTab: div.querySelector('input[name="defaultMobileTab"]:checked')?.value || 'groups',
             showRadioActivity: div.querySelector('#cbShowRadioActivity').checked,
             showMovementIndicator: div.querySelector('#cbShowMovementIndicator').checked,
@@ -834,8 +843,8 @@ class General {
         };
     }
     dashPrefsSaved(payload) {
-        this._dashboardPrefs = payload;
-        this.applyDashboardPrefs(payload);
+        this._dashboardPrefs = Object.assign({}, payload, { dashLayout: payload.dashLayout & 1, dashMobile: payload.dashLayout >> 1 & 1 });
+        this.applyDashboardPrefs(this._dashboardPrefs);
         this._homeName = payload.homeName;
         if (typeof somfy !== 'undefined') somfy.applyHomeName();
         // Contrairement à l'application au chargement (loadGeneral(), gardée à UNE seule

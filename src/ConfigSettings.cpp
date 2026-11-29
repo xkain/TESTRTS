@@ -296,7 +296,7 @@ bool ConfigSettings::load() {
   this->showMovementIndicator = pref.getBool("showMoveInd", true);
   this->dashCompact = pref.getUChar("dashCompact", 0) & 0x03;
   this->dashOrder = pref.getUChar("dashOrder", 0) & 0x03;
-  this->dashLayout = pref.getUChar("dashLayout", 0) & 0x01;
+  this->dashLayout = pref.getUChar("dashLayout", 0) & 0x03;
   this->dashHideS = pref.getULong("dashHideS", 0);
   this->dashHideG = pref.getUShort("dashHideG", 0);
   pref.getString("homeName", this->homeName, sizeof(this->homeName));
@@ -453,7 +453,7 @@ bool ConfigSettings::fromJSON(JsonObject &obj) {
     jget(obj, "showMovementIndicator", this->showMovementIndicator);
     if(obj.containsKey("dashCompact")) this->dashCompact = obj["dashCompact"].as<uint8_t>() & 0x03;
     if(obj.containsKey("dashOrder")) this->dashOrder = obj["dashOrder"].as<uint8_t>() & 0x03;
-    if(obj.containsKey("dashLayout")) this->dashLayout = obj["dashLayout"].as<uint8_t>() & 0x01;
+    if(obj.containsKey("dashLayout")) this->dashLayout = obj["dashLayout"].as<uint8_t>() & 0x03;
     jget(obj, "dashHideS", this->dashHideS);
     jget(obj, "dashHideG", this->dashHideG);
     if(obj.containsKey("homeName")) this->parseValueString(obj, "homeName", this->homeName, sizeof(this->homeName));

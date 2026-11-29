@@ -1134,6 +1134,7 @@ class Somfy {
         });
         const gCount = groups.length > 0 ? String(groups.length) : '';
         this.setColumnSummary('group', gCount, gCount, gMoving, gMixed ? 0 : gDir, gMixed);
+        document.querySelectorAll('.tab-count').forEach(el => { el.textContent = el.dataset.count === 'group' ? gCount : (shadeCards.length ? String(shadeCards.length) : ''); });
         this.syncHouseBar();
     }
     // Équipements pilotés par « Toute la maison » : volets, stores et rideaux. Le portail, la porte
@@ -1367,7 +1368,7 @@ class Somfy {
     }
     // Sous 1000 px, les colonnes Groupes et Équipements sont côte à côte dans un conteneur qui défile
     // horizontalement (main.css) : l'onglet amène la colonne, le glissement met l'onglet à jour.
-    isMobileSwipe() { return matchMedia('(max-width: 1000px)').matches; }
+    isMobileSwipe() { return matchMedia('(max-width: 1000px)').matches && !get('divHomePnl')?.classList.contains('dash-mlist'); }
     scrollMobileTab(smooth) {
         const c = get('dashboardContainer');
         if (!c || !this.isMobileSwipe()) return;
