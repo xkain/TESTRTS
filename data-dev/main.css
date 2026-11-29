@@ -1342,11 +1342,8 @@ body.is-home-welcome .container {
     position: relative;
     box-sizing: border-box;
     width: auto;
-    margin: 0 15px 8px;
-    padding: 4px;
-    border: 1px solid var(--border);
-    border-radius: var(--r-pill);
-    background: var(--surface);
+    margin: 0;
+    border-bottom: 1px solid var(--border);
 }
 
 .mobile-tabs .tab-btn {
@@ -1362,52 +1359,43 @@ body.is-home-welcome .container {
     justify-content: center;
     position: relative;
     z-index: 1;
-    height: 32px;
+    height: 48px;
     margin: 0;
     padding: 0 10px;
-    background: transparent;
+    background: none;
     border: none;
-    border-radius: var(--r-pill);
+    border-radius: 0;
     outline: none;
     cursor: pointer;
-    font-size: var(--fs-2);
-    font-weight: 600;
+    font-size: var(--fs-4);
+    font-weight: 700;
     text-transform: none;
     letter-spacing: normal;
-    color: var(--text-2);
+    color: var(--text-3);
     transition: color 0.2s ease;
 }
 
 .tab-btn:hover {
-    background: transparent;
-    color: var(--text);
+    background: none;
+    color: var(--text-2);
 }
 
 .tab-btn.active,
 .tab-btn.active:hover {
-    color: var(--on-fill-text);
+    color: var(--text);
     transform: none;
 }
 
 .mobile-tabs::after {
     content: "";
     position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc(50% - 4px);
-    border-radius: var(--r-pill);
-    background-color: var(--on-fill);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    will-change: transform;
-}
-
-.mobile-tabs:has(#tabGroups.active)::after {
-    transform: translateX(0%);
-}
-
-.mobile-tabs:has(#tabDevices.active)::after {
-    transform: translateX(100%);
+    bottom: -1px;
+    left: 0;
+    width: 50%;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--accent);
+    transform: translateX(calc(var(--tab-p, 0) * 100%));
 }
 
 /* --- 4. Conteneur deux colonnes ----------------------------------------- */
@@ -1588,14 +1576,6 @@ body.is-home-welcome .container {
     #divHomePnl.reverse-columns .mobile-tabs {
         flex-direction: row-reverse;
     }
-    /* Le soulignement suppose Groupes à gauche : ces deux règles, plus
-       spécifiques, compensent l'inversion pour qu'il reste sous le bon bouton. */
-    #divHomePnl.reverse-columns .mobile-tabs:has(#tabGroups.active)::after {
-        transform: translateX(100%);
-    }
-    #divHomePnl.reverse-columns .mobile-tabs:has(#tabDevices.active)::after {
-        transform: translateX(0%);
-    }
     /* align-items: le flex-start de la règle de base vise l'axe vertical tant que la direction
        est `row` ; ici elle bascule en `column` et le même mot gouverne la largeur. */
     /* Les deux colonnes côte à côte, une par écran : on passe de l'une à l'autre en glissant ou par
@@ -1621,8 +1601,6 @@ body.is-home-welcome .container {
         scroll-snap-stop: always;
     }
     #divHomePnl.reverse-columns .dashboard-column.column-groups { order: 2; }
-    /* Le soulignement suit le glissement : --tab-p va de 0 (premier onglet) à 1 (second). */
-    #divHomePnl .mobile-tabs::after { transform: translateX(calc(var(--tab-p, 0) * 100%)) !important; transition: none; }
     .column-header {
         display: none;
     }
@@ -1636,9 +1614,15 @@ body.is-home-welcome .container {
     #divHomePnl.no-shades .dashboard-column.column-groups .column-header {
         display: flex;
     }
+    .dashboard-split-container {
+        padding-top: 0;
+    }
     #divShadeControls,
     #divGroupControls {
         justify-content: center;
+        padding-top: 14px !important;
+        -webkit-mask-image: linear-gradient(to bottom, transparent, black 12px);
+        mask-image: linear-gradient(to bottom, transparent, black 12px);
     }
 }
 
