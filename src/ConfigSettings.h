@@ -439,6 +439,7 @@ class ConfigSettings: BaseSettings {
     // Cartes compactes du tableau de bord : bit 0 = groupes (une ligne), bit 1 = équipements (sans scène).
     uint8_t dashCompact = 0;
     uint8_t dashOrder = 0;
+    uint8_t dashLayout = 0;
     uint32_t dashHideS = 0;
     uint16_t dashHideG = 0;
     char homeName[21] = "";
