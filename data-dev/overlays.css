@@ -1632,18 +1632,18 @@ button[line].fw-sidebar-button:hover {
 .somfyShadeCtl.dcard { --dcard-tint: var(--surface-2); --dcard-tone: var(--text-2); container-type: inline-size; flex-direction: column; gap: 0; padding: 0; border-radius: 20px; box-shadow: none; background: var(--color-bg-card); }
 .dcard[data-open="true"] { --dcard-tint: color-mix(in srgb, var(--color-accent) 14%, var(--surface)); --dcard-tone: var(--color-accent); }
 :root[data-theme="light"] {
-    --dt-glass1: #ffffff; --dt-glass2: #f2f4f7; --dt-refl: rgba(255, 255, 255, .55); --dt-frame1: color-mix(in srgb, var(--surface-2), #fff 45%); --dt-frame2: var(--surface-2);
+    --dt-glass1: #c4dff6; --dt-glass2: #94bfe8; --dt-refl: rgba(255, 255, 255, .7); --dt-frame1: color-mix(in srgb, var(--surface-2), #fff 45%); --dt-frame2: var(--surface-2);
     --dt-int1: #555a62; --dt-int2: #33373d; --dt-car: #2b2f35; --dt-rod: #8b929c; --dt-tilt: #8a5cd6;
-    --dt-panel: #7a818c; --dt-stile: #6a717b; --dt-filet: #e4e7eb; --dt-wall: #f3f4f6; --dt-wall2: #d9dde2; --dt-ground: #e2e5e9;
-    --cv-slat1: #e8ebef; --cv-slat2: #bfc6cf; --cv-seam: #959eaa; --cv-lift: #fff; --cv-bar: #9ea6b1; --cv-cord: #b4bbc5; --cv-slot: #fff; --cv-fab: #e6e1d8; --cv-fab2: #d6d0c5;
-    --cv-door1: #eef0f3; --cv-door2: #cfd5dc; --cv-cur: #d8d1c4; --cv-cur2: #e9e4da; --cv-aw1: #f1ede6; --cv-aw2: color-mix(in srgb, var(--color-accent) 70%, #fff); --cv-ghost: #9aa3ad; --cv-chev: #3b3d44;
+    --dt-panel: #4a515c; --dt-stile: #3a414b; --dt-hedge: #8db57b; --dt-lawn: #b3d39c; --dt-path: #e6e0d3; --dt-wall: #f3f4f6; --dt-wall2: #d9dde2; --dt-ground: #e2e5e9;
+    --cv-slat1: #e8ebef; --cv-slat2: #bfc6cf; --cv-seam: #959eaa; --cv-lift: #fff; --cv-bar: #9ea6b1; --cv-cord: #b4bbc5; --cv-slot: #fff; --cv-fab: #8e949c; --cv-fab2: #7a8089;
+    --cv-door1: #eef0f3; --cv-door2: #cfd5dc; --cv-cur: #8b9db1; --cv-cur2: #a9b8c9; --cv-aw1: #f1ede6; --cv-aw2: color-mix(in srgb, var(--color-accent) 70%, #fff); --cv-ghost: #9aa3ad; --cv-chev: #3b3d44;
 }
 :root[data-theme="dark"] {
-    --dt-glass1: #5a6372; --dt-glass2: #4a5361; --dt-refl: rgba(255, 255, 255, .07); --dt-frame1: color-mix(in srgb, var(--surface-2), #fff 10%); --dt-frame2: var(--surface-2);
+    --dt-glass1: #375b80; --dt-glass2: #243b5b; --dt-refl: rgba(255, 255, 255, .14); --dt-frame1: color-mix(in srgb, var(--surface-2), #fff 10%); --dt-frame2: var(--surface-2);
     --dt-int1: #24272d; --dt-int2: #14161a; --dt-car: #08090b; --dt-rod: #7a8291; --dt-tilt: #b9a0f2;
-    --dt-panel: #535b68; --dt-stile: #454c58; --dt-filet: #9aa3b1; --dt-wall: #2e343e; --dt-wall2: #3d4450; --dt-ground: #1c2027;
-    --cv-slat1: #6b727c; --cv-slat2: #4c525b; --cv-seam: #3a3f47; --cv-lift: #7c838d; --cv-bar: #3a3f47; --cv-cord: #848c97; --cv-slot: #a9b3c2; --cv-fab: #5d5a55; --cv-fab2: #4a4844;
-    --cv-door1: #646b75; --cv-door2: #4b515a; --cv-cur: #5d5a55; --cv-cur2: #6c6963; --cv-aw1: #6a6862; --cv-aw2: color-mix(in srgb, var(--color-accent) 60%, #2a2f38); --cv-ghost: #c3cad3; --cv-chev: #fff;
+    --dt-panel: #232830; --dt-stile: #1a1e24; --dt-hedge: #2e4a34; --dt-lawn: #3a5a3f; --dt-path: #4d4a43; --dt-wall: #2e343e; --dt-wall2: #3d4450; --dt-ground: #1c2027;
+    --cv-slat1: #6b727c; --cv-slat2: #4c525b; --cv-seam: #3a3f47; --cv-lift: #7c838d; --cv-bar: #3a3f47; --cv-cord: #848c97; --cv-slot: #a9b3c2; --cv-fab: #737982; --cv-fab2: #5f656d;
+    --cv-door1: #646b75; --cv-door2: #4b515a; --cv-cur: #4e5b6b; --cv-cur2: #5f6d7e; --cv-aw1: #6a6862; --cv-aw2: color-mix(in srgb, var(--color-accent) 60%, #2a2f38); --cv-ghost: #c3cad3; --cv-chev: #fff;
 }
 .dcard-art { position: relative; height: 124px; overflow: hidden; background: radial-gradient(120% 100% at 50% 100%, var(--dcard-tint), var(--surface-2) 80%); cursor: pointer; transition: background .4s; }
 .dcard-art.is-drape { background: var(--surface); }

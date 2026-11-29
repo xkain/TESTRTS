@@ -43,15 +43,16 @@ const dashScene = {
     gateArt(type, pos) {
         const p = pos / 100, swing = type === 12 || type === 15, right = type === 13 || type === 16;
         const tr = 'transition:transform .4s ease-in-out', ns = 'vector-effect="non-scaling-stroke"';
-        const leaf = (x, w) => `<rect x="${x}" y="17" width="${w}" height="53" rx="1.2" fill="var(--dt-panel)"/>`
-            + Array.from({ length: 6 }, (_, i) => `<rect x="${x + 3.4}" y="${(26.5 + i * 6.6).toFixed(1)}" width="${w - 6.8}" height=".9" fill="var(--dt-filet)"/>`).join('')
+        const n = w => Math.max(3, Math.round(w / 5.5));
+        const leaf = (x, w) => `<rect x="${x}" y="17" width="${w}" height="4" fill="var(--dt-panel)"/><rect x="${x}" y="62" width="${w}" height="8" fill="var(--dt-panel)"/>`
+            + Array.from({ length: n(w) + 1 }, (_, i) => `<rect x="${(x + i * (w - 1.6) / n(w)).toFixed(2)}" y="17" width="1.6" height="53" fill="var(--dt-panel)"/>`).join('')
             + `<rect x="${x}" y="17" width="3.4" height="53" rx="1" fill="var(--dt-stile)"/><rect x="${x + w - 3.4}" y="17" width="3.4" height="53" rx="1" fill="var(--dt-stile)"/><rect x="${x}" y="17" width="${w}" height="3" rx="1" fill="var(--dt-stile)"/>`;
         const L = 11, W = 78, mid = L + W / 2;
         const leaves = swing
             ? `<g style="transform-box:fill-box;transform-origin:left center;transform:scaleX(${p});${tr}">${leaf(L, W / 2 - .6)}</g><g style="transform-box:fill-box;transform-origin:right center;transform:scaleX(${p});${tr}">${leaf(mid + .6, W / 2 - .6)}</g>`
             : `<g style="transform:translateX(${((right ? 1 : -1) * (1 - p) * (W + 14)).toFixed(1)}px);${tr}">${leaf(L, W)}</g>`;
         const wall = (x) => `<rect x="${x}" y="11" width="7.6" height="59" fill="var(--dt-wall)"/><rect x="${x}" y="11" width="7.6" height="1.6" fill="var(--dt-wall2)"/>`;
-        return `<svg class="dcard-art-svg" viewBox="0 0 100 76" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="76" fill="url(#dt-glass)"/><rect y="70" width="100" height="6" fill="var(--dt-ground)"/><path d="M0 72.6H100" stroke="var(--dt-wall2)" stroke-width="1" ${ns}/>`
+        return `<svg class="dcard-art-svg" viewBox="0 0 100 76" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="76" fill="url(#dt-glass)"/><path d="M0 52Q8 44 16 50Q24 43 33 49Q42 42 52 48Q61 41 70 48Q80 42 88 49Q95 44 100 48V70H0Z" fill="var(--dt-hedge)"/><rect y="58" width="100" height="12" fill="var(--dt-lawn)"/><path d="M40 70L46 58H54L60 70Z" fill="var(--dt-path)"/><rect y="70" width="100" height="6" fill="var(--dt-ground)"/><path d="M0 72.6H100" stroke="var(--dt-wall2)" stroke-width="1" ${ns}/>`
             + leaves + wall(0) + wall(92.4)
             + `<rect x="7.6" y="14" width="3.6" height="58" rx=".8" fill="var(--dt-stile)"/><rect x="88.8" y="14" width="3.6" height="58" rx=".8" fill="var(--dt-stile)"/></svg>`;
     }
