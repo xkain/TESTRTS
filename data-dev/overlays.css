@@ -1298,6 +1298,20 @@ button[line].fw-sidebar-button:hover {
 .dp-prev.is-rev { grid-template-columns: 1.6fr 1fr; }
 .dp-prev.is-rev [data-col="groups"] { order: 2; }
 .dp-prev.is-mv .dp-mv { box-shadow: inset 0 0 0 2px var(--color-accent); }
+.dp-prev.is-stack { grid-template-columns: minmax(0, 1fr); }
+.dp-prev.is-stack .dp-col i { height: 26px; }
+.dp-prev.is-stack [data-col="devices"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.dp-prev.is-stack [data-col="devices"] span { grid-column: 1 / -1; }
+.dp-prev.is-stack [data-col="devices"] i { height: 40px; }
+.dp-lay { display: inline-flex; flex: none; gap: 8px; }
+.dp-lay label { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 96px; padding: 8px 10px 6px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); color: var(--text-2); font-size: var(--fs-2); font-weight: 700; cursor: pointer; }
+.dp-lay input { position: absolute; opacity: 0; pointer-events: none; }
+.dp-lay label:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; color: var(--text); }
+.dp-lay label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dp-lay svg { width: 56px; height: 38px; }
+.dp-lay rect { fill: color-mix(in srgb, var(--text) 14%, transparent); }
+.dp-lay rect.g { fill: color-mix(in srgb, var(--accent) 26%, transparent); }
+.dp-lay label:has(input:checked) rect.g { fill: color-mix(in srgb, var(--accent) 55%, transparent); }
 @media (max-width: 999px) {
     .dp-prev { display: none; }
 }

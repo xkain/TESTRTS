@@ -515,7 +515,8 @@ class General {
                 // ancien) doit donc valoir true, pas false -- d'où le test sur !== false plutôt
                 // qu'une double négation.
                 showMovementIndicator: settings.showMovementIndicator !== false,
-                dashCompact: (parseInt(settings.dashCompact, 10) || 0) & 3
+                dashCompact: (parseInt(settings.dashCompact, 10) || 0) & 3,
+                dashLayout: (parseInt(settings.dashLayout, 10) || 0) & 1
             };
             this.applyDashboardPrefs(this._dashboardPrefs);
             this._homeName = (settings.homeName || '').trim();
@@ -744,6 +745,7 @@ class General {
         const homePnl = get('divHomePnl');
         if (homePnl) {
             homePnl.classList.toggle('reverse-columns', !!p.reverseDashboardColumns);
+            homePnl.classList.toggle('dash-side', p.dashLayout === 1);
             // dashCompact : bit 0 = groupes sur une ligne, bit 1 = équipements sans scène.
             homePnl.classList.toggle('dash-compact-groups', !!(p.dashCompact & 1));
             homePnl.classList.toggle('dash-compact-shades', !!(p.dashCompact & 2));
@@ -755,7 +757,25 @@ class General {
     // champ. Ici s'ajoute une raison propre au réseau : une coupure en cours de modification ne
     // doit pas laisser un sous-ensemble de champs appliqué silencieusement.
     _dashPrefs() {
-        return this._dashboardPrefs || { headerMobileDisplay: 0, reverseDashboardColumns: false, defaultMobileTab: 'groups', showRadioActivity: false, showMovementIndicator: true, dashCompact: 0 };
+        return this._dashboardPrefs || { headerMobileDisplay: 0, reverseDashboardColumns: false, defaultMobileTab: 'groups', showRadioActivity: false, showMovementIndicator: true, dashCompact: 0, dashLayout: 0 };
+    }
+    _dashChoice(name, opts, val) {
+        return `<span class="dp-lay">${opts.map(([v, k]) => `<label><input type="radio" name="${name}" value="${v}"${v === val ? ' checked' : ''}><svg viewBox="0 0 56 38" aria-hidden="true"></svg><span>${tr(k)}</span></label>`).join('')}</span>`;
+    }
+    _dashIco(side, rev) {
+        const r = (x, y, w, h, g) => `<rect${g ? ' class="g"' : ''} x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/>`;
+        let o = '';
+        if (side) {
+            const gx = rev ? 38 : 2, tx = rev ? 2 : 22;
+            [2, 14, 26].forEach(y => { o += r(gx, y, 16, 10, 1); });
+            [[0, 0], [17, 0], [0, 18], [17, 18]].forEach(([x, y]) => { o += r(tx + x, 2 + y, 15, 16); });
+        }
+        else {
+            const gy = rev ? 26 : 2, ty = rev ? 2 : 15;
+            o += r(2, gy, 52, 10, 1);
+            [0, 18, 36].forEach(x => [0, 12].forEach(y => { o += r(2 + x, ty + y, 16, 10); }));
+        }
+        return o;
     }
     dashPrefsBody(flat) {
         const p = this._dashPrefs();
@@ -771,8 +791,9 @@ class General {
             ${row('DASHB_PREFS_COMPACT_CARDS', 'DASHB_PREFS_COMPACT_CARDS_DESC', sel('selDashCompact', [[0, 'DASHB_PREFS_COMPACT_NONE'], [1, 'SUBTAB_GROUPS'], [2, 'SUBTAB_DEVICES'], [3, 'DASHB_PREFS_COMPACT_BOTH']], p.dashCompact))}
             ${row('DASHB_PREFS_MOVEMENT_INDICATOR', 'DASHB_PREFS_MOVEMENT_INDICATOR_DESC', bool('cbShowMovementIndicator', p.showMovementIndicator))}
             <h3 class="dp-sec">${tr('DASHB_PREFS_SECTION_HEADER_2')}</h3>
+            ${row('DASHB_PREFS_LAYOUT', 'DASHB_PREFS_LAYOUT_DESC', this._dashChoice('dashLayout', [['0', 'DASHB_PREFS_LAYOUT_STACK'], ['1', 'DASHB_PREFS_LAYOUT_SIDE']], String(p.dashLayout || 0)))}
+            ${row('DASHB_PREFS_FIRST', p.dashLayout ? 'DASHB_PREFS_FIRST_DESC_SIDE' : 'DASHB_PREFS_FIRST_DESC_STACK', this._dashChoice('dashFirst', [['groups', 'SUBTAB_GROUPS'], ['devices', 'SUBTAB_DEVICES']], p.reverseDashboardColumns ? 'devices' : 'groups'))}
             ${row('DASH_ORDER_BY_ROOM', flat ? 'DASH_ORDER_BY_ROOM_OFF' : 'DASH_ORDER_BY_ROOM_ON', bool('cbDordRooms', !flat))}
-            ${row('DASHB_PREFS_REVERSE_COLUMNS', 'DASHB_PREFS_REVERSE_COLUMNS_DESC', bool('cbReverseDashboardColumns', p.reverseDashboardColumns))}
             ${row('DASHB_PREFS_DEFAULT_TAB', 'DASHB_PREFS_DEFAULT_TAB_DESC', `<span class="gen-seg">
                 <label><input type="radio" name="defaultMobileTab" value="groups"${tab === 'groups' ? ' checked' : ''}><span>${tr('SUBTAB_GROUPS')}</span></label>
                 <label><input type="radio" name="defaultMobileTab" value="devices"${tab === 'devices' ? ' checked' : ''}><span>${tr('SUBTAB_DEVICES')}</span></label></span>`)}
@@ -787,7 +808,14 @@ class General {
     dashPrefsPreview(div) {
         const c = parseInt(div.querySelector('#selDashCompact').value, 10) || 0;
         const prev = div.querySelector('.dp-prev');
-        prev.classList.toggle('is-rev', div.querySelector('#cbReverseDashboardColumns').checked);
+        const side = div.querySelector('input[name="dashLayout"]:checked')?.value === '1';
+        const rev = div.querySelector('input[name="dashFirst"]:checked')?.value === 'devices';
+        div.querySelectorAll('.dp-lay input').forEach(i => {
+            i.nextElementSibling.innerHTML = i.name === 'dashLayout' ? this._dashIco(i.value === '1', rev) : this._dashIco(side, i.value === 'devices');
+        });
+        div.querySelector('input[name="dashFirst"]').closest('.gen-row').querySelector('.gen-row-text > span').textContent = tr(side ? 'DASHB_PREFS_FIRST_DESC_SIDE' : 'DASHB_PREFS_FIRST_DESC_STACK');
+        prev.classList.toggle('is-stack', !side);
+        prev.classList.toggle('is-rev', rev);
         prev.classList.toggle('is-mv', div.querySelector('#cbShowMovementIndicator').checked);
         prev.querySelector('[data-col="groups"]').classList.toggle('is-compact', c === 1 || c === 3);
         prev.querySelector('[data-col="devices"]').classList.toggle('is-compact', c === 2 || c === 3);
@@ -796,7 +824,8 @@ class General {
         return {
             // L'en-tête mobile n'affiche plus réseau ni durée : la valeur stockée est renvoyée telle quelle.
             headerMobileDisplay: this._dashPrefs().headerMobileDisplay,
-            reverseDashboardColumns: div.querySelector('#cbReverseDashboardColumns').checked,
+            reverseDashboardColumns: div.querySelector('input[name="dashFirst"]:checked')?.value === 'devices',
+            dashLayout: parseInt(div.querySelector('input[name="dashLayout"]:checked')?.value, 10) || 0,
             defaultMobileTab: div.querySelector('input[name="defaultMobileTab"]:checked')?.value || 'groups',
             showRadioActivity: div.querySelector('#cbShowRadioActivity').checked,
             showMovementIndicator: div.querySelector('#cbShowMovementIndicator').checked,

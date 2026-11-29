@@ -5794,6 +5794,20 @@ body.dash-house-off .mobile-house { display: none !important; }
     #divHomePnl .dashboard-column { flex: none !important; width: 100%; height: auto; }
     #divHomePnl .column-header { justify-content: flex-start; }
     #divHomePnl #divShadeControls, #divHomePnl #divGroupControls { overflow: visible !important; padding: 10px 0 0 !important; -webkit-mask-image: none; mask-image: none; }
+    #divHomePnl .dash-main { container: dashmain / inline-size; }
+    #divHomePnl.dash-side .dashboard-split-container { flex-direction: row; flex: 1 1 auto; min-height: 0; gap: 28px; padding-bottom: 0; }
+    #divHomePnl.dash-side.reverse-columns .dashboard-split-container { flex-direction: row-reverse; }
+    #divHomePnl.dash-side .dashboard-column { height: 100%; min-height: 0; }
+    #divHomePnl.dash-side .dashboard-column.column-groups { flex: 1 1 0 !important; min-width: 360px; max-width: 420px; }
+    #divHomePnl.dash-side .dashboard-column.column-shades { flex: 2 1 0 !important; min-width: 420px; }
+    #divHomePnl.dash-side.no-shades .dashboard-column.column-groups { max-width: none; }
+    #divHomePnl.dash-side :is(#divShadeControls, #divGroupControls) { flex: 1 1 auto; min-height: 0; overflow-y: auto !important; padding: 10px 6px 28px 0 !important; scrollbar-width: thin; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
+    @container dashmain (max-width: 880px) {
+        #divHomePnl.dash-side .dashboard-split-container { flex-direction: column; flex: none; gap: 10px; padding-bottom: 32px; }
+        #divHomePnl.dash-side.reverse-columns .dashboard-split-container { flex-direction: column-reverse; }
+        #divHomePnl.dash-side .dashboard-column:is(.column-groups, .column-shades) { flex: none !important; height: auto; min-width: 0; max-width: none; }
+        #divHomePnl.dash-side :is(#divShadeControls, #divGroupControls) { overflow: visible !important; padding: 10px 0 0 !important; -webkit-mask-image: none; mask-image: none; }
+    }
 }
 /* Tablette et mobile : puces des pièces, puis « Toute la maison » sur toute la largeur. */
 @media (max-width: 1000px) {
