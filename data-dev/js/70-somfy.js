@@ -4512,7 +4512,7 @@ class Somfy {
         const positioned = members.filter(m => !this.dryContactShadeTypes.includes(m.shadeType));
         const open = positioned.filter(m => m.position !== this.closedPosition(m.shadeType, m.flipPosition)).length;
         const moving = members.filter(m => (parseInt(m.direction, 10) || 0) !== 0).length;
-        const sum = positioned.length ? tr('IS_SUMMARY_OPEN').replace('{n}', open).replace('{t}', positioned.length) : tr('GROUP_LINKED_COUNT').replace('{n}', members.length);
+        const sum = positioned.length ? tr('IS_SUMMARY_OPEN').replace('{n}', open).replace('{t}', positioned.length) : tr('N_DEVICES').replace('{n}', members.length);
         const meta = tr('N_DEVICES').replace('{n}', members.length) + (moving ? ` · ${tr('IS_SUMMARY_MOVING').replace('{n}', moving)}` : '');
         return `<div class="sheet-mems"><div class="sheet-mems-head"><b>${sum}</b><span>${meta}</span></div>${members.map(m => this.groupSheetMemberHtml(m)).join('')}</div>`;
     }
@@ -4942,7 +4942,7 @@ class Somfy {
             document.querySelectorAll(`.somfyGroupCtl[data-groupid="${group.groupId}"]`).forEach(d => {
                 d.dataset.moving = moving ? 'true' : 'false';
                 d.dataset.direction = mixed ? 0 : dir;
-                const sum = positioned > 0 ? tr('IS_SUMMARY_OPEN').replace('{n}', open).replace('{t}', positioned) : tr('GROUP_LINKED_COUNT').replace('{n}', members.length);
+                const sum = positioned > 0 ? tr('IS_SUMMARY_OPEN').replace('{n}', open).replace('{t}', positioned) : tr('N_DEVICES').replace('{n}', members.length);
                 d.querySelectorAll('.groupctl-open').forEach(el => { el.textContent = sum; });
             });
             if (!moving) this.refreshCardSheet('group', group.groupId);
@@ -5518,7 +5518,7 @@ class Somfy {
 
                 let memberCount = typeof group.linkedShades !== 'undefined' ? group.linkedShades.length : 0;
                 let isSunActive = (group.flags & 0x01) ? 'true' : 'false';
-                let equipmentText = tr('GROUP_LINKED_COUNT').replace('{n}', memberCount);
+                let equipmentText = tr('N_DEVICES').replace('{n}', memberCount);
 
                 divCtl += this.dashGroupHtml(group, roomId === 0 || roomId === room.roomId, equipmentText, isSunActive);
             }
@@ -5644,7 +5644,7 @@ class Somfy {
         const room = g('selGroupRoom').selectedOptions[0]?.text || tr('HOME');
         const n = ((this._grpData && this._grpData.linkedShades) || []).length;
         g('somfyGroupHeaderTitle').textContent = isNew ? tr('GROUP_CREATE_TITLE') : tr('GROUP_LABEL');
-        g('somfyGroupHeaderDesc').textContent = isNew ? tr('GROUP_CREATE_DESC') : `${room} · ${tr('GROUP_LINKED_COUNT').replace('{n}', n)}`;
+        g('somfyGroupHeaderDesc').textContent = isNew ? tr('GROUP_CREATE_DESC') : `${room} · ${tr('N_DEVICES').replace('{n}', n)}`;
         g('grpChipRoom').textContent = room;
         g('grpChipRadio').textContent = `${this.frameProtoLabel(parseInt(g('selGroupProto').value, 10))} · ${g('selGroupBitLength').value} bits · ID ${g('fldGroupAddress').value}`;
     }

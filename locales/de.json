@@ -713,7 +713,6 @@
     "GROUP_CREATE_TITLE": "Gruppe erstellen",
     "GROUP_CREATE_DESC": "Basisparameter speichern, um Ihre Gruppe zu erstellen",
     "GROUP_ID": "Gruppen-ID",
-    "GROUP_LINKED_COUNT": "{n} verknüpfte(s) Gerät(e)",
     "GROUP_LED_FEEDBACK_DESC": "Lässt die Status-LED einmal pro Gruppenbefehl aufblinken",
     "GROUP_ID_DESC": "Die Gruppe hat eine eigene Adresse: Jedes angelernte Gerät kennt sie. Eine Änderung erfordert erneutes Anlernen.",
     "GROUP_DELETE_DESC": "Das Löschen der Gruppe löscht ihre Geräte nicht: Sie bleiben einzeln steuerbar. Entfernen Sie sie zuerst aus der Gruppe.",

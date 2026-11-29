@@ -713,7 +713,6 @@
     "GROUP_CREATE_TITLE": "Create a group",
     "GROUP_CREATE_DESC": "Save basic parameters to create your group",
     "GROUP_ID": "Group ID",
-    "GROUP_LINKED_COUNT": "{n} linked device(s)",
     "GROUP_LED_FEEDBACK_DESC": "Flash the status LED once per group command",
     "GROUP_ID_DESC": "The group has its own address: every paired device has learned it. Changing it means pairing them again.",
     "GROUP_DELETE_DESC": "Deleting the group does not delete its devices: they stay controllable one by one. Remove them from the group first.",
