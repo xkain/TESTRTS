@@ -5837,19 +5837,8 @@ body.dash-house-off .mobile-house { display: none !important; }
 #divHomePnl .card-li em.sig-medium { color: var(--color-signal-medium); }
 #divHomePnl .card-li em.sig-bad { color: var(--color-signal-bad); }
 #divHomePnl .card-li em.sig-unknown { color: var(--color-text-secondary); }
-#divHomePnl .card-member { display: grid; grid-template-columns: 22px minmax(0, 1fr) 80px 38px; align-items: center; gap: 8px; font-size: 0.8em; color: var(--color-text-main); }
-#divHomePnl .card-member .somfy-shade-icon { width: 22px; height: 22px; }
-#divHomePnl .card-member span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#divHomePnl .card-member .card-member-name { display: flex; align-items: center; gap: 4px; min-width: 0; }
-#divHomePnl .card-member-name b { font-weight: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#divHomePnl .card-member-name svg { flex: none; width: 12px; height: 12px; fill: var(--color-warning); color: var(--color-warning); }
-#divHomePnl .card-member em { font-style: normal; text-align: right; color: var(--color-text-secondary); }
-#divHomePnl .card-bar { height: 4px; border-radius: 4px; background: var(--color-control-bg); overflow: hidden; }
-#divHomePnl .card-bar i { display: block; height: 100%; background: var(--color-accent); }
 #divHomePnl .card-sheet-back { flex: none; display: grid; place-items: center; width: 40px; height: 40px; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: var(--radius-full); background: var(--color-bg-nav-row); color: var(--color-accent); cursor: pointer; }
 #divHomePnl .card-sheet-back svg { width: 22px; height: 22px; fill: currentColor; }
-#divHomePnl .card-sheet .group-icon-wrapper { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--radius-icon-badge); background: var(--color-accent-transp-80); color: var(--color-accent); }
-#divHomePnl .card-sheet .group-icon-wrapper svg { width: 60%; height: 60%; }
 #divHomePnl .card-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px calc(20px + env(safe-area-inset-bottom, 0px)); }
 #divHomePnl .card-sheet-pane { display: flex; flex-direction: column; gap: 16px; }
 #divHomePnl .card-sheet-pane[hidden] { display: none; }
@@ -5967,6 +5956,32 @@ body.dash-house-off .mobile-house { display: none !important; }
 #divHomePnl .cover-my-clear-btn { align-self: center; width: auto; height: 44px; margin: 0; padding: 0 12px; border: 0; background: transparent; color: var(--danger, var(--color-danger)); font-size: .875em; font-weight: 700; text-transform: none; letter-spacing: normal; }
 #divHomePnl .cover-my-clear-btn:hover { background: transparent; color: var(--danger, var(--color-danger)); transform: none; }
 #divHomePnl .sheet-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#divHomePnl .sheet-acts.is-two { grid-template-columns: repeat(2, 1fr); }
+#divHomePnl .cover-btns .button-sunflag { flex: 0 0 56px; }
+#divHomePnl .sheet-mems { overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }
+#divHomePnl .sheet-mems-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 12px 14px 6px; }
+#divHomePnl .sheet-mems-head b { flex: none; font-size: 1.05em; font-weight: 800; white-space: nowrap; }
+#divHomePnl .sheet-mems-head span { font-size: .8em; font-weight: 600; text-align: right; color: var(--text-2); }
+#divHomePnl .sheet-mem { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; margin: 0; padding: 10px 12px 10px 10px; border: 0; border-top: 1px solid var(--divider, var(--border)); border-radius: 0; background: transparent; color: var(--text); font: inherit; text-align: left; text-transform: none; letter-spacing: normal; cursor: pointer; }
+#divHomePnl .sheet-mem:hover { background: color-mix(in srgb, var(--text) 4%, transparent); color: var(--text); transform: none; }
+#divHomePnl .sheet-mem-art { position: relative; flex: none; width: 58px; height: 44px; overflow: hidden; border-radius: 10px; background: var(--surface-2); }
+#divHomePnl .sheet-mem-art[data-open="true"] { background: radial-gradient(120% 100% at 50% 100%, color-mix(in srgb, var(--color-accent) 14%, var(--surface)), var(--surface-2) 80%); }
+#divHomePnl .sheet-mem-art.is-drape { background: var(--surface); }
+#divHomePnl .sheet-mem-art .cover-fx { position: absolute; inset: 0; width: 100%; height: 100%; }
+#divHomePnl .sheet-mem-art .dcard-art-back::after { border-width: 3px; border-radius: 8px 8px 0 0; }
+#divHomePnl .sheet-mem-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+#divHomePnl .sheet-mem-line { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+#divHomePnl .sheet-mem-line b { flex: 1; min-width: 0; font-size: .92em; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#divHomePnl .sheet-mem-line svg { flex: none; align-self: center; width: 14px; height: 14px; fill: var(--color-warning); }
+#divHomePnl .sheet-mem-line em { flex: none; font-size: .8em; font-style: normal; font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
+#divHomePnl .sheet-mem.is-move .sheet-mem-line em { color: var(--color-accent); }
+#divHomePnl .sheet-mem-room { font-size: .75em; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#divHomePnl .sheet-mem-bar { display: block; height: 6px; margin-top: 3px; overflow: hidden; border-radius: 3px; background: var(--color-control-bg); }
+#divHomePnl .sheet-mem-bar i { display: block; height: 100%; background: var(--color-accent); }
+#divHomePnl .sheet-mem.is-move .sheet-mem-bar i { animation: sheetMemPulse 1.4s ease-in-out infinite; }
+@keyframes sheetMemPulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { #divHomePnl .sheet-mem.is-move .sheet-mem-bar i { animation: none; } }
+#divHomePnl .sheet-mem-chev { flex: none; width: 16px; height: 16px; fill: currentColor; color: var(--text-3); }
 #divHomePnl .sheet-act-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; width: auto; min-height: 44px; margin: 0; padding: 4px 0; border: 0; background: transparent; color: var(--text-2); font-size: .75em; font-weight: 600; text-transform: none; letter-spacing: normal; }
 #divHomePnl .sheet-act-btn:hover { background: transparent; color: var(--text); transform: none; }
 #divHomePnl .sheet-act-btn span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--surface-2); color: var(--accent); }
@@ -5994,7 +6009,6 @@ body.dash-house-off .mobile-house { display: none !important; }
 @media (prefers-reduced-motion: reduce) { #divHomePnl .cover-dir g { animation: none; } }
 #divHomePnl .card-sheet-hero { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 #divHomePnl .card-sheet-hero > .somfy-shade-icon { width: 140px; height: 140px; }
-#divHomePnl .card-sheet-hero .group-icon-wrapper { width: 110px; height: 110px; margin-bottom: 8px; border-radius: 28px; }
 #divHomePnl .card-sheet-state { font-size: 1.4em; font-weight: 600; color: var(--color-text-main); }
 #divHomePnl .card-sheet-state .val-pos { color: inherit; }
 #divHomePnl .card-sheet:is([data-direction="1"], [data-direction="-1"]) .card-sheet-state .val-pos { color: var(--color-accent); }
@@ -6015,19 +6029,6 @@ body.dash-house-off .mobile-house { display: none !important; }
 #divHomePnl .card-sheet :is(.card-li svg, .sheet-li-ico) { flex: none; width: 18px; height: 18px; fill: var(--color-text-secondary); color: var(--color-text-secondary); }
 #divHomePnl .card-sheet .card-li span { flex: 1; min-width: 0; }
 #divHomePnl .card-sheet .card-empty { font-size: 0.8em; }
-#divHomePnl .card-sheet .sheet-opt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 12px; border-radius: var(--radius-btn); border: 1px solid var(--color-border); background: var(--color-bg-row); }
-#divHomePnl .card-sheet .sheet-opt-txt { flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-#divHomePnl .card-sheet .sheet-opt-txt span { font-size: 0.9em; color: var(--color-text-main); }
-#divHomePnl .card-sheet .sheet-opt-txt em { font-size: 0.76em; font-style: normal; line-height: 1.35; color: var(--color-text-secondary); }
-/* La ligne a déjà le fond --surface-2 du rail : sans ça le rail disparaît. */
-#divHomePnl .card-sheet .sheet-opt .gen-seg { background: var(--surface); }
-#divHomePnl .card-sheet .sheet-links { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-#divHomePnl .card-sheet .sheet-link-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: auto; min-width: 0; height: 42px; margin: 0; padding: 0 10px; border-radius: var(--radius-btn); border: 1px solid var(--color-control-border); background: var(--color-control-bg); color: var(--color-text-main); font-size: 0.85em; font-weight: 600; text-transform: none; letter-spacing: normal; cursor: pointer; }
-#divHomePnl .card-sheet .sheet-link-btn:hover { background: var(--color-control-bg-hover); }
-#divHomePnl .card-sheet .sheet-link-btn svg { flex: none; width: 18px; height: 18px; fill: currentColor; }
-#divHomePnl .card-sheet .sheet-link-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#divHomePnl .card-sheet .card-member { cursor: pointer; padding: 4px 0; }
-#divHomePnl .card-sheet-hint { margin: 0; font-size: 0.78em; line-height: 1.45; color: var(--color-text-secondary); }
 /* Coque Panneau (overlays.css). fitCardSheetHeight() fige le corps pour la feuille du bas mobile ;
    le panneau latéral le laisse remplir la hauteur. */
 @media (min-width: 768px) {

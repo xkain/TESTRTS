@@ -4428,21 +4428,6 @@ class Somfy {
         if (body) body.scrollTop = 0;
         this.renderCardSheet();
     }
-    // Tuiles résumé de la fiche : un réglage, sa valeur ; le toucher ouvre la sous-vue ou l'éditeur.
-    cardSheetRowsHtml(rows) {
-        return `<div class="sheet-tiles">${rows.map(r => `<button type="button" class="sheet-tile${r.warn ? ' is-warn' : ''}" onclick="${r.go}"><span class="sheet-tile-icon"><svg><use href="#${r.icon}"></use></svg></span><b>${tr(r.label)}</b>${r.val ? `<span class="sheet-tile-val">${r.val}</span>` : ''}</button>`).join('')}</div>`;
-    }
-    cardSheetRoomName(item) {
-        return escHtml((_rooms.find(r => r.roomId === item.roomId) || { name: '' }).name);
-    }
-    groupSheetRowsHtml(group) {
-        const id = group.groupId, edit = (t) => `somfy.closeCardSheet(); somfy.openCardEditor('group', ${id}, ${t});`;
-        return this.cardSheetRowsHtml([
-            { icon: 'svg-list', label: 'SUBTAB_DEVICES', val: String((group.linkedShades || []).length), go: 'somfy.cardSheetTab(1);' },
-            { icon: 'svg-edit', label: 'NAME_AND_ROOM', val: this.cardSheetRoomName(group), go: edit(0) },
-            { icon: 'svg-eyeOn', label: 'OPTION', go: 'somfy.cardSheetTab(2);' },
-        ]);
-    }
     renderCardSheet() {
         const cs = this._cardSheet;
         const ov = document.querySelector('#divHomePnl > .side-panel-overlay:not([data-closing])');
@@ -4457,7 +4442,7 @@ class Somfy {
         const top = prev ? prev.scrollTop : 0;
         const room = (_rooms.find(r => r.roomId === item.roomId) || { name: '' }).name;
         ov.innerHTML = `<aside class="side-panel card-sheet" role="dialog" aria-modal="true" ${isShade ? `data-shadeid="${item.shadeId}" data-tilt="${item.tiltType || 0}" data-direction="${item.direction || 0}"` : `data-groupid="${item.groupId}"`}>
-        ${panelHead({ media: isShade ? false : '<svg><use href="#svg-group"></use></svg>', obj: isShade ? 'equipement' : 'groupe', title: escHtml(item.name), desc: room ? escHtml(room) : '', close: true, tools: isShade && !cs.tab ? this.shadeSheetToolsHtml(item) : '',
+        ${panelHead({ media: isShade ? false : '<svg><use href="#svg-group"></use></svg>', obj: isShade ? 'equipement' : 'groupe', title: escHtml(item.name), desc: room ? escHtml(room) : '', close: true, tools: cs.tab ? '' : isShade ? this.shadeSheetToolsHtml(item) : this.groupSheetToolsHtml(item),
             lead: cs.tab ? `<button type="button" class="card-sheet-back" title="${tr('BT_GO_BACK')}" onclick="somfy.cardSheetTab(0);"><svg><use href="#svg-arrowLeft"></use></svg></button>` : '' })}
         <div class="card-sheet-body">${tabs.map((t, i) => `<div class="card-sheet-pane"${i === cs.tab ? '' : ' hidden'}>${t.html}</div>`).join('')}</div>
         </aside>`;
@@ -4471,11 +4456,13 @@ class Somfy {
         return [{ icon: 'svg-ctl', label: 'RADIO_COMMAND', html: this.shadeSheetControlsHtml(shade), bind: (pane) => { this.bindShadeCmdButtons(pane); coverCtl.mount(pane); } }];
     }
     groupSheetTabs(group) {
-        return [
-            { icon: 'svg-ctl', label: 'RADIO_COMMAND', html: this.groupSheetControlsHtml(group) },
-            { icon: 'svg-list', label: 'SUBTAB_DEVICES', html: this.groupSheetMembersHtml(group) },
-            { icon: 'svg-eyeOn', label: 'OPTION', html: `${this.cardSheetPrefsHtml('group', group.groupId, '')}${this.cardSheetActionsHtml('group', group.groupId)}`, bind: (pane) => this.bindCardSheetPrefs(pane, 'group', group.groupId) }
-        ];
+        return [{ icon: 'svg-ctl', label: 'RADIO_COMMAND', html: this.groupSheetControlsHtml(group), bind: (pane) => this.drawSheetMembers(pane) }];
+    }
+    drawSheetMembers(root) {
+        root.querySelectorAll('.sheet-mem').forEach(row => {
+            const sh = (this.shades || []).find(x => x.shadeId === parseInt(row.dataset.shadeid, 10));
+            if (sh) this.dashDrawArt(row.querySelector('.sheet-mem-art'), sh);
+        });
     }
     shadeSheetControlsHtml(shade) {
         const id = shade.shadeId;
@@ -4493,54 +4480,43 @@ class Somfy {
         <div class="card-sheet-buttons">${buttons}</div>
         ${this.shadeSheetLowerHtml(shade)}`;
     }
-    sheetOptRow(label, desc, control) {
-        return `<div class="sheet-opt"><div class="sheet-opt-txt"><span>${tr(label)}</span><em>${tr(desc)}</em></div>${control}</div>`;
-    }
-    sheetSwitch(attr, on) {
-        return `<span class="gen-seg gen-seg-bool"><input type="checkbox" ${attr}${on ? ' checked' : ''}><span class="gen-seg-yes">${tr('BT_YES')}</span><span class="gen-seg-no">${tr('BT_NO')}</span></span>`;
-    }
-    cardSheetPrefsHtml(kind, id, extra) {
-        const prefs = this.cardUIPrefs(kind, id);
-        const sw = (key, label, desc) => this.sheetOptRow(label, desc, this.sheetSwitch(`data-cardpref="${key}" aria-label="${escAttr(tr(label))}"`, prefs[key]));
-        return `<div class="card-block"><div class="card-block-head"><span>${tr('CARD_DISPLAY')}</span></div>${extra}${sw('confirm', 'CARD_OPT_CONFIRM', 'CARD_OPT_CONFIRM_DESC')}</div>`;
-    }
-    bindCardSheetPrefs(pane, kind, id) {
-        pane.querySelectorAll('[data-cardpref]').forEach(chk => {
-            chk.onchange = () => this.setCardUIPrefs(kind, id, { [chk.dataset.cardpref]: chk.checked });
-        });
-    }
-    cardSheetActionsHtml(kind, id) {
-        return `<div class="card-block"><div class="card-block-head"><span>${tr('CARD_SHORTCUTS')}</span></div>
-        <div class="sheet-links">
-        <button type="button" class="sheet-link-btn" onclick="somfy.closeCardSheet(); somfy.openVirtualRemote('${kind}', ${id});"><svg><use href="#svg-remote"></use></svg><span>${tr('SUBTAB_VIRTUAL_REMOTE_S')}</span></button>
-        <button type="button" class="sheet-link-btn" onclick="somfy.closeCardSheet(); somfy.openAddScheduleInline('${kind}', ${id});"><svg><use href="#svg-schedule"></use></svg><span>${tr('CARD_ADD_SCHEDULE')}</span></button>
-        ${kind === 'shade' ? `<button type="button" class="sheet-link-btn" onclick="somfy.openCardRadioLog(${id});"><svg><use href="#svg-wave"></use></svg><span>${tr('SUBTAB_LOGS')}</span></button>` : ''}
-        </div></div>
-        <p class="card-sheet-hint">${tr('CARD_PREFS_LOCAL_HINT')}</p>`;
+    groupSheetToolsHtml(group) {
+        const id = group.groupId, edit = (t) => `somfy.closeCardSheet(); somfy.openCardEditor('group', ${id}, ${t});`;
+        const item = (js, icon, key, extra = '') => `<div class="dropdown-item" role="menuitem" onclick="this.parentElement.classList.remove('show'); ${js}"><svg><use href="#${icon}"></use></svg>${tr(key)}${extra}</div>`;
+        const confirm = this.cardUIPrefs('group', id).confirm;
+        return `<button type="button" class="genmod-close" aria-label="${escAttr(tr('SUBTAB_SETTINGS'))}" title="${escAttr(tr('SUBTAB_SETTINGS'))}" onclick="${edit(0)}"><svg><use href="#svg-tabSettings"></use></svg></button>
+        <div class="overlayHeader-dropdown-container card-sheet-menu" onclick="event.stopPropagation();"><button type="button" class="genmod-close" aria-label="${escAttr(tr('OPTION'))}" aria-haspopup="menu" onclick="somfy.toggleTileMenu(this);"><svg><use href="#svg-menuVertical"></use></svg></button>
+        <div class="overlayHeader-dropdown-menu" role="menu">
+        ${item(edit(0), 'svg-edit', 'NAME_AND_ROOM')}${item(edit(1), 'svg-list', 'SUBTAB_DEVICES')}${item(edit(2), 'svg-schedule', 'SUBTAB_SCHEDULES')}
+        <div class="dropdown-item" role="menuitemcheckbox" aria-checked="${confirm}" onclick="this.parentElement.classList.remove('show'); somfy.setCardUIPrefs('group', ${id}, { confirm: ${!confirm} }); somfy.renderCardSheet();"><svg><use href="#svg-check"></use></svg>${tr('CARD_OPT_CONFIRM')}<b>${tr(confirm ? 'BT_YES' : 'BT_NO')}</b></div>
+        </div></div>`;
     }
     groupSheetControlsHtml(group) {
-        const id = group.groupId;
-        const members = (group.linkedShades || []).map(m => (this.shades || []).find(x => x.shadeId === m.shadeId) || m);
-        const positioned = members.filter(m => !this.dryContactShadeTypes.includes(m.shadeType));
-        const open = positioned.filter(m => m.position !== this.closedPosition(m.shadeType, m.flipPosition)).length;
-        const summary = positioned.length ? tr('IS_SUMMARY_OPEN').replace('{n}', open).replace('{t}', positioned.length) : tr('GROUP_LINKED_COUNT').replace('{n}', members.length);
-        const btn = (cmd, title) => `<div class="button-outline cmd-button btn-somfy-svg animScale" data-cmd="${cmd}" data-groupid="${id}" title="${tr(title)}" onclick="somfy.cardGroupCommand(${id}, '${cmd}');"><svg><use href="#svg-${cmd}"></use></svg></div>`;
-        return `<div class="card-sheet-hero">
-        <div class="group-icon-wrapper"><svg><use href="#svg-group"></use></svg></div>
-        <span class="card-sheet-state">${summary}</span>
-        </div>
-        <div class="card-sheet-buttons">${btn('up', 'BT_OPEN')}${btn('my', 'BT_MY')}${btn('down', 'BT_CLOSE')}<div class="button-outline cmd-button btn-somfy-svg animScale button-sunflag" data-cmd="sunflag" data-groupid="${id}" data-on="${(group.flags & 0x01) ? 'true' : 'false'}" style="${group.sunSensor ? '' : 'display:none'}" title="${tr('VR_SUN_FLAG')}" onclick="somfy.sendGroupCommand(${id}, makeBool(this.dataset.on) ? 'flag' : 'sunflag');"><svg><use href="#svg-sun"></use></svg></div></div>
-        ${this.groupSheetRowsHtml(group)}
+        const id = group.groupId, edit = (t) => `somfy.closeCardSheet(); somfy.openCardEditor('group', ${id}, ${t});`;
+        const btn = (cmd, key, inner) => `<button type="button" class="cmd-button cover-btn" data-cmd="${cmd}" data-groupid="${id}" aria-label="${escAttr(tr(key))}" onclick="somfy.cardGroupCommand(${id}, '${cmd}');">${inner}</button>`;
+        const sun = group.sunSensor ? `<button type="button" class="cmd-button cover-btn button-sunflag" data-cmd="sunflag" data-groupid="${id}" data-on="${(group.flags & 0x01) ? 'true' : 'false'}" aria-label="${escAttr(tr('VR_SUN_FLAG'))}" title="${escAttr(tr('VR_SUN_FLAG'))}" onclick="somfy.sendGroupCommand(${id}, makeBool(this.dataset.on) ? 'flag' : 'sunflag');"><svg><use href="#svg-sun"></use></svg></button>` : '';
+        const act = (js, icon, key) => `<button type="button" class="sheet-act-btn" onclick="${js}"><span><svg><use href="#${icon}"></use></svg></span>${tr(key)}</button>`;
+        const row = (label, val, js) => `<button type="button" class="sheet-state-row" onclick="${js}"><span>${label}</span><b>${val}<svg class="sheet-state-chev"><use href="#svg-arrowRight"></use></svg></b></button>`;
+        return `<div class="cover-btns">${btn('up', 'BT_OPEN', `<svg><use href="#svg-up"></use></svg><span>${tr('BT_OPEN')}</span>`)}${btn('my', 'BT_MY', '<span class="cover-my-rest"><svg><use href="#svg-my"></use></svg></span>')}${btn('down', 'BT_CLOSE', `<svg><use href="#svg-down"></use></svg><span>${tr('BT_CLOSE')}</span>`)}${sun}</div>
+        ${this.groupSheetMembersHtml(group)}
+        <div class="sheet-acts is-two">${act(`somfy.closeCardSheet(); somfy.openVirtualRemote('group', ${id});`, 'svg-remote', 'SUBTAB_VIRTUAL_REMOTE_S')}${act(`somfy.closeCardSheet(); somfy.openAddScheduleInline('group', ${id});`, 'svg-schedule', 'SUBTAB_SCHEDULES')}</div>
+        <div class="card-block"><div class="card-block-head"><span>${tr('CARD_INFO')}</span></div><div class="sheet-state">${row(tr('SUBTAB_DEVICES'), String((group.linkedShades || []).length), edit(1))}${row(tr('PROTOCOL'), `${escHtml(this.frameProtoLabel(group.proto))} · ${group.bitLength} bits`, edit(0))}</div></div>
         ${this.cardSchedulesHtml('group', id)}`;
     }
     groupSheetMembersHtml(group) {
         const members = (group.linkedShades || []).map(m => (this.shades || []).find(x => x.shadeId === m.shadeId) || m);
-        const rows = members.map(m => {
-            const st = this.shadeTypes.find(x => x.type === m.shadeType) || { ico: 'svg-window-shade' };
-            const p = m.flipPosition ? 100 - m.position : m.position;
-            return `<div class="card-member" onclick="somfy.openCardSheet('shade', ${m.shadeId});"><svg class="somfy-shade-icon" data-shadeid="${m.shadeId}" style="--shade-position:${p}; --fpos:${p}%; --shade-tilt:${m.tiltType ? m.tiltPosition : 0}"><use href="#${st.ico}"></use></svg><span class="card-member-name"><b>${escHtml(m.name)}</b>${m.sunSensor && (m.flags & 0x01) ? `<svg><title>${tr('VR_SUN_FLAG')}</title><use href="#svg-sun"></use></svg>` : ''}</span><div class="card-bar"><i style="width:${m.position}%"></i></div><em>${m.position}%</em></div>`;
-        }).join('');
-        return `<div class="card-block"><div class="card-block-head"><span>${tr('GROUP_LINKED_S')}</span></div>${rows || `<div class="card-empty">${tr('GROUP_LINKED_COUNT').replace('{n}', 0)}</div>`}</div>`;
+        const positioned = members.filter(m => !this.dryContactShadeTypes.includes(m.shadeType));
+        const open = positioned.filter(m => m.position !== this.closedPosition(m.shadeType, m.flipPosition)).length;
+        const moving = members.filter(m => (parseInt(m.direction, 10) || 0) !== 0).length;
+        const sum = positioned.length ? tr('IS_SUMMARY_OPEN').replace('{n}', open).replace('{t}', positioned.length) : tr('GROUP_LINKED_COUNT').replace('{n}', members.length);
+        const meta = tr('N_DEVICES').replace('{n}', members.length) + (moving ? ` · ${tr('IS_SUMMARY_MOVING').replace('{n}', moving)}` : '');
+        return `<div class="sheet-mems"><div class="sheet-mems-head"><b>${sum}</b><span>${meta}</span></div>${members.map(m => this.groupSheetMemberHtml(m)).join('')}</div>`;
+    }
+    groupSheetMemberHtml(m) {
+        const p = m.flipPosition ? 100 - m.position : m.position, moving = (parseInt(m.direction, 10) || 0) !== 0;
+        const room = (_rooms.find(r => r.roomId === m.roomId && r.roomId !== 0) || { name: '' }).name;
+        const sun = m.sunSensor && (m.flags & 0x01) ? `<svg><title>${tr('VR_SUN_FLAG')}</title><use href="#svg-sun"></use></svg>` : '';
+        return `<button type="button" class="sheet-mem${moving ? ' is-move' : ''}" data-shadeid="${m.shadeId}" onclick="somfy.openCardSheet('shade', ${m.shadeId});"><span class="sheet-mem-art${dashScene.tileArtClass(m.shadeType)}" data-open="${this.dashIsOpen(m) ? 'true' : 'false'}">${dashScene.tileArt(m, p)}</span><span class="sheet-mem-txt"><span class="sheet-mem-line"><b>${escHtml(m.name)}</b>${sun}<em>${escHtml(this.shadeStateText(m))}${m.tiltType ? ` · ${m.tiltPosition} %` : ''}</em></span>${room ? `<span class="sheet-mem-room">${escHtml(room)}</span>` : ''}<span class="sheet-mem-bar"><i style="width:${m.position}%"></i></span></span><svg class="sheet-mem-chev"><use href="#svg-arrowRight"></use></svg></button>`;
     }
     openCardEditor(kind, id, tab) {
         const slug = tab === undefined ? '' : genTabSlug(kind === 'shade' ? 'shdTabs' : 'grpTabs', tab);
@@ -4917,6 +4893,11 @@ class Somfy {
         coverCtl.kick();
         if ((parseInt(state.direction, 10) || 0) === 0 && (parseInt(state.tiltDirection, 10) || 0) === 0) this.refreshCardSheet('shade', sId);
         this.syncGroupMovement(sId);
+        document.querySelectorAll(`.card-sheet .sheet-mem[data-shadeid="${sId}"]`).forEach(row => {
+            const sh = cached || state;
+            row.outerHTML = this.groupSheetMemberHtml(sh);
+            document.querySelectorAll(`.card-sheet .sheet-mem[data-shadeid="${sId}"] .sheet-mem-art`).forEach(a => this.dashDrawArt(a, sh));
+        });
         // Après syncGroupMovement : le récapitulatif lit les data-moving/data-direction que celui-ci
         // vient de poser sur les cartes groupe.
         this.queueColumnSummary();
