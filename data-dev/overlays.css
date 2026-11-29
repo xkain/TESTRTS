@@ -1284,13 +1284,11 @@ button[line].fw-sidebar-button:hover {
 }
 
 /* =======================================================================
- *  FENÊTRE AFFICHAGE DU TABLEAU DE BORD (#divDashboardPrefsOverlay, 40-general.js)
+ *  ONGLET AFFICHAGE DE LA FENÊTRE PERSONNALISER (#divDashOrder, 40-general.js)
  *  Rangées gen-row et sélecteurs Oui/Non de la page Général ; aperçu dans la colonne d'identité.
  *  ======================================================================= */
-#divDashboardPrefsOverlay .genmod-body { gap: 2px; padding: 20px 28px; }
 .dp-sec { margin: 18px 0 4px; font-size: var(--fs-1); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .dp-sec:first-child { margin-top: 0; }
-#divDashboardPrefsOverlay .gen-row + .gen-row { border-top: 1px solid var(--divider); }
 .dp-sel { flex: none; min-width: 12em; }
 .dp-prev { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; width: 100%; }
 .dp-col { display: flex; flex-direction: column; gap: 6px; }
@@ -1305,11 +1303,27 @@ button[line].fw-sidebar-button:hover {
 }
 
 /* =======================================================================
- *  FENÊTRE ORDRE DU TABLEAU DE BORD (#divDashOrder, 70-somfy.js)
- *  Badges compacts à glisser par section (pièces, groupes, équipements).
+ *  FENÊTRE PERSONNALISER LE TABLEAU DE BORD (#divDashOrder, 70-somfy.js)
+ *  Onglets Ordre / Affichage dans la bande de section ; badges compacts à glisser par section.
  *  ======================================================================= */
 #divDashOrder .genmod-body { gap: 2px; padding: 20px 28px; }
 #divDashOrder .gen-row + .gen-row { border-top: 1px solid var(--divider); }
+#divDashOrder .genmod-head { padding-top: 16px; }
+.dord-tabs { display: flex; gap: 26px; align-self: stretch; }
+.dord-tab { flex: none; width: auto; min-height: 0; margin: 0 0 -15px; padding: 4px 0 13px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--text-3); font-size: var(--fs-4); font-weight: 700; text-transform: none; letter-spacing: 0; }
+.dord-tab:hover { background: none; color: var(--text-2); }
+.dord-tab[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--text); }
+.dord-pane { display: flex; flex-direction: column; gap: 2px; }
+.dord-pane[hidden] { display: none; }
+@media (max-width: 999px) {
+    #divDashOrder .genmod-state { display: none; }
+}
+@media (max-width: 767px) {
+    #divDashOrder .genmod-head { display: flex; padding: 10px 16px 14px; }
+    #divDashOrder .genmod-head .genmod-close { display: none; }
+    .dord-tabs { flex: 1; gap: 0; }
+    .dord-tab { flex: 1; min-height: 44px; text-align: center; }
+}
 .dord-sec { display: flex; align-items: center; gap: 8px; margin-top: 22px; }
 .dord-sec::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cat); }
 .dord-sec small { font-weight: 600; letter-spacing: 0; }

@@ -425,7 +425,7 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
    même le temps d'un chargement de feuille de style. */
 
 /* Indicateur logiciel d'activité radio RTS / mouvement (general.showRadioActivity, cf.
-   applyDashboardPrefs() + DashboardPrefsOverlay() dans 40-general.js). Un seul élément partagé
+   applyDashboardPrefs() + dashPrefsBody() dans 40-general.js). Un seul élément partagé
    dans .top-bar-right (desktop) et .mobile-status-cluster (mobile) : pas de #id unique, on cible
    la classe pour piloter les deux d'un coup. Masqué par défaut -- ne redevient visible que si
    applyDashboardPrefs() a posé [data-show-radio-activity="on"] sur <html>. */

@@ -1336,7 +1336,7 @@ class Somfy {
     // porter son propre bouton (pas de bouton dans un bouton), c'est donc lui qui enchaîne les deux
     // gestes, ce qui tombe bien : sur mobile, aller voir ce qui bouge demande de toute façon de
     // basculer sur la colonne d'abord. Les appels automatiques (defaultMobileTab au chargement, et
-    // après Appliquer dans DashboardPrefsOverlay -- cf. 40-general.js) ne passent rien et ne
+    // après Enregistrer dans somfy.openDashOrder()) ne passent rien et ne
     // déclenchent donc aucun défilement surprise.
     switchMobileTab(tab, fromUser) {
         const container = get('dashboardContainer');
@@ -1448,36 +1448,41 @@ class Somfy {
         const sb = (s) => badge('shade', s.shadeId, s.name, (this.shadeTypes.find(x => x.type === s.shadeType) || { indic: 'svg-indicRoller' }).indic);
         const sec = (key, cat, n) => `<h3 class="dp-sec dord-sec" style="--cat: var(--cat-${cat})">${tr(key)}<small>${n}</small></h3>`;
         const seg = `<span class="gen-seg"><label><input type="radio" name="dordMode" value="0"${az ? '' : ' checked'}><span>${tr('SORT_MANUAL')}</span></label><label><input type="radio" name="dordMode" value="1"${az ? ' checked' : ''}><span>${tr('SORT_AZ')}</span></label></span>`;
-        const bool = `<span class="gen-seg gen-seg-bool"><input id="cbDordRooms" type="checkbox"${flat ? '' : ' checked'}><span class="gen-seg-yes">${tr('BT_YES')}</span><span class="gen-seg-no">${tr('BT_NO')}</span></span>`;
         const shadeRows = flat ? `<div class="dord-badges${lock}" data-sec="shade">${shades.map(sb).join('')}</div>`
             : [0, ...rooms.map(r => r.roomId)].filter(id => shades.some(s => rid(s) === id)).map(id => `<div class="dord-room" data-roomid="${id}"><span class="dord-room-name">${escHtml(id === 0 ? tr('DASH_NO_ROOM') : rooms.find(r => r.roomId === id).name)}</span>
                 <div class="dord-badges${lock}" data-sec="shade">${shades.filter(s => rid(s) === id).map(sb).join('')}</div></div>`).join('');
         return `<div class="gen-row"><span class="gen-row-text"><b>${tr('LIST_SORT')}</b><span>${tr(az ? 'DASH_ORDER_HINT_AZ' : 'DASH_ORDER_HINT_MANUAL')}</span></span>${seg}</div>
-        <div class="gen-row"><span class="gen-row-text"><b>${tr('DASH_ORDER_BY_ROOM')}</b><span>${tr(flat ? 'DASH_ORDER_BY_ROOM_OFF' : 'DASH_ORDER_BY_ROOM_ON')}</span></span>${bool}</div>
         ${sec('SUBTAB_ROOMS', 'piece', rooms.length)}<div class="dord-badges${lock}" data-sec="room">${rooms.map(r => badge('room', r.roomId, r.name, 'svg-navRoom')).join('')}</div>
         ${sec('SUBTAB_GROUPS', 'groupe', groups.length)}<div class="dord-badges${lock}" data-sec="group">${groups.map(g => badge('group', g.groupId, g.name, 'svg-group')).join('')}</div>
         ${sec('SUBTAB_DEVICES', 'equipement', shades.length)}${shadeRows}`;
     }
-    openDashOrder() {
+    openDashOrder(tab = 'order') {
         if (get('divDashOrder')) return;
         const so = (list, key) => list.slice().sort((a, b) => a.sortOrder - b.sortOrder).map(x => x[key]);
         const work = { room: so(_rooms.filter(r => r.roomId !== 0), 'roomId'), group: so(this.groups || [], 'groupId'), shade: so(this.shades || [], 'shadeId') };
         const saved = general._dashOrder || 0;
-        let az = !!(saved & 1), flat = !!(saved & 2), dirty = false;
+        let az = !!(saved & 1), flat = !!(saved & 2), dirty = false, prefsDirty = false;
         const div = document.createElement('div');
         div.id = 'divDashOrder';
         div.className = 'modal-overlay genmod-overlay';
         div.innerHTML = `<div class="message-content genmod-window">${genModalShell({
-            id: 'dashOrder', icon: 'svg-sort', skin: 'fw', titleKey: 'DASH_ORDER_TITLE', descKey: 'DASH_ORDER_DESC',
-            stateKey: tr('SUBTAB_ROOMS'), stateValue: String(work.room.length), sectionKey: 'DASH_ORDER_TITLE', hintKey: '', footId: 'dashOrderFoot',
-            bodyHtml: ''
+            id: 'dashOrder', icon: 'svg-tabHome', skin: 'fw', titleKey: 'DASH_PERSO_TITLE', descKey: 'DASH_PERSO_DESC',
+            stateKey: tr('DASHB_PREFS_PREVIEW'), stateValue: '', sectionKey: '', hintKey: '', footId: 'dashOrderFoot',
+            bodyHtml: `<div class="dord-pane" data-pane="order"></div><div class="dord-pane" data-pane="display">${general.dashPrefsBody(flat)}</div>`
         })}</div>`;
-        div.querySelector('#dashOrderState').innerHTML = genModalState(tr('SUBTAB_ROOMS'), String(work.room.length)) + genModalState(tr('SUBTAB_GROUPS'), String(work.group.length)) + genModalState(tr('SUBTAB_DEVICES'), String(work.shade.length));
+        div.querySelector('.genmod-state-val').outerHTML = general.dashPrefsPreviewHtml();
+        div.querySelector('.genmod-head-title').outerHTML = `<div class="dord-tabs" role="tablist">${[['order', 'DASH_TAB_ORDER'], ['display', 'CARD_DISPLAY']].map(([t, k]) => `<button type="button" class="dord-tab" role="tab" data-tab="${t}">${tr(k)}</button>`).join('')}</div>`;
+        const show = (t) => {
+            div.querySelectorAll('.dord-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+            div.querySelectorAll('.dord-pane').forEach(p => { p.hidden = p.dataset.pane !== t; });
+        };
+        show(tab);
+        general.dashPrefsPreview(div);
         div.querySelector('#dashOrderFoot').innerHTML = `<button type="button" class="gen-btn" data-genmod-close>${tr('BT_CANCEL')}</button>
             <button type="button" class="gen-btn gen-btn-primary dord-save" disabled><svg><use href="#svg-save"></use></svg><span>${tr('BT_SAVE')}</span></button>`;
-        const body = div.querySelector('.genmod-body'), save = div.querySelector('.dord-save');
+        const body = div.querySelector('[data-pane="order"]'), save = div.querySelector('.dord-save');
         const value = () => (az ? 1 : 0) | (flat ? 2 : 0);
-        const state = () => { save.disabled = !dirty && value() === saved; };
+        const state = () => { save.disabled = !dirty && !prefsDirty && value() === saved; };
         const render = () => { body.innerHTML = this._dashOrderBody(az, flat, work); };
         const ids = (rows) => [...rows].flatMap(r => [...r.querySelectorAll('.dord-badge')]).map(b => parseInt(b.dataset.id, 10));
         const capture = () => {
@@ -1493,18 +1498,32 @@ class Somfy {
         this._bindDashOrderDrag(body, () => { capture(); dirty = true; state(); });
         div.addEventListener('change', (e) => {
             if (e.target.name === 'dordMode') az = e.target.value === '1';
-            else if (e.target.id === 'cbDordRooms') flat = !e.target.checked;
-            else return;
+            else if (e.target.id === 'cbDordRooms') {
+                flat = !e.target.checked;
+                e.target.closest('.gen-row').querySelector('.gen-row-text > span').textContent = tr(flat ? 'DASH_ORDER_BY_ROOM_OFF' : 'DASH_ORDER_BY_ROOM_ON');
+            }
+            else {
+                prefsDirty = true;
+                general.dashPrefsPreview(div);
+                state();
+                return;
+            }
             render();
             state();
         });
-        div.onclick = (e) => { if (e.target.closest('[data-genmod-close]')) requestCloseOverlay(div); };
+        div.addEventListener('input', (e) => { if (e.target.id === 'inpHomeName') { prefsDirty = true; state(); } });
+        div.onclick = (e) => {
+            const t = e.target.closest('.dord-tab');
+            if (t) show(t.dataset.tab);
+            else if (e.target.closest('[data-genmod-close]')) requestCloseOverlay(div);
+        };
         save.onclick = () => {
             const fail = (err) => { ui.serviceError(err); this._cfgRefresh('room'); };
             const done = () => {
                 general._dashOrder = value();
                 if (general._lastSettings) general._lastSettings.dashOrder = value();
                 this._cfgRefresh('room');
+                clearDirty(div);
                 closeOverlay(div);
             };
             const setOrder = (list, key, order) => order.forEach((id, n) => { const it = list.find(x => x[key] === id); if (it) it.sortOrder = n; });
@@ -1513,7 +1532,11 @@ class Somfy {
                 ['/groupSortOrder', work.group, () => setOrder(this.groups || [], 'groupId', work.group)],
                 ['/shadeSortOrder', work.shade, () => setOrder(this.shades || [], 'shadeId', work.shade)]
             ] : [];
-            if (value() !== saved) steps.push(['/setgeneral', { dashOrder: value() }, () => { }]);
+            if (prefsDirty) {
+                const prefs = general.dashPrefsPayload(div);
+                steps.push(['/setgeneral', Object.assign({ dashOrder: value() }, prefs), () => general.dashPrefsSaved(prefs)]);
+            }
+            else if (value() !== saved) steps.push(['/setgeneral', { dashOrder: value() }, () => { }]);
             const next = () => {
                 const s = steps.shift();
                 if (!s) return done();
@@ -1523,6 +1546,7 @@ class Somfy {
         };
         get('divContainer').appendChild(div);
         shOverlay(div);
+        watchDirty(div);
     }
     _bindDashOrderDrag(body, onChange) {
         let st = null;

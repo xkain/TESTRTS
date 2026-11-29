@@ -502,7 +502,7 @@ class General {
             this._renderFeedback();
             this._lastSettings = settings;
 
-            // Personnalisation dashboard/header (general.DashboardPrefsOverlay()) : synchronisée
+            // Personnalisation dashboard/header (onglet Affichage de somfy.openDashOrder()) : synchronisée
             // côté firmware, comme le thème et la couleur d'accent ci-dessus (seuls les retours
             // haptiques restent 100% client), pour survivre à un changement de navigateur ou
             // d'appareil.
@@ -526,7 +526,7 @@ class General {
                 if (typeof somfy !== 'undefined' && somfy.shades) somfy._cfgRefresh('room');
             }
             // L'onglet mobile par défaut ne s'applique qu'UNE SEULE fois, au tout premier rendu :
-            // le rejouer à chaque loadGeneral() (ex. après Enregistrer dans DashboardPrefsOverlay())
+            // le rejouer à chaque loadGeneral() (ex. après Enregistrer dans somfy.openDashOrder())
             // arracherait l'utilisateur de l'onglet où il se trouve déjà.
             if (!this._defaultMobileTabApplied) {
                 this._defaultMobileTabApplied = true;
@@ -719,7 +719,7 @@ class General {
         };
     }
     // =====================================================================
-    // SECTION : PERSONNALISATION DASHBOARD/HEADER (voir DashboardPrefsOverlay() ci-dessous)
+    // SECTION : PERSONNALISATION DASHBOARD/HEADER (onglet Affichage de somfy.openDashOrder())
     // =====================================================================
     // Pose les attributs/classes que le CSS et le reste du JS consomment -- même patron que
     // applyFeedbackPrefs() plus haut, mais pour des réglages serveur au lieu de localStorage.
@@ -751,88 +751,71 @@ class General {
     // "Appliquer" unique, comme LedOverlay(), plutôt qu'application immédiate par
     // champ. Ici s'ajoute une raison propre au réseau : une coupure en cours de modification ne
     // doit pas laisser un sous-ensemble de champs appliqué silencieusement.
-    DashboardPrefsOverlay() {
-        if (get('divDashboardPrefsOverlay')) return;
-        const p = this._dashboardPrefs || { headerMobileDisplay: 0, reverseDashboardColumns: false, defaultMobileTab: 'groups', showRadioActivity: false, showMovementIndicator: true, dashCompact: 0 };
+    _dashPrefs() {
+        return this._dashboardPrefs || { headerMobileDisplay: 0, reverseDashboardColumns: false, defaultMobileTab: 'groups', showRadioActivity: false, showMovementIndicator: true, dashCompact: 0 };
+    }
+    dashPrefsBody(flat) {
+        const p = this._dashPrefs();
         const bool = (id, on) => `<span class="gen-seg gen-seg-bool"><input id="${id}" type="checkbox"${on ? ' checked' : ''}>
             <span class="gen-seg-yes">${tr('BT_YES')}</span><span class="gen-seg-no">${tr('BT_NO')}</span></span>`;
         const row = (k, d, ctl) => `<div class="gen-row dirty-target"><span class="gen-row-text"><b>${tr(k)}</b><span>${tr(d)}</span></span>${ctl}</div>`;
         const sel = (id, opts, v) => `<span class="gen-input-box dp-sel"><select id="${id}" class="gen-input">${opts.map(([val, k]) => `<option value="${val}"${v === val ? ' selected' : ''}>${tr(k)}</option>`).join('')}</select></span>`;
         const tab = p.defaultMobileTab === 'devices' ? 'devices' : 'groups';
-        const div = document.createElement('div');
-        div.id = 'divDashboardPrefsOverlay';
-        div.className = 'modal-overlay genmod-overlay';
-        div.innerHTML = `<div class="message-content genmod-window">${genModalShell({
-            id: 'dashPrefs', icon: 'svg-tabHome', skin: 'fw', titleKey: 'DASHB_PREFS_TITLE', descKey: 'DASHB_PREFS_MODAL_DESC',
-            stateKey: tr('DASHB_PREFS_PREVIEW'), stateValue: '', sectionKey: 'DASHB_PREFS_SECTION', hintKey: '', footId: 'dashPrefsFoot',
-            bodyHtml: `
+        return `
             <h3 class="dp-sec">${tr('DASHB_PREFS_SECTION_HOME')}</h3>
             ${row('DASHB_PREFS_HOME_NAME', 'DASHB_PREFS_HOME_NAME_DESC', `<span class="gen-input-box dp-sel"><input id="inpHomeName" class="gen-input" type="text" maxlength="20" value="${escAttr(this._homeName || '')}" placeholder="${escAttr(tr('DASH_HOUSE_TITLE'))}"></span>`)}
             <h3 class="dp-sec">${tr('DASHB_PREFS_SECTION_HEADER_1')}</h3>
             ${row('DASHB_PREFS_COMPACT_CARDS', 'DASHB_PREFS_COMPACT_CARDS_DESC', sel('selDashCompact', [[0, 'DASHB_PREFS_COMPACT_NONE'], [1, 'SUBTAB_GROUPS'], [2, 'SUBTAB_DEVICES'], [3, 'DASHB_PREFS_COMPACT_BOTH']], p.dashCompact))}
             ${row('DASHB_PREFS_MOVEMENT_INDICATOR', 'DASHB_PREFS_MOVEMENT_INDICATOR_DESC', bool('cbShowMovementIndicator', p.showMovementIndicator))}
             <h3 class="dp-sec">${tr('DASHB_PREFS_SECTION_HEADER_2')}</h3>
+            ${row('DASH_ORDER_BY_ROOM', flat ? 'DASH_ORDER_BY_ROOM_OFF' : 'DASH_ORDER_BY_ROOM_ON', bool('cbDordRooms', !flat))}
             ${row('DASHB_PREFS_REVERSE_COLUMNS', 'DASHB_PREFS_REVERSE_COLUMNS_DESC', bool('cbReverseDashboardColumns', p.reverseDashboardColumns))}
             ${row('DASHB_PREFS_DEFAULT_TAB', 'DASHB_PREFS_DEFAULT_TAB_DESC', `<span class="gen-seg">
                 <label><input type="radio" name="defaultMobileTab" value="groups"${tab === 'groups' ? ' checked' : ''}><span>${tr('SUBTAB_GROUPS')}</span></label>
                 <label><input type="radio" name="defaultMobileTab" value="devices"${tab === 'devices' ? ' checked' : ''}><span>${tr('SUBTAB_DEVICES')}</span></label></span>`)}
             <h3 class="dp-sec">${tr('DASHB_PREFS_SECTION_HEADER')}</h3>
-            ${row('DASHB_PREFS_RADIO_ACTIVITY', 'DASHB_PREFS_RADIO_ACTIVITY_DESC', bool('cbShowRadioActivity', p.showRadioActivity))}`
-        })}</div>`;
-        // Aperçu de la disposition dans la colonne d'identité : il suit les choix avant tout envoi.
-        div.querySelector('.genmod-state-val').outerHTML = `<div class="dp-prev">
+            ${row('DASHB_PREFS_RADIO_ACTIVITY', 'DASHB_PREFS_RADIO_ACTIVITY_DESC', bool('cbShowRadioActivity', p.showRadioActivity))}`;
+    }
+    dashPrefsPreviewHtml() {
+        return `<div class="dp-prev">
             <div class="dp-col" data-col="groups"><span>${tr('SUBTAB_GROUPS')}</span><i></i><i></i></div>
             <div class="dp-col" data-col="devices"><span>${tr('SUBTAB_DEVICES')}</span><i class="dp-mv"></i><i></i></div></div>`;
-        div.querySelector('#dashPrefsFoot').innerHTML = `
-            <button type="button" class="gen-btn" data-genmod-close>${tr('BT_CANCEL')}</button>
-            <button id="btnDashboardPrefsApply" type="button" class="gen-btn gen-btn-primary"><svg><use href="#svg-save"></use></svg><span>${tr('BT_SAVE')}</span></button>`;
-        const preview = () => {
-            const c = parseInt(div.querySelector('#selDashCompact').value, 10) || 0;
-            const prev = div.querySelector('.dp-prev');
-            prev.classList.toggle('is-rev', div.querySelector('#cbReverseDashboardColumns').checked);
-            prev.classList.toggle('is-mv', div.querySelector('#cbShowMovementIndicator').checked);
-            prev.querySelector('[data-col="groups"]').classList.toggle('is-compact', c === 1 || c === 3);
-            prev.querySelector('[data-col="devices"]').classList.toggle('is-compact', c === 2 || c === 3);
+    }
+    dashPrefsPreview(div) {
+        const c = parseInt(div.querySelector('#selDashCompact').value, 10) || 0;
+        const prev = div.querySelector('.dp-prev');
+        prev.classList.toggle('is-rev', div.querySelector('#cbReverseDashboardColumns').checked);
+        prev.classList.toggle('is-mv', div.querySelector('#cbShowMovementIndicator').checked);
+        prev.querySelector('[data-col="groups"]').classList.toggle('is-compact', c === 1 || c === 3);
+        prev.querySelector('[data-col="devices"]').classList.toggle('is-compact', c === 2 || c === 3);
+    }
+    dashPrefsPayload(div) {
+        return {
+            // L'en-tête mobile n'affiche plus réseau ni durée : la valeur stockée est renvoyée telle quelle.
+            headerMobileDisplay: this._dashPrefs().headerMobileDisplay,
+            reverseDashboardColumns: div.querySelector('#cbReverseDashboardColumns').checked,
+            defaultMobileTab: div.querySelector('input[name="defaultMobileTab"]:checked')?.value || 'groups',
+            showRadioActivity: div.querySelector('#cbShowRadioActivity').checked,
+            showMovementIndicator: div.querySelector('#cbShowMovementIndicator').checked,
+            dashCompact: parseInt(div.querySelector('#selDashCompact').value, 10) || 0,
+            homeName: div.querySelector('#inpHomeName').value.trim()
         };
-        div.addEventListener('change', preview);
-        preview();
-        div.onclick = (e) => { if (e.target.closest('[data-genmod-close]')) requestCloseOverlay(div); };
-
-        get('divContainer').appendChild(div);
-        shOverlay(div);
-        watchDirty(div);
-
-        div.querySelector('#btnDashboardPrefsApply').onclick = () => {
-            const payload = {
-                // L'en-tête mobile n'affiche plus réseau ni durée : la valeur stockée est renvoyée telle quelle.
-                headerMobileDisplay: p.headerMobileDisplay,
-                reverseDashboardColumns: div.querySelector('#cbReverseDashboardColumns').checked,
-                defaultMobileTab: div.querySelector('input[name="defaultMobileTab"]:checked')?.value || 'groups',
-                showRadioActivity: div.querySelector('#cbShowRadioActivity').checked,
-                showMovementIndicator: div.querySelector('#cbShowMovementIndicator').checked,
-                dashCompact: parseInt(div.querySelector('#selDashCompact').value, 10) || 0,
-                homeName: div.querySelector('#inpHomeName').value.trim()
-            };
-            putJSONSync('/setgeneral', payload, (err) => {
-                if (err) { ui.serviceError(err); return; }
-                this._dashboardPrefs = payload;
-                this.applyDashboardPrefs(payload);
-                this._homeName = payload.homeName;
-                if (typeof somfy !== 'undefined') somfy.applyHomeName();
-                // Contrairement à l'application au chargement (loadGeneral(), gardée à UNE seule
-                // fois pour ne pas arracher l'utilisateur de l'onglet où il se trouve lors d'un
-                // rechargement de settings passif), ici l'utilisateur vient de choisir CET onglet
-                // par défaut explicitement et de cliquer Appliquer : le rejouer immédiatement est
-                // attendu, pas une surprise -- sinon le changement restait invisible jusqu'au
-                // prochain rechargement complet de page.
-                if (typeof somfy !== 'undefined' && typeof somfy.switchMobileTab === 'function') {
-                    somfy.switchMobileTab(payload.defaultMobileTab);
-                }
-                ui.toast(tr('MSG_SAVE_SUCCESS'));
-                clearDirty(div);
-                closeOverlay(div);
-            });
-        };
+    }
+    dashPrefsSaved(payload) {
+        this._dashboardPrefs = payload;
+        this.applyDashboardPrefs(payload);
+        this._homeName = payload.homeName;
+        if (typeof somfy !== 'undefined') somfy.applyHomeName();
+        // Contrairement à l'application au chargement (loadGeneral(), gardée à UNE seule
+        // fois pour ne pas arracher l'utilisateur de l'onglet où il se trouve lors d'un
+        // rechargement de settings passif), ici l'utilisateur vient de choisir CET onglet
+        // par défaut explicitement et de cliquer Appliquer : le rejouer immédiatement est
+        // attendu, pas une surprise -- sinon le changement restait invisible jusqu'au
+        // prochain rechargement complet de page.
+        if (typeof somfy !== 'undefined' && typeof somfy.switchMobileTab === 'function') {
+            somfy.switchMobileTab(payload.defaultMobileTab);
+        }
+        ui.toast(tr('MSG_SAVE_SUCCESS'));
     }
     // Nom commercial de la carte, distinct du libellé de hardwareProfile (qui décrit l'ÉDITION du
     // boîtier, ex. "BOX Édition Ethernet & Wi-Fi") -- ce sont des noms propres, non traduits, comme
