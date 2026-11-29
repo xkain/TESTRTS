@@ -296,6 +296,8 @@ bool ConfigSettings::load() {
   this->showMovementIndicator = pref.getBool("showMoveInd", true);
   this->dashCompact = pref.getUChar("dashCompact", 0) & 0x03;
   this->dashOrder = pref.getUChar("dashOrder", 0) & 0x03;
+  this->dashHideS = pref.getULong("dashHideS", 0);
+  this->dashHideG = pref.getUShort("dashHideG", 0);
   pref.getString("homeName", this->homeName, sizeof(this->homeName));
   this->geoLat = pref.getFloat("geoLat", 99.0f);
   this->geoLon = pref.getFloat("geoLon", 0.0f);
@@ -357,6 +359,8 @@ bool ConfigSettings::save() {
   ok &= nvsPutOk(pref.putBool("showMoveInd", this->showMovementIndicator));
   ok &= nvsPutOk(pref.putUChar("dashCompact", this->dashCompact));
   ok &= nvsPutOk(pref.putUChar("dashOrder", this->dashOrder));
+  ok &= nvsPutOk(pref.putULong("dashHideS", this->dashHideS));
+  ok &= nvsPutOk(pref.putUShort("dashHideG", this->dashHideG));
   ok &= nvsPutOk(pref.putString("homeName", this->homeName), this->homeName);
   ok &= nvsPutOk(pref.putFloat("geoLat", this->geoLat));
   ok &= nvsPutOk(pref.putFloat("geoLon", this->geoLon));
@@ -392,11 +396,29 @@ void ConfigSettings::toJSON(JsonFormatter &json) {
   json.addElem("showMovementIndicator", this->showMovementIndicator);
   json.addElem("dashCompact", this->dashCompact);
   json.addElem("dashOrder", this->dashOrder);
+  json.addElem("dashHideS", this->dashHideS);
+  json.addElem("dashHideG", this->dashHideG);
   json.addElem("homeName", this->homeName);
   json.addElem("geoLat", this->geoLat);
   json.addElem("geoLon", this->geoLon);
 }
 
+void ConfigSettings::clearDashHide(bool group, uint8_t id) {
+  if(id == 0 || id > (group ? 16 : 32)) return;
+  uint32_t bit = 1UL << (id - 1);
+  if(!((group ? this->dashHideG : this->dashHideS) & bit)) return;
+  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  pref.begin("CFG");
+  if(group) {
+    this->dashHideG &= ~bit;
+    nvsPutOk(pref.putUShort("dashHideG", this->dashHideG));
+  }
+  else {
+    this->dashHideS &= ~bit;
+    nvsPutOk(pref.putULong("dashHideS", this->dashHideS));
+  }
+  pref.end();
+}
 bool ConfigSettings::requiresAuth() { return this->Security.type != security_types::None; }
 bool ConfigSettings::fromJSON(JsonObject &obj) {
     jget(obj, "ssdpBroadcast", this->ssdpBroadcast);
@@ -428,6 +450,8 @@ bool ConfigSettings::fromJSON(JsonObject &obj) {
     jget(obj, "showMovementIndicator", this->showMovementIndicator);
     if(obj.containsKey("dashCompact")) this->dashCompact = obj["dashCompact"].as<uint8_t>() & 0x03;
     if(obj.containsKey("dashOrder")) this->dashOrder = obj["dashOrder"].as<uint8_t>() & 0x03;
+    jget(obj, "dashHideS", this->dashHideS);
+    jget(obj, "dashHideG", this->dashHideG);
     if(obj.containsKey("homeName")) this->parseValueString(obj, "homeName", this->homeName, sizeof(this->homeName));
     // Validation de plage (-90..90 / -180..180) en amont, dans /setgeneral. Arrondi à 2 décimales
     // ici quelle que soit la précision reçue : c'est la seule jamais persistée.

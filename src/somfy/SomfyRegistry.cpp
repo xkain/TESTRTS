@@ -769,6 +769,7 @@ bool SomfyShadeController::deleteShade(uint8_t shadeId) {
     }
   }
   if(schedule.deleteSchedulesForTarget(schedule_target_t::SHADE, shadeId) > 0) schedule.commit();
+  settings.clearDashHide(false, shadeId);
   #ifdef USE_NVS
   if(this->useNVS()) {
     for(uint8_t i = 0; i < sizeof(this->m_shadeIds) - 1; i++) {
@@ -832,6 +833,7 @@ bool SomfyShadeController::deleteGroup(uint8_t groupId) {
   // suivante. No-op si MQTT est déconnecté ou désactivé.
   this->publishGroupIndex();
   if(schedule.deleteSchedulesForTarget(schedule_target_t::GROUP, groupId) > 0) schedule.commit();
+  settings.clearDashHide(true, groupId);
   this->commit();
   return true;
 }

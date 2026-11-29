@@ -439,6 +439,8 @@ class ConfigSettings: BaseSettings {
     // Cartes compactes du tableau de bord : bit 0 = groupes (une ligne), bit 1 = équipements (sans scène).
     uint8_t dashCompact = 0;
     uint8_t dashOrder = 0;
+    uint32_t dashHideS = 0;
+    uint16_t dashHideG = 0;
     char homeName[21] = "";
     // Position géographique pour le calcul lever/coucher du soleil (cf. SunCalc). Sentinelle
     // "non configuré" : geoLat=99.0, hors plage valide -90..90 -- et non NaN, qui n'est pas un
@@ -448,6 +450,7 @@ class ConfigSettings: BaseSettings {
     float geoLat = 99.0f;
     float geoLon = 0.0f;
     bool hasGeoPosition() { return this->geoLat >= -90.0f && this->geoLat <= 90.0f; }
+    void clearDashHide(bool group, uint8_t id);
     uint8_t status;
     // Code langue ISO (ex: "en", "fr") -- remplace l'ancien enum uint8_t (0=en,1=fr,2=de,3=es).
     // Voir langIndexToCode()/langCodeToIndex() pour la compatibilité binaire (shades.cfg) et la
