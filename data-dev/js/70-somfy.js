@@ -1190,6 +1190,7 @@ class Somfy {
         const house = this.houseShades();
         const houseOpen = house.filter(sh => sh.position !== this.closedPosition(sh.shadeType, sh.flipPosition)).length;
         document.querySelectorAll('.dash-house-sum').forEach(el => { el.textContent = tr('IS_SUMMARY_OPEN').replace('{n}', houseOpen).replace('{t}', house.length); });
+        document.querySelectorAll('.dash-house').forEach(el => { el.dataset.open = houseOpen > 0; });
         // Sous-titre de l'entrée Tableau de bord (barre latérale, Menu mobile) : « n équipement(s) · o/t ouvert(s) ».
         const all = this.shades || [], positioned = all.filter(sh => !this.dryContactShadeTypes.includes(sh.shadeType));
         const open = positioned.filter(sh => sh.position !== this.closedPosition(sh.shadeType, sh.flipPosition)).length;
@@ -4444,7 +4445,7 @@ class Somfy {
         const prev = ov.querySelector('.card-sheet-body');
         const top = prev ? prev.scrollTop : 0;
         const room = (_rooms.find(r => r.roomId === item.roomId) || { name: '' }).name;
-        ov.innerHTML = `<aside class="side-panel card-sheet" role="dialog" aria-modal="true" ${isShade ? `data-shadeid="${item.shadeId}" data-tilt="${item.tiltType || 0}" data-direction="${item.direction || 0}"` : `data-groupid="${item.groupId}"`}>
+        ov.innerHTML = `<aside class="side-panel card-sheet" role="dialog" aria-modal="true" ${isShade ? `data-shadeid="${item.shadeId}" data-tilt="${item.tiltType || 0}" data-direction="${item.direction || 0}"` : `data-groupid="${item.groupId}"`} data-open="${isShade ? this.dashIsOpen(item) : (item.linkedShades || []).some(m => { const sh = (this.shades || []).find(x => x.shadeId === m.shadeId); return sh && this.dashIsOpen(sh); })}">
         ${panelHead({ media: isShade ? false : '<svg><use href="#svg-group"></use></svg>', obj: isShade ? 'equipement' : 'groupe', title: escHtml(item.name), desc: room ? escHtml(room) : '', close: true, tools: cs.tab ? '' : isShade ? this.shadeSheetToolsHtml(item) : this.groupSheetToolsHtml(item),
             lead: cs.tab ? `<button type="button" class="card-sheet-back" title="${tr('BT_GO_BACK')}" onclick="somfy.cardSheetTab(0);"><svg><use href="#svg-arrowLeft"></use></svg></button>` : '' })}
         <div class="card-sheet-body">${tabs.map((t, i) => `<div class="card-sheet-pane"${i === cs.tab ? '' : ' hidden'}>${t.html}</div>`).join('')}</div>
@@ -4940,6 +4941,7 @@ class Somfy {
             });
             document.querySelectorAll(`.somfyGroupCtl[data-groupid="${group.groupId}"]`).forEach(d => {
                 d.dataset.moving = moving ? 'true' : 'false';
+                d.dataset.open = open > 0;
                 d.dataset.direction = mixed ? 0 : dir;
                 const sum = positioned > 0 ? tr('IS_SUMMARY_OPEN').replace('{n}', open).replace('{t}', positioned) : tr('GROUP_LINKED_COUNT').replace('{n}', members.length);
                 d.querySelectorAll('.groupctl-open').forEach(el => { el.textContent = sum; });

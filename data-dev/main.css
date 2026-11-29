@@ -5765,17 +5765,16 @@ body.dash-house-off .mobile-house { display: none !important; }
     #divHomePnl .dash-house.is-active .dash-house-txt b,
     #divHomePnl .dash-house.is-active .dash-house-sum { color: inherit; }
     #divHomePnl .dash-house.is-active .dash-house-sum { opacity: .7; }
-    #divHomePnl .dash-house .cmd-seg { border-color: color-mix(in srgb, currentColor 24%, transparent); background: transparent; color: inherit; }
-    #divHomePnl .dash-house .cmd-seg-btn:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+    #divHomePnl .dash-house .cmd-seg { color: inherit; }
     #divHomePnl.no-rooms { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
     #divHomePnl.no-rooms .dash-rooms { gap: 12px; padding: 28px clamp(16px, 2.6vw, 40px) 14px; background: none; overflow: visible; }
     #divHomePnl.no-rooms .dash-house { flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; padding: 0; background: none; color: inherit; cursor: default; }
     #divHomePnl.no-rooms .dash-house-txt { flex: none; flex-direction: row; align-items: baseline; gap: 6px; }
     #divHomePnl.no-rooms .dash-house-txt b { display: none; }
     #divHomePnl.no-rooms .dash-house-sum { font-size: .85em; opacity: 1; }
-    #divHomePnl.no-rooms .dash-house .cmd-seg { width: 270px; height: 40px; border-color: var(--border); background: var(--surface); }
-    #divHomePnl.no-rooms .dash-house .cmd-seg-btn { display: flex; flex: 1; align-items: center; justify-content: center; gap: 4px; width: auto; height: 34px; font-size: .78em; font-weight: 700; text-transform: none; letter-spacing: normal; }
-    #divHomePnl.no-rooms .dash-house .cmd-seg-btn:hover { background: var(--surface-2); }
+    #divHomePnl.no-rooms .dash-house .cmd-seg { width: 270px; height: 40px; }
+    #divHomePnl.no-rooms .dash-house .cmd-seg-btn { display: flex; flex: 1; align-items: center; justify-content: center; gap: 4px; width: auto; height: 40px; font-size: .78em; font-weight: 700; text-transform: none; letter-spacing: normal; }
+    #divHomePnl.no-rooms .dash-house[data-open="true"] .cmd-seg-btn:not(.is-stop) { background: color-mix(in srgb, var(--color-accent) 14%, transparent); color: var(--color-accent); }
     #divHomePnl.no-rooms .dash-house .cmd-seg-btn svg { width: 17px; height: 17px; }
     #divHomePnl.no-rooms .dash-house-lbl { display: inline; }
     #divHomePnl .dash-rooms-row { display: block; }
@@ -5905,10 +5904,11 @@ body.dash-house-off .mobile-house { display: none !important; }
 #divHomePnl .cover-slider em[hidden] { display: none; }
 #divHomePnl .cover-slider span { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: .75em; font-weight: 700; color: var(--text-2); }
 #divHomePnl .cover-slider.is-h span { left: auto; right: 12px; bottom: auto; top: 50%; transform: translateY(-50%); }
-#divHomePnl .cover-btns { display: flex; height: 52px; padding: 3px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); box-sizing: border-box; }
-#divHomePnl .cover-btn { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; width: auto; margin: 0; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--text); font-size: .875em; font-weight: 600; text-transform: none; letter-spacing: normal; }
-#divHomePnl .cover-btn:hover, #divHomePnl .cover-btn:active { background: var(--surface-2); color: var(--text); transform: none; }
-#divHomePnl .cover-btn + .cover-btn::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 1px; background: var(--border); }
+#divHomePnl .cover-btns { display: flex; gap: 8px; height: 52px; }
+#divHomePnl .cover-btn { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; width: auto; margin: 0; padding: 0; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); font-size: .875em; font-weight: 600; text-transform: none; letter-spacing: normal; }
+#divHomePnl .cover-btn:hover, #divHomePnl .cover-btn:active { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); transform: none; }
+#divHomePnl .card-sheet[data-open="true"] .cover-btn:not(.button-sunflag) { background: color-mix(in srgb, var(--color-accent) 14%, transparent); color: var(--color-accent); }
+#divHomePnl .card-sheet[data-open="true"] .cover-btn:not(.button-sunflag):hover { background: color-mix(in srgb, var(--color-accent) 22%, transparent); }
 #divHomePnl .cover-btn svg { width: 22px; height: 22px; }
 #divHomePnl .cover-btn[data-cmd="toggle"] svg { width: 64px; height: 32px; }
 #divHomePnl .cover-my-rest svg { width: 40px; height: 40px; }

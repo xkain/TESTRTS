@@ -1593,12 +1593,8 @@ button:disabled:active {
     display:flex;
     flex:none;
     align-items:center;
+    gap:3px;
     height:34px;
-    box-sizing:border-box;
-    padding:2px;
-    border:1px solid var(--border);
-    border-radius:var(--r-pill);
-    background:var(--surface);
     color:var(--text);
 }
 .cmd-seg-btn {
@@ -1606,27 +1602,17 @@ button:disabled:active {
     display:grid;
     place-items:center;
     width:36px;
-    height:28px;
+    height:34px;
     margin:0;
     padding:0;
     border:0;
-    border-radius:var(--r-pill);
-    background:transparent;
+    border-radius:9px;
+    background:color-mix(in srgb, currentColor 10%, transparent);
     color:inherit;
-}
-.cmd-seg-btn + .cmd-seg-btn::before {
-    content:"";
-    position:absolute;
-    left:0;
-    top:7px;
-    bottom:7px;
-    width:1px;
-    background:currentColor;
-    opacity:.16;
 }
 .cmd-seg-btn:hover,
 .cmd-seg-btn:active {
-    background:var(--surface-2);
+    background:color-mix(in srgb, currentColor 18%, transparent);
     color:inherit;
     transform:none;
     opacity:1;
@@ -1655,17 +1641,6 @@ button:disabled:active {
 .cmd-seg-btn.is-moving:hover {
     background:var(--color-accent);
     color:var(--color-text-on-accent);
-}
-.cmd-seg-btn.is-moving::before,
-.cmd-seg-btn.is-moving + .cmd-seg-btn::before {
-    display:none;
-}
-.cmd-seg.is-bar {
-    border-color:color-mix(in srgb, currentColor 22%, transparent);
-    background:color-mix(in srgb, currentColor 7%, transparent);
-}
-.cmd-seg.is-bar .cmd-seg-btn:hover {
-    background:color-mix(in srgb, currentColor 12%, transparent);
 }
 
 /* =========================================================================

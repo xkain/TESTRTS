@@ -1680,10 +1680,11 @@ button[line].fw-sidebar-button:hover {
 /* Les <button> héritent de base.css (pleine largeur, capitales, fond d'accent) : chaque bouton de la carte les annule. */
 .dcard-name, .dcard-name:hover { display: block; width: auto; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--color-text-main); text-align: left; text-transform: none; cursor: pointer; font: inherit; }
 .dcard-name .shadectl-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.4em; font-size: .875rem; font-weight: 700; line-height: 1.2; }
-.dcard-trio { display: flex; min-width: 0; border-radius: 999px; background: var(--surface-2); }
-.dcard-kb { position: relative; flex: 1 1 0; width: auto; min-width: 0; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 999px; display: grid; place-items: center; background: transparent; color: var(--text); font: inherit; font-size: .875em; font-weight: 800; letter-spacing: -.02em; text-transform: none; cursor: pointer; }
-.dcard-kb:hover { background: var(--surface); color: var(--text); }
-.dcard-kb + .dcard-kb::before { content: ""; position: absolute; left: 0; top: 13px; bottom: 13px; width: 1px; background: color-mix(in srgb, var(--text) 14%, transparent); }
+.dcard-trio { display: flex; gap: 8px; min-width: 0; }
+.dcard-kb { position: relative; flex: 1 1 0; width: auto; min-width: 0; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); font: inherit; font-size: .875em; font-weight: 800; letter-spacing: -.02em; text-transform: none; cursor: pointer; }
+.dcard-kb:hover { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
+:is(.dcard, .gcard)[data-open="true"] .dcard-kb { background: color-mix(in srgb, var(--color-accent) 14%, transparent); color: var(--color-accent); }
+:is(.dcard, .gcard)[data-open="true"] .dcard-kb:hover { background: color-mix(in srgb, var(--color-accent) 22%, transparent); }
 .dcard-kb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .dcard-kb svg:has(use) { fill: currentColor; stroke: none; }
 .dcard-slat { display: none; }
@@ -1696,10 +1697,14 @@ button[line].fw-sidebar-button:hover {
 .dcard:is([data-direction="1"], [data-direction="-1"]) .dcard-sq { display: block; }
 .dcard:is([data-direction="1"], [data-direction="-1"], [data-tiltdirection="1"], [data-tiltdirection="-1"]) .dcard-kb.is-mid { background: var(--color-accent); color: #fff; }
 :root[data-theme="dark"] .dcard:is([data-direction="1"], [data-direction="-1"], [data-tiltdirection="1"], [data-tiltdirection="-1"]) .dcard-kb.is-mid { color: #0b0d10; }
-.dcard:is([data-direction="1"], [data-direction="-1"], [data-tiltdirection="1"], [data-tiltdirection="-1"]) :is(.dcard-kb.is-mid, .dcard-kb.is-mid + .dcard-kb)::before { display: none; }
 @container (max-width: 210px) {
     .dcard-word { display: none; }
     .dcard-num { display: inline; }
+}
+@container (max-width: 180px) {
+    .dcard .dcard-body { padding-left: 6px; padding-right: 6px; }
+    .dcard .dcard-trio { gap: 4px; }
+    .dcard .dcard-kb { height: 38px; }
 }
 #divHomePnl.dash-compact-shades .dcard-art { height: 84px; }
 
@@ -1713,14 +1718,13 @@ button[line].fw-sidebar-button:hover {
 .gcard-sum { font-size: .8em; font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .gcard[data-moving="true"] .dcard-kb.is-mid { background: var(--color-accent); color: #fff; }
 :root[data-theme="dark"] .gcard[data-moving="true"] .dcard-kb.is-mid { color: #0b0d10; }
-.gcard[data-moving="true"] :is(.dcard-kb.is-mid, .dcard-kb.is-mid + .dcard-kb)::before { display: none; }
 .gcard[data-moving="true"] .dcard-my { display: none; }
 .gcard[data-moving="true"] .dcard-sq { display: block; }
 #divHomePnl.dash-compact-groups .somfyGroupCtl.gcard { flex-direction: row; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; }
 #divHomePnl.dash-compact-groups .gcard-head { flex: 1; gap: 10px; }
 #divHomePnl.dash-compact-groups .gcard-head .cfg-tile-stack > span { width: 30px; height: 30px; }
 #divHomePnl.dash-compact-groups .gcard-head .cfg-tile-stack svg { width: 15px; height: 15px; }
-#divHomePnl.dash-compact-groups .gcard .dcard-trio { flex: 0 0 132px; }
+#divHomePnl.dash-compact-groups .gcard .dcard-trio { flex: 0 0 150px; gap: 6px; }
 #divHomePnl.dash-compact-groups .gcard .dcard-kb { height: 40px; }
 
 /* --- Témoin de mouvement ------------------------------------------------
