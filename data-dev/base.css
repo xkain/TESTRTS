@@ -1642,6 +1642,10 @@ button:disabled:active {
     background:var(--color-accent);
     color:var(--color-text-on-accent);
 }
+:root[data-theme="dark"] .cmd-seg-btn.is-moving {
+    background:color-mix(in srgb, var(--color-accent), #fff 18%);
+    color:#fff;
+}
 
 /* =========================================================================
  *  RÉSEAUX WI-FI À PROXIMITÉ (class WifiNear, 50-wifi.js)
