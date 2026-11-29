@@ -1684,7 +1684,7 @@
     "ROOM": "Pièce",
     "NAME_AND_ROOM": "Nom et pièce",
     "DASH_SHOW": "Afficher sur le tableau de bord",
-    "DASH_SHOW_DESC": "Non : la carte disparaît du tableau de bord ; les plannings et Home Assistant la pilotent toujours.",
+    "DASH_SHOW_DESC": "Non : la carte n’apparaît plus sur le tableau de bord, mais reste pilotable par les plannings et les systèmes domotiques connectés.",
     "COMMUNICATION": "Communication",
     "ACTIVITY": "Activité",
     "PAIRING": "Appairage",

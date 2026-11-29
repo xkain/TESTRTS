@@ -1684,7 +1684,7 @@
     "ROOM": "Raum",
     "NAME_AND_ROOM": "Name und Raum",
     "DASH_SHOW": "Im Dashboard anzeigen",
-    "DASH_SHOW_DESC": "Nein: Die Karte verschwindet aus dem Dashboard; Zeitpläne und Home Assistant steuern sie weiterhin.",
+    "DASH_SHOW_DESC": "Nein: Die Karte erscheint nicht mehr im Dashboard, bleibt aber über Zeitpläne und verbundene Hausautomationssysteme steuerbar.",
     "COMMUNICATION": "Kommunikation",
     "ACTIVITY": "Aktivität",
     "PAIRING": "Kopplung",

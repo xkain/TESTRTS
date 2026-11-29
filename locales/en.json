@@ -1684,7 +1684,7 @@
     "ROOM": "Room",
     "NAME_AND_ROOM": "Name and room",
     "DASH_SHOW": "Show on the dashboard",
-    "DASH_SHOW_DESC": "No: the card leaves the dashboard; schedules and Home Assistant still control it.",
+    "DASH_SHOW_DESC": "No: the card no longer appears on the dashboard, but schedules and connected home automation systems can still control it.",
     "COMMUNICATION": "Communication",
     "ACTIVITY": "Activity",
     "PAIRING": "Pairing",

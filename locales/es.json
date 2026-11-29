@@ -1684,7 +1684,7 @@
     "ROOM": "Habitación",
     "NAME_AND_ROOM": "Nombre y habitación",
     "DASH_SHOW": "Mostrar en el panel",
-    "DASH_SHOW_DESC": "No: la tarjeta desaparece del panel; las programaciones y Home Assistant la siguen controlando.",
+    "DASH_SHOW_DESC": "No: la tarjeta ya no aparece en el panel, pero las programaciones y los sistemas domóticos conectados pueden seguir controlándola.",
     "COMMUNICATION": "Comunicación",
     "ACTIVITY": "Actividad",
     "PAIRING": "Emparejamiento",
