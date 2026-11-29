@@ -1156,7 +1156,7 @@ body.is-home-welcome .container {
         min-height: calc(100vh - var(--mobile-header-height));
     }
     body.is-home-welcome .mobile-title,
-    body.is-home-welcome :is(.mobile-house, #btnMobileMore, #mobileNav [data-tab-root="divHomePnl"]) {
+    body.is-home-welcome :is(.mobile-house, .mobile-dash-btn, #mobileNav [data-tab-root="divHomePnl"]) {
         display: none;
     }
     body.is-home-welcome .mobile-brand {
@@ -4802,7 +4802,7 @@ body.fw-update .set-fw-new {
 .mobile-title,
 .mobile-brand,
 .mobile-house,
-#btnMobileMore,
+.mobile-dash-btn,
 .mobile-nav,
 .net-banner,
 .gen-hero-help {
@@ -4846,18 +4846,11 @@ body.fw-update .set-fw-new {
         gap: 8px;
         min-width: 0;
     }
-    #appHeader.is-root.is-home #btnMobileMore {
-        display: block;
+    #appHeader:not(.is-root.is-home) .mobile-dash-btn {
+        display: none;
     }
-    #btnMobileMore svg {
-        transform: rotate(90deg);
-    }
-    #btnMobileMore .dropdown-item svg {
-        transform: none;
-    }
-    #btnMobileMore .overlayHeader-dropdown-menu {
-        width: 200px;
-        text-align: left;
+    #appHeader .mobile-dash-btn {
+        color: var(--text-3);
     }
     .mobile-house .dash-house-sum {
         font-size: 12px;
