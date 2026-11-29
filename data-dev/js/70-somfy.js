@@ -3754,13 +3754,16 @@ class Somfy {
     groupMemberNames(group) {
         return (group.linkedShades || []).map(m => ((this.shades || []).find(x => x.shadeId === m.shadeId) || m).name || '');
     }
-    groupTileHtml(group) {
-        const members = group.linkedShades || [];
-        const icons = members.slice(0, 3).map(m => {
+    groupStackIcons(members) {
+        return members.slice(0, 3).map(m => {
             const sh = (this.shades || []).find(x => x.shadeId === m.shadeId);
             const st = this.shadeTypes.find(x => x.type === (sh ? sh.shadeType : m.shadeType)) || { indic: 'svg-indicRoller' };
             return `<span><svg><use href="#${st.indic}"></use></svg></span>`;
         }).join('') + (members.length > 3 ? `<i class="cfg-tile-count">+${members.length - 3}</i>` : '');
+    }
+    groupTileHtml(group) {
+        const members = group.linkedShades || [];
+        const icons = this.groupStackIcons(members);
         return `<div class="cfg-tile" data-roomid="${group.roomId}" data-groupid="${group.groupId}" data-remoteaddress="${group.remoteAddress}" onclick="somfy.openEditGroup(${group.groupId});">
         <div class="cfg-tile-top">${members.length ? `<span class="cfg-tile-stack">${icons}</span>` : `<span class="cfg-tile-icon"><svg><use href="#svg-group"></use></svg></span>`}${this.cfgTileMenu(`somfy.deleteGroup(${group.groupId})`)}</div>
         <div class="cfg-tile-name"><span class="name-text">${escHtml(group.name)}</span><span class="cfg-tile-meta">${tr('N_DEVICES').replace('{n}', members.length)}</span></div>
@@ -5547,16 +5550,16 @@ class Somfy {
     // Carte de groupe : même barre que les équipements, sans icône. En mode compact (.dash-compact-groups),
     // une seule ligne : nom et résumé à gauche, ▲ my ▼ à droite (cf. overlays.css, .gcard).
     dashGroupHtml(group, visible, summary, sunOn) {
-        const id = group.groupId;
+        const id = group.groupId, members = group.linkedShades || [];
         const chev = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d === 'up' ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg>`;
-        const btn = (cmd, label) => `<button type="button" class="cmd-button dcard-btn" data-cmd="${cmd}" data-groupid="${id}" aria-label="${label}">${chev(cmd)}<span class="dcard-lbl">${label}</span></button>`;
+        const key = (cmd, label, inner, cls = '') => `<button type="button" class="cmd-button dcard-kb${cls}" data-cmd="${cmd}" data-groupid="${id}" aria-label="${label}">${inner}</button>`;
         return `<div class="somfyGroupCtl gcard" style="${visible ? '' : 'display:none'}" data-groupid="${id}" data-roomid="${group.roomId}" data-remoteaddress="${group.remoteAddress}">
             <div class="gcard-head">
+            <span class="cfg-tile-stack">${members.length ? this.groupStackIcons(members) : '<span><svg><use href="#svg-group"></use></svg></span>'}</span>
             <button type="button" class="gcard-name" onclick="somfy.openCardSheet('group', ${id});"><span class="groupctl-name">${escHtml(group.name)}</span><span class="groupctl-open gcard-sum">${summary}</span></button>
             <button type="button" class="cmd-button button-sunflag dcard-sun-btn" data-cmd="sunflag" data-groupid="${id}" data-on="${sunOn}" title="${tr('VR_SUN_FLAG')}" style="${group.sunSensor ? '' : 'display:none'}"><svg><use href="#svg-sun"></use></svg></button>
-            <span class="dcard-pill gcard-pill"><span class="groupctl-open">${summary}</span></span>
             </div>
-            <div class="dcard-bar gcard-bar">${btn('up', tr('BT_OPEN'))}<button type="button" class="cmd-button dcard-btn dcard-mid-btn" data-cmd="my" data-groupid="${id}" aria-label="My"><span class="dcard-my">my</span><i class="dcard-sq"></i></button>${btn('down', tr('BT_CLOSE'))}</div>
+            <div class="dcard-trio">${key('up', tr('BT_OPEN'), chev('up'))}${key('my', 'My', '<span class="dcard-my">my</span><i class="dcard-sq"></i>', ' is-mid')}${key('down', tr('BT_CLOSE'), chev('down'))}</div>
             </div>`;
     }
     setLinkedShadesList(group) {
