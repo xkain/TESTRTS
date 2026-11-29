@@ -5771,8 +5771,7 @@ body.dash-house-off .mobile-house { display: none !important; }
     #divHomePnl.no-rooms .dash-rooms { gap: 12px; padding: 28px clamp(16px, 2.6vw, 40px) 14px; background: none; overflow: visible; }
     #divHomePnl.no-rooms .dash-house { flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; padding: 0; background: none; color: inherit; cursor: default; }
     #divHomePnl.no-rooms .dash-house-txt { flex: none; flex-direction: row; align-items: baseline; gap: 6px; }
-    #divHomePnl.no-rooms .dash-house-txt b { font-size: .85em; }
-    #divHomePnl.no-rooms .dash-house-txt b::after { content: "·"; margin-left: 6px; font-weight: 400; color: var(--color-text-secondary); }
+    #divHomePnl.no-rooms .dash-house-txt b { display: none; }
     #divHomePnl.no-rooms .dash-house-sum { font-size: .85em; opacity: 1; }
     #divHomePnl.no-rooms .dash-house .cmd-seg { width: 270px; height: 40px; border-color: var(--border); background: var(--surface); }
     #divHomePnl.no-rooms .dash-house .cmd-seg-btn { display: flex; flex: 1; align-items: center; justify-content: center; gap: 4px; width: auto; height: 34px; font-size: .78em; font-weight: 700; text-transform: none; letter-spacing: normal; }

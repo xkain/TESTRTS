@@ -1146,8 +1146,8 @@ class Somfy {
     }
     homeLabel(key) { return (typeof general !== 'undefined' && general._homeName) || tr(key); }
     applyHomeName() {
-        document.querySelectorAll('[tr="DASH_HOUSE_ALL"], [tr="DASH_HOUSE_TITLE"]').forEach(el => {
-            const label = this.homeLabel(el.getAttribute('tr'));
+        document.querySelectorAll('[tr="DASH_HOUSE_TITLE"]').forEach(el => {
+            const label = this.homeLabel('DASH_HOUSE_TITLE');
             if (el.hasAttribute('title')) el.title = label;
             else el.textContent = label;
         });
@@ -1171,7 +1171,7 @@ class Somfy {
             const cmds = id !== 0 && this.houseShades().filter(sh => sh.roomId === id).length > 1 ? this.cmdSegHtml(id, moving > 0) : '';
             return `<div class="room-sheet-row${id === active ? ' is-active' : ''}"><button type="button" class="room-sheet-name" data-close onclick="somfy.selectRoom(${id});"><b>${escHtml(name)}</b>${sum}</button>${cmds}</div>`;
         };
-        return row(0, this.homeLabel('DASH_HOUSE_ALL')) + _rooms.filter(r => r.roomId !== 0).map(r => row(r.roomId, r.name)).join('');
+        return row(0, tr('DASH_HOUSE_ALL')) + _rooms.filter(r => r.roomId !== 0).map(r => row(r.roomId, r.name)).join('');
     }
     openRoomSheet() {
         const div = document.createElement('div');
