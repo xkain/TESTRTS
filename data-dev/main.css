@@ -1522,6 +1522,22 @@ body.is-home-welcome .container {
     margin: 0;
 }
 
+.empty-state-container .gen-btn {
+    align-self: center;
+    margin-top: 18px;
+}
+
+.empty-state-container .gen-btn[hidden] {
+    display: none;
+}
+
+.empty-state-container .gen-btn svg {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    color: currentColor;
+}
+
 /* --- 8. Aucun groupe ---------------------------------------------------- */
 /* .no-groups est posée/retirée sur #divHomePnl par checkEmptyState()
    (70-somfy.js), à chaque rendu de liste et à chaque changement de pièce : la
@@ -1540,6 +1556,16 @@ body.is-home-welcome .container {
 
 #divHomePnl.no-groups #divShadeControls {
     justify-content: center !important;
+}
+
+#divHomePnl.no-shades .mobile-tabs,
+#divHomePnl.no-shades .dashboard-column.column-shades {
+    display: none;
+}
+
+#divHomePnl.no-shades .dashboard-column.column-groups {
+    display: flex !important;
+    flex: 1 1 100%;
 }
 
 #divShadeControls:has(> .somfyShadeCtl:last-child:first-child),
@@ -1606,7 +1632,8 @@ body.is-home-welcome .container {
        mouvement sur mobile, précisément là où le défilement les rend le plus utiles. L'en-tête de la
        colonne Équipements reprend donc le rôle dans ce cas, sans ambiguïté possible puisqu'il ne
        reste qu'une colonne. Plus spécifique que la règle ci-dessus (un id + deux classes). */
-    #divHomePnl.no-groups .dashboard-column.column-shades .column-header {
+    #divHomePnl.no-groups .dashboard-column.column-shades .column-header,
+    #divHomePnl.no-shades .dashboard-column.column-groups .column-header {
         display: flex;
     }
     #divShadeControls,
@@ -5690,7 +5717,6 @@ input.gen-input.mqtt-mono {
 #divHomePnl .dash-tool-btn { display: grid; place-items: center; flex: none; width: 36px; height: 36px; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-2); background: var(--surface); color: var(--text); }
 #divHomePnl .dash-tool-btn:hover { background: var(--surface-2); color: var(--text); }
 #divHomePnl .dash-tool-btn svg { width: 18px; height: 18px; }
-#divHomePnl.dash-editing .dash-tool-btn { display: none; }
 #divHomePnl .dash-house { display: flex; align-items: center; gap: 12px; min-width: 0; }
 #divHomePnl .dash-house-txt { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 #divHomePnl .dash-house-txt b { font-size: .95em; font-weight: 800; color: var(--color-text-main); }
@@ -5995,30 +6021,11 @@ body.dash-house-off .mobile-house { display: none !important; }
     #divHomePnl .card-sheet-body { flex: 1 1 auto !important; }
 }
 #divHomePnl :is(.somfyShadeCtl, .somfyGroupCtl).card-hidden { display: none; }
-#divHomePnl.show-hidden-cards :is(.somfyShadeCtl, .somfyGroupCtl).card-hidden { display: flex; opacity: 0.5; }
 @media (max-width: 767px) {
     #divHomePnl .dash-rooms { padding-top: 10px; }
     #divHomePnl .dash-rooms-head,
     #divHomePnl .dash-house { display: none; }
 }
-#divHomePnl .dash-edit-bar { display: none; align-items: center; gap: 10px 12px; flex-wrap: wrap; margin: 12px 20px 0; padding: 10px 14px; border-radius: var(--radius-lg); border: 1px solid color-mix(in srgb, var(--color-accent), transparent 65%); background: color-mix(in srgb, var(--color-accent) 10%, var(--color-bg-card)); }
-#divHomePnl.dash-editing .dash-edit-bar { display: flex; }
-#divHomePnl .dash-edit-bar-icon { flex: none; width: 20px; height: 20px; color: var(--color-accent); }
-#divHomePnl .dash-edit-hint { flex: 1 1 240px; font-size: 0.85em; line-height: 1.4; color: var(--color-text-main); }
-#divHomePnl .dash-edit-bar button { width: auto; min-width: 0; height: 38px; margin: 0; padding: 0 16px; border-radius: var(--radius-btn); font-size: 0.85em; font-weight: 700; text-transform: none; letter-spacing: normal; cursor: pointer; }
-#divHomePnl .dash-edit-bar .dash-edit-prefs { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--color-control-border); background: var(--color-bg-card); color: var(--color-accent); }
-#divHomePnl .dash-edit-bar .dash-edit-prefs svg { width: 16px; height: 16px; fill: currentColor; }
-#divHomePnl .dash-edit-bar .dash-edit-done { border: 0; background: var(--color-accent); color: var(--color-text-on-accent); }
-#divHomePnl .dash-edit-eye { display: none; place-items: center; flex: none; width: 32px; height: 32px; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: var(--radius-btn); background: var(--color-control-bg); color: var(--color-accent); cursor: pointer; }
-#divHomePnl .dash-edit-eye svg { width: 17px; height: 17px; fill: currentColor; }
-#divHomePnl .dash-edit-eye .eye-off,
-#divHomePnl .card-hidden .dash-edit-eye .eye-on { display: none; }
-#divHomePnl .card-hidden .dash-edit-eye .eye-off { display: block; }
-#divHomePnl.dash-editing .dash-edit-eye { display: grid; pointer-events: auto; }
-#divHomePnl.dash-editing .column-hidden-toggle { display: none; }
-#divHomePnl.dash-editing :is(.somfyShadeCtl, .somfyGroupCtl) { border-color: color-mix(in srgb, var(--color-accent), transparent 60%); }
-#divHomePnl.dash-editing :is(.somfyShadeCtl, .somfyGroupCtl) * { pointer-events: none; }
-#divHomePnl.dash-editing :is(.somfyShadeCtl, .somfyGroupCtl).card-hidden { display: flex; opacity: 0.55; border-style: dashed; }
 /* =======================================================================
  *  PAGES SOMFY - LISTES (Équipements, Groupes, Pièces, Plannings, maquette A2)
  *  Gabarit de Général (.gen-layout, .hero, .gen-body) ; s'y ajoutent la capacité, les
@@ -6272,7 +6279,6 @@ body.dash-house-off .mobile-house { display: none !important; }
 #divHomePnl .column-hidden-toggle { display: inline-flex; align-items: center; gap: 5px; width: auto; min-width: 0; align-self: center; height: 28px; margin: 12px auto 0; padding: 0 12px; border-radius: var(--radius-full); border: 1px solid var(--color-control-border); background: var(--color-control-bg); color: var(--color-text-secondary); font-size: 0.75em; font-weight: 600; text-transform: none; letter-spacing: normal; cursor: pointer; }
 #divHomePnl .column-hidden-toggle[hidden] { display: none; }
 #divHomePnl .column-hidden-toggle svg { width: 14px; height: 14px; fill: currentColor; }
-#divHomePnl .column-hidden-toggle.active { color: var(--color-accent); border-color: color-mix(in srgb, var(--color-accent), transparent 50%); }
 #divHomePnl .card-sheet:is([data-direction="1"], [data-direction="-1"]) .val-pos-pct,
 #divHomePnl .card-sheet:is([data-tiltdirection="1"], [data-tiltdirection="-1"]) .val-tilt-pct { color: var(--color-accent); }
 @media (min-width: 1001px) {
@@ -6284,7 +6290,6 @@ body.dash-house-off .mobile-house { display: none !important; }
     #divHomePnl .somfyGroupCtl { min-width: 314px; }
 }
 @media (max-width: 1000px) {
-    #divHomePnl .dash-edit-bar { margin: 12px 12px 0; }
     #divHomePnl #divGroupControls { grid-template-columns: minmax(0, 1fr); }
     #divHomePnl #divShadeControls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

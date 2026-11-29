@@ -270,8 +270,7 @@
                         <button type="button" class="mobile-menu-btn" aria-haspopup="menu" tr="OPTION" title="" onclick="somfy.toggleTileMenu(this);"><svg><use href="#svg-menuVertical"></use></svg></button>
                         <div class="overlayHeader-dropdown-menu" role="menu">
                             <div class="dropdown-item" role="menuitem" onclick="this.parentElement.classList.remove('show'); mobileNav.addMenu();"><svg><use href="#svg-add"></use></svg><span tr="BT_ADD"></span></div>
-                            <div class="dropdown-item" role="menuitem" onclick="this.parentElement.classList.remove('show'); somfy.openDashOrder();"><svg><use href="#svg-sort"></use></svg><span tr="LIST_SORT"></span></div>
-                            <div class="dropdown-item" role="menuitem" onclick="this.parentElement.classList.remove('show'); somfy.startDashEdit();"><svg><use href="#svg-edit"></use></svg><span tr="BT_CUSTOMIZE"></span></div>
+                            <div class="dropdown-item" role="menuitem" onclick="this.parentElement.classList.remove('show'); somfy.openDashOrder();"><svg><use href="#svg-edit"></use></svg><span tr="BT_CUSTOMIZE"></span></div>
                         </div>
                     </div>
                     <nav id="mobileNav" class="mobile-nav">
@@ -1374,6 +1373,14 @@
                                                     <div class="gen-input-box dirty-target"><select id="selShadeRoom" class="gen-input" data-bind="roomId" data-datatype="int"></select></div>
                                                 </div>
                                                 <button type="button" class="gen-btn ed-add-room" onclick="somfy.openAddRoomInline('shade');"><svg><use href="#svg-add"></use></svg><span tr="BT_ADD_ROOM"></span></button>
+                                                <div class="gen-row dirty-target">
+                                                    <span class="gen-row-text"><b tr="DASH_SHOW"></b><span tr="DASH_SHOW_DESC"></span></span>
+                                                    <span class="gen-seg gen-seg-bool">
+                                                        <input id="cbShadeDashShow" type="checkbox" data-bind="dashShow">
+                                                        <span class="gen-seg-yes" tr="BT_YES"></span>
+                                                        <span class="gen-seg-no" tr="BT_NO"></span>
+                                                    </span>
+                                                </div>
                                             </div>
                                             <div id="shdSummaryTile" class="gen-tile">
                                                 <h3 class="gen-tile-title" tr="DEVICE_TILE_SUMMARY"></h3>
@@ -1676,6 +1683,14 @@
                                                 <div class="gen-input-box dirty-target"><select id="selGroupRoom" class="gen-input" data-bind="roomId" data-datatype="int"></select></div>
                                             </div>
                                             <button type="button" class="gen-btn ed-add-room" onclick="somfy.openAddRoomInline('group');"><svg><use href="#svg-add"></use></svg><span tr="BT_ADD_ROOM"></span></button>
+                                            <div class="gen-row dirty-target">
+                                                <span class="gen-row-text"><b tr="DASH_SHOW"></b><span tr="DASH_SHOW_DESC"></span></span>
+                                                <span class="gen-seg gen-seg-bool">
+                                                    <input id="cbGroupDashShow" type="checkbox" data-bind="dashShow">
+                                                    <span class="gen-seg-yes" tr="BT_YES"></span>
+                                                    <span class="gen-seg-no" tr="BT_NO"></span>
+                                                </span>
+                                            </div>
                                         </div>
                                         <div class="gen-tile">
                                             <h3 class="gen-tile-title" tr="TILE_BEHAVIOUR"></h3>
@@ -2298,8 +2313,7 @@
                     <div class="dash-rooms-head">
                         <div class="dash-rooms-title" tr="DASH_HOUSE_TITLE">Maison</div>
                         <button type="button" class="dash-tool-btn" onclick="mobileNav.addMenu();" tr="BT_ADD" title=""><svg><use href="#svg-add"></use></svg></button>
-                        <button type="button" class="dash-tool-btn" onclick="somfy.openDashOrder();" tr="LIST_SORT" title=""><svg><use href="#svg-sort"></use></svg></button>
-                        <button type="button" class="dash-tool-btn" onclick="somfy.startDashEdit();" tr="BT_CUSTOMIZE" title=""><svg><use href="#svg-edit"></use></svg></button>
+                        <button type="button" class="dash-tool-btn" onclick="somfy.openDashOrder();" tr="BT_CUSTOMIZE" title=""><svg><use href="#svg-edit"></use></svg></button>
                     </div>
                     <div class="dash-house is-active" onclick="if (!event.target.closest('button')) somfy.selectRoom(0);">
                         <div class="dash-house-txt"><b tr="DASH_HOUSE_ALL">Toute la maison</b><span class="dash-house-sum"></span></div>
@@ -2318,12 +2332,6 @@
                     </div>
                 </aside>
                 <div class="dash-main">
-                <div class="dash-edit-bar">
-                    <svg class="dash-edit-bar-icon"><use href="#svg-eyeOn"></use></svg>
-                    <span class="dash-edit-hint" tr="DASH_EDIT_HINT"></span>
-                    <button type="button" class="dash-edit-prefs" onclick="somfy.openDashOrder('display');"><svg><use href="#svg-tabSettings"></use></svg><span tr="CARD_DISPLAY"></span></button>
-                    <button type="button" class="dash-edit-done" onclick="somfy.endDashEdit();"><span tr="BT_DONE"></span></button>
-                </div>
                 <div class="mobile-tabs margineB">
                     <button class="tab-btn active" id="tabGroups" onclick="somfy.switchMobileTab('groups', true)">
                         <span tr="SUBTAB_GROUPS">Groupes</span>
@@ -2336,6 +2344,7 @@
                 <div id="divNoDevice" class="empty-state-container" style="display:none;">
                     <svg class="icon-svg"><use href="#svg-placeholder"></use></svg>
                     <p tr="NO_DEVICE"></p>
+                    <button type="button" class="gen-btn" hidden onclick="somfy.openDashOrder();"><svg><use href="#svg-edit"></use></svg><span tr="BT_CUSTOMIZE"></span></button>
                 </div>
 
                 <!-- CONTENEUR SPLIT-VIEW (2 COLONNES SUR PC) -->
@@ -2360,7 +2369,7 @@
                             </span>
                         </div>
                         <div id="divGroupControls"></div>
-                        <button type="button" class="column-hidden-toggle" data-col="group" hidden onclick="somfy.toggleHiddenCards();"><svg><use href="#svg-eyeOff"></use></svg><span></span></button>
+                        <button type="button" class="column-hidden-toggle" data-col="group" hidden onclick="somfy.openDashOrder();"><svg><use href="#svg-eyeOff"></use></svg><span></span></button>
                     </section>
 
                     <!-- SECTION DROITE : ÉQUIPEMENTS -->
@@ -2370,7 +2379,7 @@
                             <span class="column-count" id="spanShadeColumnCount"></span>
                         </div>
                         <div id="divShadeControls"></div>
-                        <button type="button" class="column-hidden-toggle" data-col="shade" hidden onclick="somfy.toggleHiddenCards();"><svg><use href="#svg-eyeOff"></use></svg><span></span></button>
+                        <button type="button" class="column-hidden-toggle" data-col="shade" hidden onclick="somfy.openDashOrder();"><svg><use href="#svg-eyeOff"></use></svg><span></span></button>
                     </section>
 
                 </div>
@@ -2776,9 +2785,6 @@
                 <rect x="10.5" y="10.5" width="9" height="9" ry="1" style="paint-order:markers stroke fill"/>
                 <rect x="4.5" y="4.5" width="9" height="9" ry="1" style="paint-order:markers stroke fill"/>
             </g>
-        </symbol>
-        <symbol id="svg-sort" viewBox="0 0 24 24">
-            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4" />
         </symbol>
         <symbol id="svg-edit" viewBox="0 0 24 24">
             <path fill="var(--color-bg-switch-channel)" d="M20.71 7.04c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.37-.39-1.02-.39-1.41 0l-1.84 1.83l3.75 3.75M3 17.25V21h3.75L17.81 9.93l-3.75-3.75z" />

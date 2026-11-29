@@ -525,6 +525,9 @@ class General {
                 this._dashOrder = dashOrder;
                 if (typeof somfy !== 'undefined' && somfy.shades) somfy._cfgRefresh('room');
             }
+            this._dashHideS = (settings.dashHideS || 0) >>> 0;
+            this._dashHideG = (settings.dashHideG || 0) >>> 0;
+            if (typeof somfy !== 'undefined') somfy.applyDashHidden();
             // L'onglet mobile par défaut ne s'applique qu'UNE SEULE fois, au tout premier rendu :
             // le rejouer à chaque loadGeneral() (ex. après Enregistrer dans somfy.openDashOrder())
             // arracherait l'utilisateur de l'onglet où il se trouve déjà.

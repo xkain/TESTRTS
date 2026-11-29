@@ -1339,6 +1339,11 @@ button[line].fw-sidebar-button:hover {
 .dord-badge.is-hole svg { visibility: hidden; }
 .dord-ghost { position: fixed; left: 0; top: 0; z-index: 10000; pointer-events: none; box-shadow: var(--shadow-window); border-color: var(--c); }
 .dord-room { margin-top: 12px; }
+.dord-badge.is-off { border-style: dashed; background: transparent; color: var(--text-3); }
+.dord-badge.is-off > svg:first-child { opacity: .45; }
+.dord-badge svg.dord-off { color: var(--text-3); }
+.dord-note { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; font-size: var(--fs-2); line-height: 1.45; color: var(--text-2); }
+.dord-note svg { flex: none; width: 16px; height: 16px; margin-top: 1px; fill: currentColor; color: var(--text-3); }
 .dord-room-name { font-size: var(--fs-2); font-weight: 600; color: var(--text-2); }
 
 /* =======================================================================
@@ -1676,8 +1681,6 @@ button[line].fw-sidebar-button:hover {
 .dcard:is([data-direction="1"], [data-direction="-1"], [data-tiltdirection="1"], [data-tiltdirection="-1"]) .dcard-kb.is-mid { background: var(--color-accent); color: #fff; }
 :root[data-theme="dark"] .dcard:is([data-direction="1"], [data-direction="-1"], [data-tiltdirection="1"], [data-tiltdirection="-1"]) .dcard-kb.is-mid { color: #0b0d10; }
 .dcard:is([data-direction="1"], [data-direction="-1"], [data-tiltdirection="1"], [data-tiltdirection="-1"]) :is(.dcard-kb.is-mid, .dcard-kb.is-mid + .dcard-kb)::before { display: none; }
-#divHomePnl.dash-editing .dcard :is(.dcard-trio, .dcard-flip, .dcard-fsun) { display: none; }
-#divHomePnl.dash-editing .dcard .dash-edit-eye { width: 100%; height: 44px; border-radius: 999px; }
 @container (max-width: 210px) {
     .dcard-word { display: none; }
     .dcard-num { display: inline; }

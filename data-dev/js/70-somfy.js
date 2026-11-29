@@ -1010,10 +1010,12 @@ class Somfy {
         const totalDevices = shades.length + groups.length;
 
 
-        let visibleShadesCount = 0, visibleGroupsCount = 0;
-        shades.forEach(el => { if (currentRoomId === 0 || parseInt(el.getAttribute('data-roomid'), 10) === currentRoomId) visibleShadesCount++; });
-        groups.forEach(el => { if (currentRoomId === 0 || parseInt(el.getAttribute('data-roomid'), 10) === currentRoomId) visibleGroupsCount++; });
+        let visibleShadesCount = 0, visibleGroupsCount = 0, roomCount = 0;
+        const inRoom = el => currentRoomId === 0 || parseInt(el.getAttribute('data-roomid'), 10) === currentRoomId;
+        shades.forEach(el => { if (inRoom(el)) { roomCount++; if (!el.classList.contains('card-hidden')) visibleShadesCount++; } });
+        groups.forEach(el => { if (inRoom(el)) { roomCount++; if (!el.classList.contains('card-hidden')) visibleGroupsCount++; } });
         const visibleCount = visibleShadesCount + visibleGroupsCount;
+        const allHidden = visibleCount === 0 && roomCount > 0;
         // divGetStarted et divHomePnl sont mutuellement exclusifs : le premier ne doit s'afficher
         // QUE dans l'état vide (aucun équipement/room/groupe), auquel cas divHomePnl doit rester
         // masqué.
@@ -1032,6 +1034,10 @@ class Somfy {
         } else {
             setDisp(divGetStarted, false);
             setDisp(divNoDevice, visibleCount === 0 && !isConfigOpen, 'flex');
+            if (divNoDevice) {
+                divNoDevice.querySelector('p').textContent = tr(allHidden ? 'DASH_ALL_HIDDEN' : 'NO_DEVICE');
+                divNoDevice.querySelector('.gen-btn').hidden = !allHidden;
+            }
 
             if (divShadeControls) divShadeControls.style.display = isConfigOpen ? 'none' : '';
             if (divGroupControls) divGroupControls.style.display = isConfigOpen ? 'none' : '';
@@ -1042,6 +1048,7 @@ class Somfy {
         // visible dans la room active (couvre à la fois "0 groupe globalement" et "0 groupe dans
         // cette room précise" -- cf. .dashboard-split-container.no-groups dans base.css).
         if (divHomePnl) divHomePnl.classList.toggle('no-groups', visibleGroupsCount === 0);
+        if (divHomePnl) divHomePnl.classList.toggle('no-shades', visibleShadesCount === 0 && visibleGroupsCount > 0);
         this.syncColumnSummary();
     }
 
@@ -1068,8 +1075,7 @@ class Somfy {
     // mot « ouverts » donnerait un chiffre faux. Ils comptent en revanche pour le mouvement, qui
     // lui ne dépend d'aucune convention.
     syncColumnSummary() {
-        const showHidden = !!get('divHomePnl')?.classList.contains('show-hidden-cards');
-        const visible = sel => [...document.querySelectorAll(sel)].filter(el => el.style.display !== 'none' && (showHidden || !el.classList.contains('card-hidden')));
+        const visible = sel => [...document.querySelectorAll(sel)].filter(el => el.style.display !== 'none' && !el.classList.contains('card-hidden'));
 
         // --- Colonne Équipements ---
         let open = 0, positioned = 0, moving = 0, dir = 0, mixed = false;
@@ -1401,36 +1407,6 @@ class Somfy {
         // reste en place sans animation.
         if (typeof ResizeObserver === 'function') new ResizeObserver(() => this.scrollMobileTab(false)).observe(c);
     }
-    // Personnaliser : l'œil masque ou réaffiche une carte, enregistré aussitôt dans le navigateur.
-    startDashEdit() {
-        if (this.dashEditing) return;
-        const pnl = get('divHomePnl');
-        if (!pnl) return;
-        if (typeof security !== 'undefined' && !security.authenticated && security.type !== 0) {
-            get('divContainer').addEventListener('afterlogin', () => {
-                if (security.authenticated) this.startDashEdit();
-            }, { once: true });
-            security.authUser();
-            return;
-        }
-        this.dashEditing = true;
-        pnl.classList.add('dash-editing');
-        if (!this._dashEscBound) {
-            this._dashEscBound = true;
-            document.addEventListener('keydown', (e) => {
-                if (this.dashEditing && e.key === 'Escape' && !document.querySelector('.modal-overlay')) this.endDashEdit();
-            });
-        }
-        this.syncHiddenCards();
-    }
-    endDashEdit() {
-        if (!this.dashEditing) return;
-        this.dashEditing = false;
-        get('divHomePnl')?.classList.remove('dash-editing');
-    }
-    toggleCardHidden(kind, id) {
-        this.setCardUIPrefs(kind, id, { hidden: !this.cardUIPrefs(kind, id).hidden });
-    }
     _byName(a, b) {
         return (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base', numeric: true });
     }
@@ -1444,14 +1420,19 @@ class Somfy {
         const shades = pick(this.shades || [], 'shadeId', work.shade);
         const lock = az ? ' is-locked' : '';
         const rid = (s) => rooms.some(r => r.roomId === s.roomId) ? s.roomId : 0;
-        const badge = (kind, id, name, icon) => `<span class="dord-badge" data-kind="${kind}" data-id="${id}"><svg><use href="#${icon}"></use></svg><span>${escHtml(name)}</span></span>`;
+        const badge = (kind, id, name, icon) => {
+            const off = kind !== 'room' && this.dashHidden(kind, id);
+            return `<span class="dord-badge${off ? ' is-off' : ''}" data-kind="${kind}" data-id="${id}"><svg><use href="#${icon}"></use></svg><span>${escHtml(name)}</span>${off ? '<svg class="dord-off"><use href="#svg-eyeOff"></use></svg>' : ''}</span>`;
+        };
+        const hs = shades.filter(s => this.dashHidden('shade', s.shadeId)).length, hg = groups.filter(x => this.dashHidden('group', x.groupId)).length;
+        const note = hs || hg ? `<p class="dord-note"><svg><use href="#svg-eyeOff"></use></svg><span>${tr('DASH_ORDER_HIDDEN').replace('{list}', [hs ? tr('N_DEVICES').replace('{n}', hs) : '', hg ? tr('N_GROUPS').replace('{n}', hg) : ''].filter(Boolean).join(' · '))}</span></p>` : '';
         const sb = (s) => badge('shade', s.shadeId, s.name, (this.shadeTypes.find(x => x.type === s.shadeType) || { indic: 'svg-indicRoller' }).indic);
         const sec = (key, cat, n) => `<h3 class="dp-sec dord-sec" style="--cat: var(--cat-${cat})">${tr(key)}<small>${n}</small></h3>`;
         const seg = `<span class="gen-seg"><label><input type="radio" name="dordMode" value="0"${az ? '' : ' checked'}><span>${tr('SORT_MANUAL')}</span></label><label><input type="radio" name="dordMode" value="1"${az ? ' checked' : ''}><span>${tr('SORT_AZ')}</span></label></span>`;
         const shadeRows = flat ? `<div class="dord-badges${lock}" data-sec="shade">${shades.map(sb).join('')}</div>`
             : [0, ...rooms.map(r => r.roomId)].filter(id => shades.some(s => rid(s) === id)).map(id => `<div class="dord-room" data-roomid="${id}"><span class="dord-room-name">${escHtml(id === 0 ? tr('DASH_NO_ROOM') : rooms.find(r => r.roomId === id).name)}</span>
                 <div class="dord-badges${lock}" data-sec="shade">${shades.filter(s => rid(s) === id).map(sb).join('')}</div></div>`).join('');
-        return `<div class="gen-row"><span class="gen-row-text"><b>${tr('LIST_SORT')}</b><span>${tr(az ? 'DASH_ORDER_HINT_AZ' : 'DASH_ORDER_HINT_MANUAL')}</span></span>${seg}</div>
+        return `<div class="gen-row"><span class="gen-row-text"><b>${tr('LIST_SORT')}</b><span>${tr(az ? 'DASH_ORDER_HINT_AZ' : 'DASH_ORDER_HINT_MANUAL')}</span></span>${seg}</div>${note}
         ${sec('SUBTAB_ROOMS', 'piece', rooms.length)}<div class="dord-badges${lock}" data-sec="room">${rooms.map(r => badge('room', r.roomId, r.name, 'svg-navRoom')).join('')}</div>
         ${sec('SUBTAB_GROUPS', 'groupe', groups.length)}<div class="dord-badges${lock}" data-sec="group">${groups.map(g => badge('group', g.groupId, g.name, 'svg-group')).join('')}</div>
         ${sec('SUBTAB_DEVICES', 'equipement', shades.length)}${shadeRows}`;
@@ -4229,11 +4210,7 @@ class Somfy {
         shadeControls.querySelectorAll('.dcard-art:has(> svg.cover-fx)').forEach(el => this._artRO.observe(el));
         this.checkEmptyState();
         this.bindShadeCmdButtons(shadeControls);
-        // Préférences d'interface persistées par équipement (cf. getShadeUIPrefs), posées sur le DOM rendu.
-        for (let i = 0; i < shades.length; i++) {
-            this.applyShadeUIPrefs(shades[i].shadeId);
-        }
-        this.syncHiddenCards();
+        this.applyDashHidden();
         this.updateRoomCounts();
         this._syncScheduleIndicators();
     }
@@ -4263,7 +4240,6 @@ class Somfy {
             <div class="dcard-body">
             <button type="button" class="dcard-name" onclick="somfy.openCardSheet('shade', ${id});"><span class="shadectl-name">${escHtml(shade.name)}</span></button>
             <div class="dcard-trio">${trio}</div>
-            <button type="button" class="dash-edit-eye" title="${tr('CARD_OPT_HIDE')}" onclick="somfy.toggleCardHidden('shade', ${id});"><svg class="eye-on"><use href="#svg-eyeOn"></use></svg><svg class="eye-off"><use href="#svg-eyeOff"></use></svg></button>
             </div>
             </div>`;
     }
@@ -4526,7 +4502,7 @@ class Somfy {
     cardSheetPrefsHtml(kind, id, extra) {
         const prefs = this.cardUIPrefs(kind, id);
         const sw = (key, label, desc) => this.sheetOptRow(label, desc, this.sheetSwitch(`data-cardpref="${key}" aria-label="${escAttr(tr(label))}"`, prefs[key]));
-        return `<div class="card-block"><div class="card-block-head"><span>${tr('CARD_DISPLAY')}</span></div>${extra}${sw('confirm', 'CARD_OPT_CONFIRM', 'CARD_OPT_CONFIRM_DESC')}${sw('hidden', 'CARD_OPT_HIDE', 'CARD_OPT_HIDE_DESC')}</div>`;
+        return `<div class="card-block"><div class="card-block-head"><span>${tr('CARD_DISPLAY')}</span></div>${extra}${sw('confirm', 'CARD_OPT_CONFIRM', 'CARD_OPT_CONFIRM_DESC')}</div>`;
     }
     bindCardSheetPrefs(pane, kind, id) {
         pane.querySelectorAll('[data-cardpref]').forEach(chk => {
@@ -4740,8 +4716,7 @@ class Somfy {
             showMyBadge: typeof p.showMyBadge === 'boolean' ? p.showMyBadge : true,
             showPageSeg: typeof p.showPageSeg === 'boolean' ? p.showPageSeg : true,
             compact: p.compact === true,
-            confirm: p.confirm === true,
-            hidden: p.hidden === true
+            confirm: p.confirm === true
         };
     }
     setShadeUIPrefs(shadeId, patch) {
@@ -4750,17 +4725,11 @@ class Somfy {
         all[shadeId] = Object.assign(this.getShadeUIPrefs(shadeId), patch);
         localStorage.setItem('somfyShadeUIPrefs', JSON.stringify(all));
     }
-    applyShadeUIPrefs(shadeId) {
-        const prefs = this.getShadeUIPrefs(shadeId);
-        const card = document.querySelector(`.somfyShadeCtl[data-shadeid="${shadeId}"]`);
-        if (!card) return;
-        card.classList.toggle('card-hidden', prefs.hidden);
-    }
     getGroupUIPrefs(groupId) {
         let all = {};
         try { all = JSON.parse(localStorage.getItem('somfyGroupUIPrefs') || '{}'); } catch (e) { all = {}; }
         const p = all[groupId] || {};
-        return { compact: p.compact === true, confirm: p.confirm === true, hidden: p.hidden === true };
+        return { compact: p.compact === true, confirm: p.confirm === true };
     }
     setGroupUIPrefs(groupId, patch) {
         let all = {};
@@ -4768,39 +4737,38 @@ class Somfy {
         all[groupId] = Object.assign(this.getGroupUIPrefs(groupId), patch);
         localStorage.setItem('somfyGroupUIPrefs', JSON.stringify(all));
     }
-    applyGroupUIPrefs(groupId) {
-        const prefs = this.getGroupUIPrefs(groupId);
-        const card = document.querySelector(`.somfyGroupCtl[data-groupid="${groupId}"]`);
-        if (!card) return;
-        card.classList.toggle('card-hidden', prefs.hidden);
-    }
     cardUIPrefs(kind, id) {
         return kind === 'shade' ? this.getShadeUIPrefs(id) : this.getGroupUIPrefs(id);
     }
     setCardUIPrefs(kind, id, patch) {
-        if (kind === 'shade') { this.setShadeUIPrefs(id, patch); this.applyShadeUIPrefs(id); }
-        else { this.setGroupUIPrefs(id, patch); this.applyGroupUIPrefs(id); }
-        this.syncHiddenCards();
+        if (kind === 'shade') this.setShadeUIPrefs(id, patch);
+        else this.setGroupUIPrefs(id, patch);
     }
-    syncHiddenCards() {
-        const pnl = get('divHomePnl');
-        let total = 0;
+    dashHidden(kind, id) {
+        return !!(((kind === 'shade' ? general._dashHideS : general._dashHideG) || 0) & (1 << (id - 1)));
+    }
+    setDashHidden(kind, id, on, then) {
+        const key = kind === 'shade' ? 'dashHideS' : 'dashHideG', bit = 1 << (id - 1);
+        const mask = ((((general['_' + key] || 0) & ~bit) | (on ? bit : 0)) >>> 0);
+        putJSONSync('/setgeneral', { [key]: mask }, (err) => {
+            if (err) return ui.serviceError(err);
+            general['_' + key] = mask;
+            this.applyDashHidden();
+            if (typeof then === 'function') then();
+        });
+    }
+    applyDashHidden() {
+        document.querySelectorAll('#divShadeControls .somfyShadeCtl').forEach(c => c.classList.toggle('card-hidden', this.dashHidden('shade', parseInt(c.dataset.shadeid, 10))));
+        document.querySelectorAll('#divGroupControls .somfyGroupCtl').forEach(c => c.classList.toggle('card-hidden', this.dashHidden('group', parseInt(c.dataset.groupid, 10))));
         [['shade', '#divShadeControls .somfyShadeCtl.card-hidden'], ['group', '#divGroupControls .somfyGroupCtl.card-hidden']].forEach(([col, sel]) => {
             const n = document.querySelectorAll(sel).length;
-            total += n;
             const btn = document.querySelector(`.column-hidden-toggle[data-col="${col}"]`);
             if (!btn) return;
             btn.hidden = n === 0;
             btn.querySelector('span').textContent = tr('CARD_HIDDEN_SHOW').replace('{n}', n);
         });
-        if (pnl && total === 0) pnl.classList.remove('show-hidden-cards');
-        document.querySelectorAll('.column-hidden-toggle').forEach(b => b.classList.toggle('active', !!(pnl && pnl.classList.contains('show-hidden-cards'))));
+        this.checkEmptyState();
         this.queueColumnSummary();
-    }
-    toggleHiddenCards() {
-        const pnl = get('divHomePnl');
-        if (pnl) pnl.classList.toggle('show-hidden-cards');
-        this.syncHiddenCards();
     }
     confirmCardCommand(kind, id, fn) {
         if (!this.cardUIPrefs(kind, id).confirm) { fn(); return; }
@@ -5179,7 +5147,7 @@ class Somfy {
         const LB = { name: 'NAME', shadeType: 'DEVICE_TYPE', tiltType: 'DEVICE_TILT_TYPE', roomId: 'ROOM', proto: 'PROTOCOL', bitLength: 'BIT', remoteAddress: 'DEVICE_ID',
             gpioUp: 'DEVICE_GPIO_UP', gpioMy: 'DEVICE_GPIO_MY', gpioDown: 'DEVICE_GPIO_DOWN', gpioLLTrigger: 'DEVICE_LL_TRIGGER', sunSensor: 'DEVICE_SUN_SENSOR',
             flipCommands: 'DEVICE_FLIP_COMMANDS', flipPosition: 'DEVICE_FLIP_POSITION', simMy: 'DEVICE_FAVORITE_POSITION', outputMode: 'DEVICE_OUTPUT_MODE_DESC',
-            pulseTime: 'DEVICE_PULSE_TIME_DESC', stateVocab: 'DEVICE_STATE_VOCAB_DESC', repeats: 'REPEAT_COMMANDS', stepSize: 'DEVICE_STEP_SIZE_MIN', ledFeedback: 'LED_FEEDBACK' };
+            pulseTime: 'DEVICE_PULSE_TIME_DESC', stateVocab: 'DEVICE_STATE_VOCAB_DESC', repeats: 'REPEAT_COMMANDS', stepSize: 'DEVICE_STEP_SIZE_MIN', ledFeedback: 'LED_FEEDBACK', dashShow: 'DASH_SHOW' };
         page.querySelectorAll('.is-dirty').forEach(el => el.classList.remove('is-dirty'));
         Object.keys(LB).forEach(k => {
             const el = page.querySelector(`[data-bind="${k}"]`);
@@ -5344,6 +5312,7 @@ class Somfy {
             g('somfyShade').classList.toggle('ed-new', isNew);
 
             // Temps morts et ordre des lames n'ont pas de champ : leurs tâches de mise en service les règlent.
+            shade.dashShow = isNew || !this.dashHidden('shade', shadeId);
             ui.toElement(g('somfyShade'), shade);
             if (g('selShadeBitLength')) g('somfyShade').setAttribute('data-bitlength', g('selShadeBitLength').value);
             // data-proto ne vit que posé par onShadeProtoChanged (événement change du select) : sans ce
@@ -5429,18 +5398,23 @@ class Somfy {
         }
         const isNew = isNaN(sId) || sId >= 255;
         if (!isNew) obj.shadeId = sId;
+        const dashShow = obj.dashShow !== false;
+        delete obj.dashShow;
 
         putJSONSync(isNew ? '/addShade' : '/saveShade', obj, (err, shade) => {
             if (err) return ui.serviceError(err);
 
             logger.debug("Shade saved/added:", shade);
-            const msg = isNew ? tr('MSG_ADD_SUCCESS') : tr('MSG_SAVE_SUCCESS');
-            ui.toast(msg);
-            clearDirty();
-            if (this._shdSaveBar) this._shdSaveBar.update([]);
-            this.updateShadeList()
-            if (typeof then === 'function') return then(shade);
-            this.openEditShade(shade.shadeId);
+            const done = () => {
+                ui.toast(isNew ? tr('MSG_ADD_SUCCESS') : tr('MSG_SAVE_SUCCESS'));
+                clearDirty();
+                if (this._shdSaveBar) this._shdSaveBar.update([]);
+                this.updateShadeList()
+                if (typeof then === 'function') return then(shade);
+                this.openEditShade(shade.shadeId);
+            };
+            if (dashShow === this.dashHidden('shade', shade.shadeId)) this.setDashHidden('shade', shade.shadeId, !dashShow, done);
+            else done();
         });
     }
     deleteShade(shadeId) {
@@ -5584,8 +5558,7 @@ class Somfy {
                     this.cardGroupCommand(groupId, cmd);
             }, true);
         }
-        groups.forEach(group => this.applyGroupUIPrefs(group.groupId));
-        this.syncHiddenCards();
+        this.applyDashHidden();
         this.updateRoomCounts();
         this.syncGroupMovement();
         this._syncScheduleIndicators();
@@ -5601,7 +5574,6 @@ class Somfy {
             <button type="button" class="gcard-name" onclick="somfy.openCardSheet('group', ${id});"><span class="groupctl-name">${escHtml(group.name)}</span><span class="groupctl-open gcard-sum">${summary}</span></button>
             <button type="button" class="cmd-button button-sunflag dcard-sun-btn" data-cmd="sunflag" data-groupid="${id}" data-on="${sunOn}" title="${tr('VR_SUN_FLAG')}" style="${group.sunSensor ? '' : 'display:none'}"><svg><use href="#svg-sun"></use></svg></button>
             <span class="dcard-pill gcard-pill"><span class="groupctl-open">${summary}</span></span>
-            <button type="button" class="dash-edit-eye" title="${tr('CARD_OPT_HIDE')}" onclick="somfy.toggleCardHidden('group', ${id});"><svg class="eye-on"><use href="#svg-eyeOn"></use></svg><svg class="eye-off"><use href="#svg-eyeOff"></use></svg></button>
             </div>
             <div class="dcard-bar gcard-bar">${btn('up', tr('BT_OPEN'))}<button type="button" class="cmd-button dcard-btn dcard-mid-btn" data-cmd="my" data-groupid="${id}" aria-label="My"><span class="dcard-my">my</span><i class="dcard-sq"></i></button>${btn('down', tr('BT_CLOSE'))}</div>
             </div>`;
@@ -5663,7 +5635,7 @@ class Somfy {
         const page = get('somfyGroup');
         if (!this._grpSaveBar || !this._grpLoaded || page.style.display === 'none') return;
         const now = ui.fromElement(page), diffs = [];
-        const LB = { name: 'NAME', roomId: 'ROOM', proto: 'PROTOCOL', bitLength: 'BIT', remoteAddress: 'GROUP_ID', flipCommands: 'DEVICE_FLIP_COMMANDS', repeats: 'REPEAT_COMMANDS', ledFeedback: 'LED_FEEDBACK' };
+        const LB = { name: 'NAME', roomId: 'ROOM', proto: 'PROTOCOL', bitLength: 'BIT', remoteAddress: 'GROUP_ID', flipCommands: 'DEVICE_FLIP_COMMANDS', repeats: 'REPEAT_COMMANDS', ledFeedback: 'LED_FEEDBACK', dashShow: 'DASH_SHOW' };
         page.querySelectorAll('.is-dirty').forEach(el => el.classList.remove('is-dirty'));
         Object.keys(LB).forEach(k => {
             const el = page.querySelector(`[data-bind="${k}"]`);
@@ -5742,6 +5714,7 @@ class Somfy {
             if (isNew) Object.assign(group, { name: '', flipCommands: false, shades: [], linkedShades: [] });
             page.classList.toggle('ed-new', isNew);
             g('spanGroupId').innerText = isNew ? '*' : groupId;
+            group.dashShow = isNew || !this.dashHidden('group', groupId);
             ui.toElement(page, group);
             this._grpData = group;
             this._grpLoaded = ui.fromElement(page);
@@ -5773,15 +5746,21 @@ class Somfy {
         const addrOwner = this.remoteAddressOwner(obj.remoteAddress, 255, groupId);
         if (addrOwner) return ui.fieldError('fldGroupAddress', tr(addrOwner.isGroup ? 'ERR_REMOTE_ADDRESS_USED_GROUP' : 'ERR_REMOTE_ADDRESS_USED_DEVICE').replace('{name}', escHtml(addrOwner.name)));
         if (!isNew) obj.groupId = groupId;
+        const dashShow = obj.dashShow !== false;
+        delete obj.dashShow;
 
         putJSONSync(isNew ? '/addGroup' : '/saveGroup', obj, (err, group) => {
             if (err) return ui.serviceError(err);
-            ui.toast(tr(isNew ? 'MSG_ADD_SUCCESS' : 'MSG_SAVE_SUCCESS'));
-            clearDirty();
-            this._grpSaveBar.update([]);
-            if (isNew && !(this.groups || []).some(x => x.groupId === group.groupId)) (this.groups = this.groups || []).push(group);
-            this.openEditGroup(group.groupId);
-            this.updateGroupList();
+            const done = () => {
+                ui.toast(tr(isNew ? 'MSG_ADD_SUCCESS' : 'MSG_SAVE_SUCCESS'));
+                clearDirty();
+                this._grpSaveBar.update([]);
+                if (isNew && !(this.groups || []).some(x => x.groupId === group.groupId)) (this.groups = this.groups || []).push(group);
+                this.openEditGroup(group.groupId);
+                this.updateGroupList();
+            };
+            if (dashShow === this.dashHidden('group', group.groupId)) this.setDashHidden('group', group.groupId, !dashShow, done);
+            else done();
         });
     }
     deleteGroup(groupId) {
