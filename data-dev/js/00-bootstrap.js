@@ -27,9 +27,9 @@ const GITHUB_RAW_ROOT = 'https://raw.githubusercontent.com/xkain/TESTRTS/';
 // l'interface en HTTP simple sur son réseau local. La page externe, elle, tourne en HTTPS et peut
 // donc utiliser la géolocalisation native du navigateur ; elle renvoie ensuite lat/lon en
 // paramètres d'URL (cf. plus bas). Offre aussi une recherche de ville en repli.
-// Source : docs/geolocalisation.html du dépôt, publié par GitHub Pages. Renommer ce fichier
-// impose de mettre à jour cette constante.
-const GEO_HELPER_URL = 'https://xkain.github.io/TESTRTS/geolocalisation.html';
+// Source : online/geolocalisation/index.html du dépôt, publié par GitHub Pages. Renommer ce
+// dossier impose de mettre à jour cette constante.
+const GEO_HELPER_URL = 'https://xkain.github.io/TESTRTS/geolocalisation/';
 const GEO_HELPER_ORIGIN = new URL(GEO_HELPER_URL).origin;
 const DOC_BASE_URL = 'https://xkain.github.io/TESTRTS/guide/v3/';
 // Capturé au tout premier chargement de script, avant même que le DOM/general.init() n'existent :

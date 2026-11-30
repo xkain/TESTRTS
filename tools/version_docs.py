@@ -4,7 +4,7 @@
 # Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 """Cache-busting des pages statiques de online/ (site GitHub Pages).
 
-Réécrit le ?v=... de chaque lien css/js des fichiers online/*.html avec une empreinte du CONTENU
+Réécrit le ?v=... de chaque lien css/js de online/*.html et online/*/index.html avec une empreinte du CONTENU
 de l'asset visé. Deux conséquences utiles :
   - la version ne change que si le fichier change réellement (un commit sans rapport ne casse
     pas le cache des visiteurs) ;
@@ -112,7 +112,11 @@ def main(argv):
         return 0
 
     print("[online] Cache-busting des pages statiques")
-    pages = sorted(f for f in os.listdir(DOCS_DIR) if f.endswith(".html"))
+    pages = sorted(
+        [f for f in os.listdir(DOCS_DIR) if f.endswith(".html")]
+        + [os.path.join(d, "index.html") for d in os.listdir(DOCS_DIR)
+           if os.path.isfile(os.path.join(DOCS_DIR, d, "index.html"))]
+    )
     dirty = []
     for name in pages:
         path = os.path.join(DOCS_DIR, name)

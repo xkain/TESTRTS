@@ -6,7 +6,7 @@
   Assistant de flash web (GitHub Pages, HTTPS), basé sur ESP Web Tools (esp-web-tools).
   Raison d'être : flasher un ESP32 par USB depuis le navigateur exige l'API Web Serial, elle-même
   réservée aux contextes sécurisés (HTTPS) - impossible à héberger depuis l'interface de
-  l'appareil (servie en HTTP local). Cette page vit donc ici, comme geolocalisation.html.
+  l'appareil (servie en HTTP local). Cette page vit donc ici, comme geolocalisation/.
 
   GABARIT gen-hero (design A2) : colonne d'identité à gauche, contenu à droite. Le contenu est un
   ASSISTANT EN TUILES, une par étape, piloté par js/installer.js :
@@ -40,13 +40,13 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <link rel="stylesheet" href="css/style.css?v=434148a3">
+  <link rel="stylesheet" href="../css/style.css?v=434148a3">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title data-i18n="installer_page_title">ESPSomfy-RTS - Installateur</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <!-- Dans <head> et en script bloquant : le thème clair/sombre doit être posé sur <html> avant
        le premier rendu, sinon la page s'affiche en clair puis bascule (flash blanc). -->
-  <script src="js/layout.js?v=64e3d574"></script>
+  <script src="../js/layout.js?v=0166650c"></script>
 </head>
 <body data-footer-key="installer_footer_text">
 
@@ -65,7 +65,7 @@
         <span class="chip" data-i18n="installer_chip_2">Aucun logiciel à installer</span>
         <span class="chip" data-i18n="installer_chip_3">HTTPS</span>
       </div>
-      <img class="hero-vign" src="img/flasher-card.webp" alt="">
+      <img class="hero-vign" src="../img/flasher-card.webp" alt="">
     </aside>
 
     <main class="mainc">
@@ -393,7 +393,7 @@
            lui qui satisfait la section 4(a) de l'Apache-2.0. -->
       <p class="links">
         <span data-i18n="installer_thirdparty">Flashage assuré par ESP Web Tools et esptool-js, sous licence Apache-2.0.</span>
-        <a href="js/vendor/esp-flash.LICENSES.txt" target="_blank" rel="noopener noreferrer" data-i18n="installer_thirdparty_link">Texte des licences</a>
+        <a href="../js/vendor/esp-flash.LICENSES.txt" target="_blank" rel="noopener noreferrer" data-i18n="installer_thirdparty_link">Texte des licences</a>
       </p>
 
     </main>
@@ -529,7 +529,7 @@
     </div>
   </div>
 
-  <script type="module" src="js/installer.js?v=d993847f"></script>
+  <script type="module" src="../js/installer.js?v=99dd3992"></script>
 
 
   <!-- BIBLIOTHÈQUE DE SYMBOLES, en fin de document : rien n'y est rendu directement (le <svg>

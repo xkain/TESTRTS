@@ -225,10 +225,10 @@ def main():
                 telecharger(args.repo, tag, asset, fichier)
                 etat = f"{os.path.getsize(fichier)} o"
             shutil.copyfile(fichier, os.path.join(dossier_site, f"{carte}.zip"))
-            # Chemin relatif à la PAGE (online/installer.html), pas au fichier d'index : c'est le
-            # script de la page qui récupère l'archive, plus ESP Web Tools qui résolvait autrefois
-            # ses `path` contre l'URL du manifeste. Un "../" ici sortirait du sous-chemin du site
-            # sur github.io -- invisible en local, où le navigateur bute sur la racine.
+            # Chemin relatif à la RACINE du site, pas au fichier d'index : installer.js le résout
+            # contre la racine, plus ESP Web Tools qui résolvait autrefois ses `path` contre l'URL
+            # du manifeste. Un "../" ici sortirait du sous-chemin du site sur github.io --
+            # invisible en local, où le navigateur bute sur la racine.
             cartes[carte] = f"firmware/{tag}/{carte}.zip"
             print(f"  {tag}/{carte:12s} <- {asset}  ({etat})")
 

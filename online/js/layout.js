@@ -38,8 +38,9 @@
         it: 'Italiano', nl: 'Nederlands', pl: 'Polski', pt: 'Português',
     };
 
-    const DOC_URL = 'guide/';
-    const HOME_URL = './';
+    const SITE_ROOT = new URL('../', document.currentScript.src);
+    const DOC_URL = new URL('guide/', SITE_ROOT).href;
+    const HOME_URL = SITE_ROOT.href;
 
     const STORE_THEME = 'espsomfy-theme';
     const STORE_LANG = 'espsomfy-lang';
@@ -137,7 +138,7 @@
     }
 
     async function fetchDict(code) {
-        const res = await fetch(`lang/${code}.json`);
+        const res = await fetch(new URL(`lang/${code}.json`, SITE_ROOT));
         if (!res.ok) throw new Error(`lang/${code}.json: HTTP ${res.status}`);
         return res.json();
     }

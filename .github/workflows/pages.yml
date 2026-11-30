@@ -7,7 +7,7 @@ name: GitHub Pages
 # sous /guide/, sur GitHub Pages via le mécanisme officiel
 # actions/deploy-pages, en y assemblant à chaque déploiement les binaires "factory" et les
 # manifestes ESP Web Tools de la DERNIÈRE release publiée -- nécessaire pour que
-# online/installer.html puisse flasher depuis le navigateur : les assets de GitHub Releases
+# online/installer/ puisse flasher depuis le navigateur : les assets de GitHub Releases
 # (release-assets.githubusercontent.com) n'envoient aucun header Access-Control-Allow-Origin sur
 # leur réponse finale (vérifié en conditions réelles : un fetch() cross-origin depuis
 # xkain.github.io y échoue systématiquement, "Failed to fetch", quelle que soit l'URL utilisée,

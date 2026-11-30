@@ -73,6 +73,8 @@
 // aucune résolution de dépendance à la volée au chargement de la page.
 import { flash } from './vendor/esp-flash.js';
 
+const SITE_ROOT = new URL('../', import.meta.url);
+
 // Catalogue unique : boîtiers vendus préconfigurés puis cartes génériques, dans le même écran.
 // `kind` ne sert qu'à les ranger dans deux grilles de présentation différente (photo pour les
 // boîtiers, libellé + description pour les cartes).
@@ -98,8 +100,8 @@ import { flash } from './vendor/esp-flash.js';
 //     pour le C3 est FAUX ici : `board = esp32-c3-devkitm-1` est la variante à pont CP2102N (le
 //     "M" du nom), pas la esp32-c3-devkitc-1 qui expose l'USB natif de la puce directement.
 const HARDWARE = [
-    { kind: 'box', id: 'box_wifi', titleKey: 'installer_box_wifi_title', image: 'img/box-wifi.webp', alt: 'ESPSomfy-RTS BOX-Wifi' },
-    { kind: 'box', id: 'box_eth', titleKey: 'installer_box_eth_title', image: 'img/box-eth.webp', alt: 'ESPSomfy-RTS BOX-Wifi & Ethernet' },
+    { kind: 'box', id: 'box_wifi', titleKey: 'installer_box_wifi_title', image: new URL('img/box-wifi.webp', SITE_ROOT).href, alt: 'ESPSomfy-RTS BOX-Wifi' },
+    { kind: 'box', id: 'box_eth', titleKey: 'installer_box_eth_title', image: new URL('img/box-eth.webp', SITE_ROOT).href, alt: 'ESPSomfy-RTS BOX-Wifi & Ethernet' },
     { kind: 'diy', id: 'esp32', label: 'ESP32', cores: 2, ramKB: 520, nativeUsb: false, psram: false },
     { kind: 'diy', id: 'esp32wrover', label: 'ESP32-Wrover', cores: 2, ramKB: 520, nativeUsb: false, psram: true },
     { kind: 'diy', id: 'esp32c3', label: 'ESP32-C3', cores: 1, ramKB: 400, nativeUsb: false, psram: false },
@@ -141,7 +143,7 @@ function coreReliability(item) {
 
 // Catalogue des versions recopiées sur le site, écrit au déploiement par
 // tools/pages/mirror_releases.py : { puces, versions[{tag, cartes{id: chemin .zip}}], manuelles[] }.
-const INDEX_PATH = 'manifests/index.json';
+const INDEX_PATH = new URL('manifests/index.json', SITE_ROOT);
 
 let t = {};
 let port = null;
@@ -847,11 +849,11 @@ async function startFlash() {
     let image;
     let imageFs = null;
     try {
-        const res = await fetch(zipUrl);
+        const res = await fetch(new URL(zipUrl, SITE_ROOT));
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         ({ blob: image } = await lireArchive(await res.blob()));
         if (langues) {
-            const resFs = await fetch(langues.packs[codeLang][variante]);
+            const resFs = await fetch(new URL(langues.packs[codeLang][variante], SITE_ROOT));
             if (!resFs.ok) throw new Error(`HTTP ${resFs.status}`);
             ({ blob: imageFs } = await lireArchive(await resFs.blob()));
         }

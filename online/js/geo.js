@@ -11,7 +11,7 @@
  * Bannière, pied de page, thème et traductions viennent de js/layout.js (commun à toutes les
  * pages du site) : ce fichier ne s'occupe que de la géolocalisation elle-même.
  *
- * Toute modification de ce fichier impose d'incrémenter le ?v=... dans geolocalisation.html.
+ * Toute modification de ce fichier impose d'incrémenter le ?v=... dans geolocalisation/index.html.
  */
 'use strict';
 
