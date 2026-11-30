@@ -2910,9 +2910,3 @@ a.home-tile:hover .home-go svg {
     }
 }
 
-@media (min-width: 1101px) {
-    .hero-vign-whole {
-        object-fit: contain;
-        object-position: center 85%;
-    }
-}
