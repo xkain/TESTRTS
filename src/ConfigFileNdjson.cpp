@@ -88,7 +88,7 @@ bool ShadeConfigFile::backupNdjson(SomfyShadeController *s) {
   fmt.addElem("dashOrder", settings.dashOrder);
   fmt.addElem("dashLayout", settings.dashLayout);
   fmt.addElem("dashHideS", settings.dashHideS);
-  fmt.addElem("dashHideG", settings.dashHideG);
+  fmt.addElem("dashHideG", (uint32_t)settings.dashHideG);
   fmt.addElem("homeName", settings.homeName);
   fmt.addElem("geoLat", settings.geoLat);
   fmt.addElem("geoLon", settings.geoLon);

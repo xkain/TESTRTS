@@ -400,7 +400,7 @@ void ConfigSettings::toJSON(JsonFormatter &json) {
   json.addElem("dashOrder", this->dashOrder);
   json.addElem("dashLayout", this->dashLayout);
   json.addElem("dashHideS", this->dashHideS);
-  json.addElem("dashHideG", this->dashHideG);
+  json.addElem("dashHideG", (uint32_t)this->dashHideG);
   json.addElem("homeName", this->homeName);
   json.addElem("geoLat", this->geoLat);
   json.addElem("geoLon", this->geoLon);
