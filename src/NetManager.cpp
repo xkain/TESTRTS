@@ -6,6 +6,13 @@
 #include <ESPmDNS.h>
 #include <esp_task_wdt.h>
 #include <esp_heap_caps.h>   // heap_caps_get_largest_free_block() -- cf. emitHeap()
+#include <esp_wifi.h>
+#include <esp_attr.h>
+#include "lwip/raw.h"
+#include "lwip/icmp.h"
+#include "lwip/inet_chksum.h"
+#include "lwip/prot/ip4.h"
+#include "lwip/tcpip.h"
 #include "ConfigSettings.h"
 #include "NetManager.h"
 #include <ETH.h>
@@ -37,6 +44,82 @@ static bool _apScanning = false;
 static uint32_t _lastMaxHeap = 0;
 static uint32_t _lastHeap = 0;
 int connectRetries = 0;
+
+#define LINK_PROBE_MS 15000
+#define LINK_PROBE_MAX_MISSES 48
+#define LINK_PROBE_ID 0x5350
+#define LINK_ARMED_MAGIC 0x4C4B4152
+
+// Sous une rafale de connexions, la liaison peut rester associée (balises reçues, RSSI à jour)
+// sans plus laisser passer aucune trame de données ; seule une réassociation la relance.
+static raw_pcb *s_probePcb = nullptr;
+static volatile uint16_t s_probeSent = 0;
+static volatile uint16_t s_probeAck = 0xFFFF;
+static volatile uint32_t s_probeGw = 0;
+// Survit à un redémarrage logiciel : sans elle, un blocage survenu avant la première réponse
+// qui suit un abort() n'était jamais relancé.
+static RTC_NOINIT_ATTR uint32_t s_linkArmedMagic;
+
+static u8_t onProbeReply(void *, raw_pcb *, pbuf *p, const ip_addr_t *) {
+  if(p->len < IP_HLEN) return 0;
+  uint16_t hl = IPH_HL_BYTES((const ip_hdr *)p->payload);
+  if(p->len < hl + sizeof(icmp_echo_hdr)) return 0;
+  const icmp_echo_hdr *e = (const icmp_echo_hdr *)((const uint8_t *)p->payload + hl);
+  if(ICMPH_TYPE(e) != ICMP_ER || e->id != PP_HTONS(LINK_PROBE_ID)) return 0;
+  s_probeAck = lwip_ntohs(e->seqno);
+  pbuf_free(p);
+  return 1;
+}
+
+static void sendProbe(void *) {
+  if(!s_probePcb) {
+    s_probePcb = raw_new(IP_PROTO_ICMP);
+    if(!s_probePcb) return;
+    raw_recv(s_probePcb, onProbeReply, nullptr);
+  }
+  pbuf *p = pbuf_alloc(PBUF_IP, sizeof(icmp_echo_hdr), PBUF_RAM);
+  if(!p) return;
+  icmp_echo_hdr *e = (icmp_echo_hdr *)p->payload;
+  ICMPH_TYPE_SET(e, ICMP_ECHO);
+  ICMPH_CODE_SET(e, 0);
+  e->id = PP_HTONS(LINK_PROBE_ID);
+  e->seqno = lwip_htons(s_probeSent);
+  e->chksum = 0;
+  e->chksum = inet_chksum(e, sizeof(icmp_echo_hdr));
+  ip_addr_t gw;
+  ip_addr_set_ip4_u32(&gw, s_probeGw);
+  raw_sendto(s_probePcb, p, &gw);
+  pbuf_free(p);
+}
+
+void NetManager::watchLink() {
+  if(this->connType != conn_types_t::wifi || !this->connected()) {
+    this->linkMisses = 0;
+    return;
+  }
+  if((uint32_t)(millis() - this->linkProbeAt) < LINK_PROBE_MS) return;
+  this->linkProbeAt = millis();
+  if(s_linkArmedMagic == LINK_ARMED_MAGIC) this->linkArmed = true;
+  if(s_probeAck == s_probeSent) {
+    this->linkArmed = true;
+    this->linkMisses = 0;
+    this->linkMissLimit = LINK_PROBE_MISSES;
+    s_linkArmedMagic = LINK_ARMED_MAGIC;
+  }
+  else if(this->linkArmed && s_probeSent != 0 && ++this->linkMisses >= this->linkMissLimit) {
+    Serial.printf("[NET] gateway silent for %u probes, reassociating Wi-Fi\n", (unsigned)this->linkMisses);
+    this->linkMisses = 0;
+    if(this->linkMissLimit < LINK_PROBE_MAX_MISSES) this->linkMissLimit *= 2;
+    esp_wifi_disconnect();
+    esp_wifi_connect();
+    return;
+  }
+  s_probeGw = (uint32_t)WiFi.gatewayIP();
+  if(s_probeGw == 0) return;
+  s_probeSent++;
+  tcpip_try_callback(sendProbe, nullptr);
+}
+
 void NetManager::end() {
   SSDP.end();
   mqtt.end();
@@ -117,6 +200,7 @@ void NetManager::loop() {
   conn_types_t ctype = this->preferredConnType();
   this->connect(ctype); // Connection timeout handled in connect function as well as the opening of the Soft AP if needed.
   if(this->connecting()) return; // If we are currently attempting to connect to something then we need to bail here.
+  this->watchLink();
   if(_apScanning) {
     if(settings.WIFI.hidden ||
       (this->connected() && !settings.WIFI.roaming) ||

@@ -58,6 +58,8 @@
 // mesure. À ne pas « optimiser » de nouveau sans rejouer ce A/B.
 #define WIFI_SCAN_MS_PER_CHAN_INVENTORY 300
 
+#define LINK_PROBE_MISSES 3
+
 class NetManager {
 protected:
   uint32_t lastEmit = 0;
@@ -101,6 +103,11 @@ public:
   // qui, lui, n'est mis à jour que par setConnected() (WiFi/Ethernet) -- l'AP ne passe jamais
   // par setConnected(), d'où ce compteur dédié pour la pop-up "Durée de fonctionnement".
   uint32_t apOpenedAt = 0;
+  uint32_t linkProbeAt = 0;
+  uint8_t linkMisses = 0;
+  uint8_t linkMissLimit = LINK_PROBE_MISSES;
+  bool linkArmed = false;
+  void watchLink();
 
   bool openSoftAP();
   bool connect(conn_types_t ctype);
