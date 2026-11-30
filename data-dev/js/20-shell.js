@@ -9,6 +9,7 @@ var connects = 0;
 var connectFailed = 0;
 async function initSockets() {
     if (connecting) return;
+    if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
     logger.debug('Connecting to socket...');
     connecting = true;
     if (tConnect) clearTimeout(tConnect);
@@ -29,7 +30,7 @@ async function initSockets() {
         // le serveur laisse alors passer, exactement comme /shades.
         const key = (typeof security !== 'undefined' && security.apiKey) ? security.apiKey : '';
         const query = key ? `?apikey=${encodeURIComponent(key)}` : '';
-        socket = new WebSocket(`${protocol}//${host}${port}/${query}`);
+        const ws = socket = new WebSocket(`${protocol}//${host}${port}/${query}`);
         socket.onmessage = (evt) => {
             if (evt.data.startsWith('42')) {
                 let ndx = evt.data.indexOf(',');
@@ -99,6 +100,8 @@ async function initSockets() {
             }
         };
         socket.onopen = (evt) => {
+            // Socket remplacée entre-temps : la fermer, sinon chaque reconnexion en garde une de plus.
+            if (ws !== socket) { ws.close(); return; }
             if (tConnect) clearTimeout(tConnect);
             tConnect = null;
             logger.debug('Socket connected');
@@ -147,6 +150,7 @@ async function initSockets() {
             }
         };
         socket.onclose = (evt) => {
+            if (ws !== socket) return;
             wifi.procWifiStrength({ ssid: '', channel: -1, strength: -100 });
             wifi.procEthernet({ connected: false, speed: 0, fullduplex: false });
             // Page déjà chargée et coupure non voulue (3000 = redémarrage demandé) : bandeau.
