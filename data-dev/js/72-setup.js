@@ -176,7 +176,7 @@ class ShadeSetup {
         if (this.s && this.s.timer) { this.stopTimer(); this.sendCmd('My'); }
         if (this.s && this.s.rtimer) clearTimeout(this.s.rtimer);
         if (this.s) somfy.updateShadeList();
-        const cb = this.s && this.s.single && this.s.changed ? this.s.onDone : null;
+        const cb = this.s && this.s.changed ? this.s.onDone : null;
         this.c = this.s = this.div = this.w = null;
         if (typeof cb === 'function') cb();
     }
@@ -437,6 +437,7 @@ class ShadeSetup {
         } else {
             const skipIn = T.state === 'done' || T.id === 'opts' ? '' : `<button type="button" class="wiz-link wiz-skip-in" onclick="shadeSetup.skip()">${tr('SETUP_SKIP')}</button>`;
             if (expert) html = `${head(tr('SETUP_W_PAIR_H'))}<div class="wiz-grid"><div class="gen-tile">${this.twPair(T).body}</div></div>`;
+            else if (T.id === 'pair' && T.sub === 'view') html = `${head(tr('SETUP_W_PAIR_H'))}<div class="wiz-grid"><div class="gen-tile">${this.twPair(T).body}</div></div>`;
             else if (T.id === 'pair') html = `${head(tr('SETUP_W_PAIR_H'))}
                 ${w.justCreated ? `<p class="wiz-ok">${okSvg}<span>${this.t('SETUP_W_CREATED', { name: escHtml(name) })}</span></p>` : ''}
                 <p class="wiz-lead">${tr('SETUP_W_PAIR_LEAD')}</p><div class="wiz-grid">${this.wizPair(T)}</div>`;
@@ -499,12 +500,12 @@ class ShadeSetup {
     }
 
     // ================= ÉTAPE 2 : MISE EN SERVICE =================
-    resume(shadeId) {
+    resume(shadeId, again, onDone) {
         getJSONSync(`/shade?shadeId=${shadeId}`, (err, shade) => {
             if (err) return ui.serviceError(err);
             this.w = { step: 0, resume: true, justCreated: false, remote: 'idle' };
             this.mountWiz();
-            this.startSetup(shade, false);
+            this.startSetup(shade, false, null, onDone, again);
         });
     }
     // Une tâche seule, hors parcours (fiche de l'équipement, désappairage). Les autres bits de
@@ -518,7 +519,7 @@ class ShadeSetup {
             if (taskId === 'my' && this.s) { this.s.myOnly = true; this.render(); }
         });
     }
-    startSetup(shade, hadRemote, only, onDone) {
+    startSetup(shade, hadRemote, only, onDone, all) {
         const st = somfy.shadeTypes.find(x => x.type === shade.shadeType) || {}, steps = shade.setupSteps || 0;
         this.c = null;
         this.s = {
@@ -543,6 +544,13 @@ class ShadeSetup {
             // Création ou modification : une tâche déjà faite s'ouvre sur ce qui est réglé.
             if (T.state === 'done' && ['pair', 'dir', 'cal', 'tilt', 'order'].includes(only)) T.sub = 'view';
         }
+        if (all) {
+            s.all = true;
+            if (shade.paired) s.tasks[0].state = 'done';
+            this.prefill(shade);
+            const k = s.tasks.findIndex(T => T.state !== 'done');
+            return this.reopen(k < 0 ? 0 : k);
+        }
         if (only === 'remote') this.remoteListen(true);
         this.render();
     }
@@ -563,6 +571,7 @@ class ShadeSetup {
         s.orderOpen = !!shade.tiltFirstOnOpen;
         s.orderClose = !!shade.tiltFirstOnClose;
         if (s.supportsMy && shade.myPos >= 0) Object.assign(s, shade.simMy ? { my: 'non', myMode: 'sim' } : { my: 'oui' }, { myStep: 'learned', myPos: shade.myPos, myTarget: shade.myPos });
+        else if (s.supportsMy && (s.tasks.find(T => T.id === 'opts') || {}).state === 'done') Object.assign(s, { my: 'non', myMode: 'none' });
         if (s.st.sun) s.sun = shade.sunSensor ? 'oui' : 'non';
     }
     // Repères des tâches faites, repris de l'équipement : seulement ceux qui ne sont pas déjà en mémoire.
@@ -632,6 +641,7 @@ class ShadeSetup {
             return;
         }
         s.cur++;
+        if (s.all && s.cur < s.tasks.length) return this.reopen(s.cur);
         while (s.cur < s.tasks.length && s.tasks[s.cur].state === 'done') s.cur++;
         this.render();
     }
@@ -663,7 +673,7 @@ class ShadeSetup {
         const T = s.tasks[k];
         T.sub = SETUP_INIT[T.id];
         // Revenir en arrière dans l'assistant : une tâche faite s'ouvre sur ce qui est réglé.
-        if (this.w && T.state === 'done' && ['dir', 'cal', 'tilt', 'order'].includes(T.id)) {
+        if (this.w && T.state === 'done' && (['dir', 'cal', 'tilt', 'order'].includes(T.id) || (s.all && T.id === 'pair'))) {
             this.prefillMarks(s.shade);
             T.sub = 'view';
         }
@@ -735,6 +745,10 @@ class ShadeSetup {
             <span class="ed-step-t"><b>${this.titleFor(shade, id)}</b>${status ? `<span>${status}</span>` : ''}</span>
             <svg class="ed-step-go"><use href="#svg-arrowRight"></use></svg></button>`;
         }).join('');
+        const wiz = get('btnShadeSetupWiz'), todo = doneN < ids.length;
+        wiz.classList.toggle('gen-btn-primary', todo);
+        wiz.lastElementChild.textContent = tr(!doneN ? 'BT_WIZ_START' : todo ? 'BT_WIZ_RESUME' : 'BT_WIZ_RERUN');
+        wiz.onclick = () => this.fromEdit(shade.shadeId);
         this.renderRemoteTiles(shade);
     }
     // Onglet Télécommandes de la fiche : tuile d'ajout puis une tuile par télécommande, comme les
@@ -867,7 +881,8 @@ class ShadeSetup {
     }
     // La fiche est rechargée après la tâche, qui a enregistré ses champs elle-même.
     fromEdit(shadeId, taskId) {
-        const run = () => this.runTask(shadeId, taskId, () => somfy._openEditShade(shadeId));
+        const back = () => somfy._openEditShade(shadeId);
+        const run = () => taskId ? this.runTask(shadeId, taskId, back) : this.resume(shadeId, true, back);
         // Fiche modifiée (type changé, par exemple) : enregistrée d'abord, pour que la tâche parte du
         // bon type et qu'un enregistrement ultérieur n'écrase pas ce qu'elle aura mesuré.
         if (isDirty) return somfy.saveShade(() => { somfy._openEditShade(shadeId); run(); });
