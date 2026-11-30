@@ -6,11 +6,11 @@
  * (maquette-A2/JETONS-couleurs-rayons.md). Les boutons pleins gardent #1a5fb4 + texte blanc
  * dans LES DEUX thèmes ; la barre du site est sombre dans les deux. */
 :root {
-    --bg: #eceae6;
-    --panel: #f7f6f3;
+    --bg: #e9ecef;
+    --panel: #f8f9fa;
     --surface: #ffffff;
-    --surface-2: #f1efeb;
-    --sunken: #dcdad5;
+    --surface-2: #f1f3f5;
+    --sunken: #dee2e6;
     --border: #dcdfe4;
     --divider: #eeece8;
 
@@ -1704,150 +1704,761 @@ select.ui option {
 }
 
 /* ──────────────────────────────────────────────
-   Page d'accueil : cartes-liens centrées, sans gabarit gen-hero.
+   Page d'accueil (index.html). Préfixe home- ; les captures existent en deux thèmes,
+   .only-light / .only-dark choisissent celle du thème courant.
    ────────────────────────────────────────────── */
-.container {
-    width: 100%;
-    margin: 0 auto;
-    padding: 36px 24px;
+[data-theme="light"] .only-dark,
+[data-theme="dark"] .only-light {
+    display: none;
 }
 
-.container-cards {
-    max-width: 1200px;
-}
-
-.header {
-    text-align: center;
-    margin-bottom: 28px;
-}
-
-.page-title {
-    color: var(--text);
-    font-size: 32px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-    margin-bottom: 10px;
-}
-
-.description {
-    color: var(--text-3);
-    font-size: 15px;
+.home {
+    --c-docs: #1a5fb4;
+    --c-ha: #0f8a9a;
+    --c-tool: #7a4cc2;
+    --c-hw: #b5620e;
+    --hero-a: #dfe8f5;
+    --home-shadow: 0 14px 34px rgba(0, 0, 0, 0.14);
     line-height: 1.5;
 }
 
-.options-grid {
+:root[data-theme="dark"] .home {
+    --c-docs: #6aa5ee;
+    --c-ha: #4cc3d2;
+    --c-tool: #b392f0;
+    --c-hw: #f0a35a;
+    --hero-a: #152238;
+    --home-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+}
+
+.home a {
+    text-decoration: none;
+}
+
+.home-wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.home-i {
+    width: 20px;
+    height: 20px;
+    flex: none;
+}
+
+.home-hero {
+    padding: 56px 0 40px;
+    background: radial-gradient(1200px 500px at 80% -10%, var(--hero-a), transparent 70%);
+    overflow: hidden;
+}
+
+.home-hero-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    align-items: stretch;
-    gap: 16px;
-    margin: 20px 0;
-}
-
-.option-card {
-    position: relative;
-    background-color: var(--surface);
-    border: 1px solid transparent;
-    border-radius: 22px;
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
-}
-
-.container-cards .option-card {
-    min-height: 328px;
-}
-
-.option-card-head {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    margin-bottom: 16px;
-}
-
-.option-card-badge {
-    display: flex;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 48px;
     align-items: center;
-    justify-content: center;
-    width: 52px;
-    height: 52px;
-    flex-shrink: 0;
+}
+
+.home-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--info-bg);
+    color: var(--info);
+}
+
+.home-chip[hidden] {
+    display: none;
+}
+
+.home-chip-dot {
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background-color: var(--info-bg);
+    background: var(--ok);
+}
+
+.home-title {
+    font-size: clamp(2rem, 4.2vw, 3.1rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin: 16px 0;
+}
+
+.home-title b {
     color: var(--accent);
 }
 
-.option-card-badge svg {
-    width: 26px;
-    height: 26px;
+.home-lead {
+    font-size: 18px;
+    color: var(--text-2);
+    max-width: 520px;
 }
 
-.option-card h2 {
-    font-size: 19px;
+.home-cta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 28px 0 20px;
+}
+
+.home-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 15px;
+    border: 1px solid transparent;
+    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.home-btn:hover {
+    transform: translateY(-1px);
+}
+
+.home-btn-primary,
+.home-btn-primary:hover {
+    background: #1a5fb4;
+    color: #ffffff;
+}
+
+.home-btn-primary:hover {
+    background: #154c90;
+}
+
+.home-btn-ghost {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+.home-btn-ghost:hover {
+    color: var(--text);
+    border-color: var(--accent);
+}
+
+.home-meta {
+    list-style: none;
+    display: flex;
+    gap: 6px 18px;
+    flex-wrap: wrap;
+    color: var(--text-3);
+    font-size: 13px;
+}
+
+.home-meta li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.home-meta .home-i {
+    width: 16px;
+    height: 16px;
+}
+
+.home-frame {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--home-shadow);
+    overflow: hidden;
+}
+
+.home-frame img {
+    display: block;
+    width: 100%;
+}
+
+.home-frame-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+}
+
+.home-frame-top span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--sunken);
+}
+
+.home-frame-top em {
+    margin-left: 12px;
+    font-style: normal;
+    font-size: 12px;
+    color: var(--text-3);
+    background: var(--surface);
+    padding: 0 10px;
+    border-radius: 6px;
+}
+
+/* Carrousel : les vues sont empilées et seule .is-on est visible (fondu). */
+.home-car {
+    position: relative;
+    aspect-ratio: 1440 / 985;
+    background: var(--sunken);
+    outline: none;
+}
+
+.home-slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+}
+
+.home-slide.is-on {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.home-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+}
+
+.home-slide.is-phone {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 40%, var(--hero-a), var(--panel));
+}
+
+.home-slide.is-phone img {
+    width: auto;
+    height: 92%;
+    object-fit: contain;
+    border-radius: 22px;
+    border: 6px solid #141619;
+    box-shadow: var(--home-shadow);
+}
+
+.home-car-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.home-car-nav:hover {
+    background: #1a5fb4;
+    border-color: #1a5fb4;
+    color: #ffffff;
+}
+
+.home-car-nav svg {
+    width: 20px;
+    height: 20px;
+}
+
+.home-car-nav.is-prev {
+    left: 12px;
+}
+
+.home-car-nav.is-prev svg {
+    transform: rotate(180deg);
+}
+
+.home-car-nav.is-next {
+    right: 12px;
+}
+
+.home-car-cap {
+    margin-top: 14px;
+    display: grid;
+    gap: 10px;
+}
+
+.home-car-cats {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.home-car-cats button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    cursor: pointer;
+}
+
+.home-car-cats button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.home-car-cats button[aria-current="true"] {
+    background: #1a5fb4;
+    border-color: #1a5fb4;
+    color: #ffffff;
+}
+
+.home-car-line {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 40px;
+}
+
+.home-car-line p {
+    font-size: 14px;
+    color: var(--text-3);
+}
+
+.home-car-line b {
+    color: var(--text);
+    margin-right: 4px;
+}
+
+.home-car-dots {
+    display: flex;
+    gap: 6px;
+    flex: none;
+}
+
+.home-car-dots button {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    border: 0;
+    padding: 0;
+    background: var(--sunken);
+    cursor: pointer;
+    transition: width 0.2s, background-color 0.2s;
+}
+
+.home-car-dots button[aria-current="true"] {
+    width: 22px;
+    background: var(--accent);
+}
+
+/* Sections */
+.home-blk {
+    padding: 56px 0;
+}
+
+.home-blk.is-tight {
+    padding-top: 0;
+}
+
+.home-eyebrow {
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
 }
 
-.option-card-desc {
+.home-h2 {
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+}
+
+.home-sub {
+    color: var(--text-3);
+    margin-bottom: 24px;
+    max-width: 640px;
+}
+
+.home-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--text);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s;
+}
+
+a.home-tile:hover {
+    color: var(--text);
+    transform: translateY(-3px);
+    box-shadow: var(--home-shadow);
+    border-color: color-mix(in srgb, var(--hue, var(--accent)) 50%, var(--border));
+}
+
+.home-tile h3 {
+    font-size: 17px;
+    line-height: 1.25;
+}
+
+.home-tile p {
     color: var(--text-3);
     font-size: 14px;
-    line-height: 1.45;
-    margin-top: 6px;
 }
 
-/* Carte portant une illustration en bande basse : l'image est le FOND, le rembourrage en
-   pourcentage (calculé sur la largeur) lui réserve sa place quelles que soient les proportions. */
-.option-card.has-illus {
-    --bande-illus: 50%;
-    overflow: hidden;
-    padding-bottom: var(--bande-illus);
-    background-position: center bottom;
-    background-size: 100% auto;
-    background-repeat: no-repeat;
+.home-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--hue, var(--accent)) 14%, transparent);
+    color: var(--hue, var(--accent));
 }
 
-.container-cards .tool-card {
-    text-decoration: none;
-    color: inherit;
-    transition: border-color 0.15s, box-shadow 0.15s;
+.home-ico svg {
+    width: 24px;
+    height: 24px;
 }
 
-.tool-card .option-card-head {
-    flex-direction: column;
-    align-items: flex-start;
+.home-go {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--hue, var(--accent));
+}
+
+.home-go svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.2s;
+}
+
+a.home-tile:hover .home-go svg {
+    transform: translateX(4px);
+}
+
+.home-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    counter-reset: home-step;
+}
+
+.home-steps .home-tile {
+    position: relative;
+    padding-top: 56px;
+}
+
+.home-steps .home-tile::before {
+    counter-increment: home-step;
+    content: counter(home-step);
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #1a5fb4;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 14px;
+    display: grid;
+    place-items: center;
+}
+
+.home-feat {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: 14px;
 }
 
-.tool-card:hover {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent);
+.home-docs {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 36px;
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 32px;
 }
 
-.tool-card-go {
-    position: absolute;
-    right: 20px;
-    bottom: 22px;
-    z-index: 1;
+.home-pop {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.home-pop a {
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+}
+
+.home-pop a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.home-docgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.home-docgrid .home-tile {
+    padding: 16px;
+    border-radius: 18px;
+}
+
+.home-ha {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 40px;
+    align-items: center;
+}
+
+.home-checks {
+    list-style: none;
+    display: grid;
+    gap: 10px;
+    margin: 18px 0 24px;
+}
+
+.home-checks li {
+    display: flex;
+    gap: 10px;
+    color: var(--text-2);
+}
+
+.home-checks .home-i {
+    color: var(--ok);
+    margin-top: 2px;
+}
+
+.home-ha-cta {
     display: flex;
     align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    flex-shrink: 0;
+    gap: 12px 20px;
+    flex-wrap: wrap;
+}
+
+.home-ha-badge {
+    display: inline-flex;
+    border-radius: 8px;
+    transition: transform 0.15s ease;
+}
+
+.home-ha-badge:hover {
+    transform: translateY(-1px);
+}
+
+.home-ha-badge img {
+    display: block;
+    height: 40px;
+    width: auto;
+}
+
+.home-ha-guide {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--c-ha);
+}
+
+.home-ha-guide:hover {
+    color: var(--c-ha);
+    text-decoration: underline;
+}
+
+.home-ha-guide .home-i {
+    width: 18px;
+    height: 18px;
+}
+
+.home-tools {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.home-tool {
+    padding: 0;
+    overflow: hidden;
+}
+
+.home-tool-pic {
+    height: 130px;
+    background-color: var(--sunken);
+    background-size: cover;
+    background-position: center;
+}
+
+.home-tool-pic.is-conv {
+    display: grid;
+    place-items: center;
+    color: var(--c-tool);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--c-tool) 30%, var(--surface)), var(--surface-2));
+}
+
+.home-tool-pic.is-conv svg {
+    width: 56px;
+    height: 56px;
+}
+
+.home-tool-body {
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.home-team {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+}
+
+.home-person {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 14px;
+    align-items: start;
+    color: var(--text);
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.home-person:hover {
+    color: var(--text);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.home-av {
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
-    background-color: #1a5fb4;
-    color: #ffffff;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-    transition: background-color 0.15s;
+    background: var(--sunken);
+    border: 2px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--border);
 }
 
-.tool-card:hover .tool-card-go {
-    background-color: #154c90;
+.home-person h3 {
+    font-size: 16px;
+    line-height: 1.2;
 }
 
-.tool-card-go svg {
-    width: 22px;
-    height: 22px;
+.home-person p {
+    color: var(--text-3);
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+.home-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.home-tags span {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--t) 13%, transparent);
+    color: var(--t);
+}
+
+.home-tags .t-code { --t: var(--c-docs); }
+.home-tags .t-trad { --t: var(--c-ha); }
+.home-tags .t-test { --t: var(--ok); }
+.home-tags .t-bug { --t: var(--warn); }
+.home-tags .t-idea { --t: var(--c-tool); }
+
+.home-join {
+    margin-top: 28px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 22px 24px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, var(--hero-a), var(--panel));
+    border: 1px solid var(--border);
+}
+
+.home-join h3 {
+    font-size: 18px;
+}
+
+.home-join p {
+    color: var(--text-2);
+    font-size: 15px;
+}
+
+.home-join-btns {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.home-foot {
+    border-top: 1px solid var(--border);
+    padding: 28px 0 36px;
+    color: var(--text-3);
+    font-size: 14px;
+}
+
+.home-foot-row {
+    display: flex;
+    gap: 12px 24px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.home-foot a {
+    color: var(--text-2);
+    font-weight: 600;
+}
+
+.home-foot a:hover {
+    color: var(--accent);
+}
+
+.home-foot nav {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
 }
 
 /* ──────────────────────────────────────────────
@@ -1988,23 +2599,6 @@ select.ui option {
         flex: none;
     }
 
-    .page-title {
-        font-size: 25px;
-    }
-
-    .container {
-        padding: 24px 16px;
-    }
-
-    .container-cards .option-card {
-        min-height: 252px;
-    }
-
-    /* Pastille retirée : ses 52px rognent titre et description pour une décoration qui ne dit
-       rien que le titre ne dise déjà. */
-    .container-cards .option-card-badge {
-        display: none;
-    }
 }
 
 @media (max-width: 600px) {
@@ -2118,7 +2712,55 @@ select.ui option {
     }
 }
 
+@media (max-width: 900px) {
+    .home-hero-grid,
+    .home-docs,
+    .home-ha {
+        grid-template-columns: 1fr;
+    }
+
+    .home-docs {
+        padding: 22px;
+    }
+
+    .home-steps,
+    .home-feat {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .home-tools {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .home-wrap {
+        padding: 0 16px;
+    }
+
+    .home-hero {
+        padding-top: 36px;
+    }
+
+    .home-steps,
+    .home-feat,
+    .home-docgrid {
+        grid-template-columns: 1fr;
+    }
+
+    .home-team {
+        grid-template-columns: 1fr;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .home-slide,
+    .home-tile,
+    .home-btn,
+    .home-person {
+        transition: none;
+    }
+
     .wait-spinner {
         animation-duration: 3s;
     }

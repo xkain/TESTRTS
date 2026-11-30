@@ -35,7 +35,7 @@
     // cherche « Deutsch », pas « Allemand »). Aucune traduction à maintenir, donc.
     const LANG_NAMES = { en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español' };
 
-    const DOC_URL = 'https://github.com/xkain/ESPSomfy-RTS/wiki';
+    const DOC_URL = 'guide/';
     const HOME_URL = 'index.html';
 
     const STORE_THEME = 'espsomfy-theme';
@@ -208,12 +208,22 @@
 
     function buildSprite() {
         const svg = document.createElement('div');
+        // Le dégradé du logo vit hors du sprite : un <svg> en display:none ne garantit pas qu'on
+        // puisse y référencer un dégradé.
         svg.innerHTML = `
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+          <defs><linearGradient id="logo-s" gradientUnits="userSpaceOnUse" x1="15.5" x2="35.2"><stop offset="0" stop-color="#3a9cf0"/><stop offset="1" stop-color="#36b4ff"/></linearGradient></defs>
+        </svg>
         <svg class="site-sprite" aria-hidden="true">
-          <symbol id="svg-logo" viewBox="0 0 48 48">
-            <path d="m24 2-22 14v8l22-14 22 14v-8z" fill="currentColor"/>
-            <path d="m14 40v-22l-6 4v24h38v-6z" fill="currentColor"/>
-            <path d="m24 24v2h22v-2zm0 4v2h22v-2zm0 4v2h22v-2zm0-12v2h21.32v-2zm0 16v2h22v-2z" fill="currentColor"/>
+          <symbol id="svg-logo" viewBox="0 0 36 36">
+            <path fill="#1d7be6" d="M0 32.5V15.6q0-1.5 1.2-2.5L13.6 3l5.5 6L8 19.9v12.6q0 1.5-1.5 1.5h-5Q0 34 0 32.5z"/>
+            <path fill="#145bb9" d="M0 23.4l8-3.5V34H1.5Q0 34 0 32.5z"/>
+            <path fill="#30a7fa" d="M13.6 3q1.2-1 2.6-1h3.9q1.3 0 2.3.8L36 14.2v6.7L19.1 9z"/>
+            <path fill="#165eaf" d="M13.6 3l5.5 6-1.2 1.2-5.6-6.2z"/>
+            <g fill="url(#logo-s)"><path d="M16 17h12.5l3 2H16z"/><rect x="16" y="21" width="19" height="2" rx=".25"/><rect x="16" y="25" width="19" height="2" rx=".25"/><rect x="16" y="29" width="19" height="2" rx=".25"/></g>
+            <g fill="#3a9df1"><rect x="32" y="21" width="3" height="2" rx=".25"/><rect x="32" y="25" width="3" height="2" rx=".25"/><rect x="32" y="29" width="3" height="2" rx=".25"/></g>
+            <path fill="#2386ec" d="M16 18.34h14.51l.99.66H16zM16 22.34h16V23H16.25q-.25 0-.25-.25zM16 26.34h16V27H16.25q-.25 0-.25-.25zM16 30.34h16V31H16.25q-.25 0-.25-.25z"/>
+            <path fill="#2276d6" d="M32 22.34h3v.41q0 .25-.25.25H32zM32 26.34h3v.41q0 .25-.25.25H32zM32 30.34h3v.41q0 .25-.25.25H32z"/>
           </symbol>
           <symbol id="svg-home" viewBox="0 0 48 48 ">
             <path fill="currentColor" d="M46 22.9l-7-6.7V6c0-.8-.7-1.5-1.5-1.5h-4.5c-.8 0-1.5.7-1.5 1.5v3l-5.4-5.2a3.1 3.1 0 0 0-4.1 0L2 22.9c-.6.6-.7 1.5-.1 2.1s1.5.6 2.1 0L23.5 6.5a.7.7 0 0 1 1 0l19.6 18.5c.6.6 1.5.6 2.1 0s.6-1.5-.3-2.1zM24.5 9.5a.7.7 0 0 0-1 0L6.2 26c-.2.2-.2.4-.2.5L6 42a3 3 0 0 0 3 3h9a1.5 1.5 0 0 0 1.5-1.5V30.8a.7.7 0 0 1 .8-.8h7.5a.7.7 0 0 1 .7.8V43.5a1.5 1.5 0 0 0 1.5 1.5h9a3 3 0 0 0 3-3V26c0-.1-.1-.3-.2-.5L24.5 9.5z"/>
@@ -240,7 +250,9 @@
             <path fill="currentColor" d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2m-6 9c-1.1 0-2-.9-2-2s.9-2 2-2s2 .9 2 2s-.9 2-2 2M9 8V6c0-1.66 1.34-3 3-3s3 1.34 3 3v2z"/>
           </symbol>
         </svg>`;
-        return svg.firstElementChild;
+        const frag = document.createDocumentFragment();
+        frag.append(...svg.children);
+        return frag;
     }
 
     // Logo et nom à gauche, navigation à droite, sur toute la largeur de la fenêtre.
