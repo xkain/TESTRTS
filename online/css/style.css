@@ -2070,6 +2070,10 @@ select.ui option {
     padding-top: 0;
 }
 
+.home-blk[id] {
+    scroll-margin-top: calc(var(--site-header-h) + 16px);
+}
+
 .home-eyebrow {
     font-size: 12px;
     font-weight: 700;
@@ -2198,6 +2202,82 @@ a.home-tile:hover .home-go svg {
     display: grid;
     grid-template-columns: 0.9fr 1.1fr;
     gap: 32px;
+}
+
+.home-meta a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: inherit;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+}
+
+.home-meta a:hover {
+    color: var(--accent);
+}
+
+.home-langs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.home-lang {
+    font: inherit;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s;
+}
+
+.home-lang:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.home-lang[aria-pressed="true"] {
+    border: 2px solid var(--accent);
+    padding: 13px 15px;
+}
+
+.home-flag {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px var(--border);
+}
+
+.home-flag svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.home-lang b {
+    display: block;
+    font-size: 16px;
+}
+
+.home-lang small {
+    display: block;
+    font-size: 13px;
+    color: var(--text-3);
+}
+
+.home-lang-note {
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--text-3);
 }
 
 .home-pop {
@@ -2730,6 +2810,10 @@ a.home-tile:hover .home-go svg {
 
     .home-tools {
         grid-template-columns: 1fr;
+    }
+
+    .home-langs {
+        grid-template-columns: 1fr 1fr;
     }
 }
 

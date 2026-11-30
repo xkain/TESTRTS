@@ -68,11 +68,22 @@
     fetch('manifests/index.json', { cache: 'no-cache' })
         .then((r) => (r.ok ? r.json() : null))
         .then((cat) => {
-            const stable = cat && (cat.versions || []).find((v) => !v.prerelease);
+            // Seule une v3 stable est annoncée : ni bêta, ni ancienne lignée sur la vitrine de la v3.
+            const stable = cat && (cat.versions || []).find((v) => !v.prerelease && v.majeur >= 3);
             if (!stable) return;
             version = stable.tag;
             SiteLayout.ready.then(showVersion);
         })
         .catch(() => {});
     document.addEventListener('i18n:changed', showVersion);
+
+    // Tuiles de langue : le choix passe par le sélecteur du bandeau, qui le mémorise.
+    const tiles = [...document.querySelectorAll('#homeLangs .home-lang')];
+    const markLang = () => tiles.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.lang === SiteLayout.lang)));
+    tiles.forEach((t) => t.addEventListener('click', () => {
+        const sel = document.getElementById('siteLangSelect');
+        if (sel && [...sel.options].some((o) => o.value === t.dataset.lang)) sel.value = t.dataset.lang;
+        SiteLayout.setLang(t.dataset.lang);
+    }));
+    document.addEventListener('i18n:changed', markLang);
 })();

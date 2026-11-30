@@ -28,12 +28,15 @@
 (function () {
     // Doit rester aligné sur les fichiers réellement présents dans docs/lang/ ; toute langue
     // demandée hors de cette liste retombe sur DEFAULT_LANG.
-    const SUPPORTED_LANGS = ['en', 'fr', 'de', 'es'];
+    const SUPPORTED_LANGS = ['en', 'fr', 'de', 'es', 'it', 'nl', 'pl', 'pt'];
     const DEFAULT_LANG = 'en';
 
     // Libellés du sélecteur, chacun dans SA propre langue (usage établi : un lecteur germanophone
     // cherche « Deutsch », pas « Allemand »). Aucune traduction à maintenir, donc.
-    const LANG_NAMES = { en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español' };
+    const LANG_NAMES = {
+        en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español',
+        it: 'Italiano', nl: 'Nederlands', pl: 'Polski', pt: 'Português',
+    };
 
     const DOC_URL = 'guide/';
     const HOME_URL = 'index.html';

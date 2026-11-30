@@ -9,12 +9,12 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <link rel="stylesheet" href="css/style.css?v=e0960e05">
+  <link rel="stylesheet" href="css/style.css?v=23d60199">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title data-i18n="index_page_title">ESPSomfy-RTS — Pilotez vos équipements Somfy RTS</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <script src="js/layout.js?v=473c3c00"></script>
-  <script src="js/home.js?v=3639f1e3" defer></script>
+  <script src="js/layout.js?v=85c75568"></script>
+  <script src="js/home.js?v=fbebc38e" defer></script>
 </head>
 <body data-nav="home" class="home">
 
@@ -35,7 +35,7 @@
         <ul class="home-meta">
           <li><svg class="home-i"><use href="#h-check"/></svg><span data-i18n="home_meta_browser">Depuis le navigateur, sans logiciel</span></li>
           <li><svg class="home-i"><use href="#h-check"/></svg><span data-i18n="home_meta_free">Libre (AGPL-3.0)</span></li>
-          <li title="" data-i18n-label="home_meta_langs_list"><svg class="home-i"><use href="#h-check"/></svg><span data-i18n="home_meta_langs">8 langues</span></li>
+          <li><a href="#langues" title="" data-i18n-label="home_meta_langs_list"><svg class="home-i"><use href="#h-check"/></svg><span data-i18n="home_meta_langs">8 langues</span></a></li>
         </ul>
       </div>
 
@@ -134,6 +134,25 @@
         <div class="home-tile"><span class="home-ico"><svg><use href="#h-update"/></svg></span><h3 data-i18n="home_f5_t">Mises à jour</h3><p data-i18n="home_f5_d">Depuis l'interface, avec retour automatique en cas d'échec.</p></div>
         <div class="home-tile"><span class="home-ico"><svg><use href="#h-swap"/></svg></span><h3 data-i18n="home_f6_t">Contact sec</h3><p data-i18n="home_f6_d">Pilotez aussi les moteurs filaires par relais.</p></div>
       </div>
+    </div>
+  </section>
+
+  <section class="home-blk is-tight" id="langues">
+    <div class="home-wrap">
+      <div class="home-eyebrow" data-i18n="home_lang_eyebrow">Langues</div>
+      <h2 class="home-h2" data-i18n="home_lang_title">Parle votre langue</h2>
+      <p class="home-sub" data-i18n="home_lang_sub">L'interface de l'appareil et ce site existent en huit langues. Choisissez la vôtre : la page se traduit aussitôt.</p>
+      <div class="home-langs" id="homeLangs">
+        <button type="button" class="home-lang" data-lang="fr" lang="fr"><span class="home-flag"><svg><use href="#f-fr"/></svg></span><span><b>Bonjour</b><small>Français</small></span></button>
+        <button type="button" class="home-lang" data-lang="en" lang="en"><span class="home-flag"><svg><use href="#f-en"/></svg></span><span><b>Hello</b><small>English</small></span></button>
+        <button type="button" class="home-lang" data-lang="de" lang="de"><span class="home-flag"><svg><use href="#f-de"/></svg></span><span><b>Hallo</b><small>Deutsch</small></span></button>
+        <button type="button" class="home-lang" data-lang="es" lang="es"><span class="home-flag"><svg><use href="#f-es"/></svg></span><span><b>¡Hola!</b><small>Español</small></span></button>
+        <button type="button" class="home-lang" data-lang="it" lang="it"><span class="home-flag"><svg><use href="#f-it"/></svg></span><span><b>Ciao</b><small>Italiano</small></span></button>
+        <button type="button" class="home-lang" data-lang="nl" lang="nl"><span class="home-flag"><svg><use href="#f-nl"/></svg></span><span><b>Hallo</b><small>Nederlands</small></span></button>
+        <button type="button" class="home-lang" data-lang="pl" lang="pl"><span class="home-flag"><svg><use href="#f-pl"/></svg></span><span><b>Cześć</b><small>Polski</small></span></button>
+        <button type="button" class="home-lang" data-lang="pt" lang="pt"><span class="home-flag"><svg><use href="#f-pt"/></svg></span><span><b>Olá</b><small>Português</small></span></button>
+      </div>
+      <p class="home-lang-note" data-i18n="home_lang_note">Une traduction à corriger ? Signalez-la sur <a href="https://github.com/xkain/ESPSomfy-RTS/discussions" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
     </div>
   </section>
 
@@ -247,6 +266,14 @@
     <symbol id="h-remote" viewBox="0 0 24 24"><path fill="currentColor" d="M15 9H9a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1m-3 6a2 2 0 1 1 0-4 2 2 0 0 1 0 4M7.05 6.05l1.41 1.41a5 5 0 0 1 7.08 0l1.41-1.41a7 7 0 0 0-9.9 0M12 1C8.96 1 6.21 2.23 4.22 4.22l1.41 1.41a9 9 0 0 1 12.74 0l1.41-1.41A10.96 10.96 0 0 0 12 1"/></symbol>
     <symbol id="h-update" viewBox="0 0 24 24"><path fill="currentColor" d="M21 10.12h-6.78l2.74-2.82a7.05 7.05 0 0 0-9.88-.1 6.88 6.88 0 0 0 0 9.8 7.05 7.05 0 0 0 9.88 0 6.5 6.5 0 0 0 2.04-4.88H21a9.3 9.3 0 0 1-2.64 6.29c-3.51 3.48-9.21 3.48-12.72 0a8.8 8.8 0 0 1 0-12.53 8.95 8.95 0 0 1 12.6 0L21 3zM12.5 8v4.25l3.5 2.08-.72 1.21L11 13V8z"/></symbol>
     <symbol id="h-grid" viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h8v8h-8zm2 2v4h4v-4z"/></symbol>
+    <symbol id="f-fr" viewBox="0 0 3 3"><path fill="#0055a4" d="M0 0h1v3H0z"/><path fill="#fff" d="M1 0h1v3H1z"/><path fill="#ef4135" d="M2 0h1v3H2z"/></symbol>
+    <symbol id="f-de" viewBox="0 0 3 3"><path fill="#000" d="M0 0h3v1H0z"/><path fill="#d00" d="M0 1h3v1H0z"/><path fill="#ffce00" d="M0 2h3v1H0z"/></symbol>
+    <symbol id="f-en" viewBox="0 0 60 60"><path fill="#012169" d="M0 0h60v60H0z"/><path stroke="#fff" stroke-width="12" d="M0 0l60 60M60 0L0 60"/><path stroke="#c8102e" stroke-width="5" d="M0 0l60 60M60 0L0 60"/><path stroke="#fff" stroke-width="18" d="M30 0v60M0 30h60"/><path stroke="#c8102e" stroke-width="10" d="M30 0v60M0 30h60"/></symbol>
+    <symbol id="f-es" viewBox="0 0 4 4"><path fill="#aa151b" d="M0 0h4v4H0z"/><path fill="#f1bf00" d="M0 1h4v2H0z"/></symbol>
+    <symbol id="f-it" viewBox="0 0 3 3"><path fill="#009246" d="M0 0h1v3H0z"/><path fill="#fff" d="M1 0h1v3H1z"/><path fill="#ce2b37" d="M2 0h1v3H2z"/></symbol>
+    <symbol id="f-nl" viewBox="0 0 3 3"><path fill="#ae1c28" d="M0 0h3v1H0z"/><path fill="#fff" d="M0 1h3v1H0z"/><path fill="#21468b" d="M0 2h3v1H0z"/></symbol>
+    <symbol id="f-pl" viewBox="0 0 2 2"><path fill="#fff" d="M0 0h2v1H0z"/><path fill="#dc143c" d="M0 1h2v1H0z"/></symbol>
+    <symbol id="f-pt" viewBox="0 0 50 50"><path fill="#da291c" d="M0 0h50v50H0z"/><path fill="#046a38" d="M0 0h20v50H0z"/><circle cx="20" cy="25" r="9" fill="#ffe900"/><circle cx="20" cy="25" r="5.5" fill="#da291c"/></symbol>
   </svg>
 </body>
 </html>
