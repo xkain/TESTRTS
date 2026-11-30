@@ -39,7 +39,7 @@
     };
 
     const DOC_URL = 'guide/';
-    const HOME_URL = 'index.html';
+    const HOME_URL = './';
 
     const STORE_THEME = 'espsomfy-theme';
     const STORE_LANG = 'espsomfy-lang';
@@ -125,6 +125,17 @@
         return candidates.find((c) => SUPPORTED_LANGS.includes(c)) || DEFAULT_LANG;
     }
 
+    // La langue transmise par l'appareil (?lang=xx) vaut un choix : mémorisée, elle suit le
+    // visiteur de page en page, et l'adresse affichée reste propre.
+    function adoptUrlLang() {
+        const url = new URL(window.location.href);
+        if (!url.searchParams.has('lang')) return;
+        const asked = (url.searchParams.get('lang') || '').toLowerCase().slice(0, 2);
+        if (SUPPORTED_LANGS.includes(asked)) writeStore(STORE_LANG, asked);
+        url.searchParams.delete('lang');
+        window.history.replaceState(null, '', url);
+    }
+
     async function fetchDict(code) {
         const res = await fetch(`lang/${code}.json`);
         if (!res.ok) throw new Error(`lang/${code}.json: HTTP ${res.status}`);
@@ -188,26 +199,10 @@
         if (!SUPPORTED_LANGS.includes(code) || code === lang) return;
         await loadDict(code);
         writeStore(STORE_LANG, lang);
-        // L'URL porte la langue quand la page a été ouverte depuis l'appareil (?lang=xx) : la
-        // laisser périmée ferait revenir l'ancienne langue au moindre rechargement.
-        const url = new URL(window.location.href);
-        if (url.searchParams.has('lang')) {
-            url.searchParams.set('lang', lang);
-            window.history.replaceState(null, '', url);
-        }
-        syncHomeLink();
         apply();
     }
 
     /* ------------------------------------------------------------------ Bannière et pied de page */
-
-    // Le lien d'accueil transporte la langue active : sans ?lang=, la page d'accueil retomberait
-    // sur celle du navigateur, qui n'est pas forcément celle que l'utilisateur vient de choisir
-    // sur l'appareil.
-    function syncHomeLink() {
-        const link = document.getElementById('siteHomeLink');
-        if (link) link.setAttribute('href', `${HOME_URL}?lang=${encodeURIComponent(lang)}`);
-    }
 
     function buildSprite() {
         const svg = document.createElement('div');
@@ -393,7 +388,6 @@
         // pas le balisage. Rien n'est rendu, un <use> résout sa cible où qu'elle se trouve.
         document.body.appendChild(buildSprite());
         buildLangSelect();
-        syncHomeLink();
         // La page courante se signale elle-même (data-nav sur <body>). Sur l'accueil, le lien de
         // retour est masqué par la feuille de style -- il renverrait à la page affichée ; le
         // aria-current reste posé, la règle CSS pouvant disparaître sans laisser le lien muet.
@@ -420,6 +414,7 @@
 
     // Le dictionnaire part avant l'attente du DOM : les deux attentes se recouvrent.
     lang = resolveLang();
+    adoptUrlLang();
     const dictReady = loadDict(lang);
 
     const ready = Promise.all([dictReady, domReady]).then(() => {
