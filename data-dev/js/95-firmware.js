@@ -1380,7 +1380,9 @@ class Firmware {
                 err = 'ERR_INVALID_FILE_FIRMWARE';
             }
             else if (service === '/restore') {
-                if (file.size > 32768) {
+                // 64 Ko : une configuration saturée dépasse 40 Ko en NDJSON, l'ancien plafond de 32 Ko
+                // refusait la propre sauvegarde de l'appareil. Le firmware écrit par morceaux, sans limite.
+                if (file.size > 65536) {
                     const msg = tr('ERR_BACKUP_TOO_LARGE').replace('%s', file.size.fmt("#,##0"));
                     ui.errorMessage(title, msg);
                     return;
