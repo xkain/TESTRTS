@@ -73,10 +73,7 @@ void setup() {
   Serial.println();
   webServer.startup();
   webServer.begin();
-  // Pas de temporisation entre le démarrage des serveurs et celui du réseau : `server.begin()` et
-  // `apiServer.begin()` ne font qu'ouvrir des sockets d'écoute et rendent la main immédiatement, et
-  // aucun des deux n'a de travail asynchrone en cours à ce point (la tâche async_tcp elle-même est
-  // créée par le premier begin(), déjà passé).
+  // Routes seulement : les sockets d'écoute s'ouvrent plus tard, cf. NetManager::loop().
   net.setup();
   somfy.begin();
   schedule.begin();

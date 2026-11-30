@@ -85,6 +85,7 @@ class SocketEmitter {
     void initClients();
     void startup();
     void begin();
+    void openListener();
     void loop();
     void end();
     void disconnect();

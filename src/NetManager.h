@@ -59,6 +59,8 @@
 #define WIFI_SCAN_MS_PER_CHAN_INVENTORY 300
 
 #define LINK_PROBE_MISSES 3
+#define LISTEN_DELAY_MS 5000
+#define LISTEN_FALLBACK_MS 30000
 
 class NetManager {
 protected:
@@ -107,6 +109,7 @@ public:
   uint8_t linkMisses = 0;
   uint8_t linkMissLimit = LINK_PROBE_MISSES;
   bool linkArmed = false;
+  bool listenersOpen = false;
   void watchLink();
 
   bool openSoftAP();

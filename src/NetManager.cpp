@@ -182,6 +182,14 @@ conn_types_t NetManager::preferredConnType() {
   }
 }
 void NetManager::loop() {
+  // Des clients qui se reconnectent pendant la mise en réseau coupaient le tas en deux : leurs
+  // allocations temporaires repoussaient vers le haut les objets permanents posés au même moment.
+  if(!this->listenersOpen && ((this->connected() && (uint32_t)(millis() - this->connectedAt) >= LISTEN_DELAY_MS)
+      || this->softAPOpened || millis() >= LISTEN_FALLBACK_MS)) {
+    this->listenersOpen = true;
+    webServer.openListeners();
+    sockEmit.openListener();
+  }
   // ORDER OF OPERATIONS:
   // ----------------------------------------------
   // 1. If we are in the middle of a connection process we need to simply bail after the connect method.  The

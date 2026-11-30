@@ -509,6 +509,8 @@ void Web::begin() {
   WebShadesRest::registerRoutes(server);
   WebRadioCommands::registerRoutes(server);
   WebNetwork::registerRoutes(server);
+}
+void Web::openListeners() {
   server.begin();
   apiServer.begin();
 }

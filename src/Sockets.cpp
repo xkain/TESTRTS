@@ -232,6 +232,7 @@ uint8_t room_t::activeClients() {
 void SocketEmitter::startup() {
   
 }
+void SocketEmitter::openListener() { sockServer.begin(); }
 void SocketEmitter::begin() {
   // Sentinelle 255 = "libre" pour room_t::clients/newClients (cf. Sockets.h) : les tailles sont
   // désormais dérivées de WEBSOCKETS_SERVER_CLIENT_MAX, donc plus d'initialiseur en ligne fiable
@@ -244,7 +245,6 @@ void SocketEmitter::begin() {
   // différée (cf. le commentaire sur l'émission différée en tête de ce fichier). À faire AVANT
   // sockServer.begin() : dès celui-ci, des évènements peuvent survenir.
   g_emitTask = xTaskGetCurrentTaskHandle();
-  sockServer.begin();
   sockServer.enableHeartbeat(20000, 10000, 3);
   sockServer.onEvent(this->wsEvent);
   Serial.println("Socket Server Started...");
