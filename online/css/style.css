@@ -334,37 +334,53 @@ body[data-nav="home"] .site-home-link {
     text-align: center;
     overflow: hidden;
     color: #ffffff;
-    /* Reproduction en dégradés CSS de l'ancienne image img/header.webp : halo clair en haut à
-       droite, bleu royal décentré, coin inférieur assombri. */
-    background:
-        radial-gradient(60% 45% at 68% 0%, rgba(255, 255, 255, 0.16), transparent 65%),
-        radial-gradient(45% 35% at 78% 12%, rgba(190, 210, 255, 0.14), transparent 70%),
-        radial-gradient(130% 90% at 28% 42%, #2457b8 0%, rgba(36, 87, 184, 0) 70%),
-        radial-gradient(120% 100% at 100% 100%, rgba(4, 10, 24, 0.6), transparent 65%),
-        linear-gradient(155deg, #0d2d6b 0%, #1a5fb4 45%, #113a85 75%, #0a2156 100%);
+    --g: #1a5fb4;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--g) 88%, #000000) 0%, var(--g) 40%,
+                                color-mix(in srgb, var(--g), #ffffff 18%) 100%);
+    --hero-lip: 4px 0 0 color-mix(in srgb, var(--g) 70%, #000000);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), inset 0 0 0 1px rgba(255, 255, 255, .14),
+                var(--hero-lip);
 }
 
 :root[data-theme="dark"] .hero {
-    background:
-        radial-gradient(60% 45% at 68% 0%, rgba(255, 255, 255, 0.08), transparent 65%),
-        radial-gradient(130% 90% at 28% 42%, #17407f 0%, rgba(23, 64, 127, 0) 70%),
-        radial-gradient(120% 100% at 100% 100%, rgba(0, 0, 0, 0.6), transparent 65%),
-        linear-gradient(155deg, #0a1c40 0%, #123265 45%, #0b2148 75%, #060f26 100%);
+    --hero-lip: 4px 0 0 color-mix(in srgb, var(--g) 45%, #000000);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .07),
+                var(--hero-lip);
+}
+
+.hero > :not(.hero-vign) {
+    position: relative;
+    z-index: 1;
+}
+
+.hero:has(.hero-vign)::after {
+    content: "";
+    flex: 0 0 34%;
 }
 
 .hero-icon {
-    width: clamp(64px, 6vw, 96px);
-    height: clamp(64px, 6vw, 96px);
-    color: #ffffff;
+    display: grid;
+    place-items: center;
+    width: clamp(96px, min(9vw, 17vh), 150px);
+    height: clamp(96px, min(9vw, 17vh), 150px);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--g) 12%, #ffffff);
+    color: var(--g);
+    box-shadow: 0 0 0 clamp(4px, 1vw, 12px) rgba(255, 255, 255, .28);
     flex: none;
 }
 
+:root[data-theme="dark"] .hero-icon {
+    background: color-mix(in srgb, var(--g) 35%, #12161c);
+    color: color-mix(in srgb, var(--g) 45%, #ffffff);
+}
+
 .hero-icon svg {
-    width: 100%;
-    height: 100%;
+    width: 54%;
+    height: 54%;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.4;
+    stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
@@ -394,18 +410,27 @@ body[data-nav="home"] .site-home-link {
 .chip {
     padding: 6px 12px;
     border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.16);
+    background-color: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
     font-size: 13px;
     font-weight: 600;
     color: #ffffff;
 }
 
 .hero-vign {
-    width: min(100%, 300px);
-    aspect-ratio: 16 / 10;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 50%;
     object-fit: cover;
-    border-radius: 18px;
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    object-position: 55% 70%;
+    mix-blend-mode: screen;
+    opacity: .95;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, .55) 35%, #000 75%);
+    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, .55) 35%, #000 75%);
 }
 
 .mainc {
@@ -2397,18 +2422,6 @@ a.home-tile:hover .home-go svg {
     background-position: center;
 }
 
-.home-tool-pic.is-conv {
-    display: grid;
-    place-items: center;
-    color: var(--c-tool);
-    background: linear-gradient(135deg, color-mix(in srgb, var(--c-tool) 30%, var(--surface)), var(--surface-2));
-}
-
-.home-tool-pic.is-conv svg {
-    width: 56px;
-    height: 56px;
-}
-
 .home-tool-body {
     padding: 18px 20px 20px;
     display: flex;
@@ -2574,8 +2587,11 @@ a.home-tile:hover .home-go svg {
     }
 
     .hero {
-        position: static;
+        position: relative;
+        top: 0;
         height: auto;
+        margin-bottom: 4px;
+        --hero-lip: 0 4px 0 color-mix(in srgb, var(--g) 70%, #000000);
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
         gap: 8px 18px;
@@ -2585,9 +2601,18 @@ a.home-tile:hover .home-go svg {
         padding: 26px 40px 20px;
     }
 
+    :root[data-theme="dark"] .hero {
+        --hero-lip: 0 4px 0 color-mix(in srgb, var(--g) 45%, #000000);
+    }
+
+    .hero:has(.hero-vign)::after {
+        content: none;
+    }
+
     .hero-icon {
-        width: 60px;
-        height: 60px;
+        width: 72px;
+        height: 72px;
+        box-shadow: 0 0 0 5px rgba(255, 255, 255, .28);
     }
 
     .hero h1 {
@@ -2600,7 +2625,20 @@ a.home-tile:hover .home-go svg {
     }
 
     .hero-vign {
-        display: none;
+        top: 0;
+        left: auto;
+        width: 55%;
+        height: 100%;
+        object-position: 70% 55%;
+        mix-blend-mode: multiply;
+        opacity: .55;
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, .5) 40%, #000 85%);
+        mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, .5) 40%, #000 85%);
+    }
+
+    :root[data-theme="dark"] .hero-vign {
+        mix-blend-mode: screen;
+        opacity: .45;
     }
 
     .mainc {
@@ -2635,6 +2673,10 @@ a.home-tile:hover .home-go svg {
 
     .hero-desc {
         max-width: none;
+    }
+
+    .hero-vign {
+        width: 70%;
     }
 
     .mainc {
@@ -2865,5 +2907,12 @@ a.home-tile:hover .home-go svg {
         left: 0;
         width: 100%;
         opacity: 0.5;
+    }
+}
+
+@media (min-width: 1101px) {
+    .hero-vign-whole {
+        object-fit: contain;
+        object-position: center 85%;
     }
 }
