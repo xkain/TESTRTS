@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2023 Robert Strouse <https://github.com/rstrouse>
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-#include <WebSocketsServer.h>
+#include <ESPAsyncWebServer.h>
 #include "web/WResp.h"
 #ifndef sockets_h
 #define sockets_h
@@ -11,13 +11,13 @@
 #define ROOM_EMIT_FRAME 0
 
 struct room_t {
-  // Taille alignée sur WEBSOCKETS_SERVER_CLIENT_MAX (cf. platformio.ini) : un littéral figé à 5
-  // ici plafonnerait silencieusement l'appartenance aux rooms/la file d'init différée bien avant
+  // Taille alignée sur SOCK_MAX_CLIENTS (cf. platformio.ini) : un littéral figé à 5
+  // ici plafonnerait silencieusement l'appartenance aux rooms bien avant
   // que le pool de connexions réel ne soit plein. Pas d'initialiseur en ligne (un {255,255,255,255,255}
   // ne couvrirait que les 5 premiers octets si la macro grandit un jour, laissant le reste à 0 --
   // faux positif "déjà joint" pour le client 0) : memset(255) explicite dans
   // SocketEmitter::begin() à la place (cf. Sockets.cpp), seul point d'entrée réel au démarrage.
-  uint8_t clients[WEBSOCKETS_SERVER_CLIENT_MAX];
+  uint8_t clients[SOCK_MAX_CLIENTS];
   uint8_t activeClients();
   bool isJoined(uint8_t num);
   bool join(uint8_t num);
@@ -65,11 +65,8 @@ struct sock_defer_slot_t {
 
 class SocketEmitter {
   protected:
-    uint8_t newclients = 0;
-    uint8_t newClients[WEBSOCKETS_SERVER_CLIENT_MAX];
-    void delayInit(uint8_t num);
     // Draine les emplacements prêts. Appelée exclusivement depuis loop(), donc sur la tâche
-    // principale : c'est elle, et elle seule, qui parle à sockServer.
+    // principale : c'est elle, et elle seule, qui parle à sockWs.
     void drainDeferred();
   public:
     JsonSockEvent json;
@@ -80,7 +77,7 @@ class SocketEmitter {
     // compte activeClients() -- un client qui vient de se connecter et n'a pas encore émis son
     // "join:0", ou une session zombie en attente d'expiration du heartbeat, occupe un emplacement
     // sans figurer dans aucune room. C'est ce nombre-là, et pas l'autre, qu'il faut comparer à
-    // WEBSOCKETS_SERVER_CLIENT_MAX (cf. DiagConn.h).
+    // SOCK_MAX_CLIENTS (cf. DiagConn.h).
     uint8_t connectedClients();
     void initClients();
     void startup();
@@ -94,6 +91,6 @@ class SocketEmitter {
     JsonSockEvent * beginEmit(const char *evt);
     void endEmit(uint8_t num = 255);
     void endEmitRoom(uint8_t num);
-    static void wsEvent(uint8_t num, WStype_t type, uint8_t *payload, size_t length);
+    static void wsEvent(AsyncWebSocket *server, AsyncWebSocketClient *client, AwsEventType type, void *arg, uint8_t *data, size_t len);
 };
 #endif

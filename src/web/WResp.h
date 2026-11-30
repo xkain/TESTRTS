@@ -2,7 +2,6 @@
 // SPDX-FileCopyrightText: 2023 Robert Strouse <https://github.com/rstrouse>
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-#include <WebSocketsServer.h>
 #include <ESPAsyncWebServer.h>
 #ifndef wresp_h
 #define wresp_h
@@ -101,18 +100,11 @@ class JsonAsyncResponse : public JsonFormatter {
     void beginResponse(AsyncWebServerRequest *request, size_t expectedSize = 4096);
     void endResponse();
 };
-// Remet à zéro le compteur d'échecs d'émission consécutifs d'un emplacement client. À appeler à
-// chaque connexion ET déconnexion : les emplacements du pool sont RÉUTILISÉS, donc sans cette
-// remise à zéro un nouveau client hériterait des échecs de celui qui occupait l'emplacement avant
-// lui et se ferait éjecter prématurément. Cf. sendFrameFanOut() dans WResp.cpp.
-void resetSockWriteFailures(uint8_t num);
+// Envoie une trame composée à un emplacement client, ou à tous (255). Défini dans Sockets.cpp.
+void sockSendFrame(uint8_t num, const char *payload);
 
 // Vrai si l'emplacement client a présenté une clé d'API valide au moment de sa poignée de main (cf.
-// SocketEmitter::wsEvent, WStype_CONNECTED). Défini dans Sockets.cpp -- déclaré ici pour la même
-// raison que resetSockWriteFailures ci-dessus : c'est le seul en-tête que WResp.cpp et Sockets.cpp
-// ont en commun, et sendFrameFanOut() doit pouvoir écarter un emplacement non autorisé encore en
-// attente de sa déconnexion différée, sans quoi une diffusion générale pourrait l'atteindre pendant
-// cette courte fenêtre.
+// SocketEmitter::wsEvent, WS_EVT_CONNECT) et n'a pas été révoqué depuis. Défini dans Sockets.cpp.
 bool sockClientAuthorized(uint8_t num);
 
 // Révoque toutes les sessions WebSocket en cours : les clients seront coupés au prochain tour de la
@@ -120,7 +112,7 @@ bool sockClientAuthorized(uint8_t num);
 // réglages de sécurité changent -- sans quoi une session ouverte avec l'ancien PIN/mot de passe
 // continuerait de recevoir l'état des équipements indéfiniment, alors que le jeton HTTP correspondant,
 // lui, devient invalide immédiatement (il est recalculé à chaque requête). Sûre depuis n'importe
-// quelle tâche : ne touche que deux masques de bits, jamais sockServer.
+// quelle tâche : ne touche que deux masques de bits, jamais sockWs.
 void sockRevokeAllClients();
 
 class JsonSockEvent : public JsonFormatter {
@@ -135,8 +127,7 @@ class JsonSockEvent : public JsonFormatter {
     bool _discard = false;
     void _safecat(const char *val, bool escape = false) override;
   public:
-    WebSocketsServer *server = nullptr;
-    void beginEvent(WebSocketsServer *server, const char *evt, char *buff, size_t buffSize);
+    void beginEvent(const char *evt, char *buff, size_t buffSize);
     // Prépare l'objet en mode puits. Aucun tampon n'est requis : rien n'y sera écrit.
     void beginDiscard();
     void endEvent(uint8_t clientNum = 255);
@@ -144,7 +135,7 @@ class JsonSockEvent : public JsonFormatter {
     // Émet le contenu déjà composé vers un serveur donné, sans repasser par beginEvent(). Utilisé
     // par le drainage des émissions différées : la composition a eu lieu sur une autre tâche, seule
     // l'émission doit se faire sur la tâche principale.
-    void sendComposed(WebSocketsServer *srv, uint8_t clientNum);
+    void sendComposed(uint8_t clientNum);
     bool isDiscarding() const { return this->_discard; }
 };
 #endif

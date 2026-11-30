@@ -16,9 +16,8 @@ extern SocketEmitter sockEmit;
 
 // Ordre des colonnes du relevé. 80 = UI (ESPAsyncWebServer), 8081 = API REST (seconde instance
 // AsyncWebServer), 8082 = serveur synchrone des opérations OTA GitHub (cf. WebGitSync.cpp),
-// 8080 = WebSocket temps réel (links2004, cf. Sockets.cpp). Un onglet ouvert sur l'UI les touche
-// tous les quatre, et c'est précisément ce cumul que la limite WEBSOCKETS_SERVER_CLIENT_MAX ne dit
-// pas.
+// 8080 = WebSocket temps réel (cf. Sockets.cpp). Un onglet ouvert sur l'UI les touche tous les
+// quatre, et c'est précisément ce cumul que la limite SOCK_MAX_CLIENTS ne dit pas.
 const uint16_t DiagConn::ports[DIAGCONN_PORTS] = {80, 8081, 8082, 8080};
 
 // Cadence d'échantillonnage. 1 s : assez fin pour attraper la bouffée de connexions d'un

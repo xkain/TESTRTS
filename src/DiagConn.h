@@ -24,7 +24,7 @@ struct conn_census_t {
   uint16_t timeWait;                 // liste tcp_tw_pcbs : rémanence de 2*MSL après chaque réponse
   uint16_t activeTotal;              // longueur de tcp_active_pcbs, tous ports et états confondus
   uint8_t peers;                     // adresses IP distantes distinctes parmi les actives (~= nb de machines)
-  uint8_t wsClients;                 // emplacements occupés du pool WebSocket (links2004)
+  uint8_t wsClients;                 // emplacements occupés du pool WebSocket
   bool valid;                        // false = pile réseau pas encore démarrée, relevé sans signification
 };
 

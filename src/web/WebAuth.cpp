@@ -292,7 +292,7 @@ namespace WebAuth {
     // alors que la macro vaut 10 depuis longtemps. Sockets.h documente déjà ce piège pour le
     // dimensionnement des tableaux ("un littéral figé à 5 ici plafonnerait silencieusement...") ;
     // la même dérive s'était produite côté message utilisateur, sans que rien ne la signale.
-    resp.addElem("maxClients", (uint8_t)WEBSOCKETS_SERVER_CLIENT_MAX);
+    resp.addElem("maxClients", (uint8_t)SOCK_MAX_CLIENTS);
     // Occupation COURANTE du pool, à côté de sa limite. Sans elle, l'interface ne peut que deviner :
     // après cinq échecs de connexion initiale elle affichait "Trop de clients connectés" quelle que
     // soit la cause réelle, y compris quand le pool est intégralement libre et que la vraie cause

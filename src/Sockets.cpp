@@ -4,7 +4,6 @@
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 #include <Arduino.h>
 #include <ArduinoJson.h>
-#include <WebSocketsServer.h>
 #include <esp_task_wdt.h>
 #include "Utils.h"   // wdtReset()
 #include <freertos/FreeRTOS.h>
@@ -25,23 +24,23 @@ extern SocketEmitter sockEmit;
 extern Web webServer;
 
 
-WebSocketsServer sockServer = WebSocketsServer(8080);
+static AsyncWebServer wsHttp(8080);
+static AsyncWebSocket sockWs("/");
+// Emplacement 0..SOCK_MAX_CLIENTS-1 -> identifiant AsyncWebSocket (0 = libre) : le reste du firmware
+// adresse les clients par emplacement.
+static volatile uint32_t g_slotId[SOCK_MAX_CLIENTS];
+static uint8_t g_initStep[SOCK_MAX_CLIENTS];
 
 static char g_response[SOCK_MAX_RESPONSE];
 
 // --- Émission différée hors tâche principale ---
 //
-// L'émission d'un évènement se termine par sendTXT()/broadcastTXT(), donc par WebSockets::write()
-// (links2004) : une attente ACTIVE bornée seulement par WEBSOCKETS_TCP_TIMEOUT (2 s, cf.
-// platformio.ini), qui tourne tant que le client ne libère pas sa fenêtre TCP (onglet en
-// arrière-plan, Wi-Fi qui retransmet). Cette I/O ne doit jamais s'exécuter dans la section critique
-// g_sockMutex depuis une autre tâche que la principale : async_tcp émet elle aussi (un
-// /shadeCommand appelle moveToTarget(), qui émet ; idem addShade/addRoom), et y rester bloquée --
-// à attendre le verrou ou à exécuter l'I/O -- laisserait chaque évènement lwIP survenu entre-temps
-// s'empiler en malloc() individuel dans _async_queue. Un seul client lent suffit à générer la
-// bouffée d'allocations dispersées qui fragmente le tas.
+// async_tcp émet elle aussi (un /shadeCommand appelle moveToTarget(), qui émet ; idem
+// addShade/addRoom) pendant que la tâche principale compose dans g_response sous g_sockMutex : y
+// attendre le verrou laisserait chaque évènement lwIP survenu entre-temps s'empiler en malloc()
+// individuel dans _async_queue.
 //
-// SOLUTION. Seule la tâche principale parle désormais à sockServer. Toute émission provenant d'une
+// SOLUTION. Seule la tâche principale parle désormais à sockWs. Toute émission provenant d'une
 // autre tâche (async_tcp, tâche d'évènements Arduino/WiFi via NetManager::setConnected()) est composée
 // dans un emplacement dédié -- son PROPRE tampon, donc aucun partage avec g_response -- puis publiée
 // et envoyée par drainDeferred() au tour de boucle suivant. Les tâches non principales ne prennent
@@ -51,9 +50,6 @@ static char g_response[SOCK_MAX_RESPONSE];
 // L'API ne change pas : beginEmit() rend toujours un JsonSockEvent*, et chaque site garde son
 // endEmit()/endEmitRoom().
 //
-// Ce qui N'EST PAS corrigé ici : la tâche principale peut toujours passer jusqu'à
-// WEBSOCKETS_TCP_TIMEOUT dans write() sur un client bloqué, sans que la bibliothèque nourrisse le
-// watchdog. Risque distinct, sur une tâche sans l'effet de bord mémoire d'async_tcp.
 static sock_defer_slot_t g_deferSlots[SOCK_DEFER_SLOTS];
 
 // Repli quand tous les emplacements sont occupés : l'appelant reçoit un objet qui accepte les
@@ -63,21 +59,21 @@ static sock_defer_slot_t g_deferSlots[SOCK_DEFER_SLOTS];
 static JsonSockEvent g_discardSink;
 static uint32_t g_droppedEmits = 0;
 
-// Tâche autorisée à dialoguer avec sockServer, capturée dans begin() (appelée depuis setup() via
+// Tâche autorisée à dialoguer avec sockWs, capturée dans begin() (appelée depuis setup() via
 // NetManager::setup(), donc la tâche principale). Tout le reste passe par la file différée.
 static TaskHandle_t g_emitTask = nullptr;
 static inline bool onEmitTask() { return xTaskGetCurrentTaskHandle() == g_emitTask; }
 
 // Protège les sections critiques COURTES de ce fichier (allocation d'un emplacement différé,
 // masques d'autorisation des clients) : quelques instructions, jamais d'I/O -- à ne pas
-// confondre avec g_sockMutex, qui couvre sockServer et g_response sur la tâche principale.
+// confondre avec g_sockMutex, qui couvre sockWs et g_response sur la tâche principale.
 // Déclaré ici, avant ses deux groupes d'utilisateurs.
 static portMUX_TYPE g_deferMux = portMUX_INITIALIZER_UNLOCKED;
 
 // --- Authentification des clients WebSocket ---
 //
-// Sans elle, le serveur n'authentifierait RIEN : sur WStype_CONNECTED il enchaînerait directement
-// delayInit() -> initClients() -> somfy.emitState(num), c'est-à-dire l'état complet de chaque
+// Sans elle, le serveur n'authentifierait RIEN : à la connexion il enchaînerait directement
+// initClients() -> somfy.emitState(num), c'est-à-dire l'état complet de chaque
 // équipement, `remoteAddress` compris. Un client pourrait de plus émettre "join:0" pour rejoindre
 // ROOM_EMIT_FRAME et recevoir alors TOUTES les trames RF captées, décodées, avec adresse et code
 // tournant. Le modèle d'authentification HTTP serait donc intégralement contournable par ce canal,
@@ -88,18 +84,10 @@ static portMUX_TYPE g_deferMux = portMUX_INITIALIZER_UNLOCKED;
 // de durcir la surface au-delà du reste de l'API -- en mode "config seule" comme en sécurité
 // désactivée, la socket reste donc ouverte, exactement comme /shades.
 //
-// LE JETON ARRIVE PAR L'URL de la poignée de main ("/?apikey=<jeton>") : WStype_CONNECTED reçoit
-// cUrl en charge utile, requête d'origine et chaîne de requête comprises. Pas d'en-tête custom
-// possible ici -- l'API WebSocket du navigateur n'en accepte aucun. Le jeton étant déjà transmis en
-// clair dans un en-tête HTTP à chaque requête de l'UI, l'exposer dans l'URL de ce même transport ne
-// change pas le modèle de menace.
-//
-// DÉCONNEXION DIFFÉRÉE. On ne coupe pas la connexion depuis le callback : celui-ci est appelé par
-// WebSocketsServerCore::handleHeader() qui continue d'utiliser `client` après le retour. On marque
-// l'emplacement et SocketEmitter::loop() -- donc la tâche principale, propriétaire de sockServer --
-// fait le disconnect() au tour suivant. Entre-temps l'emplacement ne reçoit rien : il n'est pas
-// inscrit dans newClients (pas de delayInit), et sendFrameFanOut() l'écarte explicitement (cf.
-// sockClientAuthorized()).
+// LE JETON ARRIVE PAR L'URL de la poignée de main ("/?apikey=<jeton>") : l'API WebSocket du
+// navigateur n'accepte aucun en-tête custom. Le jeton étant déjà transmis en clair dans un en-tête
+// HTTP à chaque requête de l'UI, l'exposer dans l'URL de ce même transport ne change pas le modèle
+// de menace. Un client refusé reçoit un 401 et n'occupe jamais d'emplacement.
 //
 // COMPATIBILITÉ CLIENTS TIERS. Ce contrôle ne mord QUE si la sécurité complète est active : à
 // Security.type == None (défaut d'usine) comme en mode "config seule", la poignée de main passe
@@ -107,14 +95,14 @@ static portMUX_TYPE g_deferMux = portMUX_INITIALIZER_UNLOCKED;
 // lui, ajouter "?apikey=<jeton>" à l'URL de sa socket lorsque la sécurité est activée.
 //
 // volatile + section critique sur les lectures-modifications-écritures : ces deux masques sont
-// écrits par la tâche principale (wsEvent/loop) ET par sockRevokeAllClients(), appelée depuis un
-// handler HTTP donc depuis async_tcp. On réutilise g_deferMux plutôt que d'introduire un second
+// écrits par async_tcp (connexion, sockRevokeAllClients() depuis un handler HTTP) ET par la tâche
+// principale (déconnexion, loop). On réutilise g_deferMux plutôt que d'introduire un second
 // verrou : les sections sont de la même nature (quelques instructions, jamais d'I/O).
 static volatile uint16_t g_authedClients = 0;      // bit par emplacement : poignée de main validée
-static volatile uint16_t g_pendingDisconnect = 0;  // bit par emplacement : à couper au prochain loop()
+static volatile uint16_t g_pendingDisconnect = 0;  // bit par emplacement : session révoquée, à couper
 
 bool sockClientAuthorized(uint8_t num) {
-  if(num >= WEBSOCKETS_SERVER_CLIENT_MAX) return false;
+  if(num >= SOCK_MAX_CLIENTS) return false;
   return (g_authedClients & (1u << num)) != 0;
 }
 
@@ -125,36 +113,50 @@ void sockRevokeAllClients() {
   portEXIT_CRITICAL(&g_deferMux);
 }
 
-// Extrait la valeur du paramètre "apikey" de l'URL de poignée de main, et la compare au jeton
-// attendu pour l'IP du client. Même calcul déterministe que Web::checkAuth() (HMAC secret+IP+
-// identifiants), donc aucune session à mémoriser.
-static bool socketHandshakeAuthorized(uint8_t num, const uint8_t *payload, size_t length) {
+static AsyncWebSocketClient *sockClient(uint8_t num) {
+  if(num >= SOCK_MAX_CLIENTS) return nullptr;
+  uint32_t id = g_slotId[num];
+  return id ? sockWs.client(id) : nullptr;
+}
+
+static int8_t sockSlotOf(uint32_t id) {
+  for(uint8_t i = 0; i < SOCK_MAX_CLIENTS; i++)
+    if(g_slotId[i] == id) return i;
+  return -1;
+}
+
+// Même calcul déterministe que Web::checkAuth() (HMAC secret+IP+identifiants), donc aucune session
+// à mémoriser. Exécutée sur async_tcp, avant la mise à niveau en WebSocket.
+static bool sockHandshakeAuthorized(AsyncWebServerRequest *request) {
+  if(sockEmit.connectedClients() >= SOCK_MAX_CLIENTS) return false;
   // Sécurité désactivée, ou mode "config seule" (la socket ne transporte que de l'état/du contrôle,
   // pas de la configuration) : rien à vérifier -- cf. Web::checkAuth(request, false).
   if(settings.Security.type == security_types::None) return true;
   if((settings.Security.permissions & static_cast<uint8_t>(security_permissions::ConfigOnly)) == 0x01) return true;
-  if(!payload || length == 0) return false;
-
-  // payload n'est pas garanti terminé par un NUL : on borne explicitement la recherche.
-  String url((const char *)payload, length);
-  int at = url.indexOf("apikey=");
-  if(at < 0) return false;
-  // Refuse "xapikey=" : le caractère qui précède doit ouvrir un paramètre.
-  if(at > 0 && url.charAt(at - 1) != '?' && url.charAt(at - 1) != '&') return false;
-  int from = at + 7;
-  int end = url.indexOf('&', from);
-  String key = (end < 0) ? url.substring(from) : url.substring(from, end);
-
+  const AsyncWebParameter *key = request->getParam("apikey");
+  if(!key) return false;
   char expected[65];
   memset(expected, 0x00, sizeof(expected));
-  // Échec de calcul et jeton vide refusés explicitement, pour la même raison que Web::checkAuth()
-  // (cf. son commentaire) : une URL de poignée de main terminée par "?apikey=" fournit une clé de
-  // longueur nulle, qui aurait été jugée égale à un `expected` resté vide après un échec
-  // d'allocation. La socket diffuse l'état complet des équipements, adresse de télécommande comprise --
-  // c'est précisément le canal qu'il ne faut pas ouvrir par défaut de mémoire.
-  if(!webServer.createAPIToken(sockServer.remoteIP(num), expected)) return false;
+  // Échec de calcul et jeton vide refusés explicitement, pour la même raison que Web::checkAuth() :
+  // "?apikey=" vide serait jugé égal à un `expected` resté vide après un échec d'allocation.
+  if(!webServer.createAPIToken(request->client()->remoteIP(), expected)) return false;
   if(expected[0] == '\0') return false;
-  return secureEquals(key.c_str(), expected);
+  return secureEquals(key->value().c_str(), expected);
+}
+
+void sockSendFrame(uint8_t num, const char *payload) {
+  size_t len = payload ? strlen(payload) : 0;
+  if(len == 0) return;
+  // Un seul tampon partagé par tous les destinataires ; il vit tant qu'une file d'envoi le retient.
+  AsyncWebSocketSharedBuffer buf;
+  for(uint8_t i = 0; i < SOCK_MAX_CLIENTS; i++) {
+    if(num != 255 && i != num) continue;
+    if(!sockClientAuthorized(i)) continue;
+    AsyncWebSocketClient *c = sockClient(i);
+    if(!c) continue;
+    if(!buf) buf = std::make_shared<std::vector<uint8_t>>((const uint8_t *)payload, (const uint8_t *)payload + len);
+    c->text(buf);
+  }
 }
 
 static sock_defer_slot_t *acquireDeferSlot() {
@@ -184,7 +186,7 @@ static sock_defer_slot_t *currentDeferSlot() {
   return nullptr;
 }
 
-// Protège sockServer / g_response / SocketEmitter::json contre les accès concurrents : les handlers
+// Protège sockWs / g_response / SocketEmitter::json contre les accès concurrents : les handlers
 // Web s'exécutent sur async_tcp pendant que loop() (RF, planification, git.loop()) continue sur la
 // tâche principale. Récursif car loop() -> initClients() -> emitState()/emitSockets() rappellent
 // beginEmit()/endEmit() depuis la MÊME tâche. Pris dans beginEmit() et rendu dans
@@ -232,61 +234,40 @@ uint8_t room_t::activeClients() {
 void SocketEmitter::startup() {
   
 }
-void SocketEmitter::openListener() { sockServer.begin(); }
+void SocketEmitter::openListener() { wsHttp.begin(); }
 void SocketEmitter::begin() {
-  // Sentinelle 255 = "libre" pour room_t::clients/newClients (cf. Sockets.h) : les tailles sont
-  // désormais dérivées de WEBSOCKETS_SERVER_CLIENT_MAX, donc plus d'initialiseur en ligne fiable
-  // sur ces tableaux -- memset explicite ici, seul point d'entrée réel au démarrage (startup()
-  // ci-dessus n'est appelée par aucun code).
-  memset(this->newClients, 255, sizeof(this->newClients));
   for(uint8_t i = 0; i < SOCK_MAX_ROOMS; i++) this->rooms[i].clear();
-  // Capture de la tâche propriétaire de sockServer : begin() est appelée depuis NetManager::setup(),
-  // donc depuis setup(), donc sur la tâche principale. Toute émission venant d'ailleurs sera
-  // différée (cf. le commentaire sur l'émission différée en tête de ce fichier). À faire AVANT
-  // sockServer.begin() : dès celui-ci, des évènements peuvent survenir.
+  // Capture de la tâche propriétaire de sockWs : begin() est appelée depuis setup(), donc sur la
+  // tâche principale. Toute émission venant d'ailleurs sera différée (cf. le commentaire sur
+  // l'émission différée en tête de ce fichier).
   g_emitTask = xTaskGetCurrentTaskHandle();
-  sockServer.enableHeartbeat(20000, 10000, 3);
-  sockServer.onEvent(this->wsEvent);
+  sockWs.onEvent(this->wsEvent);
+  sockWs.handleHandshake(sockHandshakeAuthorized);
+  wsHttp.addHandler(&sockWs);
   Serial.println("Socket Server Started...");
-  //settings.printAvailHeap();
 }
 void SocketEmitter::loop() {
-  // Garde indispensable au modèle "sockServer n'appartient qu'à la tâche principale" : cette
-  // fonction est aussi atteinte depuis NetManager::emitSockets(), elle-même appelée par
-  // NetManager::setConnected() -- qui s'exécute sur la tâche d'évènements Arduino/WiFi
-  // (WiFi.onEvent(), cf. NetManager::networkEvent). Sans ce garde-fou, ce chemin appellerait
-  // sockServer.loop() depuis une tâche tierce, rétablissant très exactement l'accès concurrent que
-  // l'émission différée supprime. Ne rien faire est sans conséquence : la tâche principale draine
-  // et pompe le serveur à chaque tour de boucle.
+  // Garde indispensable : cette fonction est aussi atteinte depuis NetManager::setConnected(), qui
+  // s'exécute sur la tâche d'évènements Arduino/WiFi. La tâche principale draine à chaque tour.
   if(!onEmitTask()) return;
   xSemaphoreTakeRecursive(g_sockMutex, portMAX_DELAY);
-  // Coupe ici, et pas dans le callback d'évènement, les emplacements dont la poignée de main n'a pas
-  // été authentifiée -- cf. le commentaire sur g_authedClients en tête de ce fichier.
   if(g_pendingDisconnect) {
-    // Le masque est prélevé et remis à zéro d'un bloc : sockRevokeAllClients() peut en armer de
-    // nouveaux bits depuis async_tcp pendant qu'on itère, et ils seront traités au tour suivant.
     portENTER_CRITICAL(&g_deferMux);
     uint16_t pending = g_pendingDisconnect;
     g_pendingDisconnect = 0;
     portEXIT_CRITICAL(&g_deferMux);
-    for(uint8_t i = 0; i < WEBSOCKETS_SERVER_CLIENT_MAX; i++) {
+    for(uint8_t i = 0; i < SOCK_MAX_CLIENTS; i++) {
       if((pending & (1u << i)) == 0) continue;
-      Serial.printf("Socket [%u]: unauthenticated connection, disconnecting\n", i);
-      sockServer.disconnect(i);
+      AsyncWebSocketClient *c = sockClient(i);
+      if(!c) continue;
+      Serial.printf("Socket [%u]: session revoked, disconnecting\n", i);
+      c->close();
     }
   }
   this->initClients();
-  // Avant sockServer.loop() : les trames composées par les autres tâches partent au plus tôt, sans
-  // attendre un tour de boucle supplémentaire.
   this->drainDeferred();
-  // Chien de garde nourri de part et d'autre : WebSocketsServer::loop() (links2004) peut écrire
-  // vers un client dont le tampon d'émission ne se vide pas, et n'y insère aucun reset -- c'est ce
-  // qui a fait redémarrer l'appareil pendant une OTA (cf. le commentaire détaillé sur
-  // GitUpdater::emitDownloadProgress). Le reset AVANT repart d'un budget plein ; celui d'APRÈS
-  // évite que le temps passé ici ne soit imputé au reste du tour de boucle.
-  wdtReset();
-  sockServer.loop();
-  wdtReset();
+  // Libère les clients partis ; WS_EVT_DISCONNECT est émis ici, donc sur la tâche principale.
+  sockWs.cleanupClients(255);
   xSemaphoreGiveRecursive(g_sockMutex);
 }
 bool SocketEmitter::isDirectEmit() { return onEmitTask(); }
@@ -307,12 +288,12 @@ JsonSockEvent *SocketEmitter::beginEmit(const char *evt) {
       g_discardSink.beginDiscard();
       return &g_discardSink;
     }
-    slot->json.beginEvent(&sockServer, evt, slot->buf, sizeof(slot->buf));
+    slot->json.beginEvent(evt, slot->buf, sizeof(slot->buf));
     return &slot->json;
   }
   // Rendu par endEmit()/endEmitRoom() -- voir le commentaire sur g_sockMutex.
   xSemaphoreTakeRecursive(g_sockMutex, portMAX_DELAY);
-  this->json.beginEvent(&sockServer, evt, g_response, sizeof(g_response));
+  this->json.beginEvent(evt, g_response, sizeof(g_response));
   return &this->json;
 }
 void SocketEmitter::endEmit(uint8_t num) {
@@ -327,7 +308,6 @@ void SocketEmitter::endEmit(uint8_t num) {
     return;
   }
   this->json.endEvent(num);
-  sockServer.loop();
   xSemaphoreGiveRecursive(g_sockMutex);
 }
 void SocketEmitter::endEmitRoom(uint8_t room) {
@@ -350,167 +330,130 @@ void SocketEmitter::endEmitRoom(uint8_t room) {
 }
 void SocketEmitter::drainDeferred() {
   // Tâche principale exclusivement (appelée depuis loop(), sous g_sockMutex) : c'est le seul endroit
-  // où le contenu composé ailleurs atteint sockServer.
+  // où le contenu composé ailleurs atteint sockWs.
   for(uint8_t i = 0; i < SOCK_DEFER_SLOTS; i++) {
     sock_defer_slot_t *slot = &g_deferSlots[i];
     if(slot->state != SOCK_SLOT_READY) continue;
     if(slot->room >= 0 && slot->room < SOCK_MAX_ROOMS) {
       room_t *r = &this->rooms[slot->room];
       for(uint8_t c = 0; c < sizeof(r->clients); c++) {
-        if(r->clients[c] != 255) slot->json.sendComposed(&sockServer, r->clients[c]);
+        if(r->clients[c] != 255) slot->json.sendComposed(r->clients[c]);
       }
     }
-    else slot->json.sendComposed(&sockServer, slot->num);
+    else slot->json.sendComposed(slot->num);
     slot->owner = nullptr;
     slot->state = SOCK_SLOT_FREE;   // libération : l'emplacement redevient disponible
   }
 }
 uint8_t SocketEmitter::connectedClients() {
-  // connectedClients(false) se contente de parcourir le tableau statique des emplacements : pas
-  // de ping, donc pas d'I/O ni d'attente. Appel réservé à la tâche principale, comme tout accès
-  // à sockServer.
-  int n = sockServer.connectedClients(false);
-  return (n < 0) ? 0 : (uint8_t)n;
+  uint8_t n = 0;
+  for(uint8_t i = 0; i < SOCK_MAX_CLIENTS; i++)
+    if(g_slotId[i]) n++;
+  return n;
 }
 uint8_t SocketEmitter::activeClients(uint8_t room) {
   if(room < SOCK_MAX_ROOMS) return this->rooms[room].activeClients();
   return 0;
 }
+// L'état initial part par petits paquets : envoyé d'un bloc, il resterait en file jusqu'à
+// l'acquittement (~1,5 Ko par équipement à 15 télécommandes liées) et dépasserait
+// WS_MAX_QUEUED_MESSAGES, qui ferme le client.
+#define SOCK_INIT_QUEUE 4
 void SocketEmitter::initClients() {
-  for(uint8_t i = 0; i < sizeof(this->newClients); i++) {
-    uint8_t num = this->newClients[i];
-    if(num != 255) {
-      if(sockServer.clientIsConnected(num)) {
-        DBG_PRINTF("Initializing Socket Client %u\n", num);
-        wdtReset();
-        settings.emitSockets(num);
-        somfy.emitState(num);
-        FwInfo::emit(num);
-        net.emitSockets(num);
-        wdtReset();
+  for(uint8_t num = 0; num < SOCK_MAX_CLIENTS; num++) {
+    while(g_initStep[num]) {
+      AsyncWebSocketClient *c = sockClient(num);
+      if(!c) { g_initStep[num] = 0; break; }
+      if(c->queueLen() >= SOCK_INIT_QUEUE) break;
+      uint8_t step = g_initStep[num]++;
+      if(step == 1) settings.emitSockets(num);
+      else if(step - 2 < SOMFY_MAX_SHADES) {
+        SomfyShade *shade = &somfy.shades[step - 2];
+        if(shade->getShadeId() != 255) shade->emitState(num);
       }
-      this->newClients[i] = 255;
-    }
-  }
-}
-void SocketEmitter::delayInit(uint8_t num) {
-  for(uint8_t i=0; i < sizeof(this->newClients); i++) {
-    if(this->newClients[i] == num) break;
-    else if(this->newClients[i] == 255) {
-      this->newClients[i] = num;
-      break;
+      else if(step - 2 == SOMFY_MAX_SHADES) FwInfo::emit(num);
+      else {
+        net.emitSockets(num);
+        g_initStep[num] = 0;
+      }
+      wdtReset();
     }
   }
 }
 void SocketEmitter::end() {
   xSemaphoreTakeRecursive(g_sockMutex, portMAX_DELAY);
-  sockServer.close();
+  sockWs.closeAll();
   for(uint8_t i = 0; i < SOCK_MAX_ROOMS; i++)
     this->rooms[i].clear();
   xSemaphoreGiveRecursive(g_sockMutex);
 }
 void SocketEmitter::disconnect() {
   xSemaphoreTakeRecursive(g_sockMutex, portMAX_DELAY);
-  sockServer.disconnect();
+  sockWs.closeAll();
   xSemaphoreGiveRecursive(g_sockMutex);
 }
-void SocketEmitter::wsEvent(uint8_t num, WStype_t type, uint8_t *payload, size_t length) {
-    switch(type) {
-        case WStype_ERROR:
-            if(length > 0)
-              Serial.printf("Socket Error: %s\n", payload);
-            else
-              Serial.println("Socket Error: \n");
-            break;
-        case WStype_DISCONNECTED:
-            if(length > 0)
-              DBG_PRINTF("Socket [%u] Disconnected!\n [%s]", num, payload);
-            else
-              DBG_PRINTF("Socket [%u] Disconnected!\n", num);
-            for(uint8_t i = 0; i < SOCK_MAX_ROOMS; i++) {
-              sockEmit.rooms[i].leave(num);
-            }
-            // Les emplacements du pool sont RÉUTILISÉS : sans cette remise à zéro, le prochain
-            // client à occuper cet emplacement hériterait des échecs d'émission du précédent et se
-            // ferait éjecter prématurément. Cf. sendFrameFanOut() dans WResp.cpp.
-            resetSockWriteFailures(num);
-            // Même raison, pour l'autorisation : un emplacement libéré ne doit jamais laisser son
-            // bit armé au client suivant qui l'occupera.
-            if(num < WEBSOCKETS_SERVER_CLIENT_MAX) {
-              portENTER_CRITICAL(&g_deferMux);
-              g_authedClients &= ~(1u << num);
-              g_pendingDisconnect &= ~(1u << num);
-              portEXIT_CRITICAL(&g_deferMux);
-            }
-            break;
-        case WStype_CONNECTED:
-            {
-                IPAddress ip = sockServer.remoteIP(num);
-                // Repartir d'un compteur d'échecs vierge : cf. le commentaire sur WStype_DISCONNECTED
-                // ci-dessus (emplacements réutilisés).
-                resetSockWriteFailures(num);
-                DBG_PRINTF("Socket [%u] Connected from %d.%d.%d.%d url: %s\n", num, ip[0], ip[1], ip[2], ip[3], payload);
-                if(num >= WEBSOCKETS_SERVER_CLIENT_MAX) break;
-                portENTER_CRITICAL(&g_deferMux);
-                g_authedClients &= ~(1u << num);
-                portEXIT_CRITICAL(&g_deferMux);
-                if(!socketHandshakeAuthorized(num, payload, length)) {
-                    // Ni "Connected", ni delayInit() : aucun état ne part vers ce client. La coupure
-                    // elle-même est différée à SocketEmitter::loop() -- cf. le commentaire sur
-                    // g_authedClients en tête de ce fichier.
-                    portENTER_CRITICAL(&g_deferMux);
-                    g_pendingDisconnect |= (1u << num);
-                    portEXIT_CRITICAL(&g_deferMux);
-                    break;
-                }
-                portENTER_CRITICAL(&g_deferMux);
-                g_authedClients |= (1u << num);
-                portEXIT_CRITICAL(&g_deferMux);
-                // Send all the current shade settings to the client.
-                sockServer.sendTXT(num, "Connected");
-                //sockServer.loop();
-                sockEmit.delayInit(num);
-            }
-            break;
-        case WStype_TEXT:
-            // Un emplacement non authentifié n'a aucune commande à donner -- en particulier pas
-            // "join:0", qui ouvre le flux des trames RF brutes (adresse + code tournant).
-            if(!sockClientAuthorized(num)) break;
-            if(strncmp((char *)payload, "join:", 5) == 0) {
-              // In this instance the client wants to join a room.  Let's do some
-              // work to get the ordinal of the room that the client wants to join.
-              uint8_t roomNum = atoi((char *)&payload[5]);
-              DBG_PRINTF("Client %u joining room %u\n", num, roomNum);
-              if(roomNum < SOCK_MAX_ROOMS) sockEmit.rooms[roomNum].join(num);
-            }
-            else if(strncmp((char *)payload, "leave:", 6) == 0) {
-              uint8_t roomNum = atoi((char *)&payload[6]);
-              DBG_PRINTF("Client %u leaving room %u\n", num, roomNum);
-              if(roomNum < SOCK_MAX_ROOMS) sockEmit.rooms[roomNum].leave(num);
-            }
-            else {
-              DBG_PRINTF("Socket [%u] text: %s\n", num, payload);
-            }
-            // send message to client
-            // webSocket.sendTXT(num, "message here");
-
-            // send data to all connected clients
-            // sockServer.broadcastTXT("message here");
-            break;
-        case WStype_BIN:
-            DBG_PRINTF("[%u] get binary length: %u\n", num, length);
-            //hexdump(payload, length);
-
-            // send message to client
-            // sockServer.sendBIN(num, payload, length);
-            break;
-        case WStype_PONG:
-            //Serial.printf("Pong from %u\n", num);
-            break;
-        case WStype_PING:
-            //Serial.printf("Ping from %u\n", num);
-            break;
-        default:
-            break;
-    }  
+void SocketEmitter::wsEvent(AsyncWebSocket *server, AsyncWebSocketClient *client, AwsEventType type, void *arg, uint8_t *data, size_t len) {
+  switch(type) {
+    case WS_EVT_CONNECT: {
+      int8_t num = -1;
+      portENTER_CRITICAL(&g_deferMux);
+      for(uint8_t i = 0; i < SOCK_MAX_CLIENTS; i++) {
+        if(g_slotId[i]) continue;
+        g_slotId[i] = client->id();
+        num = i;
+        break;
+      }
+      portEXIT_CRITICAL(&g_deferMux);
+      if(num < 0) { client->close(); break; }
+      client->setCloseClientOnQueueFull(true);
+      client->keepAlivePeriod(20);
+      IPAddress ip = client->remoteIP();
+      DBG_PRINTF("Socket [%d] Connected from %d.%d.%d.%d\n", num, ip[0], ip[1], ip[2], ip[3]);
+      client->text("Connected");
+      portENTER_CRITICAL(&g_deferMux);
+      g_authedClients |= (1u << num);
+      g_pendingDisconnect &= ~(1u << num);
+      g_initStep[num] = 1;
+      portEXIT_CRITICAL(&g_deferMux);
+      break;
+    }
+    case WS_EVT_DISCONNECT: {
+      int8_t num = sockSlotOf(client->id());
+      if(num < 0) break;
+      DBG_PRINTF("Socket [%d] Disconnected!\n", num);
+      for(uint8_t i = 0; i < SOCK_MAX_ROOMS; i++) sockEmit.rooms[i].leave(num);
+      portENTER_CRITICAL(&g_deferMux);
+      g_slotId[num] = 0;
+      g_initStep[num] = 0;
+      g_authedClients &= ~(1u << num);
+      g_pendingDisconnect &= ~(1u << num);
+      portEXIT_CRITICAL(&g_deferMux);
+      break;
+    }
+    case WS_EVT_DATA: {
+      AwsFrameInfo *info = (AwsFrameInfo *)arg;
+      if(!info->final || info->index != 0 || info->len != len || info->opcode != WS_TEXT) break;
+      int8_t num = sockSlotOf(client->id());
+      // Un emplacement révoqué n'a aucune commande à donner -- en particulier pas "join:0", qui
+      // ouvre le flux des trames RF brutes (adresse + code tournant).
+      if(num < 0 || !sockClientAuthorized(num)) break;
+      char msg[16];
+      size_t n = len < sizeof(msg) - 1 ? len : sizeof(msg) - 1;
+      memcpy(msg, data, n);
+      msg[n] = 0x00;
+      if(strncmp(msg, "join:", 5) == 0) {
+        uint8_t roomNum = atoi(&msg[5]);
+        DBG_PRINTF("Client %d joining room %u\n", num, roomNum);
+        if(roomNum < SOCK_MAX_ROOMS) sockEmit.rooms[roomNum].join(num);
+      }
+      else if(strncmp(msg, "leave:", 6) == 0) {
+        uint8_t roomNum = atoi(&msg[6]);
+        DBG_PRINTF("Client %d leaving room %u\n", num, roomNum);
+        if(roomNum < SOCK_MAX_ROOMS) sockEmit.rooms[roomNum].leave(num);
+      }
+      break;
+    }
+    default:
+      break;
+  }
 }
