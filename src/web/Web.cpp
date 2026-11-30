@@ -380,6 +380,16 @@ void Web::sendError(AsyncWebServerRequest *request, int httpCode, const char *de
   request->send(httpCode, _encoding_json, buf);
 }
 void Web::rejectMethod(AsyncWebServerRequest *request) { this->sendError(request, 405, "Invalid Http method"); }
+// operator new avorte sur échec (LinkTrim.cpp) : sous une rafale de connexions, un état de
+// sérialisation de ~2,2 Ko suffisait à redémarrer l'appareil. Refuser avant d'allouer.
+#define WEB_MIN_HEAP_BYTES 8192
+bool Web::refuseIfLowMemory(AsyncWebServerRequest *request) {
+  if(ESP.getMaxAllocHeap() >= WEB_MIN_HEAP_BYTES) return false;
+  AsyncWebServerResponse *busy = request->beginResponse(503, _encoding_json, "{\"status\":\"ERROR\",\"desc\":\"Device low on memory, please retry.\"}");
+  busy->addHeader("Retry-After", "2");
+  request->send(busy);
+  return true;
+}
 void Web::handleDeserializationError(AsyncWebServerRequest *request, DeserializationError &err) {
     switch (err.code()) {
     case DeserializationError::InvalidInput:

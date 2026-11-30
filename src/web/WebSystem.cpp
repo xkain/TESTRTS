@@ -307,6 +307,7 @@ namespace WebSystem {
       // Réponse chunked plutôt que bufferisée : cf. WebChunkedJson.h. Une version bufferisée
       // réserverait 16384 octets contigus d'un coup -- coin de fragmentation, et plafond de
       // configuration au-delà duquel cette route ne pourrait plus répondre.
+      if(webServer.refuseIfLowMemory(request)) return;
       auto st = std::make_shared<ControllerChunkState>();
       // Adresse de télécommande et code tournant au niveau CONFIG seulement (cf. /shades).
       // L'accès à la route ne change pas ; seuls les secrets montent.
@@ -527,6 +528,7 @@ namespace WebSystem {
     WebRequestMethodComposite method = request->method();
     if (method == AsyncHttp::POST || method == AsyncHttp::GET) {
       DBG_PRINTLN("Discovery Requested");
+      if(webServer.refuseIfLowMemory(request)) return;
       auto st = std::make_shared<DiscoveryChunkState>();
       if(net.connType == conn_types_t::ethernet) strcpy(st->connType, "Ethernet");
       else if(net.connType == conn_types_t::wifi) strcpy(st->connType, "Wifi");

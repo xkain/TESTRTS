@@ -50,6 +50,7 @@ public:
   // cours d'écriture dans le même handler.
   void sendError(AsyncWebServerRequest *request, int httpCode, const char *desc, const char *errCode = nullptr);
   void rejectMethod(AsyncWebServerRequest *request);
+  bool refuseIfLowMemory(AsyncWebServerRequest *request);
   // Ne réémet pas d'en-tête de réponse "apikey" en écho au token déjà connu du client : ce dernier
   // l'a lui-même calculé de façon déterministe (même HMAC IP+réglages de sécurité), l'écho ne
   // transporterait donc aucune information nouvelle -- et une réponse concrète n'existe pas encore

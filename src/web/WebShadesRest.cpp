@@ -96,6 +96,7 @@ namespace WebShadesRest {
     if(!webServer.isAuthenticated(request, false)) return;
     WebRequestMethodComposite method = request->method();
     if (method == AsyncHttp::POST || method == AsyncHttp::GET) {
+      if(webServer.refuseIfLowMemory(request)) return;
       auto st = std::make_shared<ShadesChunkState>();
       // Adresse de télécommande et code tournant ne sortent qu'avec une authentification de niveau
       // CONFIG. La route elle-même reste au niveau `false`, comme avant : ce sont les SECRETS qui
@@ -203,6 +204,7 @@ namespace WebShadesRest {
     if(!webServer.isAuthenticated(request, false)) return;
     WebRequestMethodComposite method = request->method();
     if (method == AsyncHttp::POST || method == AsyncHttp::GET) {
+      if(webServer.refuseIfLowMemory(request)) return;
       auto st = std::make_shared<GroupsChunkState>();
       st->secrets = webServer.checkAuth(request, true); // cf. /shades
       for(uint8_t i = 0; i < SOMFY_MAX_GROUPS; i++)
