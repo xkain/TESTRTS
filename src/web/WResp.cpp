@@ -25,6 +25,15 @@
 //     donc sur %g quand la forme décimale ne tient pas.
 static void _fmtFloat(char *buff, size_t size, float fval) {
   if(isnan(fval) || isinf(fval)) { strlcpy(buff, "0", size); return; }
+  // %f passe par _dtoa_r, qui se crée au premier appel de chaque tâche un cache jamais libéré (176 o) :
+  // sur async_tcp il naissait pendant la rafale du premier onglet, en haut du tas, et coupait le plus
+  // gros bloc de ~25 Ko jusqu'au redémarrage.
+  double a = fabs((double)fval);
+  if(a < 4.0e5) {
+    uint32_t v = (uint32_t)rint(a * 10000.0);
+    snprintf(buff, size, "%s%lu.%04lu", fval < 0 && v ? "-" : "", (unsigned long)(v / 10000), (unsigned long)(v % 10000));
+    return;
+  }
   int n = snprintf(buff, size, "%.4f", fval);
   if(n < 0 || (size_t)n >= size) snprintf(buff, size, "%.6g", fval);
 }
