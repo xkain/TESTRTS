@@ -55,11 +55,11 @@ let _pendingGeoFromUrl = null;
     history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
 })();
 // Chemin normal de retour depuis GEO_HELPER_URL : l'onglet externe nous poste directement les
-// coordonnées puis se referme (cf. sendToESP() dans docs/js/geo.js), au lieu de naviguer et de
+// coordonnées puis se referme (cf. sendToESP() dans online/js/geo.js), au lieu de naviguer et de
 // laisser un onglet ESP dupliqué. Origine vérifiée pour n'accepter que notre propre page GitHub
 // Pages. Les champs de la page Général sont remplis comme une saisie, à enregistrer ensuite.
 // L'accusé de réception ('espsomfy-geo-ack') est ce qui permet à l'onglet externe de savoir qu'il
-// peut se refermer en toute sécurité (cf. sendToESP()) : docs/ et le firmware se déploient
+// peut se refermer en toute sécurité (cf. sendToESP()) : online/ et le firmware se déploient
 // indépendamment, sans lui un firmware pas encore à jour laisserait l'onglet se refermer sans
 // avoir rien transmis.
 window.addEventListener('message', (event) => {

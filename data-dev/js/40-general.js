@@ -719,7 +719,7 @@ class General {
             const lang = localStorage.getItem('selectedLang');
             if (lang) params.set('lang', lang);
             // PAS de 'noopener' : le popup a besoin de window.opener pour nous renvoyer les
-            // coordonnées par postMessage puis se refermer (cf. sendToESP() dans docs/js/geo.js).
+            // coordonnées par postMessage puis se refermer (cf. sendToESP() dans online/js/geo.js).
             window.open(`${GEO_HELPER_URL}?${params.toString()}`, '_blank');
         };
     }

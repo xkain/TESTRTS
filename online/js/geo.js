@@ -251,7 +251,7 @@ function sendToESP() {
     // variable (mDNS/IP), donc inconnue d'ici ; la charge utile (deux nombres déjà affichés à
     // l'écran) ne justifie pas de la restreindre.
     //
-    // Cette page (docs/) et le firmware ESP se déploient indépendamment : rien ne garantit que les
+    // Cette page (online/) et le firmware ESP se déploient indépendamment : rien ne garantit que les
     // deux moitiés de ce mécanisme sont à jour en même temps (ex: GitHub Pages redéployé mais
     // appareil pas encore reflashé). Sans accusé de réception, un firmware qui ne connaît pas
     // encore 'espsomfy-geo' ignorerait silencieusement le message -- l'onglet se refermerait sans

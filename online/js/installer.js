@@ -23,7 +23,7 @@
  * (Transport/ESPLoader d'esptool-js, cf. son code source -- exporté publiquement, pas un détail
  * interne détourné). C'est le MÊME moteur que le composant <esp-web-install-button>, qui l'utilise
  * en interne ; on ne réutilise juste pas SA fenêtre de progression (look non personnalisable,
- * toujours en thème clair) -- la nôtre (#flashDialog dans installer.html) reprend nos variables
+ * toujours en thème clair) -- la nôtre (#flashDialog dans installer/index.html) reprend nos variables
  * CSS existantes, donc suit automatiquement le thème clair/sombre du site, et nos traductions.
  *
  * CONSOLE SÉRIE (#logsOverlay) : elle ne doit rien à esp-web-tools. Web Serial seul suffit --
@@ -686,7 +686,7 @@ function closeManualOverlay() {
 // Même spinner que ui.waitMessage() côté appareil (data-dev/js/30-ui-binder.js, .wait-spinner
 // dans overlays.css) : deux cercles dans un viewBox de 50, l'anneau de fond puis l'arc animé.
 // Et mêmes icônes svg-warning/svg-error/svg-success que ui.serviceError() (symboles définis en
-// bas de installer.html), plutôt que des emoji.
+// bas de installer/index.html), plutôt que des emoji.
 const WAIT_SPINNER = '<svg class="wait-spinner" viewBox="25 25 50 50">'
     + '<circle class="wait-spinner-track" cx="50" cy="50" r="20" fill="none" stroke-width="3"/>'
     + '<circle class="wait-spinner-arc" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10"/>'

@@ -479,7 +479,7 @@ jobs:
           asset_content_type: application/zip
 
       # CAS 2 suite : fragment de manifeste ESP Web Tools pour ce board, préparé pour le wizard de
-      # flash web (online/installer.html) publié par .github/workflows/pages.yml.
+      # flash web (online/installer/) publié par .github/workflows/pages.yml.
       # chipFamily reprend TEL QUEL matrix.chip -- déjà exactement la valeur attendue par ESP Web
       # Tools -- plutôt que de le redéclarer dans une table de correspondance séparée côté
       # pages.yml : une seule source de vérité pour "quelle puce", ici, à côté de son usage esptool.
