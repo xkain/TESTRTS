@@ -115,7 +115,8 @@ class ShadeSetup {
     tasksFor(shade) {
         const st = somfy.shadeTypes.find(x => x.type === shade.shadeType) || {};
         const tt = st.tilt ? (shade.tiltType || 0) : 0;
-        const ids = ['pair', 'dir'];
+        // GPIO (relais, télécommande filaire) : pas de radio, donc rien à appairer.
+        const ids = shade.proto >= 8 ? ['dir'] : ['pair', 'dir'];
         if (st.lift && tt !== 3) ids.push('cal');
         if (tt > 0) ids.push('tilt');
         if (tt === 2) ids.push('order');
@@ -440,11 +441,12 @@ class ShadeSetup {
             primary = 'SETUP_W_CREATE_BTN';
         } else {
             const skipIn = T.state === 'done' || T.id === 'opts' ? '' : `<button type="button" class="wiz-link wiz-skip-in" onclick="shadeSetup.skip()">${tr('SETUP_SKIP')}</button>`;
-            if (expert) html = `${head(tr('SETUP_W_PAIR_H'))}<div class="wiz-grid"><div class="gen-tile">${this.twPair(T).body}</div></div>`;
-            else if (T.id === 'pair' && T.sub === 'view') html = `${head(tr('SETUP_W_PAIR_H'))}<div class="wiz-grid"><div class="gen-tile">${this.twPair(T).body}</div></div>`;
-            else if (T.id === 'pair') html = `${head(tr('SETUP_W_PAIR_H'))}
+            const pairH = tr(s.isRx ? 'SETUP_W_PAIR_H_RX' : 'SETUP_W_PAIR_H');
+            if (expert) html = `${head(pairH)}<div class="wiz-grid"><div class="gen-tile">${this.twPair(T).body}</div></div>`;
+            else if (T.id === 'pair' && T.sub === 'view') html = `${head(pairH)}<div class="wiz-grid"><div class="gen-tile">${this.twPair(T).body}</div></div>`;
+            else if (T.id === 'pair') html = `${head(pairH)}
                 ${w.justCreated ? `<p class="wiz-ok">${okSvg}<span>${this.t('SETUP_W_CREATED', { name: escHtml(name) })}</span></p>` : ''}
-                <p class="wiz-lead">${tr('SETUP_W_PAIR_LEAD')}</p><div class="wiz-grid">${this.wizPair(T)}</div>`;
+                <p class="wiz-lead">${tr(s.isRx ? 'SETUP_W_PAIR_LEAD_RX' : 'SETUP_W_PAIR_LEAD')}</p><div class="wiz-grid">${this.wizPair(T)}</div>`;
             else if (T.id === 'dir') html = `${head(this.title(T))}<div class="wiz-grid"><div class="gen-tile wiz-body">${this.bodyDir(T)}</div>
                 ${s.isToggle ? '' : `<div class="gen-tile"><h3 class="gen-tile-title">${tr('SETUP_TIP_TITLE')}</h3><p class="gen-tile-desc">${tr('SETUP_W_DIR_TIP')}</p></div>`}</div>`;
             else if (T.id === 'opts') html = `${head(tr('SETUP_W_OPTS_H'))}
@@ -486,18 +488,18 @@ class ShadeSetup {
     // Appairage en deux tuiles, comme la liaison d'un groupe : la mémoire ouverte avec la
     // télécommande d'origine, puis PROG depuis l'appareil (grisé tant que la première n'est pas faite).
     wizPair(T) {
-        const s = this.s, memOk = T.sub !== 'pret', okSvg = '<svg><use href="#svg-check"></use></svg>';
+        const s = this.s, g = s.byNotice, memOk = T.sub !== 'pret', okSvg = '<svg><use href="#svg-check"></use></svg>';
         const mem = memOk ? `<p class="wiz-ok">${okSvg}${tr('GSETUP_MEM_OK')}</p>`
-            : `<div class="gen-btn-row"><button type="button" class="gen-btn gen-btn-primary" onclick="shadeSetup.go('prog')">${tr('SETUP_PAIR_JOGGED')}</button></div>`;
-        const prog = T.sub === 'rien' ? `<p class="wiz-warn"><span><b>${tr('SETUP_PAIR_HELP')}</b><br>${tr('SETUP_PAIR_HELP_2')}</span></p>
+            : `<div class="gen-btn-row"><button type="button" class="gen-btn gen-btn-primary" onclick="shadeSetup.go('prog')">${tr(g ? 'SETUP_PAIR_MEM_OPENED' : 'SETUP_PAIR_JOGGED')}</button></div>`;
+        const prog = T.sub === 'rien' ? `<p class="wiz-warn"><span><b>${tr('SETUP_PAIR_HELP')}</b><br>${tr(g ? 'SETUP_PAIR_HELP_2_NOTICE' : 'SETUP_PAIR_HELP_2')}</span></p>
             <div class="gen-btn-row"><button type="button" class="gen-btn" onclick="shadeSetup.go('pret')">${tr('SETUP_PAIR_REOPEN')}</button><button type="button" class="gen-btn gen-btn-primary" onclick="shadeSetup.go('prog')">${tr('SETUP_PAIR_RETRY')}</button></div>`
             : `<div class="gen-btn-row"><button type="button" id="btnSetupProg" class="gen-btn gen-btn-primary wiz-prog"${memOk ? '' : ' disabled'}>${tr('BT_PROG')}</button></div>
-            <div id="setupAfterProg" class="wiz-after"${s.sent ? '' : ' hidden'}><p class="wiz-q">${tr('SETUP_WHAT_DID')}</p>
-            <div class="gen-btn-row"><button type="button" class="gen-btn" onclick="shadeSetup.go('rien')">${tr('SETUP_NOTHING')}</button><button type="button" class="gen-btn" onclick="shadeSetup.pairDone()">${tr('SETUP_PAIR_JOGGED')}</button></div></div>`;
-        return `<div class="gen-tile"><h3 class="gen-tile-title">${tr('SETUP_W_MEM_TITLE')}</h3>
-            <p class="gen-tile-desc">${this.t('SETUP_PAIR_OPEN', { remote: tr(s.hadRemote ? 'SETUP_PAIR_THIS_REMOTE' : 'SETUP_PAIR_ANY_REMOTE') })}</p>
-            <p class="gen-tile-desc">${tr('SETUP_PAIR_2MIN')}</p>${mem}</div>
-            <div class="gen-tile"><h3 class="gen-tile-title">${tr('SETUP_W_PROG_TITLE')}</h3><p class="gen-tile-desc">${tr('SETUP_PAIR_PROG')}</p>${prog}</div>`;
+            <div id="setupAfterProg" class="wiz-after"${s.sent ? '' : ' hidden'}><p class="wiz-q">${tr(g ? 'SETUP_WHAT_DID_NOTICE' : 'SETUP_WHAT_DID')}</p>
+            <div class="gen-btn-row"><button type="button" class="gen-btn" onclick="shadeSetup.go('rien')">${tr('SETUP_NOTHING')}</button><button type="button" class="gen-btn" onclick="shadeSetup.pairDone()">${tr(g ? 'SETUP_PAIR_CONFIRMED' : 'SETUP_PAIR_JOGGED')}</button></div></div>`;
+        return `<div class="gen-tile"><h3 class="gen-tile-title">${tr(s.isRx ? 'SETUP_W_MEM_TITLE_RX' : 'SETUP_W_MEM_TITLE')}</h3>
+            <p class="gen-tile-desc">${this.t(g ? 'SETUP_PAIR_OPEN_NOTICE' : 'SETUP_PAIR_OPEN', { remote: tr(s.hadRemote ? 'SETUP_PAIR_THIS_REMOTE' : 'SETUP_PAIR_ANY_REMOTE') })}</p>
+            <p class="gen-tile-desc">${tr(g ? 'SETUP_PAIR_2MIN_NOTICE' : 'SETUP_PAIR_2MIN')}</p>${mem}</div>
+            <div class="gen-tile"><h3 class="gen-tile-title">${tr('SETUP_W_PROG_TITLE')}</h3><p class="gen-tile-desc">${tr(g ? 'SETUP_PAIR_PROG_NOTICE' : 'SETUP_PAIR_PROG')}</p>${prog}</div>`;
     }
     // Fin de parcours : un message bref, la carte de la liste dit ce qui reste à faire.
     finishWiz() {
@@ -528,11 +530,13 @@ class ShadeSetup {
     }
     startSetup(shade, hadRemote, only, onDone, all) {
         const st = somfy.shadeTypes.find(x => x.type === shade.shadeType) || {}, steps = shade.setupSteps || 0;
+        const famId = this.familyOf(shade.shadeType)?.id;
         this.c = null;
         this.s = {
             shade, st, tt: st.tilt ? (shade.tiltType || 0) : 0, W: this.words(shade.shadeType), hadRemote,
             supportsMy: !somfy.noMyShadeTypes.includes(shade.shadeType), isDry: somfy.dryContactShadeTypes.includes(shade.shadeType),
             isToggle: somfy.toggleShadeTypes.includes(shade.shadeType) || somfy.dryContactShadeTypes.includes(shade.shadeType),
+            byNotice: ['garage', 'gate', 'switch'].includes(famId), isRx: famId === 'switch',
             tasks: this.tasksFor(shade).concat(['unpair', 'remote'].includes(only) ? [only] : []).map(id => ({ id, sub: SETUP_INIT[id], state: (steps & SETUP_BIT[id]) ? 'done' : null })),
             single: !!only, onDone,
             cur: 0, hist: {}, marks: {}, timer: null, t0: 0, sent: false, inter: null, err: '', flip: !!shade.flipCommands, dzManual: false,
@@ -940,7 +944,7 @@ class ShadeSetup {
         const s = this.s, T = s.tasks[s.cur], remote = T.id === 'remote', id = s.myOnly && T.id === 'opts' ? 'my' : T.id;
         const ico = { pair: 'svg-pair', unpair: 'svg-unlink', remote: 'svg-remote', dir: 'svg-commandInverse', cal: 'svg-horloge', tilt: 'svg-tiltTime', order: 'svg-repeat', opts: 'svg-tabSettings', my: 'svg-favori' }[id];
         if (ico) this.$('.genmod-side-icon use').setAttribute('href', `#${ico}`);
-        const side = { pair: ['PAIRING', 'SETUP_TW_PAIR_DESC'], unpair: ['UNPAIR_TITLE', 'SETUP_TW_UNPAIR_DESC'], remote: ['SUBTAB_REMOTES', 'DEVICE_REMOTES_TIP'], my: ['SETMYPOS_TITLE', 'SETUP_MY_DESC'] }[id];
+        const side = { pair: ['PAIRING', s.isRx ? 'SETUP_TW_PAIR_DESC_RX' : 'SETUP_TW_PAIR_DESC'], unpair: ['UNPAIR_TITLE', s.isRx ? 'SETUP_TW_UNPAIR_DESC_RX' : 'SETUP_TW_UNPAIR_DESC'], remote: ['SUBTAB_REMOTES', 'DEVICE_REMOTES_TIP'], my: ['SETMYPOS_TITLE', 'SETUP_MY_DESC'] }[id];
         const n = (s.shade.linkedRemotes || []).length, max = somfy.maxLinkedRemotes || 15;
         const title = this.$('.genmod-side-title'), pm = ['pair', 'unpair'].includes(id);
         title.textContent = side ? tr(side[0]) : this.title(T);
@@ -984,20 +988,21 @@ class ShadeSetup {
             <button type="button" id="btnSetupProg" class="gen-btn">${tr('BT_PROG')}</button>
             <button type="button" class="gen-btn gen-btn-primary" onclick="shadeSetup.${un ? 'unpairDone' : 'pairDone'}()">${tr('PAIR_X_JOGGED')}</button></div>
             <p class="gen-tile-desc">${tr('PAIR_X_NOTE')}</p><p class="pair-mode-status" id="setupXStatus" aria-live="polite"></p>` };
-        const progT = tr(un ? 'SETUP_TW_H_UNPROG' : 'SETUP_TW_H_PROG');
-        if (T.sub === 'view') return { head: tr('SETUP_TW_H_DONE'), body: `<p class="tw-ok"><svg><use href="#svg-check"></use></svg><span>${tr('SETUP_TW_PAIR_OK')}</span></p>
+        const progT = tr(un ? 'SETUP_TW_H_UNPROG' : 'SETUP_TW_H_PROG'), g = this.s.byNotice;
+        if (T.sub === 'view') return { head: tr('SETUP_TW_H_DONE'), body: `<p class="tw-ok"><svg><use href="#svg-check"></use></svg><span>${tr(this.s.isRx ? 'SETUP_TW_PAIR_OK_RX' : 'SETUP_TW_PAIR_OK')}</span></p>
             <p class="gen-tile-desc">${tr('SETUP_TW_PAIR_OK_D')}</p>
             <div class="tw-acts"><button type="button" class="gen-btn" onclick="shadeSetup.go('pret')">${tr('SETUP_REPAIR')}</button><button type="button" class="gen-btn genmod-btn-danger" onclick="shadeSetup.switchTask('unpair')">${tr('DEVICE_UNPAIR')}</button></div>` };
-        if (T.sub === 'rien') return { head: tr('SETUP_NOTHING_HAPPENED'), body: `<div class="tw-card is-warn"><span class="tw-card-ico"><svg><use href="#svg-warning"></use></svg></span><div><b>${tr('SETUP_PAIR_HELP')}</b><span>${tr('SETUP_PAIR_HELP_2')}</span></div></div>
+        if (T.sub === 'rien') return { head: tr('SETUP_NOTHING_HAPPENED'), body: `<div class="tw-card is-warn"><span class="tw-card-ico"><svg><use href="#svg-warning"></use></svg></span><div><b>${tr('SETUP_PAIR_HELP')}</b><span>${tr(g ? 'SETUP_PAIR_HELP_2_NOTICE' : 'SETUP_PAIR_HELP_2')}</span></div></div>
             <div class="tw-acts"><button type="button" class="gen-btn" onclick="shadeSetup.go('pret')">${tr('SETUP_PAIR_REOPEN')}</button></div>`,
             primary: `<button type="button" class="gen-btn gen-btn-primary" onclick="shadeSetup.go('prog')">${tr('SETUP_PAIR_RETRY')}</button>` };
-        if (T.sub === 'prog') return { head: progT, hint: tr('SETUP_TW_HINT_ANSWER'), body: `<div class="tw-steps">${this.twStep('done', 1, tr('SETUP_TW_S1_DONE'), tr('SETUP_TW_S1_DONE_D'))}${this.twStep('', 2, progT, tr(un ? 'UNPAIR_DEVICE_STEP_2_1' : 'SETUP_PAIR_PROG'))}</div>
+        if (T.sub === 'prog') return { head: progT, hint: tr('SETUP_TW_HINT_ANSWER'), body: `<div class="tw-steps">${this.twStep('done', 1, tr('SETUP_TW_S1_DONE'), tr(g ? 'SETUP_TW_S1_DONE_D_NOTICE' : 'SETUP_TW_S1_DONE_D'))}${this.twStep('', 2, progT, tr(un ? 'UNPAIR_DEVICE_STEP_2_1' : g ? 'SETUP_PAIR_PROG_NOTICE' : 'SETUP_PAIR_PROG'))}</div>
             <button type="button" id="btnSetupProg" class="tw-prog">${tr('BT_PROG')}<small>${tr('SETUP_TW_PROG_HOLD')}</small></button>
-            <div id="setupAfterProg" class="tw-q"${this.s.sent ? '' : ' hidden'}><b>${tr('SETUP_WHAT_DID')}</b>
-            <div class="tw-chips"><button type="button" class="tw-chip" onclick="shadeSetup.go('rien')">${tr('SETUP_NOTHING')}</button><button type="button" class="tw-chip is-ok" onclick="shadeSetup.${un ? 'unpairDone' : 'pairDone'}()">${tr('SETUP_PAIR_JOGGED')}</button></div></div>` };
-        const open = un ? tr('UNPAIR_DEVICE_STEP_1_1') : this.t('SETUP_PAIR_OPEN', { remote: tr(this.s.hadRemote ? 'SETUP_PAIR_THIS_REMOTE' : 'SETUP_PAIR_ANY_REMOTE') });
-        return { head: tr('SETUP_TW_H_OPEN'), hint: tr('SETUP_PAIR_2MIN'), body: `<div class="tw-steps">${this.twStep('', 1, tr('SETUP_TW_H_OPEN'), open)}${this.twStep('off', 2, progT, tr('SETUP_TW_S2_LATER'))}</div>`,
-            primary: `<button type="button" class="gen-btn gen-btn-primary" onclick="shadeSetup.go('prog')">${tr('SETUP_PAIR_JOGGED')}</button>` };
+            <div id="setupAfterProg" class="tw-q"${this.s.sent ? '' : ' hidden'}><b>${tr(g ? 'SETUP_WHAT_DID_NOTICE' : 'SETUP_WHAT_DID')}</b>
+            <div class="tw-chips"><button type="button" class="tw-chip" onclick="shadeSetup.go('rien')">${tr('SETUP_NOTHING')}</button><button type="button" class="tw-chip is-ok" onclick="shadeSetup.${un ? 'unpairDone' : 'pairDone'}()">${tr(g ? 'SETUP_PAIR_CONFIRMED' : 'SETUP_PAIR_JOGGED')}</button></div></div>` };
+        const open = un ? tr('UNPAIR_DEVICE_STEP_1_1') : this.t(g ? 'SETUP_PAIR_OPEN_NOTICE' : 'SETUP_PAIR_OPEN', { remote: tr(this.s.hadRemote ? 'SETUP_PAIR_THIS_REMOTE' : 'SETUP_PAIR_ANY_REMOTE') });
+        const hOpen = tr(this.s.isRx ? 'SETUP_TW_H_OPEN_RX' : 'SETUP_TW_H_OPEN');
+        return { head: hOpen, hint: tr(g ? 'SETUP_PAIR_2MIN_NOTICE' : 'SETUP_PAIR_2MIN'), body: `<div class="tw-steps">${this.twStep('', 1, hOpen, open)}${this.twStep('off', 2, progT, tr('SETUP_TW_S2_LATER'))}</div>`,
+            primary: `<button type="button" class="gen-btn gen-btn-primary" onclick="shadeSetup.go('prog')">${tr(g ? 'SETUP_PAIR_MEM_OPENED' : 'SETUP_PAIR_JOGGED')}</button>` };
     }
     setPairMode(on) { pairMode.set(on); this.render(); }
     pairDone() {
