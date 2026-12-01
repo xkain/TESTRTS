@@ -99,6 +99,21 @@ class Security {
     _ensureSockets() {
         if (typeof socket === 'undefined' || !socket) (async () => { await initSockets(); })();
     }
+    applyUptime(ctx) {
+        if (ctx.uptime !== undefined) {
+            deviceUptimeSeconds = ctx.uptime;
+            displayUptime(deviceUptimeSeconds, 'uptime-display');
+            displayUptimeShort(deviceUptimeSeconds);
+        }
+        if (ctx.netUptime !== undefined) {
+            netUptimeSeconds = ctx.netUptime;
+            displayUptime(netUptimeSeconds, 'net-display');
+        }
+        // Label de la ligne "Réseau" de la pop-up uptime : reflète l'interface RÉELLEMENT
+        // active côté firmware (ctx.netMode = "ap"|"eth"|"wifi", cf. WebAuth::handleLoginContext),
+        // pas la config statique -- reste correct même pendant un repli AP temporaire.
+        updateNetUptimeLabel(ctx.netMode);
+    }
     async loadContext() {
         const pnl = get('divUnauthenticated');
         if (!pnl) return;
@@ -112,20 +127,7 @@ class Security {
                 getJSONSync('/loginContext', (err, ctx) => {
                     if (err) return ui.serviceError(err), res();
 
-                    // Uptime & Info CPU
-                    if (ctx.uptime !== undefined) {
-                        deviceUptimeSeconds = ctx.uptime;
-                        displayUptime(deviceUptimeSeconds, 'uptime-display');
-                        displayUptimeShort(deviceUptimeSeconds);
-                    }
-                    if (ctx.netUptime !== undefined) {
-                        netUptimeSeconds = ctx.netUptime;
-                        displayUptime(netUptimeSeconds, 'net-display');
-                    }
-                    // Label de la ligne "Réseau" de la pop-up uptime : reflète l'interface RÉELLEMENT
-                    // active côté firmware (ctx.netMode = "ap"|"eth"|"wifi", cf. WebAuth::handleLoginContext),
-                    // pas la config statique -- reste correct même pendant un repli AP temporaire.
-                    updateNetUptimeLabel(ctx.netMode);
+                    this.applyUptime(ctx);
                     // Badges WIFI/LAN/POE de l'en-tête. Servis ici et pas seulement par
                     // Wifi.loadNetwork() : /networksettings est protégé, et l'en-tête reste affiché
                     // derrière l'écran de connexion comme en mode "config seule" -- aucun badge ne

@@ -141,6 +141,7 @@ async function initSockets() {
             connecting = false;
             connects++;
             connectFailed = 0;
+            if (connects > 1) getJSONSync('/loginContext', (err, ctx) => { if (!err) security.applyUptime(ctx); });
             sockLastRx = Date.now();
             sockPingAt = 0;
             sockPongOk = false;
