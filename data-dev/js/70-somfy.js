@@ -1448,7 +1448,7 @@ class Somfy {
         div.id = 'divDashOrder';
         div.className = 'modal-overlay genmod-overlay';
         div.innerHTML = `<div class="message-content genmod-window">${genModalShell({
-            id: 'dashOrder', icon: 'svg-tabHome', skin: 'fw', titleKey: 'DASH_PERSO_TITLE', descKey: 'DASH_PERSO_DESC',
+            id: 'dashOrder', icon: 'svg-dashboard', skin: 'fw', titleKey: 'DASH_PERSO_TITLE', descKey: 'DASH_PERSO_DESC',
             stateKey: tr('DASHB_PREFS_PREVIEW'), stateValue: '', sectionKey: '', hintKey: '', footId: 'dashOrderFoot',
             bodyHtml: `<div class="dord-pane" data-pane="order"></div><div class="dord-pane" data-pane="display">${general.dashPrefsBody(flat)}</div>`
         })}</div>`;
