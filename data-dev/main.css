@@ -1893,6 +1893,9 @@ body.is-home-welcome .container {
     border-radius: var(--r-5);
     background: var(--surface);
 }
+:root[data-theme="light"] :is(.gen-tile, .cfg-tile:not(.cfg-tile-add), .set-tile, .rx-tile, .cfg-sort, #divHomePnl .dash-rooms .room-pill) {
+    border: 1px solid var(--divider);
+}
 .gen-tile-title {
     margin: 0;
     font-size: var(--fs-1);

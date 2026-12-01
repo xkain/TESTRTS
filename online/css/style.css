@@ -6,7 +6,7 @@
  * (maquette-A2/JETONS-couleurs-rayons.md). Les boutons pleins gardent #1a5fb4 + texte blanc
  * dans LES DEUX thèmes ; la barre du site est sombre dans les deux. */
 :root {
-    --bg: #e9ecef;
+    --bg: #e1e5eb;
     --panel: #f8f9fa;
     --surface: #ffffff;
     --surface-2: #f1f3f5;
