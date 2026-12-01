@@ -5708,14 +5708,7 @@ input.gen-input.mqtt-mono {
     }
 }
 @keyframes rdpulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
-/* Lames du store vénitien (svg-window-blind) : chacune s'aplatit sur son propre axe, de la tranche
-   (inclinaison 0) à la pleine largeur (100). Même --shade-tilt que la carte, rien à changer en JS. */
-.blind-slat { transform-box: fill-box; transform-origin: center; transform: scaleY(calc(.25 + .75 * var(--shade-tilt, 0) / 100)); transition: transform .4s ease-in-out; }
-/* Portail battant (svg-cgate) : chaque vantail pivote sur son gond, rendu par un écrasement horizontal. */
-.gate-leaf-l, .gate-leaf-r { transform-box: fill-box; transform: scaleX(calc(.1 + .9 * var(--shade-position, 0) / 100)); transition: transform .4s ease-in-out; }
-.gate-leaf-l { transform-origin: left center; }
-.gate-leaf-r { transform-origin: right center; }
-/* Contact sec (svg-switch1/2) : la touche s'enfonce en haut au repos, en bas une fois active, et le
+/* Contact sec (dt-svg-switch1/2) : la touche s'enfonce en haut au repos, en bas une fois active, et le
    voyant s'allume dans l'accent -- tout suit --fpos. */
 .switch-top { fill: #000; opacity: calc((100% - var(--fpos, 0%)) * .12); transition: opacity .4s ease; }
 .switch-bottom { fill: #000; opacity: calc(var(--fpos, 0%) * .12); transition: opacity .4s ease; }
@@ -5859,25 +5852,25 @@ body.dash-house-off .mobile-house { display: none !important; }
 #divHomePnl .cover-draw.is-open { --cv-tint: color-mix(in srgb, var(--color-accent) 14%, var(--surface)); }
 #divHomePnl .cover-draw.is-drape { background: var(--surface-2); }
 #divHomePnl .cover-draw:focus-visible { box-shadow: 0 0 0 3px var(--color-accent); }
-#divHomePnl .cover-fx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#divHomePnl .cover-slat { fill: url(#cover-gs); }
-#divHomePnl .cover-under { fill: var(--cv-slat2); }
-#divHomePnl .cover-head { filter: drop-shadow(0 1.2px 1.2px rgba(0, 0, 0, .18)); }
-#divHomePnl .cover-seam { fill: var(--cv-seam); }
-#divHomePnl .cover-groove { opacity: .55; }
-#divHomePnl .cover-lift { fill: var(--cv-lift); opacity: .75; }
-#divHomePnl .cover-bar { fill: var(--cv-bar); }
-#divHomePnl .cover-cord { fill: var(--cv-cord); opacity: .85; }
-#divHomePnl .cover-slot { fill: var(--cv-slot); }
-#divHomePnl .cover-fab { fill: url(#cover-gf); }
-#divHomePnl .cover-door { fill: url(#cover-gd); }
-#divHomePnl .cover-rod { fill: var(--dt-rod); filter: drop-shadow(0 1px 1.2px rgba(0, 0, 0, .2)); }
-#divHomePnl .cover-cur { fill: var(--cv-cur); }
-#divHomePnl .cover-cur2 { fill: var(--cv-cur2); }
-#divHomePnl .cover-aw1 { fill: var(--cv-aw1); }
-#divHomePnl .cover-aw2 { fill: var(--cv-aw2); }
-#divHomePnl .cover-awshade { fill: url(#cover-ga); }
-#divHomePnl .cover-ghost { fill: var(--cv-ghost); opacity: .28; }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-fx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-slat { fill: url(#cover-gs); }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-under { fill: var(--cv-slat2); }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-head { filter: drop-shadow(0 1.2px 1.2px rgba(0, 0, 0, .18)); }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-seam { fill: var(--cv-seam); }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-groove { opacity: .55; }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-lift { fill: var(--cv-lift); opacity: .75; }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-bar { fill: var(--cv-bar); }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-cord { fill: var(--cv-cord); opacity: .85; }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-slot { fill: var(--cv-slot); }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-fab { fill: url(#cover-gf); }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-door { fill: url(#cover-gd); }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-rod { fill: var(--dt-rod); filter: drop-shadow(0 1px 1.2px rgba(0, 0, 0, .2)); }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-cur { fill: var(--cv-cur); }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-cur2 { fill: var(--cv-cur2); }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-aw1 { fill: var(--cv-aw1); }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-aw2 { fill: var(--cv-aw2); }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-awshade { fill: url(#cover-ga); }
+:is(#divHomePnl, .wiz-fam-icon, .ed-art) .cover-ghost { fill: var(--cv-ghost); opacity: .28; }
 #divHomePnl .cover-gauge { fill: color-mix(in srgb, var(--dt-tilt) 38%, transparent); stroke: color-mix(in srgb, var(--dt-tilt) 55%, transparent); stroke-width: 1; }
 #divHomePnl .cover-ball { fill: #fff; filter: drop-shadow(0 .5px 1.5px rgba(0, 0, 0, .35)); }
 #divHomePnl .cover-ball-want { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 3 2.5; opacity: .9; }
@@ -6020,7 +6013,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 #divHomePnl .card-sheet-menu .dropdown-item[aria-checked="false"] svg { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { #divHomePnl .cover-dir g { animation: none; } }
 #divHomePnl .card-sheet-hero { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-#divHomePnl .card-sheet-hero > .somfy-shade-icon { width: 140px; height: 140px; }
+#divHomePnl .card-sheet-hero > .dcard-art { width: 140px; height: 140px; }
 #divHomePnl .card-sheet-state { font-size: 1.4em; font-weight: 600; color: var(--color-text-main); }
 #divHomePnl .card-sheet-state .val-pos { color: inherit; }
 #divHomePnl .card-sheet:is([data-direction="1"], [data-direction="-1"]) .card-sheet-state .val-pos { color: var(--color-accent); }
@@ -6066,7 +6059,7 @@ body.dash-house-off .mobile-house { display: none !important; }
    d'identité, code tournant en zone rouge, membres et plannings en tuiles de pages-listes. --- */
 .ed-cmds { width: 100%; max-width: 420px; }
 /* Comme la maquette : trois commandes qui se partagent la largeur, la télécommande en carré. */
-.ed-cmds-row { display: flex; flex: 1 1 100%; gap: 10px; }
+.ed-cmds-row { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: 10px; }
 .ed-cmd, .ed-cmd:hover { display: grid; place-items: center; flex: 1 1 0; min-width: 0; height: 56px; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); color: var(--text); }
 .ed-cmd:hover { background: var(--surface-2); }
 .ed-cmd[hidden] { display: none; }
@@ -6096,6 +6089,16 @@ body.dash-house-off .mobile-house { display: none !important; }
 #divShadeTimings > .gen-btn, #divShadeMyTile > .gen-btn { align-self: flex-start; margin-top: auto; }
 .ed-cmd:last-child { flex: 0 0 56px; }
 .ed-cmd svg { width: 26px; height: 26px; fill: currentColor; }
+.hero-media.ed-art { width: calc(var(--hero-media) * 4 / 3); border-radius: var(--r-4); overflow: hidden; }
+.ed-art > .dcard-art { grid-area: 1 / 1; display: block; width: 100%; height: 100%; cursor: default; }
+.ed-state-sep { display: inline-block; width: 1px; height: .9em; margin: 0 8px; vertical-align: -.1em; background: currentColor; opacity: .4; }
+.ed-cmd[data-cmd] { min-width: 64px; }
+.ed-cmds-aux { display: flex; flex: 1 1 100%; gap: 10px; }
+.ed-cmds-aux > .ed-cmd, .ed-cmds-aux > .ed-cmd:hover { flex: 1 1 0; }
+.ed-tilt-btn[aria-pressed="true"], .ed-tilt-btn[aria-pressed="true"]:hover { background: var(--on-fill); color: var(--on-fill-text); }
+.ed-tilt-btn svg, .ed-cmd .ed-slat { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ed-slat, .ed-cmds-row[data-tmode="tilt"] svg:has(+ .ed-slat) { display: none; }
+.ed-cmds-row[data-tmode="tilt"] .ed-slat { display: block; }
 #divSomfyGroupButtons.disabled { opacity: .5; pointer-events: none; }
 .ed-page.ed-new :is(#blocPairGroup, #blocShadeCmds, .gen-tabs, #grpPanels > [data-tab="1"], #grpPanels > [data-tab="2"], #shdPanels > :is([data-tab="1"], [data-tab="3"]), #shdSummaryTile, #grpDangerTile) { display: none; }
 /* Fiche vierge : le protocole et l'ID, rangés dans Réglages, restent nécessaires pour créer. Les deux
@@ -6124,10 +6127,20 @@ body.dash-house-off .mobile-house { display: none !important; }
 .grp-paired { padding: 4px 10px; border-radius: var(--r-pill); background: var(--ok-bg); color: var(--ok); font-size: var(--fs-1); font-weight: 700; }
 @media (max-width: 999px) {
     .ed-cmds { max-width: none; }
+    .ed-cmd[data-cmd] { min-width: 56px; }
+    .ed-cmds-aux { flex: none; }
+    .ed-cmds-aux > .ed-cmd, .ed-cmds-aux > .ed-cmd:hover { flex: 0 0 56px; width: 56px; }
+    .hero-media.ed-art { border-radius: var(--r-2); }
+    #somfyShade .hero-title { font-size: var(--fs-6); }
 }
 @media (max-width: 767px) {
-    .ed-cmd { height: 48px; }
-    .ed-cmd:last-child { flex-basis: 48px; }
+    .hero-media.ed-art { border-radius: var(--r-1); }
+    .ed-cmd, .ed-cmd:hover { height: 40px; }
+    .ed-cmd:last-child { flex-basis: 40px; }
+    .ed-cmds-aux > .ed-cmd, .ed-cmds-aux > .ed-cmd:hover { flex: 0 0 40px; width: 40px; }
+    .ed-cmds { width: auto; margin-right: -36px; }
+    .ed-cmd svg { width: 22px; height: 22px; }
+    .ed-cmd[data-cmd] svg { width: 28px; height: 28px; }
 }
 .gen-hero-menu { display: none; position: absolute; top: 12px; right: 8px; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--text-2); }
 .gen-hero-menu:hover, .gen-hero-menu[aria-expanded="true"] { background: var(--surface); }

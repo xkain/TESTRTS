@@ -40,23 +40,23 @@ class Somfy {
     // (icône détaillée, réutilisée telle quelle par la carte dashboard/somfyShadeCtl). Les variantes
     // gauche/centre/droite d'une même famille (Drapery, Gate) partagent un seul indicateur.
     shadeTypes = [
-        { type: 0, name: 'Roller Shade', ico: 'svg-window-shade', indic: 'svg-indicRoller', lift: true, sun: true, fcmd: true, fpos: true },
-        { type: 1, name: 'Blind', ico: 'svg-window-blind', indic: 'svg-indicblind', lift: true, tilt: true, sun: true, fcmd: true, fpos: true },
-        { type: 2, name: 'Drapery (left)', ico: 'svg-ldrapery', indic: 'svg-indicDrapery', lift: true, sun: true, fcmd: true, fpos: true },
-        { type: 3, name: 'Awning', ico: 'svg-awning', indic: 'svg-indicAwning', lift: true, sun: true, fcmd: true, fpos: true },
-        { type: 4, name: 'Shutter', ico: 'svg-shutter', indic: 'svg-indicShutter', lift: true, sun: true, fcmd: true, fpos: true },
-        { type: 5, name: 'Garage (1-button)', ico: 'svg-garage', indic: 'svg-indicGarage', lift: true, fpos: true },
-        { type: 6, name: 'Garage (3-button)', ico: 'svg-garage', indic: 'svg-indicGarage', lift: true, fcmd: true, fpos: true },
-        { type: 7, name: 'Drapery (right)', ico: 'svg-rdrapery', indic: 'svg-indicDrapery', lift: true, sun: true, fcmd: true, fpos: true },
-        { type: 8, name: 'Drapery (center)', ico: 'svg-cdrapery', indic: 'svg-indicDrapery', lift: true, sun: true, fcmd: true, fpos: true },
-        { type: 9, name: 'Switch (1-button)', ico: 'svg-switch1', indic: 'svg-indicSwitch1', fpos: true },
-        { type: 10, name: 'Switch (2-button)', ico: 'svg-switch2', indic: 'svg-indicSwitch2', fcmd: true, fpos: true },
-        { type: 11, name: 'Gate (left)', ico: 'svg-lgate', indic: 'svg-indicGate', lift: true, fcmd: true, fpos: true },
-        { type: 12, name: 'Gate (center)', ico: 'svg-cgate', indic: 'svg-indicGate', lift: true, fcmd: true, fpos: true },
-        { type: 13, name: 'Gate (right)', ico: 'svg-rgate', indic: 'svg-indicGate', lift: true, fcmd: true, fpos: true },
-        { type: 14, name: 'Gate (1-button left)', ico: 'svg-lgate', indic: 'svg-indicGate', lift: true, fcmd: true, fpos: true },
-        { type: 15, name: 'Gate (1-button center)', ico: 'svg-cgate', indic: 'svg-indicGate', lift: true, fcmd: true, fpos: true },
-        { type: 16, name: 'Gate (1-button right)', ico: 'svg-rgate', indic: 'svg-indicGate', lift: true, fcmd: true, fpos: true },
+        { type: 0, name: 'Roller Shade', indic: 'svg-indicRoller', lift: true, sun: true, fcmd: true, fpos: true },
+        { type: 1, name: 'Blind', indic: 'svg-indicblind', lift: true, tilt: true, sun: true, fcmd: true, fpos: true },
+        { type: 2, name: 'Drapery (left)', indic: 'svg-indicDrapery', lift: true, sun: true, fcmd: true, fpos: true },
+        { type: 3, name: 'Awning', indic: 'svg-indicAwning', lift: true, sun: true, fcmd: true, fpos: true },
+        { type: 4, name: 'Shutter', indic: 'svg-indicShutter', lift: true, sun: true, fcmd: true, fpos: true },
+        { type: 5, name: 'Garage (1-button)', indic: 'svg-indicGarage', lift: true, fpos: true },
+        { type: 6, name: 'Garage (3-button)', indic: 'svg-indicGarage', lift: true, fcmd: true, fpos: true },
+        { type: 7, name: 'Drapery (right)', indic: 'svg-indicDrapery', lift: true, sun: true, fcmd: true, fpos: true },
+        { type: 8, name: 'Drapery (center)', indic: 'svg-indicDrapery', lift: true, sun: true, fcmd: true, fpos: true },
+        { type: 9, name: 'Switch (1-button)', indic: 'svg-indicSwitch1', fpos: true },
+        { type: 10, name: 'Switch (2-button)', indic: 'svg-indicSwitch2', fcmd: true, fpos: true },
+        { type: 11, name: 'Gate (left)', indic: 'svg-indicGate', lift: true, fcmd: true, fpos: true },
+        { type: 12, name: 'Gate (center)', indic: 'svg-indicGate', lift: true, fcmd: true, fpos: true },
+        { type: 13, name: 'Gate (right)', indic: 'svg-indicGate', lift: true, fcmd: true, fpos: true },
+        { type: 14, name: 'Gate (1-button left)', indic: 'svg-indicGate', lift: true, fcmd: true, fpos: true },
+        { type: 15, name: 'Gate (1-button center)', indic: 'svg-indicGate', lift: true, fcmd: true, fpos: true },
+        { type: 16, name: 'Gate (1-button right)', indic: 'svg-indicGate', lift: true, fcmd: true, fpos: true },
     ];
     // shadeType n'ayant aucune notion de position "My" mémorisée : les 1-bouton (garage/portail, cf.
     // SomfyShade::isToggle() côté firmware, qui traite tout mouvement comme un simple bascule) ainsi
@@ -4304,6 +4304,25 @@ class Somfy {
         if (!W || !H || !fx) return;
         fx.outerHTML = coverCtl.svg(shade, { dpos: coverCtl.disp(shade), wv: 0, ph: 0 }, W, H, null, shade.tiltType ? shade.tiltPosition : 0, null).svg;
     }
+    drawShadeHeroArt() {
+        const g = get, art = g('artShade'), id = parseInt(g('spanShadeId').innerText, 10);
+        if (!art) return;
+        const shade = { position: 0, ...(this.shades || []).find(s => s.shadeId === id), shadeType: parseInt(g('selShadeType').value, 10), tiltType: parseInt(g('selTiltType').value, 10) };
+        art.className = 'dcard-art' + dashScene.tileArtClass(shade.shadeType);
+        art.innerHTML = dashScene.tileArt(shade, shade.flipPosition ? 100 - shade.position : shade.position);
+        if (art.clientWidth) this.dashDrawArt(art, shade);
+        else requestAnimationFrame(() => this.dashDrawArt(art, shade));
+    }
+    edShadeCmd(cmd) {
+        const id = parseInt(get('spanShadeId').innerText, 10);
+        if (get('divshowSomfyButtons').dataset.tmode === 'tilt') this.sendTiltCommand(id, cmd);
+        else this.sendCommand(id, cmd);
+    }
+    edTiltMode(on) {
+        const row = get('divshowSomfyButtons'), tilt = on ?? row.dataset.tmode !== 'tilt';
+        row.dataset.tmode = tilt ? 'tilt' : 'pos';
+        get('btnShadeTiltMode').setAttribute('aria-pressed', tilt);
+    }
     dashTiltMode(shadeId) {
         const card = document.querySelector(`#divShadeControls .dcard[data-shadeid="${shadeId}"]`);
         if (!card) return;
@@ -4493,12 +4512,11 @@ class Somfy {
         if (!this.dryContactShadeTypes.includes(this.shadeTypeOf(shade))) {
             return `${coverCtl.html(shade)}${coverCtl.myOn(shade) ? '' : this.shadeSheetLowerHtml(shade)}`;
         }
-        const st = this.shadeTypes.find(x => x.type === shade.shadeType) || { ico: 'svg-window-shade' };
         const p = shade.flipPosition ? 100 - shade.position : shade.position;
         const btn = (cmd) => `<div class="button-outline cmd-button btn-somfy-svg animScale" data-cmd="${cmd}" data-shadeid="${id}"><svg><use href="#svg-${cmd}"></use></svg></div>`;
         const buttons = this.toggleShadeTypes.includes(shade.shadeType) ? btn('toggle') : `${btn('up')}${btn('my')}${btn('down')}`;
         return `<div class="card-sheet-hero">
-        <svg class="somfy-shade-icon" data-shadeid="${id}" style="--shade-position:${p}; --fpos:${p}%; --shade-tilt:0"><use href="#${st.ico}"></use></svg>
+        <span class="dcard-art${dashScene.tileArtClass(shade.shadeType)}">${dashScene.tileArt(shade, p)}</span>
         <span class="card-sheet-state"><span class="val-pos">${this.shadeStateText(shade)}</span></span>
         </div>
         <div class="card-sheet-buttons">${buttons}</div>
@@ -4864,15 +4882,9 @@ class Somfy {
             this.setVRSunSensor(!!state.sunSensor);
             this.setVRTiltMy(state);
         }
-
-        document.querySelectorAll(`.somfy-shade-icon[data-shadeid="${sId}"]`).forEach(ico => {
-            const p = state.flipPosition ? 100 - state.position : state.position;
-            ico.style.setProperty('--shade-position', p);
-            ico.style.setProperty('--fpos', p + '%');
-            if (state.tiltType !== 0) ico.style.setProperty('--shade-tilt', state.tiltPosition);
-        });
         if (g('spanShadeId')?.innerText == sId) {
             this.renderShadeHeroState(state);
+            this.drawShadeHeroArt();
             this.refreshShadeRollingCode(sId);
             const ed = typeof shadeSetup !== 'undefined' && shadeSetup.editShade && shadeSetup.editShade.shadeId === sId ? shadeSetup.editShade : null;
             if (ed) {
@@ -4973,23 +4985,12 @@ class Somfy {
         type = parseInt(g('selShadeType').value, 10),
         tilt = parseInt(g('selTiltType').value, 10),
         bitL = g('selShadeBitLength')?.value,
-        ico = g('icoShade'),
         isNew = g('spanShadeId').innerText === '*',
         st = this.shadeTypes.find(x => x.type === type) || { type };
 
         g('somfyShade').setAttribute('data-shadetype', type);
 
-        if (ico) {
-
-            this.shadeTypes.forEach(t => t.ico !== st.ico && ico.classList.remove(t.ico));
-
-            const use = ico.querySelector('use');
-            if (use && st.ico) {
-                const href = '#' + st.ico;
-                use.setAttribute('href', href);
-                use.setAttribute('xlink:href', href);
-            }
-        }
+        this.drawShadeHeroArt();
         // Commandes de l'en-tête : un seul bouton pour les types à bascule, pas de My sans position favorite.
         const isToggle = this.toggleShadeTypes.includes(type), hasMy = this.shadeTypeSupportsMy(type);
         g('divshowSomfyButtons')?.querySelectorAll('.ed-cmd[data-cmd]').forEach(b => {
@@ -4999,6 +5000,9 @@ class Somfy {
         const hasLift = !!st.lift;
         const supportsMy = this.shadeTypeSupportsMy(type);
         const curTilt = st.tilt ? tilt : 0;
+        const flip = curTilt > 0 && curTilt !== 3;
+        g('btnShadeTiltMode').hidden = !flip;
+        if (!flip) this.edTiltMode(false);
         const showLiftSettings = hasLift && tilt !== 3;
         const disp = (id, cond, d = 'flex') => {
             const e = g(id);
@@ -5144,6 +5148,7 @@ class Somfy {
         this._shdTabs = bindGenTabs({ tabs: 'shdTabs', panels: 'shdPanels', pager: 'shdPager', prev: 'btnShdPrev', next: 'btnShdNext', route: 'divSomfyMotors', editor: true });
         ['input', 'change'].forEach(evt => page.addEventListener(evt, () => setTimeout(() => this.updateShadeDirty(), 0)));
         this._shdSaveBar = new SaveBar(page, { onSave: () => this.saveShade(), onRevert: () => this.revertShade() });
+        new ResizeObserver(() => this.drawShadeHeroArt()).observe(get('artShade'));
     }
     updateShadeDirty() {
         const page = get('somfyShade');
@@ -5217,7 +5222,10 @@ class Somfy {
     }
     renderShadeHeroState(shade) {
         const el = get('somfyHeaderState');
-        if (el) el.textContent = shade ? this.shadeStateText(shade) : '';
+        if (!el) return;
+        const pos = shade && shade.tiltType !== 3 ? this.shadeStateText(shade) : '';
+        const tilt = shade?.tiltType > 0 ? `<span title="${tr('SETUP_T_TILT')}">${shade.tiltPosition} %</span>` : '';
+        el.innerHTML = pos && tilt ? `${pos}<i class="ed-state-sep"></i>${tilt}` : pos || tilt;
     }
     // Même relecture que refreshGroupRollingCode : l'état diffusé ne porte pas le compteur.
     refreshShadeRollingCode(shadeId) {
@@ -5259,8 +5267,7 @@ class Somfy {
     openEditShade(shadeId, opts) { confirmDiscardChanges(() => this._openEditShade(shadeId, opts)); }
     _openEditShade(shadeId, opts) {
         const g = get,
-        isNew = shadeId === undefined,
-        ico = g('icoShade');
+        isNew = shadeId === undefined;
 
         if (isNew && this.shades?.length >= 30) {
             routeSetEditor('divSomfyMotors', null, { replace: true });
@@ -5301,18 +5308,8 @@ class Somfy {
 
 
 
-            const rev = shade.flipPosition,
-            p = rev ? 100 - shade.position : shade.position,
-            tp = rev ? 100 - shade.tiltPosition : shade.tiltPosition;
-
-            if (ico) {
-                const st = ico.style;
-                st.setProperty('--shade-position', p);
-                st.setProperty('--fpos', p + '%');
-                st.setProperty('--tilt-position', tp + '%');
-                ico.setAttribute('data-shadeid', isNew ? '*' : shadeId);
-            }
             g('spanShadeId').innerText = isNew ? '*' : shadeId;
+            this.edTiltMode(false);
             // Créer passe par l'assistant ; une fiche vierge reste joignable par l'URL (cf. .ed-new).
             g('somfyShade').classList.toggle('ed-new', isNew);
 

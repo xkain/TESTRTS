@@ -62,9 +62,9 @@ function wizScrollTop(w, main, key) {
 
 class ShadeSetup {
     families = [
-        { id: 'shutter', label: 'DEVICE_SHUTTER', ico: 'svg-shutter', type: () => 4 },
-        { id: 'roller', label: 'DEVICE_ROLLER', ico: 'svg-window-shade', type: () => 0 },
-        { id: 'blind', label: 'DEVICE_BLIND', ico: 'svg-window-blind', type: () => 1,
+        { id: 'shutter', label: 'DEVICE_SHUTTER', type: () => 4 },
+        { id: 'roller', label: 'DEVICE_ROLLER', type: () => 0 },
+        { id: 'blind', label: 'DEVICE_BLIND', type: () => 1,
           // Pas de valeur par défaut : un mauvais type d'orientation fausse tout l'étalonnage.
           axes: [{ q: 'SETUP_Q_SLATS', def: null, opts: [
               ['2', 'CAL_BLIND_OPT_INTEGRATED', 'CAL_BLIND_OPT_INTEGRATED_DESC'],
@@ -73,18 +73,18 @@ class ShadeSetup {
               ['3', 'CAL_BLIND_OPT_TILTONLY', 'CAL_BLIND_OPT_TILTONLY_DESC'],
               ['0', 'CAL_BLIND_OPT_NONE', 'CAL_BLIND_OPT_NONE_DESC']] }],
           settings: a => ({ tiltType: parseInt(a[0], 10) }) },
-        { id: 'awning', label: 'DEVICE_AWNING', ico: 'svg-awning', type: () => 3 },
-        { id: 'drapery', label: 'SETUP_FAM_DRAPERY', ico: 'svg-cdrapery',
+        { id: 'awning', label: 'DEVICE_AWNING', type: () => 3 },
+        { id: 'drapery', label: 'SETUP_FAM_DRAPERY',
           axes: [{ q: 'SETUP_Q_DRAPERY', def: 'c', opts: [['l', 'SETUP_OPEN_LEFT'], ['c', 'SETUP_OPEN_CENTER'], ['r', 'SETUP_OPEN_RIGHT']] }],
           type: a => ({ l: 2, c: 8, r: 7 })[a[0]] },
-        { id: 'garage', label: 'SETUP_FAM_GARAGE', ico: 'svg-garage',
+        { id: 'garage', label: 'SETUP_FAM_GARAGE',
           axes: [{ q: 'SETUP_Q_BUTTONS', def: '3', opts: [['3', 'SETUP_BTN_3'], ['1', 'SETUP_BTN_1']] }],
           type: a => a[0] === '1' ? 5 : 6 },
-        { id: 'gate', label: 'SETUP_FAM_GATE', ico: 'svg-cgate',
+        { id: 'gate', label: 'SETUP_FAM_GATE',
           axes: [{ q: 'SETUP_Q_GATE', def: 'c', opts: [['l', 'SETUP_GATE_LEFT'], ['c', 'SETUP_GATE_DOUBLE'], ['r', 'SETUP_GATE_RIGHT']] },
                  { q: 'SETUP_Q_BUTTONS', def: '3', opts: [['3', 'SETUP_BTN_3'], ['1', 'SETUP_BTN_1']] }],
           type: a => ({ l: 11, c: 12, r: 13 })[a[0]] + (a[1] === '1' ? 3 : 0) },
-        { id: 'switch', label: 'SETUP_FAM_SWITCH', ico: 'svg-switch2',
+        { id: 'switch', label: 'SETUP_FAM_SWITCH',
           axes: [{ q: 'SETUP_Q_SWITCH_KEYS', def: '2', opts: [['2', 'SETUP_SW_2'], ['1', 'SETUP_SW_1']] },
                  { q: 'SETUP_Q_SWITCH_WHAT', def: '1', opts: [['1', 'SETUP_SW_LIGHT'], ['0', 'SETUP_SW_DEVICE'], ['2', 'SETUP_SW_OPENING'], ['3', 'SETUP_SW_OTHER']],
                    desc: v => { const p = somfy.stateVocabKeys[parseInt(v, 10)] || somfy.stateVocabKeys[0]; return this.t('SETUP_SW_STATE_DESC', { on: tr(p[0]), off: tr(p[1]) }); } },
@@ -156,7 +156,7 @@ class ShadeSetup {
         div.innerHTML = `<div class="message-content wiz-window">${wizCloseHtml()}
             <aside class="wiz-side hero-skin" data-obj="equipement">
             <div class="wiz-side-head"></div>
-            <div class="wiz-sum"><span class="wiz-sum-icon"><svg><use href="#svg-shutter"></use></svg></span><span class="wiz-sum-text"><h2 class="wiz-title"></h2><b></b><span></span><small class="wiz-now"></small></span></div>
+            <div class="wiz-sum"><span class="wiz-sum-icon"><svg><use href="#svg-indicShutter"></use></svg></span><span class="wiz-sum-text"><h2 class="wiz-title"></h2><b></b><span></span><small class="wiz-now"></small></span></div>
             <ol class="wiz-steps"></ol><div class="wiz-pbar" aria-hidden="true"></div>
             </aside>
             <section class="wiz-main"></section>
@@ -243,6 +243,11 @@ class ShadeSetup {
                 somfy.openEditShade(shade.shadeId);
             });
         });
+    }
+    FAM_POS = 55;
+    famArtHtml(f) {
+        const t = f.type((f.axes || []).map(a => a.def));
+        return `<span class="dcard-art${dashScene.tileArtClass(t)}" data-type="${t}">${dashScene.tileArt({ shadeType: t }, this.FAM_POS)}</span>`;
     }
     autoName(fam, axes) {
         const type = fam.type(axes);
@@ -368,7 +373,6 @@ class ShadeSetup {
         this.$('.wiz-pbar').innerHTML = bar.bar;
         this.$('.wiz-now').textContent = ol.hidden ? '' : bar.now;
         this.$('.wiz-title').textContent = tr(w.resume ? 'SETUP_RESUME_TITLE' : 'WELCOME_ADD_DEVICE_TITLE');
-        this.$('.wiz-sum-icon use').setAttribute('href', `#${fam ? fam.ico : 'svg-shutter'}`);
         this.$('.wiz-sum-text b').textContent = name || tr('SETUP_W_NEW');
         this.$('.wiz-sum-text span').textContent = fam ? tr(fam.label) + (room ? ' · ' + room : '') : tr('SETUP_W_TYPE_DESC');
 
@@ -393,7 +397,7 @@ class ShadeSetup {
                     ${desc ? `<p class="gen-tile-desc">${desc}</p>` : ''}${a.extra ? a.extra(c.axes[i], c) : ''}</div>`;
             }).join('') : '';
             const typeSec = `<div class="wiz-fam">${this.families.map(f => `<button type="button" class="wiz-fam-card${sel === f ? ' on' : ''}" aria-pressed="${sel === f}" onclick="shadeSetup.pickFamily('${f.id}')">
-                <span class="wiz-fam-icon"><svg><use href="#${f.ico}"></use></svg></span>${tr(f.label)}</button>`).join('')}</div>
+                <span class="wiz-fam-icon">${this.famArtHtml(f)}</span>${tr(f.label)}</button>`).join('')}</div>
                 ${axes ? `<div class="wiz-grid">${axes}</div>` : ''}${this.copyHtml()}`;
             const f = c.frame, own = c.remote === 'known', owner = own ? somfy.frameAddressName(f.address) : null;
             const badge = c.detected ? `<span class="wiz-badge">${tr('SETUP_DETECTED')}</span>` : '';
@@ -459,6 +463,9 @@ class ShadeSetup {
         if (!keepMain) {
             this.$('.wiz-main').innerHTML = html;
             wizScrollTop(w, this.$('.wiz-main'), created ? `t${s.cur}` : 'create');
+            this._famRO?.disconnect();
+            this._famRO = new ResizeObserver(l => l.forEach(e => somfy.dashDrawArt(e.target, { shadeType: +e.target.dataset.type, position: this.FAM_POS })));
+            this.$('.wiz-main').querySelectorAll('.wiz-fam-icon > .dcard-art').forEach(el => this._famRO.observe(el));
         }
         const btn = (cls, attrs, key) => `<button type="button" class="gen-btn${cls}" ${attrs}>${tr(key)}</button>`;
         // Retour : la sous-étape précédente, sinon l'étape précédente de la mise en service.

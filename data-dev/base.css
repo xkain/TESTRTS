@@ -80,27 +80,12 @@
     --color-bg-card: #fcfcfd;
     --color-bg-row: #fbfbfb;
     --color-bg-alt:#f0f0f0;
-    --color-shade-fab:var(--color-accent);
-    --color-shade-fab-l:color-mix(in srgb,var(--color-accent),#fff 32%);
-    --color-shade-fab-d:color-mix(in srgb,var(--color-accent),#000 38%);
-    --color-shade-sky1:#7fb5e6;
-    --color-shade-sky2:#d8ebfa;
-    --color-shade-pvc1:#ffffff;
-    --color-shade-pvc2:#d5d9dd;
     --color-shade-alu1:#f2f4f6;
     --color-shade-alu2:#bcc1c8;
     --color-shade-alu3:#878d95;
     --color-shade-stone1:#e7e9ec;
     --color-shade-stone2:#b3b8bf;
     --color-shade-edge:rgba(0,0,0,.16);
-    --color-shade-int1:#57524b;
-    --color-shade-int2:#262420;
-    --color-shade-leaf1:#5e646c;
-    --color-shade-leaf2:#33373c;
-    --color-shade-cream:#f7f1e3;
-    --color-shade-brass1:#f0d48a;
-    --color-shade-brass2:#a57b2c;
-    --color-shade-refl:rgba(255,255,255,.38);
     --color-shade-shadow-op:.32;
     --color-room-bar-bg:color-mix(in srgb, var(--color-accent) 20%, #fff);
     --color-bg-room-pill:#fffdfd;
@@ -154,27 +139,12 @@
     --color-bg-card: #131315;
     --color-bg-row: #1c1e21;
     --color-bg-alt:#010101;
-    --color-shade-fab:color-mix(in srgb,var(--color-accent),#000 15%);
-    --color-shade-fab-l:color-mix(in srgb,var(--color-accent),#fff 12%);
-    --color-shade-fab-d:color-mix(in srgb,var(--color-accent),#000 55%);
-    --color-shade-sky1:#0b1424;
-    --color-shade-sky2:#24344e;
-    --color-shade-pvc1:#a3a8ad;
-    --color-shade-pvc2:#6c7177;
     --color-shade-alu1:#9399a1;
     --color-shade-alu2:#5d636b;
     --color-shade-alu3:#383c42;
     --color-shade-stone1:#6b7077;
     --color-shade-stone2:#43474d;
     --color-shade-edge:rgba(255,255,255,.1);
-    --color-shade-int1:#16140f;
-    --color-shade-int2:#060605;
-    --color-shade-leaf1:#7a8089;
-    --color-shade-leaf2:#4b5057;
-    --color-shade-cream:#b8b0a0;
-    --color-shade-brass1:#c9ad66;
-    --color-shade-brass2:#6e5220;
-    --color-shade-refl:rgba(255,255,255,.1);
     --color-shade-shadow-op:.5;
     --color-room-bar-bg:#0f0f0f;
     --color-bg-room-pill:#4a4a4a;
@@ -1530,11 +1500,6 @@ button:disabled:active {
  *  télécommande virtuelle, cf. main.css) -- d'où leur place ici.
  * ========================================================================= */
 
-.somfy-shade-icon {
-    width:60px;
-    height:60px;
-}
-
 .button-outline {
     -webkit-user-select:none;
     -moz-user-select:none;
@@ -1576,17 +1541,6 @@ button:disabled:active {
     transform:scale(0.92);
     filter:brightness(1.1);
 }
-
-.lattes-group {
-    transition:transform 0.4s ease-in-out;
-    transform-origin:center;
-    transform-box:fill-box;
-}
-/* Course des parties mobiles : --travel (unités du viewBox 48) est posée par l'icône, la position
-   par la carte. 0 = parcours entier masqué, 100 = déployé. */
-.lattes-group.move-up { transform:translateY(calc((var(--shade-position, 0) / 100 - 1) * var(--travel) * 1px)); }
-.lattes-group.move-left { transform:translateX(calc((var(--shade-position, 0) / 100 - 1) * var(--travel) * 1px)); }
-.lattes-group.move-right { transform:translateX(calc((1 - var(--shade-position, 0) / 100) * var(--travel) * 1px)); }
 
 /* --- Bloc de commandes ▲ ■ ▼ en pilule segmentée ------------------------ */
 .cmd-seg {
@@ -2000,11 +1954,6 @@ button:disabled:active {
     body {
         color:var(--color-text-main);
         font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
-    }
-
-    .somfy-shade-icon {
-        width:52px;
-        height:52px;
     }
 
 }

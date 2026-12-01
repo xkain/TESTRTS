@@ -10,34 +10,15 @@ const dashScene = {
         if (type >= 11 && type <= 16) return 'gate';
         return 'shutter';
     },
-    ICON: ['svg-window-shade', 'svg-window-blind', 'svg-ldrapery', 'svg-awning', 'svg-shutter', 'svg-garage', 'svg-garage', 'svg-rdrapery', 'svg-cdrapery', 'svg-switch1', 'svg-switch2'],
     CROP: { shutter: '11.5 11 25 28.5', garage: '9 17 30 25.6', switch: '11 11 26 26' },
-    initTiles() {
-        if (document.getElementById('dt-glass')) return;
-        const src = id => { const s = document.getElementById(id); return s ? s.outerHTML : ''; };
-        const swap = h => h.replaceAll('url(#shd-sky)', 'url(#dt-glass)').replaceAll('url(#shd-pvc)', 'url(#dt-frame)').replaceAll('url(#shd-int)', 'url(#dt-int)').replaceAll('var(--color-shade-refl)', 'var(--dt-refl)');
-        const shadow = /<rect x="(?:9|11)" y="(?:17|11\.5)" width="(?:30|26)" height="[0-9.]+" fill="url\(#shd-sh\)"[^>]*>(<\/rect>)?/;
-        const car = '<path d="M20.8 29H27.2Q28.3 29 28.8 30L30.1 32.7Q30.6 32.4 31.1 32.6Q31.8 33 31.4 33.8Q31 34.3 30.7 34.4V40Q30.7 40.8 29.9 40.8H29.2Q28.4 40.8 28.4 40V39.3H19.6V40Q19.6 40.8 18.8 40.8H18.1Q17.3 40.8 17.3 40V34.4Q17 34.3 16.6 33.8Q16.2 33 16.9 32.6Q17.4 32.4 17.9 32.7L19.2 30Q19.7 29 20.8 29Z" fill="var(--dt-car)"/>';
-        let sym = '';
-        ['svg-shutter', 'svg-garage'].forEach(id => {
-            const base = swap(src(id)); if (!base) return;
-            const g = (base.match(/<g clip-path="url\(#shd-c(?:win|rol|ga)\)">[\s\S]*?<\/g><\/g>/) || [''])[0];
-            sym += base.replace(g, '').replace(`id="${id}"`, `id="dtw-${id}"`).replace(/<path d="M14 31\.5q[^"]*"[^>]*>(<\/path>)?/, car).replace(shadow, '');
-        });
-        const plate = h => h.replace(/<rect x="12\.8" y="13\.4"[^>]*>(<\/rect>)?/, '').replace(/<rect x="12" y="12" width="24" height="24"[^>]*>(<\/rect>)?/, '');
-        ['svg-switch1', 'svg-switch2'].forEach(id => { const h = src(id); if (h) sym += swap(plate(h)).replace(`id="${id}"`, `id="dt-${id}"`); });
-        const grad = (id, x2, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="1"><stop offset="0" style="stop-color:var(${a})"/><stop offset="1" style="stop-color:var(${b})"/></linearGradient>`;
-        document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${grad('dt-glass', 1, '--dt-glass1', '--dt-glass2')}${grad('dt-int', 0, '--dt-int1', '--dt-int2')}${grad('dt-frame', 0, '--dt-frame1', '--dt-frame2')}</defs>${sym}</svg>`);
-    },
     tileArtClass(type) {
         const k = this.kind(type);
         return k === 'drapery' || k === 'awning' ? ' is-drape' : k === 'switch' ? ' is-switch' : '';
     },
     tileArt(shade, p) {
-        this.initTiles();
         const t = shade.shadeType, k = this.kind(t);
-        if (k === 'switch') return `<svg class="dcard-art-svg" viewBox="${this.CROP.switch}" preserveAspectRatio="xMidYMid meet" style="--shade-position:${p};--fpos:${p}%" aria-hidden="true"><use href="#dt-${this.ICON[t]}" width="48" height="48"></use></svg>`;
-        const back = k === 'gate' ? '' : `<div class="dcard-art-back"><svg viewBox="${this.CROP[k === 'garage' ? 'garage' : 'shutter']}" preserveAspectRatio="none" aria-hidden="true"><use href="#dtw-${this.ICON[k === 'garage' ? 5 : 4]}" width="48" height="48"></use></svg></div>`;
+        if (k === 'switch') return `<svg class="dcard-art-svg" viewBox="${this.CROP.switch}" preserveAspectRatio="xMidYMid meet" style="--shade-position:${p};--fpos:${p}%" aria-hidden="true"><use href="#dt-svg-switch${t === 9 ? 1 : 2}" width="48" height="48"></use></svg>`;
+        const back = k === 'gate' ? '' : `<div class="dcard-art-back"><svg viewBox="${this.CROP[k === 'garage' ? 'garage' : 'shutter']}" preserveAspectRatio="none" aria-hidden="true"><use href="#dtw-svg-${k === 'garage' ? 'garage' : 'shutter'}" width="48" height="48"></use></svg></div>`;
         return `${back}<svg class="cover-fx" aria-hidden="true"></svg>`;
     },
     gateArt(type, pos) {

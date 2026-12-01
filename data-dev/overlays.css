@@ -1124,7 +1124,6 @@ button[line].fw-sidebar-button:hover {
 .side-panel-head { display: flex; align-items: center; gap: 12px; padding: 18px 20px 14px; }
 /* Pastille ronde des pages ; :where() laisse [data-obj] et .is-bad (base.css) fixer sa couleur. */
 :where(.side-panel-head) > .hero-media { --hero-media: 48px; --hc: #475569; --hero-ring: color-mix(in srgb, color-mix(in srgb, currentColor 60%, #ffffff) 40%, transparent); box-shadow: 0 0 0 4px var(--hero-ring); }
-.side-panel-head > .hero-media .somfy-shade-icon { width: 58%; height: 58%; }
 .side-panel-texts { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
 .side-panel-head h2 { margin: 0; font-size: var(--fs-5); font-weight: 800; line-height: 1.2; }
 .side-panel-desc { margin: 0; font-size: var(--fs-2); line-height: 1.3; color: var(--text-2); }
@@ -2649,7 +2648,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .wiz-sum { display: flex; flex-direction: column; align-items: center; gap: calc(14px + clamp(4px, 1vw, 12px)); padding-bottom: 26px; border-bottom: 1px solid var(--divider); text-align: center; }
 .wiz-sum-icon { display: grid; place-items: center; flex: none; width: clamp(96px, min(9vw, 17vh), 132px); aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--hc) 12%, #ffffff); color: var(--hc); box-shadow: 0 0 0 clamp(4px, 1vw, 12px) var(--hero-ring); }
 :root[data-theme="dark"] .wiz-sum-icon { background: color-mix(in srgb, var(--hc) 35%, #12161c); color: color-mix(in srgb, var(--hc) 45%, #ffffff); }
-.wiz-sum-icon svg { width: 58%; height: auto; aspect-ratio: 1; fill: currentColor; --shade-position: 100; --fpos: 100%; }
+.wiz-sum-icon svg { width: 58%; height: auto; aspect-ratio: 1; fill: currentColor; }
 .wiz-sum-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .hero-skin .wiz-title { font-size: var(--fs-1); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .wiz-sum-text b { font-size: clamp(22px, 1.9vw, 30px); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
@@ -2734,8 +2733,8 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .wiz-fam { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .wiz-fam-card, .wiz-fam-card:hover { flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 14px; width: auto; min-height: 190px; margin: 0; padding: 18px; border: 2px solid var(--surface); border-radius: var(--r-4); background: var(--surface); color: var(--text); font-size: var(--fs-5); font-weight: 700; text-align: left; text-transform: none; }
 .wiz-fam-card.on, .wiz-fam-card.on:hover { border-color: var(--on-fill); }
-.wiz-fam-icon { display: grid; place-items: center; width: 100%; height: 112px; border-radius: var(--r-3); background: var(--surface-2); color: var(--text-2); }
-.wiz-fam-icon svg { width: 84px; height: 84px; --shade-position: 100; --fpos: 100%; }
+.wiz-fam-icon { display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r-3); background: var(--surface-2); }
+.wiz-fam-icon > .dcard-art { display: block; height: 100%; cursor: inherit; }
 .wiz-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .wiz-chip, .wiz-chip:hover { width: auto; min-height: 44px; margin: 0; padding: 0 16px; border: 2px solid var(--surface-2); border-radius: var(--r-3); background: var(--surface); color: var(--text); font-size: var(--fs-3); font-weight: 700; text-transform: none; }
 .wiz-chip.on, .wiz-chip.on:hover { border-color: var(--on-fill); background: var(--on-fill); color: var(--on-fill-text); }
@@ -2906,8 +2905,6 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .wiz-foot .wiz-skip { display: none; }
     .wiz-fam { gap: 12px; }
     .wiz-fam-card, .wiz-fam-card:hover { min-height: 0; gap: 10px; padding: 14px; font-size: var(--fs-4); }
-    .wiz-fam-icon { height: 80px; }
-    .wiz-fam-icon svg { width: 60px; height: 60px; }
     .wiz-foot .gen-btn { white-space: nowrap; }
     .wiz-main { padding: 24px; }
     .wiz-foot { padding: 12px 24px; }
@@ -2950,8 +2947,6 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .wiz-now:empty { display: none; }
     .hero-skin .wiz-steps { display: none; }
     .wiz-fam { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .wiz-fam-icon { height: 64px; }
-    .wiz-fam-icon svg { width: 48px; height: 48px; }
     .wiz-sec-h { font-size: var(--fs-5); }
     /* Réponses des questions : chips séparés, comme les questions du type, plutôt qu'un segmenté. */
     #divShadeSetup :is(.wiz-main, .genmod-body) .setup-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; background: none; }
