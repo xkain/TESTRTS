@@ -6088,6 +6088,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .ed-step-t span { font-size: var(--fs-2); color: var(--text-3); }
 .ed-step.is-todo .ed-step-t span { color: var(--warn); }
 .ed-step-go { flex: none; width: 18px; height: 18px; fill: currentColor; color: var(--text-3); }
+.ed-step:hover, .ed-step:active { background: transparent; }
 .ed-step:hover .ed-step-t b { color: var(--color-accent); }
 #divShadeTimings > .gen-btn, #divShadeMyTile > .gen-btn { align-self: flex-start; margin-top: auto; }
 .ed-cmd:last-child { flex: 0 0 56px; }
