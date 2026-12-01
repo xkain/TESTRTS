@@ -2669,7 +2669,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 @media (min-width: 1000px) {
     .message-content.wiz-window:has(> .hero-skin) { grid-template-areas: "side main" "side foot"; }
 }
-.wiz-main { grid-area: main; display: flex; flex-direction: column; gap: 20px; min-width: 0; min-height: 0; overflow: auto; padding: clamp(24px, 4vh, 48px) clamp(24px, 3.4vw, 64px); }
+.wiz-main { grid-area: main; container-type: inline-size; display: flex; flex-direction: column; gap: 20px; min-width: 0; min-height: 0; overflow: auto; padding: clamp(24px, 4vh, 48px) clamp(24px, 3.4vw, 64px); }
 .wiz-kick { font-size: var(--fs-1); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .wiz-h { margin: 4px 0 0; font-size: clamp(24px, 2.3vw, 36px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; overflow-wrap: anywhere; }
 .wiz-lead { max-width: 760px; margin: 0; font-size: var(--fs-4); line-height: 1.5; color: var(--text-2); }
@@ -2731,10 +2731,11 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 /* Huit types : deux rangées pleines de quatre, toujours
    sur toute la largeur, comme la tuile de copie en dessous ; jamais de tuile seule en bout de grille. */
 .wiz-fam { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.wiz-fam-card, .wiz-fam-card:hover { flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 14px; width: auto; min-height: 190px; margin: 0; padding: 18px; border: 2px solid var(--surface); border-radius: var(--r-4); background: var(--surface); color: var(--text); font-size: var(--fs-5); font-weight: 700; text-align: left; text-transform: none; }
+.wiz-fam-card, .wiz-fam-card:hover { flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 14px; width: auto; min-height: 190px; margin: 0; padding: 18px; border: 2px solid var(--surface); border-radius: var(--r-4); background: var(--surface); color: var(--text); font-size: var(--fs-4); font-weight: 700; text-align: left; text-transform: none; }
 .wiz-fam-card.on, .wiz-fam-card.on:hover { border-color: var(--on-fill); }
-.wiz-fam-icon { display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r-3); background: var(--surface-2); }
+.wiz-fam-icon { display: block; align-self: center; width: 100%; max-width: 160px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r-3); background: var(--surface-2); box-shadow: 0 0 0 4px color-mix(in srgb, var(--text) 16%, transparent); }
 .wiz-fam-icon > .dcard-art { display: block; height: 100%; cursor: inherit; }
+@container (max-width: 560px) { .wiz-fam { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .wiz-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .wiz-chip, .wiz-chip:hover { width: auto; min-height: 44px; margin: 0; padding: 0 16px; border: 2px solid var(--surface-2); border-radius: var(--r-3); background: var(--surface); color: var(--text); font-size: var(--fs-3); font-weight: 700; text-transform: none; }
 .wiz-chip.on, .wiz-chip.on:hover { border-color: var(--on-fill); background: var(--on-fill); color: var(--on-fill-text); }
@@ -2946,7 +2947,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .wiz-now { display: block; }
     .wiz-now:empty { display: none; }
     .hero-skin .wiz-steps { display: none; }
-    .wiz-fam { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .wiz-fam { gap: 10px; }
     .wiz-sec-h { font-size: var(--fs-5); }
     /* Réponses des questions : chips séparés, comme les questions du type, plutôt qu'un segmenté. */
     #divShadeSetup :is(.wiz-main, .genmod-body) .setup-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; background: none; }
