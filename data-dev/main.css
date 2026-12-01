@@ -215,6 +215,7 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
     opacity: 0;
     transform: translateY(-8px);
     transition: opacity 0.15s ease-out, transform 0.15s ease-out, visibility 0.15s;
+    pointer-events: none;
 }
 .uptime-tooltip::before {
     content: '';
@@ -228,6 +229,7 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
     visibility: visible;
     opacity: 1;
     transform: translateY(0);
+    transition-delay: 0.3s;
 }
 .app-tooltip-row {
     display: flex;
@@ -262,7 +264,7 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
    ou en overflow:hidden (ex: UploadFile-content) qui rogneraient sinon la bulle dès qu'elle déborde.
    Cf. bindAppTooltips()/showAppTooltip() dans
    20-shell.js.
-   Ne pas ajouter pointer-events:none ici (ni sur .uptime-tooltip) : cette
+   Ne pas ajouter pointer-events:none ici : cette
    propriété bascule à `none` INSTANTANÉMENT dès le retrait de .open, avant la fin du fondu de
    sortie -- un clic pendant cette fenêtre traverserait jusqu'à l'élément situé derrière.
    visibility:hidden suffit seul et ne bascule qu'à la FIN de la transition. */
