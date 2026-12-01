@@ -141,7 +141,7 @@ class ShadeSetup {
         div.id = 'divShadeSetup';
         div.className = 'modal-overlay genmod-overlay genmod-task';
         div.innerHTML = `<div class="message-content genmod-window">${genModalShell({
-            id: 'taskWin', icon: 'svg-pair', obj: 'equipement', titleKey: 'PAIRING', descKey: 'SETUP_TW_PAIR_DESC', sectionKey: 'PAIRING',
+            id: 'taskWin', icon: 'svg-pair', skin: 'equipement', titleKey: 'PAIRING', descKey: 'SETUP_TW_PAIR_DESC', sectionKey: 'PAIRING',
             stateKey: '', stateValue: '', hintKey: 'SETUP_PAIR_2MIN', footId: 'taskWinFoot', bodyHtml: ''
         })}</div>`;
         div.addEventListener('click', (e) => { if (e.target.closest('[data-genmod-close]')) this.close(); });
