@@ -270,11 +270,6 @@ class Wifi {
             wifiBadge.setAttribute('data-conn', isAP ? 'hotspot' : 'wifi');
             wifiBadge.setAttribute('title', tr(isAP ? 'TOPBAR_TOOLTIP_AP' : 'TOPBAR_TOOLTIP_WIFI'));
         }
-        const options = document.querySelectorAll('.opt-badge');
-        if (!options.length) return;
-        options.forEach(opt => {
-            opt.classList.toggle('active', opt.getAttribute('data-conn') === type);
-        });
         // Le MODE actif ne change qu'ici ; l'ÉTAT du lien, lui, arrive par les évènements socket
         // (cf. updateMobileNetStatus).
         this._netType = type;
@@ -310,23 +305,28 @@ class Wifi {
         if (typeof somfy !== 'undefined') somfy.updateWelcomeSteps();
         const use = get('mobileNetIcon'), dot = get('mobileNetDot'), wrap = get('mobileNetStatus');
         const type = this._netType || (this.isHotspot ? 'hotspot' : 'wifi');
+        const s = this._settings || {};
+        const live = ((type === 'lan' || type === 'poe') && parseInt(s.connType, 10) === 3 && !this._ethLinkUp && this._wifiLinkUp) ? 'wifi' : type;
+        document.querySelectorAll('.opt-badge').forEach(opt => {
+            opt.classList.toggle('active', opt.getAttribute('data-conn') === live);
+        });
         const ICONS = { hotspot: '#svg-hotspot', wifi: '#svg-wifi', lan: '#svg-ethernet', poe: '#svg-ethernet0' };
         // Le hotspot est monté par l'appareil lui-même : il n'y a pas de lien distant à perdre,
         // donc jamais d'état "déconnecté" à signaler pour ce mode.
-        const up = (type === 'hotspot') ? true
-                 : (type === 'wifi') ? !!this._wifiLinkUp
+        const up = (live === 'hotspot') ? true
+                 : (live === 'wifi') ? !!this._wifiLinkUp
                  : !!this._ethLinkUp;
-        get('sidebarNetIcon')?.setAttribute('href', ICONS[type] || '#svg-wifi');
+        get('sidebarNetIcon')?.setAttribute('href', ICONS[live] || '#svg-wifi');
         get('sidebarNetDot')?.classList.toggle('is-up', up);
         get('sidebarNetDot')?.classList.toggle('is-down', !up);
         this.updateNetBanner(type);
         if (!use || !dot) return;
-        use.setAttribute('href', ICONS[type] || '#svg-wifi');
+        use.setAttribute('href', ICONS[live] || '#svg-wifi');
 
         dot.classList.toggle('is-up', up);
         dot.classList.toggle('is-down', !up);
         if (wrap) {
-            const label = (type === 'hotspot') ? 'HOTSPOT' : type.toUpperCase();
+            const label = (live === 'hotspot') ? 'HOTSPOT' : live.toUpperCase();
             wrap.setAttribute('title', `${label} — ${tr(up ? 'NET_STATUS_UP' : 'NET_STATUS_DOWN')}`);
         }
     }
