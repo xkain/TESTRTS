@@ -518,7 +518,8 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
     background: color-mix(in srgb, var(--color-accent) 5%, #121316) !important;
     padding: 0 16px;
     box-sizing: border-box;
-    border-bottom: 1px solid #22262d;
+    /* Trait en ombre et non en bordure : 56 px pleins centrent le logo de 36 px sur un pixel entier. */
+    box-shadow: inset 0 -1px 0 #22262d;
 }
 .sidebar-logo {
     display: block;
