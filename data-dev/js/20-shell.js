@@ -7,7 +7,27 @@ var sockIsOpen = false;
 var connecting = false;
 var connects = 0;
 var connectFailed = 0;
+var sockLastRx = 0, sockPingAt = 0, sockPongOk = false, sockWatch = null;
+function checkSocket() {
+    if (!socket || socket.readyState !== WebSocket.OPEN) return;
+    const now = Date.now();
+    if (sockPingAt) {
+        if (now - sockPingAt < 10000) return;
+        sockPingAt = 0;
+        if (sockPongOk) dropSocket();
+        return;
+    }
+    if (now - sockLastRx >= 20000) { sockPingAt = now; socket.send('ping'); }
+}
+function dropSocket() {
+    const s = socket, onclose = s.onclose;
+    s.onclose = null;
+    s.onmessage = null;
+    try { s.close(); } catch (e) { }
+    if (onclose) onclose({ wasClean: false, code: 1006, reason: 'timeout' });
+}
 async function initSockets() {
+    if (!sockWatch) sockWatch = setInterval(checkSocket, 5000);
     if (connecting) return;
     if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
     logger.debug('Connecting to socket...');
@@ -32,6 +52,9 @@ async function initSockets() {
         const query = key ? `?apikey=${encodeURIComponent(key)}` : '';
         const ws = socket = new WebSocket(`${protocol}//${host}${port}/${query}`);
         socket.onmessage = (evt) => {
+            sockLastRx = Date.now();
+            sockPingAt = 0;
+            if (evt.data === 'pong') { sockPongOk = true; return; }
             if (evt.data.startsWith('42')) {
                 let ndx = evt.data.indexOf(',');
                 let eventName = evt.data.substring(3, ndx);
@@ -118,6 +141,10 @@ async function initSockets() {
             connecting = false;
             connects++;
             connectFailed = 0;
+            sockLastRx = Date.now();
+            sockPingAt = 0;
+            sockPongOk = false;
+            socket.send('ping');
             let wms = document.getElementsByClassName('socket-wait');
             for (let i = 0; i < wms.length; i++) {
                 wms[i].remove();

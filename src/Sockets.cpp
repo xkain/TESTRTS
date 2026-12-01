@@ -451,6 +451,7 @@ void SocketEmitter::wsEvent(AsyncWebSocket *server, AsyncWebSocketClient *client
         DBG_PRINTF("Client %d leaving room %u\n", num, roomNum);
         if(roomNum < SOCK_MAX_ROOMS) sockEmit.rooms[roomNum].leave(num);
       }
+      else if(strcmp(msg, "ping") == 0) client->text("pong");
       break;
     }
     default:
