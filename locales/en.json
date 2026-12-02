@@ -1863,6 +1863,8 @@
     "PAIR_X_PROG_SENT": "Group PROG sent",
     "N_DEVICES": "{n} device(s)",
     "N_GROUPS": "{n} group(s)",
+    "N_ROOMS": "{n} room(s)",
+    "N_SCHEDULES": "{n} schedule(s)",
     "PIN_SAFETY_TITLE": "A wrong pin can lock up or damage the board",
     "PIN_SAFETY_DESC": "A pin already wired to another component (flash, Ethernet, radio…) can stop the device from booting, or be damaged if two components drive it at the same time. Check every pin against the manufacturer's documentation.",
     "PIN_SAFETY_CHECK": "I have checked my wiring, pin by pin.",

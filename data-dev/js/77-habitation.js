@@ -49,6 +49,8 @@ const habitation = {
         if (!root || !somfy.shades) return;
         this.init();
         const m = this.model(), q = this.q.trim().toLowerCase();
+        const sub = [m.rooms.length ? tr('N_ROOMS').replace('{n}', m.rooms.length) : '', tr('N_GROUPS').replace('{n}', m.groups.length), tr('N_DEVICES').replace('{n}', m.shades.length)].filter(Boolean).join(' · ');
+        document.querySelectorAll('[data-hab-sub]').forEach(el => { el.textContent = sub; });
         root.querySelector('.hab-full').innerHTML = [['shade', 'svg-indicShutter', 'SUBTAB_DEVICES'], ['group', 'svg-group', 'SUBTAB_GROUPS'], ['room', 'svg-navRoom', 'SUBTAB_ROOMS']]
             .filter(([k]) => !m.free[k]).map(([, ic, key]) => `<span><svg><use href="#${ic}"></use></svg>${tr(key)} · ${tr('HAB_COMPLETE')}</span>`).join('');
         root.querySelectorAll('.hab-add [data-new]').forEach(n => {

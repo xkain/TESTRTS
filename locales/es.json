@@ -1863,6 +1863,8 @@
     "PAIR_X_PROG_SENT": "PROG del grupo enviado",
     "N_DEVICES": "{n} equipo(s)",
     "N_GROUPS": "{n} grupo(s)",
+    "N_ROOMS": "{n} habitación(es)",
+    "N_SCHEDULES": "{n} programación(es)",
     "PIN_SAFETY_TITLE": "Un pin erróneo puede bloquear o dañar la placa",
     "PIN_SAFETY_DESC": "Un pin ya conectado a otro componente (flash, Ethernet, radio…) puede impedir que el dispositivo arranque, o dañarse si dos componentes lo controlan a la vez. Compare cada pin con la documentación del fabricante.",
     "PIN_SAFETY_CHECK": "He comprobado mi cableado, pin por pin.",

@@ -1863,6 +1863,8 @@
     "PAIR_X_PROG_SENT": "PROG der Gruppe gesendet",
     "N_DEVICES": "{n} Gerät(e)",
     "N_GROUPS": "{n} Gruppe(n)",
+    "N_ROOMS": "{n} Raum/Räume",
+    "N_SCHEDULES": "{n} Zeitplan/Zeitpläne",
     "PIN_SAFETY_TITLE": "Ein falscher Pin kann die Platine blockieren oder beschädigen",
     "PIN_SAFETY_DESC": "Ein Pin, der bereits mit einem anderen Bauteil verbunden ist (Flash, Ethernet, Funk…), kann den Start des Geräts verhindern oder beschädigt werden, wenn zwei Bauteile ihn gleichzeitig ansteuern. Vergleichen Sie jeden Pin mit der Dokumentation des Herstellers.",
     "PIN_SAFETY_CHECK": "Ich habe meine Verkabelung Pin für Pin geprüft.",

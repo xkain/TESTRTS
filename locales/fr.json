@@ -1863,6 +1863,8 @@
     "PAIR_X_PROG_SENT": "PROG du groupe envoyé",
     "N_DEVICES": "{n} équipement(s)",
     "N_GROUPS": "{n} groupe(s)",
+    "N_ROOMS": "{n} pièce(s)",
+    "N_SCHEDULES": "{n} planning(s)",
     "PIN_SAFETY_TITLE": "Une broche fausse peut bloquer ou abîmer la carte",
     "PIN_SAFETY_DESC": "Une broche déjà reliée à un autre composant (flash, Ethernet, radio…) peut empêcher l'appareil de démarrer, ou être abîmée si deux composants la pilotent en même temps. Comparez chaque broche à la documentation du fabricant.",
     "PIN_SAFETY_CHECK": "J'ai vérifié mon câblage, broche par broche.",

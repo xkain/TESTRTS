@@ -1001,7 +1001,7 @@ function _updateBreadcrumb(topId, leafId, detailLabel = null) {
     // sous-pages de Radio, la page qui les porte.
     const parentId = BREADCRUMB_PARENT[leafId] || null;
     const isSection = !!parentId && parentId.startsWith('sec-');
-    const navLabel = (id) => document.querySelector(`.sidebar-nav [data-grpid="${id}"] span`)?.textContent.trim() || '';
+    const navLabel = (id) => document.querySelector(`.sidebar-nav :is(.sub-nav-item[data-grpid="${id}"] > span, .nav-dash[data-grpid="${id}"] > b)`)?.textContent.trim() || '';
     const leafLabel = navLabel(leafId) || document.querySelector(`.subtab-container > span[data-grpid="${leafId}"]`)?.textContent.trim() || '';
     const topLabel = isSection ? (document.querySelector(`.nav-section[data-section="${parentId}"] .nav-section-label`)?.textContent.trim() || '')
         : (parentId ? navLabel(parentId) : leafLabel);
@@ -1113,7 +1113,7 @@ const mobileNav = {
 };
 // Parent affiché dans le fil d'Ariane et entrée de la barre latérale qui porte une page.
 const BREADCRUMB_PARENT = {
-    divSomfyMotors: 'sec-habitation', divSomfyGroups: 'sec-habitation', divSomfyRooms: 'sec-habitation', divSomfySchedules: 'sec-habitation',
+    divSomfyMotors: 'divSomfyRooms', divSomfyGroups: 'divSomfyRooms',
     divHomeAssistant: 'sec-domotique', divMQTT: 'sec-domotique', divListener: 'sec-domotique',
     divNetAdapter: 'sec-systeme', divTransceiverSettings: 'sec-systeme', divSecurity: 'sec-systeme', divSystemOptions: 'sec-systeme', divFirmware: 'sec-systeme',
     divScanFrequency: 'divTransceiverSettings',
@@ -1302,7 +1302,7 @@ function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '', rep
         if (topId === 'divNetworkSettings' && typeof wifi !== 'undefined') wifi.loadNetwork();
 
         // Sections de premier niveau : sidebar (.nav-item + son .submenu), puis leurs panneaux.
-        document.querySelectorAll('.nav-item[data-grpid], .nav-dash[data-grpid]').forEach(i => i.classList.toggle('active', i.getAttribute('data-grpid') === leafId));
+        document.querySelectorAll('.nav-item[data-grpid], .nav-dash[data-grpid]').forEach(i => i.classList.toggle('active', i.getAttribute('data-grpid') === (SIDEBAR_OWNER[leafId] || leafId)));
         const section = BREADCRUMB_PARENT[SIDEBAR_OWNER[leafId] || leafId] || '';
         document.querySelectorAll('.nav-section[data-section]').forEach(s => s.classList.toggle('active', s.getAttribute('data-section') === section));
         ['divHomePnl', ...ROUTE_TOP_LEVEL_IDS].forEach(id => {

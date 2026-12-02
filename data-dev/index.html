@@ -215,11 +215,16 @@
                 <b tr="TAB_DASHBOARD">Tableau de bord</b>
                 <small data-dash-sub></small>
             </a>
-            <div class="nav-section" data-section="sec-habitation">
-                <div class="nav-section-title"><span class="nav-section-label" tr="TAB_HABITATION"></span></div>
-                <a class="sub-nav-item" data-grpid="divSomfyRooms"><svg class="nav-icon"><use href="#svg-navRoom"></use></svg><span tr="TAB_HABITATION"></span></a>
-                <a class="sub-nav-item" data-grpid="divSomfySchedules"><svg class="nav-icon"><use href="#svg-navSchedule"></use></svg><span tr="SUBTAB_SCHEDULES"></span></a>
-            </div>
+            <a class="nav-dash" data-grpid="divSomfyRooms">
+                <span class="nav-dash-icon"><svg><use href="#svg-tabHome"></use></svg></span>
+                <b tr="TAB_HABITATION">Habitation</b>
+                <small data-hab-sub></small>
+            </a>
+            <a class="nav-dash" data-grpid="divSomfySchedules">
+                <span class="nav-dash-icon"><svg><use href="#svg-navSchedule"></use></svg></span>
+                <b tr="SUBTAB_SCHEDULES">Plannings</b>
+                <small data-sched-sub></small>
+            </a>
             <div class="nav-section" data-section="sec-domotique">
                 <div class="nav-section-title"><span class="nav-section-label" tr="TAB_DOMOTIQUE"></span></div>
                 <a class="sub-nav-item" data-grpid="divHomeAssistant"><svg class="nav-icon"><use href="#svg-homeAssistant0"></use></svg><span tr="MARKETP"></span></a>
@@ -282,7 +287,7 @@
                             <span class="set-id-facts"><span><small tr="TAB_NETWORK"></small><b id="setStateNet"></b></span><span id="setStateSigBox"><small tr="M_SIGNAL"></small><b id="setStateSig"></b></span><span><small tr="FW_UPTIME_SINCE"></small><b class="uptime-short">--</b></span></span>
                         </a>
                         <div class="set-sec" tr="TAB_HABITATION"></div>
-                        <a class="set-tile" data-grpid="divSomfyRooms"><span class="set-tile-icon"><svg><use href="#svg-navRoom"></use></svg></span><b tr="TAB_HABITATION"></b><span class="set-tile-val" data-cap="shade"></span></a>
+                        <a class="set-tile" data-grpid="divSomfyRooms"><span class="set-tile-icon"><svg><use href="#svg-tabHome"></use></svg></span><b tr="TAB_HABITATION"></b><span class="set-tile-val" data-cap="shade"></span></a>
                         <a class="set-tile" data-grpid="divSomfySchedules"><span class="set-tile-icon"><svg><use href="#svg-navSchedule"></use></svg></span><b tr="SUBTAB_SCHEDULES"></b><span class="set-tile-val" data-cap="schedule"></span></a>
                         <div class="set-sec" tr="TAB_DOMOTIQUE"></div>
                         <a class="set-tile set-wide" data-grpid="divHomeAssistant"><span class="set-tile-icon"><svg><use href="#svg-homeAssistant0"></use></svg></span><span class="set-state-text"><b tr="MARKETP"></b><span class="set-tile-val" tr="SETTINGS_DESC_HA"></span></span><svg class="set-state-chev"><use href="#svg-arrowRight"></use></svg></a>
@@ -1719,7 +1724,7 @@
                     <div id="divSomfyRooms" class="subtab-content">
                         <div id="divRoomListContainer" class="gen-layout cfg-list hab" data-kind="room">
                             <section class="hero" data-obj="piece" data-kind="list">
-                                <span class="hero-media"><svg><use href="#svg-navRoom"></use></svg></span>
+                                <span class="hero-media"><svg><use href="#svg-tabHome"></use></svg></span>
                                 <div class="hero-head">
                                     <span class="hero-eyebrow" tr="TAB_HABITATION"></span>
                                     <h2 class="hero-title" tr="TAB_HABITATION"></h2>
@@ -2545,6 +2550,9 @@
         </symbol>
         <symbol id="svg-navRoom" viewBox="0 0 24 24">
             <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18M14.5 12h.01"/></g>
+        </symbol>
+        <symbol id="svg-tabHome" viewBox="0 0 48 48">
+            <path fill="currentColor" d="M46 22.9l-7-6.7V6c0-.8-.7-1.5-1.5-1.5h-4.5c-.8 0-1.5.7-1.5 1.5v3l-5.4-5.2a3.1 3.1 0 0 0-4.1 0L2 22.9c-.6.6-.7 1.5-.1 2.1s1.5.6 2.1 0L23.5 6.5a.7.7 0 0 1 1 0l19.6 18.5c.6.6 1.5.6 2.1 0s.6-1.5-.3-2.1zM24.5 9.5a.7.7 0 0 0-1 0L6.2 26c-.2.2-.2.4-.2.5L6 42a3 3 0 0 0 3 3h9a1.5 1.5 0 0 0 1.5-1.5V30.8a.7.7 0 0 1 .8-.8h7.5a.7.7 0 0 1 .7.8V43.5a1.5 1.5 0 0 0 1.5 1.5h9a3 3 0 0 0 3-3V26c0-.1-.1-.3-.2-.5L24.5 9.5z"/>
         </symbol>
         <symbol id="svg-navSchedule" viewBox="0 0 24 24">
             <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></g>

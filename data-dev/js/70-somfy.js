@@ -3697,6 +3697,7 @@ class Somfy {
     }
     renderCfgPage(kind) {
         if (kind !== 'schedule') { if (typeof habitation !== 'undefined') habitation.render(); return; }
+        document.querySelectorAll('[data-sched-sub]').forEach(el => { el.textContent = tr('N_SCHEDULES').replace('{n}', (this.schedules || []).length); });
         const conf = this._cfgConf(kind);
         const root = get(conf.root), list = get(conf.list);
         if (!root || !list) return;

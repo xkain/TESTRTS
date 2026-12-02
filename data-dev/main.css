@@ -679,6 +679,8 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
     color: #aab0ba;
 }
 .nav-dash.active small { color: #c9ccd3; }
+.nav-dash:has(+ .nav-dash) { margin-bottom: 2px; }
+.nav-dash.active .nav-dash-icon svg { color: color-mix(in srgb, var(--color-accent), #ffffff 45%); color: oklch(from var(--color-accent) max(l, 0.72) c h); }
 .nav-item,
 .sub-nav-item {
     display: flex;
