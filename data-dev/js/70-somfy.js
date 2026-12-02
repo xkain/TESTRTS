@@ -2191,10 +2191,10 @@ class Somfy {
         const body = ov.querySelector('.overlay-scroll-content');
         if (body) body.scrollTop = 0;
     }
-    sendVRCommand(el, evt) {
+    sendVRCommand(el, evt, opts = {}) {
         if (!isPrimaryPress(evt)) return;
         const info = this.vrTarget();
-        if (!info) return;
+        if (!info) { if (opts.done) opts.done(); return; }
         let o = {
             type: info.type,
             address: info.address,
@@ -2255,11 +2255,12 @@ class Somfy {
                 clearTimeout(this.btnTimer);
                 this.btnTimer = null;
             }
+            if (opts.done) opts.done(err);
             if (err) {
                 ui.serviceError(err);
                 return;
             }
-            if (mouseDown) {
+            if (mouseDown && !opts.once) {
                 if (o.cmd === 'Sensor')
                     somfy.sendSetSensor(o, fnVRError);
                 else if (o.type === 'group')
@@ -2411,10 +2412,18 @@ class Somfy {
     syncVRCoque(info, impulse) {
         const host = this.vrEl('divVRCoque');
         if (!host) return;
-        const id = remotePacks.pickId((info.shade || info.group).remoteModel, impulse);
-        if (host.dataset.pack === id && host.firstChild) return;
-        host.dataset.pack = id;
-        remotePacks.mount(host, id, (el, evt) => this.sendVRCommand(el, evt));
+        const target = info.shade || info.group;
+        const id = remotePacks.pickId(target.remoteModel, impulse);
+        const my = info.shade ? info.shade.myTiltPos : -1;
+        const when = { sunSensor: !!target.sunSensor, tiltMy: typeof my === 'number' && my >= 0, bits80: info.bitLength === 80 };
+        const key = id + ':' + Object.values(when).map(Number).join('');
+        if (host.dataset.pack === key && host.firstChild) return;
+        host.dataset.pack = key;
+        remotePacks.mount(host, id, {
+            onPress: (el, evt, opts) => this.sendVRCommand(el, evt, opts),
+            when,
+            state: { sunFlag: ((target.flags || 0) & 0x01) === 0x01 }
+        });
     }
     // Soleil/Vent et Taille du pas repartent de l'état de la cible À CHAQUE OUVERTURE : sur la page
     // persistante d'autrefois, ils restaient tels quels d'un équipement à l'autre et l'on envoyait
@@ -2462,10 +2471,11 @@ class Somfy {
         if (content) content.setAttribute('data-sunsensor', has ? 'yes' : 'no');
     }
     setVRSunFlag(flags) {
+        const on = ((flags || 0) & 0x01) === 0x01;
+        remotePacks.setState(this.vrEl('divVRCoque')?.firstElementChild, { sunFlag: on });
         const btn = this.vrEl('divVRSunFlag');
         const icon = this.vrEl('divVRSunFlagIcon');
         if (!btn || !icon) return;
-        const on = ((flags || 0) & 0x01) === 0x01;
         const cle = on ? 'VR_SUN_FLAG_OFF' : 'VR_SUN_FLAG_ON';
         btn.setAttribute('data-on', on ? 'true' : 'false');
         btn.setAttribute('data-cmd', on ? 'Flag' : 'SunFlag');

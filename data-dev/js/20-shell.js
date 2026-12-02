@@ -1994,6 +1994,7 @@ async function reopenSocket() {
     await initSockets();
 }
 async function init() {
+    remotePacks.loadInstalled();
     await security.init();
     general.init();
     wifi.init();

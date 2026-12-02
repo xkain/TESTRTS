@@ -15,11 +15,55 @@ const RC_ATTRS = new Set(['id', 'href', 'viewBox', 'preserveAspectRatio', 'trans
     'spreadMethod', 'patternUnits', 'patternContentUnits', 'patternTransform', 'clipPathUnits', 'maskUnits',
     'maskContentUnits', 'xmlns', 'color', 'data-key', 'data-press', 'data-led', 'data-knob', 'data-travel', 'data-ribs']);
 const RC_CMDS = new Set(['up', 'down', 'my', 'toggle', 'stop', 'favorite', 'Prog']);
+const RC_WHEEL_CMDS = new Set(['StepUp', 'StepDown']);
+const RC_SWITCH_CMDS = new Set(['SunFlag', 'Flag']);
+const RC_WHEN = new Set(['sunSensor', 'tiltMy', 'bits80']);
 const RC_LABELS = { up: 'BT_OPEN', down: 'BT_CLOSE', my: 'BT_MY', toggle: 'VR_TOGGLE', stop: 'BT_STOP', favorite: 'VR_FAVORITE', Prog: 'BT_PROG' };
 const RC_PROG_ARM_MS = 1000;
+const RC_WHEEL_QUEUE = 10;
+const RC_PACK_MAX = 24 * 1024;
 
 const remotePacks = {
     builtin: {},
+    installed: {},
+    async loadInstalled() {
+        try {
+            const resp = await fetch(baseUrl + '/remotes');
+            if (resp.status === 404) return;
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            for (const p of (data && data.remotes) || []) {
+                try { this.sanitize(p); this.installed[p.id] = p; }
+                catch (e) { logger.warn('Remote pack ' + (p && p.id) + ' ignored:', e.message); }
+            }
+        } catch (err) {
+            logger.warn('Remote packs not loaded:', err.message);
+            return;
+        }
+        if (Object.keys(this.installed).length) somfy.syncVRLayout();
+    },
+    get(id) { return this.installed[id] || this.builtin[id]; },
+    fetchCatalog(id) {
+        return fetch(GITHUB_RAW_ROOT + 'main/remotes/' + encodeURIComponent(id) + '.json', { cache: 'no-store' })
+            .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+            .then(p => { if (p.id !== id) throw new Error('id mismatch'); this.sanitize(p); return p; });
+    },
+    async install(ids) {
+        const packs = [];
+        for (const id of new Set(ids)) {
+            if (this.builtin[id]) continue;
+            packs.push(this.installed[id] || await this.fetchCatalog(id));
+        }
+        const body = JSON.stringify({ contract: 1, remotes: packs });
+        const gz = await new Response(new Blob([body]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+        if (gz.size > RC_PACK_MAX) throw Object.assign(new Error('remote pack too large'), { status: 413 });
+        const fd = new FormData();
+        fd.append('file', gz, 'pack.json.gz');
+        const resp = await fetch(baseUrl + '/uploadRemotes', { method: 'POST', body: fd, headers: { apikey: security.apiKey || '' } });
+        const json = await resp.json().catch(() => ({}));
+        if (json.status !== 'ok') throw Object.assign(new Error(json.error || json.desc || ('HTTP ' + resp.status)), { status: resp.status });
+        this.installed = Object.fromEntries(packs.map(p => [p.id, p]));
+    },
     // Lève une erreur au premier écart : le pack est alors ignoré en entier.
     sanitize(pack) {
         if (!pack || pack.contract !== 1 || !/^[a-z0-9-]{1,32}$/.test(pack.id || '')) throw new Error('header');
@@ -36,7 +80,11 @@ const remotePacks = {
         }
         const keys = new Map();
         for (const k of pack.keys || []) {
-            if (k.does !== 'press' || !RC_CMDS.has(k.cmd)) throw new Error('key ' + k.key);
+            const ok = k.does === 'press' ? RC_CMDS.has(k.cmd)
+                : k.does === 'wheel' ? RC_WHEEL_CMDS.has(k.up || 'StepUp') && RC_WHEEL_CMDS.has(k.down || 'StepDown')
+                : k.does === 'switch' ? RC_SWITCH_CMDS.has(k.on) && RC_SWITCH_CMDS.has(k.off) && k.state === 'sunFlag'
+                : false;
+            if (!ok || (k.when && !RC_WHEN.has(k.when))) throw new Error('key ' + k.key);
             keys.set(String(k.key), k);
         }
         for (const el of svg.querySelectorAll('[data-key]')) if (!keys.has(el.getAttribute('data-key'))) throw new Error('key without entry ' + el.getAttribute('data-key'));
@@ -53,12 +101,11 @@ const remotePacks = {
     // Le choix enregistré (remoteModel) l'emporte s'il est connu ; sinon le porte-clés pour un
     // équipement à impulsion, la télécommande générique pour le reste.
     pickId(model, impulse) {
-        if (model && this.builtin[model]) return model;
+        if (model && this.get(model)) return model;
         return impulse ? 'keygo-rts' : 'situo-1-rts';
     },
-    // onPress(el, evt) reçoit la touche, qui porte data-cmd : c'est elle que lit sendVRCommand.
-    mount(host, id, onPress) {
-        const pack = this.builtin[id];
+    mount(host, id, ctx) {
+        const pack = this.get(id);
         let res;
         try { res = this.sanitize(pack); }
         catch (e) { logger.error('Remote pack ' + id + ' refused:', e.message); host.replaceChildren(); return null; }
@@ -69,27 +116,53 @@ const remotePacks = {
         if (pack.shadow === 'wall') svg.classList.add('rc-wall');
         svg.setAttribute('role', 'group');
         svg.setAttribute('aria-label', tr('SUBTAB_VIRTUAL_REMOTE_L'));
-        for (const el of svg.querySelectorAll('[data-key]')) {
+        for (const el of [...svg.querySelectorAll('[data-key]')]) {
             const k = res.keys.get(el.getAttribute('data-key'));
-            el.setAttribute('data-cmd', k.cmd);
+            if (k.when && !ctx.when[k.when]) { el.remove(); continue; }
             el.setAttribute('role', 'button');
             el.setAttribute('tabindex', '0');
+            if (k.does === 'wheel') {
+                el.setAttribute('aria-label', tr('VR_STEP'));
+                this.bindWheel(svg, el, k, ctx.onPress);
+                continue;
+            }
+            if (k.does === 'switch') {
+                el._rcSwitch = k;
+                el.setAttribute('aria-label', tr('VR_SUN_FLAG'));
+                this.bindPress(svg, el, false, (e, evt) => ctx.onPress(e, evt, { once: true }));
+                continue;
+            }
+            el.setAttribute('data-cmd', k.cmd);
             el.setAttribute('aria-label', tr(RC_LABELS[k.cmd]));
-            this.bindPress(svg, el, k.cmd === 'Prog', onPress);
+            this.bindPress(svg, el, k.cmd === 'Prog', ctx.onPress);
         }
+        this.setState(svg, ctx.state);
         host.replaceChildren(svg);
         return svg;
+    },
+    setState(svg, state) {
+        if (!svg) return;
+        for (const el of svg.querySelectorAll('[data-key]')) {
+            const k = el._rcSwitch;
+            if (!k) continue;
+            const on = !!state[k.state];
+            el.setAttribute('data-cmd', on ? k.off : k.on);
+            el.setAttribute('aria-pressed', on ? 'true' : 'false');
+            el.classList.toggle('is-on', on);
+            const knob = el.querySelector('[data-knob]');
+            if (knob) knob.style.transform = on ? `translateX(${parseFloat(knob.getAttribute('data-travel')) || 0}px)` : '';
+        }
+    },
+    flash(svg) {
+        svg.classList.add('rc-tx');
+        clearTimeout(svg._rcTx); svg._rcTx = setTimeout(() => svg.classList.remove('rc-tx'), 900);
     },
     // Prog n'émet qu'après RC_PROG_ARM_MS de maintien (contrat v1, section 4) : un effleurement ne
     // doit pas faire sortir un moteur de son appairage. La répétition, elle, reste celle de
     // sendVRCommand (mouseDown global), qui se poursuit tant que le doigt est posé.
     bindPress(svg, el, isProg, onPress) {
         let arm = null;
-        const fire = (evt) => {
-            svg.classList.add('rc-tx');
-            clearTimeout(svg._rcTx); svg._rcTx = setTimeout(() => svg.classList.remove('rc-tx'), 900);
-            onPress(el, evt);
-        };
+        const fire = (evt) => { this.flash(svg); onPress(el, evt); };
         const start = (evt) => {
             el.classList.add('is-down');
             if (!isProg) { fire(evt); return; }
@@ -110,6 +183,53 @@ const remotePacks = {
         });
         el.addEventListener('keyup', end);
         el.addEventListener('blur', end);
+    },
+    bindWheel(svg, el, k, onPress) {
+        const ribs = el.querySelector('[data-ribs]');
+        const cmds = { 1: k.up || 'StepUp', '-1': k.down || 'StepDown' };
+        let pending = 0, busy = false, off = 0, acc = 0, drag = null;
+        const pump = () => {
+            if (busy || !pending) return;
+            const dir = Math.sign(pending);
+            pending -= dir;
+            busy = true;
+            el.setAttribute('data-cmd', cmds[dir]);
+            this.flash(svg);
+            onPress(el, null, { once: true, done: () => { busy = false; pump(); } });
+        };
+        const notch = (dir) => {
+            if (Math.sign(pending) === -dir) pending = 0;
+            pending = Math.max(-RC_WHEEL_QUEUE, Math.min(RC_WHEEL_QUEUE, pending + dir));
+            off = (off - dir * 2 + 600) % 6;
+            if (ribs) ribs.setAttribute('transform', `translate(0 ${off})`);
+            pump();
+        };
+        el.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            acc += e.deltaY;
+            while (Math.abs(acc) >= 100) { const d = acc < 0 ? 1 : -1; acc += d * 100; notch(d); }
+        }, { passive: false });
+        el.addEventListener('pointerdown', (e) => {
+            if (!isPrimaryPress(e)) return;
+            el.setPointerCapture(e.pointerId);
+            const r = el.getBoundingClientRect();
+            drag = { y: e.clientY, moved: 0, half: e.clientY < r.top + r.height / 2 ? 1 : -1 };
+            acc = 0;
+        });
+        el.addEventListener('pointermove', (e) => {
+            if (!drag) return;
+            const dy = e.clientY - drag.y;
+            drag.y = e.clientY;
+            drag.moved += Math.abs(dy);
+            acc += dy;
+            while (Math.abs(acc) >= 12) { const d = acc < 0 ? 1 : -1; acc += d * 12; notch(d); }
+        });
+        const end = () => { if (drag && drag.moved < 4) notch(drag.half); drag = null; acc = 0; };
+        el.addEventListener('pointerup', end);
+        el.addEventListener('pointercancel', () => { drag = null; acc = 0; });
+        el.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); notch(e.key === 'ArrowUp' ? 1 : -1); }
+        });
     }
 };
 // Les deux télécommandes intégrées (contrat v1, section 7), générées par maquette-telecommande/gen_remotes.py.

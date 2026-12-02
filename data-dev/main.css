@@ -2970,6 +2970,9 @@ button.fw-act:hover .fw-act-chev {
 .rcpack [data-key]:focus-visible { filter: drop-shadow(0 0 2px var(--color-accent)); }
 .rcpack [data-press] { opacity: 0; transition: opacity 0.08s; }
 .rcpack [data-key].is-down [data-press] { opacity: 1; }
+.rcpack [data-knob] { transition: transform 0.15s; }
+.rcpack [data-key].is-on [data-knob] g { color: #e19a00; }
+.rcpack [data-key="wheel"] { cursor: ns-resize; }
 html[data-feedback-commands="off"] .rcpack [data-press] { display: none; }
 .rcpack.rc-tx [data-led] { fill: #ffb02e; filter: drop-shadow(0 0 4px rgba(255, 176, 46, 0.9)); }
 .vr-content[data-radio="off"] .rcpack [data-led] { fill: #c96a64; }
