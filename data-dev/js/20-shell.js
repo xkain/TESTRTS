@@ -876,7 +876,7 @@ const ROUTE_SLUGS = {
     divNetAdapter: 'network',
     divHomeAssistant: 'home-assistant',
     divMQTT: 'mqtt',
-    divSomfyRooms: 'habitation',
+    divSomfyRooms: 'home',
     divSomfyMotors: 'shades',
     divSomfyGroups: 'groups',
     divListener: 'listeners',
