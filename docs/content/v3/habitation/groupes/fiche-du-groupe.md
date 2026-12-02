@@ -1,6 +1,6 @@
 # La fiche du groupe
 
-Un clic sur la tuile d'un groupe, dans la page [Groupes](index.md), ouvre sa fiche. On y commande
+Un clic sur un groupe, dans la page [Habitation](../index.md), ouvre sa fiche. On y commande
 le groupe, on change ses réglages, on lui ajoute ou retire des équipements et on gère ses
 plannings. Elle se lit en un bandeau et trois onglets : **Général**, **Équipements** et
 **Plannings**.
@@ -22,7 +22,7 @@ Le bandeau est à gauche sur ordinateur, en haut de la page sur tablette et tél
 
 Les commandes envoient une seule trame, avec l'adresse du groupe (voir
 [Ce qu'est un groupe](index.md#principe)). `Télécommande` ouvre la
-[télécommande virtuelle](../equipements/telecommande-virtuelle.md) du groupe. Les quatre boutons
+[télécommande virtuelle](../telecommande-virtuelle.md) du groupe. Les quatre boutons
 sont grisés tant que le groupe n'a aucun membre.
 
 Le sous-titre et les pastilles suivent les champs de l'onglet **Général** pendant la saisie, avant
@@ -105,7 +105,7 @@ Suit une tuile par membre :
 | **Nom** | le nom de l'équipement et son type |
 | **Pied** | *appairé* et l'ID de l'équipement |
 
-Un clic sur la tuile d'un membre ouvre la fiche de cet [équipement](../equipements/index.md).
+Un clic sur la tuile d'un membre ouvre la fiche de cet [équipement](../equipements/fiche-equipement.md).
 
 Les deux procédures ci-dessous s'ouvrent dans la même fenêtre que l'assistant de création, avec
 ses étapes à gauche sur ordinateur et en bandeau sur tablette et téléphone. Le menu ⋮ de la

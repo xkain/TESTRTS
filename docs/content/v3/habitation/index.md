@@ -1,0 +1,142 @@
+# Habitation
+
+La page **Habitation** montre en un seul endroit vos équipements et vos groupes, rangés par pièce si
+vous en avez créé. On y voit ce que contient chaque pièce et ce que commande chaque groupe ; on y
+ajoute un équipement, un groupe ou une pièce ; un clic sur un élément ouvre sa fiche.
+
+![Page Habitation](v3/img/habitation-page){ .on-glb }
+
+## Le bandeau
+
+Le bandeau, à gauche sur ordinateur et en haut de la page sur tablette et téléphone, porte le titre
+**Habitation** et la description *Vos équipements et vos groupes, rangés par pièce si vous en avez
+créé. Ouvrez un élément pour le régler.* Quand une limite est atteinte, il le signale :
+*Équipements · complet*, *Groupes · complet* ou *Pièces · complet*.
+
+Dans la barre latérale, l'entrée **Habitation** résume la maison en trois nombres : pièces, groupes
+et équipements. Le survol d'une icône la nomme.
+
+| Limite | Valeur |
+|---|---|
+| **Équipements** | 30 |
+| **Groupes** | 14 |
+| **Pièces** | 30 |
+
+Ces limites valent pour toute la maison, pas par pièce.
+
+## Les outils { #outils }
+
+| Outil | Effet |
+|---|---|
+| **Recherche** (*Rechercher une pièce, un groupe, un équipement*) | garde ce dont le nom contient le texte tapé : pour un équipement, aussi son type, son ID ou sa pièce ; pour un groupe, aussi le nom d'un équipement qu'il commande ou son ID. Le nom d'une pièce garde toute la pièce |
+| `Réorganiser` | ouvre la fenêtre de [réorganisation](#reorganiser) |
+| `Ajouter` | un menu : `Ajouter équipement`, `Ajouter Groupe`, `Ajouter Pièce`, chacun avec les places restantes (*n place(s)*), ou *Plus de place* et grisé |
+
+`Ajouter équipement` ouvre l'[assistant de mise en service](equipements/mise-en-service.md),
+`Ajouter Groupe` l'assistant [Créer un groupe](groupes/creer-un-groupe.md) et `Ajouter Pièce` la
+[fenêtre d'une pièce](pieces.md#fenetre).
+
+## Les filtres { #filtres }
+
+| Filtre | Effet |
+|---|---|
+| `Tout` | l'arbre complet, par pièce |
+| **Pièces**, **Groupes**, **Équipements** | trois boutons à icône, chacun avec son nombre : une seule nature, en liste à plat de A à Z. Un second clic revient à `Tout` |
+| `Mise en service à finir` | les équipements dont une étape de [mise en service](equipements/mise-en-service.md) reste à faire, avec leur nombre. Présent seulement s'il y en a |
+| `Vides` | les pièces qui ne contiennent rien, avec leur nombre. Présent seulement s'il y en a, et avec `Tout` |
+| `Tout déplier` / `Tout replier` | ouvre ou ferme toutes les pièces de l'arbre |
+
+Les listes à plat finissent par une ligne d'ajout de leur nature. Un équipement y montre sa pièce,
+ou *Pas encore rangé* ; un groupe, sa pièce ou *Toute la maison*.
+
+## L'arbre { #arbre }
+
+Par défaut, la page est un arbre : une carte par pièce, repliée.
+
+| Carte | Contenu |
+|---|---|
+| **Toute la maison** | en tête, les groupes sans pièce : *n groupe(s) · sans pièce attitrée*. Souvent des commandes de toute la maison |
+| **Une par pièce** | dans l'ordre des pièces du tableau de bord. Son nom, le crayon `Modifier la pièce`, et ce qu'elle contient : *n groupe(s) · n équipement(s)*, ou *Vide*, et *n à finir* s'il reste des mises en service |
+| **Pas encore rangés** | en fin, les équipements sans pièce : *n équipement(s) · à ranger dans une pièce* |
+
+Repliée, une carte montre au plus trois pastilles qui se chevauchent, groupes d'abord, puis *+n*
+pour le reste ; elles sont masquées sur téléphone. Un clic sur l'en-tête déplie la carte. Le menu ⋮
+d'une pièce propose `Ranger des éléments ici`, qui ouvre la [fenêtre de la pièce](pieces.md#fenetre),
+et `Supprimer la pièce`.
+
+Dépliée, une carte liste ses groupes, puis ses équipements, dans leur ordre du tableau de bord :
+
+| Ligne | Contenu |
+|---|---|
+| **Groupe** | son nom, puis *Commande :* et une pastille par équipement commandé (six au plus, puis *+n*). Un groupe vide affiche *Ne commande encore rien :* et `Choisir des équipements`, qui ouvre l'onglet [Équipements](groupes/fiche-du-groupe.md#devices) de sa fiche |
+| **Équipement** | son nom, et *Mise en service à finir* avec un point orange s'il reste une étape |
+
+Un clic sur une ligne ouvre la fiche de l'[équipement](equipements/fiche-equipement.md) ou du
+[groupe](groupes/fiche-du-groupe.md). À la fermeture de la fiche, la page revient avec le même
+filtre.
+
+Un clic sur une pastille de groupe montre l'équipement : sa pièce se déplie, la page l'amène à
+l'écran et le fait clignoter. Si la page a dû défiler, une pastille flottante *Revenir à « nom »*
+ramène au groupe pendant quelques secondes.
+
+### Ajouter au bon endroit { #ajouter-ici }
+
+Chaque carte dépliée finit par une ligne d'ajout, qui indique les places restantes :
+
+| Carte | Ligne d'ajout |
+|---|---|
+| **Une pièce** | `Ajouter ici` : `Ajouter équipement` ou `Ajouter Groupe`, l'assistant s'ouvrant avec cette pièce déjà choisie, ou `Ranger des éléments existants ici` |
+| **Toute la maison** | `Ajouter Groupe` |
+| **Pas encore rangés** | `Ajouter équipement` |
+
+Après la dernière pièce vient `Ajouter Pièce`. Sans aucune pièce, une invitation la remplace :
+**Ranger par pièce ?** — *Facultatif : le tableau de bord regroupera alors vos équipements pièce par
+pièce.*
+
+Une recherche ou un filtre déplie les cartes concernées et masque les lignes d'ajout. Si rien ne
+correspond : **Rien ne correspond** — *Videz la recherche ou choisissez un autre filtre.*
+
+### La maison vide
+
+Sans aucune pièce, aucun groupe ni aucun équipement, la page affiche **Aucun équipement pour
+l'instant** — *Ajoutez votre premier équipement : l'assistant l'appaire, puis vous le pilotez depuis
+le tableau de bord.* —, le bouton `Ajouter équipement` et le lien *ou créer d'abord vos pièces*.
+
+## Réorganiser { #reorganiser }
+
+![Fenêtre Réorganiser](v3/img/habitation-reorganiser){ .on-glb }
+
+`Réorganiser` ouvre une fenêtre : *L'ordre de vos pièces, groupes et équipements, et la pièce de
+chacun. Le tableau de bord suit le même ordre.*
+
+Elle montre une rangée de pastilles pour les **Pièces**, puis un bloc par pièce avec une rangée de
+groupes et une rangée d'équipements, **Toute la maison** en tête pour les groupes sans pièce et
+**Pas encore rangés** en fin pour les équipements sans pièce. *Dans chaque pièce, les groupes
+restent au-dessus des équipements. Touchez une pastille, ou glissez-la dans une autre pièce pour l'y
+ranger.*
+
+| Geste | Effet |
+|---|---|
+| Glisser une pastille dans sa rangée | change son ordre |
+| La glisser dans la rangée de même nature d'une autre pièce | la range dans cette pièce : *« nom » est maintenant dans « pièce ».* |
+| La glisser dans une rangée d'une autre nature | refusé : *Un groupe se range parmi les groupes d'une pièce.* (et de même pour une pièce ou un équipement) |
+| Toucher une pastille | un menu : `En premier`, `En dernier`, `Avant`, `Après`, `Ranger dans` |
+
+*Déplacer un groupe ne déplace pas les équipements qu'il commande.* Un équipement sorti d'une pièce
+le rappelle s'il reste commandé par un groupe : *Il reste commandé par …*
+
+Une pastille barrée d'un œil est masquée du tableau de bord. Si le tableau de bord trie par nom, la
+fenêtre le signale : l'ordre réglé ici ne s'y verra pas. Ce choix se change dans
+[Personnaliser le tableau de bord](../tableau-de-bord/personnaliser.md).
+
+`Enregistrer` écrit les changements de pièce, puis les trois ordres ; `Annuler` ferme sans rien
+changer.
+
+## Pages liées
+
+* [Pièces](pieces.md)
+* [Équipements](equipements/index.md)
+* [Groupes](groupes/index.md)
+* [Télécommande virtuelle](telecommande-virtuelle.md)
+* [Plannings](plannings.md)
+* [Tableau de bord](../tableau-de-bord/index.md)

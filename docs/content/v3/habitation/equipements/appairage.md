@@ -1,72 +1,120 @@
 # Appairage et sens de rotation
 
-L'appairage consiste à **enregistrer l'adresse de votre ESPSomfy-RTS dans la mémoire du moteur**.
-La procédure est identique à l'ajout d'une nouvelle télécommande physique.
+L'appairage **enregistre l'adresse d'ESPSomfy-RTS dans la mémoire du moteur**, comme on y ajoute
+une nouvelle télécommande. C'est la première étape de la [mise en service](mise-en-service.md) ;
+elle se refait à tout moment depuis la ligne **Appairage** de l'onglet
+[Réglages](fiche-equipement.md#mise-en-service) de la fiche.
 
-C'est la **première tâche** de la [mise en service](mise-en-service.md), et elle se refait à tout
-moment depuis la ligne **Appairage** du bloc **Mise en service** de la fiche de l'équipement.
-Il n'y a plus d'assistant d'appairage séparé : c'est la même tâche, dans la même fenêtre.
+!!! important "Le va-et-vient est le seul retour du moteur"
 
-!!! important "Le « jog » est votre seul indicateur"
+    Les moteurs RTS ne renvoient aucune confirmation. Le seul signe qu'une opération a réussi est
+    un **bref va-et-vient** de l'équipement.
 
-    Les moteurs ne renvoient aucune confirmation numérique. La seule façon de savoir si
-    l'opération a réussi est d'observer l'équipement faire un **bref va-et-vient** (le « jog »).
+## Appairer { #appairer }
 
-## Appairer
+Dans l'assistant, l'étape **Appairage du moteur** tient en deux tuiles : *Le moteur n'obéit
+qu'aux télécommandes qu'il connaît. On va lui apprendre à reconnaître ESPSomfy-RTS en deux temps :
+d'abord en ouvrant sa mémoire, puis depuis cet écran.* Depuis la fiche, la fenêtre **Appairage**
+suit les mêmes deux étapes, l'une après l'autre.
 
-1. **Ouvrez la mémoire du moteur.** Sur une télécommande **déjà appairée** (celle que vous venez
-   d'utiliser pendant la création, si vous en avez signalé une), maintenez la touche **Prog**,
-   souvent au dos, jusqu'à ce que l'équipement fasse un bref va-et-vient.
-   La mémoire reste ouverte **environ 2 minutes** : rien ne presse.
-2. Cliquez sur **Il a fait un va-et-vient**.
-3. Appuyez sur **PROG** : ESPSomfy-RTS se présente au moteur, qui doit **refaire un
-   va-et-vient**.
-4. L'assistant demande **« Qu'a fait l'équipement ? »** : *Il a fait un va-et-vient*, ou *Rien*.
+1. **Ouvrir la mémoire du moteur.** Sur la télécommande que vous venez d'utiliser à la création, ou
+   sur une télécommande qui pilote déjà cet équipement, maintenez la touche **Prog** (souvent au
+   dos) jusqu'à ce que l'équipement fasse un bref va-et-vient. *Le moteur passe alors en mode
+   programmation pendant environ 2 minutes, le standard RTS : prenez votre temps.* Puis `Il a fait
+   un va-et-vient`.
+2. **Appairer depuis cet écran.** *Maintenez le bouton Prog ci-dessous environ une seconde :
+   l'équipement doit refaire un va-et-vient.* Le bouton se maintient enfoncé, comme sur une vraie
+   télécommande. L'assistant demande alors **Qu'a fait l'équipement ?** : `Il a fait un
+   va-et-vient` ou `Rien`.
 
-Si l'équipement **ne bouge pas** : la mémoire s'est peut-être refermée, ou l'appui était trop
-court. **Réessayer PROG** en le maintenant une seconde. Si rien ne bouge toujours, **Rouvrir la
-mémoire** avec la télécommande d'origine, et recommencez.
+Si l'équipement ne bouge pas : *Pas de panique : la mémoire s'est peut-être refermée, ou l'appui
+était trop court. Maintenez Prog un peu plus longtemps. Toujours rien ? Rouvrez la mémoire avec
+votre télécommande, puis recommencez.* `Réessayer Prog` ou `Rouvrir la mémoire`.
 
-!!! warning "Soyez honnête avec l'assistant"
+### Porte de garage, portail, interrupteur { #selon-la-notice }
 
-    N'indiquez pas que l'équipement a bougé s'il ne l'a pas fait : vous devriez passer par un
-    désappairage pour repartir proprement.
+Ces équipements ne répondent pas toujours par un va-et-vient : l'assistant s'en remet à leur
+notice. Pour un interrupteur, il parle du **récepteur** plutôt que du moteur (**Appairage du
+récepteur**).
 
-!!! note "Le va-et-vient est une bascule"
+1. *Ouvrez sa mémoire comme l'indique sa notice : selon les modèles, avec la touche Prog d'une
+   télécommande qui le pilote déjà, ou avec un bouton sur l'équipement lui-même.* *Elle reste en
+   général ouverte 2 minutes : sa notice donne la durée exacte.* Puis `La mémoire est ouverte`.
+2. *Maintenez le bouton Prog ci-dessous environ une seconde. L'équipement confirme comme
+   l'indique sa notice.* **L'équipement a-t-il confirmé ?** `Il a confirmé` ou `Rien`.
 
-    L'appairage et le désappairage utilisent **la même commande**. Si l'équipement fait plus
-    d'un va-et-vient, vous venez probablement de supprimer le lien au lieu de le créer.
+Un équipement relié par relais (`IO-Relay`, `IO_Remote`) n'a pas de radio : il n'a pas d'étape
+d'appairage.
+
+![Fenêtre Appairage, ouverte depuis la fiche](v3/img/equipements-tache-appairage){ .on-glb }
+
+!!! warning "Un seul va-et-vient à chaque fois"
+
+    L'appairage et le désappairage passent par la **même commande**. Si l'équipement fait plus d'un
+    va-et-vient, vous venez peut-être de retirer l'adresse au lieu de l'ajouter. Et ne répondez pas
+    `Il a fait un va-et-vient` s'il n'a pas bougé : il faudrait ensuite désappairer pour repartir
+    proprement.
 
 !!! tip "La distance est rarement en cause"
 
-    La portée de l'appareil est impressionnante (150 à 200 mètres sans obstacles ni
-    interférences). Si l'appairage échoue, c'est le plus souvent que le mode programmation du
-    moteur s'est refermé trop vite.
+    Si l'appairage échoue, c'est le plus souvent que la mémoire du moteur s'est refermée trop vite,
+    pas que l'appareil est trop loin.
 
-## Désappairer
+## Désappairer { #desappairer }
 
-Depuis la ligne **Appairage** d'un équipement déjà appairé, la tâche montre son état d'abord, avec
-**refaire** et **désappairer**. Le désappairage suit le même chemin, dans la **même fenêtre** :
+Sur un équipement appairé, la fenêtre **Appairage** s'ouvre sur **Appairage fait** : *Appairé : le
+moteur reconnaît ESPSomfy-RTS.* — *Refaites l'appairage si l'équipement ne répond plus ;
+désappairez-le avant de le retirer ou de le donner.* Elle propose `Refaire l'appairage` et
+`Désappairer`.
 
-1. Ouvrez la mémoire du moteur avec une télécommande existante (**Prog** jusqu'au va-et-vient).
-2. Appuyez sur **PROG** dans l'assistant : le signal de désappairage part vers l'équipement.
+**Désappairage** suit le même geste : *Le moteur oublie l'adresse d'ESPSomfy-RTS ; les autres
+télécommandes restent appairées.*
 
-## Sens de rotation
+1. Ouvrez la mémoire du moteur avec une télécommande appairée (**Prog** jusqu'au va-et-vient), puis
+   `Il a fait un va-et-vient`.
+2. **Envoyer le désappairage** : `Prog`, puis `Il a fait un va-et-vient`.
 
-Juste après l'appairage, la tâche **Sens de rotation** vérifie que l'équipement part dans le bon
-sens.
+L'équipement repasse *Non appairé*, et la ligne **Appairage** de la fiche redevient à faire.
 
-1. Appuyez sur la commande demandée (par exemple **Monter**) et **regardez l'équipement**.
-2. S'il fait le contraire, cliquez sur **L'inverse** : les commandes sont inversées, et
-   l'assistant vous fait **vérifier** que c'est bon.
-3. S'il **n'a pas réagi** du tout, l'appairage n'a probablement pas pris : **Retester**, ou
-   **Refaire l'appairage**.
+## Mode expert { #mode-expert }
 
-Le sens se lit ensuite sur la fiche : **Sens normal** ou **Sens inversé**. **Inverser le sens**
-est possible à tout moment, sans réappairer.
+Le menu ⋮ de la fenêtre (ou de la colonne de l'assistant) bascule entre `Mode guidé` et `Mode
+expert`. En mode expert, la fenêtre ne garde que deux boutons : `Prog` et `Il a refait un
+va-et-vient` (*Le second va-et-vient est le seul retour du moteur : ce bouton l'enregistre.*). *Prog
+envoyé* confirme chaque appui. Le choix est retenu par le navigateur.
 
-### Pour un interrupteur : le test de commande
+## Sens de rotation { #sens-de-rotation }
 
-Un interrupteur n'a pas de sens de rotation : la tâche devient un **test de commande**.
-Appuyez sur le bouton (**Mettre en marche**, **Allumer**, **Activer**, selon ce que vous avez
-choisi) et regardez l'équipement : *Il a réagi*, ou *Rien ne s'est passé*.
+Juste après l'appairage, l'étape **Sens de rotation** vérifie que l'équipement part dans le bon
+sens. *Si l'équipement part dans le mauvais sens, inutile de le réappairer : « L'inverse » corrige
+le sens, et il se change à tout moment depuis sa fiche.*
+
+1. *Appuyez sur **Monter** et regardez l'équipement.* (`Ouvrir` pour une porte ou un rideau,
+   `Replier` pour un store banne.) `■ Arrêter` l'arrête.
+2. **Qu'a fait l'équipement ?** `Il est monté` (ou `Il s'est ouvert`, `Il s'est replié`) termine
+   l'étape. `L'inverse` inverse les commandes, les enregistre aussitôt, et fait refaire le test :
+   *Les commandes ont été inversées. Vérifions que c'est bon maintenant.*
+3. `Rien` : *L'équipement n'a pas réagi : l'appairage n'a probablement pas pris.* `Retester`, ou
+   `Refaire l'appairage`.
+
+La ligne affiche ensuite **Sens normal** ou **Sens inversé**. Rouverte depuis la fiche, l'étape
+propose `Inverser le sens` et `Retester`. Le même réglage existe dans l'onglet Réglages, ligne
+**Commandes inversées**.
+
+Pour un store vénitien à orientation seule, l'étape s'appelle **Sens des lames** : on teste
+`Ouvrir les lames`, et la réponse est `Les lames se sont ouvertes`.
+
+### Test de commande { #test-de-commande }
+
+Une porte ou un portail à une touche, et un interrupteur, n'ont pas de sens : l'étape devient un
+**Test de commande**. *Appuyez sur le bouton et regardez l'équipement.* Le bouton s'appelle
+`Actionner`, ou, pour un interrupteur, selon ce qu'il commande : `Mettre en marche`, `Allumer`,
+`Ouvrir`, `Activer`. Puis `Rien ne s'est passé`, ou `Il a réagi` (`C'est allumé`…). La ligne
+affiche ensuite **répond**.
+
+## Pages liées
+
+* [Mise en service d'un équipement](mise-en-service.md)
+* [La fiche d'un équipement](fiche-equipement.md)
+* [Télécommande virtuelle](../telecommande-virtuelle.md) : sa touche **Prog** sert aussi à appairer
+* [Groupes](../groupes/fiche-du-groupe.md#associer) : appairer un équipement à un groupe

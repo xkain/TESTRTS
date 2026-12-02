@@ -1,10 +1,11 @@
 # Groupes
 
-Un groupe commande plusieurs équipements d'un seul geste. La page **Groupes** les liste, permet
-d'en créer et ouvre la fiche de chacun. Elle se lit en un bandeau, une barre d'outils et une liste
-de tuiles.
-
-![Page Groupes](v3/img/groupes-page){ .on-glb }
+Un groupe commande plusieurs équipements d'un seul geste. Les groupes se voient sur la page
+[Habitation](../index.md), dans leur pièce ou sous **Toute la maison** s'ils n'en ont pas, ou en
+liste à plat avec le filtre **Groupes**. Chacun y nomme les équipements qu'il commande. Un clic sur
+un groupe ouvre sa [fiche](fiche-du-groupe.md). On en crée par `Ajouter` › `Ajouter Groupe`, ou par
+la ligne `Ajouter ici` d'une pièce : l'assistant [Créer un groupe](creer-un-groupe.md) s'ouvre
+alors.
 
 ## Ce qu'est un groupe { #principe }
 
@@ -35,82 +36,9 @@ ne peut pas être supprimé : retirez-le d'abord du groupe.
 
 **14 groupes** au plus. Un groupe peut réunir tous vos équipements.
 
-## Le bandeau
+## Supprimer un groupe { #supprimer }
 
-Le bandeau est à gauche sur ordinateur, en haut de la page sur tablette et téléphone (sous
-1000 px).
-
-| Élément | Contenu |
-|---|---|
-| **Surtitre** | *Habitation* |
-| **Titre** | **Groupes** |
-| **Description** | *Un groupe commande plusieurs équipements d'un seul geste, avec sa propre adresse radio.* |
-| **Jauge** | les groupes créés, *n sur 14*, et *N places libres* (*1 place libre* au singulier), avec une barre de remplissage, orange quand les 14 places sont prises |
-| **Aide** | le bouton **?** (*Aide sur cette page*) ouvre cette page de documentation |
-
-Tant que la liste est vide, les outils et le menu ⋮ du bandeau sont masqués.
-
-Ce que montre le bandeau dépend de l'écran :
-
-| Écran | Bandeau | Outils (recherche, tri, filtre) |
-|---|---|---|
-| **Ordinateur** | surtitre, titre, description, jauge complète | barre au-dessus de la liste ; le filtre est derrière un bouton ⋮ (`Filtrer`) au bout de la barre |
-| **Tablette** (768 à 999 px) | sur une ligne : icône, titre et jauge ; surtitre et description masqués | comme sur ordinateur |
-| **Téléphone** (sous 768 px) | icône, jauge réduite à *n sur 14* (sans les places libres) et un bouton ⋮ (`Rechercher et trier`) ; le titre est masqué | dans le panneau qu'ouvre le ⋮ du bandeau : recherche, **Trier**, puis les filtres à plat |
-
-Une pastille sur le ⋮ signale qu'un réglage masque une partie de la liste : sur le ⋮ du bandeau
-(téléphone) quand une recherche ou un filtre est actif, sur le ⋮ `Filtrer` (ordinateur, tablette)
-quand un filtre autre que **Toutes** est choisi.
-
-## Rechercher, trier, filtrer { #outils }
-
-| Outil | Effet |
-|---|---|
-| **Recherche** (*Rechercher un groupe…*) | garde les groupes dont le nom, la pièce ou le nom d'un membre contient le texte tapé |
-| **Tri** `A → Z` | une seule liste, dans l'ordre alphabétique des noms |
-| **Tri** `Par pièce` | les groupes rangés sous un intertitre par pièce (nom de la pièce, nombre de groupes), pièces dans l'ordre du tableau de bord, Accueil en tête ; sous chaque pièce, l'ordre alphabétique. Sans aucune pièce créée, pas d'intertitre |
-| **Filtre** **Pièces** | `Toutes`, puis chaque pièce qui contient au moins un groupe, chacune avec son nombre |
-
-Le tri choisi est retenu par le navigateur. Par défaut, c'est `A → Z`. Un second clic sur le
-filtre actif revient à `Toutes`.
-
-Si la recherche et le filtre ne laissent rien, la liste affiche **Rien ne correspond** — *Videz la
-recherche ou choisissez un autre filtre.* — et un bouton `Tout afficher` qui efface les deux.
-
-## La liste { #liste }
-
-### Liste vide
-
-Sans aucun groupe, la page affiche **Aucun groupe pour l'instant** — *Réunissez plusieurs
-équipements dans un groupe pour les commander d'un seul geste.* — et la seule tuile d'ajout.
-
-### La tuile d'ajout
-
-Toujours en tête de liste : `Ajouter Groupe`, avec *Choisissez ensuite ses équipements* (ce
-sous-titre est masqué sur téléphone). Elle ouvre l'assistant
-[Créer un groupe](creer-un-groupe.md).
-
-| Cas | Ce qui se passe |
-|---|---|
-| Les 14 groupes existent déjà | la tuile est grisée |
-| Aucun équipement n'existe | l'assistant s'ouvre, mais s'arrête au choix des équipements : *Aucun équipement à ajouter : créez d'abord un équipement.* |
-
-### La tuile d'un groupe
-
-| Zone | Contenu |
-|---|---|
-| **Icônes** | celles du type des trois premiers membres, suivies de *+n* au-delà ; l'icône des groupes tant qu'il n'a aucun membre |
-| **Menu ⋮** (**Options**) | `Supprimer` |
-| **Nom** | le nom du groupe, et dessous le nombre de membres : *n équipement(s)* |
-| **Pied** | la pièce du groupe (*Accueil* s'il n'est rangé nulle part) et son ID radio |
-
-Un clic sur la tuile ouvre la [fiche du groupe](fiche-du-groupe.md). Si une autre fiche a des
-modifications non enregistrées, l'interface demande d'abord confirmation.
-
-### Supprimer un groupe { #supprimer }
-
-`Supprimer`, dans le menu ⋮ de la tuile, fait la même chose que le bouton
-`Supprimer le groupe…` de la fiche :
+Par `Supprimer le groupe…`, dans la tuile **Zone sensible** de sa fiche :
 
 | Cas | Ce qui se passe |
 |---|---|
@@ -128,6 +56,7 @@ groupe ne supprime pas ses équipements.
 
 ## Pages liées
 
+* [Habitation](../index.md)
 * [Équipements](../equipements/index.md)
 * [Pièces](../pieces.md)
 * [Plannings](../plannings.md)

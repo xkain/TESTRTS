@@ -1,6 +1,7 @@
 # Créer un groupe
 
-La tuile `Ajouter Groupe` de la page [Groupes](index.md) ouvre l'assistant **Créer un groupe**. Il
+Sur la page [Habitation](../index.md), `Ajouter` › `Ajouter Groupe`, ou la ligne `Ajouter ici`
+d'une pièce, ouvre l'assistant **Créer un groupe**, déjà réglé sur cette pièce dans le second cas. Il
 mène en quatre étapes du nom du groupe à l'appairage de chacun de ses équipements, puis à ses
 options. Le groupe est **créé dès la fin de la deuxième étape** : l'appairage a besoin de son
 adresse.

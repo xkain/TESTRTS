@@ -165,19 +165,21 @@ nav:
           - Page d'accueil: v3/accueil.md
           - Personnaliser le tableau de bord: v3/tableau-de-bord/personnaliser.md
       - Habitation:
+          - v3/habitation/index.md
+          - Pièces: v3/habitation/pieces.md
           - Équipements:
               - v3/habitation/equipements/index.md
               - Mise en service d'un équipement: v3/habitation/equipements/mise-en-service.md
               - Appairage et sens de rotation: v3/habitation/equipements/appairage.md
               - Temps de course et lames: v3/habitation/equipements/calibration.md
+              - La fiche d'un équipement: v3/habitation/equipements/fiche-equipement.md
               - Télécommandes liées: v3/habitation/equipements/liaison-telecommande.md
-              - Télécommande virtuelle: v3/habitation/equipements/telecommande-virtuelle.md
           - Groupes:
               - v3/habitation/groupes/index.md
               - Créer un groupe: v3/habitation/groupes/creer-un-groupe.md
               - La fiche d'un groupe: v3/habitation/groupes/fiche-du-groupe.md
-          - Pièces: v3/habitation/pieces.md
-          - Plannings: v3/habitation/plannings.md
+          - Télécommande virtuelle: v3/habitation/telecommande-virtuelle.md
+      - Plannings: v3/habitation/plannings.md
       - Domotique:
           - v3/domotique/index.md
           - Home Assistant: v3/domotique/home-assistant/index.md

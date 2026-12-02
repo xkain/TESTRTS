@@ -4,53 +4,81 @@ Pour afficher une **position juste**, ESPSomfy-RTS doit connaître la **durée d
 complète**. On la **chronomètre ensemble** : vous lancez, vous cliquez quand l'équipement arrive
 en butée.
 
-Ces mesures sont des tâches de la [mise en service](mise-en-service.md). Elles se refont une par
-une depuis le bloc **Mise en service** de la fiche de l'équipement : il n'existe plus de
-commutateur Assistant / Manuel ni d'assistant de calibration séparé.
+Ces mesures sont des étapes de la [mise en service](mise-en-service.md). Elles se refont une par
+une depuis l'onglet [Réglages](fiche-equipement.md#mise-en-service) de la fiche, dans une fenêtre à
+elles.
 
 !!! tip "Placez-vous bien"
 
-    Placez-vous de façon à **bien voir l'équipement du début à la fin** de la course.
+    *Placez-vous de façon à bien voir l'équipement du début à la fin.*
 
-## Temps de course
+## Temps de course { #temps-de-course }
 
-La tâche **Temps de course** mesure la montée et la descente (ou l'ouverture et la fermeture,
-le déploiement et le repli, selon le type d'équipement).
+L'étape mesure la montée et la descente, ou l'ouverture et la fermeture, le repli et le
+déploiement, selon le type. Deux cases en tête affichent les deux temps au fur et à mesure.
 
-1. L'équipement doit être **complètement fermé** (ou ouvert, selon le sens qui vous est demandé).
-2. Cliquez sur **Démarrer**, puis sur le bouton de fin **dès que l'équipement arrive en butée**.
-3. Faites la même chose dans l'**autre sens** : **Mesurer : descente**, par exemple.
-4. **Valider les temps**.
+1. `Commencer`.
 
-**Annuler la mesure** interrompt un chrono en cours. Si vous **connaissez déjà les temps**, le
-bouton **Je connais déjà les temps** permet de les saisir directement : de **0,5 à 180 secondes**.
-Sous les deux temps, deux réglages fins se règlent par **Oui** / **Non** : **Tassement des lames**
-(volet roulant seulement) et **Vitesse variable** (store enrouleur, store banne et volet roulant).
-Sur **Oui**, leurs champs apparaissent ; ils sont décrits ci-dessous.
+    ![Temps de course : l’introduction](v3/img/calibration-course-1){ .on-glb }
 
-Une fois fait, la ligne affiche les temps mesurés ; **Mesurer à nouveau** ou **Modifier les
-temps** les reprennent.
+2. L'équipement doit être **complètement fermé** : `Descendre d'abord` l'y amène. `Démarrer`,
+    puis `L'équipement est ouvert` **dès qu'il arrive en butée**.
 
-### Le tassement des lames
+    ![Temps de course : la montée chronométrée](v3/img/calibration-course-2){ .on-glb }
 
-Pour un **volet roulant**, après la mesure, l'assistant demande : **« Les lames se tassent-elles en
-fin de fermeture ? »**
+3. Le temps s'affiche, ajustable de ± 0,1 s si le clic est parti trop tôt ou trop tard. `Refaire`,
+    ou `Mesurer : descente`.
 
-Sur beaucoup d'équipements, à la fin de la descente, le moteur continue quelques secondes une
-fois le bas posé : **les lames se tassent** et les jours entre elles se ferment. Au début de la
-montée, c'est l'inverse : **les lames se détassent** d'abord, puis le bas décolle. Pendant ce
-temps, la position affichée ne bouge pas. Le mesurer permet d'arrêter l'équipement à la bonne
-hauteur quand vous lui demandez une position. Si les lames restent espacées une fois en bas, il
-n'y a rien à mesurer.
+    ![Temps de course : la montée mesurée](v3/img/calibration-course-3){ .on-glb }
 
-- **Non, terminer** : aucun tassement n'est enregistré.
-- **Oui, le mesurer** : on refait chaque sens, **en deux temps**.
-    - Pour la **montée** : cliquez une première fois **quand les lames ont fini de se détasser et
-      que le bas décolle**, puis une seconde fois quand il arrive en butée.
-    - Pour la **descente** : cliquez une première fois **quand le bas se pose et que les lames
-      commencent à se tasser**, puis une seconde fois **quand le moteur s'arrête**.
-    - **Pas de tassement dans ce sens** si le moteur s'arrête en même temps que l'équipement se
+4. Même chose dans l'autre sens, puis `Suivant`.
+
+    ![Temps de course : les deux sens mesurés](v3/img/calibration-course-4){ .on-glb }
+
+Pendant le chrono, `Annuler la mesure` arrête l'équipement, et `Je connais les temps : les saisir`
+passe à la saisie. Une durée de moins de 0,5 s ou de plus de 180 s est refusée : *Durée trop
+courte pour un mouvement réel -- mesure ignorée, recommencez.*
+
+Si vous **connaissez déjà les temps**, `Je connais déjà les temps`, dès l'introduction, ouvre la
+saisie : de **0,5 à 180 secondes** par sens. Sous les deux temps, deux réglages fins se règlent
+par `Oui` / `Non` : **Tassement des lames** (type Volet) et **Vitesse variable** (Volet, Store
+enrouleur, Store banne). Sur `Oui`, leurs champs apparaissent ; ils sont décrits ci-dessous.
+`Valider` enregistre.
+
+![Temps de course : la saisie des temps, avec tassement et vitesse variable](v3/img/calibration-course-5){ .on-glb }
+
+Rouverte depuis la fiche, l'étape montre les temps enregistrés, avec `Modifier les temps`, `Mesurer
+à nouveau` et, si le type s'y prête, `Réglage fin : vitesse variable`. Les mêmes temps se
+corrigent aussi directement dans la tuile [Temps de course](fiche-equipement.md#temps-de-course) de
+la fiche.
+
+### Le tassement des lames { #le-tassement-des-lames }
+
+Pour un équipement de type **Volet**, après la mesure, l'assistant demande : **Les lames se
+tassent-elles en fin de fermeture ?**
+
+Sur beaucoup d'équipements, à la fin de la descente, le moteur continue quelques secondes une fois
+le bas posé : **les lames se tassent** et les jours entre elles se ferment. Au début de la montée,
+c'est l'inverse : **les lames se détassent** d'abord, puis le bas décolle. Pendant ce temps, la
+position affichée ne bouge pas. *Le mesurer permet d'arrêter l'équipement à la bonne hauteur quand
+vous lui demandez une position.* Si les lames restent espacées une fois en bas, il n'y a rien à
+mesurer.
+
+![Tassement des lames : la question](v3/img/calibration-tassement-1){ .on-glb }
+
+* `Non, terminer` : aucun tassement n'est enregistré.
+* `Oui, le mesurer` : on refait chaque sens, **en deux temps**.
+    * Pour la **montée** : un premier clic, `Le bas décolle`, **quand les lames ont fini de se
+      détasser**, puis un second quand il arrive en butée.
+    * Pour la **descente** : un premier clic, `Le bas se pose`, **quand les lames commencent à se
+      tasser**, puis un second, `Le moteur s'est arrêté`.
+    * `Pas de tassement dans ce sens` si le moteur s'arrête en même temps que l'équipement se
       pose.
+
+    ![Tassement des lames : la montée, premier repère posé](v3/img/calibration-tassement-2){ .on-glb }
+
+* `Valider les temps` enregistre. La ligne de la fiche affiche alors *tassement 1,2 s* à côté
+  du temps concerné.
 
 ### La vitesse variable { #vitesse-variable }
 
@@ -59,56 +87,75 @@ fixe, mais **plus le rouleau est gros, plus l'équipement va vite**. Il descend 
 et ralentit en approchant du bas ; à la montée, il démarre lentement et accélère. Avec une vitesse
 supposée constante, une consigne à 50 % l'arrête trop bas.
 
-Pour un **store enrouleur**, un **store banne** ou un **volet roulant**, l'assistant pose une
-dernière question, **facultative** : **« Réglage fin : sa vitesse change-t-elle en cours de
-route ? »**
+Pour un **Volet**, un **Store enrouleur** ou un **Store banne**, l'assistant pose une dernière
+question, **facultative** : **Réglage fin : sa vitesse change-t-elle en cours de route ?**
 
-- **Non, terminer** : la vitesse reste supposée constante.
-- **Oui, la mesurer** : on chronomètre le **passage à mi-course** dans chaque sens.
-    - Partez d'une butée (**fermé** pour la montée, **ouvert** pour la descente), cliquez sur
-      **Démarrer**, puis sur **À mi-course** quand l'équipement a parcouru **la moitié de sa
-      course**. Il continue ensuite jusqu'en butée.
-    - Ajustez le repère de ± 0,1 s si besoin, puis passez à l'autre sens.
+![Vitesse variable : la question](v3/img/calibration-vitesse-1){ .on-glb }
+
+* `Non, terminer` : la vitesse reste supposée constante.
+* `Oui, la mesurer` : on chronomètre le **passage à mi-course** dans chaque sens.
+    * Partez d'une butée (**fermé** pour la montée, **ouvert** pour la descente), `Démarrer`,
+      puis `À mi-course` quand l'équipement a parcouru **la moitié de sa course**. Il continue
+      ensuite jusqu'en butée.
+    * Ajustez le repère de ± 0,1 s si besoin, `Mi-course : descente`, puis `Valider les temps`.
+
+    ![Vitesse variable : la montée chronométrée jusqu’à mi-course](v3/img/calibration-vitesse-2){ .on-glb }
 
 Une seule mesure par sens suffit : ESPSomfy-RTS en déduit la courbe complète, et la position
 affichée suit le vrai rythme de l'équipement sur toute la course.
 
-Ce réglage se reprend **à tout moment** : la ligne **Temps de course** de la fiche affiche
-« vitesse variable » quand il est réglé, et le lien **Réglage fin : vitesse variable** rouvre la
-question avec trois choix : **Mesurer à nouveau**, **Valider**, ou **Revenir à une vitesse
-constante**. En saisie manuelle, ce sont les champs **Mi-course montée** et **Mi-course
-descente**, en secondes depuis le départ du moteur en butée.
+Le réglage se reprend **à tout moment** par `Réglage fin : vitesse variable` : la question revient
+avec la mi-course réglée (*Mi-course réglée : 12,4 s / 10,1 s*) et trois choix : `Mesurer à
+nouveau`, `Valider`, ou `Revenir à une vitesse constante`. En saisie manuelle, ce sont les champs
+**Mi-course montée (s)** et **Mi-course descente (s)**, en secondes depuis le départ du moteur en
+butée. La ligne de la fiche affiche alors *vitesse variable*.
 
 !!! note "Mi-course et tassement"
 
-    Sur un volet roulant qui a un tassement, le chrono de la montée part toujours du démarrage du
-    moteur : le temps de détassement est compris dans la mesure, ESPSomfy-RTS le retire lui-même.
-    Le passage à mi-course doit tomber **après** ce temps et **avant** l'arrivée en butée.
+    Sur un volet qui a un tassement, le chrono de la montée part toujours du démarrage du moteur :
+    le temps de détassement est compris dans la mesure, ESPSomfy-RTS le retire lui-même. Le
+    passage à mi-course doit tomber **après** ce temps et **avant** l'arrivée en butée, sinon :
+    *Le passage à mi-course doit tomber pendant le mouvement : après le détassement des lames et
+    avant l'arrivée en butée.*
 
 ## Orientation des lames { #orientation-des-lames }
 
-Pour un **store vénitien**, la tâche **Orientation des lames** mesure le temps que mettent les
-lames à pivoter **complètement, dans chaque sens** (*ouverture des lames*, *fermeture des
-lames*).
+Pour un **store vénitien** qui oriente ses lames, l'étape **Orientation des lames** mesure le temps
+qu'elles mettent à pivoter complètement, dans chaque sens : **Ouverture des lames** et
+**Fermeture des lames**.
+
+![Orientation des lames : la mesure de l’ouverture](v3/img/calibration-lames-1){ .on-glb }
+
+1. Les lames doivent être **complètement fermées** : `Fermer les lames d'abord` les y amène.
+   `Démarrer`, puis `Arrêter` **dès que les lames sont à plat**.
+2. Puis l'inverse : `Mettre les lames à plat d'abord`, `Démarrer`, et `Arrêter` **dès que les
+   lames sont complètement fermées**.
 
 Pour un store à **moteur unique (intégré)**, le moteur fait pivoter les lames **avant** de
-déplacer le store : on mesure combien dure ce pivotement, dans chaque sens.
+déplacer l'équipement : on clique **dès que les lames s'arrêtent de bouger et que l'équipement
+commence à se déplacer**. `Je connais déjà les temps` permet de les saisir.
 
 Un store à **orientation seule** n'a pas de course : seule cette mesure est faite.
 
 ## Ordre lames / course { #ordre-lames-course }
 
 Sur un store à **moteur unique (intégré)**, l'assistant doit savoir **ce qui bouge en premier** :
+*Certains moteurs à tilt intégré inclinent les lames avant de déplacer l'équipement, d'autres font
+l'inverse selon le sens.*
 
-1. Appuyez sur la commande demandée et **regardez ce qui bouge en premier**.
-2. Répondez : *Les lames ont pivoté*, ou *L'équipement s'est déplacé*.
-3. **Même chose dans l'autre sens.**
+![Ordre lames / course : la question](v3/img/calibration-ordre-1){ .on-glb }
 
-La ligne affiche ensuite « **lames d'abord** » ou « **course d'abord** ».
+1. *Appuyez sur **Monter** et regardez ce qui bouge **en premier**.* `■ Arrêter` l'arrête.
+2. **Qu'est-ce qui a bougé en premier ?** `Les lames ont pivoté`, ou `L'équipement s'est déplacé`.
+3. *Même chose dans l'autre sens.*
 
-## Modifier la mesure plus tard
+La ligne affiche ensuite **lames d'abord** ou **course d'abord**, pour chaque sens. Rouverte depuis
+la fiche, l'étape montre deux interrupteurs, **Inclinaison avant l'ouverture** et **Inclinaison
+avant la fermeture**, avec `Retester` et `Enregistrer`.
 
-Dans la fiche de l'équipement, le bloc **Mise en service** montre les temps enregistrés. Un
-clic sur une ligne rouvre sa tâche avec les valeurs actuelles : **Modifier les temps**, **Mesurer
-à nouveau**. Les temps ne sont plus des champs de la fiche : une **sauvegarde de la fiche
-n'écrase jamais** des temps mesurés.
+## Pages liées
+
+* [Mise en service d'un équipement](mise-en-service.md)
+* [La fiche d'un équipement](fiche-equipement.md)
+* [La position favorite](mise-en-service.md#position-favorite) : sa mesure demande les temps de
+  course

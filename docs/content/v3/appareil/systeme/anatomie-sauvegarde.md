@@ -498,7 +498,7 @@ Un total de 17 types d'équipement :
 Ces 17 codes, et leurs valeurs numériques, sont ceux du format d'origine : seuls les
 libellés affichés par l'interface ont changé. Les codes 9 et 10 s'appelaient **Dry Contact**
 dans le format d'origine et **Contact sec** en v2 — voir
-[Types d'équipement disponibles](../../habitation/equipements/index.md#types-déquipement-disponibles).
+[Types d'équipement disponibles](../../habitation/equipements/index.md#types).
 
 ### Enregistrement Groupe
 

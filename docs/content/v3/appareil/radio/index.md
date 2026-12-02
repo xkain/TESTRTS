@@ -114,7 +114,8 @@ puis 380,85 kHz : 68 trames décodées sur 68 dans les deux cas, au même signal
 |---|---|
 | **Émission — vers vos équipements** | **Standard Somfy** : `433.42 MHz` (RTS, le plus courant) ou `433.92 MHz` (RTV), la fréquence sur laquelle ESPSomfy-RTS commande vos moteurs. `Réglages manuels` déplie la tuile suivante |
 | **Fréquence et puissance** *(réglages manuels)* | **Fréquence d'émission** (433,000 à 434,399 MHz) et **Puissance d'émission**, sur les 11 paliers du CC1101 : -30, -20, -15, -10, -6, 0, 5, 7, 10, 11 et 12 dBm |
-| **Comprendre l'émission** | ce que font ces deux réglages |
+| **Enchaînement des commandes** | **Délai entre deux équipements** : `Aucun`, `100 ms` (par défaut), `200 ms`, `300 ms`, `500 ms` ou `1000 ms`. *Plusieurs équipements commandés d'un coup partent l'un après l'autre, séparés par ce délai.* |
+| **Comprendre l'émission** | ce que font ces trois réglages |
 
 Un moteur ne se décale pas, ou très peu, avec les années : la fréquence d'émission reste d'ordinaire
 sur son standard. 10 dBm suffisent pour une maison. **Si un équipement éloigné obéit mal, montez
@@ -126,6 +127,23 @@ un peu dérivé. Abaissez alors légèrement la **Fréquence d'émission**, **pa
 fréquence sur laquelle émet la télécommande de ce moteur, que le
 [test des télécommandes](assistant-de-reglages.md) ou le [balayage](balayage-frequence.md) mesure.
 Essayez l'équipement après chaque pas.
+
+### Enchaînement des commandes { #enchainement }
+
+Home Assistant, un assistant vocal, des plannings à la même heure ou la commande de toute la
+maison peuvent demander plusieurs équipements en même temps. L'appareil n'a qu'une radio : il émet les ordres **un par un**, dans
+l'ordre où ils arrivent, et attend le **Délai entre deux équipements** avant de passer à un autre
+équipement. Deux ordres de suite au même équipement ne sont pas espacés ; un groupe, lui, part en
+une seule trame.
+
+Un **Arrêter** passe toujours en premier : il double les ordres en attente et annule ceux du même
+équipement qui n'étaient pas encore partis.
+
+**Si un équipement manque parfois un ordre envoyé à plusieurs, allongez le délai.** `Aucun`
+enchaîne les équipements sans pause.
+
+La file retient 32 ordres. Au-delà, les nouveaux ordres sont refusés, et la tuile le signale : *n
+commande(s) refusée(s) depuis le démarrage : trop d'ordres en attente.*
 
 ## Matériel { #hardware }
 

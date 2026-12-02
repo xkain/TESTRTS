@@ -1,84 +1,76 @@
 # Télécommandes liées
 
-Pour que ESPSomfy-RTS puisse suivre précisément la position de vos équipements, il doit
-« écouter » vos télécommandes physiques. Si vous ne liez pas vos télécommandes, l'interface
-affichera une position erronée dès que vous utiliserez un bouton réel.
+Un moteur RTS ne dit jamais où il est. Quand vous utilisez sa télécommande d'origine, ESPSomfy-RTS
+ne le sait que s'il **écoute** cette télécommande : sinon, la position affichée devient fausse au
+premier appui. Lier une télécommande à un équipement, c'est lui demander de suivre ses appuis. *Une
+télécommande liée continue de piloter l'équipement ; ESPSomfy-RTS l'écoute pour garder l'état
+affiché à jour.*
 
-La liaison se fait **depuis la fiche de l'équipement** (voir [Équipements](index.md)), ou dès la
-[mise en service](mise-en-service.md) : en créant l'équipement, vous pouvez cocher « l'associer
-à cet équipement » pour la télécommande que vous venez d'utiliser.
+On lie une télécommande dès la [mise en service](mise-en-service.md#telecommande), en cochant la
+case proposée quand elle a été entendue, ou plus tard depuis l'onglet
+[Télécommandes liées](fiche-equipement.md#remotes) de la fiche.
 
-Sur la fiche, dans le bloc **Mise en service**, une ligne **Télécommandes ou capteurs liés** porte :
+**15 télécommandes** au plus par équipement.
 
-- un **badge** avec le **nombre** de télécommandes déjà liées ;
-- le **dernier signal** connu, en dBm, **moyenné** quand plusieurs télécommandes sont liées.
+## Lier une télécommande { #lier }
 
-Un clic sur cette ligne ouvre la **liste des télécommandes liées**, avec un bouton pour en
-**lier une autre**.
+![Fenêtre Lier Télécommande](v3/img/equipements-tache-lier){ .on-glb }
 
-Vous pouvez lier jusqu'à **15 canaux** par équipement. Le compteur à côté du titre de la ligne
-indique combien de places sont prises ; une fois les 15 atteintes, l'assistant le signale et il
-faut en délier une pour en ajouter une autre.
+1. Dans l'onglet **Télécommandes liées** de la fiche, cliquez sur la tuile `Lier Télécommande`.
+   La fenêtre s'ouvre déjà **en écoute** : *Recherche en cours… Appuyez sur un bouton de la
+   télécommande à lier.*
+2. Appuyez sur une touche de la télécommande, près de l'appareil (**Monter** est la plus simple).
+3. Dès que le signal est entendu, la télécommande est liée et l'écoute s'arrête : *Télécommande
+   liée avec succès (signal : -63 dBm)*, avec son protocole, sa longueur de trame, son adresse et
+   son signal.
 
-!!! important "Important"
+| Résultat | Message |
+|---|---|
+| Rien entendu en 30 secondes | **Aucune télécommande entendue** — *Vérifiez sa pile ou rapprochez-vous de l'appareil, puis réessayez.* `Réessayer` |
+| Déjà liée à cet équipement | *Cette télécommande est déjà liée à cet équipement.* |
+| Liée aussi à un autre équipement | *Elle pilote aussi « nom » : une télécommande peut piloter plusieurs équipements.* La liaison se fait quand même |
+| 15 places prises | *Toutes les places de télécommande de cet équipement sont prises. Déliez-en une pour en ajouter une autre.* |
 
-    **Cas des groupes :** si vous avez une télécommande (par exemple une Telis 4 canaux) qui
-    commande plusieurs équipements en même temps, vous devez lier ce canal à **chaque
-    équipement** défini dans l'interface. Une télécommande peut piloter plusieurs équipements :
-    l'assistant le signale (« Elle pilote aussi *nom* »).
+Sous le résultat, la fenêtre liste les télécommandes déjà liées (*Télécommandes liées · n/15*), avec
+leur signal. `Lier une autre télécommande` relance l'écoute ; `Fermer` revient à la fiche.
 
-## Procédure de liaison
+!!! important "Une télécommande qui commande plusieurs équipements"
 
-1. **Ouvrez la liste** des télécommandes liées, puis cliquez sur **Lier une autre
-   télécommande** (le **+** de la ligne **Télécommandes ou capteurs liés**). **L'écoute démarre aussitôt.**
-2. **Appuyez sur un bouton** de votre télécommande réelle (le bouton **MONTER** est le plus
-   simple), près du boîtier.
-3. **Détection automatique** : dès que ESPSomfy-RTS entend le signal, il capture l'adresse de la
-   télécommande, l'ajoute à la liste, et l'écoute s'arrête d'elle-même.
+    Une télécommande à plusieurs canaux, ou un canal qui commande plusieurs équipements à la fois,
+    doit être liée à **chacun** de ces équipements dans l'interface. Sinon, seuls ceux qui
+    l'écoutent suivent ses appuis.
 
-Si aucune télécommande n'est entendue, vérifiez sa pile ou rapprochez-vous du boîtier, puis
-réessayez. Si la télécommande est **déjà liée à cet équipement**, l'assistant le dit.
+## Dans la fiche { #fiche }
 
-## La liste des télécommandes liées
+Chaque télécommande liée a sa tuile dans l'onglet **Télécommandes liées** : un nom à donner (*Émetteur
+1* par défaut), son adresse, l'interrupteur **Répéter**, son signal et son dernier code tournant.
+Le détail est dans [La fiche d'un équipement](fiche-equipement.md#remotes).
 
-Chaque télécommande liée apparaît sous forme de carte (*« Émetteur 1 »*, *« Émetteur 2 »*…),
-composée de :
+* **Répéter** demande à l'appareil de relayer cette télécommande, pour un moteur qui l'entend mal.
+  Les places du répéteur (7) sont communes à tout l'appareil : voir
+  [Répéteur](../../appareil/radio/index.md#repeater).
+* Le **signal** est celui du dernier appui entendu. L'appareil ne le garde pas après un
+  redémarrage : le navigateur affiche alors la dernière valeur qu'il a vue.
+* La ligne **Télécommande entendue** de l'onglet **Général** dit quand une télécommande liée a été
+  entendue pour la dernière fois.
 
-* l'**ADDR** et le **CODE** : l'adresse radio de la télécommande et son dernier code
-    tournant reçu depuis le dernier redémarrage du boîtier (`0` tant qu'aucun appui n'a été
-    entendu) ;
-* une icône **poubelle**, qui retire la télécommande de la liste ;
-* en dessous, séparée par un filet, la ligne **Signal** : la force du signal radio de cette
-    télécommande précise, en dBm — **mise à jour à chaque appui** sur un bouton de cette
-    télécommande, pratique pour repérer en direct une télécommande mal placée ou à portée
-    limite, sans attendre un problème de commande.
+`Délier de l'équipement`, dans le menu ⋮ d'une tuile, demande **Dissocier cette télécommande ?** —
+*« nom » ne suivra plus ses appuis. Le moteur, lui, continue de lui obéir.*
 
-Sur la fiche, la ligne **Télécommande entendue** (bloc Communication) indique **quand** une
-télécommande liée a été entendue pour la dernière fois, et la carte de l'équipement sur le
-tableau de bord le rappelle dans sa vue détaillée.
+## Les capteurs soleil et vent { #capteurs }
 
-## Liaison des capteurs (Linking Sensors)
+Un capteur Somfy (soleil, vent) commande le moteur par radio, comme une télécommande. Pour que la
+position affichée suive ce qu'il fait faire à l'équipement (*le vent souffle trop fort, le store
+remonte*), liez-le de la même façon : il faut seulement le faire émettre pendant l'écoute.
 
-Si vous possédez des capteurs automatiques (comme le capteur de soleil/vent **Soliris** ou
-le capteur de vent **Eolis**), vous devez également les lier à vos équipements, exactement
-comme s'il s'agissait d'une télécommande manuelle.
+* Faire tourner l'anémomètre rapidement (un sèche-cheveux fait l'affaire).
+* Couvrir puis découvrir le capteur solaire.
+* Appuyer brièvement sur la touche **Prog** du capteur, s'il en a une.
 
-Bien que ces capteurs n'envoient pas de commandes « bouton », l'ESPSomfy-RTS intercepte
-leurs signaux radio et les traduit en actions (ex : « Le vent souffle trop fort, le store
-remonte »). Sans cette liaison, votre interface ne saura pas que le store s'est replié par
-sécurité.
+## Pages liées
 
-**Procédure pour les capteurs :**
-
-La méthode est identique à celle d'une télécommande (**Lier Télécommande**), mais vous
-devez forcer le capteur à émettre un signal pendant que la fenêtre est en écoute.
-
-* **Options pour déclencher le signal :**
-    * Faire tourner l'anémomètre (le « moulinet ») rapidement (un sèche-cheveux ou un
-        souffleur de feuilles font l'affaire).
-    * Couvrir le capteur solaire pour simuler un changement de luminosité.
-    * Appuyer brièvement sur le bouton **PROG** du capteur s'il en possède un.
-
-Une fois que l'ESPSomfy-RTS entend le signal du capteur, la mise en écoute s'arrête
-d'elle-même et le capteur apparaît dans la liste des appareils liés.
-
+* [La fiche d'un équipement](fiche-equipement.md#remotes)
+* [Mise en service d'un équipement](mise-en-service.md#telecommande)
+* [Radio](../../appareil/radio/index.md) : le journal des trames et le répéteur
+* [Déclencheurs](../../domotique/declencheurs.md) : écouter une télécommande qui ne pilote aucun
+  équipement

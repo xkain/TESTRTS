@@ -36,7 +36,7 @@ Un clic sur la **zone supérieure** de la carte de groupe (l'icône ou le nom) l
 |---|---|
 | **Équipements associés au groupe** | un rang par membre : son **icône** (qui suit sa position en direct), son **nom** (avec une petite icône **soleil** si ce membre a le drapeau soleil activé), sa **barre de position** et son **pourcentage**. |
 | **Plannings** | les plannings du groupe, avec un bouton pour **en ajouter un rapidement** : voir [Plannification](../habitation/plannings.md) |
-| **Télécommande** | ouvre la [télécommande virtuelle](../habitation/equipements/telecommande-virtuelle.md) du groupe |
+| **Télécommande** | ouvre la [télécommande virtuelle](../habitation/telecommande-virtuelle.md) du groupe |
 | **Modifier** | ouvre la **page d'édition du groupe** : voir [Groupes](../habitation/groupes/index.md) |
 
 !!! note "La vue dépliée se referme au rechargement"
@@ -109,7 +109,7 @@ la referme. Comme pour un groupe, une carte dépliée se referme si la page se r
 
 | Ligne | Contenu |
 |---|---|
-| **Position favorite (My)** | la position enregistrée, avec un lien **Modifier** ; ou **Non définie** avec un lien **Définir**. Les deux ouvrent le panneau [Plus](#le-panneau-plus). Voir aussi [Position favorite](../habitation/equipements/mise-en-service.md#la-position-favorite-touche-my) |
+| **Position favorite (My)** | la position enregistrée, avec un lien **Modifier** ; ou **Non définie** avec un lien **Définir**. Les deux ouvrent le panneau [Plus](#le-panneau-plus). Voir aussi [Position favorite](../habitation/equipements/mise-en-service.md#position-favorite) |
 | **Inclinaison** | l'inclinaison actuelle, pour les stores à lames |
 | **Dernière commande envoyée** | quelle commande, et depuis quand (« il y a 36 s »), ou « aucune depuis le démarrage » |
 | **Capteurs** | l'état d'un capteur **soleil / vent** : *Soleil*, *Vent*, ou **Calme** |
@@ -121,7 +121,7 @@ Trois boutons terminent la carte :
 
 | Bouton | Effet |
 |---|---|
-| **Télécommande** | ouvre la [télécommande virtuelle](../habitation/equipements/telecommande-virtuelle.md) de l'équipement |
+| **Télécommande** | ouvre la [télécommande virtuelle](../habitation/telecommande-virtuelle.md) de l'équipement |
 | **Modifier** | ouvre la **page d'édition de l'équipement** : voir [Équipements](../habitation/equipements/index.md) |
 | **Plus** | ouvre le panneau d'options de la carte, décrit ci-dessous |
 
