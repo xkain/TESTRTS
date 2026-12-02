@@ -2182,7 +2182,7 @@
     "ERR_PIN_ETHERNET": "Pin setting in use for Ethernet Adapter. Output pins cannot be re-used.",
     "ERR_PIN_MOTOR": "Pin setting in use on another motor. Output pins cannot be re-used.",
     "ERR_PIN_UNUSABLE": "This pin cannot be used as an output. Pins 6 to 11 drive the internal flash memory, and input-only pins cannot control anything.",
-    "ERR_REMOTE_ADDRESS_IN_USE": "The ID is already used by another device or group. Each ID must be unique.",
+    "ERR_REMOTE_ADDRESS_IN_USE": "The ID is already used by a device, a group, a listened remote or a repeater. Each ID must be unique.",
     "ERR_LISTENER_ADDRESS": "Invalid remote address.",
     "ERR_LISTENER_FULL": "The list of listened remotes is full.",
     "ERR_LISTENER_REPEATER": "This remote is already set as a repeater.",

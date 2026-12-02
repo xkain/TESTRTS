@@ -543,6 +543,11 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
       if(strcmp(rec, "meta") != 0) { failed = true; break; }
       strlcpy(metaServerId, obj["serverId"] | "", sizeof(metaServerId));
       metaSeen = true;
+      // Les écoutes, relues après les équipements, se contrôlent contre le seul contenu restauré.
+      if(opts.shades) {
+        for(uint8_t i = 0; i < SOMFY_MAX_SHADES; i++) s->shades[i].clear();
+        for(uint8_t i = 0; i < SOMFY_MAX_GROUPS; i++) s->groups[i].clear();
+      }
       continue;
     }
     if(strcmp(rec, "settings") == 0) {
@@ -603,7 +608,7 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
     else if(strcmp(rec, "repeater") == 0) {
       if(opts.repeaters) {
         uint32_t addr = obj["address"] | (uint32_t)0;
-        if(addr != 0) {
+        if(addr != 0 && !s->findListener(addr)) {
           s->linkRepeater(addr);
           if(obj.containsKey("name")) s->renameRepeater(addr, obj["name"] | "");
         }

@@ -2182,7 +2182,7 @@
     "ERR_PIN_ETHERNET": "Pin déjà utilisée pour l'adaptateur Ethernet. Les broches de sortie ne peuvent pas être réutilisées.",
     "ERR_PIN_MOTOR": "Pin déjà utilisée pour un autre moteur. Les broches de sortie ne peuvent pas être réutilisées.",
     "ERR_PIN_UNUSABLE": "Cette broche ne peut pas servir de sortie. Les broches 6 à 11 pilotent la mémoire flash interne et les broches d'entrée seule ne peuvent rien commander.",
-    "ERR_REMOTE_ADDRESS_IN_USE": "L'ID est déjà utilisé par un autre équipement ou par un groupe. Chaque ID doit être unique.",
+    "ERR_REMOTE_ADDRESS_IN_USE": "L'ID est déjà utilisé par un équipement, un groupe, une télécommande écoutée ou un répéteur. Chaque ID doit être unique.",
     "ERR_LISTENER_ADDRESS": "Adresse de télécommande invalide.",
     "ERR_LISTENER_FULL": "La liste des télécommandes écoutées est pleine.",
     "ERR_LISTENER_REPEATER": "Cette télécommande est déjà déclarée comme répéteur.",

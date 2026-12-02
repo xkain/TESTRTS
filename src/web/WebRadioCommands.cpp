@@ -756,7 +756,11 @@ namespace WebRadioCommands {
       uint32_t address;
       char name[sizeof(somfy.repeaterNames[0])];
       if(!readListenerBody(request, address, name, sizeof(name))) return;
-      if(!somfy.linkRepeater(address))
+      bool known = false;
+      for(uint8_t i = 0; i < SOMFY_MAX_REPEATERS; i++) known |= somfy.repeaters[i] == address;
+      if(!known && somfy.isRemoteAddressInUse(address, 255, 255))
+        request->send(500, _encoding_json, "{\"status\":\"DATA\",\"desc\":\"Data Error.\", \"code\":-14}");
+      else if(!somfy.linkRepeater(address))
         request->send(500, _encoding_json, "{\"status\":\"DATA\",\"desc\":\"Data Error.\", \"code\":-18}");
       else {
         // linkRepeater() sert aussi au chargement de shades.cfg et ne marque donc rien à écrire.

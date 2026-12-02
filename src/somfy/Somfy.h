@@ -561,9 +561,10 @@ class SomfyShadeController {
     int8_t getMaxShadeOrder();
     int8_t getMaxGroupOrder();
     uint32_t getNextRemoteAddress(uint8_t shadeId);
-    // Adresses propres des équipements ET des groupes (pas les linkedRemotes), même domaine que
-    // getNextRemoteAddress(). exceptShadeId/exceptGroupId à 255 = l'appelant n'est pas de ce type.
+    // Adresses propres des équipements et des groupes, télécommandes écoutées et répéteurs (pas les
+    // linkedRemotes). exceptShadeId/exceptGroupId à 255 = l'appelant n'est pas de ce type.
     bool isRemoteAddressInUse(uint32_t address, uint8_t exceptShadeId, uint8_t exceptGroupId);
+    bool fixRemoteAddresses();
     SomfyShadeController();
     Transceiver transceiver;
     SomfyRoom *addRoom();

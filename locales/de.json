@@ -2182,7 +2182,7 @@
     "ERR_PIN_ETHERNET": "Pin-Einstellung wird bereits für den Ethernet-Adapter verwendet. Ausgangs-Pins können nicht mehrfach belegt werden.",
     "ERR_PIN_MOTOR": "Pin-Einstellung wird bereits an einem anderen Motor verwendet. Ausgangs-Pins können nicht mehrfach belegt werden.",
     "ERR_PIN_UNUSABLE": "Dieser Pin kann nicht als Ausgang verwendet werden. Die Pins 6 bis 11 steuern den internen Flash-Speicher, und reine Eingangspins können nichts steuern.",
-    "ERR_REMOTE_ADDRESS_IN_USE": "Die ID wird bereits von einem anderen Gerät oder einer Gruppe verwendet. Jede ID muss eindeutig sein.",
+    "ERR_REMOTE_ADDRESS_IN_USE": "Die ID wird bereits von einem Gerät, einer Gruppe, einer abgehörten Fernbedienung oder einem Repeater verwendet. Jede ID muss eindeutig sein.",
     "ERR_LISTENER_ADDRESS": "Ungültige Fernbedienungsadresse.",
     "ERR_LISTENER_FULL": "Die Liste der abgehörten Fernbedienungen ist voll.",
     "ERR_LISTENER_REPEATER": "Diese Fernbedienung ist bereits als Repeater eingerichtet.",

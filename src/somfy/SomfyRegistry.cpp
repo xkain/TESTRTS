@@ -380,18 +380,7 @@ uint8_t SomfyShadeController::groupCount() {
 }
 uint32_t SomfyShadeController::getNextRemoteAddress(uint8_t id) {
   uint32_t address = this->startingAddress + id;
-  uint8_t i = 0;
-  // The assumption here is that the max number of groups will
-  // always be less than or equal to the max number of shades.
-  while(i < SOMFY_MAX_SHADES) {
-    if((i < SOMFY_MAX_SHADES && this->shades[i].getShadeId() != 255 && this->shades[i].getRemoteAddress() == address) ||
-      (i < SOMFY_MAX_GROUPS && this->groups[i].getGroupId() != 255 && this->groups[i].getRemoteAddress() == address)) {
-      address++;
-      i = 0; // Start over we cannot share addresses.
-    }
-    else i++;
-  }
-  i = 0;
+  while(this->isRemoteAddressInUse(address, 255, 255)) address++;
   return address;
 }
 bool SomfyShadeController::isRemoteAddressInUse(uint32_t address, uint8_t exceptShadeId, uint8_t exceptGroupId) {
@@ -406,7 +395,33 @@ bool SomfyShadeController::isRemoteAddressInUse(uint32_t address, uint8_t except
     if(this->groups[i].getGroupId() == exceptGroupId) continue;
     if(this->groups[i].getRemoteAddress() == address) return true;
   }
+  for(uint8_t i = 0; i < SOMFY_MAX_LISTENERS; i++) {
+    if(this->listeners[i].address == address) return true;
+  }
+  for(uint8_t i = 0; i < SOMFY_MAX_REPEATERS; i++) {
+    if(this->repeaters[i] == address) return true;
+  }
   return false;
+}
+// Chargement et restauration ne passent pas par validateJSON : une sauvegarde d'avant le contrôle -14
+// ou éditée peut ramener un doublon. Le dernier porteur reçoit une adresse libre et repasse non
+// appairé ; le premier garde la sienne, que le moteur connaît.
+bool SomfyShadeController::fixRemoteAddresses() {
+  bool fixed = false;
+  for(int16_t i = SOMFY_MAX_SHADES + SOMFY_MAX_GROUPS - 1; i >= 0; i--) {
+    SomfyShade *shade = i < SOMFY_MAX_SHADES ? &this->shades[i] : nullptr;
+    SomfyRemote *r = shade ? (SomfyRemote *)shade : (SomfyRemote *)&this->groups[i - SOMFY_MAX_SHADES];
+    uint8_t sid = shade ? shade->getShadeId() : 255, gid = shade ? 255 : this->groups[i - SOMFY_MAX_SHADES].getGroupId();
+    if(sid == 255 && gid == 255) continue;
+    uint32_t addr = r->getRemoteAddress();
+    if(addr != 0 && addr <= 0xFFFFFF && !this->isRemoteAddressInUse(addr, sid, gid)) continue;
+    r->setRemoteAddress(this->getNextRemoteAddress(shade ? sid : gid));
+    if(shade) shade->paired = false;
+    Serial.printf("[CFG] %s %u: radio ID %lu duplicated or invalid, now %lu\n", shade ? "shade" : "group", shade ? sid : gid,
+      (unsigned long)addr, (unsigned long)r->getRemoteAddress());
+    fixed = true;
+  }
+  return fixed;
 }
 SomfyShade *SomfyShadeController::addShade(JsonObject &obj, int8_t &err) {
   err = 0;

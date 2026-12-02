@@ -2182,7 +2182,7 @@
     "ERR_PIN_ETHERNET": "Configuración de pin en uso para el adaptador Ethernet. Los pines de salida no pueden reutilizarse.",
     "ERR_PIN_MOTOR": "Configuración de pin en uso en otro motor. Los pines de salida no pueden reutilizarse.",
     "ERR_PIN_UNUSABLE": "Este pin no se puede utilizar como salida. Los pines 6 a 11 controlan la memoria flash interna y los pines exclusivos de entrada no pueden controlar nada.",
-    "ERR_REMOTE_ADDRESS_IN_USE": "El ID ya está siendo utilizado por otro equipo o grupo. Cada ID debe ser único.",
+    "ERR_REMOTE_ADDRESS_IN_USE": "El ID ya lo utiliza un equipo, un grupo, un mando escuchado o un repetidor. Cada ID debe ser único.",
     "ERR_LISTENER_ADDRESS": "Dirección de mando no válida.",
     "ERR_LISTENER_FULL": "La lista de mandos escuchados está llena.",
     "ERR_LISTENER_REPEATER": "Este mando ya está configurado como repetidor.",

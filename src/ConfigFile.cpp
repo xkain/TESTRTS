@@ -629,6 +629,7 @@ bool ShadeConfigFile::load(SomfyShadeController *s, const char *filename) {
   ShadeConfigFile file;
   bool success = file.begin(filename, true) && file.loadFile(s, filename);
   file.end();
+  if(success && s->fixRemoteAddresses()) s->isDirty = true;
   if(success || strcmp(filename, "/shades.cfg") != 0) return success;
   // Fichier absent ou refusé : l'exemplaire précédent (cf. ConfigFile::end) le remplace, et
   // isDirty fait réécrire un shades.cfg sain au tour suivant.
@@ -636,7 +637,10 @@ bool ShadeConfigFile::load(SomfyShadeController *s, const char *filename) {
   ShadeConfigFile bak;
   success = bak.begin("/shades.cfg.bak", true) && bak.loadFile(s, "/shades.cfg.bak");
   bak.end();
-  if(success) s->isDirty = true;
+  if(success) {
+    s->fixRemoteAddresses();
+    s->isDirty = true;
+  }
   return success;
 }
 bool ShadeConfigFile::restore(SomfyShadeController *s, const char *filename, restore_options_t &opts) {
@@ -647,6 +651,7 @@ bool ShadeConfigFile::restore(SomfyShadeController *s, const char *filename, res
     bool success = file.file.peek() == '{' ? file.restoreNdjson(s, opts)
                                            : file.restoreFile(s, filename, opts);
     file.end();
+    if(success) s->fixRemoteAddresses();
     return success;
   }
   return false;
