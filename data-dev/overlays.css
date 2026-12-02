@@ -1676,9 +1676,6 @@ button[line].fw-sidebar-button:hover {
 }
 .dcard-art { position: relative; height: 124px; overflow: hidden; background: radial-gradient(120% 100% at 50% 100%, var(--dcard-tint), var(--surface-2) 80%); cursor: pointer; transition: background .4s; }
 .dcard-art.is-drape { background: var(--surface); }
-.dcard-art-back { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.dcard-art-back svg { display: block; width: 100%; height: 100%; }
-.dcard-art-back::after { content: ""; position: absolute; inset: 0 0 -1px; border: 8px solid var(--surface-2); border-bottom: 0; border-radius: 20px 20px 0 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent); }
 .dcard-sun-btn, .dcard-sun-btn:hover { flex: none; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: var(--dcard-pill); color: var(--color-text-main); display: grid; place-items: center; cursor: pointer; opacity: .75; }
 .dcard-sun-btn svg { width: 17px; height: 17px; fill: currentColor; }
 .dcard-sun-btn[data-on="true"] { background: #f5b301; color: #3a2a00; opacity: 1; }
@@ -1714,10 +1711,10 @@ button[line].fw-sidebar-button:hover {
 .dcard-kb:hover { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
 :root[data-theme="dark"] .dcard-kb { background: color-mix(in srgb, var(--text) 11%, transparent); }
 :root[data-theme="dark"] .dcard-kb:hover { background: color-mix(in srgb, var(--text) 18%, transparent); }
-.dcard-body .dcard-kb { background: #fff; box-shadow: 0 1px 2px rgb(16 20 28 / .18), 0 0 0 1px rgb(16 20 28 / .06); }
-.dcard-body .dcard-kb:hover { background: #f4f6f9; }
-:root[data-theme="dark"] .dcard-body .dcard-kb { background: rgb(255 255 255 / .14); box-shadow: none; }
-:root[data-theme="dark"] .dcard-body .dcard-kb:hover { background: rgb(255 255 255 / .22); }
+:is(.dcard-body, .cc) .dcard-kb { background: #fff; box-shadow: 0 1px 2px rgb(16 20 28 / .18), 0 0 0 1px rgb(16 20 28 / .06); }
+:is(.dcard-body, .cc) .dcard-kb:hover { background: #f4f6f9; }
+:root[data-theme="dark"] :is(.dcard-body, .cc) .dcard-kb { background: rgb(255 255 255 / .14); box-shadow: none; }
+:root[data-theme="dark"] :is(.dcard-body, .cc) .dcard-kb:hover { background: rgb(255 255 255 / .22); }
 :root[data-theme="dark"] .dcard[data-open="true"] { --dcard-tone: var(--text); }
 .dcard-kb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .dcard-kb svg:has(use) { fill: currentColor; stroke: none; }
@@ -1763,12 +1760,20 @@ button[line].fw-sidebar-button:hover {
 #divHomePnl:not(.dash-compact-groups) .gcard .cc-sunb { display: none; }
 
 /* --- Carte d'équipement compacte (cc) : l'en-tête de la carte de groupe à la place du dessin --- */
-.somfyShadeCtl.dcard.cc { gap: 10px; padding: 12px; }
-.cc-head { display: flex; align-items: center; gap: 12px; min-width: 0; padding-left: 2px; }
-.cc-head .cfg-tile-stack { flex: none; }
-.cc-head .cfg-tile-stack > span { border-color: var(--color-bg-card); }
-.cc[data-open="false"] .cfg-tile-stack > span { background: var(--surface-2); color: var(--text-3); }
-.cc .shadectl-name { display: block; font-size: 1rem; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.somfyShadeCtl.dcard.cc { gap: 10px; padding: 12px; background: linear-gradient(#fff, #e4e8ee); }
+:root[data-theme="dark"] .somfyShadeCtl.dcard.cc { background: linear-gradient(#2a303a, #121419); }
+.cc-head { display: flex; align-items: center; gap: 14px; min-width: 0; padding-left: 4px; }
+.cc-art { position: relative; flex: none; width: 42px; height: 32px; border-radius: 7px; box-shadow: 0 0 0 1px rgb(16 20 28 / .22), 0 0 0 3px #fff, 0 2px 5px 1px rgb(16 20 28 / .22); cursor: pointer; }
+:root[data-theme="dark"] .cc-art { box-shadow: 0 0 0 1px rgb(255 255 255 / .16), 0 0 0 3px #39404b, 0 2px 6px 1px rgb(0 0 0 / .5); }
+.cc-art > svg.cover-fx { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: inset(0 round 7px); }
+.cc-art .cc-sunb { right: -7px; bottom: -7px; }
+@container (max-width: 190px) { .cc-art { width: 36px; height: 27px; } .cc-head { gap: 11px; } }
+.cc .shadectl-name { display: block; max-width: 100%; font-size: 1rem; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc .shadectl-name > span { display: inline-block; }
+.cc .shadectl-name.mq { text-overflow: clip; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent); }
+.cc .shadectl-name.mq > span { animation: ccmq var(--mqd) ease-in-out infinite alternate; }
+@keyframes ccmq { 0%, 20% { transform: none; } 80%, 100% { transform: translateX(var(--mqx)); } }
+@media (prefers-reduced-motion: reduce) { .cc .shadectl-name.mq { text-overflow: ellipsis; -webkit-mask-image: none; mask-image: none; } .cc .shadectl-name.mq > span { display: inline; animation: none; } }
 .cc-state { display: flex; min-width: 0; }
 .cc .dcard-chip, .cc .dcard-chip.is-moving { position: static; flex-direction: row; gap: 5px; height: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--color-text-secondary); font-size: .8em; font-weight: 600; line-height: 1.2; }
 .cc .dcard-chip.is-moving, .cc .dcard-chip.is-moving .dcard-verb { color: var(--color-accent); }
@@ -1777,13 +1782,15 @@ button[line].fw-sidebar-button:hover {
 .cc-sunb svg { width: 16px; height: 16px; fill: currentColor; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
 .cc-sunb[data-on="false"] { display: none; }
 .cc-meta { display: flex; align-items: center; gap: 8px; min-height: 4px; margin: -2px 2px 0; }
+.cc-meta:has(.cc-flip) { margin-bottom: 4px; }
 .cc-bars { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
 .cc-bars:has(.is-tilt) { gap: 1px; }
-.cc-bar { display: block; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.cc-bar { display: block; height: 4px; border-radius: 2px; background: rgb(16 20 28 / .08); overflow: hidden; }
+:root[data-theme="dark"] .cc-bar { background: rgb(255 255 255 / .1); }
 .cc-bars:has(.is-tilt) .cc-bar { height: 2px; }
 .cc-bar b { display: block; height: 100%; border-radius: 2px; background: var(--color-accent); }
 .cc-bar.is-tilt b { background: var(--dt-tilt); }
-.cc-flip, .cc-flip:hover { position: relative; width: 22px; height: 22px; margin: -10px 0 -8px; }
+.cc-flip, .cc-flip:hover { position: relative; width: 22px; height: 22px; margin: -9px 0 -2px; }
 .cc-flip::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
 .cc-flip svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .cc[data-tmode="tilt"] .cc-flip { background: var(--on-fill); color: var(--on-fill-text); opacity: 1; }

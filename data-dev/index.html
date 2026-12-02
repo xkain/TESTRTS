@@ -2490,16 +2490,14 @@
             await init();
         })();
     </script>
-    <!-- Matières des plaques d'équipement (dtw-svg-shutter, dessins des tuiles) : dégradés.
+    <!-- Matières des dessins de tuiles (dashScene) : dégradés.
          Hors du sprite, car un <svg> en display:none ne garantit pas qu'on puisse y référencer un
          dégradé ou un clipPath ; et leurs var() se résolvent ICI, à la racine du thème, pas sur l'icône
          qui les utilise -- un --color-accent redéfini localement (.empty-icon) n'y change rien. -->
     <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
         <defs>
             <linearGradient id="logo-s" gradientUnits="userSpaceOnUse" x1="15.5" x2="35.2"><stop offset="0" stop-color="#3a9cf0"/><stop offset="1" stop-color="#36b4ff"/></linearGradient>
-            <linearGradient id="shd-alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--color-shade-alu1)"/><stop offset=".6" stop-color="var(--color-shade-alu2)"/><stop offset="1" stop-color="var(--color-shade-alu3)"/></linearGradient>
             <linearGradient id="shd-stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--color-shade-stone1)"/><stop offset="1" stop-color="var(--color-shade-stone2)"/></linearGradient>
-            <linearGradient id="shd-sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="var(--color-shade-shadow-op)"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
             <linearGradient id="dt-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--dt-glass1)"/><stop offset="1" stop-color="var(--dt-glass2)"/></linearGradient>
             <linearGradient id="dt-int" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--dt-int1)"/><stop offset="1" stop-color="var(--dt-int2)"/></linearGradient>
             <linearGradient id="dt-frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--dt-frame1)"/><stop offset="1" stop-color="var(--dt-frame2)"/></linearGradient>
@@ -2682,15 +2680,6 @@
         </symbol>
 
         <!-- SOMFY > EQUIPEMENTS -->
-        <symbol id="dtw-svg-shutter" viewBox="0 0 48 48">
-            <rect x="11" y="11" width="26" height="28.5" fill="url(#dt-frame)" stroke="var(--color-shade-edge)" stroke-width=".4"/>
-            <rect x="12.6" y="12.6" width="10.8" height="25.3" fill="url(#dt-glass)"/><rect x="24.6" y="12.6" width="10.8" height="25.3" fill="url(#dt-glass)"/>
-            <path d="M12.6 30 23.4 17.5V22L12.6 34.5zM24.6 26l10.8-12.5v2.5L24.6 28.5z" fill="var(--dt-refl)"/>
-            <rect x="23.55" y="23" width=".9" height="3.2" rx=".45" fill="var(--color-shade-alu3)"/>
-            <rect x="10.3" y="11" width="1.2" height="28.5" fill="url(#shd-alu)" stroke="var(--color-shade-edge)" stroke-width=".3"/><rect x="36.5" y="11" width="1.2" height="28.5" fill="url(#shd-alu)" stroke="var(--color-shade-edge)" stroke-width=".3"/>
-            <rect x="8" y="5" width="32" height="6.5" rx="1" fill="url(#shd-alu)" stroke="var(--color-shade-edge)" stroke-width=".3"/><rect x="8" y="5" width="32" height=".8" rx=".4" fill="rgba(255,255,255,.5)"/>
-            <rect x="6.5" y="39.5" width="35" height="2.6" rx=".7" fill="url(#shd-stone)" stroke="var(--color-shade-edge)" stroke-width=".3"/><rect x="7.5" y="42.1" width="33" height="2.6" fill="url(#shd-sh)" opacity=".6"/>
-        </symbol>
         <symbol id="svg-add" viewBox="0 0 24 24">
             <path fill="currentColor" d="M19 12.998h-6v6h-2v-6H5v-2h6v-6h2v6h6z" />
         </symbol>
@@ -2882,12 +2871,6 @@
         </symbol>
         <symbol id="svg-indicAwning" viewBox="0 0 24 24">
             <path fill="currentColor" d="M5.06 7c-.43 0-.84.14-1.22.42s-.6.64-.7 1.08l-1.03 4.41c-.25 1.09-.05 2.01.58 2.82c.12.12.24.24.35.34c.59.57 1.24.93 2.18.93s1.69-.41 2.25-.95c.63.62 1.39.95 2.33.95c.84 0 1.64-.37 2.2-.93c.68.63 1.45.93 2.3.93c.87 0 1.61-.33 2.24-.95c.57.57 1.32.95 2.27.95s1.62-.35 2.19-.94c.09-.09.18-.19.28-.29c.66-.82.86-1.77.61-2.86L20.86 8.5c-.13-.44-.36-.8-.73-1.08A1.88 1.88 0 0 0 18.94 7z" />
-        </symbol>
-        <symbol id="dtw-svg-garage" viewBox="0 0 48 48">
-            <rect x="9" y="17" width="30" height="26" fill="url(#dt-int)"/>
-            <path d="M20.8 29H27.2Q28.3 29 28.8 30L30.1 32.7Q30.6 32.4 31.1 32.6Q31.8 33 31.4 33.8Q31 34.3 30.7 34.4V40Q30.7 40.8 29.9 40.8H29.2Q28.4 40.8 28.4 40V39.3H19.6V40Q19.6 40.8 18.8 40.8H18.1Q17.3 40.8 17.3 40V34.4Q17 34.3 16.6 33.8Q16.2 33 16.9 32.6Q17.4 32.4 17.9 32.7L19.2 30Q19.7 29 20.8 29Z" fill="var(--dt-car)"/>
-            <rect x="7" y="14" width="34" height="3" fill="url(#shd-stone)" stroke="var(--color-shade-edge)" stroke-width=".3"/>
-            <rect x="7.5" y="17" width="1.5" height="26" fill="url(#shd-stone)" stroke="var(--color-shade-edge)" stroke-width=".3"/><rect x="39" y="17" width="1.5" height="26" fill="url(#shd-stone)" stroke="var(--color-shade-edge)" stroke-width=".3"/>
         </symbol>
         <symbol id="svg-indicGarage" viewBox="0 0 24 24">
             <path fill="currentColor" d="M4 21V9l8-6l8 6v12h-3V11H7v10zm5-2h6v-2H9zm0-4h6v-2H9z" />

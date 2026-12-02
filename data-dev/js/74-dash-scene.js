@@ -11,24 +11,21 @@ const dashScene = {
         if (type >= 11 && type <= 16) return 'gate';
         return 'shutter';
     },
-    CROP: { shutter: '11.5 11 25 28.5', garage: '9 17 30 25.6' },
     tileArtClass(type) {
         const k = this.kind(type);
         return k === 'drapery' || k === 'awning' ? ' is-drape' : '';
     },
-    tileArt(shade, p) {
-        const k = this.kind(shade.shadeType);
-        const back = k === 'gate' || k === 'switch' ? '' : `<div class="dcard-art-back"><svg viewBox="${this.CROP[k === 'garage' ? 'garage' : 'shutter']}" preserveAspectRatio="none" aria-hidden="true"><use href="#dtw-svg-${k === 'garage' ? 'garage' : 'shutter'}" width="48" height="48"></use></svg></div>`;
-        return `${back}<svg class="cover-fx" aria-hidden="true"></svg>`;
-    },
-    paint(sh, W, H, tilt) {
+    tileArt() { return '<svg class="cover-fx" aria-hidden="true"></svg>'; },
+    // o : { a: état animé de coverCtl (dpos…), ball, slats, want, full }. full = grande commande de la
+    // fiche : la couverture court sur toute la hauteur pour que le glisser tombe juste.
+    paint(sh, W, H, o) {
         const k = this.kind(sh.shadeType), u = Math.min(1, H / 124);
-        const c = { sh, W, H, u, tilt, p: coverCtl.disp(sh), id: this._n = (this._n || 0) + 1 };
+        const c = { sh, W, H, u, o, p: o.a.dpos, Hc: o.full ? H : H - 7 * u, id: this._n = (this._n || 0) + 1 };
         return k === 'switch' ? this.sw(c) : k === 'gate' ? this.gate(c) : k === 'garage' ? this.garage(c)
             : k === 'awning' ? this.awning(c) : k === 'drapery' ? this.drape(c) : this.roller(c, k);
     },
     R(x, y, w, h, fill, more = '') { const f = n => +(+n).toFixed(1); return `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${fill}"${more}/>`; },
-    cover(c, w, h) { return coverCtl.svg(c.sh, { dpos: c.p, wv: 0, ph: 0 }, w, h, null, c.tilt, null).svg.replace(/^<svg[^>]*>|<\/svg>$/g, ''); },
+    cover(c, w, h) { const r = coverCtl.svg(c.sh, c.o.a, w, h, c.o.ball ?? null, c.o.slats || 0, c.o.want ?? null); this.grips = r.grips; return r.svg.replace(/^<svg[^>]*>|<\/svg>$/g, ''); },
     win(c) {
         const { W, H, u, id } = c, R = this.R, FR = 8 * u, SA = 5 * u, M = 2 * SA + u, SILL = 7 * u, FRB = 4 * u;
         const cx = Math.round(W / 2) + .5, top = FR + SA, gb = H - SILL - FRB - SA, gh = gb - top, oh = H - FR - SILL - FRB;
@@ -39,15 +36,14 @@ const dashScene = {
             s += `<clipPath id="${cid}">${R(a, top, w, gh, '')}</clipPath>` + R(a, top, w, gh, 'url(#dt-glass)')
                 + `<g clip-path="url(#${cid})">${band(y0, 13 * u)}${band(y0 + 20 * u, 5 * u)}${R(a, top, w, 7 * u, 'url(#dt-dn)')}${R(a, top, 6 * u, gh, 'url(#dt-rt)')}${R(b - 5 * u, top, 5 * u, gh, 'url(#dt-lt)')}${R(a, gb - 4 * u, w, 4 * u, 'url(#dt-up)')}</g>`;
         });
-        const mh = gb - FR + SA, hy = top + gh * .42;
+        const mh = gb - FR + SA;
         s += R(cx - M / 2, FR, M, mh, 'url(#dt-frame)') + R(cx - .5, FR, 1, mh, '#000', ' opacity=".16"') + R(cx - M / 2, FR, 1, mh, '#fff', ' opacity=".55"') + R(cx + .5, FR, 1, mh, '#fff', ' opacity=".4"');
-        s += R(cx + u, hy - 2 * u, 4 * u, 5 * u, 'var(--color-shade-alu3)', ` rx="${1.2 * u}"`) + R(cx + 1.5 * u, hy, 3 * u, 13 * u, 'var(--color-shade-alu3)', ` rx="${1.5 * u}"`);
         s += R(FR, FR, W - 2 * FR, 9 * u, 'url(#dt-dn)') + R(FR, FR, 7 * u, H - FR - SILL, 'url(#dt-rt)') + R(W - FR - 5 * u, FR, 5 * u, H - FR - SILL, 'url(#dt-lt)');
         return s + R(0, H - SILL, W, SILL, 'url(#shd-stone)') + R(0, H - SILL, W, 1, '#fff', ' opacity=".55"') + R(FR, H - SILL - 2 * u, W - 2 * FR, 2 * u, '#000', ' opacity=".12"');
     },
     box(W, u) { return this.R(0, 0, W, 9 * u, 'var(--cv-bar)') + this.R(0, 0, W, 9 * u, 'url(#dt-bar)') + this.R(0, 9 * u, W, 6 * u, 'url(#dt-dn)'); },
     roller(c, k) {
-        const { sh, W, H, u, p } = c, R = this.R, Hc = H - 7 * u;
+        const { sh, W, u, p, Hc } = c, R = this.R;
         let s = this.win(c);
         if (coverCtl.tiltOnly(sh)) return s + this.cover(c, W, Hc);
         const edge = Hc * (k === 'blind' ? coverCtl.venEdge(p) : coverCtl.vEdge(p)), bar = 5 * Hc / 180;
@@ -59,7 +55,7 @@ const dashScene = {
         return k === 'blind' ? s : s + R(0, edge - bar, W, bar, 'url(#dt-bar)') + this.box(W, u);
     },
     drape(c) {
-        const { sh, W, H, u, id } = c, R = this.R, t = sh.shadeType, Hc = H - 7 * u, cov = this.cover(c, W, Hc), hx = coverCtl.hemX;
+        const { sh, W, u, id, Hc } = c, R = this.R, t = sh.shadeType, cov = this.cover(c, W, Hc), hx = coverCtl.hemX;
         let s = this.win(c);
         (t === 2 ? [[hx, 1]] : t === 7 ? [[W - hx, -1]] : [[hx, 1], [W - hx, -1]]).forEach(([x, d]) => { s += R(d > 0 ? x : x - 14 * u, 0, 14 * u, Hc, `url(#dt-${d > 0 ? 'rt' : 'lt'})`); });
         s += cov + `<clipPath id="dtd${id}">${(cov.match(/<path class="cover-cur"[^>]*>/g) || []).join('')}</clipPath><g clip-path="url(#dtd${id})">`;
@@ -71,6 +67,7 @@ const dashScene = {
         const { sh, W, H, u, p } = c, R = this.R, N = Math.max(4, Math.round(W / (22 * u))), sw = W / N, sc = 6 * H / 180, hy = H * coverCtl.awEdge(p), tgt = coverCtl.target(sh);
         const f = n => +n.toFixed(1);
         let s = this.win(c) + R(0, hy, W, Math.min(26 * u, H - hy), 'url(#dt-dn)'), sca = '';
+        this.grips = [[W / 2, hy - 1.2 * H / 180, 0]];
         for (let i = N; i > 0; i--) sca += ` Q${f((i - .5) * sw)},${f(hy + sc)} ${f((i - 1) * sw)},${f(hy)}`;
         s += `<path class="cover-aw1" d="M0,0H${W}V${f(hy)}${sca}Z"/>`;
         for (let i = 1; i < N; i += 2) s += `<rect class="cover-aw2" x="${f(i * sw)}" width="${f(sw)}" height="${f(hy)}"/><path class="cover-aw2" d="M${f(i * sw)},${f(hy)}Q${f((i + .5) * sw)},${f(hy + sc)} ${f((i + 1) * sw)},${f(hy)}Z"/>`;
@@ -82,7 +79,8 @@ const dashScene = {
         const { W, H, u, p } = c, R = this.R, LIN = 10 * u, JB = 9 * u, TH = 4 * u, ow = W - 2 * JB, oh = H - LIN - TH;
         const ch = oh * .5, cw = ch * 15.6 / 11.8, edge = oh * coverCtl.vEdge(p), f = n => +n.toFixed(1);
         let s = R(0, 0, W, H, 'url(#dt-int)') + `<svg x="${f((W - cw) / 2)}" y="${f(H - TH - ch)}" width="${f(cw)}" height="${f(ch)}" viewBox="16.2 29 15.6 11.8"><path d="M20.8 29H27.2Q28.3 29 28.8 30L30.1 32.7Q30.6 32.4 31.1 32.6Q31.8 33 31.4 33.8Q31 34.3 30.7 34.4V40Q30.7 40.8 29.9 40.8H29.2Q28.4 40.8 28.4 40V39.3H19.6V40Q19.6 40.8 18.8 40.8H18.1Q17.3 40.8 17.3 40V34.4Q17 34.3 16.6 33.8Q16.2 33 16.9 32.6Q17.4 32.4 17.9 32.7L19.2 30Q19.7 29 20.8 29Z" fill="var(--dt-car)"/></svg>`;
-        s += R(JB, LIN + edge, ow, 12 * u, 'url(#dt-dn)') + `<g transform="translate(${f(JB)} ${f(LIN)})">${this.cover(c, ow, oh)}${R(0, 0, ow, edge, 'url(#dt-roll)')}</g>`;
+        s += c.o.full ? this.cover(c, W, H) + R(0, 0, W, H * coverCtl.vEdge(p), 'url(#dt-roll)')
+            : R(JB, LIN + edge, ow, 12 * u, 'url(#dt-dn)') + `<g transform="translate(${f(JB)} ${f(LIN)})">${this.cover(c, ow, oh)}${R(0, 0, ow, edge, 'url(#dt-roll)')}</g>`;
         s += R(0, 0, W, LIN, 'url(#shd-stone)') + R(0, LIN, W, 5 * u, 'url(#dt-dn)') + R(0, 0, W, 1, '#fff', ' opacity=".5"') + R(0, LIN, JB, H - LIN, 'url(#shd-stone)') + R(W - JB, LIN, JB, H - LIN, 'url(#shd-stone)');
         return s + R(JB, LIN, 5 * u, oh, 'url(#dt-rt)') + R(W - JB - 5 * u, LIN, 5 * u, oh, 'url(#dt-lt)') + R(0, H - TH, W, TH, 'url(#shd-stone)') + R(0, H - TH, W, 1, '#fff', ' opacity=".45"');
     },

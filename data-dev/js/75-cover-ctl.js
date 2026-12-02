@@ -383,7 +383,9 @@ const coverCtl = {
         if (!W || !H) return busy;
         const drag = draw._tdrag ?? (tilt ? draw._drag : null), myt = this.myOn(sh) ? this._my.t : null;
         const ball = drag ?? myt ?? a.dtilt;
-        const r = this.svg(sh, a, W, H, ball, ball, drag == null && myt == null && (parseInt(sh.tiltDirection, 10) || 0) ? sh.tiltTarget : null);
+        const want = drag == null && myt == null && (parseInt(sh.tiltDirection, 10) || 0) ? sh.tiltTarget : null;
+        const r = this.kind(t) === 'gate' ? this.svg(sh, a, W, H, ball, ball, want)
+            : { svg: `<svg class="cover-fx" viewBox="0 0 ${W} ${H}" aria-hidden="true">${dashScene.paint(sh, W, H, { a, ball, slats: ball, want, full: 1 })}</svg>`, grips: dashScene.grips };
         draw.querySelector('svg.cover-fx').outerHTML = r.svg;
         const show = this.hasPos(sh) && !tilt;
         let gs = draw.querySelectorAll('.cover-grip');

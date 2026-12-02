@@ -4198,10 +4198,12 @@ class Somfy {
         shadeControls.innerHTML = divCtl;
         this._artRO?.disconnect();
         this._artRO = new ResizeObserver(list => list.forEach(e => {
-            const id = parseInt(e.target.parentElement.dataset.shadeid, 10), sh = (this.shades || []).find(s => s.shadeId === id);
-            if (sh) this.dashDrawArt(e.target, sh);
+            const el = e.target;
+            if (el.classList.contains('shadectl-name')) return this.ccMarquee(el);
+            const id = parseInt(el.closest('[data-shadeid]').dataset.shadeid, 10), sh = (this.shades || []).find(s => s.shadeId === id);
+            if (sh) this.dashDrawArt(el, sh);
         }));
-        shadeControls.querySelectorAll('.dcard-art:has(> svg.cover-fx)').forEach(el => this._artRO.observe(el));
+        shadeControls.querySelectorAll('.dcard-art, .cc-art, .cc .shadectl-name').forEach(el => this._artRO.observe(el));
         this.checkEmptyState();
         this.bindShadeCmdButtons(shadeControls);
         this.applyDashHidden();
@@ -4229,11 +4231,10 @@ class Somfy {
         }
         const attrs = ` data-shadeid="${id}" data-roomid="${shade.roomId}" data-direction="${shade.direction}" data-remoteaddress="${shade.remoteAddress}" data-position="${shade.position}" data-target="${shade.target}" data-mypos="${shade.myPos}" data-mytiltpos="${shade.myTiltPos}" data-shadetype="${type}" data-tilt="${shade.tiltType}" data-tiltposition="${shade.tiltPosition}" data-tilttarget="${shade.tiltTarget}" data-tiltdirection="${shade.tiltDirection || 0}" data-flipposition="${shade.flipPosition ? 'true' : 'false'}" data-windy="${(shade.flags & 0x10) === 0x10 ? 'true' : 'false'}" data-sunny="${(shade.flags & 0x20) === 0x20 ? 'true' : 'false'}" data-open="${this.dashIsOpen(shade) ? 'true' : 'false'}" data-tmode="${tiltOnly ? 'tilt' : 'pos'}"`;
         if (get('divHomePnl')?.classList.contains('dash-compact-shades')) {
-            const ind = (this.shadeTypes.find(x => x.type === type) || { indic: 'svg-indicRoller' }).indic;
             const tool = flip ? `<button type="button" class="dcard-sun-btn cc-flip" aria-pressed="false" aria-label="${tr('SETUP_T_TILT')}" onclick="somfy.dashTiltMode(${id});"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg></button>` : '';
             return `<div class="somfyShadeCtl dcard cc" style="${visible ? '' : 'display:none'}"${attrs}>
-            <div class="cc-head"><span class="cfg-tile-stack"><span>${use(ind)}</span>${this.ccSunHtml(`data-shadeid="${id}" data-on="${(shade.flags & 0x01) ? 'true' : 'false'}"`, shade.sunSensor)}</span>
-            <button type="button" class="gcard-name" onclick="somfy.openCardSheet('shade', ${id});"><span class="shadectl-name">${escHtml(shade.name)}</span><span class="cc-state">${this.dashChipHtml(shade)}</span></button></div>
+            <div class="cc-head"><span class="cc-art" onclick="somfy.openCardSheet('shade', ${id});">${dashScene.tileArt()}${this.ccSunHtml(`data-shadeid="${id}" data-on="${(shade.flags & 0x01) ? 'true' : 'false'}"`, shade.sunSensor)}</span>
+            <button type="button" class="gcard-name" onclick="somfy.openCardSheet('shade', ${id});"><span class="shadectl-name"><span>${escHtml(shade.name)}</span></span><span class="cc-state">${this.dashChipHtml(shade)}</span></button></div>
             <div class="cc-meta">${this.ccBarsHtml(shade)}${tool}</div>
             <div class="dcard-trio">${trio}</div>
             </div>`;
@@ -4284,16 +4285,21 @@ class Somfy {
         const chip = card.querySelector('.dcard-chip');
         if (chip) chip.outerHTML = this.dashChipHtml(shade);
         const bars = card.querySelector('.cc-bars');
-        if (bars) { bars.outerHTML = this.ccBarsHtml(shade); return; }
-        const art = card.querySelector('.dcard-art');
-        if (art?.querySelector('svg.cover-fx')) this.dashDrawArt(art, shade);
+        if (bars) bars.outerHTML = this.ccBarsHtml(shade);
+        const art = card.querySelector('.dcard-art, .cc-art');
+        if (art) this.dashDrawArt(art, shade);
+    }
+    // Nom trop long d'une carte compacte : il défile en aller-retour au lieu d'être coupé.
+    ccMarquee(el) {
+        const d = el.firstElementChild.scrollWidth - el.clientWidth;
+        el.classList.toggle('mq', d > 2);
+        if (d > 2) { el.style.setProperty('--mqx', `${-d - 4}px`); el.style.setProperty('--mqd', `${Math.max(3, d / 25)}s`); }
     }
     dashDrawArt(art, shade, again) {
         const W = art.clientWidth, H = art.clientHeight, fx = art.querySelector('svg.cover-fx');
         if (!fx) return;
         if (!W || !H) { if (!again) requestAnimationFrame(() => this.dashDrawArt(art, shade, 1)); return; }
-        art.querySelector('.dcard-art-back')?.remove();
-        fx.outerHTML = `<svg class="cover-fx" viewBox="0 0 ${W} ${H}" aria-hidden="true">${dashScene.paint(shade, W, H, shade.tiltType ? shade.tiltPosition : 0)}</svg>`;
+        fx.outerHTML = `<svg class="cover-fx" viewBox="0 0 ${W} ${H}" aria-hidden="true">${dashScene.paint(shade, W, H, { a: { dpos: coverCtl.disp(shade), wv: 0, ph: 0 }, slats: shade.tiltType ? shade.tiltPosition : 0 })}</svg>`;
     }
     drawShadeHeroArt() {
         const g = get, art = g('artShade'), id = parseInt(g('spanShadeId').innerText, 10);
