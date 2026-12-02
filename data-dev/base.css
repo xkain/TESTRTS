@@ -1703,7 +1703,7 @@ button:disabled:active {
 :root[data-cat-colors="full"] :is(.hero, .hero-skin)[data-obj="groupe"] { --g: #654bad; }
 :root[data-cat-colors="full"] :is(.hero, .hero-skin)[data-obj="piece"] { --g: #08736b; }
 :root[data-cat-colors="full"] :is(.hero, .hero-skin)[data-obj="planning"] { --g: #8e3b1f; }
-:is(.hero, .hero-skin)[data-sys], .hero-skin[data-obj="fw"] { --g: #2f343c; }
+:is(.hero, .hero-skin)[data-sys], .hero-skin[data-obj="fw"], :root[data-cat-colors="full"] .hero[data-obj="habitation"] { --g: #2f343c; }
 .hero[data-tone="warn"] { --hc: #c2410c; }
 .hero[data-tone="bad"] { --hc: #b3261e; }
 .hero[data-tone="off"] { --hc: #64748b; }
@@ -1722,6 +1722,19 @@ button:disabled:active {
 :root[data-theme="dark"] .hero-media {
     background: color-mix(in srgb, var(--hc) 35%, #12161c);
     color: color-mix(in srgb, var(--hc) 45%, #ffffff);
+}
+.hero[data-obj="habitation"] { isolation: isolate; }
+.hero[data-obj="habitation"] .hero-media { --ring-w: clamp(4px, 1vw, 12px); position: relative; box-shadow: none; }
+.hero[data-obj="habitation"] .hero-media::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--ring-w));
+    border-radius: 50%;
+    background: conic-gradient(from -60deg,
+        color-mix(in srgb, var(--cat-piece), #ffffff 25%) 0 120deg,
+        color-mix(in srgb, var(--cat-groupe), #ffffff 25%) 120deg 240deg,
+        color-mix(in srgb, var(--cat-equipement), #ffffff 25%) 240deg 360deg);
 }
 .hero-media > svg {
     grid-area: 1 / 1;
@@ -1849,6 +1862,7 @@ button:disabled:active {
     .hero { --hero-lip: 0 4px 0 color-mix(in srgb, var(--g) 70%, #000000); margin-bottom: 4px; }
     :root[data-theme="dark"] .hero { --hero-lip: 0 4px 0 color-mix(in srgb, var(--g) 45%, #000000); }
     .hero-media { box-shadow: 0 0 0 4px var(--hero-ring); }
+    .hero[data-obj="habitation"] .hero-media { --ring-w: 4px; box-shadow: none; }
     .hero-head { align-items: flex-start; gap: 2px; }
     .hero-head:has(> .hero-titlerow) { justify-self: stretch; }
     .hero-chips { justify-content: flex-start; }
