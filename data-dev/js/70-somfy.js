@@ -1414,72 +1414,98 @@ class Somfy {
     _dashSort(list) {
         return list.sort(general._dashOrder & 1 ? this._byName : (a, b) => a.sortOrder - b.sortOrder);
     }
-    _dashOrderBody(az, flat, work) {
-        const pick = (list, key, order) => az ? list.slice().sort(this._byName) : order.map(id => list.find(x => x[key] === id)).filter(Boolean);
-        const rooms = pick(_rooms.filter(r => r.roomId !== 0), 'roomId', work.room);
-        const groups = pick(this.groups || [], 'groupId', work.group);
-        const shades = pick(this.shades || [], 'shadeId', work.shade);
+    // Ordre et pièce de chaque élément, rangés comme Habitation : une rangée de pièces, puis par pièce
+    // une rangée de groupes et une d'équipements. Une pastille ne quitte sa rangée que pour la rangée
+    // de même nature d'une autre pièce, et change alors de pièce.
+    _dashOrderBody(az, fromHab, work) {
+        const R = (id) => _rooms.find(r => r.roomId === id), G = (id) => (this.groups || []).find(g => g.groupId === id), S = (id) => (this.shades || []).find(s => s.shadeId === id);
         const lock = az ? ' is-locked' : '';
-        const rid = (s) => rooms.some(r => r.roomId === s.roomId) ? s.roomId : 0;
-        const badge = (kind, id, name, icon) => {
+        const icon = (s) => (this.shadeTypes.find(x => x.type === s.shadeType) || { indic: 'svg-indicRoller' }).indic;
+        const badge = (kind, id, name, ic) => {
             const off = kind !== 'room' && this.dashHidden(kind, id);
-            return `<span class="dord-badge${off ? ' is-off' : ''}" data-kind="${kind}" data-id="${id}"><svg><use href="#${icon}"></use></svg><span>${escHtml(name)}</span>${off ? '<svg class="dord-off"><use href="#svg-eyeOff"></use></svg>' : ''}</span>`;
+            return `<span class="dord-badge${off ? ' is-off' : ''}" role="button" tabindex="0" data-kind="${kind}" data-id="${id}"><svg><use href="#${ic}"></use></svg><span>${escHtml(name)}</span>${off ? '<svg class="dord-off"><use href="#svg-eyeOff"></use></svg>' : ''}</span>`;
         };
-        const hs = shades.filter(s => this.dashHidden('shade', s.shadeId)).length, hg = groups.filter(x => this.dashHidden('group', x.groupId)).length;
+        const row = (sec, rid, items, empty) => `<div class="dord-badges${lock}${items.length ? '' : ' is-empty'}" data-sec="${sec}" data-room="${rid}">${items.join('') || `<span class="dord-drop">${empty}</span>`}</div>`;
+        const gs = (rid) => work.group.filter(id => work.gRoom.get(id) === rid).map(id => badge('group', id, G(id).name, 'svg-group'));
+        const ss = (rid) => work.shade.filter(id => work.sRoom.get(id) === rid).map(id => badge('shade', id, S(id).name, icon(S(id))));
+        const block = (rid, name, ic, inner) => `<div class="dord-block"><div class="dord-block-name"><svg><use href="#${ic}"></use></svg>${escHtml(name)}</div>${inner}</div>`;
+        const hs = work.shade.filter(id => this.dashHidden('shade', id)).length, hg = work.group.filter(id => this.dashHidden('group', id)).length;
         const note = hs || hg ? `<p class="dord-note"><svg><use href="#svg-eyeOff"></use></svg><span>${tr('DASH_ORDER_HIDDEN').replace('{list}', [hs ? tr('N_DEVICES').replace('{n}', hs) : '', hg ? tr('N_GROUPS').replace('{n}', hg) : ''].filter(Boolean).join(' · '))}</span></p>` : '';
-        const sb = (s) => badge('shade', s.shadeId, s.name, (this.shadeTypes.find(x => x.type === s.shadeType) || { indic: 'svg-indicRoller' }).indic);
-        const sec = (key, cat, n) => `<h3 class="dp-sec dord-sec" style="--cat: var(--cat-${cat})">${tr(key)}<small>${n}</small></h3>`;
-        const seg = `<span class="gen-seg"><label><input type="radio" name="dordMode" value="0"${az ? '' : ' checked'}><span>${tr('SORT_MANUAL')}</span></label><label><input type="radio" name="dordMode" value="1"${az ? ' checked' : ''}><span>${tr('SORT_AZ')}</span></label></span>`;
-        const shadeRows = flat ? `<div class="dord-badges${lock}" data-sec="shade">${shades.map(sb).join('')}</div>`
-            : [0, ...rooms.map(r => r.roomId)].filter(id => shades.some(s => rid(s) === id)).map(id => `<div class="dord-room" data-roomid="${id}"><span class="dord-room-name">${escHtml(id === 0 ? tr('DASH_NO_ROOM') : rooms.find(r => r.roomId === id).name)}</span>
-                <div class="dord-badges${lock}" data-sec="shade">${shades.filter(s => rid(s) === id).map(sb).join('')}</div></div>`).join('');
-        return `<div class="gen-row"><span class="gen-row-text"><b>${tr('LIST_SORT')}</b><span>${tr(az ? 'DASH_ORDER_HINT_AZ' : 'DASH_ORDER_HINT_MANUAL')}</span></span>${seg}</div>${note}
-        ${sec('SUBTAB_ROOMS', 'piece', rooms.length)}<div class="dord-badges${lock}" data-sec="room">${rooms.map(r => badge('room', r.roomId, r.name, 'svg-navRoom')).join('')}</div>
-        ${sec('SUBTAB_GROUPS', 'groupe', groups.length)}<div class="dord-badges${lock}" data-sec="group">${groups.map(g => badge('group', g.groupId, g.name, 'svg-group')).join('')}</div>
-        ${sec('SUBTAB_DEVICES', 'equipement', shades.length)}${shadeRows}`;
+        const head = fromHab ? (az ? `<p class="dord-note"><svg><use href="#svg-info"></use></svg><span>${tr('DASH_ORDER_AZ_NOTE')}</span></p>` : '')
+            : `<div class="gen-row"><span class="gen-row-text"><b>${tr('LIST_SORT')}</b><span>${tr(az ? 'DASH_ORDER_HINT_AZ' : 'DASH_ORDER_HINT_MANUAL')}</span></span><span class="gen-seg"><label><input type="radio" name="dordMode" value="0"${az ? '' : ' checked'}><span>${tr('SORT_MANUAL')}</span></label><label><input type="radio" name="dordMode" value="1"${az ? ' checked' : ''}><span>${tr('SORT_AZ')}</span></label></span></div>`;
+        const house = gs(0);
+        return `${head}${note}
+        <h3 class="dp-sec dord-sec" style="--cat: var(--cat-piece)">${tr('SUBTAB_ROOMS')}<small>${work.room.length}</small></h3>${row('room', -1, work.room.map(id => badge('room', id, R(id).name, 'svg-navRoom')), '')}
+        <p class="dord-note"><svg><use href="#svg-info"></use></svg><span>${tr('DASH_ORDER_HINT_ROOMS')}</span></p>
+        <div class="dord-blocks">
+            ${house.length ? block(0, tr('DASH_HOUSE_ALL'), 'svg-navRoom', row('group', 0, house, '')) : ''}
+            ${work.room.map(rid => block(rid, R(rid).name, 'svg-navRoom', row('group', rid, gs(rid), tr('DASH_ORDER_NO_GROUP')) + row('shade', rid, ss(rid), tr('DASH_ORDER_NO_DEVICE')))).join('')}
+            ${block(0, tr('HAB_LOOSE'), 'svg-indicShutter', row('shade', 0, ss(0), tr('DASH_ORDER_DROP_LOOSE')))}
+        </div>`;
     }
-    openDashOrder(tab = 'order') {
+    // Depuis Habitation (fromHab) : l'ordre seul, titré « Réorganiser ». Depuis le tableau de bord : les
+    // deux onglets, avec le tri et l'affichage propres au tableau de bord.
+    openDashOrder(tab = 'order', opts = {}) {
         if (get('divDashOrder')) return;
+        const fromHab = !!opts.fromHab;
         const so = (list, key) => list.slice().sort((a, b) => a.sortOrder - b.sortOrder).map(x => x[key]);
-        const work = { room: so(_rooms.filter(r => r.roomId !== 0), 'roomId'), group: so(this.groups || [], 'groupId'), shade: so(this.shades || [], 'shadeId') };
+        const known = (id) => _rooms.some(r => r.roomId === id && id !== 0) ? id : 0;
+        const work = {
+            room: so(_rooms.filter(r => r.roomId !== 0), 'roomId'), group: so(this.groups || [], 'groupId'), shade: so(this.shades || [], 'shadeId'),
+            gRoom: new Map((this.groups || []).map(g => [g.groupId, known(g.roomId)])), sRoom: new Map((this.shades || []).map(s => [s.shadeId, known(s.roomId)]))
+        };
         const saved = general._dashOrder || 0;
         let az = !!(saved & 1), flat = !!(saved & 2), dirty = false, prefsDirty = false;
         const div = document.createElement('div');
         div.id = 'divDashOrder';
         div.className = 'modal-overlay genmod-overlay';
         div.innerHTML = `<div class="message-content genmod-window">${genModalShell({
-            id: 'dashOrder', icon: 'svg-dashboard', skin: 'fw', titleKey: 'DASH_PERSO_TITLE', descKey: 'DASH_PERSO_DESC',
-            stateKey: tr('DASHB_PREFS_PREVIEW'), stateValue: '', sectionKey: '', hintKey: '', footId: 'dashOrderFoot',
-            bodyHtml: `<div class="dord-pane" data-pane="order"></div><div class="dord-pane" data-pane="display">${general.dashPrefsBody(flat)}</div>`
+            id: 'dashOrder', icon: fromHab ? 'svg-list' : 'svg-dashboard', skin: 'fw', titleKey: fromHab ? 'BT_REORGANIZE' : 'DASH_PERSO_TITLE', descKey: fromHab ? 'DASH_REORG_DESC' : 'DASH_PERSO_DESC',
+            stateKey: fromHab ? '' : tr('DASHB_PREFS_PREVIEW'), stateValue: '', sectionKey: '', hintKey: '', footId: 'dashOrderFoot',
+            bodyHtml: `<div class="dord-pane" data-pane="order"></div>${fromHab ? '' : `<div class="dord-pane" data-pane="display">${general.dashPrefsBody(flat)}</div>`}`
         })}</div>`;
-        div.querySelector('.genmod-state-val').outerHTML = general.dashPrefsPreviewHtml();
-        div.querySelector('.genmod-head-title').outerHTML = `<div class="dord-tabs" role="tablist">${[['order', 'DASH_TAB_ORDER'], ['display', 'CARD_DISPLAY']].map(([t, k]) => `<button type="button" class="dord-tab" role="tab" data-tab="${t}">${tr(k)}</button>`).join('')}</div>`;
+        if (fromHab) div.querySelector('.genmod-state').innerHTML = `<p class="dord-legend">${tr('DASH_REORG_LEGEND')}</p>`;
+        else div.querySelector('.genmod-state-val').outerHTML = general.dashPrefsPreviewHtml();
+        div.querySelector('.genmod-head-title').outerHTML = fromHab ? `<span class="genmod-head-title">${tr('TAB_HABITATION')}</span>`
+            : `<div class="dord-tabs" role="tablist">${[['order', 'DASH_TAB_ORDER'], ['display', 'CARD_DISPLAY']].map(([t, k]) => `<button type="button" class="dord-tab" role="tab" data-tab="${t}">${tr(k)}</button>`).join('')}</div>`;
         const show = (t) => {
             div.querySelectorAll('.dord-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
             div.querySelectorAll('.dord-pane').forEach(p => { p.hidden = p.dataset.pane !== t; });
         };
-        show(tab);
-        general.dashPrefsPreview(div);
+        show(fromHab ? 'order' : tab);
+        if (!fromHab) general.dashPrefsPreview(div);
         div.querySelector('#dashOrderFoot').innerHTML = `<button type="button" class="gen-btn" data-genmod-close>${tr('BT_CANCEL')}</button>
             <button type="button" class="gen-btn gen-btn-primary dord-save" disabled><svg><use href="#svg-save"></use></svg><span>${tr('BT_SAVE')}</span></button>`;
         const body = div.querySelector('[data-pane="order"]'), save = div.querySelector('.dord-save');
         const value = () => (az ? 1 : 0) | (flat ? 2 : 0);
         const state = () => { save.disabled = !dirty && !prefsDirty && value() === saved; };
-        const render = () => { body.innerHTML = this._dashOrderBody(az, flat, work); };
-        const ids = (rows) => [...rows].flatMap(r => [...r.querySelectorAll('.dord-badge')]).map(b => parseInt(b.dataset.id, 10));
-        const capture = () => {
-            work.room = ids(body.querySelectorAll('[data-sec="room"]'));
-            work.group = ids(body.querySelectorAll('[data-sec="group"]'));
-            if (flat) { work.shade = ids(body.querySelectorAll('[data-sec="shade"]')); return; }
-            const per = {};
-            body.querySelectorAll('.dord-room').forEach(r => { per[r.dataset.roomid] = ids([r]); });
-            const roomOf = (id) => { const s = (this.shades || []).find(x => x.shadeId === id); return s && _rooms.some(r => r.roomId === s.roomId) ? s.roomId : 0; };
-            work.shade = work.shade.map(id => per[roomOf(id)].shift());
+        const render = () => { body.innerHTML = this._dashOrderBody(az, fromHab, work); };
+        const listOf = { room: 'room', group: 'group', shade: 'shade' };
+        // Les rangées touchées donnent le nouvel ordre ; leurs éléments reprennent leurs propres places
+        // dans la liste globale, le reste ne bouge pas.
+        const commit = (rows, moved) => {
+            if (!rows.length && !moved) return render();
+            rows.forEach(r => {
+                const list = listOf[r.dataset.sec];
+                const ids = [...r.querySelectorAll(':scope > .dord-badge')].map(b => parseInt(b.dataset.id, 10));
+                const set = new Set(ids);
+                let k = 0;
+                work[list] = work[list].map(id => set.has(id) ? ids[k++] : id);
+            });
+            if (moved) (moved.kind === 'group' ? work.gRoom : work.sRoom).set(moved.id, moved.room);
+            dirty = true;
+            render();
+            state();
+            if (moved) this._dashOrderToast(div, moved);
         };
         render();
-        this._bindDashOrderDrag(body, () => { capture(); dirty = true; state(); });
+        this._bindDashOrderDrag(body, div, {
+            drop: (rows, moved) => commit(rows, moved),
+            refuse: (sec) => this._dashOrderToast(div, { refuse: sec }),
+            menu: (el) => this._dashOrderMenu(div, el, work, (rows, moved) => commit(rows, moved))
+        });
         div.addEventListener('change', (e) => {
-            if (e.target.name === 'dordMode') az = e.target.value === '1';
+            if (e.target.name === 'dordMode') { az = e.target.value === '1'; render(); }
             else if (e.target.id === 'cbDordRooms') {
                 flat = !e.target.checked;
                 e.target.closest('.gen-row').querySelector('.gen-row-text > span').textContent = tr(flat ? 'DASH_ORDER_BY_ROOM_OFF' : 'DASH_ORDER_BY_ROOM_ON');
@@ -1487,14 +1513,12 @@ class Somfy {
             else {
                 prefsDirty = true;
                 general.dashPrefsPreview(div);
-                state();
-                return;
             }
-            render();
             state();
         });
         div.addEventListener('input', (e) => { if (e.target.id === 'inpHomeName') { prefsDirty = true; state(); } });
         div.onclick = (e) => {
+            if (!e.target.closest('.dord-menu, .dord-badge')) div.querySelector('.dord-menu')?.remove();
             const t = e.target.closest('.dord-tab');
             if (t) show(t.dataset.tab);
             else if (e.target.closest('[data-genmod-close]')) requestCloseOverlay(div);
@@ -1509,7 +1533,10 @@ class Somfy {
                 closeOverlay(div);
             };
             const setOrder = (list, key, order) => order.forEach((id, n) => { const it = list.find(x => x[key] === id); if (it) it.sortOrder = n; });
-            const steps = dirty ? [
+            // Pièce changée : même écriture que la fenêtre de pièce (/saveShade, /saveGroup).
+            const moves = [...(this.shades || []).filter(s => known(s.roomId) !== work.sRoom.get(s.shadeId)).map(s => ['/saveShade', { shadeId: s.shadeId, roomId: work.sRoom.get(s.shadeId) }, () => { s.roomId = work.sRoom.get(s.shadeId); }]),
+                ...(this.groups || []).filter(g => known(g.roomId) !== work.gRoom.get(g.groupId)).map(g => ['/saveGroup', { groupId: g.groupId, roomId: work.gRoom.get(g.groupId) }, () => { g.roomId = work.gRoom.get(g.groupId); }])];
+            const steps = dirty ? [...moves,
                 ['/roomSortOrder', work.room, () => setOrder(_rooms, 'roomId', work.room)],
                 ['/groupSortOrder', work.group, () => setOrder(this.groups || [], 'groupId', work.group)],
                 ['/shadeSortOrder', work.shade, () => setOrder(this.shades || [], 'shadeId', work.shade)]
@@ -1530,25 +1557,102 @@ class Somfy {
         shOverlay(div);
         watchDirty(div);
     }
-    _bindDashOrderDrag(body, onChange) {
+    _dashOrderToast(div, o) {
+        let t = div.querySelector('.dord-toast');
+        if (!t) { t = document.createElement('div'); t.className = 'dord-toast'; div.querySelector('.genmod-main').appendChild(t); }
+        const name = (id, list) => ((list || []).find(x => (x.shadeId ?? x.groupId) === id) || {}).name || '';
+        const room = (rid) => rid ? (_rooms.find(r => r.roomId === rid) || {}).name : '';
+        if (o.refuse) t.textContent = tr({ room: 'DASH_ORDER_NO_ROOMS', group: 'DASH_ORDER_NO_GROUPS', shade: 'DASH_ORDER_NO_SHADES' }[o.refuse]);
+        else if (o.kind === 'group') t.textContent = tr('DASH_ORDER_MOVED_GROUP').replace('{NAME}', name(o.id, this.groups)).replace('{ROOM}', room(o.room) || tr('DASH_HOUSE_ALL'));
+        else {
+            const gs = (this.groups || []).filter(g => (g.linkedShades || []).some(l => l.shadeId === o.id)).map(g => `« ${g.name} »`);
+            t.textContent = tr('DASH_ORDER_MOVED_SHADE').replace('{NAME}', name(o.id, this.shades)).replace('{ROOM}', room(o.room) || tr('HAB_LOOSE'))
+                + (gs.length ? ' ' + tr('DASH_ORDER_STILL_IN').replace('{GROUPS}', gs.join(', ')) : '');
+        }
+        t.classList.add('show');
+        clearTimeout(t._h);
+        t._h = setTimeout(() => t.classList.remove('show'), 4500);
+    }
+    // Toucher une pastille : avancer, reculer, ou la ranger dans une autre pièce, sans glisser.
+    _dashOrderMenu(div, el, work, done) {
+        div.querySelector('.dord-menu')?.remove();
+        document.querySelector('body > .dord-menu')?.remove();
+        const row = el.parentNode, sibs = [...row.querySelectorAll(':scope > .dord-badge')], i = sibs.indexOf(el);
+        const kind = el.dataset.kind, id = parseInt(el.dataset.id, 10);
+        const cur = kind === 'room' ? null : (kind === 'group' ? work.gRoom : work.sRoom).get(id);
+        const dest = (r) => r ? escHtml((_rooms.find(x => x.roomId === r) || {}).name) : tr(kind === 'group' ? 'DASH_HOUSE_ALL' : 'HAB_LOOSE');
+        const m = document.createElement('div');
+        m.className = 'dord-menu';
+        m.innerHTML = `<b>${escHtml(el.textContent.trim())}</b>
+            <div class="dord-menu-row"><button type="button" data-m="first"${i <= 0 ? ' disabled' : ''}>${tr('DASH_ORDER_FIRST')}</button><button type="button" data-m="last"${i >= sibs.length - 1 ? ' disabled' : ''}>${tr('DASH_ORDER_LAST')}</button></div>
+            <div class="dord-menu-row"><button type="button" data-m="up"${i <= 0 ? ' disabled' : ''}>${tr('DASH_ORDER_BEFORE')}</button><button type="button" data-m="down"${i >= sibs.length - 1 ? ' disabled' : ''}>${tr('DASH_ORDER_AFTER')}</button></div>
+            ${kind === 'room' ? '' : `<div class="dord-menu-sec">${tr('DASH_ORDER_MOVE_TO')}</div>${[...work.room, 0].map(r => `<button type="button" data-m="to" data-room="${r}"${r === cur ? ' disabled' : ''}><svg><use href="#svg-navRoom"></use></svg>${dest(r)}</button>`).join('')}`}
+            <button type="button" class="dord-menu-close" data-m="close">${tr('BT_CANCEL')}</button>`;
+        if (innerWidth < 768) { m.classList.add('is-sheet'); document.body.appendChild(m); }
+        else {
+            const win = div.querySelector('.genmod-window');
+            win.appendChild(m);
+            const wb = win.getBoundingClientRect(), pb = el.getBoundingClientRect();
+            m.style.left = Math.max(8, Math.min(pb.left - wb.left, wb.width - m.offsetWidth - 8)) + 'px';
+            let top = pb.bottom - wb.top + 6;
+            if (top + m.offsetHeight > wb.height - 8) top = Math.max(8, pb.top - wb.top - m.offsetHeight - 6);
+            m.style.top = top + 'px';
+        }
+        m.addEventListener('click', (e) => {
+            const b = e.target.closest('button[data-m]');
+            if (!b || b.disabled) return;
+            m.remove();
+            const a = b.dataset.m;
+            if (a === 'close') return;
+            if (a === 'to') return done([], { kind, id, room: parseInt(b.dataset.room, 10) });
+            if (a === 'first') row.insertBefore(el, sibs[0]);
+            if (a === 'last') row.appendChild(el);
+            if (a === 'up') row.insertBefore(el, sibs[i - 1]);
+            if (a === 'down') row.insertBefore(el, sibs[i + 1].nextSibling);
+            done([row]);
+        });
+    }
+    // Glisser : la pastille suit le pointeur dans toute rangée de même nature ; ailleurs, la rangée
+    // survolée se marque en refus. Près du bord, la liste défile seule. Un toucher sans glisser ouvre
+    // le menu.
+    _bindDashOrderDrag(body, div, on) {
         let st = null;
         body.addEventListener('contextmenu', (e) => { if (e.target.closest('.dord-badge')) e.preventDefault(); });
         body.addEventListener('touchmove', (e) => { if (st?.live && e.cancelable) e.preventDefault(); }, { passive: false });
+        body.addEventListener('keydown', (e) => { const b = e.target.closest('.dord-badges:not(.is-locked) .dord-badge'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); on.menu(b); } });
         body.addEventListener('pointerdown', (e) => {
             const el = e.target.closest('.dord-badges:not(.is-locked) .dord-badge');
             if (!el || st || (e.pointerType === 'mouse' && e.button !== 0)) return;
             if (e.pointerType === 'mouse') e.preventDefault();
             const r = el.getBoundingClientRect();
-            st = { el, row: el.parentNode, x0: e.clientX, y0: e.clientY, gx: e.clientX - r.left, gy: e.clientY - r.top, pid: e.pointerId, live: false };
-            const place = (x, y) => {
+            st = { el, home: el.parentNode, row: el.parentNode, sec: el.parentNode.dataset.sec, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, gx: e.clientX - r.left, gy: e.clientY - r.top, pid: e.pointerId, live: false, no: null };
+            const clear = () => body.querySelectorAll('.is-active, .is-no').forEach(n => n.classList.remove('is-active', 'is-no'));
+            const place = () => {
+                const { x, y } = st;
                 st.ghost.style.transform = `translate(${x - st.gx}px, ${y - st.gy}px)`;
-                const sibs = [...st.row.children].filter(c => c !== el);
+                clear();
+                st.no = null;
+                const row = document.elementFromPoint(x, y)?.closest('.dord-badges');
+                if (!row || !body.contains(row)) return st.row.classList.add('is-active');
+                if (row.dataset.sec !== st.sec) { row.classList.add('is-no'); st.no = st.sec; return; }
+                if (row !== st.row) { row.querySelector('.dord-drop')?.remove(); st.row = row; }
+                row.classList.add('is-active');
+                const sibs = [...row.querySelectorAll(':scope > .dord-badge')].filter(c => c !== el);
                 const hit = sibs.find(c => { const b = c.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
-                if (hit) return st.row.insertBefore(el, el.compareDocumentPosition(hit) & Node.DOCUMENT_POSITION_FOLLOWING ? hit.nextSibling : hit);
+                if (hit) return row.insertBefore(el, (el.parentNode === row && el.compareDocumentPosition(hit) & Node.DOCUMENT_POSITION_FOLLOWING) ? hit.nextSibling : hit);
                 const last = sibs[sibs.length - 1], lb = last && last.getBoundingClientRect();
-                if (lb && (y > lb.bottom || (y >= lb.top && x > lb.right)) && el !== st.row.lastElementChild) st.row.appendChild(el);
+                if ((!last || y > lb.bottom || (y >= lb.top && x > lb.right)) && el !== row.lastElementChild) row.appendChild(el);
+            };
+            const scroller = body.closest('.genmod-body') || document.scrollingElement;
+            const autoScroll = () => {
+                if (!st || !st.live) return;
+                const b = scroller.getBoundingClientRect(), edge = 56;
+                const dy = st.y < b.top + edge ? -(b.top + edge - st.y) : st.y > b.bottom - edge ? st.y - (b.bottom - edge) : 0;
+                if (dy) { scroller.scrollTop += Math.max(-16, Math.min(16, dy / 3)); place(); }
+                st.raf = requestAnimationFrame(autoScroll);
             };
             const lift = () => {
+                div.querySelector('.dord-menu')?.remove();
                 st.live = true;
                 st.ghost = el.cloneNode(true);
                 st.ghost.classList.add('dord-ghost');
@@ -1556,17 +1660,20 @@ class Somfy {
                 document.body.appendChild(st.ghost);
                 el.classList.add('is-hole');
                 if (navigator.vibrate) navigator.vibrate(15);
-                place(st.x0, st.y0);
+                place();
+                autoScroll();
             };
             const off = () => {
                 clearTimeout(st.timer);
+                cancelAnimationFrame(st.raf);
                 window.removeEventListener('pointermove', move);
                 window.removeEventListener('pointerup', up);
                 window.removeEventListener('pointercancel', up);
             };
             const move = (ev) => {
                 if (ev.pointerId !== st.pid) return;
-                if (st.live) return place(ev.clientX, ev.clientY);
+                st.x = ev.clientX; st.y = ev.clientY;
+                if (st.live) return place();
                 const d = Math.hypot(ev.clientX - st.x0, ev.clientY - st.y0);
                 if (e.pointerType === 'mouse' && d > 4) lift();
                 else if (e.pointerType !== 'mouse' && d > 8) { off(); st = null; }
@@ -1577,8 +1684,11 @@ class Somfy {
                 if (st.live) {
                     st.ghost.remove();
                     el.classList.remove('is-hole');
-                    onChange();
-                }
+                    clear();
+                    if (st.no) { on.drop([]); on.refuse(st.no); }
+                    else if (st.row !== st.home) on.drop([st.row], { kind: el.dataset.kind, id: parseInt(el.dataset.id, 10), room: parseInt(st.row.dataset.room, 10) });
+                    else on.drop([st.row]);
+                } else if (ev.type === 'pointerup') on.menu(el);
                 st = null;
             };
             window.addEventListener('pointermove', move);

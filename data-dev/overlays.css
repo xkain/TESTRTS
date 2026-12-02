@@ -1358,6 +1358,35 @@ button[line].fw-sidebar-button:hover {
 .dord-note { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; font-size: var(--fs-2); line-height: 1.45; color: var(--text-2); }
 .dord-note svg { flex: none; width: 16px; height: 16px; margin-top: 1px; fill: currentColor; color: var(--text-3); }
 .dord-room-name { font-size: var(--fs-2); font-weight: 600; color: var(--text-2); }
+.dord-blocks { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.dord-block { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--panel); }
+.dord-block-name { display: flex; align-items: center; gap: 6px; font-size: var(--fs-3); font-weight: 700; }
+.dord-block-name svg { width: 15px; height: 15px; color: var(--cat-piece); fill: currentColor; }
+.dord-block .dord-badges { margin-top: 0; padding: 2px; border-radius: var(--r-2); }
+.dord-block .dord-badges + .dord-badges { padding-top: 6px; border-top: 1px dashed var(--border); border-radius: 0; }
+.dord-badges.is-empty { min-height: 32px; align-items: center; padding: 2px 8px; border: 1px dashed var(--border) !important; border-radius: var(--r-2) !important; }
+.dord-block .dord-badges + .dord-badges.is-empty { margin-top: 4px; }
+.dord-drop { font-size: var(--fs-2); font-style: italic; color: var(--text-3); }
+.dord-badges.is-active { outline: 2px dashed var(--color-accent); outline-offset: 3px; }
+.dord-badges.is-no { outline: 2px dashed var(--warn); outline-offset: 3px; }
+.dord-badge { touch-action: none; }
+.dord-legend { margin: 0; font-size: var(--fs-3); color: var(--text-2); }
+.genmod-main:has(.dord-pane) { position: relative; }
+.dord-toast { position: absolute; left: 50%; bottom: 76px; z-index: 7; max-width: calc(100% - 32px); padding: 10px 14px; border-radius: var(--r-3); background: var(--text); color: var(--surface); font-size: var(--fs-3); opacity: 0; transform: translate(-50%, 8px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.dord-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.dord-menu { position: absolute; z-index: 6; display: flex; flex-direction: column; gap: 2px; min-width: 210px; max-height: 60vh; overflow-y: auto; padding: 10px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); box-shadow: var(--shadow-window); }
+.dord-menu > b { padding: 2px 6px 6px; font-size: var(--fs-3); }
+.dord-menu-row { display: flex; gap: 6px; }
+.dord-menu button { display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: auto; min-height: 36px; padding: 0 10px; border: 0; border-radius: var(--r-1); background: transparent; color: var(--text); font-size: var(--fs-3); font-weight: 500; text-transform: none; }
+.dord-menu-row button { flex: 1; justify-content: center; background: var(--surface-2); }
+.dord-menu button:hover:not(:disabled) { background: var(--surface-2); }
+.dord-menu button:disabled { opacity: .45; }
+.dord-menu button svg { width: 15px; height: 15px; color: var(--text-3); fill: currentColor; }
+.dord-menu-sec { margin: 6px 6px 2px; font-size: var(--fs-1); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.dord-menu-close { display: none !important; }
+.dord-menu.is-sheet { position: fixed; left: 12px; right: 12px; bottom: 12px; top: auto; z-index: 2001; max-height: 70vh; padding: 14px; border-radius: var(--r-4); }
+.dord-menu.is-sheet button { min-height: 44px; }
+.dord-menu.is-sheet .dord-menu-close { display: flex !important; justify-content: center; margin-top: 6px; background: var(--surface-2); }
 
 /* =======================================================================
  *  LISTE DES PIÈCES DU TABLEAU DE BORD (.room-sheet, openRoomSheet() dans 70-somfy.js)
