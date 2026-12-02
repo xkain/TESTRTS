@@ -2490,7 +2490,7 @@
             await init();
         })();
     </script>
-    <!-- Matières des plaques d'équipement (dtw-svg-shutter, dt-svg-switch1...) : dégradés.
+    <!-- Matières des plaques d'équipement (dtw-svg-shutter, dessins des tuiles) : dégradés.
          Hors du sprite, car un <svg> en display:none ne garantit pas qu'on puisse y référencer un
          dégradé ou un clipPath ; et leurs var() se résolvent ICI, à la racine du thème, pas sur l'icône
          qui les utilise -- un --color-accent redéfini localement (.empty-icon) n'y change rien. -->
@@ -2503,6 +2503,21 @@
             <linearGradient id="dt-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--dt-glass1)"/><stop offset="1" stop-color="var(--dt-glass2)"/></linearGradient>
             <linearGradient id="dt-int" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--dt-int1)"/><stop offset="1" stop-color="var(--dt-int2)"/></linearGradient>
             <linearGradient id="dt-frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--dt-frame1)"/><stop offset="1" stop-color="var(--dt-frame2)"/></linearGradient>
+            <linearGradient id="dt-dn" x2="0" y2="1"><stop offset="0" stop-opacity=".32"/><stop offset="1" stop-opacity="0"/></linearGradient>
+            <linearGradient id="dt-up" y1="1" x2="0" y2="0"><stop offset="0" stop-opacity=".22"/><stop offset="1" stop-opacity="0"/></linearGradient>
+            <linearGradient id="dt-rt"><stop offset="0" stop-opacity=".22"/><stop offset="1" stop-opacity="0"/></linearGradient>
+            <linearGradient id="dt-lt" x1="1" x2="0"><stop offset="0" stop-opacity=".16"/><stop offset="1" stop-opacity="0"/></linearGradient>
+            <linearGradient id="dt-bar" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".18"/></linearGradient>
+            <linearGradient id="dt-roll" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".12"/></linearGradient>
+            <linearGradient id="dt-fold"><stop offset="0" stop-opacity=".09"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-opacity=".09"/></linearGradient>
+            <linearGradient id="dt-swall" x2="0" y2="1"><stop offset="0" stop-color="var(--sw-wall1)"/><stop offset="1" stop-color="var(--sw-wall2)"/></linearGradient>
+            <linearGradient id="dt-plate" x2=".3" y2="1"><stop offset="0" stop-color="var(--sw-plate1)"/><stop offset="1" stop-color="var(--sw-plate2)"/></linearGradient>
+            <linearGradient id="dt-rock" x2="0" y2="1"><stop offset="0" stop-color="var(--sw-rock1)"/><stop offset="1" stop-color="var(--sw-rock2)"/></linearGradient>
+            <linearGradient id="dt-press" x2="0" y2="1"><stop offset="0" stop-opacity=".16"/><stop offset="1" stop-opacity=".04"/></linearGradient>
+            <radialGradient id="dt-spill"><stop offset="0" stop-color="var(--color-accent)" stop-opacity=".38"/><stop offset="1" stop-color="var(--color-accent)" stop-opacity="0"/></radialGradient>
+            <radialGradient id="dt-led"><stop offset="0" stop-color="var(--color-accent)" stop-opacity=".75"/><stop offset="1" stop-color="var(--color-accent)" stop-opacity="0"/></radialGradient>
+            <filter id="dt-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+            <filter id="dt-blur2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4"/></filter>
         </defs>
     </svg>
     <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
@@ -2876,24 +2891,6 @@
         </symbol>
         <symbol id="svg-indicGarage" viewBox="0 0 24 24">
             <path fill="currentColor" d="M4 21V9l8-6l8 6v12h-3V11H7v10zm5-2h6v-2H9zm0-4h6v-2H9z" />
-        </symbol>
-        <!-- Interrupteur mural. Plaque neutre, BASCULEURS teintés par --fpos : un interrupteur n'a
-             pas de course, c'est sa couleur seule qui dit Marche ou Arrêt. Le petit témoin reste un
-             trou dans le basculeur -- l'avoir teinté lui seul, à l'essai, se voyait trop peu.
-             --color-accent, la couleur que l'utilisateur choisit : l'objection qu'elle désigne
-             ailleurs la partie MOBILE d'un équipement ne tient pas ici, un interrupteur n'ayant
-             aucune course à figurer. Elle rattache l'état allumé au reste de l'interface. -->
-        <symbol id="dt-svg-switch1" viewBox="0 0 48 48">
-            <rect x="16" y="16" width="16" height="16" rx="1.6" fill="url(#dt-frame)" stroke="var(--color-shade-edge)" stroke-width=".4"/>
-            <rect x="16" y="16" width="16" height="8" rx="1.6" class="switch-top"/><rect x="16" y="24" width="16" height="8" rx="1.6" class="switch-bottom"/>
-            <circle cx="24" cy="29" r="3" class="switch-glow"/><circle cx="24" cy="29" r=".9" class="switch-led"/>
-        </symbol>
-        <symbol id="dt-svg-switch2" viewBox="0 0 48 48">
-            <rect x="15.5" y="16" width="8.1" height="16" rx="1.4" fill="url(#dt-frame)" stroke="var(--color-shade-edge)" stroke-width=".4"/><rect x="24.4" y="16" width="8.1" height="16" rx="1.4" fill="url(#dt-frame)" stroke="var(--color-shade-edge)" stroke-width=".4"/>
-            <rect x="15.5" y="16" width="8.1" height="8" rx="1.4" class="switch-top"/><rect x="15.5" y="24" width="8.1" height="8" rx="1.4" class="switch-bottom"/>
-            <rect x="24.4" y="16" width="8.1" height="8" rx="1.4" class="switch-top"/><rect x="24.4" y="24" width="8.1" height="8" rx="1.4" class="switch-bottom"/>
-            <circle cx="19.55" cy="29" r="2.6" class="switch-glow"/><circle cx="19.55" cy="29" r=".8" class="switch-led"/>
-            <circle cx="28.45" cy="29" r="2.6" class="switch-glow"/><circle cx="28.45" cy="29" r=".8" class="switch-led"/>
         </symbol>
         <!-- Déclinaison plate pour les listes et les petites tailles (familles .shade-icon-wrapper
              et positionneur de groupe) : currentColor comme toute la famille indic, et pas d'état --

@@ -5716,12 +5716,6 @@ input.gen-input.mqtt-mono {
     }
 }
 @keyframes rdpulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
-/* Contact sec (dt-svg-switch1/2) : la touche s'enfonce en haut au repos, en bas une fois active, et le
-   voyant s'allume dans l'accent -- tout suit --fpos. */
-.switch-top { fill: #000; opacity: calc((100% - var(--fpos, 0%)) * .12); transition: opacity .4s ease; }
-.switch-bottom { fill: #000; opacity: calc(var(--fpos, 0%) * .12); transition: opacity .4s ease; }
-.switch-led { fill: color-mix(in srgb, var(--color-accent) var(--fpos, 0%), #9aa0a6); transition: fill .4s ease; }
-.switch-glow { fill: color-mix(in srgb, var(--color-accent) 45%, transparent); opacity: var(--fpos, 0%); transition: opacity .4s ease; }
 /* Haut de page : colonne « Maison » des pièces (ordinateur) ou rangée de puces (tablette, mobile),
    commandes de toute la maison, message de mouvement. */
 #divHomePnl .dash-rooms { display: flex; flex-direction: column; gap: 10px; min-width: 0; box-sizing: border-box; padding: 12px 15px 8px; }

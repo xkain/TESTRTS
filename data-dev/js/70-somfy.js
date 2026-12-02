@@ -4287,12 +4287,13 @@ class Somfy {
         if (bars) { bars.outerHTML = this.ccBarsHtml(shade); return; }
         const art = card.querySelector('.dcard-art');
         if (art?.querySelector('svg.cover-fx')) this.dashDrawArt(art, shade);
-        else card.querySelectorAll('.dcard-art-svg').forEach(el => el.style.setProperty('--shade-position', shade.flipPosition ? 100 - shade.position : shade.position));
     }
-    dashDrawArt(art, shade) {
+    dashDrawArt(art, shade, again) {
         const W = art.clientWidth, H = art.clientHeight, fx = art.querySelector('svg.cover-fx');
-        if (!W || !H || !fx) return;
-        fx.outerHTML = coverCtl.svg(shade, { dpos: coverCtl.disp(shade), wv: 0, ph: 0 }, W, H, null, shade.tiltType ? shade.tiltPosition : 0, null).svg;
+        if (!fx) return;
+        if (!W || !H) { if (!again) requestAnimationFrame(() => this.dashDrawArt(art, shade, 1)); return; }
+        art.querySelector('.dcard-art-back')?.remove();
+        fx.outerHTML = `<svg class="cover-fx" viewBox="0 0 ${W} ${H}" aria-hidden="true">${dashScene.paint(shade, W, H, shade.tiltType ? shade.tiltPosition : 0)}</svg>`;
     }
     drawShadeHeroArt() {
         const g = get, art = g('artShade'), id = parseInt(g('spanShadeId').innerText, 10);
@@ -4300,8 +4301,7 @@ class Somfy {
         const shade = { position: 0, ...(this.shades || []).find(s => s.shadeId === id), shadeType: parseInt(g('selShadeType').value, 10), tiltType: parseInt(g('selTiltType').value, 10) };
         art.className = 'dcard-art' + dashScene.tileArtClass(shade.shadeType);
         art.innerHTML = dashScene.tileArt(shade, shade.flipPosition ? 100 - shade.position : shade.position);
-        if (art.clientWidth) this.dashDrawArt(art, shade);
-        else requestAnimationFrame(() => this.dashDrawArt(art, shade));
+        this.dashDrawArt(art, shade);
     }
     edShadeCmd(cmd) {
         const id = parseInt(get('spanShadeId').innerText, 10);
@@ -4486,7 +4486,7 @@ class Somfy {
         if (!this._cardAgoTimer && ov.querySelector('.card-ago')) this._cardAgoTimer = setInterval(() => this.tickCardAgo(), 1000);
     }
     shadeSheetTabs(shade) {
-        return [{ icon: 'svg-ctl', label: 'RADIO_COMMAND', html: this.shadeSheetControlsHtml(shade), bind: (pane) => { this.bindShadeCmdButtons(pane); coverCtl.mount(pane); } }];
+        return [{ icon: 'svg-ctl', label: 'RADIO_COMMAND', html: this.shadeSheetControlsHtml(shade), bind: (pane) => { this.bindShadeCmdButtons(pane); coverCtl.mount(pane); pane.querySelectorAll('.card-sheet-hero > .dcard-art').forEach(a => this.dashDrawArt(a, shade)); } }];
     }
     groupSheetTabs(group) {
         return [{ icon: 'svg-ctl', label: 'RADIO_COMMAND', html: this.groupSheetControlsHtml(group), bind: (pane) => this.drawSheetMembers(pane) }];
