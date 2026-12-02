@@ -167,7 +167,8 @@ const habitation = {
         const menu = isRoom ? `<div class="overlayHeader-dropdown-container hab-more"><button type="button" class="hab-icon-btn" data-menu="1" title="${escAttr(tr('OPTION'))}"><svg><use href="#svg-menuVertical"></use></svg></button>
             <div class="overlayHeader-dropdown-menu"><div class="dropdown-item" data-arrange="${b.id}"><svg><use href="#svg-list"></use></svg>${tr('HAB_ARRANGE')}</div>
             <div class="dropdown-item is-danger" data-delroom="${b.id}"><svg><use href="#svg-trash"></use></svg>${tr('BT_DELETE_ROOM')}</div></div></div>` : '';
-        const peek = open ? '' : `<span class="hab-peek">${b.groups.slice(0, 2).map(() => '<svg class="is-group"><use href="#svg-group"></use></svg>').join('')}${b.shades.slice(0, 5).map(s => `<svg><use href="#${this.icon(s)}"></use></svg>`).join('')}</span>`;
+        const items = [...b.groups.map(() => ['groupe', 'svg-group']), ...b.shades.map(s => ['equipement', this.icon(s)])];
+        const peek = open ? '' : `<span class="hab-peek">${items.slice(0, 3).map(([cat, ic]) => `<span style="--c: var(--cat-${cat})"><svg><use href="#${ic}"></use></svg></span>`).join('')}${items.length > 3 ? `<i class="cfg-tile-count">+${items.length - 3}</i>` : ''}</span>`;
         const head = `<header class="hab-room-head" data-fold="${b.id}">
             <svg class="hab-chev"><use href="#svg-arrowDown"></use></svg>
             <span class="hab-room-icon" style="--c: var(--cat-${b.kind === 'loose' ? 'equipement' : 'piece'})"><svg><use href="#${b.kind === 'loose' ? 'svg-indicShutter' : 'svg-navRoom'}"></use></svg></span>

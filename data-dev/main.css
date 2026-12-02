@@ -6346,7 +6346,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .hab-kind:hover { background: color-mix(in srgb, var(--c) 10%, transparent); color: var(--text); }
 .hab-kind.on { background: var(--c); color: #fff; }
 .hab-kind.on svg { color: #fff; }
-:root[data-cat-colors="off"] .hab-kind { --c: var(--color-accent) !important; }
+:root[data-cat-colors="off"] :is(.hab-kind, .hab-peek > span) { --c: var(--color-accent) !important; }
 .hab-link { margin-left: auto; padding: 4px 6px; color: var(--color-accent); font-size: var(--fs-2); font-weight: 600; cursor: pointer; }
 .hab-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .hab-room { padding: 12px 14px 14px; border: 1px solid var(--border); border-radius: var(--r-4); background: var(--surface); }
@@ -6367,9 +6367,10 @@ body.dash-house-off .mobile-house { display: none !important; }
 .hab-pen { width: 28px; height: 28px; }
 .hab-pen svg { width: 14px; height: 14px; }
 .hab-more { position: relative; flex: none; }
-.hab-peek { flex: none; display: flex; gap: 6px; color: var(--cat-equipement); }
-.hab-peek svg { width: 16px; height: 16px; fill: currentColor; }
-.hab-peek .is-group { color: var(--cat-groupe); }
+.hab-peek { position: relative; flex: none; display: flex; margin-right: 6px; }
+.hab-peek > span { display: grid; place-items: center; width: 28px; height: 28px; margin-left: -8px; border-radius: 50%; border: 2px solid var(--surface); background: color-mix(in srgb, var(--c) 15%, var(--surface)); color: var(--c); }
+.hab-peek > span:first-child { margin-left: 0; }
+.hab-peek svg { width: 14px; height: 14px; fill: currentColor; }
 /* Lignes : tronc continu, un coude par ligne, depuis le centre de l'icône de la pièce. */
 .hab-rows { display: flex; flex-direction: column; gap: 6px; }
 .hab-rows.is-tree { --trunk: 16px; margin: 10px 0 0 calc(42px + var(--trunk)); }
@@ -6380,7 +6381,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .is-tree > :is(.hab-node, .hab-slot-wrap):not(:last-child)::after { content: ''; position: absolute; left: calc(-1 * var(--trunk) - 1px); top: 50%; bottom: -7px; border-left: 2px solid var(--border); }
 .hab-node-icon { width: 32px; height: 32px; }
 .hab-node-icon svg { width: 17px; height: 17px; color: var(--c); fill: currentColor; }
-:root[data-theme="dark"] :is(.hab-node-icon, .hab-room-icon, .hab-kind:not(.on), .hab-blank-icon) svg { color: oklch(from var(--c) max(l, 0.72) c h); }
+:root[data-theme="dark"] :is(.hab-node-icon, .hab-room-icon, .hab-kind:not(.on), .hab-blank-icon, .hab-peek > span) svg { color: oklch(from var(--c) max(l, 0.72) c h); }
 .hab-dot { position: absolute; top: -1px; right: -1px; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 2px var(--panel); }
 .hab-node-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .hab-node-text b { font-size: var(--fs-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
