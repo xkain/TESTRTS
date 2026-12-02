@@ -2615,6 +2615,30 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .icon-pack-drop { display: none; }
 }
 
+/* --- Fenêtre « Choisir la télécommande » (remotePicker, 76-remotes.js) : coque genmod- et tuiles icon-pack-,
+       puis les vignettes des assistants (création d'équipement, groupe › Options). --- */
+.rcpick-prev { display: flex; justify-content: center; padding: 6px 0 10px; }
+.rcpick-prev .rcpack { max-height: 300px; }
+.rcpick-thumb { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.rcpick-thumb .rcpack { max-height: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.18)); }
+.rcpick-thumb [data-key] { pointer-events: none; }
+.rcpick-tile { align-items: center; padding-top: 14px; text-align: center; }
+.rcpick-tile .rcpick-thumb { height: 100px; }
+.rcpick-tile :is(.icon-pack-name, .icon-pack-meta) { max-width: 100%; }
+.rcpick-try:empty { display: none; }
+.rcpick-try, .rcpick-note { margin: 0; font-size: 0.8em; line-height: 1.45; color: var(--color-text-secondary); }
+.rcpick-off { margin: 0; padding: 10px 12px; border: 1px dashed var(--color-border); border-radius: var(--radius-lg); font-size: 0.85em; line-height: 1.45; }
+.rcpick-ask { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.rcpick-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+.rcpick-card, .rcpick-card:hover { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; width: auto; min-height: 110px; margin: 0; padding: 10px 8px; border: 1.5px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-bg-card); color: var(--color-text-main); font-size: 0.85em; font-weight: 700; text-align: center; text-transform: none; cursor: pointer; }
+.rcpick-card.on, .rcpick-card.on:hover { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent) inset; }
+.rcpick-card .rcpick-thumb { flex: 1; }
+.rcpick-card.is-more { justify-content: center; }
+.rcpick-card.is-more svg { width: 22px; height: 22px; }
+@media (max-width: 767px) {
+    .rcpick-prev .rcpack { max-height: 190px; }
+}
+
 /* --- Fenêtre pièce (#divEditRoomOverlay) : coque genmod- de Général, nom puis contenu à cocher.
    Une seule fenêtre pour créer, modifier et créer depuis la fiche d'un équipement ou d'un groupe. */
 #divEditRoomOverlay .gen-field { max-width: 460px; }

@@ -2424,6 +2424,40 @@ class Somfy {
             when,
             state: { sunFlag: ((target.flags || 0) & 0x01) === 0x01 }
         });
+        const name = this.vrEl('vrModelName'), pack = remotePacks.get(id);
+        if (name) name.textContent = tr('RC_LIKE_NAME').replace('{NAME}', pack ? pack.name : id);
+    }
+    rcTarget(type, o) {
+        if (!o) return null;
+        const grp = type === 'group', m = grp ? (o.linkedShades || []) : [o];
+        const t = { type, id: grp ? o.groupId : o.shadeId, name: o.name, model: o.remoteModel || '', bits: [o.bitLength || 56],
+            types: m.map(x => x.shadeType), impulse: m.length > 0 && m.every(x => this.toggleShadeTypes.includes(x.shadeType)),
+            when: { sunSensor: !!o.sunSensor }, others: [] };
+        if (!grp) t.others = (this.shades || []).filter(x => x.shadeId !== t.id && x.shadeType === o.shadeType && x.bitLength === o.bitLength)
+            .map(x => ({ type: 'shade', id: x.shadeId, name: x.name }));
+        return t;
+    }
+    pickRemote(type, id) {
+        const grp = type === 'group', page = grp ? this._grpData : this._shdData;
+        const o = ((grp ? this.groups : this.shades) || []).find(x => (grp ? x.groupId : x.shadeId) === id)
+            || (page && (grp ? page.groupId : page.shadeId) === id ? page : null);
+        const t = this.rcTarget(type, o);
+        if (!t) return;
+        t.onDone = (sel) => {
+            if (page && (grp ? page.groupId : page.shadeId) === id) {
+                page.remoteModel = sel;
+                this.paintRcTile(type, page);
+            }
+            this.syncVRLayout();
+        };
+        remotePicker.open(t);
+    }
+    paintRcTile(type, o) {
+        const pre = type === 'group' ? 'grp' : 'shd', t = this.rcTarget(type, o), name = get(pre + 'RcName');
+        if (!t || !name) return;
+        const id = remotePacks.pickId(t.model, t.impulse), pack = remotePacks.get(id);
+        name.textContent = tr('RC_LIKE_NAME').replace('{NAME}', pack ? pack.name : id);
+        remotePicker.thumb(get(pre + 'RcThumb'), id, type === 'group' ? 40 : 112);
     }
     // Soleil/Vent et Taille du pas repartent de l'état de la cible À CHAQUE OUVERTURE : sur la page
     // persistante d'autrefois, ils restaient tels quels d'un équipement à l'autre et l'on envoyait
@@ -5325,7 +5359,10 @@ class Somfy {
             g('btnShadeRollingCode').disabled = true;
             g('spanShadeRollingCode').textContent = shade.lastRollingCode ?? '';
             this.renderShadeHeroState(isNew ? null : shade);
-            if (!isNew) this.renderShadeSummary(shade);
+            if (!isNew) {
+                this.renderShadeSummary(shade);
+                this.paintRcTile('shade', shade);
+            }
             this.showEditShade(true);
             restore();
             routeSetEditor('divSomfyMotors', isNew ? 'new' : shadeId, { label: isNew ? tr('DEVICE_CREATE_TITLE') : shade.name });
@@ -5668,6 +5705,7 @@ class Somfy {
             g('spanGroupRollingCode').textContent = group.lastRollingCode ?? '';
             if (!isNew) {
                 this.setLinkedShadesList(group);
+                this.paintRcTile('group', group);
                 this.updateScheduleList(() => this.renderScheduleBadges('divGroupScheduleBadges', 'group', groupId));
             }
             this.showEditGroup(true);

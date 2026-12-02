@@ -1556,6 +1556,12 @@
                                                     </span>
                                                 </label>
                                             </div>
+                                            <div class="gen-tile">
+                                                <h3 class="gen-tile-title" tr="SUBTAB_VIRTUAL_REMOTE_L"></h3>
+                                                <div class="ed-rc-card"><span id="shdRcThumb" class="ed-rc-thumb"></span>
+                                                    <span class="gen-row-text"><b id="shdRcName"></b><span tr="RC_TILE_DESC"></span></span></div>
+                                                <div class="gen-btn-row"><button type="button" class="gen-btn" onclick="somfy.pickRemote('shade', parseInt(document.getElementById('spanShadeId').innerText, 10));"><svg><use href="#svg-edit"></use></svg><span tr="BT_CHANGE"></span></button></div>
+                                            </div>
                                             <div id="shdDangerTile" class="gen-tile gen-tile-danger">
                                                 <h3 class="gen-tile-title" tr="TILE_DANGER"></h3>
                                                 <div class="gen-field">
@@ -1622,6 +1628,11 @@
                                                 <div class="gen-input-box dirty-target"><select id="selGroupRoom" class="gen-input" data-bind="roomId" data-datatype="int"></select></div>
                                             </div>
                                             <button type="button" class="gen-btn ed-add-room" onclick="somfy.openAddRoomInline('group');"><svg><use href="#svg-add"></use></svg><span tr="BT_ADD_ROOM"></span></button>
+                                            <button type="button" id="grpRcRow" class="gen-row ed-rc-row" onclick="somfy.pickRemote('group', parseInt(document.getElementById('spanGroupId').innerText, 10));">
+                                                <span id="grpRcThumb" class="ed-rc-thumb"></span>
+                                                <span class="gen-row-text"><b tr="SUBTAB_VIRTUAL_REMOTE_L"></b><span id="grpRcName"></span></span>
+                                                <svg class="ed-rc-chev"><use href="#svg-arrowRight"></use></svg>
+                                            </button>
                                             <div class="gen-row dirty-target">
                                                 <span class="gen-row-text"><b tr="DASH_SHOW"></b><span tr="DASH_SHOW_DESC"></span></span>
                                                 <span class="gen-seg gen-seg-bool">
@@ -2435,6 +2446,11 @@
                 </div>
                 <p class="vr-hint vr-hold-hint"><svg><use href="#svg-horloge"></use></svg><span tr="VR_HOLD_HINT"></span></p>
                 <div class="vr-adv">
+                    <section class="vr-sec">
+                        <h3 tr="RC_MODEL_TITLE"></h3>
+                        <p class="vr-desc"><b id="vrModelName"></b></p>
+                        <button type="button" class="gen-btn vr-model-btn" onclick="somfy.pickRemote(somfy._vrTarget.type, somfy._vrTarget.id);"><svg><use href="#svg-edit"></use></svg><span tr="RC_CHANGE"></span></button>
+                    </section>
                     <section class="vr-sec vr-combos">
                         <h3 tr="VR_COMBOS"></h3>
                         <p class="vr-note"><b tr="VR_COMBOS_WHY"></b> <span tr="VR_COMBOS_NOTE"></span></p>

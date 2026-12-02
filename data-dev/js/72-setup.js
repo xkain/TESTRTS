@@ -290,6 +290,14 @@ class ShadeSetup {
         c.remote = c.frame ? (somfy.frameAddressName(c.frame.address) ? 'known' : 'ok') : 'idle';
         this.renderWiz();
     }
+    paintRc() {
+        const c = this.c, box = this.$('.wiz-main .rcpick-cards');
+        if (!c || !box || !c.fam) return;
+        const shadeType = c.fam.type(c.axes);
+        const t = somfy.rcTarget('shade', { name: c.name.trim(), shadeType, bitLength: c.bits, remoteModel: c.rc || '' });
+        t.onPick = (id) => { c.rc = id; this.renderWiz(); };
+        remotePicker.cards(box, t);
+    }
     noRemote() { this.stopListen(); this.c.remote = 'none'; this.renderWiz(); }
     // Appelé par Somfy.procRemoteFrame pour chaque trame décodée.
     onFrame(frame) {
@@ -308,7 +316,7 @@ class ShadeSetup {
     create() {
         const c = this.c, body = this.box();
         const obj = Object.assign({ name: c.name.trim(), shadeType: c.fam.type(c.axes), roomId: c.roomId, proto: c.proto, bitLength: c.bits, remoteAddress: c.addr, setupSteps: pairMode.expert() ? SETUP_BIT.dir | SETUP_BIT.opts : 0 },
-            c.fam.settings ? c.fam.settings(c.axes, c) : {});
+            c.fam.settings ? c.fam.settings(c.axes, c) : {}, c.rc ? { remoteModel: c.rc } : {});
         if (!obj.name || obj.name.length > 20) return ui.errorMessage(body, tr('ERR_DEVICE_NAME_INVALID'));
         if (isNaN(obj.remoteAddress) || obj.remoteAddress < 1 || obj.remoteAddress > 16777215) return ui.errorMessage(body, tr('ERR_REMOTE_ADDRESS_INVALID'));
         const owner = somfy.remoteAddressOwner(obj.remoteAddress, NaN, 255);
@@ -316,6 +324,7 @@ class ShadeSetup {
         this.stopListen();
         putJSONSync('/addShade', obj, (err, shade) => {
             if (err) return ui.serviceError(err);
+            if (c.rc) remotePacks.assign([{ type: 'shade', id: shade.shadeId }], c.rc).catch(e => ui.serviceError(e && e.htmlError ? e : { desc: tr(e && e.status === 413 ? 'ERR_RC_TOO_LARGE' : 'ERR_RC_INSTALL') }));
             const link = c.frame && c.keep ? c.frame : null;
             // L'équipement existe désormais : la suite de l'assistant est sa mise en service.
             const go = () => {
@@ -415,6 +424,7 @@ class ShadeSetup {
                     ${tr(own ? 'SETUP_REMOTE_KNOWN_DESC' : 'SETUP_REMOTE_OK_DESC')}</span></p>
                 <button type="button" class="wiz-check wiz-keep${c.keep ? ' on' : ''}" aria-pressed="${c.keep}" onclick="shadeSetup.c.keep = !shadeSetup.c.keep; shadeSetup.renderWiz()">
                 <span class="wiz-check-text"><b>${tr('SETUP_REMOTE_KEEP')}</b></span><span class="wiz-check-box">${okSvg}</span></button>
+                <div class="rcpick-ask"><h4 class="wiz-q">${tr('RC_ASK_Q')}</h4><p class="gen-tile-desc">${tr('RC_ASK_DESC')}</p><div class="rcpick-cards"></div></div>
                 <button type="button" class="wiz-link" onclick="shadeSetup.listen()">${tr('SETUP_REMOTE_AGAIN')}</button>`;
             const remSec = `<p class="wiz-lead">${tr('SETUP_REMOTE_DESC')}</p>${remBody}
                 <details class="wiz-adv"${c.advOpen ? ' open' : ''} ontoggle="shadeSetup.c.advOpen = this.open"><summary>${tr('SETUP_ADVANCED')}<span>${this.t('SETUP_ADV_SUMMARY', { proto: somfy.frameProtoLabel(c.proto), bits: c.bits, id: c.addr })}</span></summary>
@@ -468,6 +478,7 @@ class ShadeSetup {
             this._famRO?.disconnect();
             this._famRO = new ResizeObserver(l => l.forEach(e => somfy.dashDrawArt(e.target, { shadeType: +e.target.dataset.type, position: this.FAM_POS })));
             this.$('.wiz-main').querySelectorAll('.wiz-fam-icon > .dcard-art').forEach(el => this._famRO.observe(el));
+            this.paintRc();
         }
         const btn = (cls, attrs, key) => `<button type="button" class="gen-btn${cls}" ${attrs}>${tr(key)}</button>`;
         // Retour : la sous-étape précédente, sinon l'étape précédente de la mise en service.

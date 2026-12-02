@@ -146,7 +146,9 @@ class GroupSetup {
             <div class="wiz-grid">
             <div class="gen-tile"><h3 class="gen-tile-title">${tr('GSETUP_FLIP_Q')}</h3><p class="gen-tile-desc">${tr('GSETUP_FLIP_DESC')}</p>${seg('flip', [['normal', 'GSETUP_FLIP_NORMAL'], ['inv', 'GSETUP_FLIP_INV']])}</div>
             <div class="gen-tile"><h3 class="gen-tile-title">${tr('SETUP_REACH_Q')}</h3><p class="gen-tile-desc">${tr('GSETUP_REACH_DESC')}</p>${reach}</div>
-            ${led}</div>`;
+            ${led}
+            <div class="gen-tile"><h3 class="gen-tile-title">${tr('RC_GROUP_TITLE')}</h3><p class="gen-tile-desc">${tr('RC_GROUP_DESC')}</p><div class="rcpick-cards"></div></div></div>`;
+            this.paintRc();
         }
         const created = !!s;
         if (!keepMain) wizScrollTop(this.w, main, `${step}:${s ? s.cur : ''}`);
@@ -190,11 +192,20 @@ class GroupSetup {
             this.wizStep(2);
         });
     }
+    paintRc() {
+        const s = this.s, box = this.$('.wiz-main .rcpick-cards');
+        if (!s || !box) return;
+        const m = this.c.members.map(id => (somfy.shades || []).find(x => x.shadeId === id)).filter(Boolean);
+        const t = somfy.rcTarget('group', Object.assign({}, s.group, { linkedShades: m, remoteModel: s.rc || '' }));
+        t.onPick = (id) => { s.rc = id; this.renderWiz(); };
+        remotePicker.cards(box, t);
+    }
     finishWiz() {
         const s = this.s, fields = { groupId: s.group.groupId, flipCommands: s.flip === 'inv', repeats: s.rep };
         if (this.hasLed()) fields.ledFeedback = s.led === 'oui';
         putJSONSync('/saveGroup', fields, (err) => {
             if (err) return ui.serviceError(err);
+            if (s.rc) remotePacks.assign([{ type: 'group', id: s.group.groupId }], s.rc).catch(e => ui.serviceError(e && e.htmlError ? e : { desc: tr(e && e.status === 413 ? 'ERR_RC_TOO_LARGE' : 'ERR_RC_INSTALL') }));
             ui.toast(tr('MSG_ADD_SUCCESS'));
             this.closeDone();
         });
