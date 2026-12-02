@@ -264,6 +264,7 @@ class Firmware {
         });
         const meta = f.meta;
         if (!old && !meta) return ui.errorMessage(tr('MSG_ALERT'), tr('ERR_INVALID_FILE_BACKUP'));
+        this._rstFile = old ? null : f;
         const s = f.settings || {}, net = f.net || {}, mq = f.mqtt || {}, rd = f.radio || {};
         const same = !old && meta.serverId === window.__serverId;
         const profile = get('divContainer').getAttribute('data-hardwareprofile') || '';
@@ -329,6 +330,31 @@ class Firmware {
         const btn = w.querySelector('#btnUploadFile');
         btn.disabled = !n;
         btn.textContent = n ? `${tr('BT_RESTORE')} (${n})` : tr('BT_RESTORE');
+        this.restoreDupes(w);
+    }
+    // ID en double dans l'état qui suivra la restauration : chaque catégorie vient du fichier (Oui) ou
+    // reste celle de l'appareil (Non). L'ordre rejoue le firmware : répéteurs et écoutes gardés, répéteurs
+    // relus, équipements puis groupes (le premier garde son ID), écoutes relues en dernier.
+    restoreDupes(w) {
+        w.querySelectorAll('.rst-dup').forEach(e => e.remove());
+        const f = this._rstFile, on = b => !!w.querySelector(`#jsUniRestore input[data-bind="${b}"]`)?.checked;
+        const row = w.querySelector('#jsUniRestore input[data-bind="shades"]')?.closest('.gen-row').querySelector('.gen-row-text');
+        if (!f || !row) return;
+        const r = on('repeaters'), l = on('listeners'), s = on('shades'), seen = new Map(), h = escHtml;
+        const add = (fromFile, list, dev) => list.forEach(x => {
+            const addr = +(dev ? x.remoteAddress : x.address), name = x.name || String(addr), first = seen.get(addr);
+            if (!addr) return;
+            if (!first) return seen.set(addr, { fromFile, name });
+            if (!first.fromFile && !fromFile) return;
+            const kept = first.fromFile ? '' : first.name;
+            row.insertAdjacentHTML('beforeend', `<span class="is-warn rst-dup">${tr(dev ? 'RESTORE_DUP_MOVED' : 'RESTORE_DUP_DROPPED')
+                .replace('%1', addr).replace('%2', h(first.name)).replace(/%3/g, h(name))}${kept ? ' ' + tr('RESTORE_DUP_KEPT').replace('%s', h(kept)) : ''}</span>`);
+        });
+        if (!r) add(false, (somfy.repeaters || []).map(a => ({ address: a })));
+        if (!l) add(false, somfy.listeners || []);
+        if (r) add(true, f.repeater);
+        add(s, [...(s ? f.shade : somfy.shades || []), ...(s ? f.group : somfy.groups || [])], true);
+        if (l) add(true, f.listener);
     }
 
 
