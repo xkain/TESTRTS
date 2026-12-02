@@ -679,6 +679,9 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
     color: #aab0ba;
 }
 .nav-dash.active small { color: #c9ccd3; }
+.nav-dash small[data-hab-sub] { display: flex; gap: 12px; }
+.nav-dash small[data-hab-sub] span { display: inline-flex; align-items: center; gap: 4px; }
+.nav-dash small[data-hab-sub] svg { width: 12px; height: 12px; fill: currentColor; }
 .nav-dash:has(+ .nav-dash) { margin-bottom: 2px; }
 .nav-dash.active .nav-dash-icon svg { color: color-mix(in srgb, var(--color-accent), #ffffff 45%); color: oklch(from var(--color-accent) max(l, 0.72) c h); }
 .nav-item,

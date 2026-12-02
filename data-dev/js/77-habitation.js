@@ -50,7 +50,9 @@ const habitation = {
         this.init();
         const m = this.model(), q = this.q.trim().toLowerCase();
         const sub = [m.rooms.length ? tr('N_ROOMS').replace('{n}', m.rooms.length) : '', tr('N_GROUPS').replace('{n}', m.groups.length), tr('N_DEVICES').replace('{n}', m.shades.length)].filter(Boolean).join(' · ');
-        document.querySelectorAll('[data-hab-sub]').forEach(el => { el.textContent = sub; });
+        const subIcons = [['svg-navRoom', m.rooms.length, 'SUBTAB_ROOMS'], ['svg-group', m.groups.length, 'SUBTAB_GROUPS'], ['svg-indicShutter', m.shades.length, 'SUBTAB_DEVICES']]
+            .filter(([, n], i) => n || i).map(([ic, n, key]) => `<span title="${escAttr(tr(key))}"><svg><use href="#${ic}"></use></svg>${n}</span>`).join('');
+        document.querySelectorAll('[data-hab-sub]').forEach(el => { el.innerHTML = subIcons; el.setAttribute('aria-label', sub); });
         root.querySelector('.hab-full').innerHTML = [['shade', 'svg-indicShutter', 'SUBTAB_DEVICES'], ['group', 'svg-group', 'SUBTAB_GROUPS'], ['room', 'svg-navRoom', 'SUBTAB_ROOMS']]
             .filter(([k]) => !m.free[k]).map(([, ic, key]) => `<span><svg><use href="#${ic}"></use></svg>${tr(key)} · ${tr('HAB_COMPLETE')}</span>`).join('');
         root.querySelectorAll('.hab-add [data-new]').forEach(n => {
