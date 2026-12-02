@@ -1262,36 +1262,6 @@
                         <span data-grpid="divSomfySchedules" tr="SUBTAB_SCHEDULES"></span></div>
 
                     <div id="divSomfyMotors" class="subtab-content" style="display:none;">
-                        <div id="divShadeListContainer" class="gen-layout cfg-list" data-kind="shade">
-                            <section class="hero" data-obj="equipement" data-kind="list">
-                                <span class="hero-media"><svg><use href="#svg-indicShutter"></use></svg></span>
-                                <div class="hero-head">
-                                    <span class="hero-eyebrow" tr="TAB_HABITATION"></span>
-                                    <h2 class="hero-title" tr="SUBTAB_DEVICES"></h2>
-                                    <p class="hero-desc" tr="PAGE_DEVICES_DESC"></p>
-                                </div>
-                                <button type="button" class="gen-hero-menu" onclick="somfy.toggleCfgTools('shade');" tr="LIST_SEARCH_SORT" title="" aria-expanded="false"><svg><use href="#svg-menuVertical"></use></svg><i></i></button>
-                                <div class="hero-data">
-                                    <div class="gen-cap"><div class="gen-cap-line"><span class="gen-cap-n"></span><span class="gen-cap-left"></span></div><div class="gen-meter"><i></i></div></div>
-                                </div>
-                            </section>
-                            <div class="gen-body">
-                                <div class="gen-tools">
-                                    <label class="gen-search"><svg><use href="#svg-search"></use></svg><input type="search" class="gen-search-input" oninput="somfy.setCfgSearch('shade', this.value);" tr="LIST_SEARCH_DEVICES"></label>
-                                    <span class="gen-tools-label" tr="LIST_SORT"></span>
-                                    <div class="cfg-sort" data-kind="shade" role="group">
-                                        <button type="button" data-sort="az" aria-pressed="false" onclick="somfy.setCfgSort('shade', 'az');" tr="SORT_AZ"></button>
-                                        <button type="button" data-sort="room" aria-pressed="false" onclick="somfy.setCfgSort('shade', 'room');" tr="SORT_BY_ROOM"></button>
-                                    </div>
-                                    <div class="tools-more">
-                                        <button type="button" class="tools-more-btn" onclick="somfy.toggleCfgFilters('shade');" tr="LIST_FILTER" title="" aria-expanded="false"><svg><use href="#svg-menuVertical"></use></svg><i></i></button>
-                                        <div class="tools-more-pop"><nav class="gen-filters"><h3 class="gen-filters-title" tr="SUBTAB_ROOMS"></h3><div class="gen-filters-list"></div></nav></div>
-                                    </div>
-                                </div>
-                                <div class="cfg-empty"><h3 class="cfg-empty-title" tr="EMPTY_DEVICE_TITLE"></h3><p class="cfg-empty-desc" tr="EMPTY_DEVICE_DESC"></p></div>
-                                <div id="divShadeList" class="cfg-tiles"></div>
-                            </div>
-                        </div>
                             <div id="somfyShade" class="gen-layout ed-page" style="display:none;" data-bitlength="56">
                                 <span id="spanShadeId" hidden>*</span><span id="spanMaxShades" hidden>30</span>
                                 <section class="hero" data-obj="equipement" data-kind="fiche">
@@ -1610,37 +1580,6 @@
                     </div>
 
                     <div id="divSomfyGroups" class="subtab-content" style="display:none;">
-                        <div id="divGroupListContainer" class="gen-layout cfg-list" data-kind="group">
-                            <section class="hero" data-obj="groupe" data-kind="list">
-                                <span class="hero-media"><svg><use href="#svg-group"></use></svg></span>
-                                <div class="hero-head">
-                                    <span class="hero-eyebrow" tr="TAB_HABITATION"></span>
-                                    <h2 class="hero-title" tr="SUBTAB_GROUPS"></h2>
-                                    <p class="hero-desc" tr="PAGE_GROUPS_DESC"></p>
-                                </div>
-                                <button type="button" class="gen-hero-menu" onclick="somfy.toggleCfgTools('group');" tr="LIST_SEARCH_SORT" title="" aria-expanded="false"><svg><use href="#svg-menuVertical"></use></svg><i></i></button>
-                                <div class="hero-data">
-                                    <div class="gen-cap"><div class="gen-cap-line"><span class="gen-cap-n"></span><span class="gen-cap-left"></span></div><div class="gen-meter"><i></i></div></div>
-                                </div>
-                            </section>
-                            <div class="gen-body">
-                                <div class="gen-tools">
-                                    <label class="gen-search"><svg><use href="#svg-search"></use></svg><input type="search" class="gen-search-input" oninput="somfy.setCfgSearch('group', this.value);" tr="LIST_SEARCH_GROUPS"></label>
-                                    <span class="gen-tools-label" tr="LIST_SORT"></span>
-                                    <div class="cfg-sort" data-kind="group" role="group">
-                                        <button type="button" data-sort="az" aria-pressed="false" onclick="somfy.setCfgSort('group', 'az');" tr="SORT_AZ"></button>
-                                        <button type="button" data-sort="room" aria-pressed="false" onclick="somfy.setCfgSort('group', 'room');" tr="SORT_BY_ROOM"></button>
-                                    </div>
-                                    <div class="tools-more">
-                                        <button type="button" class="tools-more-btn" onclick="somfy.toggleCfgFilters('group');" tr="LIST_FILTER" title="" aria-expanded="false"><svg><use href="#svg-menuVertical"></use></svg><i></i></button>
-                                        <div class="tools-more-pop"><nav class="gen-filters"><h3 class="gen-filters-title" tr="SUBTAB_ROOMS"></h3><div class="gen-filters-list"></div></nav></div>
-                                    </div>
-                                </div>
-                                <div class="cfg-empty"><h3 class="cfg-empty-title" tr="EMPTY_GROUP_TITLE"></h3><p class="cfg-empty-desc" tr="EMPTY_GROUP_DESC"></p></div>
-                                <div id="divGroupList" class="cfg-tiles"></div>
-                            </div>
-                        </div>
-
                         <div id="somfyGroup" class="gen-layout ed-page" style="display:none;">
                             <span id="spanGroupId" hidden>*</span><span id="spanMaxGroups" hidden>14</span>
                             <section class="hero" data-obj="groupe" data-kind="fiche">

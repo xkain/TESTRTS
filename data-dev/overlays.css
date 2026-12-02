@@ -1351,13 +1351,11 @@ button[line].fw-sidebar-button:hover {
 .dord-badge.is-hole { border-style: dashed; background: transparent; color: transparent; }
 .dord-badge.is-hole svg { visibility: hidden; }
 .dord-ghost { position: fixed; left: 0; top: 0; z-index: 10000; pointer-events: none; box-shadow: var(--shadow-window); border-color: var(--c); }
-.dord-room { margin-top: 12px; }
 .dord-badge.is-off { border-style: dashed; background: transparent; color: var(--text-3); }
 .dord-badge.is-off > svg:first-child { opacity: .45; }
 .dord-badge svg.dord-off { color: var(--text-3); }
 .dord-note { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; font-size: var(--fs-2); line-height: 1.45; color: var(--text-2); }
 .dord-note svg { flex: none; width: 16px; height: 16px; margin-top: 1px; fill: currentColor; color: var(--text-3); }
-.dord-room-name { font-size: var(--fs-2); font-weight: 600; color: var(--text-2); }
 .dord-blocks { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .dord-block { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--panel); }
 .dord-block-name { display: flex; align-items: center; gap: 6px; font-size: var(--fs-3); font-weight: 700; }

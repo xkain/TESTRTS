@@ -6212,7 +6212,6 @@ body.dash-house-off .mobile-house { display: none !important; }
 .cfg-tile-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .cfg-tile-icon { position: relative; display: grid; place-items: center; flex: none; width: var(--tile-icon); height: var(--tile-icon); border-radius: 50%; background: color-mix(in srgb, var(--accent) 15%, var(--surface)); color: var(--accent); }
 .cfg-tile-icon svg { width: 28px; height: 28px; }
-.cfg-tile-dot { position: absolute; top: 0; right: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--color-warning); box-shadow: 0 0 0 2px var(--surface); }
 .cfg-tile-stack { position: relative; display: flex; }
 .cfg-tile-stack > span { display: grid; place-items: center; width: 36px; height: 36px; margin-left: -8px; border-radius: 50%; border: 2px solid var(--surface); background: color-mix(in srgb, var(--accent) 15%, var(--surface)); color: var(--accent); }
 .cfg-tile-stack > span:first-child { margin-left: 0; }
@@ -6231,8 +6230,6 @@ body.dash-house-off .mobile-house { display: none !important; }
 .cfg-tile-sub { overflow: hidden; font-size: var(--fs-2); color: var(--text-3); text-overflow: ellipsis; white-space: nowrap; }
 .cfg-tile-meta { font-size: var(--fs-2); font-weight: 600; line-height: 1.35; color: var(--text-3); }
 .cfg-tile-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 24px; margin-top: auto; }
-.cfg-tile-room { display: none; max-width: 100%; padding: 4px 10px; border-radius: var(--r-pill); background: var(--surface-2); color: var(--text-2); font-size: var(--fs-1); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cfg-sort-az .cfg-tile-room { display: inline-block; }
 .cfg-tile-id { margin-left: auto; font-family: monospace; font-size: 11px; color: var(--text-3); }
 .cfg-tile-menu { margin: -6px -6px 0 0; }
 .cfg-tile-menu .cfg-tile-more, .cfg-tile-menu .cfg-tile-more:hover { display: grid; place-items: center; width: 36px; height: 36px; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--text-3); }

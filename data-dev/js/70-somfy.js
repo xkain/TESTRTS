@@ -3654,9 +3654,9 @@ class Somfy {
     // applique filtre, recherche et tri, puis remplit la colonne d'identité (capacité, filtres).
     _cfgConf(kind) {
         return {
-            shade: { root: 'divShadeListContainer', list: 'divShadeList', max: this.maxShades ? this.maxShades - 2 : 0, modes: ['az', 'room'] },
-            group: { root: 'divGroupListContainer', list: 'divGroupList', max: this.maxGroups ? this.maxGroups - 2 : 0, modes: ['az', 'room'] },
-            room: { root: 'divRoomListContainer', list: 'divRoomList', max: this.maxRooms ? this.maxRooms - 2 : 0, modes: ['az'] },
+            shade: { max: this.maxShades ? this.maxShades - 2 : 0 },
+            group: { max: this.maxGroups ? this.maxGroups - 2 : 0 },
+            room: { max: this.maxRooms ? this.maxRooms - 2 : 0 },
             schedule: { root: 'divScheduleListContainer', list: 'divScheduleList', max: this.maxSchedules || 30, modes: ['az', 'time'] }
         }[kind];
     }
@@ -3668,22 +3668,6 @@ class Somfy {
         return (_rooms.find(r => r.roomId === roomId) || { name: tr('HOME') }).name;
     }
     _cfgItems(kind) {
-        if (kind === 'shade') return (this.shades || []).map(s => ({
-            name: s.name || '', roomId: s.roomId,
-            filters: [String(s.roomId)].concat(typeof shadeSetup !== 'undefined' && shadeSetup.missingSteps(s) ? ['todo'] : []),
-            text: `${s.name} ${this._cfgRoomName(s.roomId)} ${tr(this.shadeTypeKey(s.shadeType) || '')}`,
-            html: () => this.shadeTileHtml(s)
-        }));
-        if (kind === 'group') return (this.groups || []).map(g => ({
-            name: g.name || '', roomId: g.roomId, filters: [String(g.roomId)],
-            text: `${g.name} ${this._cfgRoomName(g.roomId)} ${this.groupMemberNames(g).join(' ')}`,
-            html: () => this.groupTileHtml(g)
-        }));
-        if (kind === 'room') return _rooms.filter(r => r.roomId !== 0).map(r => {
-            const nS = (this.shades || []).filter(s => s.roomId === r.roomId).length;
-            const nG = (this.groups || []).filter(g => g.roomId === r.roomId).length;
-            return { name: r.name || '', filters: [nS + nG ? 'used' : 'empty'], text: r.name || '', html: () => this.roomTileHtml(r, nS, nG) };
-        });
         return this._groupSchedules(this.schedules).map(g => {
             const target = this.scheduleTargetName(g);
             return {
@@ -3695,40 +3679,24 @@ class Somfy {
         });
     }
     _cfgUsed(kind, items) {
-        return kind === 'schedule' ? (this.schedules || []).length : (items || this._cfgItems(kind)).length;
+        return kind === 'schedule' ? (this.schedules || []).length : kind === 'room' ? _rooms.length - 1 : ((kind === 'group' ? this.groups : this.shades) || []).length;
     }
     _cfgFilters(kind, items) {
         const count = (key) => items.filter(it => it.filters.includes(key)).length;
-        const all = { key: 'all', label: tr(kind === 'schedule' ? 'LIST_FILTER_ALL_M' : 'LIST_FILTER_ALL_F'), n: items.length };
-        if (kind === 'room') return [all, { key: 'used', label: tr('LIST_FILTER_USED'), n: count('used'), dot: 'accent' }, { key: 'empty', label: tr('LIST_FILTER_EMPTY'), n: count('empty') }];
-        if (kind === 'schedule') return [all, { key: 'time', label: tr('SCHEDULE_TIME_REF_CLOCK'), n: count('time'), dot: 'accent' }, { key: 'sun', label: tr('VR_SUN'), n: count('sun'), dot: 'sun' }];
-        const rooms = _rooms.map(r => r.roomId).filter(id => items.some(it => it.roomId === id));
-        const list = [all].concat(rooms.map(id => ({ key: String(id), label: this._cfgRoomName(id), n: count(String(id)) })));
-        if (kind === 'shade' && count('todo')) list.push({ key: 'todo', label: tr('LIST_FILTER_TODO'), n: count('todo'), warn: true });
-        return list;
+        return [{ key: 'all', label: tr('LIST_FILTER_ALL_M'), n: items.length }, { key: 'time', label: tr('SCHEDULE_TIME_REF_CLOCK'), n: count('time'), dot: 'accent' }, { key: 'sun', label: tr('VR_SUN'), n: count('sun'), dot: 'sun' }];
     }
     _cfgBody(kind, items, mode) {
-        const az = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
         const head = (label, n, icon, roomId) => `<div class="cfg-tiles-title"${roomId == null ? '' : ` data-roomid="${roomId}"`}>${icon ? `<svg><use href="${icon}"></use></svg>` : ''}${escHtml(label)}<span>${n}</span></div>`;
-        if (kind === 'schedule') {
-            if (mode === 'time') return items.map(it => it.html(true)).join('');
-            const byTarget = new Map();
-            items.forEach(it => { if (!byTarget.has(it.name)) byTarget.set(it.name, []); byTarget.get(it.name).push(it); });
-            return [...byTarget.keys()].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true })).map(name => {
-                const g = byTarget.get(name);
-                return head(name, g.length, this._scheduleTargetIcon(g[0].group)) + g.map(it => it.html()).join('');
-            }).join('');
-        }
-        if (mode !== 'room') return items.slice().sort(az).map(it => it.html()).join('');
-        const titled = _rooms.length > 1;
-        return _rooms.map(r => r.roomId).concat([...new Set(items.map(it => it.roomId))].filter(id => !_rooms.some(r => r.roomId === id))).map(id => {
-            const g = items.filter(it => it.roomId === id).sort(az);
-            return g.length ? (titled ? head(this._cfgRoomName(id), g.length, null, id) : '') + g.map(it => it.html()).join('') : '';
+        if (mode === 'time') return items.map(it => it.html(true)).join('');
+        const byTarget = new Map();
+        items.forEach(it => { if (!byTarget.has(it.name)) byTarget.set(it.name, []); byTarget.get(it.name).push(it); });
+        return [...byTarget.keys()].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true })).map(name => {
+            const g = byTarget.get(name);
+            return head(name, g.length, this._scheduleTargetIcon(g[0].group)) + g.map(it => it.html()).join('');
         }).join('');
     }
     renderCfgPage(kind) {
-        if (kind !== 'schedule' && typeof habitation !== 'undefined') habitation.render();
-        if (kind === 'room') return;
+        if (kind !== 'schedule') { if (typeof habitation !== 'undefined') habitation.render(); return; }
         const conf = this._cfgConf(kind);
         const root = get(conf.root), list = get(conf.list);
         if (!root || !list) return;
@@ -3851,19 +3819,6 @@ class Somfy {
     shadeTypeKey(shadeType) {
         return document.querySelector(`#selShadeType option[value="${shadeType}"]`)?.getAttribute('tr') || '';
     }
-    shadeTileState(shade) {
-        return this.shadeStateText(shade) + (shade.tiltType ? ` · ∠ ${shade.tiltPosition}%` : '');
-    }
-    shadeTileHtml(shade) {
-        const st = this.shadeTypes.find(x => x.type === shade.shadeType) || { indic: 'svg-indicRoller' };
-        const typeKey = this.shadeTypeKey(shade.shadeType);
-        const steps = typeof shadeSetup !== 'undefined' ? shadeSetup.missingSteps(shade) : 0;
-        return `<div class="cfg-tile" data-roomid="${shade.roomId}" data-shadeid="${shade.shadeId}" data-remoteaddress="${shade.remoteAddress}" data-shadetype="${shade.shadeType}" onclick="somfy.openEditShade(${shade.shadeId});">
-        <div class="cfg-tile-top"><span class="cfg-tile-icon"${typeKey ? ` title="${escAttr(tr(typeKey))}"` : ''}><svg><use href="#${st.indic}"></use></svg>${steps ? `<i class="cfg-tile-dot" title="${escAttr(steps > 1 ? shadeSetup.t('SETUP_BADGE_MANY', { n: steps }) : tr('SETUP_BADGE_ONE'))}"></i>` : ''}</span>${this.cfgTileMenu(`somfy.deleteShade(${shade.shadeId})`, steps ? `<div class="dropdown-item" onclick="this.parentElement.classList.remove('show'); shadeSetup.resume(${shade.shadeId});"><svg><use href="#svg-tabSettings"></use></svg>${tr('SETUP_RESUME')}</div>` : '')}</div>
-        <div class="cfg-tile-name"><span class="name-text">${escHtml(shade.name)}</span><span class="cfg-tile-meta">${this.shadeTileState(shade)}</span></div>
-        <div class="cfg-tile-foot">${this.cfgTileRoomHtml(shade.roomId)}<span class="cfg-tile-id">${shade.remoteAddress}</span></div>
-        </div>`;
-    }
     groupMemberNames(group) {
         return (group.linkedShades || []).map(m => ((this.shades || []).find(x => x.shadeId === m.shadeId) || m).name || '');
     }
@@ -3874,21 +3829,6 @@ class Somfy {
             return `<span><svg><use href="#${st.indic}"></use></svg></span>`;
         }).join('') + (members.length > 3 ? `<i class="cfg-tile-count">+${members.length - 3}</i>` : '');
     }
-    groupTileHtml(group) {
-        const members = group.linkedShades || [];
-        const icons = this.groupStackIcons(members);
-        return `<div class="cfg-tile" data-roomid="${group.roomId}" data-groupid="${group.groupId}" data-remoteaddress="${group.remoteAddress}" onclick="somfy.openEditGroup(${group.groupId});">
-        <div class="cfg-tile-top">${members.length ? `<span class="cfg-tile-stack">${icons}</span>` : `<span class="cfg-tile-icon"><svg><use href="#svg-group"></use></svg></span>`}${this.cfgTileMenu(`somfy.deleteGroup(${group.groupId})`)}</div>
-        <div class="cfg-tile-name"><span class="name-text">${escHtml(group.name)}</span><span class="cfg-tile-meta">${tr('N_DEVICES').replace('{n}', members.length)}</span></div>
-        <div class="cfg-tile-foot">${this.cfgTileRoomHtml(group.roomId)}<span class="cfg-tile-id">${group.remoteAddress}</span></div>
-        </div>`;
-    }
-    roomTileHtml(room, nShades, nGroups) {
-        return `<div class="cfg-tile" data-roomid="${room.roomId}" onclick="somfy.openEditRoom(${room.roomId});">
-        <div class="cfg-tile-top"><span class="cfg-tile-icon"><svg><use href="#svg-navRoom"></use></svg></span>${this.cfgTileMenu(`somfy.deleteRoom(${room.roomId})`)}</div>
-        <div class="cfg-tile-name"><span class="name-text">${escHtml(room.name)}</span><span class="cfg-tile-meta">${tr('N_DEVICES').replace('{n}', nShades)}<br>${tr('N_GROUPS').replace('{n}', nGroups)}</span></div>
-        </div>`;
-    }
     toggleTileMenu(btn) {
         const menu = btn.nextElementSibling;
         document.querySelectorAll('.overlayHeader-dropdown-menu.show').forEach(m => { if (m !== menu) m.classList.remove('show'); });
@@ -3896,15 +3836,9 @@ class Somfy {
     }
     cfgAddTileHtml(kind, full) {
         const conf = {
-            shade: ['shadeSetup.open();', `<span tr="BT_ADD_DEVICE">${tr('BT_ADD_DEVICE')}</span><small tr="LIST_ADD_DEVICE_DESC">${tr('LIST_ADD_DEVICE_DESC')}</small>`],
-            group: ['groupSetup.open();', `<span tr="BT_ADD_GROUP">${tr('BT_ADD_GROUP')}</span><small tr="LIST_ADD_GROUP_DESC">${tr('LIST_ADD_GROUP_DESC')}</small>`],
-            room: ['somfy.openEditRoom();', `<span tr="BT_ADD_ROOM">${tr('BT_ADD_ROOM')}</span><small tr="LIST_ADD_ROOM_DESC">${tr('LIST_ADD_ROOM_DESC')}</small>`],
             schedule: ['somfy.openEditScheduleGroup();', `<span tr="SCHEDULE_ADD">${tr('SCHEDULE_ADD')}</span><small tr="LIST_ADD_SCHEDULE_DESC">${tr('LIST_ADD_SCHEDULE_DESC')}</small>`]
         }[kind];
         return `<button type="button" class="cfg-tile cfg-tile-add" onclick="${conf[0]}"${full ? ' disabled' : ''}><svg><use href="#svg-add"></use></svg>${conf[1]}</button>`;
-    }
-    cfgTileRoomHtml(roomId) {
-        return `<span class="cfg-tile-room">${escHtml(this._cfgRoomName(roomId))}</span>`;
     }
 
     setRoomsList(rooms) {
@@ -5010,7 +4944,6 @@ class Somfy {
             btn.style.display = state.sunSensor ? '' : 'none';
             btn.dataset.on = (state.flags & 0x01) === 0x01;
         });
-        document.querySelectorAll(`#divShadeList .cfg-tile[data-shadeid="${sId}"] .cfg-tile-meta`).forEach(el => { el.textContent = this.shadeTileState(cached || state); });
         document.querySelectorAll(`.somfyShadeCtl[data-shadeid="${sId}"], .card-sheet[data-shadeid="${sId}"]`).forEach(d => {
             Object.assign(d.dataset, {
                 direction: state.direction,
@@ -5227,8 +5160,6 @@ class Somfy {
         if (el) el.remove();
         el = get('somfyShade');
         if (el) el.style.display = bShow ? '' : 'none';
-        el = get('divShadeListContainer');
-        if (el) el.style.display = bShow ? 'none' : '';
         if (!bShow) {
             clearDirty();
             if (this._shdSaveBar) this._shdSaveBar.update([]);
@@ -5724,8 +5655,6 @@ class Somfy {
         if (el) el.remove();
         el = get('somfyGroup');
         if (el) el.style.display = bShow ? '' : 'none';
-        el = get('divGroupListContainer');
-        if (el) el.style.display = bShow ? 'none' : '';
         if (!bShow) {
             clearDirty();
             if (this._grpSaveBar) this._grpSaveBar.update([]);
