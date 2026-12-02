@@ -92,18 +92,21 @@ const habitation = {
             list.innerHTML = `<div class="hab-rows">${rows || nomatch}${plain ? slot : ''}</div>`;
             return;
         }
-        const sections = m.buckets.map(b => {
+        const parts = m.buckets.map(b => {
             const hit = q && match(b.name);
             let shades = b.shades, groups = b.groups;
             if (this.todo) { shades = shades.filter(m.todo); groups = []; if (!shades.length) return ''; }
             if (this.empty && (b.kind !== 'room' || shades.length || groups.length)) return '';
             if (q && !hit) { shades = shades.filter(hitShade); groups = groups.filter(hitGroup); if (!shades.length && !groups.length) return ''; }
             return this.section(b, shades, groups, m, !plain);
-        }).join('');
+        });
+        const sections = parts.join('');
         const tail = !plain ? '' : m.rooms.length
             ? `<button type="button" class="hab-add-room" data-new="room"${m.free.room ? '' : ' disabled'}><svg><use href="#svg-add"></use></svg><span>${tr('BT_ADD_ROOM')}</span></button>`
             : `<div class="hab-invite"><svg><use href="#svg-navRoom"></use></svg><span><b>${tr('HAB_INVITE_TITLE')}</b> ${tr('HAB_INVITE_DESC')}</span><button type="button" class="gen-btn" data-new="room">${tr('BT_ADD_ROOM')}</button></div>`;
-        list.innerHTML = (sections || nomatch) + tail;
+        const loose = m.buckets.findIndex(b => b.kind === 'loose');
+        parts.splice(loose < 0 ? parts.length : loose, 0, tail);
+        list.innerHTML = sections ? parts.join('') : nomatch + tail;
     },
     renderFilters(root, m) {
         const nTodo = m.shades.filter(m.todo).length, nEmpty = m.rooms.filter(r => !m.shades.some(s => s.roomId === r.roomId) && !m.groups.some(g => g.roomId === r.roomId)).length;
