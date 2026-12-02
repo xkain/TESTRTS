@@ -6319,6 +6319,127 @@ body.dash-house-off .mobile-house { display: none !important; }
     .sched-tiles .cfg-tile-add { flex-direction: row; min-height: 72px; }
     .cfg-empty-title { font-size: var(--fs-5); }
 }
+
+/* =====================================================================
+   HABITATION (#divRoomListContainer.hab, rendu par 77-habitation.js)
+   ===================================================================== */
+.hab-hero-title { font-size: var(--fs-6); font-weight: 800; }
+.hab-full { display: flex; flex-direction: column; gap: 6px; }
+.hab-full span { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-3); font-weight: 700; color: var(--warn); }
+.hab-full svg { width: 16px; height: 16px; fill: currentColor; }
+.hab-tools { display: flex; align-items: center; gap: 10px; }
+.hab-tools .gen-search { flex: 1; min-width: 0; }
+.hab-tools .gen-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+.hab-tools .gen-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.hab-add { position: relative; flex: none; }
+.hab-add .overlayHeader-dropdown-menu { right: 0; left: auto; min-width: 260px; }
+.hab .dropdown-item { white-space: nowrap; }
+.hab .dropdown-item small { margin-left: auto; padding-left: 12px; color: var(--text-3); }
+.hab .dropdown-item[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.hab-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 4px; }
+.hab-filters .gen-filter { width: auto; min-height: 32px; padding: 0 12px; border-radius: var(--r-pill); gap: 6px; }
+.hab-kinds { display: inline-flex; gap: 6px; }
+.hab-kind { --c: var(--color-accent); display: inline-flex; align-items: center; gap: 6px; width: auto; height: 34px; padding: 0 12px 0 10px; border: 2px solid var(--c); border-radius: var(--r-pill); background: transparent; color: var(--text); font-size: var(--fs-3); text-transform: none; }
+.hab-kind svg { width: 16px; height: 16px; color: var(--c); fill: currentColor; }
+.hab-kind:hover { background: color-mix(in srgb, var(--c) 10%, transparent); color: var(--text); }
+.hab-kind.on { background: var(--c); color: #fff; }
+.hab-kind.on svg { color: #fff; }
+:root[data-cat-colors="off"] .hab-kind { --c: var(--color-accent) !important; }
+.hab-link { margin-left: auto; padding: 4px 6px; color: var(--color-accent); font-size: var(--fs-2); font-weight: 600; cursor: pointer; }
+.hab-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.hab-room { padding: 12px 14px 14px; border: 1px solid var(--border); border-radius: var(--r-4); background: var(--surface); }
+.hab-room.is-closed { padding-bottom: 12px; }
+.hab-room-head { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
+.hab-chev { flex: none; width: 16px; height: 16px; color: var(--text-3); transition: transform .15s; }
+.hab-room.is-closed .hab-chev { transform: rotate(-90deg); }
+.hab-room-icon, .hab-node-icon { --c: var(--cat-equipement); position: relative; flex: none; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--c) 14%, transparent); }
+.hab-room-icon { width: 34px; height: 34px; }
+.hab-room-icon svg { width: 18px; height: 18px; color: var(--c); fill: currentColor; }
+.hab-room-title { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; }
+.hab-room-name { font-size: var(--fs-5); font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hab-room-title small { flex-basis: 100%; font-size: var(--fs-2); color: var(--text-3); }
+.hab-todo { font-style: normal; font-weight: 600; color: var(--warn); }
+.hab-icon-btn { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-3); }
+.hab-icon-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.hab-icon-btn:hover { background: var(--surface-2); color: var(--text); }
+.hab-pen { width: 28px; height: 28px; }
+.hab-pen svg { width: 14px; height: 14px; }
+.hab-more { position: relative; flex: none; }
+.hab-peek { flex: none; display: flex; gap: 6px; color: var(--cat-equipement); }
+.hab-peek svg { width: 16px; height: 16px; fill: currentColor; }
+.hab-peek .is-group { color: var(--cat-groupe); }
+/* Lignes : tronc continu, un coude par ligne, depuis le centre de l'icône de la pièce. */
+.hab-rows { display: flex; flex-direction: column; gap: 6px; }
+.hab-rows.is-tree { --trunk: 16px; margin: 10px 0 0 calc(42px + var(--trunk)); }
+.hab-node { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--panel); cursor: pointer; }
+.hab-node.is-single { min-height: 44px; padding-top: 5px; padding-bottom: 5px; }
+.hab-node:hover { border-color: color-mix(in srgb, var(--color-accent) 45%, var(--border)); }
+.is-tree > :is(.hab-node, .hab-slot-wrap)::before { content: ''; position: absolute; left: calc(-1 * var(--trunk) - 1px); top: -7px; width: calc(var(--trunk) - 4px); height: calc(50% + 7px); border: solid var(--border); border-width: 0 0 2px 2px; border-bottom-left-radius: 8px; }
+.is-tree > :is(.hab-node, .hab-slot-wrap):not(:last-child)::after { content: ''; position: absolute; left: calc(-1 * var(--trunk) - 1px); top: 50%; bottom: -7px; border-left: 2px solid var(--border); }
+.hab-node-icon { width: 32px; height: 32px; }
+.hab-node-icon svg { width: 17px; height: 17px; color: var(--c); fill: currentColor; }
+:root[data-theme="dark"] :is(.hab-node-icon, .hab-room-icon, .hab-kind:not(.on), .hab-blank-icon) svg { color: oklch(from var(--c) max(l, 0.72) c h); }
+.hab-dot { position: absolute; top: -1px; right: -1px; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 2px var(--panel); }
+.hab-node-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hab-node-text b { font-size: var(--fs-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hab-node-text small { font-size: var(--fs-2); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hab-node-go { flex: none; width: 16px; height: 16px; color: var(--text-3); fill: currentColor; }
+/* Groupe : « Commande : » puis une pastille par membre ; la zone de toucher dépasse le dessin. */
+.hab-node-text small.is-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; white-space: normal; overflow: visible; }
+.hab-gp-text { margin-right: 2px; }
+.hab-gpill { position: relative; height: 24px; gap: 4px; padding: 0 8px 0 6px; font-size: .92em; cursor: pointer; }
+.hab-gpill::after { content: ''; position: absolute; inset: -7px -2px; }
+.hab-gpill svg { width: 11px; height: 11px; }
+.hab-gpill:hover { border-color: var(--c); }
+.hab-gpill.is-more { padding: 0 9px; color: var(--text-2); }
+.hab-slot-wrap { position: relative; }
+.hab-slot-wrap .overlayHeader-dropdown-menu { left: 0; right: auto; min-width: 280px; }
+.hab-node.hab-slot { min-height: 40px; padding: 4px 8px; border-style: dashed; background: transparent; }
+.hab-slot:hover { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 6%, transparent); }
+.hab-slot .hab-node-icon { --c: var(--color-accent); width: 26px; height: 26px; }
+.hab-slot .hab-node-icon svg { width: 14px; height: 14px; }
+.hab-slot .hab-node-text b { font-size: var(--fs-3); font-weight: 600; color: var(--color-accent); }
+.hab-slot .hab-node-text small { font-size: var(--fs-1); }
+.hab-slot[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.is-tree > .hab-slot-wrap::before, .is-tree > .hab-slot::before { border-style: dashed; }
+.hab-add-room { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border: 1px dashed var(--border); border-radius: var(--r-4); background: transparent; color: var(--color-accent); font-weight: 700; text-transform: none; }
+.hab-add-room svg { width: 18px; height: 18px; fill: currentColor; }
+.hab-add-room:disabled { opacity: .5; }
+.hab-invite { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px dashed var(--border); border-radius: var(--r-4); font-size: var(--fs-3); color: var(--text-2); }
+.hab-invite > svg { flex: none; width: 20px; height: 20px; color: var(--cat-piece); fill: currentColor; }
+.hab-invite > span { flex: 1; }
+.hab-invite .gen-btn { flex: none; }
+.hab-blank { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 20px; border: 1px solid var(--border); border-radius: var(--r-4); background: var(--surface); text-align: center; }
+.hab-blank b { font-size: var(--fs-5); }
+.hab-blank > span:not(.hab-blank-icon):not(.hab-link) { max-width: 420px; font-size: var(--fs-3); color: var(--text-2); }
+.hab-blank .gen-btn { display: inline-flex; align-items: center; gap: 6px; }
+.hab-blank .gen-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.hab-blank .hab-link { margin-left: 0; }
+.hab-blank-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: color-mix(in srgb, var(--cat-equipement) 14%, transparent); }
+.hab-blank-icon svg { width: 28px; height: 28px; color: var(--cat-equipement); fill: currentColor; }
+.hab.is-blank :is(.hab-tools, .hab-filters) { display: none; }
+@keyframes hab-flash { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 20%, 60% { box-shadow: 0 0 0 3px var(--color-accent); } 40%, 80% { box-shadow: 0 0 0 1px var(--color-accent); } }
+.is-flash { animation: hab-flash 2s ease-in-out; }
+.hab-node.is-flash { background: color-mix(in srgb, var(--color-accent) 10%, var(--panel)); }
+@media (prefers-reduced-motion: reduce) { .is-flash { animation: none; } }
+.hab-back { position: fixed; left: 50%; bottom: 20px; z-index: 100; display: inline-flex; align-items: center; gap: 8px; width: auto; max-width: calc(100% - 32px); padding: 10px 16px; border: 0; border-radius: var(--r-pill); background: var(--text); color: var(--surface); font-size: var(--fs-3); text-transform: none; box-shadow: var(--shadow-window); transform: translateX(-50%); }
+.hab-back svg { width: 16px; height: 16px; fill: currentColor; transform: rotate(180deg); }
+.hab-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 768px) {
+    .hab-hero-title { display: none; }
+}
+@media (max-width: 767px) {
+    .hab-sort span, .hab-add > .gen-btn span { display: none; }
+    .hab-tools .gen-btn { width: 44px; height: 44px; padding: 0; justify-content: center; }
+    .hab-room { padding: 10px 12px 12px; }
+    .hab-chev, .hab-peek { display: none; }
+    .hab-rows.is-tree { --trunk: 12px; margin-left: calc(17px + var(--trunk)); }
+    .hab-node-text small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .hab-node-text small.is-pills { display: flex; }
+    .hab-invite { flex-wrap: wrap; }
+    .hab-invite > span { flex-basis: calc(100% - 32px); }
+    .hab-invite .gen-btn { margin-left: 32px; }
+}
 #divHomePnl .column-hidden-toggle { display: inline-flex; align-items: center; gap: 5px; width: auto; min-width: 0; align-self: center; height: 28px; margin: 12px auto 0; padding: 0 12px; border-radius: var(--radius-full); border: 1px solid var(--color-control-border); background: var(--color-control-bg); color: var(--color-text-secondary); font-size: 0.75em; font-weight: 600; text-transform: none; letter-spacing: normal; cursor: pointer; }
 #divHomePnl .column-hidden-toggle[hidden] { display: none; }
 #divHomePnl .column-hidden-toggle svg { width: 14px; height: 14px; fill: currentColor; }

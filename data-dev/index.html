@@ -68,7 +68,7 @@
       window.__jsFallbackLoaded = true;
       var files = ['js/00-bootstrap.js', 'js/10-core-utils.js', 'js/20-shell.js', 'js/30-ui-binder.js',
        'js/35-security.js', 'js/40-general.js', 'js/50-wifi.js', 'js/60-onboarding.js',
-       'js/70-somfy.js', 'js/71-schedule.js', 'js/72-setup.js', 'js/73-group-setup.js', 'js/74-dash-scene.js', 'js/75-cover-ctl.js', 'js/76-remotes.js', 'js/90-mqtt.js', 'js/95-firmware.js'];
+       'js/70-somfy.js', 'js/71-schedule.js', 'js/72-setup.js', 'js/73-group-setup.js', 'js/74-dash-scene.js', 'js/75-cover-ctl.js', 'js/76-remotes.js', 'js/77-habitation.js', 'js/90-mqtt.js', 'js/95-firmware.js'];
       var remaining = files.length;
       var onSettled = function(){ if (--remaining === 0) window.__resolveJsReady(); };
       files.forEach(function(f){
@@ -217,9 +217,7 @@
             </a>
             <div class="nav-section" data-section="sec-habitation">
                 <div class="nav-section-title"><span class="nav-section-label" tr="TAB_HABITATION"></span></div>
-                <a class="sub-nav-item" data-grpid="divSomfyMotors"><svg class="nav-icon"><use href="#svg-indicShutter"></use></svg><span tr="SUBTAB_DEVICES"></span></a>
-                <a class="sub-nav-item" data-grpid="divSomfyGroups"><svg class="nav-icon"><use href="#svg-group"></use></svg><span tr="SUBTAB_GROUPS"></span></a>
-                <a class="sub-nav-item" data-grpid="divSomfyRooms"><svg class="nav-icon"><use href="#svg-navRoom"></use></svg><span tr="SUBTAB_ROOMS"></span></a>
+                <a class="sub-nav-item" data-grpid="divSomfyRooms"><svg class="nav-icon"><use href="#svg-navRoom"></use></svg><span tr="TAB_HABITATION"></span></a>
                 <a class="sub-nav-item" data-grpid="divSomfySchedules"><svg class="nav-icon"><use href="#svg-navSchedule"></use></svg><span tr="SUBTAB_SCHEDULES"></span></a>
             </div>
             <div class="nav-section" data-section="sec-domotique">
@@ -284,9 +282,7 @@
                             <span class="set-id-facts"><span><small tr="TAB_NETWORK"></small><b id="setStateNet"></b></span><span id="setStateSigBox"><small tr="M_SIGNAL"></small><b id="setStateSig"></b></span><span><small tr="FW_UPTIME_SINCE"></small><b class="uptime-short">--</b></span></span>
                         </a>
                         <div class="set-sec" tr="TAB_HABITATION"></div>
-                        <a class="set-tile" data-grpid="divSomfyMotors"><span class="set-tile-icon"><svg><use href="#svg-indicShutter"></use></svg></span><b tr="SUBTAB_DEVICES"></b><span class="set-tile-val" data-cap="shade"></span></a>
-                        <a class="set-tile" data-grpid="divSomfyGroups"><span class="set-tile-icon"><svg><use href="#svg-group"></use></svg></span><b tr="SUBTAB_GROUPS"></b><span class="set-tile-val" data-cap="group"></span></a>
-                        <a class="set-tile" data-grpid="divSomfyRooms"><span class="set-tile-icon"><svg><use href="#svg-navRoom"></use></svg></span><b tr="SUBTAB_ROOMS"></b><span class="set-tile-val" data-cap="room"></span></a>
+                        <a class="set-tile" data-grpid="divSomfyRooms"><span class="set-tile-icon"><svg><use href="#svg-navRoom"></use></svg></span><b tr="TAB_HABITATION"></b><span class="set-tile-val" data-cap="shade"></span></a>
                         <a class="set-tile" data-grpid="divSomfySchedules"><span class="set-tile-icon"><svg><use href="#svg-navSchedule"></use></svg></span><b tr="SUBTAB_SCHEDULES"></b><span class="set-tile-val" data-cap="schedule"></span></a>
                         <div class="set-sec" tr="TAB_DOMOTIQUE"></div>
                         <a class="set-tile set-wide" data-grpid="divHomeAssistant"><span class="set-tile-icon"><svg><use href="#svg-homeAssistant0"></use></svg></span><span class="set-state-text"><b tr="MARKETP"></b><span class="set-tile-val" tr="SETTINGS_DESC_HA"></span></span><svg class="set-state-chev"><use href="#svg-arrowRight"></use></svg></a>
@@ -1261,7 +1257,7 @@
                     </div>
                 </div>
                 <div id="divSomfySettings" style="display:none;">
-                    <div id="subtabContainer-divSomfySettings" class="subtab-container"><span class="selected" data-grpid="divSomfyMotors" tr="SUBTAB_DEVICES"></span><span data-grpid="divSomfyGroups" tr="SUBTAB_GROUPS"></span><span data-grpid="divSomfyRooms" tr="SUBTAB_ROOMS"></span>
+                    <div id="subtabContainer-divSomfySettings" class="subtab-container"><span class="selected" data-grpid="divSomfyMotors" tr="SUBTAB_DEVICES"></span><span data-grpid="divSomfyGroups" tr="SUBTAB_GROUPS"></span><span data-grpid="divSomfyRooms" tr="TAB_HABITATION"></span>
 
                         <span data-grpid="divSomfySchedules" tr="SUBTAB_SCHEDULES"></span></div>
 
@@ -1782,29 +1778,31 @@
                     </div>
 
                     <div id="divSomfyRooms" class="subtab-content">
-                        <div id="divRoomListContainer" class="gen-layout cfg-list" data-kind="room">
+                        <div id="divRoomListContainer" class="gen-layout cfg-list hab" data-kind="room">
                             <section class="hero" data-obj="piece" data-kind="list">
                                 <span class="hero-media"><svg><use href="#svg-navRoom"></use></svg></span>
                                 <div class="hero-head">
                                     <span class="hero-eyebrow" tr="TAB_HABITATION"></span>
-                                    <h2 class="hero-title" tr="SUBTAB_ROOMS"></h2>
-                                    <p class="hero-desc" tr="PAGE_ROOMS_DESC"></p>
+                                    <h2 class="hero-title" tr="TAB_HABITATION"></h2>
+                                    <p class="hero-desc" tr="HAB_DESC"></p>
                                 </div>
-                                <button type="button" class="gen-hero-menu" onclick="somfy.toggleCfgTools('room');" tr="LIST_SEARCH_SORT" title="" aria-expanded="false"><svg><use href="#svg-menuVertical"></use></svg><i></i></button>
-                                <div class="hero-data">
-                                    <div class="gen-cap"><div class="gen-cap-line"><span class="gen-cap-n"></span><span class="gen-cap-left"></span></div><div class="gen-meter"><i></i></div></div>
-                                </div>
+                                <div class="hero-data"><span class="hab-hero-title" tr="TAB_HABITATION"></span><div class="hab-full"></div></div>
                             </section>
                             <div class="gen-body">
-                                <div class="gen-tools">
-                                    <label class="gen-search"><svg><use href="#svg-search"></use></svg><input type="search" class="gen-search-input" oninput="somfy.setCfgSearch('room', this.value);" tr="LIST_SEARCH_ROOMS"></label>
-                                    <div class="tools-more">
-                                        <button type="button" class="tools-more-btn" onclick="somfy.toggleCfgFilters('room');" tr="LIST_FILTER" title="" aria-expanded="false"><svg><use href="#svg-menuVertical"></use></svg><i></i></button>
-                                        <div class="tools-more-pop"><nav class="gen-filters"><h3 class="gen-filters-title" tr="LIST_FILTER_CONTENT"></h3><div class="gen-filters-list"></div></nav></div>
+                                <div class="hab-tools">
+                                    <label class="gen-search"><svg><use href="#svg-search"></use></svg><input type="search" class="gen-search-input" tr="HAB_SEARCH"></label>
+                                    <button type="button" class="gen-btn hab-sort" onclick="somfy.openDashOrder();"><svg><use href="#svg-list"></use></svg><span tr="BT_REORGANIZE"></span></button>
+                                    <div class="overlayHeader-dropdown-container hab-add">
+                                        <button type="button" class="gen-btn gen-btn-primary" data-menu="1"><svg><use href="#svg-add"></use></svg><span tr="BT_ADD"></span></button>
+                                        <div class="overlayHeader-dropdown-menu">
+                                            <div class="dropdown-item" data-new="shade"><svg><use href="#svg-indicShutter"></use></svg><span tr="BT_ADD_DEVICE"></span><small></small></div>
+                                            <div class="dropdown-item" data-new="group"><svg><use href="#svg-group"></use></svg><span tr="BT_ADD_GROUP"></span><small></small></div>
+                                            <div class="dropdown-item" data-new="room"><svg><use href="#svg-navRoom"></use></svg><span tr="BT_ADD_ROOM"></span><small></small></div>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="cfg-empty"><h3 class="cfg-empty-title" tr="EMPTY_ROOM_TITLE"></h3><p class="cfg-empty-desc" tr="EMPTY_ROOM_DESC"></p></div>
-                                <div id="divRoomList" class="cfg-tiles"></div>
+                                <div class="hab-filters"></div>
+                                <div class="hab-list"></div>
                             </div>
                         </div>
                     </div>

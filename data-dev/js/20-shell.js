@@ -1118,7 +1118,7 @@ const BREADCRUMB_PARENT = {
     divNetAdapter: 'sec-systeme', divTransceiverSettings: 'sec-systeme', divSecurity: 'sec-systeme', divSystemOptions: 'sec-systeme', divFirmware: 'sec-systeme',
     divScanFrequency: 'divTransceiverSettings',
 };
-const SIDEBAR_OWNER = { divScanFrequency: 'divTransceiverSettings' };
+const SIDEBAR_OWNER = { divScanFrequency: 'divTransceiverSettings', divSomfyMotors: 'divSomfyRooms', divSomfyGroups: 'divSomfyRooms' };
 const DOC_PAGES = {
     divHomePnl: 'tableau-de-bord/',
     divSomfyMotors: 'habitation/equipements/',
@@ -1203,7 +1203,7 @@ function activateGrpid(grpid, opts) {
     try { return _activateGrpid(grpid, opts || {}); }
     finally { isRouting = false; }
 }
-function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '' } = {}) {
+function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '', replace = false } = {}) {
     // Le Wizard reste seul maître de l'affichage tant qu'il n'est pas terminé/ignoré (mode AP) :
     // aucune navigation ne doit pouvoir le faire disparaître derrière le tableau de bord -- ni la
     // restauration de route au chargement (init(), qui appelle toujours activateGrpid une fois,
@@ -1211,7 +1211,14 @@ function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '' } = 
     // ne passe pas par ici et n'est donc pas concerné.
     if (isApMode && !window.__onboardingDone) return 'dashboard';
     if (!grpid || !get(grpid)) grpid = 'divHomePnl';
-    const leafId = _resolveDefaultChild(grpid);
+    let leafId = _resolveDefaultChild(grpid);
+    // Les pages Équipements et Groupes ne portent plus que les fiches : sans fiche, Habitation, filtrée
+    // sur leur nature. L'adresse est remplacée, sinon Précédent y ramènerait aussitôt.
+    if ((leafId === 'divSomfyMotors' || leafId === 'divSomfyGroups') && editor == null && typeof habitation !== 'undefined') {
+        habitation.arrive(leafId);
+        grpid = leafId = 'divSomfyRooms';
+        replace = true;
+    }
     const topId = (leafId === 'divHomePnl') ? 'divHomePnl' : (ROUTE_LEAF_PARENT[leafId] || leafId);
     const isDashboard = (topId === 'divHomePnl');
     let activeEditor = null;
@@ -1335,12 +1342,12 @@ function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '' } = 
     currentEditor = activeEditor;
     const slug = _routeSlug(leafId, activeEditor, activeEditor != null ? routeEditorTab : ROUTE_TABS[leafId] ? _routeTabSlug(leafId, null) : routePageTab);
     currentSlug = slug;
-    if (updateHash && location.hash.slice(1) !== slug) {
+    if (updateHash && !replace && location.hash.slice(1) !== slug) {
         mobileNav.willPush(location.hash.slice(1) || 'dashboard');
         isApplyingHash = true;
         location.hash = slug;
     }
-    else if (!updateHash && location.hash.slice(1) !== slug) history.replaceState(null, '', location.pathname + location.search + '#' + slug);
+    else if ((!updateHash || replace) && location.hash.slice(1) !== slug) history.replaceState(null, '', location.pathname + location.search + '#' + slug);
     if (activeEditor != null) {
         const cfg = ROUTE_EDITORS[leafId];
         whenSomfyDataReady(() => { if (currentLeafId === leafId) cfg.open(activeEditor, { silentError: true }); }, () => routeSetEditor(leafId, null, { replace: true }));

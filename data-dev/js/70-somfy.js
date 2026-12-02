@@ -3617,6 +3617,8 @@ class Somfy {
         }).join('');
     }
     renderCfgPage(kind) {
+        if (kind !== 'schedule' && typeof habitation !== 'undefined') habitation.render();
+        if (kind === 'room') return;
         const conf = this._cfgConf(kind);
         const root = get(conf.root), list = get(conf.list);
         if (!root || !list) return;
@@ -5121,6 +5123,7 @@ class Somfy {
             clearDirty();
             if (this._shdSaveBar) this._shdSaveBar.update([]);
             routeSetEditor('divSomfyMotors', null);
+            if (!isRouting && currentLeafId === 'divSomfyMotors') activateGrpid('divSomfyMotors', { replace: true });
         }
         if (bShow) {
             this.showEditGroup(false);
@@ -5264,7 +5267,10 @@ class Somfy {
         const has = typeof window.__ledPin === 'number' && window.__ledPin >= 0;
         document.querySelectorAll('.ledFeedbackRow').forEach(el => { el.style.display = has ? '' : 'none'; });
     }
-    openEditShade(shadeId, opts) { confirmDiscardChanges(() => this._openEditShade(shadeId, opts)); }
+    openEditShade(shadeId, opts) {
+        if (shadeId !== undefined && currentLeafId !== 'divSomfyMotors') return activateGrpid('divSomfyMotors', { editor: shadeId, tab: (opts && opts.tab) || '' });
+        confirmDiscardChanges(() => this._openEditShade(shadeId, opts));
+    }
     _openEditShade(shadeId, opts) {
         const g = get,
         isNew = shadeId === undefined;
@@ -5614,6 +5620,7 @@ class Somfy {
             clearDirty();
             if (this._grpSaveBar) this._grpSaveBar.update([]);
             routeSetEditor('divSomfyGroups', null);
+            if (!isRouting && currentLeafId === 'divSomfyGroups') activateGrpid('divSomfyGroups', { replace: true });
         }
         if (bShow) {
             this.showEditRoom(false);
@@ -5694,7 +5701,10 @@ class Somfy {
         });
     }
 
-    openEditGroup(groupId, opts) { confirmDiscardChanges(() => this._openEditGroup(groupId, opts)); }
+    openEditGroup(groupId, opts) {
+        if (groupId !== undefined && currentLeafId !== 'divSomfyGroups') return activateGrpid('divSomfyGroups', { editor: groupId, tab: (opts && opts.tab) || '' });
+        confirmDiscardChanges(() => this._openEditGroup(groupId, opts));
+    }
     _openEditGroup(groupId, opts) {
         const g = get, isNew = groupId === undefined, page = g('somfyGroup');
         if (isNew && this.groups?.length >= 14) {

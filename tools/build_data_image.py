@@ -482,6 +482,7 @@ JS_CHUNKS = (
     "74-dash-scene.js",   # dashScene (scènes SVG des cartes d'équipement du tableau de bord)
     "75-cover-ctl.js",    # coverCtl (dessin-commande de la fiche équipement)
     "76-remotes.js",      # remotePacks (coques des télécommandes virtuelles)
+    "77-habitation.js",   # habitation (page des pièces, groupes et équipements)
     "90-mqtt.js",         # class MQTT
     "95-firmware.js",     # class Firmware
 )
