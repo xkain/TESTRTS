@@ -249,6 +249,7 @@ void Recovery::_apply(const RecoveryTargets &t) {
     removeFile("/schedules.cfg");
     removeFile("/schedules.cfg.bak");
   }
+  if(t.shades || t.factory) removeFile("/remotes/pack.json.gz");
   // Écrit en DERNIER : un effacement d'usine ou un formatage antérieur emporterait sinon la valeur
   // que l'utilisateur vient de demander.
   Preferences p;

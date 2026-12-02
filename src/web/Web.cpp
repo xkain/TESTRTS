@@ -24,6 +24,7 @@
 #include "WebStatic.h"
 #include "WebAuth.h"
 #include "WebI18n.h"
+#include "WebRemotes.h"
 #include "WebNetwork.h"
 #include "WebSystem.h"
 #include "WebShadesRest.h"
@@ -501,6 +502,7 @@ void Web::begin() {
   apiServer.on("/reboot", AsyncHttp::ANY, WebSystem::handleReboot);
 
   WebI18n::registerRoutes(server);
+  WebRemotes::registerRoutes(server);
 
   WebStatic::registerRoutes(server);
   WebAuth::registerRoutes(server);
