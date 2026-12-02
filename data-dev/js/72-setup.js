@@ -183,12 +183,12 @@ class ShadeSetup {
     }
 
     // ================= CRÉATION : type, télécommande, nom et pièce =================
-    open() {
+    open(opts = {}) {
         if (somfy.shades?.length >= 30) return ui.errorMessage(get('divSomfySettings'), tr('ERR_DEVICE_LIMIT_REACHED'));
         getJSONSync('/getNextShade', (err, next) => {
             if (err) return ui.serviceError(err);
             this.s = null;
-            this.c = { fam: null, axes: [], name: '', nameTouched: false, roomId: 0, proto: next.proto || 0, bits: next.bitLength === 80 ? 80 : 56,
+            this.c = { fam: null, axes: [], name: '', nameTouched: false, roomId: opts.roomId || 0, proto: next.proto || 0, bits: next.bitLength === 80 ? 80 : 56,
                        addr: next.remoteAddress, pulse: 200, remote: 'idle', frame: null, keep: true, detected: false, advOpen: pairMode.expert(), timer: null };
             this.w = { step: 0, resume: false, justCreated: false, remote: 'idle' };
             this.mountWiz();

@@ -16,12 +16,12 @@ class GroupSetup {
     // Nom et pièce → équipements → liaison un par un → options. Le groupe est créé en quittant
     // l'étape 2 : la liaison a besoin de son adresse. Les étapes de liaison réutilisent
     // openMemory / holdStart / confirmLink du mode « une tâche » (fiche du groupe).
-    open() {
+    open(opts = {}) {
         if (somfy.groups?.length >= 14) return ui.errorMessage(get('divSomfySettings'), tr('ERR_GROUP_LIMIT_REACHED'));
         getJSONSync('/getNextGroup', (err, next) => {
             if (err) return ui.serviceError(err);
             this.s = null;
-            this.c = { name: '', roomId: 0, members: [], addr: next.remoteAddress, bits: next.bitLength || 56, proto: next.proto || 0 };
+            this.c = { name: '', roomId: opts.roomId || 0, members: [], addr: next.remoteAddress, bits: next.bitLength || 56, proto: next.proto || 0 };
             this.w = { step: 0 };
             this.mountWiz();
             this.renderWiz();
