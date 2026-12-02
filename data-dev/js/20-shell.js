@@ -1121,9 +1121,9 @@ const BREADCRUMB_PARENT = {
 const SIDEBAR_OWNER = { divScanFrequency: 'divTransceiverSettings', divSomfyMotors: 'divSomfyRooms', divSomfyGroups: 'divSomfyRooms' };
 const DOC_PAGES = {
     divHomePnl: 'tableau-de-bord/',
-    divSomfyMotors: 'habitation/equipements/',
-    divSomfyGroups: 'habitation/groupes/',
-    divSomfyRooms: 'habitation/pieces/',
+    divSomfyMotors: 'habitation/equipements/fiche-equipement/',
+    divSomfyGroups: 'habitation/groupes/fiche-du-groupe/',
+    divSomfyRooms: 'habitation/',
     divSomfySchedules: 'habitation/plannings/',
     divHomeAssistant: 'domotique/home-assistant/',
     divMQTT: 'domotique/mqtt/',
