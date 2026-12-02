@@ -2344,7 +2344,9 @@ class Somfy {
         add(tr('DEVICE_TYPE'), opt('selShadeType', type) + (tt ? ` · ${opt('selTiltType', tt)}` : ''));
         add(tr('ROOM'), (_rooms.find(r => r.roomId === shade.roomId) || { name: tr('HOME') }).name);
         this.renderShadeHero();
-        add(tr('PROTOCOL'), get('shdChipRadio').textContent);
+        const proto = shade.proto ?? 0;
+        add(tr('PROTOCOL'), opt('selShadeProto', proto) + (proto < 8 ? ` · ${shade.bitLength} bits` : ''));
+        if (proto < 8) add(tr('DEVICE_ID'), String(shade.remoteAddress));
         if (setup) add(setup.titleFor(shade, 'dir'), setup.valueFor(shade, 'dir'));
         if (st.lift && tt !== 3 && shade.upTime > 0) add(setup ? setup.titleFor(shade, 'cal') : '', `${sec(shade.upTime)} / ${sec(shade.downTime)}`);
         if (tt > 0 && shade.tiltTimeUp > 0) add(setup ? setup.titleFor(shade, 'tilt') : '', `${sec(shade.tiltTimeUp)} / ${sec(shade.tiltTimeDown)}`);
