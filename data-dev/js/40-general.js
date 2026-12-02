@@ -249,7 +249,7 @@ class General {
     // SECTION : RETOURS TACTILE & VISUEL (tuile #genFeedbackTile de la page Général)
     // =====================================================================
     // Préférence 100% client, jamais synchronisée au firmware -- même patron
-    // que getShadeUIPrefs() plus loin dans ce fichier : un unique blob JSON en
+    // que cardUIPrefs() (70-somfy.js) : un unique blob JSON en
     // localStorage. Le thème et la couleur d'accent, eux, sont bien persistés
     // côté boîtier (themeMode/accentColor, cf. ConfigSettings.h) ; localStorage
     // n'en est que le cache d'amorce, relu avant le premier pixel.

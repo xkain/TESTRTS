@@ -1562,7 +1562,7 @@
                                                     <label class="gen-field-label" for="fldShadeRollingCode" tr="ROLLING_CODE"></label>
                                                     <div class="ed-roll">
                                                         <div class="gen-input-box"><input id="fldShadeRollingCode" class="gen-input" type="number" min="0" max="65535" oninput="get('btnShadeRollingCode').disabled = this.value === '';"></div>
-                                                        <button type="button" id="btnShadeRollingCode" class="gen-btn gen-btn-danger" disabled onclick="somfy.askShadeRollingCode();" tr="ROLLING_SET"></button>
+                                                        <button type="button" id="btnShadeRollingCode" class="gen-btn gen-btn-danger" disabled onclick="somfy.askRollingCode('shade');" tr="ROLLING_SET"></button>
                                                     </div>
                                                 </div>
                                                 <p class="gen-tile-desc"><span tr="ROLLING_LAST"></span> <b id="spanShadeRollingCode" class="ed-mono"></b>. <span tr="ROLLING_DESC"></span></p>
@@ -1693,7 +1693,7 @@
                                                 <label class="gen-field-label" for="fldGroupRollingCode" tr="ROLLING_CODE"></label>
                                                 <div class="ed-roll">
                                                     <div class="gen-input-box"><input id="fldGroupRollingCode" class="gen-input" type="number" min="0" max="65535" oninput="get('btnGroupRollingCode').disabled = this.value === '';"></div>
-                                                    <button type="button" id="btnGroupRollingCode" class="gen-btn gen-btn-danger" disabled onclick="somfy.askGroupRollingCode();" tr="ROLLING_SET"></button>
+                                                    <button type="button" id="btnGroupRollingCode" class="gen-btn gen-btn-danger" disabled onclick="somfy.askRollingCode('group');" tr="ROLLING_SET"></button>
                                                 </div>
                                             </div>
                                             <p class="gen-tile-desc"><span tr="ROLLING_LAST"></span> <b id="spanGroupRollingCode" class="ed-mono"></b>. <span tr="ROLLING_DESC"></span></p>

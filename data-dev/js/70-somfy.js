@@ -2047,37 +2047,14 @@ class Somfy {
         this.updateFrameLogEmptyState();
         this.renderFrameSources();
     }
-    JSONPretty(obj, indent = 2) {
-        if (Array.isArray(obj)) {
-            let output = '[';
-            for (let i = 0; i < obj.length; i++) {
-                if (i !== 0) output += ',\n';
-                output += this.JSONPretty(obj[i], indent);
-            }
-            output += ']';
-            return output;
-        }
-        else {
-            let output = JSON.stringify(obj, function (k, v) {
-                if (Array.isArray(v)) return JSON.stringify(v);
-                return v;
-            }, indent).replace(/\\/g, '')
-            .replace(/\"\[/g, '[')
-            .replace(/\]\"/g, ']')
-            .replace(/\"\{/g, '{')
-            .replace(/\}\"/g, '}')
-            .replace(/\{\n\s+/g, '{');
-            return output;
-        }
-    }
     framesToClipboard() {
-        const frames = this.frames.filter(f => this.frameMatches(f));
+        const text = '[' + this.frames.filter(f => this.frameMatches(f)).map(f => JSON.stringify(f)).join(',\n') + ']';
         if (typeof navigator.clipboard !== 'undefined')
-            navigator.clipboard.writeText(this.JSONPretty(frames, 2));
+            navigator.clipboard.writeText(text);
         else {
             let dummy = document.createElement('textarea');
             document.body.appendChild(dummy);
-            dummy.value = this.JSONPretty(frames, 2);
+            dummy.value = text;
             dummy.focus();
             dummy.select();
             document.execCommand('copy');
@@ -3437,20 +3414,16 @@ class Somfy {
     // ==========================================================================
     // CHANGER LE SLIDER -> MET À JOUR L'INPUT NUMBER
     // ==========================================================================
-    rxBandwidthChanged(el) {
-        get('inputRxBandwidth').value = (el.value / 100).fmt('#,##0.00');
+    static RADIO_SLIDERS = { frequency: ['slidFrequency', 'inputFrequency', 1000, '#,##0.000'],
+        rxFrequency: ['slidRxFrequency', 'inputRxFrequency', 1000, '#,##0.000'], rxBandwidth: ['slidRxBandwidth', 'inputRxBandwidth', 100, '#,##0.00'] };
+    _radioSlid(k, el) {
+        const [, inp, div, mask] = Somfy.RADIO_SLIDERS[k];
+        get(inp).value = (el.value / div).fmt(mask);
         this.updateRadioGraph();
     }
-
-    frequencyChanged(el) {
-        get('inputFrequency').value = (el.value / 1000).fmt('#,##0.000');
-        this.updateRadioGraph();
-    }
-
-    rxFrequencyChanged(el) {
-        get('inputRxFrequency').value = (el.value / 1000).fmt('#,##0.000');
-        this.updateRadioGraph();
-    }
+    frequencyChanged(el) { this._radioSlid('frequency', el); }
+    rxFrequencyChanged(el) { this._radioSlid('rxFrequency', el); }
+    rxBandwidthChanged(el) { this._radioSlid('rxBandwidth', el); }
 
     // Ne touche QUE l'emission. Comme Reinitialiser, remplit le curseur et laisse Enregistrer
     // commettre ; l'evenement change sert a watchDirty() (cf. applyRadioDefaults).
@@ -3488,52 +3461,20 @@ class Somfy {
     // NOUVEAU : CHANGER L'INPUT NUMBER (CLAVIER) -> MET À JOUR LE SLIDER
     // ==========================================================================
 
-    // Les bornes se lisent TELLES QUELLES. Le champ nombre porte min="433.000" max="434.399",
-    // deja en MHz -- c'est le CURSEUR qui compte en kHz (min="433000"), et la division par 1000
-    // qui vivait ici venait de lui. Toute saisie etait donc comparee a [0,433 ; 0,434399] et
-    // rejetee, y compris la valeur d'usine : le champ clignotait en rouge puis revenait a ce
-    // qu'affichait le curseur. Vu de l'utilisateur, la frequence tapee au clavier n'existait pas
-    // et l'accordeur restait fige sur la valeur precedente.
-    frequencyInputChanged(el) {
-        let val = parseFloat(el.value);
-        let minAllowed = parseFloat(el.getAttribute('min'));
-        let maxAllowed = parseFloat(el.getAttribute('max'));
-
-        if (!isNaN(val) && val >= minAllowed && val <= maxAllowed) {
-            get('slidFrequency').value = Math.round(val * 1000);
-            this.updateRadioGraph();
-        } else {
-            // Erreur : valeur hors limites ou invalide
-            this.showInputError(el);
-            // Optionnel : on restaure la valeur valide du slider
-            this.frequencyChanged(get('slidFrequency'));
-        }
-    }
-
-    rxFrequencyInputChanged(el) {
-        const val = parseFloat(el.value);
-        if (!isNaN(val) && val >= parseFloat(el.getAttribute('min')) && val <= parseFloat(el.getAttribute('max'))) {
-            get('slidRxFrequency').value = Math.round(val * 1000);
+    // Les bornes se lisent telles quelles : le champ compte en MHz, le curseur en kHz.
+    _radioInput(k, el) {
+        const [slid, , div] = Somfy.RADIO_SLIDERS[k], v = parseFloat(el.value);
+        if (!isNaN(v) && v >= parseFloat(el.min) && v <= parseFloat(el.max)) {
+            get(slid).value = Math.round(v * div);
             this.updateRadioGraph();
         } else {
             this.showInputError(el);
-            this.rxFrequencyChanged(get('slidRxFrequency'));
+            this._radioSlid(k, get(slid));
         }
     }
-
-    rxBandwidthInputChanged(el) {
-        let val = parseFloat(el.value);
-        let minAllowed = parseFloat(el.getAttribute('min'));
-        let maxAllowed = parseFloat(el.getAttribute('max'));
-
-        if (!isNaN(val) && val >= minAllowed && val <= maxAllowed) {
-            get('slidRxBandwidth').value = Math.round(val * 100);
-            this.updateRadioGraph();
-        } else {
-            this.showInputError(el);
-            this.rxBandwidthChanged(get('slidRxBandwidth'));
-        }
-    }
+    frequencyInputChanged(el) { this._radioInput('frequency', el); }
+    rxFrequencyInputChanged(el) { this._radioInput('rxFrequency', el); }
+    rxBandwidthInputChanged(el) { this._radioInput('rxBandwidth', el); }
 
     // Pendant clavier de txPowerChanged(), sur le modèle de ses trois voisines. Seule différence,
     // et elle est structurelle : la valeur saisie doit exister DANS la table (indexOf), un
@@ -4769,45 +4710,17 @@ class Somfy {
             ui.toast(tr('MSG_SAVE_SUCCESS'));
         });
     }
-    // Préférences d'interface par équipement (page de carrousel par défaut, visibilité du badge "My"),
-    // purement locales à ce navigateur -- stockées en un seul blob localStorage plutôt que sur
-    // l'équipement côté firmware, puisqu'il s'agit de goûts d'affichage et non de configuration du matériel.
-    getShadeUIPrefs(shadeId) {
-        let all = {};
-        try { all = JSON.parse(localStorage.getItem('somfyShadeUIPrefs') || '{}'); } catch (e) { all = {}; }
-        const p = all[shadeId] || {};
-        return {
-            defaultCarouselPage: typeof p.defaultCarouselPage === 'number' ? p.defaultCarouselPage : 0,
-            showMyBadge: typeof p.showMyBadge === 'boolean' ? p.showMyBadge : true,
-            showPageSeg: typeof p.showPageSeg === 'boolean' ? p.showPageSeg : true,
-            compact: p.compact === true,
-            confirm: p.confirm === true
-        };
-    }
-    setShadeUIPrefs(shadeId, patch) {
-        let all = {};
-        try { all = JSON.parse(localStorage.getItem('somfyShadeUIPrefs') || '{}'); } catch (e) { all = {}; }
-        all[shadeId] = Object.assign(this.getShadeUIPrefs(shadeId), patch);
-        localStorage.setItem('somfyShadeUIPrefs', JSON.stringify(all));
-    }
-    getGroupUIPrefs(groupId) {
-        let all = {};
-        try { all = JSON.parse(localStorage.getItem('somfyGroupUIPrefs') || '{}'); } catch (e) { all = {}; }
-        const p = all[groupId] || {};
-        return { compact: p.compact === true, confirm: p.confirm === true };
-    }
-    setGroupUIPrefs(groupId, patch) {
-        let all = {};
-        try { all = JSON.parse(localStorage.getItem('somfyGroupUIPrefs') || '{}'); } catch (e) { all = {}; }
-        all[groupId] = Object.assign(this.getGroupUIPrefs(groupId), patch);
-        localStorage.setItem('somfyGroupUIPrefs', JSON.stringify(all));
+    _cardPrefs(kind) {
+        const key = kind === 'shade' ? 'somfyShadeUIPrefs' : 'somfyGroupUIPrefs';
+        try { return [key, JSON.parse(localStorage.getItem(key) || '{}')]; } catch (e) { return [key, {}]; }
     }
     cardUIPrefs(kind, id) {
-        return kind === 'shade' ? this.getShadeUIPrefs(id) : this.getGroupUIPrefs(id);
+        return { confirm: (this._cardPrefs(kind)[1][id] || {}).confirm === true };
     }
     setCardUIPrefs(kind, id, patch) {
-        if (kind === 'shade') this.setShadeUIPrefs(id, patch);
-        else this.setGroupUIPrefs(id, patch);
+        const [key, all] = this._cardPrefs(kind);
+        all[id] = Object.assign(all[id] || {}, patch);
+        try { localStorage.setItem(key, JSON.stringify(all)); } catch (e) { }
     }
     dashHidden(kind, id) {
         return !!(((kind === 'shade' ? general._dashHideS : general._dashHideG) || 0) & (1 << (id - 1)));
@@ -4932,7 +4845,7 @@ class Somfy {
         if (g('spanShadeId')?.innerText == sId) {
             this.renderShadeHeroState(state);
             this.drawShadeHeroArt();
-            this.refreshShadeRollingCode(sId);
+            this.refreshRollingCode('shade', sId);
             const ed = typeof shadeSetup !== 'undefined' && shadeSetup.editShade && shadeSetup.editShade.shadeId === sId ? shadeSetup.editShade : null;
             if (ed) {
                 ['myPos', 'myTiltPos'].forEach(k => { if (typeof state[k] !== 'undefined') ed[k] = state[k]; });
@@ -5195,32 +5108,39 @@ class Somfy {
         this._shdSaveBar = new SaveBar(page, { onSave: () => this.saveShade(), onRevert: () => this.revertShade() });
         new ResizeObserver(() => this.drawShadeHeroArt()).observe(get('artShade'));
     }
+    _dirtyDiffs(page, LB, loaded, skip) {
+        const now = ui.fromElement(page), diffs = [];
+        page.querySelectorAll('.is-dirty').forEach(el => el.classList.remove('is-dirty'));
+        Object.keys(LB).forEach(k => {
+            const el = page.querySelector(`[data-bind="${k}"]`);
+            if (!el || String(now[k]) === String(loaded[k]) || skip?.(el)) return;
+            el.classList.add('is-dirty');
+            const show = (v) => el.type === 'checkbox' ? tr(v ? 'BT_YES' : 'BT_NO')
+                : el.tagName === 'SELECT' ? (Array.from(el.options).find(o => o.value === String(v))?.text ?? v) : v;
+            diffs.push({ label: tr(LB[k]), from: show(loaded[k]), to: show(now[k]) });
+        });
+        return { now, diffs };
+    }
+    _dirtyBar(bar, diffs) {
+        _recomputeIsDirty();
+        if (!isDirty) document.body.classList.remove('dirty-alerted');
+        bar.update(diffs);
+    }
     updateShadeDirty() {
         const page = get('somfyShade');
         if (!this._shdSaveBar || !this._shdLoaded || page.style.display === 'none') return;
-        const now = ui.fromElement(page), diffs = [];
         const LB = { name: 'NAME', shadeType: 'DEVICE_TYPE', tiltType: 'DEVICE_TILT_TYPE', roomId: 'ROOM', proto: 'PROTOCOL', bitLength: 'BIT', remoteAddress: 'DEVICE_ID',
             gpioUp: 'DEVICE_GPIO_UP', gpioMy: 'DEVICE_GPIO_MY', gpioDown: 'DEVICE_GPIO_DOWN', gpioLLTrigger: 'DEVICE_LL_TRIGGER', sunSensor: 'DEVICE_SUN_SENSOR',
             flipCommands: 'DEVICE_FLIP_COMMANDS', flipPosition: 'DEVICE_FLIP_POSITION', simMy: 'DEVICE_FAVORITE_POSITION', outputMode: 'DEVICE_OUTPUT_MODE_DESC',
             pulseTime: 'DEVICE_PULSE_TIME_DESC', stateVocab: 'DEVICE_STATE_VOCAB_DESC', repeats: 'REPEAT_COMMANDS', stepSize: 'DEVICE_STEP_SIZE_MIN', ledFeedback: 'LED_FEEDBACK', dashShow: 'DASH_SHOW' };
-        page.querySelectorAll('.is-dirty').forEach(el => el.classList.remove('is-dirty'));
-        Object.keys(LB).forEach(k => {
-            const el = page.querySelector(`[data-bind="${k}"]`);
-            if (!el || String(now[k]) === String(this._shdLoaded[k])) return;
-            el.classList.add('is-dirty');
-            const show = (v) => el.type === 'checkbox' ? tr(v ? 'BT_YES' : 'BT_NO')
-                : el.tagName === 'SELECT' ? (Array.from(el.options).find(o => o.value === String(v))?.text ?? v) : v;
-            diffs.push({ label: tr(LB[k]), from: show(this._shdLoaded[k]), to: show(now[k]) });
-        });
+        const { now, diffs } = this._dirtyDiffs(page, LB, this._shdLoaded);
         const times = this.changedShadeTimes();
         times.forEach(({ el }) => {
             el.classList.add('is-dirty');
             diffs.push({ label: get(el.id.replace('fld', 'lbl')).textContent, from: el.defaultValue, to: el.value });
         });
         this.previewSetupSteps(now, times);
-        _recomputeIsDirty();
-        if (!isDirty) document.body.classList.remove('dirty-alerted');
-        this._shdSaveBar.update(diffs);
+        this._dirtyBar(this._shdSaveBar, diffs);
         this.renderShadeHero();
     }
     // Régler à la main ce qu'une étape de mise en service règle vaut cette étape : elle passe « faite »
@@ -5273,28 +5193,29 @@ class Somfy {
         el.innerHTML = pos && tilt ? `${pos}<i class="ed-state-sep"></i>${tilt}` : pos || tilt;
     }
     // Même relecture que refreshGroupRollingCode : l'état diffusé ne porte pas le compteur.
-    refreshShadeRollingCode(shadeId) {
-        const page = get('somfyShade');
-        if (!page || page.style.display === 'none' || get('spanShadeId').innerText !== String(shadeId)) return;
-        clearTimeout(this._shdRollTimer);
-        this._shdRollTimer = setTimeout(() => getJSON(`/shade?shadeId=${shadeId}`, (err, shade) => {
-            if (err || !shade || typeof shade.lastRollingCode !== 'number' || get('spanShadeId').innerText !== String(shadeId)) return;
-            get('spanShadeRollingCode').textContent = shade.lastRollingCode;
-            if (this._shdData) this._shdData.lastRollingCode = shade.lastRollingCode;
+    refreshRollingCode(kind, id) {
+        const S = kind === 'shade' ? 'Shade' : 'Group', page = get('somfy' + S), span = get(`span${S}Id`);
+        if (!page || page.style.display === 'none' || span.innerText !== String(id)) return;
+        clearTimeout(this['_roll' + S]);
+        this['_roll' + S] = setTimeout(() => getJSON(`/${kind}?${kind}Id=${id}`, (err, x) => {
+            if (err || !x || typeof x.lastRollingCode !== 'number' || span.innerText !== String(id)) return;
+            get(`span${S}RollingCode`).textContent = x.lastRollingCode;
+            const d = kind === 'shade' ? this._shdData : this._grpData;
+            if (d) d.lastRollingCode = x.lastRollingCode;
         }), 800);
     }
-    askShadeRollingCode() {
-        const shadeId = parseInt(get('spanShadeId').innerText, 10), input = get('fldShadeRollingCode');
-        const code = parseInt(input.value, 10);
+    askRollingCode(kind) {
+        const S = kind === 'shade' ? 'Shade' : 'Group', input = get(`fld${S}RollingCode`), shown = get(`span${S}RollingCode`);
+        const id = parseInt(get(`span${S}Id`).innerText, 10), code = parseInt(input.value, 10);
         if (isNaN(code) || code < 0 || code > 65535) return ui.errorMessage(tr('ERR_ROLLING_CODE_INVALID'));
-        ui.confirm({ title: tr('PROMPT_DEVICE_ROLLING'), confirm: tr('BT_APPLY'),
-            desc: `<p>${tr('PROMPT_DEVICE_ROLLING_CONFIRM').replace('{CODE}', code).replace('{OLD}', escHtml(get('spanShadeRollingCode').textContent))}</p>` }).then(ok => {
+        ui.confirm({ title: tr(kind === 'shade' ? 'PROMPT_DEVICE_ROLLING' : 'PROMPT_GROUP_ROLLING'), confirm: tr('BT_APPLY'),
+            desc: `<p>${tr(kind === 'shade' ? 'PROMPT_DEVICE_ROLLING_CONFIRM' : 'PROMPT_GROUP_ROLLING_CONFIRM').replace('{CODE}', code).replace('{OLD}', escHtml(shown.textContent))}</p>` }).then(ok => {
             if (!ok) return;
-            putJSONSync('/setRollingCode', { shadeId, rollingCode: code }, (err, shade) => {
+            putJSONSync('/setRollingCode', { [kind + 'Id']: id, rollingCode: code }, (err, x) => {
                 if (err) return ui.serviceError(err);
-                get('spanShadeRollingCode').textContent = shade && typeof shade.lastRollingCode === 'number' ? shade.lastRollingCode : code;
+                shown.textContent = x && typeof x.lastRollingCode === 'number' ? x.lastRollingCode : code;
                 input.value = '';
-                get('btnShadeRollingCode').disabled = true;
+                get(`btn${S}RollingCode`).disabled = true;
                 ui.toast(tr('MSG_SAVE_SUCCESS'));
             });
         });
@@ -5521,10 +5442,12 @@ class Somfy {
             else obj.target = parseInt(command, 10);
             if (typeof repeat === 'number') obj.repeat = parseInt(repeat);
         }
-        logger.debug('Sending shade command:', obj);
-        putJSON('/shadeCommand', obj, (err, shade) => {
-            if (!err) this.refreshShadeRollingCode(shadeId);
-            if (typeof cb === 'function') cb(err, shade);
+        this._cmd('/shadeCommand', obj, cb, () => this.refreshRollingCode('shade', shadeId));
+    }
+    _cmd(url, obj, cb, ok) {
+        putJSON(url, obj, (err, r) => {
+            if (!err && ok) ok();
+            if (typeof cb === 'function') cb(err, r);
         });
     }
     sendCommandRepeat(shadeId, command, repeat, cb) {
@@ -5540,20 +5463,11 @@ class Somfy {
             obj = { shadeId: shadeId, command: command };
             if (typeof repeat === 'number') obj.repeat = parseInt(repeat);
         }
-        putJSON('/repeatCommand', obj, (err, shade) => {
-            if (typeof cb === 'function') cb(err, shade);
-        });
+        this._cmd('/repeatCommand', obj, cb);
     }
     sendTiltCommand(shadeId, command, cb) {
-        logger.debug(`Sending Tilt command ${shadeId}-${command}`);
-        if (isNaN(parseInt(command, 10)))
-            putJSON('/tiltCommand', { shadeId: shadeId, command: command }, (err, shade) => {
-                if (typeof cb === 'function') cb(err, shade);
-            });
-                else
-                    putJSON('/tiltCommand', { shadeId: shadeId, target: parseInt(command, 10) }, (err, shade) => {
-                        if (typeof cb === 'function') cb(err, shade);
-                    });
+        const n = parseInt(command, 10);
+        this._cmd('/tiltCommand', isNaN(n) ? { shadeId, command } : { shadeId, target: n }, cb);
     }
     async unlinkRemote(shadeId, remoteAddress) {
         const shade = (this.shades || []).find(x => x.shadeId === shadeId);
@@ -5636,7 +5550,7 @@ class Somfy {
     }
     procGroupState(state) {
         logger.debug('Group state update:', state);
-        this.refreshGroupRollingCode(state.groupId);
+        this.refreshRollingCode('group', state.groupId);
         if (this._vrTarget && this._vrTarget.type === 'group' && this._vrTarget.id === state.groupId) {
             this.setVRSunFlag(state.flags);
             this.setVRSunSensor(!!state.sunSensor);
@@ -5683,20 +5597,8 @@ class Somfy {
     updateGroupDirty() {
         const page = get('somfyGroup');
         if (!this._grpSaveBar || !this._grpLoaded || page.style.display === 'none') return;
-        const now = ui.fromElement(page), diffs = [];
         const LB = { name: 'NAME', roomId: 'ROOM', proto: 'PROTOCOL', bitLength: 'BIT', remoteAddress: 'GROUP_ID', flipCommands: 'DEVICE_FLIP_COMMANDS', repeats: 'REPEAT_COMMANDS', ledFeedback: 'LED_FEEDBACK', dashShow: 'DASH_SHOW' };
-        page.querySelectorAll('.is-dirty').forEach(el => el.classList.remove('is-dirty'));
-        Object.keys(LB).forEach(k => {
-            const el = page.querySelector(`[data-bind="${k}"]`);
-            if (!el || String(now[k]) === String(this._grpLoaded[k]) || el.closest('.ledFeedbackRow')?.style.display === 'none') return;
-            el.classList.add('is-dirty');
-            const show = (v) => el.type === 'checkbox' ? tr(v ? 'BT_YES' : 'BT_NO')
-                : el.tagName === 'SELECT' ? (Array.from(el.options).find(o => o.value === String(v))?.text ?? v) : v;
-            diffs.push({ label: tr(LB[k]), from: show(this._grpLoaded[k]), to: show(now[k]) });
-        });
-        _recomputeIsDirty();
-        if (!isDirty) document.body.classList.remove('dirty-alerted');
-        this._grpSaveBar.update(diffs);
+        this._dirtyBar(this._grpSaveBar, this._dirtyDiffs(page, LB, this._grpLoaded, (el) => el.closest('.ledFeedbackRow')?.style.display === 'none').diffs);
         this.renderGroupHero();
     }
     revertGroup() {
@@ -5714,33 +5616,6 @@ class Somfy {
     }
     // Chaque trame du groupe avance son compteur. Le socket ne le diffuse pas (c'est ce qui permet
     // de forger une trame) : on relit le groupe, regroupé, et seulement si sa fiche est affichée.
-    refreshGroupRollingCode(groupId) {
-        const page = get('somfyGroup');
-        if (!page || page.style.display === 'none' || get('spanGroupId').innerText !== String(groupId)) return;
-        clearTimeout(this._grpRollTimer);
-        this._grpRollTimer = setTimeout(() => getJSON(`/group?groupId=${groupId}`, (err, group) => {
-            if (err || !group || typeof group.lastRollingCode !== 'number' || get('spanGroupId').innerText !== String(groupId)) return;
-            get('spanGroupRollingCode').textContent = group.lastRollingCode;
-            if (this._grpData) this._grpData.lastRollingCode = group.lastRollingCode;
-        }), 800);
-    }
-    askGroupRollingCode() {
-        const groupId = parseInt(get('spanGroupId').innerText, 10), input = get('fldGroupRollingCode');
-        const code = parseInt(input.value, 10);
-        if (isNaN(code) || code < 0 || code > 65535) return ui.errorMessage(tr('ERR_ROLLING_CODE_INVALID'));
-        ui.confirm({ title: tr('PROMPT_GROUP_ROLLING'), confirm: tr('BT_APPLY'),
-            desc: `<p>${tr('PROMPT_GROUP_ROLLING_CONFIRM').replace('{CODE}', code).replace('{OLD}', escHtml(get('spanGroupRollingCode').textContent))}</p>` }).then(ok => {
-            if (!ok) return;
-            putJSONSync('/setRollingCode', { groupId, rollingCode: code }, (err, group) => {
-                if (err) return ui.serviceError(err);
-                get('spanGroupRollingCode').textContent = group && typeof group.lastRollingCode === 'number' ? group.lastRollingCode : code;
-                input.value = '';
-                get('btnGroupRollingCode').disabled = true;
-                ui.toast(tr('MSG_SAVE_SUCCESS'));
-            });
-        });
-    }
-
     openEditGroup(groupId, opts) {
         if (groupId !== undefined && currentLeafId !== 'divSomfyGroups') return activateGrpid('divSomfyGroups', { editor: groupId, tab: (opts && opts.tab) || '' });
         confirmDiscardChanges(() => this._openEditGroup(groupId, opts));
@@ -5864,20 +5739,14 @@ class Somfy {
         // Même patron que sendCommandRepeat() : `obj` (repeat/stepSize compris) part en corps JSON,
         // URL sans query string -- WebRadioCommands::handleRepeatCommand ne lit "repeat" que dans la
         // query string OU dans le corps JSON, jamais les deux à la fois.
-        putJSON('/repeatCommand', obj, (err, group) => {
-            if (typeof cb === 'function') cb(err, group);
-        });
+        this._cmd('/repeatCommand', obj, cb);
     }
     sendGroupCommand(groupId, command, repeat, cb, stepSize) {
-        logger.debug(`Sending Group command ${groupId}-${command}`);
         let obj = { groupId: groupId };
         if (isNaN(parseInt(command, 10))) obj.command = command;
         if (typeof repeat === 'number') obj.repeat = parseInt(repeat);
         if (typeof stepSize === 'number') obj.stepSize = parseInt(stepSize);
-        putJSON('/groupCommand', obj, (err, group) => {
-            if (!err) this.refreshGroupRollingCode(groupId);
-            if (typeof cb === 'function') cb(err, group);
-        });
+        this._cmd('/groupCommand', obj, cb, () => this.refreshRollingCode('group', groupId));
     }
 
 
