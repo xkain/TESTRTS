@@ -873,7 +873,6 @@
     "HAB_FULL": "No slot left",
     "HAB_COMPLETE": "full",
     "HAB_BLANK_ROOMS": "or create your rooms first",
-    "HAB_INVITE_DESC": "Optional: the dashboard will then group your devices room by room.",
     "HAB_BACK_TO": "Back to “{NAME}”",
 
 "INDEX_MODAL_ROOM": "MODAL ROOM",

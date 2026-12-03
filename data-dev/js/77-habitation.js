@@ -100,7 +100,7 @@ const habitation = {
             if (q && !hit) { shades = shades.filter(hitShade); groups = groups.filter(hitGroup); if (!shades.length && !groups.length) return ''; }
             return this.section(b, shades, groups, m, !plain);
         }).join('');
-        const adds = !plain ? '' : `<div class="hab-adds"><div class="hab-adds-row">${add('room')}${add('group')}${add('shade')}</div>${m.rooms.length ? '' : `<p class="hab-adds-note">${tr('HAB_INVITE_DESC')}</p>`}</div>`;
+        const adds = !plain ? '' : `<div class="hab-adds"><div class="hab-adds-row">${add('room')}${add('group')}${add('shade')}</div></div>`;
         list.innerHTML = adds + (sections || nomatch);
     },
     renderFilters(root, m) {
