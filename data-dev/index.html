@@ -2244,7 +2244,7 @@
                             <button type="button" class="cmd-seg-btn" onclick="somfy.houseCommand('down');" tr="DASH_CLOSE_ALL" title=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="dash-house-lbl" tr="BT_CLOSE">Fermer</span></button>
                         </div>
                     </div>
-                    <div class="dash-rooms-label" tr="SUBTAB_ROOMS">Pièces</div>
+                    <div class="dash-rooms-label"><span class="column-icon"><svg><use href="#svg-navRoom"></use></svg></span><span tr="SUBTAB_ROOMS">Pièces</span><span class="dash-rooms-count"></span></div>
                     <div class="dash-rooms-row">
                         <div class="room-nav-container">
                             <div id="divRoomSelector" class="room-selector" data-roomid="0"></div>
@@ -2274,6 +2274,7 @@
                     <!-- SECTION GAUCHE : GROUPES -->
                     <section class="dashboard-column column-groups">
                         <div class="column-header">
+                            <span class="column-icon"><svg><use href="#svg-group"></use></svg></span>
                             <span class="column-title" tr="SUBTAB_GROUPS">Groupes</span>
                             <!-- Pas de ratio ouvert/fermé côté groupes : la carte .somfyGroupCtl ne
                             porte aucune position, et un « groupe ouvert » ne voudrait rien dire
@@ -2296,6 +2297,7 @@
                     <!-- SECTION DROITE : ÉQUIPEMENTS -->
                     <section class="dashboard-column column-shades">
                         <div class="column-header">
+                            <span class="column-icon"><svg><use href="#svg-indicShutter"></use></svg></span>
                             <span class="column-title" tr="SUBTAB_DEVICES">Équipements</span>
                             <span class="column-count" id="spanShadeColumnCount"></span>
                         </div>

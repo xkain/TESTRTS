@@ -1437,20 +1437,43 @@ body.is-home-welcome .container {
 }
 
 .column-header {
+    --cat: var(--cat-groupe);
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 10px;
-    padding: 0 5px 12px 5px;
+    padding: 26px 5px 0;
+}
+
+.column-shades .column-header {
+    --cat: var(--cat-equipement);
+}
+
+.column-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--cat) 14%, transparent);
+    color: var(--cat);
+}
+
+:root[data-theme="dark"] .column-icon {
+    color: oklch(from var(--cat) max(l, 0.72) c h);
+}
+
+.column-icon svg {
+    width: 17px;
+    height: 17px;
+    fill: currentColor;
 }
 
 .column-title {
-    font-size: 0.95em;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: var(--color-text-secondary);
+    font-size: 1.05rem;
+    font-weight: 750;
+    color: var(--color-text-main);
 }
 
 /* Récapitulatif de colonne : « 2/10 ouvert(s) » et pastille de mouvement, remplis par
@@ -1459,6 +1482,7 @@ body.is-home-welcome .container {
    L'apparence de la pastille elle-même vit dans overlays.css, avec le reste du témoin de mouvement
    dont elle partage la couleur et la pulsation. */
 .column-summary {
+    flex: 1;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -5714,7 +5738,7 @@ input.gen-input.mqtt-mono {
 #divHomePnl .dash-house-txt b { font-size: .95em; font-weight: 800; color: var(--color-text-main); }
 #divHomePnl .dash-house-sum { font-size: .75em; color: var(--color-text-secondary); }
 #divHomePnl .dash-house-lbl { display: none; }
-#divHomePnl .dash-rooms-label { display: none; font-size: .75em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-secondary); }
+#divHomePnl .dash-rooms-label { display: none; }
 #divHomePnl .dash-rooms-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
 #divHomePnl .dash-rooms-row[hidden] { display: none; }
 #divHomePnl .dash-rooms .room-nav-container { flex: 1; min-width: 0; background: none; }
@@ -5722,13 +5746,15 @@ input.gen-input.mqtt-mono {
 #divHomePnl .dash-rooms-more { display: grid; place-items: center; flex: none; width: 34px; height: 34px; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-pill); background: var(--surface); color: var(--text); }
 #divHomePnl .dash-rooms-more:hover { background: var(--surface-2); color: var(--text); }
 #divHomePnl .dash-rooms-more svg { width: 18px; height: 18px; }
-/* Puces (tablette, mobile) : blanches, nombre discret, pièce choisie en plein foncé (bouton neutre A2). */
+/* Puces (tablette, mobile) : blanches, nombre discret, pièce choisie teintée d'accent. */
 #divHomePnl .dash-rooms .room-pill { gap: 5px; height: 32px; padding: 0 11px; border-radius: 999px; background: var(--color-bg-card); font-size: .8em; font-weight: 700; box-shadow: none; }
 #divHomePnl .dash-rooms .room-pill:hover { background: var(--color-bg-alt); }
-#divHomePnl .dash-rooms .room-pill.active { background: var(--color-text-main); color: var(--color-bg-card); box-shadow: none; }
+:root[data-theme] #divHomePnl .dash-rooms .room-pill.active { background: color-mix(in srgb, var(--color-accent) 12%, transparent); color: var(--color-accent); border-color: color-mix(in srgb, var(--color-accent) 30%, transparent); box-shadow: none; }
+:root[data-theme="dark"] #divHomePnl .dash-rooms .room-pill.active { background: color-mix(in srgb, var(--color-accent) 24%, transparent); color: color-mix(in srgb, var(--color-accent), #fff 35%); }
 #divHomePnl .dash-rooms .room-count { min-width: 0; height: auto; padding: 0; background: none; font-size: 1em; font-weight: 600; opacity: .6; }
-#divHomePnl .dash-rooms .room-pill.active .room-count { background: none; }
+#divHomePnl .dash-rooms .room-pill.active .room-count { background: none; color: inherit; }
 #divHomePnl .dash-rooms .room-pill-sum { display: none; }
+#divHomePnl .dash-rooms .room-pill[data-roomid="0"] .room-pill-sum { display: inline; font-size: inherit; opacity: 1; }
 #divHomePnl .dash-main { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; min-height: 0; }
 /* Pièce vide : le message (affiché par checkEmptyState) remplace les colonnes, titres compris. */
 #divHomePnl #divNoDevice:not([style*="none"]) ~ .dashboard-split-container { display: none; }
@@ -5745,6 +5771,24 @@ body.dash-house-off .mobile-house { display: none !important; }
 #divHomePnl .dash-move-txt span { display: block; font-size: .9em; color: #c9ccd3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #divHomePnl .dash-move-btn, #divHomePnl .dash-move-btn:hover { flex: none; width: auto; min-height: 36px; margin: 0; padding: 0 6px; border: 0; background: transparent; color: #9ec3f0; font-size: .9em; font-weight: 700; text-transform: none; }
 @keyframes dashToastIn { from { transform: translateY(140%); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Tablette et ordinateur : « Maison » et son état sur une ligne, les commandes de toute la maison
+   dessous, en relief comme les touches des cartes, puis les puces des pièces. */
+@media (min-width: 768px) {
+    #divHomePnl .dash-rooms { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; row-gap: 14px; }
+    #divHomePnl :is(.dash-rooms-head, .dash-house, .dash-house-txt) { display: contents; }
+    #divHomePnl .dash-rooms-title { grid-column: 1; grid-row: 1; }
+    #divHomePnl .dash-house-txt b { display: none; }
+    #divHomePnl .dash-house .dash-house-sum { grid-column: 2; grid-row: 1; margin-top: 4px; color: var(--color-text-secondary); font-size: .9em; font-weight: 600; opacity: 1; }
+    #divHomePnl .dash-tool-btn:nth-of-type(1) { grid-column: 3; grid-row: 1; }
+    #divHomePnl .dash-tool-btn:nth-of-type(2) { grid-column: 4; grid-row: 1; }
+    #divHomePnl .dash-house .cmd-seg { grid-column: 1 / -1; grid-row: 2; justify-self: start; width: 270px; height: 40px; gap: 6px; color: var(--color-text-main); }
+    #divHomePnl .dash-house .cmd-seg-btn { display: flex; flex: 1; align-items: center; justify-content: center; gap: 4px; width: auto; height: 40px; border-radius: 11px; background: #fff; box-shadow: 0 1px 2px rgb(16 20 28 / .18), 0 0 0 1px rgb(16 20 28 / .06); font-size: .78em; font-weight: 700; text-transform: none; letter-spacing: normal; }
+    :root[data-theme="dark"] #divHomePnl .dash-house .cmd-seg-btn { background: color-mix(in srgb, #fff 12%, transparent); box-shadow: 0 1px 2px rgb(0 0 0 / .5); }
+    :root #divHomePnl .dash-house .cmd-seg-btn.is-moving { background: var(--color-accent); color: #fff; }
+    #divHomePnl .dash-house .cmd-seg-btn.is-stop:not(.is-moving) { opacity: .45; }
+    #divHomePnl .dash-house .cmd-seg-btn svg { width: 17px; height: 17px; }
+    #divHomePnl .dash-house-lbl { display: inline; }
+    #divHomePnl .dash-rooms-row { grid-column: 1 / -1; grid-row: 3; }
 /* Ordinateur : la colonne des pièces à gauche, le reste dans une seule zone qui défile ; les groupes
    passent au-dessus des équipements (reverse-columns les met dessous). */
 @media (min-width: 1001px) {
@@ -5752,37 +5796,29 @@ body.dash-house-off .mobile-house { display: none !important; }
     #divHomePnl .dash-rooms { gap: 14px; padding: 28px 22px; overflow-y: auto; background: var(--color-bg-surface-1); }
     #divHomePnl .dash-rooms-title { font-size: 1.7em; }
     #divHomePnl .dash-tool-btn { width: 32px; height: 32px; }
-    #divHomePnl .dash-house { gap: 10px; margin-bottom: -10px; padding: 10px 10px 10px 12px; border-radius: 14px; cursor: pointer; }
-    #divHomePnl .dash-house.is-active { background: var(--color-text-main); color: var(--color-bg-card); }
-    #divHomePnl .dash-house.is-active .dash-house-txt b,
-    #divHomePnl .dash-house.is-active .dash-house-sum { color: inherit; }
-    #divHomePnl .dash-house.is-active .dash-house-sum { opacity: .7; }
-    #divHomePnl .dash-house .cmd-seg { color: inherit; }
+    #divHomePnl:not(.no-rooms) :is(.dash-rooms, .dash-rooms-head) { display: flex; }
+    #divHomePnl:not(.no-rooms) .dash-rooms { align-items: stretch; }
+    #divHomePnl:not(.no-rooms) .dash-house .dash-house-sum { margin-top: -10px; }
+    #divHomePnl:not(.no-rooms) .dash-house .cmd-seg { width: 100%; margin-bottom: 4px; }
+    #divHomePnl:not(.no-rooms) .dash-rooms-label { --cat: var(--cat-piece); display: flex; align-items: center; gap: 10px; margin: 10px 0 2px 5px; color: var(--color-text-main); font-size: 1.05rem; font-weight: 750; }
+    #divHomePnl .dash-rooms-count { color: var(--color-text-secondary); font-size: .82rem; font-weight: 600; }
     #divHomePnl.no-rooms { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
     #divHomePnl.no-rooms .dash-rooms { gap: 12px; padding: 28px clamp(16px, 2.6vw, 40px) 14px; background: none; overflow: visible; }
-    #divHomePnl.no-rooms .dash-house { flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; padding: 0; background: none; color: inherit; cursor: default; }
-    #divHomePnl.no-rooms .dash-house-txt { flex: none; flex-direction: row; align-items: baseline; gap: 6px; }
-    #divHomePnl.no-rooms .dash-house-txt b { display: none; }
-    #divHomePnl.no-rooms .dash-house-sum { font-size: .85em; opacity: 1; }
-    #divHomePnl.no-rooms .dash-house .cmd-seg { width: 270px; height: 40px; }
-    #divHomePnl.no-rooms .dash-house .cmd-seg-btn { display: flex; flex: 1; align-items: center; justify-content: center; gap: 4px; width: auto; height: 40px; font-size: .78em; font-weight: 700; text-transform: none; letter-spacing: normal; }
-    #divHomePnl.no-rooms .dash-house .cmd-seg-btn svg { width: 17px; height: 17px; }
-    #divHomePnl.no-rooms .dash-house-lbl { display: inline; }
     #divHomePnl .dash-rooms-row { display: block; }
-    #divHomePnl .dash-rooms-more,
-    #divHomePnl .dash-rooms .room-pill[data-roomid="0"] { display: none; }
+    #divHomePnl .dash-rooms-more { display: none; }
     #divHomePnl .dash-rooms .room-nav-container { display: flex; -webkit-mask-image: none; mask-image: none; }
-    #divHomePnl .dash-rooms .room-selector { flex-direction: column !important; overflow: visible !important; padding: 0; gap: 4px; cursor: default; }
-    #divHomePnl .dash-rooms .room-pill { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 8px; width: 100%; height: auto; box-sizing: border-box; padding: 10px 12px; border-radius: 14px; background: transparent; font-size: 1em; }
-    #divHomePnl .dash-rooms .room-pill.active { background: var(--color-text-main); }
+    #divHomePnl .dash-rooms .room-selector { flex-direction: column !important; overflow: visible !important; padding: 0; gap: 2px; cursor: default; }
+    #divHomePnl .dash-rooms .room-pill { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 8px; width: 100%; height: auto; box-sizing: border-box; padding: 8px 12px; border-radius: 12px; background: transparent; font-size: 1em; }
+    :root[data-theme] #divHomePnl .dash-rooms .room-pill { border: 0; }
+    #divHomePnl .dash-rooms .room-pill:hover { background: color-mix(in srgb, var(--color-text-main) 5%, transparent); }
     #divHomePnl .dash-rooms .room-pill-name { font-size: .95em; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #divHomePnl .dash-rooms .room-pill-sum { display: block; grid-column: 1 / -1; font-size: .75em; font-weight: 500; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #divHomePnl .dash-rooms .room-pill[data-roomid="0"] .room-pill-sum { grid-column: 1 / -1; grid-row: 1; font-size: .95em; font-weight: 700; }
     #divHomePnl .dash-main { overflow-y: auto; }
     #divHomePnl .dashboard-split-container { flex-direction: column; flex: none; gap: 10px; max-width: none; margin: 0; padding: 4px clamp(16px, 2.6vw, 40px) 32px; overflow: visible !important; }
     #divHomePnl.reverse-columns .dashboard-split-container { flex-direction: column-reverse; }
     #divHomePnl .dashboard-column { flex: none !important; width: 100%; height: auto; }
-    #divHomePnl .column-header { justify-content: flex-start; }
-    #divHomePnl #divShadeControls, #divHomePnl #divGroupControls { overflow: visible !important; padding: 10px 0 0 !important; -webkit-mask-image: none; mask-image: none; }
+    #divHomePnl #divShadeControls, #divHomePnl #divGroupControls { overflow: visible !important; padding: 8px 0 0 !important; -webkit-mask-image: none; mask-image: none; }
     #divHomePnl .dash-main { container: dashmain / inline-size; }
     #divHomePnl.dash-side .dashboard-split-container { flex-direction: row; flex: 1 1 auto; min-height: 0; gap: 28px; padding-bottom: 0; }
     #divHomePnl.dash-side.reverse-columns .dashboard-split-container { flex-direction: row-reverse; }
@@ -5790,25 +5826,26 @@ body.dash-house-off .mobile-house { display: none !important; }
     #divHomePnl.dash-side .dashboard-column.column-groups { flex: 1 1 0 !important; min-width: 360px; max-width: 420px; }
     #divHomePnl.dash-side .dashboard-column.column-shades { flex: 2 1 0 !important; min-width: 420px; }
     #divHomePnl.dash-side.no-shades .dashboard-column.column-groups { max-width: none; }
-    #divHomePnl.dash-side :is(#divShadeControls, #divGroupControls) { flex: 1 1 auto; min-height: 0; overflow-y: auto !important; padding: 10px 6px 28px 0 !important; scrollbar-width: thin; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
+    #divHomePnl.dash-side :is(#divShadeControls, #divGroupControls) { flex: 1 1 auto; min-height: 0; overflow-y: auto !important; padding: 8px 6px 28px 0 !important; scrollbar-width: thin; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
     @container dashmain (max-width: 880px) {
         #divHomePnl.dash-side .dashboard-split-container { flex-direction: column; flex: none; gap: 10px; padding-bottom: 32px; }
         #divHomePnl.dash-side.reverse-columns .dashboard-split-container { flex-direction: column-reverse; }
         #divHomePnl.dash-side .dashboard-column:is(.column-groups, .column-shades) { flex: none !important; height: auto; min-width: 0; max-width: none; }
-        #divHomePnl.dash-side :is(#divShadeControls, #divGroupControls) { overflow: visible !important; padding: 10px 0 0 !important; -webkit-mask-image: none; mask-image: none; }
+        #divHomePnl.dash-side :is(#divShadeControls, #divGroupControls) { overflow: visible !important; padding: 8px 0 0 !important; -webkit-mask-image: none; mask-image: none; }
     }
+}
 }
 /* Tablette et mobile : puces des pièces, puis « Toute la maison » sur toute la largeur. */
 @media (max-width: 1000px) {
     #divHomePnl .dash-move-toast { left: 12px; right: 12px; bottom: 12px; width: auto; max-width: none; }
 }
-#divHomePnl .column-count { font-size: 0.8em; font-weight: 600; color: var(--color-text-secondary); }
+#divHomePnl .column-count { font-size: 0.8em; font-weight: 600; letter-spacing: 0.3px; color: var(--color-text-secondary); }
 #divHomePnl #divShadeControls,
 #divHomePnl #divGroupControls { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); grid-auto-rows: max-content; align-items: start !important; align-content: start !important; gap: 12px 14px !important; }
 #divHomePnl #divShadeControls { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); align-items: stretch !important; }
-#divHomePnl .dash-room-title { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; margin: 6px 2px -2px; font-size: 0.85em; font-weight: 700; color: var(--color-text-main); }
-#divHomePnl .dash-room-title:first-child { margin-top: 0; }
-#divHomePnl .dash-room-count { font-size: 0.9em; font-weight: 500; color: var(--color-text-secondary); }
+#divHomePnl .dash-room-title { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 14px 2px 0; font-size: .95rem; font-weight: 750; color: var(--color-text-main); }
+#divHomePnl .dash-room-title:first-child { margin-top: 2px; }
+#divHomePnl .dash-room-count { font-size: .82rem; font-weight: 600; color: var(--color-text-secondary); }
 #divHomePnl .somfyShadeCtl,
 #divHomePnl .somfyGroupCtl { height: auto; min-width: 0; max-width: none; width: auto; flex: none; }
 /* Connexion perdue : l'état affiché est celui d'avant la coupure, on l'atténue. */

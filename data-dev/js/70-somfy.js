@@ -1100,7 +1100,7 @@ class Somfy {
             moving, mixed ? 0 : dir, mixed);
         const shadeCards = visible('#divShadeControls .somfyShadeCtl');
         const colCount = get('spanShadeColumnCount');
-        if (colCount) colCount.textContent = shadeCards.length ? String(shadeCards.length) : '';
+        if (colCount) colCount.textContent = shadeCards.length ? tr('N_DEVICES').replace('{n}', shadeCards.length) : '';
         const activePill = document.querySelector('.room-pill.active');
         const activeRoom = activePill ? parseInt(activePill.getAttribute('data-roomid'), 10) : 0;
         const roomLabel = document.querySelector('.dash-summary-room');
@@ -1120,7 +1120,7 @@ class Somfy {
                 if ((parseInt(c.dataset.position, 10) || 0) !== this.closedPosition(type, c.dataset.flipposition === 'true')) o++;
             });
             const cnt = t.querySelector('.dash-room-count');
-            if (cnt) cnt.textContent = n ? `${o}/${n}` : '';
+            if (cnt) cnt.textContent = n ? tr('IS_SUMMARY_OPEN').replace('{n}', o).replace('{t}', n) : '';
         });
 
         // --- Colonne Groupes ---
@@ -1133,7 +1133,7 @@ class Somfy {
             if (d !== 0) { if (gDir === 0) gDir = d; else if (gDir !== d) gMixed = true; }
         });
         const gCount = groups.length > 0 ? String(groups.length) : '';
-        this.setColumnSummary('group', gCount, gCount, gMoving, gMixed ? 0 : gDir, gMixed);
+        this.setColumnSummary('group', gCount && tr('N_GROUPS').replace('{n}', gCount), gCount, gMoving, gMixed ? 0 : gDir, gMixed);
         document.querySelectorAll('.tab-count').forEach(el => { el.textContent = el.dataset.count === 'group' ? gCount : (shadeCards.length ? String(shadeCards.length) : ''); });
         this.syncHouseBar();
     }
@@ -1152,8 +1152,6 @@ class Somfy {
             if (el.hasAttribute('title')) el.title = label;
             else el.textContent = label;
         });
-        const pill = document.querySelector('.room-pill[data-roomid="0"] .room-pill-name');
-        if (pill) pill.textContent = this.homeLabel('DASH_HOUSE_TITLE');
     }
     cmdSegHtml(roomId, moving) {
         const btn = (cmd, key, icon) => `<button type="button" class="cmd-seg-btn${cmd === 'stop' ? ' is-stop' + (moving ? ' is-moving' : '') : ''}" onclick="somfy.houseCommand('${cmd}', ${roomId});" aria-label="${escAttr(tr(key))}" title="${escAttr(tr(key))}">${icon}</button>`;
@@ -1279,12 +1277,8 @@ class Somfy {
                 // sont le même nombre, un title ne répéterait que ce qui est déjà lisible.
                 cnt.title = (inTab && countText !== shortText) ? countText : '';
             }
-            // Un « 1 » à côté d'une flèche solitaire n'apprend rien : le chiffre n'apparaît qu'à
-            // partir de deux équipements en mouvement -- SAUF sans flèche (dir 0 : sens non unanime,
-            // ou lame qui s'incline, qui n'a ni haut ni bas), où il reste seul à remplir la pastille.
-            // Sans lui elle sortirait vide, un cercle sans rien dedans.
             const mc = el.querySelector('.sum-moving-count');
-            if (mc) mc.textContent = (moving > 1 || (moving === 1 && dir === 0)) ? String(moving) : '';
+            if (mc) mc.textContent = moving ? tr('IS_SUMMARY_MOVING').replace('{n}', moving) : '';
             const btn = el.querySelector('.column-summary-moving');
             if (btn) { btn.title = title; btn.setAttribute('aria-label', title); }
         });
@@ -3825,8 +3819,7 @@ class Somfy {
     setRoomsList(rooms) {
         const homeName = tr('HOME');
         const slider = get('divRoomSelector');
-        // Nom, nombre, puis un résumé que seule la colonne des pièces (ordinateur) affiche.
-        let divPills = `<div class="room-pill active" data-roomid="0" onclick="somfy.selectRoom(0)"><span class="room-pill-name">${escHtml(this.homeLabel('DASH_HOUSE_TITLE'))}</span><span class="room-count">0</span><small class="room-pill-sum">${tr('DASH_SHOW_ALL')}</small></div>`;
+        let divPills = `<div class="room-pill active" data-roomid="0" onclick="somfy.selectRoom(0)"><small class="room-pill-sum">${tr('DASH_SHOW_ALL')}</small></div>`;
         let divOpts = `<option value="0">${homeName}</option>`;
         _rooms = [{ roomId: 0, name: homeName }];
 
@@ -3845,6 +3838,7 @@ class Somfy {
         const roomsRow = document.querySelector('.dash-rooms-row');
         if (roomsRow) roomsRow.hidden = rooms.length === 0;
         get('divHomePnl').classList.toggle('no-rooms', rooms.length === 0);
+        document.querySelector('.dash-rooms-count').textContent = tr('N_ROOMS').replace('{n}', rooms.length);
 
         get('selShadeRoom').innerHTML = divOpts;
         get('selGroupRoom').innerHTML = divOpts;
@@ -4243,6 +4237,7 @@ class Somfy {
         shadeControls.querySelectorAll('.dcard-art, .cc-art, .cc .shadectl-name').forEach(el => this._artRO.observe(el));
         this.checkEmptyState();
         this.bindShadeCmdButtons(shadeControls);
+        shadeControls.onclick = (e) => this.dashCardClick(e, 'shade');
         this.applyDashHidden();
         this.updateRoomCounts();
         this._syncScheduleIndicators();
@@ -4270,7 +4265,7 @@ class Somfy {
         if (get('divHomePnl')?.classList.contains('dash-compact-shades')) {
             const tool = flip ? `<button type="button" class="dcard-sun-btn cc-flip" aria-pressed="false" aria-label="${tr('SETUP_T_TILT')}" onclick="somfy.dashTiltMode(${id});"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg></button>` : '';
             return `<div class="somfyShadeCtl dcard cc" style="${visible ? '' : 'display:none'}"${attrs}>
-            <div class="cc-head"><span class="cc-art" onclick="somfy.openCardSheet('shade', ${id});">${dashScene.tileArt()}${this.ccSunHtml(`data-shadeid="${id}" data-on="${(shade.flags & 0x01) ? 'true' : 'false'}"`, shade.sunSensor)}</span>
+            <div class="cc-head"><span class="cc-art">${dashScene.tileArt()}${this.ccSunHtml(`data-shadeid="${id}" data-on="${(shade.flags & 0x01) ? 'true' : 'false'}"`, shade.sunSensor)}</span>
             <button type="button" class="gcard-name" onclick="somfy.openCardSheet('shade', ${id});"><span class="shadectl-name"><span>${escHtml(shade.name)}</span></span><span class="cc-state">${this.dashChipHtml(shade)}</span></button>${tool}</div>
             <div class="cc-meta">${this.ccBarsHtml(shade)}</div>
             <div class="dcard-trio">${trio}</div>
@@ -4278,13 +4273,18 @@ class Somfy {
         }
         const mode = flip ? `<button type="button" class="dcard-flip" aria-pressed="false" aria-label="${tr('SETUP_T_TILT')}" onclick="somfy.dashTiltMode(${id});"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg></button>` : '';
         return `<div class="somfyShadeCtl dcard${flip ? ' has-flip' : ''}" style="${visible ? '' : 'display:none'}"${attrs}>
-            <div class="dcard-art${dashScene.tileArtClass(type)}" onclick="if (!event.target.closest('button')) somfy.openCardSheet('shade', ${id});">${dashScene.tileArt(shade, p)}${this.dashChipHtml(shade)}
+            <div class="dcard-art${dashScene.tileArtClass(type)}">${dashScene.tileArt(shade, p)}${this.dashChipHtml(shade)}
             <button type="button" class="cmd-button button-sunflag dcard-fsun" data-cmd="sunflag" data-shadeid="${id}" data-on="${(shade.flags & 0x01) ? 'true' : 'false'}" title="${tr('VR_SUN_FLAG')}" aria-label="${tr('VR_SUN_FLAG')}" style="${shade.sunSensor ? '' : 'display:none'}">${use('svg-sun')}</button>${mode}</div>
             <div class="dcard-body">
             <button type="button" class="dcard-name" onclick="somfy.openCardSheet('shade', ${id});"><span class="shadectl-name">${escHtml(shade.name)}</span></button>
             <div class="dcard-trio">${trio}</div>
             </div>
             </div>`;
+    }
+    dashCardClick(e, kind) {
+        if (e.target.closest('button, .dcard-trio')) return;
+        const card = e.target.closest(kind === 'shade' ? '.somfyShadeCtl' : '.somfyGroupCtl');
+        if (card) this.openCardSheet(kind, parseInt(card.dataset[kind + 'id'], 10));
     }
     dashIsOpen(shade) {
         const type = this.shadeTypeOf(shade);
@@ -5566,6 +5566,7 @@ class Somfy {
             if (sh) this.dashDrawArt(e.target, sh);
         }));
         groupControls.querySelectorAll('.gc-art').forEach(el => this._gcRO.observe(el));
+        groupControls.onclick = (e) => this.dashCardClick(e, 'group');
         this.checkEmptyState();
         let btns = groupControls.querySelectorAll('.cmd-button');
         for (let i = 0; i < btns.length; i++) {
