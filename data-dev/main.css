@@ -2964,6 +2964,9 @@ button.fw-act:hover .fw-act-chev {
 .vr-coque { display: flex; justify-content: center; padding: 8px 0 14px; }
 .rcpack { display: block; width: auto; max-height: 62vh; overflow: visible; filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.25)); touch-action: none; user-select: none; -webkit-user-select: none; }
 .rcpack.rc-wall { filter: drop-shadow(0 10px 13px rgba(0, 0, 0, 0.16)); }
+@media (min-width: 768px) {
+    .vr-overlay.is-panel .vr-coque .rcpack { zoom: 1.4; max-height: 50vh; }
+}
 /* base.css coupe les pointeurs sur tout svg : seules les touches les reprennent. */
 .rcpack [data-key], .rcpack [data-key] * { pointer-events: auto; }
 .rcpack [data-key] { cursor: pointer; outline: none; }
@@ -6132,7 +6135,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .ed-rc-card { display: flex; align-items: center; gap: 16px; }
 .ed-rc-card .ed-rc-thumb { width: 64px; }
 .ed-rc-thumb { display: inline-flex; flex: none; justify-content: center; min-width: 28px; }
-.ed-rc-thumb .rcpack { max-height: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.18)); }
+.ed-rc-thumb .rcpack { max-width: 100%; max-height: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.18)); }
 .ed-rc-thumb [data-key] { pointer-events: none; }
 .gen-row.ed-rc-row { width: calc(100% + 24px); flex-wrap: nowrap; background: none; font: inherit; color: inherit; text-align: left; text-transform: none; cursor: pointer; }
 .ed-rc-row .gen-row-text { min-width: 0; }

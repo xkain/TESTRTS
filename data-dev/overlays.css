@@ -1105,7 +1105,8 @@ button[line].fw-sidebar-button:hover {
 .side-panel .hero-fold-body { display: flex; flex-direction: column; gap: 14px; padding: 0; }
 .side-panel .hero-fold-body .gen-btn { width: 100%; justify-content: center; }
 .side-panel-overlay { position: fixed; inset: 0; z-index: 2000; display: flex; justify-content: flex-end; background: rgba(0, 0, 0, 0); transition: background 0.25s ease; }
-.side-panel-overlay.open { background: rgba(0, 0, 0, 0.35); }
+.side-panel-overlay.open, .modal-overlay.is-panel { background: rgba(0, 0, 0, 0.35); }
+.modal-overlay.is-panel.overlay-entered { backdrop-filter: none; }
 .side-panel,
 .is-panel > .message-content {
     display: flex;
@@ -2636,7 +2637,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .rcpick-card.is-more { justify-content: center; }
 .rcpick-card.is-more svg { width: 22px; height: 22px; }
 @media (max-width: 767px) {
-    .rcpick-prev .rcpack { max-height: 190px; }
+    .rcpick-prev .rcpack { max-height: 120px; max-width: 96px; }
 }
 
 /* --- Fenêtre pièce (#divEditRoomOverlay) : coque genmod- de Général, nom puis contenu à cocher.
