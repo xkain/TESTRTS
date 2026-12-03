@@ -268,8 +268,8 @@
     "VR_UP_DOWN": "Up and down",
     "VR_MY_UP_DOWN": "All three keys",
     "VR_STEP": "Step by step",
-    "VR_STEP_DESC": "80-bit frames. One press = one step of the chosen size.",
-    "VR_STEP_SIZE": "Step Size:",
+    "VR_STEP_DESC": "80-bit frames. One press = the chosen number of steps.",
+    "VR_STEP_COUNT": "Number of steps:",
     "VR_STEP_UP": "Step up",
     "VR_STEP_DOWN": "Step down",
 

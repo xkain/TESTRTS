@@ -2482,7 +2482,7 @@
                         <div class="vr-step-row">
                             <div class="vr-step-btn animScale vr-cmd-btn" role="button" tabindex="0" data-cmd="StepUp" tr="VR_STEP_UP" title="" onmousedown="somfy.sendVRCommand(this, event);" ontouchstart="event.preventDefault(); somfy.sendVRCommand(this);"><svg><use href="#vr-step-up"></use></svg></div>
                             <div class="vr-step-size">
-                                <label for="vrslidStepSize"><span tr="VR_STEP_SIZE"></span> <b id="vrspanStepSize">1</b></label>
+                                <label for="vrslidStepSize"><span tr="VR_STEP_COUNT"></span> <b id="vrspanStepSize">1</b></label>
                                 <div class="slider-wrapper">
                                     <div class="slider-progress"><div class="slider-thumb-line"></div></div>
                                     <input id="vrslidStepSize" class="md3-range-input" name="stepSize" type="range" min="1" max="127" step="1" data-bind="stepSize" value="1" oninput="syncSliderProgress(this); document.getElementById('vrspanStepSize').innerText = this.value;" />

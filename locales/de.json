@@ -268,8 +268,8 @@
     "VR_UP_DOWN": "Auf und ab",
     "VR_MY_UP_DOWN": "Alle drei Tasten",
     "VR_STEP": "Schrittweise",
-    "VR_STEP_DESC": "80-Bit-Befehle. Ein Druck = ein Schritt der gewählten Größe.",
-    "VR_STEP_SIZE": "Schrittweite:",
+    "VR_STEP_DESC": "80-Bit-Befehle. Ein Druck = die gewählte Anzahl Schritte.",
+    "VR_STEP_COUNT": "Anzahl Schritte:",
     "VR_STEP_UP": "Schrittweise auf",
     "VR_STEP_DOWN": "Schrittweise ab",
 

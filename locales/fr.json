@@ -268,8 +268,8 @@
     "VR_UP_DOWN": "Monter et descendre",
     "VR_MY_UP_DOWN": "Les trois touches",
     "VR_STEP": "Pas à pas",
-    "VR_STEP_DESC": "Trames 80 bits. Un appui = un pas de la taille choisie.",
-    "VR_STEP_SIZE": "Taille du pas :",
+    "VR_STEP_DESC": "Trames 80 bits. Un appui = le nombre de pas choisi.",
+    "VR_STEP_COUNT": "Nombre de pas :",
     "VR_STEP_UP": "Monter par pas",
     "VR_STEP_DOWN": "Descendre par pas",
 
