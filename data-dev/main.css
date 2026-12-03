@@ -2210,28 +2210,6 @@ label.gen-row {
 .gen-swatch-other {
     position: relative;
 }
-.gen-cat-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 14px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--fs-2);
-    color: var(--text-2);
-}
-.gen-cat-legend li {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-.gen-cat-legend li::before {
-    content: "";
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--cat);
-}
 .gen-btn-row {
     display: flex;
     flex-wrap: wrap;
@@ -6236,7 +6214,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .cfg-list[data-kind="schedule"] { --cat: var(--cat-planning); }
 .cfg-list[data-kind] { --cat-c: var(--cat); }
 :root[data-theme="dark"] .cfg-list[data-kind] { --cat-c: color-mix(in srgb, var(--cat), #ffffff 45%); --cat-c: oklch(from var(--cat) max(l, 0.72) c h); }
-:root:is([data-cat-colors="icons"], [data-cat-colors="full"]) .cfg-list[data-kind] :is(.cfg-tile-icon, .cfg-tile-stack > span) { background: color-mix(in srgb, var(--cat-c) 15%, var(--surface)); color: var(--cat-c); }
+.cfg-list[data-kind] :is(.cfg-tile-icon, .cfg-tile-stack > span) { background: color-mix(in srgb, var(--cat-c) 15%, var(--surface)); color: var(--cat-c); }
 .cfg-list[data-kind]:not([data-kind="schedule"]) .cfg-tile { --tile-minh: 0; }
 .cfg-tile-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .cfg-tile-name .name-text { font-family: inherit; font-size: 1.0625em; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
@@ -6352,7 +6330,6 @@ body.dash-house-off .mobile-house { display: none !important; }
 .hab-kind:hover { background: color-mix(in srgb, var(--c) 10%, transparent); color: var(--text); }
 .hab-kind.on { background: var(--c); color: #fff; }
 .hab-kind.on svg { color: #fff; }
-:root[data-cat-colors="off"] :is(.hab-kind, .hab-peek > span, .hab-adds-btn) { --c: var(--color-accent) !important; }
 .hab-link { margin-left: auto; padding: 4px 6px; color: var(--color-accent); font-size: var(--fs-2); font-weight: 600; cursor: pointer; }
 .hab-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .hab-adds { display: flex; flex-direction: column; gap: 6px; }

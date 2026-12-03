@@ -513,7 +513,7 @@ static void handleReset() {
     if(on("system")) {
       clearNs("MQTT");
       clearNs("NTP");
-      static const char *k[] = {"hostname", "ssdpBroadcast", "checkForUpdate", "accentColor", "themeMode", "catColors",
+      static const char *k[] = {"hostname", "ssdpBroadcast", "checkForUpdate", "accentColor", "themeMode",
                                 "swShowGpio", "onboardingDone", "pendingLang", "langCode", "language",
                                 "ledPin", "ledActiveLow", "ledAddr", "ledRfBlink", "ledColAct", "ledColOrder",
                                 "dashCompact", "dashOrder", "revDashCols", "defMobileTab", "hdrMobileDisp",

@@ -73,7 +73,6 @@ lever ou au coucher du soleil restent alors inactifs.
 |---|---|
 | **Mode d'affichage** | `Automatique` (suit le réglage clair ou sombre du navigateur), `Clair` ou `Sombre` |
 | **Couleur d'accentuation** | six teintes au choix, ou `Autre…` pour n'importe quelle couleur |
-| **Catégories en couleur** | `Non`, `Icônes` ou `Icônes et bloc de titre` : donne une couleur à chaque catégorie de l'Habitation (équipements, groupes, pièces, plannings), sur les icônes des listes, et au besoin sur le bloc de titre des pages et des fenêtres |
 | **Retours tactiles & visuels** | les confirmations d'appui, propres à ce navigateur, voir [Retours tactiles & visuels](#retours) |
 
 ### Retours tactiles & visuels { #retours }
