@@ -207,6 +207,7 @@ const remotePacks = {
     },
     bindWheel(svg, el, k, onPress) {
         const ribs = el.querySelector('[data-ribs]');
+        const x = k.axis === 'x';
         const cmds = { 1: k.up || 'StepUp', '-1': k.down || 'StepDown' };
         let pending = 0, busy = false, off = 0, acc = 0, drag = null;
         const pump = () => {
@@ -221,8 +222,8 @@ const remotePacks = {
         const notch = (dir) => {
             if (Math.sign(pending) === -dir) pending = 0;
             pending = Math.max(-RC_WHEEL_QUEUE, Math.min(RC_WHEEL_QUEUE, pending + dir));
-            off = (off - dir * 2 + 600) % 6;
-            if (ribs) ribs.setAttribute('transform', `translate(0 ${off})`);
+            off = x ? (off - dir * 15) % 360 : (off - dir * 2 + 600) % 6;
+            if (ribs) ribs.setAttribute('transform', x ? `rotate(${off})` : `translate(0 ${off})`);
             pump();
         };
         el.addEventListener('wheel', (e) => {
@@ -234,13 +235,14 @@ const remotePacks = {
             if (!isPrimaryPress(e)) return;
             el.setPointerCapture(e.pointerId);
             const r = el.getBoundingClientRect();
-            drag = { y: e.clientY, moved: 0, half: e.clientY < r.top + r.height / 2 ? 1 : -1 };
+            const p = x ? e.clientX : e.clientY;
+            drag = { p, moved: 0, half: p < (x ? r.left + r.width / 2 : r.top + r.height / 2) ? 1 : -1 };
             acc = 0;
         });
         el.addEventListener('pointermove', (e) => {
             if (!drag) return;
-            const dy = e.clientY - drag.y;
-            drag.y = e.clientY;
+            const dy = (x ? e.clientX : e.clientY) - drag.p;
+            drag.p += dy;
             drag.moved += Math.abs(dy);
             acc += dy;
             while (Math.abs(acc) >= 12) { const d = acc < 0 ? 1 : -1; acc += d * 12; notch(d); }

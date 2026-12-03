@@ -5,12 +5,16 @@
   "height": 372,
   "fits": {
     "bits": [
-      56,
       80
     ],
     "group": true
   },
   "keys": [
+    {
+      "key": "wheel",
+      "does": "wheel",
+      "axis": "x"
+    },
     {
       "key": "up",
       "cmd": "up",
