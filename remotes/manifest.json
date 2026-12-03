@@ -1,6 +1,19 @@
 {
   "contract": 1,
   "remotes": {
+    "centralis-uno-rts": {
+      "name": "Centralis Uno RTS",
+      "author": "ESPSomfy-RTS",
+      "version": "1.0.0",
+      "fits": {
+        "bits": [
+          56,
+          80
+        ],
+        "group": true
+      },
+      "size": 2713
+    },
     "keygo-rts": {
       "name": "Keygo RTS",
       "author": "ESPSomfy-RTS",
