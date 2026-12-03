@@ -873,7 +873,6 @@
     "HAB_FULL": "Plus de place",
     "HAB_COMPLETE": "complet",
     "HAB_BLANK_ROOMS": "ou créer d’abord vos pièces",
-    "HAB_INVITE_TITLE": "Ranger par pièce ?",
     "HAB_INVITE_DESC": "Facultatif : le tableau de bord regroupera alors vos équipements pièce par pièce.",
     "HAB_BACK_TO": "Revenir à « {NAME} »",
 

@@ -55,10 +55,6 @@ const habitation = {
         document.querySelectorAll('[data-hab-sub]').forEach(el => { el.innerHTML = subIcons; el.setAttribute('aria-label', sub); });
         root.querySelector('.hab-full').innerHTML = [['shade', 'svg-indicShutter', 'SUBTAB_DEVICES'], ['group', 'svg-group', 'SUBTAB_GROUPS'], ['room', 'svg-navRoom', 'SUBTAB_ROOMS']]
             .filter(([k]) => !m.free[k]).map(([, ic, key]) => `<span><svg><use href="#${ic}"></use></svg>${tr(key)} · ${tr('HAB_COMPLETE')}</span>`).join('');
-        root.querySelectorAll('.hab-add [data-new]').forEach(n => {
-            n.setAttribute('aria-disabled', String(!m.free[n.dataset.new]));
-            n.querySelector('small').textContent = this.freeText(m, n.dataset.new);
-        });
         const blank = !m.shades.length && !m.groups.length && !m.rooms.length;
         root.classList.toggle('is-blank', blank);
         if (blank) {
@@ -75,38 +71,30 @@ const habitation = {
         const list = root.querySelector('.hab-list');
         const nomatch = `<div class="cfg-nomatch"><b>${tr('LIST_NOMATCH_TITLE')}</b><span>${tr('LIST_NOMATCH_DESC')}</span></div>`;
         const plain = !q && !this.todo && !this.empty;
+        const add = (kind) => {
+            const [cat, icon, key] = { room: ['piece', 'svg-navRoom', 'BT_ADD_ROOM'], group: ['groupe', 'svg-group', 'BT_ADD_GROUP'], shade: ['equipement', 'svg-indicShutter', 'BT_ADD_DEVICE'] }[kind];
+            return `<div class="hab-adds-btn" role="button" tabindex="0" data-new="${kind}" style="--c: var(--cat-${cat})"${m.free[kind] ? '' : ' aria-disabled="true"'}><svg><use href="#${icon}"></use></svg><span>${tr(key)}</span></div>`;
+        };
         // Filtre de nature : l'équivalent des anciennes pages dédiées, à plat et de A à Z.
         if (this.kind !== 'all') {
             const az = (a, b) => (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base', numeric: true });
-            let rows = '', slot = '';
-            if (this.kind === 'room') {
-                rows = m.rooms.filter(r => match(r.name)).sort(az).map(r => this.roomRow(r, m)).join('');
-                slot = this.slot({ kinds: ['room'], label: tr('BT_ADD_ROOM'), m });
-            } else if (this.kind === 'group') {
-                rows = m.groups.filter(hitGroup).sort(az).map(g => this.groupRow(g, -1)).join('');
-                slot = this.slot({ kinds: ['group'], label: tr('BT_ADD_GROUP'), m });
-            } else {
-                rows = m.shades.filter(s => hitShade(s) && (!this.todo || m.todo(s))).sort(az).map(s => this.shadeRow(s, -1, m)).join('');
-                slot = this.slot({ kinds: ['shade'], label: tr('BT_ADD_DEVICE'), m });
-            }
-            list.innerHTML = `<div class="hab-rows">${rows || nomatch}${plain ? slot : ''}</div>`;
+            let rows = '';
+            if (this.kind === 'room') rows = m.rooms.filter(r => match(r.name)).sort(az).map(r => this.roomRow(r, m)).join('');
+            else if (this.kind === 'group') rows = m.groups.filter(hitGroup).sort(az).map(g => this.groupRow(g, -1)).join('');
+            else rows = m.shades.filter(s => hitShade(s) && (!this.todo || m.todo(s))).sort(az).map(s => this.shadeRow(s, -1, m)).join('');
+            list.innerHTML = `${plain ? `<div class="hab-adds">${add(this.kind)}</div>` : ''}<div class="hab-rows">${rows || nomatch}</div>`;
             return;
         }
-        const parts = m.buckets.map(b => {
+        const sections = m.buckets.map(b => {
             const hit = q && match(b.name);
             let shades = b.shades, groups = b.groups;
             if (this.todo) { shades = shades.filter(m.todo); groups = []; if (!shades.length) return ''; }
             if (this.empty && (b.kind !== 'room' || shades.length || groups.length)) return '';
             if (q && !hit) { shades = shades.filter(hitShade); groups = groups.filter(hitGroup); if (!shades.length && !groups.length) return ''; }
             return this.section(b, shades, groups, m, !plain);
-        });
-        const sections = parts.join('');
-        const tail = !plain ? '' : m.rooms.length
-            ? `<button type="button" class="hab-add-room" data-new="room"${m.free.room ? '' : ' disabled'}><svg><use href="#svg-add"></use></svg><span>${tr('BT_ADD_ROOM')}</span></button>`
-            : `<div class="hab-invite"><svg><use href="#svg-navRoom"></use></svg><span><b>${tr('HAB_INVITE_TITLE')}</b> ${tr('HAB_INVITE_DESC')}</span><button type="button" class="gen-btn" data-new="room">${tr('BT_ADD_ROOM')}</button></div>`;
-        const loose = m.buckets.findIndex(b => b.kind === 'loose');
-        parts.splice(loose < 0 ? parts.length : loose, 0, tail);
-        list.innerHTML = sections ? parts.join('') : nomatch + tail;
+        }).join('');
+        const adds = !plain ? '' : `<div class="hab-adds"><div class="hab-adds-row">${add('room')}${add('group')}${add('shade')}</div>${m.rooms.length ? '' : `<p class="hab-adds-note">${tr('HAB_INVITE_DESC')}</p>`}</div>`;
+        list.innerHTML = adds + (sections || nomatch);
     },
     renderFilters(root, m) {
         const nTodo = m.shades.filter(m.todo).length, nEmpty = m.rooms.filter(r => !m.shades.some(s => s.roomId === r.roomId) && !m.groups.some(g => g.roomId === r.roomId)).length;
@@ -212,7 +200,7 @@ const habitation = {
             this.keepKind = true;
             return activateGrpid(k === 'shade' ? 'divSomfyMotors' : 'divSomfyGroups', { editor: parseInt(id, 10) });
         }
-        if (t.closest('.hab-more, .hab-add')) return;
+        if (t.closest('.hab-more')) return;
         const kd = t.closest('[data-kind].hab-kind');
         if (kd) { this.kind = this.kind === kd.dataset.kind ? 'all' : kd.dataset.kind; this.todo = this.todo && this.kind !== 'room' && this.kind !== 'group'; this.empty = false; return this.render(); }
         const f = t.closest('[data-filter]');

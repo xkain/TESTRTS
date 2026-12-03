@@ -873,7 +873,6 @@
     "HAB_FULL": "Kein Platz mehr",
     "HAB_COMPLETE": "voll",
     "HAB_BLANK_ROOMS": "oder zuerst Ihre Räume anlegen",
-    "HAB_INVITE_TITLE": "Nach Räumen ordnen?",
     "HAB_INVITE_DESC": "Optional: Das Dashboard gruppiert Ihre Geräte dann Raum für Raum.",
     "HAB_BACK_TO": "Zurück zu „{NAME}“",
 

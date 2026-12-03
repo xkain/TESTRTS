@@ -873,7 +873,6 @@
     "HAB_FULL": "Sin plazas",
     "HAB_COMPLETE": "completo",
     "HAB_BLANK_ROOMS": "o crear primero sus habitaciones",
-    "HAB_INVITE_TITLE": "¿Ordenar por habitación?",
     "HAB_INVITE_DESC": "Opcional: el panel agrupará entonces sus dispositivos por habitación.",
     "HAB_BACK_TO": "Volver a «{NAME}»",
 
