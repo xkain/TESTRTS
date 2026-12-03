@@ -173,6 +173,7 @@ class ShadeSetup {
     // Un chrono en cours veut dire un moteur peut-être en mouvement : on l'arrête avant de partir.
     onClose() {
         this.stopListen();
+        this.frames(false);
         if (this.actTimer) { clearInterval(this.actTimer); this.actTimer = null; }
         if (this.s && this.s.timer) { this.stopTimer(); this.sendCmd('My'); }
         if (this.s && this.s.rtimer) clearTimeout(this.s.rtimer);
@@ -280,9 +281,11 @@ class ShadeSetup {
         const c = this.c;
         c.remote = 'listen';
         this.stopListen();
+        this.frames(true);
         c.timer = setTimeout(() => { c.timer = null; c.remote = 'timeout'; this.renderWiz(); }, SETUP_LISTEN_MS);
         this.renderWiz();
     }
+    frames(on) { if (sockIsOpen && !ui.isConfigOpen()) socket.send(on ? 'join:0' : 'leave:0'); }
     stopListen() { if (this.c && this.c.timer) { clearTimeout(this.c.timer); this.c.timer = null; } }
     cancelListen() {
         const c = this.c;
@@ -1029,6 +1032,7 @@ class ShadeSetup {
         if (s.rtimer) clearTimeout(s.rtimer);
         if (this.remotesFull(s.shade)) { s.rstate = 'full'; if (!silent) this.render(); return; }
         s.rstate = 'listen';
+        this.frames(true);
         s.rtimer = setTimeout(() => { s.rtimer = null; s.rstate = 'timeout'; this.render(); }, SETUP_LISTEN_MS);
         if (!silent) this.render();
     }
