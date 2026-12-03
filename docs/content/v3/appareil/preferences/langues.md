@@ -80,8 +80,8 @@ téléchargement de GitHub (**Download raw file**).
     langue existant (même structure de clés, seules les valeurs changent), traduisez-le, puis
     importez-le pour vérifier le rendu dans l'interface, sans reflasher.
 
-    Vous pouvez ensuite le **proposer au projet par une *pull request*** sur GitHub, en ajoutant
-    votre fichier dans le dossier `locales` du dépôt.
+    La structure du fichier, les outils de vérification et la façon de proposer votre langue au
+    projet sont décrits dans [Créer un pack de langue](../../contribuer/pack-de-langue.md).
 
 ## Supprimer une langue installée
 

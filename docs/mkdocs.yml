@@ -209,6 +209,10 @@ nav:
               - Témoin LED de statut: v3/appareil/systeme/led-de-statut.md
               - Restaurer le système: v3/appareil/systeme/restaurer.md
               - Anatomie du fichier de sauvegarde: v3/appareil/systeme/anatomie-sauvegarde.md
+      - Contribuer:
+          - v3/contribuer/index.md
+          - Créer un pack de langue: v3/contribuer/pack-de-langue.md
+          - Dessiner une télécommande virtuelle: v3/contribuer/telecommande-virtuelle.md
 
   - Intégration Home Assistant:
       - home-assistant/index.md
