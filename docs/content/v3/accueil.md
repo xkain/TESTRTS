@@ -4,6 +4,9 @@ Tant qu'aucune pièce, aucun équipement et aucun groupe n'existe, l'interface s
 **page d'accueil** qui guide la mise en service en quatre étapes. Cette page présente d'abord
 l'ossature de l'interface, la même sur toutes les pages, puis l'accueil lui-même.
 
+Pour un parcours pas à pas, du premier allumage au premier équipement, voir
+[Premiers pas](premiers-pas.md).
+
 ![Page d'accueil de l'interface](v3/img/accueil-page){ .on-glb }
 
 ## L'ossature de l'interface

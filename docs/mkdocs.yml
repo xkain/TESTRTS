@@ -160,6 +160,7 @@ nav:
           - Boîtiers officiels: v3/materiel/boitiers-officiels.md
           - Contrôle des moteurs avec GPIO: v3/materiel/controle-moteurs-gpio.md
           - Passer de la v2 à la v3: v3/migration.md
+      - Premiers pas: v3/premiers-pas.md
       - Tableau de bord:
           - v3/tableau-de-bord/index.md
           - Page d'accueil: v3/accueil.md
