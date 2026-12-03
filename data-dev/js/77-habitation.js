@@ -4,7 +4,7 @@
 // Occupe #divRoomListContainer. Les fiches restent dans les pages Équipements et Groupes, qui ne
 // sont plus dans la navigation : #shades et #groups sans fiche ramènent ici (cf. _activateGrpid).
 const habitation = {
-    q: '', todo: false, empty: false, kind: 'all', open: {}, keepKind: false,
+    q: '', todo: false, empty: false, kind: 'all', open: {}, keepKind: false, arrived: false,
 
     init() {
         const root = get('divRoomListContainer');
@@ -21,6 +21,12 @@ const habitation = {
     arrive(grpid) {
         if (!this.keepKind) this.kind = grpid === 'divSomfyGroups' ? 'group' : 'shade';
         this.keepKind = false;
+        this.arrived = true;
+    },
+    // Filtre lu dans l'adresse (#home/devices), sauf juste après arrive(), qui l'a déjà posé.
+    select(slug) {
+        if (this.arrived) this.arrived = false;
+        else this.kind = { rooms: 'room', groups: 'group', devices: 'shade' }[slug] || 'all';
         this.render();
     },
 
@@ -48,6 +54,7 @@ const habitation = {
         const root = get('divRoomListContainer');
         if (!root || !somfy.shades) return;
         this.init();
+        routeSyncTab('divSomfyRooms', false);
         const m = this.model(), q = this.q.trim().toLowerCase();
         const sub = [m.rooms.length ? tr('N_ROOMS').replace('{n}', m.rooms.length) : '', tr('N_GROUPS').replace('{n}', m.groups.length), tr('N_DEVICES').replace('{n}', m.shades.length)].filter(Boolean).join(' · ');
         const subIcons = [['svg-navRoom', m.rooms.length, 'SUBTAB_ROOMS'], ['svg-group', m.groups.length, 'SUBTAB_GROUPS'], ['svg-indicShutter', m.shades.length, 'SUBTAB_DEVICES']]
@@ -264,4 +271,9 @@ const habitation = {
         get('divContainer').appendChild(c);
         setTimeout(() => c.remove(), 8000);
     }
+};
+ROUTE_TABS.divSomfyRooms = {
+    editor: false,
+    select: (slug) => habitation.select(slug),
+    slug: () => ({ room: 'rooms', group: 'groups', shade: 'devices' })[habitation.kind] || ''
 };
