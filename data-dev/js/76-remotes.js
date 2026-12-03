@@ -27,6 +27,7 @@ const remotePacks = {
     builtin: {},
     installed: {},
     preview: {},
+    seq: 0,
     async loadInstalled() {
         try {
             const resp = await fetch(baseUrl + '/remotes');
@@ -85,7 +86,7 @@ const remotePacks = {
         }
     },
     // Lève une erreur au premier écart : le pack est alors ignoré en entier.
-    sanitize(pack) {
+    sanitize(pack, tag) {
         if (!pack || pack.contract !== 1 || !/^[a-z0-9-]{1,32}$/.test(pack.id || '')) throw new Error('header');
         const doc = new DOMParser().parseFromString(String(pack.svg || ''), 'image/svg+xml');
         const svg = doc.documentElement;
@@ -108,7 +109,7 @@ const remotePacks = {
             keys.set(String(k.key), k);
         }
         for (const el of svg.querySelectorAll('[data-key]')) if (!keys.has(el.getAttribute('data-key'))) throw new Error('key without entry ' + el.getAttribute('data-key'));
-        const pre = 'rc-' + pack.id + '-';
+        const pre = 'rc-' + (tag || pack.id) + '-';
         for (const el of [svg, ...svg.querySelectorAll('*')]) {
             if (el.id) el.id = pre + el.id;
             for (const a of [...el.attributes]) {
@@ -127,7 +128,7 @@ const remotePacks = {
     mount(host, id, ctx) {
         const pack = this.get(id);
         let res;
-        try { res = this.sanitize(pack); }
+        try { res = this.sanitize(pack, pack && pack.id + '-' + (++this.seq)); }
         catch (e) { logger.error('Remote pack ' + id + ' refused:', e.message); host.replaceChildren(); return null; }
         const svg = res.svg;
         const vb = (svg.getAttribute('viewBox') || '').split(/\s+/).map(Number);
