@@ -51,6 +51,19 @@
       },
       "size": 1967
     },
+    "situo-1-variation-rts": {
+      "name": "Situo 1 Variation RTS",
+      "author": "ESPSomfy-RTS",
+      "version": "1.0.0",
+      "fits": {
+        "bits": [
+          56,
+          80
+        ],
+        "group": true
+      },
+      "size": 2870
+    },
     "smoove-origin-rts": {
       "name": "Smoove Origin RTS",
       "author": "ESPSomfy-RTS",
