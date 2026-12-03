@@ -741,8 +741,7 @@ class Firmware {
             <div class="genmod-step-body"><b>${tr(k)}</b><span>${tr(d)}</span></div></div>`;
         div.innerHTML = `<div class="message-content genmod-window">${genModalShell({
             id: 'gitInst', icon: 'svg-cloudDownload', titleKey: 'FIRMWARE_OTA_TITLE', descKey: 'GIT_INSTALL_DESC', skin: 'fw',
-            stateKey: tr('FIRMWARE_MT_INSTALLED'), stateValue: `v${escHtml(this.fwInfo?.appVersion?.name || '')}`,
-            sideExtra: `<div class="genmod-state">${genModalState(tr('GIT_INSTALL_NEW'), escHtml(verName))}</div>`,
+            stateKey: tr('GIT_INSTALL_UPDATE'), stateValue: `<span class="git-old">v${escHtml(this.fwInfo?.appVersion?.name || '')} →</span> ${escHtml(verName)}`,
             sectionKey: 'GIT_RELEASE_TITLE', hintKey: 'GIT_INSTALL_HINT', footId: 'gitInstFoot',
             bodyHtml: `<div class="git-isteps">
                 ${step(1, 'GIT_RELEASE_TITLE_STEP1', 'GIT_INSTALL_STEP1_DESC')}
@@ -764,7 +763,7 @@ class Firmware {
 
     // Porte d'entrée de btnUpdate (cf. updateGithub()) : renderGitInstallProgress() ne pose plus
     // aucun moyen de fermer l'écran de progression une fois affiché (ni [close], ni bouton
-    // Annuler, ni poignée mobile -- cf. ses commentaires) puisque le flash, une fois lancé côté
+    // Annuler -- cf. ses commentaires) puisque le flash, une fois lancé côté
     // ESP32, ne peut de toute façon plus être interrompu (aucune route /cancelInstallGit). La
     // confirmation doit donc se faire ICI, avant, pendant qu'il est encore temps de reculer.
     async confirmInstallGitRelease(div) {
@@ -1053,12 +1052,19 @@ class Firmware {
         // Le bouton radio reste sur le mode réel tant que applyMode() ne l'a pas changé : un refus
         // de la confirmation Développeur ne doit pas laisser « Développeur » coché.
         const cur = div.getAttribute('data-mode');
-        div.querySelectorAll('input[name="gitMode"]').forEach(r => { r.checked = r.value === cur; });
-        div.querySelectorAll('.genmod-mode-select').forEach(m => { m.value = cur; });
+        this.showGitMode(div, cur);
         if (cur === mode) return;
         if (mode !== 'dev') return div.setGitMode(mode);
         ui.confirm({ level: 'danger', title: tr('FIRMWARE_DEV_CONFIRM_TITLE'), desc: `<p>${tr('FIRMWARE_DEV_CONFIRM')}</p>`, confirm: tr('BT_ENABLE') })
             .then(ok => { if (ok) div.setGitMode('dev'); });
+    }
+    showGitMode(div, mode) {
+        div.querySelectorAll('input[name="gitMode"]').forEach(r => { r.checked = r.value === mode; });
+        div.querySelectorAll('.pair-mode-item').forEach(i => {
+            const on = i.dataset.mode === mode;
+            i.setAttribute('aria-checked', on);
+            i.firstElementChild.innerHTML = on ? '<svg><use href="#svg-check"></use></svg>' : '';
+        });
     }
 
     updateGithub() {
@@ -1104,6 +1110,7 @@ class Firmware {
             }).join('');
             };
             const optsHtml = buildOpts(rel);
+            const modeItem = m => `<div class="dropdown-item pair-mode-item" role="menuitemradio" data-mode="${m}" onclick="this.parentElement.classList.remove('show'); firmware.setGitMode(this, '${m}')"><span class="pair-mode-check"></span><span><b>${tr(m === 'dev' ? 'FIRMWARE_MODE_DEV' : 'FIRMWARE_MODE_PROD')}</b></span></div>`;
             const div = this.taskWindow('divGitInstall', {
                 id: 'git', icon: 'svg-cloudDownload', footId: 'gitFoot', skin: 'fw',
                 titleKey: 'FIRMWARE_OTA_TITLE', descKey: 'FIRMWARE_OTA_TITLE_DESC',
@@ -1116,11 +1123,6 @@ class Firmware {
                 <label><input type="radio" name="gitMode" value="dev" onchange="firmware.setGitMode(this, 'dev')"><span>${tr('FIRMWARE_MODE_DEV')}</span></label>
                 </span>
                 <span class="genmod-state-note">${tr('FIRMWARE_OTA_CHANNEL_NOTE')}</span>
-                ${/* Mobile : le même choix en sélecteur compact, pour rendre la hauteur aux notes. */ ''}
-                <select class="genmod-mode-select" aria-label="${tr('CHANNEL')}" onchange="firmware.setGitMode(this, this.value)">
-                <option value="prod">${tr('FIRMWARE_MODE_PROD')}</option>
-                <option value="dev">${tr('FIRMWARE_MODE_DEV')}</option>
-                </select>
                 </div>`,
                 sectionKey: 'FIRMWARE_OTA_SECTION', hintKey: 'FIRMWARE_MT_SAVE_BACKUP',
                 bodyHtml: `
@@ -1144,6 +1146,10 @@ class Firmware {
             div.setAttribute('data-currentvernum', currentVerNum);
             div.setAttribute('data-mode', 'prod');
             div._rel = rel;
+            div.querySelector('.genmod-side-title').insertAdjacentHTML('afterend', `<div class="pair-mode-menu overlayHeader-dropdown-container" onclick="event.stopPropagation();">
+            <button type="button" class="pair-mode-btn" aria-label="${escAttr(tr('CHANNEL'))}" aria-haspopup="menu" onclick="somfy.toggleTileMenu(this);"><svg><use href="#svg-menuVertical"></use></svg></button>
+            <div class="overlayHeader-dropdown-menu" role="menu">${modeItem('prod')}${modeItem('dev')}</div></div>`);
+            this.showGitMode(div, 'prod');
             div.querySelector('#gitHint').innerHTML = this.backupRow();
             div.querySelector('#gitFoot').innerHTML = `
             <button id="btnClose" type="button" class="gen-btn" data-genmod-close>${tr('BT_CANCEL_1')}</button>
@@ -1211,8 +1217,7 @@ class Firmware {
             const applyMode = (mode, list) => {
                 div.setAttribute('data-mode', mode);
                 div._rel = list;
-                div.querySelectorAll('input[name="gitMode"]').forEach(r => { r.checked = r.value === mode; });
-                div.querySelectorAll('.genmod-mode-select').forEach(m => { m.value = mode; });
+                this.showGitMode(div, mode);
                 sel.innerHTML = buildOpts(list);
                 this.renderGitTiles(div);
                 this.gitReleaseSelected(div);

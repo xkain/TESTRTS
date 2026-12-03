@@ -2083,8 +2083,8 @@ class Somfy {
     // l'exemplaire masqué. Le déplacement préserve aussi la traduction statique des attributs `tr`
     // et l'écouteur clavier posé une fois pour toutes par bindVRKeyboard().
     // Contrepartie : si l'overlay disparaît sans que le panneau soit rentré, il est perdu jusqu'au
-    // prochain rechargement. Or trois des chemins de sortie ne transmettent AUCUN callback --
-    // le clic sur le fond et la poignée mobile appellent requestCloseOverlay(overlay) tout court,
+    // prochain rechargement. Or deux des chemins de sortie ne transmettent AUCUN callback --
+    // le clic sur le fond appelle requestCloseOverlay(overlay) tout court,
     // et clearOverlays() (changement d'onglet) fait un el.remove() sec. D'où la surveillance du
     // conteneur plutôt qu'un branchement chemin par chemin : le retour au bercail suit la
     // disparition réelle du noeud, quelle qu'en soit la cause.
@@ -5910,13 +5910,15 @@ class Somfy {
     // SETUP_LISTEN_MS avec compte à rebours ; seuls les textes et l'issue diffèrent.
     _rxLinkWin(id, o) {
         const div = document.createElement('div');
+        const warn = o.warnKey ? `<p class="rx-link-warn"><svg><use href="#svg-warning"></use></svg><span>${tr(o.warnKey)}</span></p>` : '';
         div.id = id;
         div.className = 'modal-overlay genmod-overlay genmod-task';
         div.innerHTML = `<div class="message-content genmod-window">${genModalShell({
             id, icon: o.icon, skin: 'radio', sys: o.sys, titleKey: o.titleKey, descKey: o.descKey,
             stateKey: tr(o.countKey), stateValue: '', sectionKey: 'LINK_HEAD_LISTEN', hintKey: '', footId: id + 'Foot', bodyHtml: '',
-            sideExtra: o.warnKey ? `<p class="rx-link-warn"><svg><use href="#svg-warning"></use></svg><span>${tr(o.warnKey)}</span></p>` : ''
+            sideExtra: warn
         })}</div>`;
+        if (warn) div.querySelector('.genmod-head').insertAdjacentHTML('afterend', warn);
         div.querySelector('.genmod-state').insertAdjacentHTML('beforeend', '<div class="rx-link-meter"><i></i></div>');
         div._max = o.max;
         this._rxLinkCount(div, o.count);

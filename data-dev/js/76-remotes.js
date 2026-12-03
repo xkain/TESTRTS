@@ -343,7 +343,7 @@ const remotePicker = {
             titleKey: 'RC_PICK_TITLE', descKey: 'RC_PICK_DESC', stateKey: tr('RC_LIKE'), stateValue: '',
             sectionKey: 'RC_PICK_SECTION', hintKey: '', footId: 'rcPickFoot', bodyHtml: '<div class="rcpick-body"></div>' })}</div>`;
         div.querySelector('.genmod-side-desc').textContent = tr('RC_PICK_DESC').replace('{NAME}', t.name);
-        div.querySelector('.genmod-side-icon').outerHTML = '<div class="rcpick-prev"></div>';
+        div.querySelector('.genmod-side-icon').insertAdjacentHTML('afterend', '<div class="rcpick-prev"></div>');
         this.s = { t, div, cur: remotePacks.pickId(t.model, t.impulse), sel: null, rows: [], also: false };
         this.s.sel = this.s.cur;
         shOverlay(div);

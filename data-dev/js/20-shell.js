@@ -284,13 +284,6 @@ const closeOverlay = (div, callback) => {
         if (typeof callback === 'function') callback();
     }, 300);
 };
-function handleMobileDismiss(handleElement) {
-    const topOverlay = handleElement.closest('.modal-overlay, .inst-overlay');
-    if (topOverlay) {
-        requestCloseOverlay(topOverlay);
-    }
-}
-
 // Fermeture au clic sur le fond (façon Facebook) : un clic qui n'atterrit PAS dans la vraie zone
 // de contenu (.message-content pour .modal-overlay, .instructions-content pour .inst-overlay)
 // ferme l'overlay -- même logique de sortie que le bouton Annuler/[close]/glisser-pour-fermer
@@ -796,7 +789,7 @@ function anyHardLockPending() {
 // Point d'entrée UNIQUE pour toute tentative de fermeture déclenchée par l'utilisateur (fond
 // cliquable, [close], glisser mobile, boutons Annuler/Fermer dédiés) : applique le verrou d'action
 // en cours, pour ne plus dépendre de chaque bouton pour
-// appliquer la bonne règle -- cf. shOverlay()/handleMobileDismiss()/listener de clic ci-dessus.
+// appliquer la bonne règle -- cf. shOverlay()/listener de clic ci-dessus.
 // @param {Element} overlay
 // @param {Function} [onClose] - transmis tel quel à closeOverlay() (callback post-fermeture).
 function requestCloseOverlay(overlay, onClose) {
@@ -1746,7 +1739,6 @@ function genModalShell(o) {
     aria-label="${tr('BT_CLOSE')}"><svg><use href="#svg-closeOverlay"></use></svg></button>`;
     return `
     <section class="genmod-side${o.skin ? ' hero-skin" data-obj="' + o.skin : o.obj ? '" data-obj="' + o.obj : ''}"${o.sys ? ' data-sys' : ''}>
-    <div class="modalHeader-handle" onclick="handleMobileDismiss(this)"></div>
     <svg class="genmod-side-icon"><use href="#${o.icon}"></use></svg>
     <div>
     <h2 class="genmod-side-title">${tr(o.titleKey)}</h2>
@@ -1770,13 +1762,12 @@ function genModalShell(o) {
 // Verrou en vol : la croix et les moyens d'import cessent de répondre. Appelée par
 // setOverlayLock / clearOverlayLock, donc tout chemin qui pose ou lève un verrou est couvert
 // sans avoir à y penser. Sans effet hors des fenêtres genmod-.
-// En-tête d'un Panneau (overlays.css) : poignée mobile, pastille ronde des pages, titre et
+// En-tête d'un Panneau (overlays.css) : pastille ronde des pages, titre et
 // description, croix grise. title/desc sont du HTML : échapper ce qui vient de l'utilisateur.
 // o : icon | media, obj, tone ('bad'…), title, desc, id (du titre), close, center (mobile), lead (avant la pastille).
 function panelHead(o) {
     const media = o.media === false ? '' : `<span class="hero-media${o.tone ? ' is-' + o.tone : ''}"${o.obj ? ` data-obj="${o.obj}"` : ''}>${o.media || `<svg><use href="#${o.icon}"></use></svg>`}</span>`;
-    return `<div class="modalHeader-handle" data-close onclick="handleMobileDismiss(this)"></div>
-    <div class="side-panel-head${o.center ? ' is-center' : ''}">${o.lead || ''}${media}
+    return `<div class="side-panel-head${o.center ? ' is-center' : o.media === false || o.tools || o.lead ? '' : ' is-row'}">${o.lead || ''}${media}
     <div class="side-panel-texts"><h2${o.id ? ` id="${o.id}"` : ''}>${o.title}</h2>${o.desc ? `<p class="side-panel-desc">${o.desc}</p>` : ''}</div>
     ${o.tools || ''}${o.close ? `<button type="button" class="genmod-close" close data-close aria-label="${escAttr(tr('BT_CLOSE'))}"><svg><use href="#svg-closeOverlay"></use></svg></button>` : ''}</div>`;
 }

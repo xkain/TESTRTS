@@ -420,9 +420,6 @@ body.modal-open {
     max-height: 100vh;
     overflow: hidden;
 }
-.modalHeader-handle {
-    display: none;
-}
 .overlayHeader-state {
     flex-shrink: 0;
     padding: 1px 8px;
@@ -608,32 +605,27 @@ body.modal-open {
 .msg-btn-short {
     display: none;
 }
-/* Occupée, la fenêtre ne se ferme plus par la poignée : l'action est déjà partie. */
-.msg-window.is-busy .modalHeader-handle {
-    pointer-events: none;
-}
 @media (max-width: 767px) {
     .message-content.msg-window {
         width: 100%;
         max-width: 100%;
         border-radius: var(--r-5) var(--r-5) 0 0;
     }
-    .msg-window .modalHeader-handle { margin-bottom: 0; }
     .msg-head {
         flex-direction: column;
         align-items: center;
         gap: 14px;
-        padding: 0 20px 6px;
+        padding: 20px 20px 6px;
         text-align: center;
     }
     .msg-icon {
-        width: 64px;
-        height: 64px;
-        border-radius: 20px;
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
     }
     .msg-icon svg {
-        width: 34px;
-        height: 34px;
+        width: 28px;
+        height: 28px;
     }
     .msg-body { padding: 8px 20px 4px; }
     .msg-error { margin: 8px 20px 0; }
@@ -989,12 +981,6 @@ button[line].fw-sidebar-button:hover {
     font-size: 0.9em;
     color: var(--color-text-secondary);
 }
-/* ID plus spécifique que .modalHeader-handle seul suffit à l'emporter sur la règle mobile qui la
-   rend visible (cf. @media (max-width:767px) plus bas) -- pas de !important nécessaire. */
-#divGitInstall .modalHeader-handle {
-    display: none;
-}
-
 #btnBackupCfg {
     cursor: pointer;
 }
@@ -1176,12 +1162,16 @@ button[line].fw-sidebar-button:hover {
     .is-panel > .message-content { width: 100%; height: auto; max-height: 90%; overflow: hidden; border-radius: var(--r-5) var(--r-5) 0 0; box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2); }
     .side-panel-overlay:not(.is-full) .side-panel { transform: translateY(100%); }
     .side-panel-overlay.open:not(.is-full) .side-panel { transform: none; }
-    .side-panel-overlay.is-full .modalHeader-handle { display: none; }
-    :is(.side-panel, .is-panel) .modalHeader-handle { margin-bottom: 0; }
-    .side-panel-head.is-center { position: relative; flex-direction: column; gap: 8px; padding: 0 60px 16px; text-align: center; }
-    .side-panel-head.is-center > .hero-media { --hero-media: 64px; margin-bottom: 4px; }
+    .side-panel-head { padding-top: 16px; }
+    .side-panel-head > .hero-media { --hero-media: 40px; box-shadow: 0 0 0 3px var(--hero-ring); }
+    .side-panel-head.is-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; row-gap: 6px; }
+    .is-row .side-panel-texts { display: contents; }
+    .is-row .side-panel-desc { grid-column: 1 / -1; }
+    .is-row > .genmod-close { grid-column: 3; grid-row: 1; }
+    .side-panel-head.is-center { position: relative; flex-direction: column; gap: 8px; padding: 16px 60px; text-align: center; }
+    .side-panel-head.is-center > .hero-media { --hero-media: 52px; margin-bottom: 4px; }
     .side-panel-head.is-center .side-panel-texts { align-items: center; }
-    .side-panel-head.is-center .genmod-close { position: absolute; top: -8px; right: 14px; }
+    .side-panel-head.is-center .genmod-close { position: absolute; top: 10px; right: 14px; }
 }
 /* Notes de version rendues depuis le Markdown (parseMarkdown) dans une carte. */
 .side-panel-md { padding: 14px 16px; font-size: var(--fs-3); line-height: 1.6; color: var(--text-2); }
@@ -1412,6 +1402,7 @@ button[line].fw-sidebar-button:hover {
 .rx-link-meter i { display: block; height: 100%; border-radius: var(--r-pill); background: var(--color-accent); }
 .rx-link-warn { display: flex; gap: 10px; width: 100%; max-width: 320px; box-sizing: border-box; margin: 0; padding: 12px 14px; border-radius: var(--r-3); background: var(--warn-bg); color: var(--warn); font-size: var(--fs-2); line-height: 1.45; text-align: left; }
 .rx-link-warn svg { width: 18px; height: 18px; flex: none; fill: currentColor; }
+.genmod-main > .rx-link-warn { display: none; }
 :is(#divLinkListener, #divLinkRepeater) .genmod-body { gap: 16px; padding: 22px 28px; }
 :is(#divLinkListener, #divLinkRepeater) .genmod-note .setup-facts { margin-top: 8px; }
 :is(#divLinkListener, #divLinkRepeater) .genmod-note .setup-facts span { background: color-mix(in srgb, var(--surface) 75%, transparent); color: var(--text-2); font-weight: 700; }
@@ -1424,6 +1415,9 @@ button[line].fw-sidebar-button:hover {
 }
 @media (max-width: 767px) {
     :is(#divLinkListener, #divLinkRepeater) .genmod-body { padding: 12px 16px; gap: 14px; }
+    /* L'avertissement quitte le bloc de titre pour le haut du contenu. */
+    .genmod-side > .rx-link-warn { display: none; }
+    .genmod-main > .rx-link-warn { display: flex; width: auto; max-width: none; margin: 12px 16px 0; }
 }
 
 /* =======================================================================
@@ -2210,7 +2204,6 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
         border-radius: var(--r-5) var(--r-5) 0 0;
     }
     .genmod-side.hero-skin { border-bottom: 4px solid var(--lip); }
-    .genmod-side .modalHeader-handle { grid-column: 1 / -1; justify-self: stretch; }
     .genmod-side-icon { width: 48px; height: 48px; padding: 11px; box-shadow: 0 0 0 4px var(--hero-ring); }
     .genmod-side-title { font-size: var(--fs-5); }
     .genmod-side-desc { max-width: none; margin-top: 2px; font-size: var(--fs-2); }
@@ -2249,7 +2242,26 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
         grid-template-rows: auto minmax(0, 1fr);
         border-radius: var(--r-5) var(--r-5) 0 0;
     }
-    .genmod-side { gap: 10px 12px; padding: 0 16px 14px; }
+    .genmod-side { gap: 8px 12px; padding: 14px 16px; }
+    .genmod-overlay:not(.genmod-task) .genmod-side.hero-skin { border-top: 2px solid color-mix(in srgb, var(--g), #ffffff 40%); }
+    :root[data-theme="dark"] .genmod-overlay:not(.genmod-task) .genmod-side.hero-skin { border-top-color: color-mix(in srgb, var(--g), #ffffff 25%); }
+    .genmod-side-icon { width: 40px; height: 40px; padding: 9px; box-shadow: 0 0 0 3px var(--hero-ring); }
+    /* Pastille, titre et croix sur une rangée, description dessous. order : la croix suit la
+       description dans le DOM et tomberait sous elle. */
+    .genmod-side > * { grid-column: 1 / -1; order: 2; }
+    .genmod-side > .genmod-side-icon { grid-column: 1; order: 0; }
+    .genmod-side > .genmod-close { grid-column: 3; order: 0; }
+    .genmod-side > div:not([class]) { display: contents; }
+    .genmod-side-title { grid-column: 2; order: 0; }
+    .genmod-side-desc { grid-column: 1 / -1; order: 1; margin-top: 0; }
+    .genmod-side:has(.pair-mode-menu) { grid-template-columns: auto minmax(0, 1fr) auto auto; overflow: visible; z-index: 2; }
+    .genmod-side .pair-mode-menu { grid-column: 3; order: 0; }
+    .genmod-side:has(.pair-mode-menu) > .genmod-close { grid-column: 4; }
+    /* Badge du planning posé à droite sur la bande d'état (rangée 3), avec ses marges pour
+       être centré comme elle. */
+    .genmod-side:has(> .overlayHeader-state) > .genmod-state,
+    .genmod-side > .overlayHeader-state { grid-row: 3; }
+    .genmod-side > .overlayHeader-state { grid-column: 3; justify-self: end; z-index: 1; margin: 2px 0 -14px; }
     .genmod-state { gap: 8px; margin: 2px -16px -14px; padding: 8px 16px; }
     .genmod-state-val { font-size: var(--fs-4); }
     .genmod-head { display: none; }
@@ -2367,9 +2379,10 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .genmod-body .file-drop:hover,
 .genmod-body .file-drop.is-over { background: color-mix(in srgb, var(--color-accent) 14%, var(--surface-2)); }
 .genmod-body .file-drop-title { color: var(--text); }
-/* Sélecteur de canal compact et bouton d'ouverture des notes : mobile seulement. */
-.genmod-mode-select,
+/* Menu du canal et bouton d'ouverture des notes : mobile seulement. */
+#divGitInstall .genmod-side .pair-mode-menu,
 .genmod-notes-open { display: none; }
+.git-old { color: var(--text-3); white-space: nowrap; }
 /* Étapes : un rail par étape (pastille, puis trait qui remplit la hauteur de l'étape) plutôt
    qu'un trait posé en absolu, qui se décalait dès que le contenu changeait de hauteur. */
 .genmod-step { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 14px; }
@@ -2436,27 +2449,14 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
         box-shadow: none;
     }
     .genmod-task .genmod-side { border-radius: 0; padding-top: 14px; }
-    .genmod-task .modalHeader-handle { display: none; }
     .genmod-task .genmod-backup { flex: none; }
     /* Pied compact : boutons côte à côte, et plus de coins arrondis en bas d'un plein écran. */
     .genmod-task .genmod-main { border-radius: 0; }
     .genmod-task button.genmod-backup { padding: 8px 12px; }
-    /* GitHub : la bande d'état ne garde que le choix du canal, en sélecteur compact. */
-    #divGitInstall .genmod-state:has(.genmod-seg) > :not(.genmod-mode-select) { display: none; }
-    #divGitInstall .genmod-mode-select {
-        display: block;
-        padding: 8px 28px 8px 12px;
-        border: 1px solid var(--border);
-        border-radius: var(--r-pill);
-        background: var(--surface) url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center;
-        color: var(--text);
-        font: inherit;
-        font-size: var(--fs-2);
-        font-weight: 700;
-        -webkit-appearance: none;
-        appearance: none;
-    }
-    #divGitInstall[data-mode="dev"] .genmod-mode-select { border-color: var(--danger); color: var(--danger); }
+    /* GitHub : le canal passe dans le menu ⋮ du bloc de titre. */
+    #divGitInstall .genmod-state:has(.genmod-seg) { display: none; }
+    #divGitInstall .genmod-side .pair-mode-menu { display: block; }
+    #divGitInstall[data-mode="dev"] .pair-mode-btn { color: var(--danger); }
     /* Les notes prennent la hauteur restante et s'ouvrent en grand au toucher. */
     #divGitInstall .genmod-notes-wrap { position: relative; display: flex; flex-direction: column; flex: 1 0 200px; min-height: 200px; cursor: pointer; }
     #divGitInstall .genmod-notes { flex: 1; min-height: 0; overflow: hidden; }
@@ -2536,7 +2536,10 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     #divLedOverlay #btnLedTest { grid-column: 1 / -1; justify-self: start; }
 }
 @media (max-width: 767px) {
-    #divLedOverlay #btnLedTest { align-self: stretch; justify-content: center; }
+    #divLedOverlay .genmod-side-icon { display: block; }
+    #divLedOverlay :is(.genmod-state, #btnLedTest) { grid-row: 3; }
+    #divLedOverlay #btnLedTest { grid-column: 3; justify-self: end; align-self: center; z-index: 1; margin: 2px 0 -14px; min-height: 0; height: 30px; padding: 0 10px; gap: 6px; font-size: var(--fs-1); }
+    #divLedOverlay #btnLedTest svg { width: 14px; height: 14px; }
 }
 .lang-catalog-code {
     display: grid;
@@ -2618,6 +2621,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 
 /* --- Fenêtre « Choisir la télécommande » (remotePicker, 76-remotes.js) : coque genmod- et tuiles icon-pack-,
        puis les vignettes des assistants (création d'équipement, groupe › Options). --- */
+#divRemotePick .genmod-side-icon { display: none; }
 .rcpick-prev { display: flex; justify-content: center; padding: 6px 0 10px; }
 .rcpick-prev .rcpack { max-height: 300px; }
 .rcpick-thumb { display: inline-flex; align-items: center; justify-content: center; flex: none; }
@@ -2639,7 +2643,8 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .rcpick-card.is-more { justify-content: center; }
 .rcpick-card.is-more svg { width: 22px; height: 22px; }
 @media (max-width: 767px) {
-    .rcpick-prev .rcpack { max-height: 120px; max-width: 96px; }
+    #divRemotePick .genmod-side-icon { display: block; }
+    #divRemotePick .rcpick-prev { display: none; }
 }
 
 /* --- Fenêtre pièce (#divEditRoomOverlay) : coque genmod- de Général, nom puis contenu à cocher.
@@ -3009,7 +3014,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .hero-skin .wiz-side-head { top: 12px; right: 60px; }
     .wiz-window > .wiz-close { top: 12px; right: 12px; }
     .wiz-sum { gap: 14px; padding-right: 52px; }
-    .wiz-sum-icon { width: 46px; box-shadow: 0 0 0 3px var(--hero-ring); }
+    .wiz-sum-icon { width: 40px; box-shadow: 0 0 0 3px var(--hero-ring); }
     .wiz-sum-text span { display: none; }
     .wiz-sum-text b { overflow: hidden; font-size: var(--fs-5); text-overflow: ellipsis; white-space: nowrap; }
     .wiz-now { display: block; }
@@ -3144,34 +3149,8 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .modal-overlay.overlay-exit .message-content {
         animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
     }
-    /* Pas de poignée pour #divGitInstall : cf. bloc non scopé #divGitInstall .modalHeader-handle,
-       applicable sur tous les écrans. */
-    .modalHeader-handle {
-        display: block;
-        position: relative;
-        width: 100%;
-        height: 30px;
-        flex-shrink: 0;
-        margin-bottom: 10px;
-        cursor: pointer;
-    }
-    .modalHeader-handle::after {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 40px;
-        height: 5px;
-        background-color: var(--color-border-hr-soft);
-        border-radius: 3px;
-        opacity: 0.8;
-        transition: opacity 0.2s, background-color 0.2s;
-    }
-    .modalHeader-handle:active::after {
-        opacity: 1;
-        background-color: var(--color-accent);
-    }
+    /* La croix ferme : un liseré remplace la poignée. */
+    .modal-overlay:not(.genmod-task, .wiz-overlay) > .message-content:not(:has(> .genmod-side.hero-skin)) { border-top: 2px solid var(--color-border-hr-soft); }
     .inst-overlay {
         position: fixed !important;
         top: 0;

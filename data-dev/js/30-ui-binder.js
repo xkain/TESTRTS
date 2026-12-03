@@ -446,7 +446,7 @@ class UIBinder {
         document.querySelector(`#divBannerStack [data-banner-id="${id}"]`)?.remove();
     }
     // Fenêtre de message unique : confirmation, erreur, information. La Promise rend
-    // { button, checked } dès le clic, la fenêtre s'efface ensuite ; croix, Échap, poignée ou
+    // { button, checked } dès le clic, la fenêtre s'efface ensuite ; croix, Échap ou
     // fermeture par clearErrors() valent 'cancel'. title et libellés : texte. desc, cons, html :
     // HTML, l'appelant échappe ce qui vient d'une saisie.
     dialog(o) {
@@ -462,7 +462,6 @@ class UIBinder {
         div.className = 'modal-overlay';
         div.innerHTML = `
         <div class="message-content msg-window msg-alert msg-${lvl}" role="alertdialog" aria-modal="true" aria-labelledby="${id}">
-        <div class="modalHeader-handle" onclick="handleMobileDismiss(this)"></div>
         <div class="msg-head">
         <span class="msg-icon"><svg><use href="#${icon}"></use></svg></span>
         <div class="msg-texts"><h2 class="msg-title" id="${id}"></h2>${o.desc ? `<div class="msg-desc">${o.desc}</div>` : ''}</div>

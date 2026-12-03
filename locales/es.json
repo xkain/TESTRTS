@@ -1605,7 +1605,7 @@
     "FIRMWARE_MT_SAVE_BACKUP_DESC_MOB": "Muy recomendable antes de actualizar",
     "GIT_RELEASE_TITLE": "Actualizando el sistema...",
     "GIT_INSTALL_DESC": "El dispositivo descarga la versión elegida y la instala él mismo.",
-    "GIT_INSTALL_NEW": "Nueva versión",
+    "GIT_INSTALL_UPDATE": "Actualización",
     "GIT_INSTALL_HEAD": "Instalación de %1",
     "GIT_INSTALL_STEP1_DESC": "Desde GitHub, por el dispositivo",
     "GIT_INSTALL_STEP2_DESC": "Escritura en el dispositivo",
