@@ -6203,10 +6203,6 @@ body.dash-house-off .mobile-house { display: none !important; }
 .cfg-tile-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .cfg-tile-icon { position: relative; display: grid; place-items: center; flex: none; width: var(--tile-icon); height: var(--tile-icon); border-radius: 50%; background: color-mix(in srgb, var(--accent) 15%, var(--surface)); color: var(--accent); }
 .cfg-tile-icon svg { width: 28px; height: 28px; }
-.cfg-tile-stack { position: relative; display: flex; }
-.cfg-tile-stack > span { display: grid; place-items: center; width: 36px; height: 36px; margin-left: -8px; border-radius: 50%; border: 2px solid var(--surface); background: color-mix(in srgb, var(--accent) 15%, var(--surface)); color: var(--accent); }
-.cfg-tile-stack > span:first-child { margin-left: 0; }
-.cfg-tile-stack svg { width: 18px; height: 18px; }
 .cfg-tile-count { position: absolute; top: -5px; right: -9px; box-sizing: border-box; min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--r-pill); background: var(--surface-2); color: var(--text-2); font-size: 10px; font-style: normal; font-weight: 800; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--surface); }
 .cfg-list[data-kind="shade"] { --cat: var(--cat-equipement); }
 .cfg-list[data-kind="group"] { --cat: var(--cat-groupe); }
@@ -6214,7 +6210,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .cfg-list[data-kind="schedule"] { --cat: var(--cat-planning); }
 .cfg-list[data-kind] { --cat-c: var(--cat); }
 :root[data-theme="dark"] .cfg-list[data-kind] { --cat-c: color-mix(in srgb, var(--cat), #ffffff 45%); --cat-c: oklch(from var(--cat) max(l, 0.72) c h); }
-.cfg-list[data-kind] :is(.cfg-tile-icon, .cfg-tile-stack > span) { background: color-mix(in srgb, var(--cat-c) 15%, var(--surface)); color: var(--cat-c); }
+.cfg-list[data-kind] .cfg-tile-icon { background: color-mix(in srgb, var(--cat-c) 15%, var(--surface)); color: var(--cat-c); }
 .cfg-list[data-kind]:not([data-kind="schedule"]) .cfg-tile { --tile-minh: 0; }
 .cfg-tile-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .cfg-tile-name .name-text { font-family: inherit; font-size: 1.0625em; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }

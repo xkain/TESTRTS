@@ -3810,13 +3810,6 @@ class Somfy {
     groupMemberNames(group) {
         return (group.linkedShades || []).map(m => ((this.shades || []).find(x => x.shadeId === m.shadeId) || m).name || '');
     }
-    groupStackIcons(members) {
-        return members.slice(0, 3).map(m => {
-            const sh = (this.shades || []).find(x => x.shadeId === m.shadeId);
-            const st = this.shadeTypes.find(x => x.type === (sh ? sh.shadeType : m.shadeType)) || { indic: 'svg-indicRoller' };
-            return `<span><svg><use href="#${st.indic}"></use></svg></span>`;
-        }).join('') + (members.length > 3 ? `<i class="cfg-tile-count">+${members.length - 3}</i>` : '');
-    }
     toggleTileMenu(btn) {
         const menu = btn.nextElementSibling;
         document.querySelectorAll('.overlayHeader-dropdown-menu.show').forEach(m => { if (m !== menu) m.classList.remove('show'); });
@@ -4278,8 +4271,8 @@ class Somfy {
             const tool = flip ? `<button type="button" class="dcard-sun-btn cc-flip" aria-pressed="false" aria-label="${tr('SETUP_T_TILT')}" onclick="somfy.dashTiltMode(${id});"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg></button>` : '';
             return `<div class="somfyShadeCtl dcard cc" style="${visible ? '' : 'display:none'}"${attrs}>
             <div class="cc-head"><span class="cc-art" onclick="somfy.openCardSheet('shade', ${id});">${dashScene.tileArt()}${this.ccSunHtml(`data-shadeid="${id}" data-on="${(shade.flags & 0x01) ? 'true' : 'false'}"`, shade.sunSensor)}</span>
-            <button type="button" class="gcard-name" onclick="somfy.openCardSheet('shade', ${id});"><span class="shadectl-name"><span>${escHtml(shade.name)}</span></span><span class="cc-state">${this.dashChipHtml(shade)}</span></button></div>
-            <div class="cc-meta">${this.ccBarsHtml(shade)}${tool}</div>
+            <button type="button" class="gcard-name" onclick="somfy.openCardSheet('shade', ${id});"><span class="shadectl-name"><span>${escHtml(shade.name)}</span></span><span class="cc-state">${this.dashChipHtml(shade)}</span></button>${tool}</div>
+            <div class="cc-meta">${this.ccBarsHtml(shade)}</div>
             <div class="dcard-trio">${trio}</div>
             </div>`;
         }
@@ -4987,6 +4980,12 @@ class Somfy {
                 d.dataset.direction = mixed ? 0 : dir;
                 const sum = positioned > 0 ? tr('IS_SUMMARY_OPEN').replace('{n}', open).replace('{t}', positioned) : tr('N_DEVICES').replace('{n}', members.length);
                 d.querySelectorAll('.groupctl-open').forEach(el => { el.textContent = sum; });
+                const segs = d.querySelectorAll('.gc-seg i');
+                members.forEach((id, i) => {
+                    const sh = (this.shades || []).find(x => x.shadeId === id);
+                    if (sh && segs[i]) segs[i].className = (sh.direction || 0) !== 0 ? 'is-mv' : this.dashIsOpen(sh) ? 'is-open' : '';
+                    if (sh && (typeof shadeId === 'undefined' || id === shadeId)) d.querySelectorAll(`.gc-art[data-shadeid="${id}"]`).forEach(a => this.dashDrawArt(a, sh));
+                });
             });
             if (!moving) this.refreshCardSheet('group', group.groupId);
         });
@@ -5561,6 +5560,12 @@ class Somfy {
         this.renderCfgPage('group');
         let groupControls = get('divGroupControls');
         groupControls.innerHTML = divCtl;
+        this._gcRO?.disconnect();
+        this._gcRO = new ResizeObserver(list => list.forEach(e => {
+            const sh = (this.shades || []).find(x => x.shadeId === +e.target.dataset.shadeid);
+            if (sh) this.dashDrawArt(e.target, sh);
+        }));
+        groupControls.querySelectorAll('.gc-art').forEach(el => this._gcRO.observe(el));
         this.checkEmptyState();
         let btns = groupControls.querySelectorAll('.cmd-button');
         for (let i = 0; i < btns.length; i++) {
@@ -5590,8 +5595,8 @@ class Somfy {
         const key = (cmd, label, inner, cls = '') => `<button type="button" class="cmd-button dcard-kb${cls}" data-cmd="${cmd}" data-groupid="${id}" aria-label="${label}">${inner}</button>`;
         return `<div class="somfyGroupCtl gcard" style="${visible ? '' : 'display:none'}" data-groupid="${id}" data-roomid="${group.roomId}" data-remoteaddress="${group.remoteAddress}">
             <div class="gcard-head">
-            <span class="cfg-tile-stack">${members.length ? this.groupStackIcons(members) : '<span><svg><use href="#svg-group"></use></svg></span>'}${this.ccSunHtml(`data-groupid="${id}" data-on="${sunOn}"`, group.sunSensor)}</span>
-            <button type="button" class="gcard-name" onclick="somfy.openCardSheet('group', ${id});"><span class="groupctl-name">${escHtml(group.name)}</span><span class="groupctl-open gcard-sum">${summary}</span></button>
+            <button type="button" class="gcard-name" onclick="somfy.openCardSheet('group', ${id});"><span class="groupctl-name">${escHtml(group.name)}${this.ccSunHtml(`data-groupid="${id}" data-on="${sunOn}"`, group.sunSensor)}</span><span class="groupctl-open gcard-sum">${summary}</span>${members.length ? `<span class="gc-seg">${'<i></i>'.repeat(members.length)}</span>` : ''}</button>
+            ${members.length ? `<span class="gc-pile">${members.slice(0, 4).map(m => `<span class="gc-art" data-shadeid="${m.shadeId}">${dashScene.tileArt()}</span>`).join('')}${members.length > 4 ? `<i class="gc-more">+${members.length - 4}</i>` : ''}</span>` : ''}
             <button type="button" class="cmd-button button-sunflag dcard-sun-btn" data-cmd="sunflag" data-groupid="${id}" data-on="${sunOn}" title="${tr('VR_SUN_FLAG')}" style="${group.sunSensor ? '' : 'display:none'}"><svg><use href="#svg-sun"></use></svg></button>
             </div>
             <div class="dcard-trio">${key('up', tr('BT_OPEN'), chev('up'))}${key('my', 'My', '<span class="dcard-my">my</span><i class="dcard-sq"></i>', ' is-mid')}${key('down', tr('BT_CLOSE'), chev('down'))}</div>
