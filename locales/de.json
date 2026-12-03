@@ -285,6 +285,8 @@
     "RC_CURRENT": "Aktuell",
     "RC_CATALOG_OFF_T": "Katalog offline.",
     "RC_CATALOG_OFF": "Er braucht Internet im Browser; die Fernbedienungen auf dem Gerät bleiben wählbar.",
+    "RC_FROM_FILE": "Aus einer Datei",
+    "RC_FILE_PICK": "Fernbedienung wählen (z. B. meine-fernbedienung.json)",
     "RC_NOFIT": "Nicht passend: {LIST}.",
     "RC_ALSO": "Auch für die anderen Geräte gleichen Typs",
     "RC_LEGAL": "Zeichnungen nach handelsüblichen Fernbedienungen. Die genannten Marken gehören ihren Inhabern; ESPSomfy-RTS steht in keiner Verbindung zu ihnen.",
@@ -2264,5 +2266,6 @@
     "ERR_RESP_TRUNCATED": "Das Gerät konnte seine vollständige Konfiguration nicht senden.",
     "ERR_ROLLING_CODE_INVALID": "Der Rolling-Code muss eine Zahl zwischen 0 und 65535 sein.",
     "ERR_RC_TOO_LARGE": "Kein Platz für eine weitere Fernbedienung: Wählen Sie eine, die schon auf dem Gerät ist.",
-    "ERR_RC_INSTALL": "Die Fernbedienung konnte nicht auf dem Gerät installiert werden."
+    "ERR_RC_INSTALL": "Die Fernbedienung konnte nicht auf dem Gerät installiert werden.",
+    "ERR_RC_FILE": "Fernbedienungsdatei abgelehnt: {ERR}."
 }

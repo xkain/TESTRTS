@@ -70,14 +70,14 @@ const remotePacks = {
         if (json.status !== 'ok') throw Object.assign(new Error(json.error || json.desc || ('HTTP ' + resp.status)), { status: resp.status });
         this.installed = Object.fromEntries(packs.map(p => [p.id, p]));
     },
-    async assign(targets, id) {
+    async assign(targets, id, force) {
         const keys = new Set(targets.map(x => x.type + x.id)), used = new Set();
         const add = (m) => { if (m && !this.builtin[m]) used.add(m); };
         (somfy.shades || []).forEach(x => { if (!keys.has('shade' + x.shadeId)) add(x.remoteModel); });
         (somfy.groups || []).forEach(x => { if (!keys.has('group' + x.groupId)) add(x.remoteModel); });
         add(id);
         const have = Object.keys(this.installed);
-        if (used.size !== have.length || have.some(x => !used.has(x))) await this.install([...used]);
+        if (force || used.size !== have.length || have.some(x => !used.has(x))) await this.install([...used]);
         for (const x of targets) {
             const grp = x.type === 'group';
             await new Promise((ok, ko) => putJSON(grp ? '/saveGroup' : '/saveShade', grp ? { groupId: x.id, remoteModel: id } : { shadeId: x.id, remoteModel: id }, (err) => err ? ko(err) : ok()));
@@ -257,6 +257,7 @@ const remotePacks = {
 };
 const remotePicker = {
     _cat: null,
+    _local: {},
     async catalog() {
         if (this._cat !== null) return this._cat;
         try {
@@ -270,6 +271,22 @@ const remotePicker = {
         }
         return this._cat;
     },
+    async fromFile(file) {
+        try {
+            if (file.size > 4 * RC_PACK_MAX) throw new Error('file too large');
+            const p = JSON.parse(await file.text());
+            remotePacks.sanitize(p);
+            const cat = await this.catalog();
+            if (remotePacks.builtin[p.id] || (cat && cat[p.id])) throw new Error('id ' + p.id + ' already in the catalogue');
+            const gz = await new Response(new Blob([JSON.stringify(p)]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+            remotePacks.preview[p.id] = p;
+            if (remotePacks.installed[p.id]) remotePacks.installed[p.id] = p;
+            this._local[p.id] = gz.size;
+            return p.id;
+        } catch (e) {
+            ui.serviceError({ desc: tr('ERR_RC_FILE').replace('{ERR}', e.message) });
+        }
+    },
     fits(p, t) {
         const f = p.fits || {}, cmds = (p.keys || []).map(k => k.cmd);
         if (t.type === 'group' && f.group === false) return false;
@@ -279,13 +296,14 @@ const remotePicker = {
     },
     async list(t) {
         const cat = await this.catalog();
-        const ids = [...new Set([...Object.keys(remotePacks.builtin), ...Object.keys(remotePacks.installed), ...Object.keys(cat || {})])];
+        const ids = [...new Set([...Object.keys(remotePacks.builtin), ...Object.keys(remotePacks.installed), ...Object.keys(this._local), ...Object.keys(cat || {})])];
         const out = [];
         for (const id of ids) {
             let p = remotePacks.get(id);
             if (!p) { try { p = await remotePacks.fetchCatalog(id); } catch (e) { continue; } }
-            const where = remotePacks.builtin[id] ? 'builtin' : remotePacks.installed[id] ? 'installed' : 'catalog';
-            const ko = cat && cat[id] ? (cat[id].size / 1024).toLocaleString(document.documentElement.lang || undefined, { maximumFractionDigits: 1 }) : '';
+            const where = remotePacks.builtin[id] ? 'builtin' : this._local[id] ? 'local' : remotePacks.installed[id] ? 'installed' : 'catalog';
+            const size = this._local[id] || (cat && cat[id] && cat[id].size);
+            const ko = size ? (size / 1024).toLocaleString(document.documentElement.lang || undefined, { maximumFractionDigits: 1 }) : '';
             out.push({ id, name: p.name || id, where, ko, fits: this.fits(p, t) });
         }
         return out;
@@ -339,12 +357,17 @@ const remotePicker = {
         const tile = (r) => `<div class="icon-pack-tile rcpick-tile${r.where === 'catalog' ? ' is-remote' : ''}" role="button" tabindex="0" data-rc="${r.id}">
             <span class="rcpick-thumb"></span><div class="icon-pack-name">${escHtml(r.name)}</div><div class="icon-pack-meta">${this.meta(r, cur)}</div>
             <span class="icon-pack-tag">${r.id === cur ? `<span class="lang-catalog-badge active">${tr('RC_CURRENT')}</span>` : ''}</span></div>`;
-        const onDev = fit.filter(r => r.where !== 'catalog'), cat = fit.filter(r => r.where === 'catalog');
+        const onDev = fit.filter(r => r.where === 'builtin' || r.where === 'installed'), cat = fit.filter(r => r.where === 'catalog'), loc = fit.filter(r => r.where === 'local');
         const others = t.others || [];
         div.querySelector('.rcpick-body').innerHTML = `<p class="rcpick-try"></p>
             <div class="icon-pack-label"><span>${tr('RC_ON_DEVICE')}</span></div><div class="icon-pack-grid">${onDev.map(tile).join('')}</div>
             <div class="icon-pack-label"><span>${tr('RC_CATALOG')}</span></div>
             ${this._cat === false ? `<p class="rcpick-off"><b>${tr('RC_CATALOG_OFF_T')}</b> ${tr('RC_CATALOG_OFF')}</p>` : `<div class="icon-pack-grid">${cat.map(tile).join('')}</div>`}
+            <div class="icon-pack-label"><span>${tr('RC_FROM_FILE')}</span>
+                <label for="fileRcImport" class="icon-pack-import"><svg><use href="#svg-upload"></use></svg>${tr('RC_FILE_PICK')}</label></div>
+            ${loc.length ? `<div class="icon-pack-grid">${loc.map(tile).join('')}</div>` : ''}
+            <div class="icon-pack-drop">${fileDropZone('fileRcImport', 'RC_FILE_PICK')}</div>
+            <input id="fileRcImport" type="file" accept="application/json,.json" style="display:none">
             ${nofit.length ? `<p class="rcpick-note">${escHtml(tr('RC_NOFIT').replace('{LIST}', nofit.map(r => r.name).join(', ')))}</p>` : ''}
             ${others.length && !t.onPick ? `<div class="gen-row"><span class="gen-row-text"><b>${tr('RC_ALSO')}</b><span>${escHtml(others.map(o => o.name).join(', '))}</span></span>
                 <span class="gen-seg gen-seg-bool"><input id="cbRcPickAlso" type="checkbox"><span class="gen-seg-yes">${tr('BT_YES')}</span><span class="gen-seg-no">${tr('BT_NO')}</span></span></div>` : ''}
@@ -354,6 +377,13 @@ const remotePicker = {
             el.onclick = () => { this.s.sel = el.dataset.rc; this.paint(); };
             el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } };
         });
+        div.querySelector('#fileRcImport').onchange = async (e) => {
+            const id = e.target.files[0] && await this.fromFile(e.target.files[0]);
+            if (!id) return;
+            this.s.rows = await this.list(t);
+            if (this.s.rows.some(r => r.id === id && r.fits)) this.s.sel = id;
+            this.render();
+        };
         const also = div.querySelector('#cbRcPickAlso');
         if (also) also.onchange = () => { this.s.also = also.checked; };
         div.querySelector('#rcPickFoot').innerHTML = `<button type="button" class="gen-btn" data-genmod-close>${tr('BT_CANCEL')}</button><button type="button" class="gen-btn gen-btn-primary" id="btnRcPickOk"></button>`;
@@ -362,15 +392,15 @@ const remotePicker = {
     },
     paint() {
         const { t, div, cur, sel } = this.s, r = this.s.rows.find(x => x.id === sel) || { id: sel, name: sel, where: 'builtin' };
-        const install = r.where === 'catalog' && !t.onPick;
+        const install = (r.where === 'catalog' || r.where === 'local') && !t.onPick;
         div.querySelectorAll('.rcpick-tile').forEach(el => el.classList.toggle('selected', el.dataset.rc === sel));
         remotePacks.mount(div.querySelector('.rcpick-prev'), sel, { onPress() {}, when: t.when || {}, state: {} });
         div.querySelector('#rcPickState').innerHTML = genModalState(tr('RC_LIKE'), escHtml(r.name), this.meta(r, cur));
         div.querySelector('.rcpick-try').textContent = sel === cur ? '' : tr('RC_PICK_TRY');
-        div.querySelector('#rcPickHint').textContent = (sel === cur ? tr('RC_HINT_CURRENT') : r.where === 'catalog' ? tr('RC_HINT_INSTALL').replace('{KO}', r.ko) : tr('RC_HINT_USE'))
+        div.querySelector('#rcPickHint').textContent = (sel === cur ? tr('RC_HINT_CURRENT') : r.where === 'catalog' || r.where === 'local' ? tr('RC_HINT_INSTALL').replace('{KO}', r.ko) : tr('RC_HINT_USE'))
             .replace('{RC}', r.name).replace('{NAME}', t.name);
         const ok = div.querySelector('#btnRcPickOk');
-        ok.disabled = sel === cur;
+        ok.disabled = sel === cur && r.where !== 'local';
         ok.textContent = tr(install ? 'BT_INSTALL_CHOOSE' : 'BT_CHOOSE');
     },
     async ok() {
@@ -378,7 +408,7 @@ const remotePicker = {
         if (t.onPick) { requestCloseOverlay(div); t.onPick(sel); return; }
         const wait = ui.waitMessage(div, 'WAIT_MSG_RC_INSTALL');
         try {
-            await remotePacks.assign([t, ...(this.s.also ? t.others : [])], sel);
+            await remotePacks.assign([t, ...(this.s.also ? t.others : [])], sel, !!this._local[sel]);
         } catch (e) {
             wait.remove();
             ui.serviceError(e && e.htmlError ? e : { desc: tr(e && e.status === 413 ? 'ERR_RC_TOO_LARGE' : 'ERR_RC_INSTALL') });

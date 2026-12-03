@@ -285,6 +285,8 @@
     "RC_CURRENT": "Actuelle",
     "RC_CATALOG_OFF_T": "Catalogue hors ligne.",
     "RC_CATALOG_OFF": "Il demande Internet au navigateur ; les télécommandes déjà sur l’appareil restent au choix.",
+    "RC_FROM_FILE": "Depuis un fichier",
+    "RC_FILE_PICK": "Choisir une télécommande (ex. ma-telecommande.json)",
     "RC_NOFIT": "Ne conviennent pas : {LIST}.",
     "RC_ALSO": "Aussi pour les autres équipements du même type",
     "RC_LEGAL": "Dessins inspirés de télécommandes du commerce. Les marques citées appartiennent à leurs propriétaires ; ESPSomfy-RTS n’a aucun lien avec eux.",
@@ -2264,5 +2266,6 @@
     "ERR_RESP_TRUNCATED": "L'appareil n'a pas pu envoyer la totalité de sa configuration.",
     "ERR_ROLLING_CODE_INVALID": "Le code tournant doit être un nombre entre 0 et 65535.",
     "ERR_RC_TOO_LARGE": "Plus de place pour une télécommande de plus : choisissez-en une déjà sur l’appareil.",
-    "ERR_RC_INSTALL": "La télécommande n’a pas pu être installée sur l’appareil."
+    "ERR_RC_INSTALL": "La télécommande n’a pas pu être installée sur l’appareil.",
+    "ERR_RC_FILE": "Fichier de télécommande refusé : {ERR}."
 }

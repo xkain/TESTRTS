@@ -285,6 +285,8 @@
     "RC_CURRENT": "Current",
     "RC_CATALOG_OFF_T": "Catalogue offline.",
     "RC_CATALOG_OFF": "It needs Internet access in the browser; the remotes already on the device can still be chosen.",
+    "RC_FROM_FILE": "From a file",
+    "RC_FILE_PICK": "Choose a remote (e.g. my-remote.json)",
     "RC_NOFIT": "Not suitable: {LIST}.",
     "RC_ALSO": "Also for the other devices of the same type",
     "RC_LEGAL": "Drawings inspired by commercial remotes. The brands mentioned belong to their owners; ESPSomfy-RTS has no link with them.",
@@ -2264,5 +2266,6 @@
     "ERR_RESP_TRUNCATED": "The device could not send its full configuration.",
     "ERR_ROLLING_CODE_INVALID": "The rolling code must be a number between 0 and 65535.",
     "ERR_RC_TOO_LARGE": "No room left for another remote: choose one already on the device.",
-    "ERR_RC_INSTALL": "The remote could not be installed on the device."
+    "ERR_RC_INSTALL": "The remote could not be installed on the device.",
+    "ERR_RC_FILE": "Remote file rejected: {ERR}."
 }

@@ -285,6 +285,8 @@
     "RC_CURRENT": "Actual",
     "RC_CATALOG_OFF_T": "Catálogo sin conexión.",
     "RC_CATALOG_OFF": "Necesita Internet en el navegador; los mandos ya presentes en el dispositivo siguen disponibles.",
+    "RC_FROM_FILE": "Desde un archivo",
+    "RC_FILE_PICK": "Elegir un mando (p. ej. mi-mando.json)",
     "RC_NOFIT": "No adecuados: {LIST}.",
     "RC_ALSO": "También para los demás equipos del mismo tipo",
     "RC_LEGAL": "Dibujos inspirados en mandos comerciales. Las marcas citadas pertenecen a sus propietarios; ESPSomfy-RTS no tiene ningún vínculo con ellos.",
@@ -2264,5 +2266,6 @@
     "ERR_RESP_TRUNCATED": "El dispositivo no pudo enviar toda su configuración.",
     "ERR_ROLLING_CODE_INVALID": "El código rodante debe ser un número entre 0 y 65535.",
     "ERR_RC_TOO_LARGE": "No queda espacio para otro mando: elija uno que ya esté en el dispositivo.",
-    "ERR_RC_INSTALL": "No se pudo instalar el mando en el dispositivo."
+    "ERR_RC_INSTALL": "No se pudo instalar el mando en el dispositivo.",
+    "ERR_RC_FILE": "Archivo de mando rechazado: {ERR}."
 }

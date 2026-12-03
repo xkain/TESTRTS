@@ -2626,6 +2626,8 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .rcpick-tile { align-items: center; padding-top: 14px; text-align: center; }
 .rcpick-tile .rcpick-thumb { height: 100px; }
 .rcpick-tile :is(.icon-pack-name, .icon-pack-meta) { max-width: 100%; }
+.rcpick-body { display: flex; flex-direction: column; gap: 10px; }
+.rcpick-body .icon-pack-label ~ .icon-pack-label { margin-top: 14px; }
 .rcpick-try:empty { display: none; }
 .rcpick-try, .rcpick-note { margin: 0; font-size: 0.8em; line-height: 1.45; color: var(--color-text-secondary); }
 .rcpick-off { margin: 0; padding: 10px 12px; border: 1px dashed var(--color-border); border-radius: var(--radius-lg); font-size: 0.85em; line-height: 1.45; }
