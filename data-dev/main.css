@@ -5922,6 +5922,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 #divHomePnl .cover-my-clear-btn:hover { background: transparent; color: var(--danger, var(--color-danger)); transform: none; }
 #divHomePnl .sheet-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 #divHomePnl .sheet-acts.is-two { grid-template-columns: repeat(2, 1fr); }
+#divHomePnl .sheet-acts.is-one { grid-template-columns: 1fr; }
 #divHomePnl .cover-btns .button-sunflag { flex: 0 0 56px; }
 #divHomePnl .sheet-mems { overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }
 #divHomePnl .sheet-mems-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 12px 14px 6px; }

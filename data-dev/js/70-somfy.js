@@ -4569,8 +4569,7 @@ class Somfy {
         const id = group.groupId, edit = (t) => `somfy.closeCardSheet(); somfy.openCardEditor('group', ${id}, ${t});`;
         const item = (js, icon, key, extra = '') => `<div class="dropdown-item" role="menuitem" onclick="this.parentElement.classList.remove('show'); ${js}"><svg><use href="#${icon}"></use></svg>${tr(key)}${extra}</div>`;
         const confirm = this.cardUIPrefs('group', id).confirm;
-        return `<button type="button" class="genmod-close" aria-label="${escAttr(tr('SUBTAB_SETTINGS'))}" title="${escAttr(tr('SUBTAB_SETTINGS'))}" onclick="${edit(0)}"><svg><use href="#svg-tabSettings"></use></svg></button>
-        <div class="overlayHeader-dropdown-container card-sheet-menu" onclick="event.stopPropagation();"><button type="button" class="genmod-close" aria-label="${escAttr(tr('OPTION'))}" aria-haspopup="menu" onclick="somfy.toggleTileMenu(this);"><svg><use href="#svg-menuVertical"></use></svg></button>
+        return `<div class="overlayHeader-dropdown-container card-sheet-menu" onclick="event.stopPropagation();"><button type="button" class="genmod-close" aria-label="${escAttr(tr('OPTION'))}" aria-haspopup="menu" onclick="somfy.toggleTileMenu(this);"><svg><use href="#svg-menuVertical"></use></svg></button>
         <div class="overlayHeader-dropdown-menu" role="menu">
         ${item(edit(0), 'svg-edit', 'NAME_AND_ROOM')}${item(edit(1), 'svg-list', 'SUBTAB_DEVICES')}${item(edit(2), 'svg-schedule', 'SUBTAB_SCHEDULES')}
         <div class="dropdown-item" role="menuitemcheckbox" aria-checked="${confirm}" onclick="this.parentElement.classList.remove('show'); somfy.setCardUIPrefs('group', ${id}, { confirm: ${!confirm} }); somfy.renderCardSheet();"><svg><use href="#svg-check"></use></svg>${tr('CARD_OPT_CONFIRM')}<b>${tr(confirm ? 'BT_YES' : 'BT_NO')}</b></div>
@@ -4584,7 +4583,7 @@ class Somfy {
         const row = (label, val, js) => `<button type="button" class="sheet-state-row" onclick="${js}"><span>${label}</span><b>${val}<svg class="sheet-state-chev"><use href="#svg-arrowRight"></use></svg></b></button>`;
         return `<div class="cover-btns">${btn('up', 'BT_OPEN', `<svg><use href="#svg-up"></use></svg><span>${tr('BT_OPEN')}</span>`)}${btn('my', 'BT_MY', '<span class="cover-my-rest"><svg><use href="#svg-my"></use></svg></span>')}${btn('down', 'BT_CLOSE', `<svg><use href="#svg-down"></use></svg><span>${tr('BT_CLOSE')}</span>`)}${sun}</div>
         ${this.groupSheetMembersHtml(group)}
-        <div class="sheet-acts is-two">${act(`somfy.closeCardSheet(); somfy.openVirtualRemote('group', ${id});`, 'svg-remote', 'SUBTAB_VIRTUAL_REMOTE_S')}${act(`somfy.closeCardSheet(); somfy.openAddScheduleInline('group', ${id});`, 'svg-schedule', 'SUBTAB_SCHEDULES')}</div>
+        <div class="sheet-acts is-one">${act(`somfy.closeCardSheet(); somfy.openVirtualRemote('group', ${id});`, 'svg-remote', 'SUBTAB_VIRTUAL_REMOTE_S')}</div>
         <div class="card-block"><div class="card-block-head"><span>${tr('CARD_INFO')}</span></div><div class="sheet-state">${row(tr('SUBTAB_DEVICES'), String((group.linkedShades || []).length), edit(1))}${row(tr('PROTOCOL'), `${escHtml(this.frameProtoLabel(group.proto))} · ${group.bitLength} bits`, edit(0))}</div></div>
         ${this.cardSchedulesHtml('group', id)}`;
     }
@@ -4656,10 +4655,8 @@ class Somfy {
         const id = shade.shadeId, edit = (t) => `somfy.closeCardSheet(); somfy.openCardEditor('shade', ${id}, ${t});`;
         const item = (js, icon, key, extra = '') => `<div class="dropdown-item" role="menuitem" onclick="this.parentElement.classList.remove('show'); ${js}"><svg><use href="#${icon}"></use></svg>${tr(key)}${extra}</div>`;
         const confirm = this.cardUIPrefs('shade', id).confirm;
-        return `<button type="button" class="genmod-close" aria-label="${escAttr(tr('SUBTAB_SETTINGS'))}" title="${escAttr(tr('SUBTAB_SETTINGS'))}" onclick="${edit(2)}"><svg><use href="#svg-tabSettings"></use></svg></button>
-        <div class="overlayHeader-dropdown-container card-sheet-menu" onclick="event.stopPropagation();"><button type="button" class="genmod-close" aria-label="${escAttr(tr('OPTION'))}" aria-haspopup="menu" onclick="somfy.toggleTileMenu(this);"><svg><use href="#svg-menuVertical"></use></svg></button>
+        return `<div class="overlayHeader-dropdown-container card-sheet-menu" onclick="event.stopPropagation();"><button type="button" class="genmod-close" aria-label="${escAttr(tr('OPTION'))}" aria-haspopup="menu" onclick="somfy.toggleTileMenu(this);"><svg><use href="#svg-menuVertical"></use></svg></button>
         <div class="overlayHeader-dropdown-menu" role="menu">
-        ${this.shadeTypeSupportsMy(this.shadeTypeOf(shade)) ? item(`coverCtl.myStart(${id});`, 'svg-favori', 'SETMYPOS_TITLE') : ''}
         ${item(edit(0), 'svg-edit', 'NAME_AND_ROOM')}${item(edit(1), 'svg-remote', 'SUBTAB_REMOTES')}${item(edit(2), 'svg-tabSettings', 'SUBTAB_SETTINGS')}
         <div class="dropdown-item" role="menuitemcheckbox" aria-checked="${confirm}" onclick="this.parentElement.classList.remove('show'); somfy.setCardUIPrefs('shade', ${id}, { confirm: ${!confirm} }); somfy.renderCardSheet();"><svg><use href="#svg-check"></use></svg>${tr('CARD_OPT_CONFIRM')}<b>${tr(confirm ? 'BT_YES' : 'BT_NO')}</b></div>
         </div></div>`;
@@ -4689,7 +4686,8 @@ class Somfy {
         }
         const missing = typeof shadeSetup !== 'undefined' ? shadeSetup.missingSteps(shade) : 0;
         if (missing) rows.push(row(tr('SUBTAB_SETTINGS'), `<em class="sheet-state-warn">${missing > 1 ? shadeSetup.t('SETUP_BADGE_MANY', { n: missing }) : tr('SETUP_BADGE_ONE')}</em>`, `somfy.closeCardSheet(); shadeSetup.resume(${id});`));
-        return `<div class="sheet-acts">${act(`somfy.closeCardSheet(); somfy.openVirtualRemote('shade', ${id});`, 'svg-remote', 'SUBTAB_VIRTUAL_REMOTE_S')}${act(`somfy.closeCardSheet(); somfy.openAddScheduleInline('shade', ${id});`, 'svg-schedule', 'SUBTAB_SCHEDULES')}${act(`somfy.openCardRadioLog(${id});`, 'svg-wave', 'SUBTAB_LOGS')}</div>
+        const my = this.shadeTypeSupportsMy(type);
+        return `<div class="sheet-acts${my ? '' : ' is-two'}">${act(`somfy.closeCardSheet(); somfy.openVirtualRemote('shade', ${id});`, 'svg-remote', 'SUBTAB_VIRTUAL_REMOTE_S')}${my ? act(`coverCtl.myStart(${id});`, 'svg-star', 'SETMYPOS_TITLE') : ''}${act(`somfy.openCardRadioLog(${id});`, 'svg-wave', 'SUBTAB_LOGS')}</div>
         <div class="card-block"><div class="card-block-head"><span>${tr('CARD_INFO')}</span></div><div class="sheet-state">${rows.join('')}</div></div>
         ${this.cardSchedulesHtml('shade', id)}`;
     }
