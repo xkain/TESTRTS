@@ -1216,6 +1216,11 @@ class Somfy {
             const list = (this.shades || []).filter(sh => sh.roomId === id && !this.dryContactShadeTypes.includes(sh.shadeType));
             const open = list.filter(sh => sh.position !== this.closedPosition(sh.shadeType, sh.flipPosition)).length;
             sum.textContent = list.length === 1 ? this.shadeStateText(list[0]) : list.length ? tr('IS_SUMMARY_OPEN').replace('{n}', open).replace('{t}', list.length) : '';
+            let seg = pill.querySelector('.cmd-seg');
+            if (this.houseShades().filter(sh => sh.roomId === id).length > 1) {
+                if (!seg) { pill.insertAdjacentHTML('beforeend', this.cmdSegHtml(id, false)); seg = pill.lastElementChild; seg.onclick = (e) => e.stopPropagation(); }
+                seg.querySelector('.is-stop').classList.toggle('is-moving', (this.shades || []).some(sh => sh.roomId === id && ((parseInt(sh.direction, 10) || 0) !== 0 || (parseInt(sh.tiltDirection, 10) || 0) !== 0)));
+            } else seg?.remove();
         });
     }
     // « Voir » du message de mouvement : affiche la pièce et l'onglet qui portent la première carte en

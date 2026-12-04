@@ -5754,6 +5754,7 @@ input.gen-input.mqtt-mono {
 #divHomePnl .dash-rooms .room-count { min-width: 0; height: auto; padding: 0; background: none; font-size: 1em; font-weight: 600; opacity: .6; }
 #divHomePnl .dash-rooms .room-pill.active .room-count { background: none; color: inherit; }
 #divHomePnl .dash-rooms .room-pill-sum { display: none; }
+#divHomePnl .dash-rooms .room-pill .cmd-seg { display: none; }
 #divHomePnl .dash-rooms .room-pill[data-roomid="0"] .room-pill-sum { display: inline; font-size: inherit; opacity: 1; }
 #divHomePnl .dash-main { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; min-height: 0; }
 /* Pièce vide : le message (affiché par checkEmptyState) remplace les colonnes, titres compris. */
@@ -5818,6 +5819,12 @@ body.dash-house-off .mobile-house { display: none !important; }
     #divHomePnl .dash-rooms .room-pill-name { font-size: .95em; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #divHomePnl .dash-rooms .room-pill-sum { display: block; grid-column: 1 / -1; font-size: .75em; font-weight: 500; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #divHomePnl .dash-rooms .room-pill[data-roomid="0"] .room-pill-sum { grid-column: 1 / -1; grid-row: 1; font-size: .95em; font-weight: 700; }
+    #divHomePnl .dash-rooms .room-pill.active .cmd-seg { display: flex; grid-column: 1 / -1; grid-row: 3; gap: 6px; height: 30px; margin-top: 6px; color: var(--color-text-main); }
+    #divHomePnl .dash-rooms .room-pill .cmd-seg-btn { flex: 1; width: auto; height: 30px; border-radius: 8px; background: #fff; box-shadow: 0 1px 2px rgb(16 20 28 / .18), 0 0 0 1px rgb(16 20 28 / .06); }
+    :root[data-theme="dark"] #divHomePnl .dash-rooms .room-pill .cmd-seg-btn { background: color-mix(in srgb, #fff 12%, transparent); box-shadow: 0 1px 2px rgb(0 0 0 / .5); }
+    :root #divHomePnl .dash-rooms .room-pill .cmd-seg-btn.is-moving { background: var(--color-accent); color: #fff; }
+    #divHomePnl .dash-rooms .room-pill .cmd-seg-btn svg { width: 15px; height: 15px; }
+    #divHomePnl .dash-rooms .room-pill .cmd-seg-btn i { width: 8px; height: 8px; }
     #divHomePnl .dash-main { overflow-y: auto; }
     #divHomePnl .dashboard-split-container { flex-direction: column; flex: none; gap: 10px; max-width: none; margin: 0; padding: 4px clamp(16px, 2.6vw, 40px) 32px; overflow: visible !important; }
     #divHomePnl.reverse-columns .dashboard-split-container { flex-direction: column-reverse; }
