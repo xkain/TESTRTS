@@ -193,6 +193,8 @@
     "DASHB_PREFS_COMPACT_BOTH": "Groupes et équipements",
     "DASHB_PREFS_MOVEMENT_INDICATOR": "Témoin de mouvement",
     "DASHB_PREFS_MOVEMENT_INDICATOR_DESC": "Souligne la carte qui bouge.",
+    "DASHB_PREFS_SKY": "Ciel jour et nuit",
+    "DASHB_PREFS_SKY_DESC": "Le ciel des cartes suit le lever et le coucher du soleil. Demande la position géographique (Préférences › Langue & région).",
     "DASHB_PREFS_SECTION_HEADER_2": "Disposition",
     "DASHB_PREFS_LAYOUT": "Groupes et équipements",
     "DASHB_PREFS_LAYOUT_DESC": "Sur ordinateur : un bloc sous l’autre, ou deux colonnes qui défilent chacune.",

@@ -1675,6 +1675,8 @@ button[line].fw-sidebar-button:hover {
     --cv-door1: #8e959f; --cv-door2: #6d747e; --cv-cur: #8194aa; --cv-cur2: #98a9bd; --cv-aw1: #6a6862; --cv-aw2: color-mix(in srgb, var(--color-accent) 60%, #2a2f38); --cv-ghost: #c3cad3; --cv-chev: #fff;
     --sw-wall1: #2a303a; --sw-wall2: #222730; --sw-plate1: #4a525f; --sw-plate2: #363c46; --sw-rock1: #4f5764; --sw-rock2: #3c434e; --sw-mark: #8d96a3; --sw-off: #5d6573; --sw-hi: .1;
 }
+:root[data-theme][data-sky="dusk"] { --dt-glass1: #f2a77a; --dt-glass2: #5f6aa6; --dt-refl: rgba(255, 255, 255, .3); }
+:root[data-theme][data-sky="night"] { --dt-glass1: #2c4470; --dt-glass2: #16233f; --dt-refl: rgba(255, 255, 255, .14); --dt-hedge: #2d4636; --dt-lawn: #385741; --dt-path: #55534d; }
 .dcard-art { position: relative; height: 124px; overflow: hidden; background: radial-gradient(120% 100% at 50% 100%, var(--dcard-tint), var(--surface-2) 80%); cursor: pointer; transition: background .4s; }
 .dcard-art.is-drape { background: var(--surface); }
 .dcard-sun-btn, .dcard-sun-btn:hover { flex: none; width: 32px; height: 32px; border: 0; border-radius: 999px; background: var(--dcard-pill); color: var(--color-text-main); display: grid; place-items: center; cursor: pointer; opacity: .75; }

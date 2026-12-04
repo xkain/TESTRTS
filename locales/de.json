@@ -193,6 +193,8 @@
     "DASHB_PREFS_COMPACT_BOTH": "Gruppen und Geräte",
     "DASHB_PREFS_MOVEMENT_INDICATOR": "Bewegungsanzeige",
     "DASHB_PREFS_MOVEMENT_INDICATOR_DESC": "Hebt die Karte hervor, die sich bewegt.",
+    "DASHB_PREFS_SKY": "Himmel bei Tag und Nacht",
+    "DASHB_PREFS_SKY_DESC": "Der Himmel auf den Karten folgt Sonnenaufgang und Sonnenuntergang. Benötigt die geografische Position (Präferenzen › Sprache & Region).",
     "DASHB_PREFS_SECTION_HEADER_2": "Anordnung",
     "DASHB_PREFS_LAYOUT": "Gruppen und Geräte",
     "DASHB_PREFS_LAYOUT_DESC": "Am Computer: ein Block unter dem anderen oder zwei Spalten mit eigenem Bildlauf.",

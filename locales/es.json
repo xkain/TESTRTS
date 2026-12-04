@@ -193,6 +193,8 @@
     "DASHB_PREFS_COMPACT_BOTH": "Grupos y equipos",
     "DASHB_PREFS_MOVEMENT_INDICATOR": "Indicador de movimiento",
     "DASHB_PREFS_MOVEMENT_INDICATOR_DESC": "Resalta la tarjeta que se mueve.",
+    "DASHB_PREFS_SKY": "Cielo de día y de noche",
+    "DASHB_PREFS_SKY_DESC": "El cielo de las tarjetas sigue la salida y la puesta del sol. Requiere la posición geográfica (Preferencias › Idioma y región).",
     "DASHB_PREFS_SECTION_HEADER_2": "Disposición",
     "DASHB_PREFS_LAYOUT": "Grupos y dispositivos",
     "DASHB_PREFS_LAYOUT_DESC": "En el ordenador: un bloque bajo el otro, o dos columnas que se desplazan por separado.",

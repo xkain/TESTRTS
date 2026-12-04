@@ -193,6 +193,8 @@
     "DASHB_PREFS_COMPACT_BOTH": "Groups and devices",
     "DASHB_PREFS_MOVEMENT_INDICATOR": "Movement indicator",
     "DASHB_PREFS_MOVEMENT_INDICATOR_DESC": "Highlights the card that is moving.",
+    "DASHB_PREFS_SKY": "Day and night sky",
+    "DASHB_PREFS_SKY_DESC": "The sky on the cards follows sunrise and sunset. Needs the geographic position (Preferences › Language & region).",
     "DASHB_PREFS_SECTION_HEADER_2": "Layout",
     "DASHB_PREFS_LAYOUT": "Groups and devices",
     "DASHB_PREFS_LAYOUT_DESC": "On a computer: one block above the other, or two columns that each scroll.",

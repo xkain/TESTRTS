@@ -501,7 +501,8 @@ class General {
                 showMovementIndicator: settings.showMovementIndicator !== false,
                 dashCompact: (parseInt(settings.dashCompact, 10) || 0) & 3,
                 dashLayout: (parseInt(settings.dashLayout, 10) || 0) & 1,
-                dashMobile: (parseInt(settings.dashLayout, 10) || 0) >> 1 & 1
+                dashMobile: (parseInt(settings.dashLayout, 10) || 0) >> 1 & 1,
+                dashSky: (parseInt(settings.dashLayout, 10) || 0) >> 2 & 1
             };
             this.applyDashboardPrefs(this._dashboardPrefs);
             this._homeName = (settings.homeName || '').trim();
@@ -730,6 +731,21 @@ class General {
             homePnl.classList.toggle('dash-compact-shades', !!(p.dashCompact & 2));
             if (wasCompact !== !!(p.dashCompact & 2) && typeof somfy !== 'undefined' && somfy.shades) somfy.setShadesList(somfy.shades);
         }
+        clearInterval(this._skyTimer);
+        if (p.dashSky) this._skyTimer = setInterval(() => this.applySky(), 60000);
+        this.applySky();
+    }
+    applySky() {
+        const geo = this._geoSettings || {}, m24 = x => (x % 1440 + 1440) % 1440;
+        const sun = this._dashPrefs().dashSky && typeof geo.geoLat === 'number' && geo.geoLat >= -90 && geo.geoLat <= 90 ? computeSunUtcMinutes(geo.geoLat, geo.geoLon, new Date()) : null;
+        let sky = '';
+        if (sun) {
+            const now = new Date(), m = now.getUTCHours() * 60 + now.getUTCMinutes(), rise = m24(sun.sunriseUtcMinutes), set = m24(sun.sunsetUtcMinutes);
+            const near = x => Math.min(m24(m - x), m24(x - m)) <= 30;
+            sky = near(rise) || near(set) ? 'dusk' : (rise < set ? m >= rise && m < set : m >= rise || m < set) ? '' : 'night';
+        }
+        if (sky) document.documentElement.setAttribute('data-sky', sky);
+        else document.documentElement.removeAttribute('data-sky');
     }
     // Réglage serveur (NVS + /setgeneral), contrairement aux retours d'appui ci-dessus qui restent
     // 100% client -- mais même déroulé de saisie dans les deux cas : sauvegarde par bouton
@@ -737,7 +753,7 @@ class General {
     // champ. Ici s'ajoute une raison propre au réseau : une coupure en cours de modification ne
     // doit pas laisser un sous-ensemble de champs appliqué silencieusement.
     _dashPrefs() {
-        return this._dashboardPrefs || { headerMobileDisplay: 0, reverseDashboardColumns: false, defaultMobileTab: 'groups', showRadioActivity: false, showMovementIndicator: true, dashCompact: 0, dashLayout: 0, dashMobile: 0 };
+        return this._dashboardPrefs || { headerMobileDisplay: 0, reverseDashboardColumns: false, defaultMobileTab: 'groups', showRadioActivity: false, showMovementIndicator: true, dashCompact: 0, dashLayout: 0, dashMobile: 0, dashSky: 0 };
     }
     _dashChoice(name, opts, val) {
         return `<span class="dp-lay">${opts.map(([v, k]) => `<label><input type="radio" name="${name}" value="${v}"${v === val ? ' checked' : ''}><svg viewBox="0 0 56 38" aria-hidden="true"></svg><span>${tr(k)}</span></label>`).join('')}</span>`;
@@ -776,6 +792,7 @@ class General {
             <h3 class="dp-sec">${tr('DASHB_PREFS_SECTION_HEADER_1')}</h3>
             ${row('DASHB_PREFS_COMPACT_CARDS', 'DASHB_PREFS_COMPACT_CARDS_DESC', sel('selDashCompact', [[0, 'DASHB_PREFS_COMPACT_NONE'], [1, 'SUBTAB_GROUPS'], [2, 'SUBTAB_DEVICES'], [3, 'DASHB_PREFS_COMPACT_BOTH']], p.dashCompact))}
             ${row('DASHB_PREFS_MOVEMENT_INDICATOR', 'DASHB_PREFS_MOVEMENT_INDICATOR_DESC', bool('cbShowMovementIndicator', p.showMovementIndicator))}
+            ${row('DASHB_PREFS_SKY', 'DASHB_PREFS_SKY_DESC', bool('cbDashSky', p.dashSky))}
             <h3 class="dp-sec">${tr('DASHB_PREFS_SECTION_HEADER_2')}</h3>
             ${row('DASHB_PREFS_LAYOUT', 'DASHB_PREFS_LAYOUT_DESC', this._dashChoice('dashLayout', [['0', 'DASHB_PREFS_LAYOUT_STACK'], ['1', 'DASHB_PREFS_LAYOUT_SIDE']], String(p.dashLayout || 0)))}
             ${row('DASHB_PREFS_MOBILE', 'DASHB_PREFS_MOBILE_DESC', this._dashChoice('dashMobile', [['0', 'DASHB_PREFS_MOBILE_TABS'], ['1', 'DASHB_PREFS_LAYOUT_STACK']], String(p.dashMobile || 0)))}
@@ -812,7 +829,7 @@ class General {
             // L'en-tête mobile n'affiche plus réseau ni durée : la valeur stockée est renvoyée telle quelle.
             headerMobileDisplay: this._dashPrefs().headerMobileDisplay,
             reverseDashboardColumns: div.querySelector('input[name="dashFirst"]:checked')?.value === 'devices',
-            dashLayout: (parseInt(div.querySelector('input[name="dashLayout"]:checked')?.value, 10) || 0) | (div.querySelector('input[name="dashMobile"]:checked')?.value === '1' ? 2 : 0),
+            dashLayout: (parseInt(div.querySelector('input[name="dashLayout"]:checked')?.value, 10) || 0) | (div.querySelector('input[name="dashMobile"]:checked')?.value === '1' ? 2 : 0) | (div.querySelector('#cbDashSky').checked ? 4 : 0),
             defaultMobileTab: div.querySelector('input[name="defaultMobileTab"]:checked')?.value || 'groups',
             showRadioActivity: div.querySelector('#cbShowRadioActivity').checked,
             showMovementIndicator: div.querySelector('#cbShowMovementIndicator').checked,
@@ -821,7 +838,7 @@ class General {
         };
     }
     dashPrefsSaved(payload) {
-        this._dashboardPrefs = Object.assign({}, payload, { dashLayout: payload.dashLayout & 1, dashMobile: payload.dashLayout >> 1 & 1 });
+        this._dashboardPrefs = Object.assign({}, payload, { dashLayout: payload.dashLayout & 1, dashMobile: payload.dashLayout >> 1 & 1, dashSky: payload.dashLayout >> 2 & 1 });
         this.applyDashboardPrefs(this._dashboardPrefs);
         this._homeName = payload.homeName;
         if (typeof somfy !== 'undefined') somfy.applyHomeName();
