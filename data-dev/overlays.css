@@ -1381,9 +1381,8 @@ button[line].fw-sidebar-button:hover {
  *  LISTE DES PIÈCES DU TABLEAU DE BORD (.room-sheet, openRoomSheet() dans 70-somfy.js)
  *  Panneau : une ligne par pièce, son état et ses commandes dès deux équipements de fenêtre.
  *  ======================================================================= */
-.room-sheet .side-panel-body { gap: 0; padding-top: 0; }
+.room-sheet .side-panel-body { gap: 2px; padding-top: 0; }
 .room-sheet-row { display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 0; border-radius: var(--r-2); }
-.room-sheet-row + .room-sheet-row { border-top: 1px solid var(--divider); }
 .room-sheet-row.is-active { background: color-mix(in srgb, var(--color-accent) 12%, transparent); }
 :root[data-theme="dark"] .room-sheet-row.is-active { background: color-mix(in srgb, var(--color-accent) 24%, transparent); }
 .room-sheet-row.is-active .room-sheet-name { color: var(--color-accent); }
