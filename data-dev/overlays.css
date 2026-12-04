@@ -1092,7 +1092,9 @@ button[line].fw-sidebar-button:hover {
 .side-panel .hero-fold-body .gen-btn { width: 100%; justify-content: center; }
 .side-panel-overlay { position: fixed; inset: 0; z-index: 2000; display: flex; justify-content: flex-end; background: rgba(0, 0, 0, 0); transition: background 0.25s ease; }
 .side-panel-overlay.open, .modal-overlay.is-panel { background: rgba(0, 0, 0, 0.35); }
-.modal-overlay.is-panel.overlay-entered { backdrop-filter: none; }
+@media (min-width: 768px) {
+    .modal-overlay.is-panel.overlay-entered { backdrop-filter: none; }
+}
 .side-panel,
 .is-panel > .message-content {
     display: flex;
@@ -1157,6 +1159,8 @@ button[line].fw-sidebar-button:hover {
    (confirmations réseau, qu'on ne quitte pas par erreur). */
 @media (max-width: 767px) {
     .side-panel.is-danger { border-left: 0; border-top: 3px solid var(--danger); }
+    .side-panel-overlay { transition: background 0.25s ease, backdrop-filter 0.25s ease; }
+    .side-panel-overlay.open { backdrop-filter: blur(5px); }
     .side-panel-overlay:not(.is-full) { align-items: flex-end; }
     .side-panel-overlay:not(.is-full) .side-panel,
     .is-panel > .message-content { width: 100%; height: auto; max-height: 90%; overflow: hidden; border-radius: var(--r-5) var(--r-5) 0 0; box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2); }
