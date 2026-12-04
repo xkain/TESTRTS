@@ -2669,6 +2669,7 @@ span.fw-upd-new svg {
 button.fw-act,
 button.fw-act:hover,
 button.fw-act:active {
+    width: 100%;
     justify-content: flex-start;
     gap: 14px;
     padding: 12px 0;
@@ -6369,7 +6370,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .hab-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 4px; }
 .hab-filters .gen-filter { width: auto; min-height: 32px; padding: 0 12px; border-radius: var(--r-pill); gap: 6px; }
 .hab-kinds { display: inline-flex; gap: 6px; }
-.hab-kind { --c: var(--color-accent); display: inline-flex; align-items: center; gap: 6px; width: auto; height: 34px; padding: 0 12px 0 10px; border: 2px solid var(--c); border-radius: var(--r-pill); background: transparent; color: var(--text); font-size: var(--fs-3); text-transform: none; }
+.hab-kind { --c: var(--color-accent); display: inline-flex; align-items: center; gap: 6px; width: auto; height: 34px; padding: 0 12px 0 10px; border: 2px solid var(--c); border-radius: var(--r-pill); background: transparent; color: var(--text); font-size: var(--fs-3); font-weight: 700; text-transform: none; }
 .hab-kind svg { width: 16px; height: 16px; color: var(--c); fill: currentColor; }
 .hab-kind:hover { background: color-mix(in srgb, var(--c) 10%, transparent); color: var(--text); }
 .hab-kind.on { background: var(--c); color: #fff; }

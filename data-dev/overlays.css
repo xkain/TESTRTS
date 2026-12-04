@@ -1388,7 +1388,7 @@ button[line].fw-sidebar-button:hover {
 :root[data-theme="dark"] .room-sheet-row.is-active { background: color-mix(in srgb, var(--color-accent) 24%, transparent); }
 .room-sheet-row.is-active .room-sheet-name { color: var(--color-accent); }
 :root[data-theme="dark"] .room-sheet-row.is-active .room-sheet-name { color: color-mix(in srgb, var(--color-accent), #fff 35%); }
-.room-sheet-name { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; margin: 0; padding: 10px 12px; border: 0; background: transparent; color: var(--text); text-align: left; text-transform: none; letter-spacing: normal; }
+.room-sheet-name { display: flex; flex: 1; font-size: .95em; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; margin: 0; padding: 10px 12px; border: 0; background: transparent; color: var(--text); text-align: left; text-transform: none; letter-spacing: normal; }
 .room-sheet-name:hover { background: transparent; color: inherit; }
 .room-sheet-name b { max-width: 100%; overflow: hidden; font-size: var(--fs-3); text-overflow: ellipsis; white-space: nowrap; }
 .room-sheet-name small { font-size: var(--fs-1); font-weight: 400; opacity: .75; }
@@ -2683,7 +2683,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .room-win-label b { font-size: var(--fs-1); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .room-win-label span { font-size: var(--fs-2); color: var(--text-3); }
 .room-win-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(var(--tile-min), calc((100% - 30px) / 4)), 100%), 1fr)); gap: 10px; }
-.room-win-item, .room-win-item:hover { display: flex; justify-content: flex-start; align-items: center; gap: 12px; width: auto; min-height: 64px; margin: 0; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: var(--r-4); background: var(--surface); color: var(--text); text-align: left; text-transform: none; font-weight: 400; }
+.room-win-item, .room-win-item:hover { display: flex; font-size: .95em; justify-content: flex-start; align-items: center; gap: 12px; width: auto; min-height: 64px; margin: 0; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: var(--r-4); background: var(--surface); color: var(--text); text-align: left; text-transform: none; font-weight: 400; }
 .room-win-item.on, .room-win-item.on:hover { border-color: var(--on-fill); box-shadow: inset 0 0 0 1px var(--on-fill); }
 .room-win-item-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--r-2); background: var(--surface-2); color: var(--text-2); }
 .room-win-item-icon svg { width: 22px; height: 22px; }
@@ -3445,6 +3445,9 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .add-tile .set-tile:hover {
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--cat-c) 55%, transparent);
 }
+.add-tile .set-tile:is(:hover, :active) {
+    background: var(--surface);
+}
 .add-tile .set-tile:disabled {
     opacity: .5;
     box-shadow: none;
@@ -3505,7 +3508,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     color: var(--text-2);
     cursor: pointer;
 }
-.add-tile-edit:hover {
+.add-tile-edit:is(:hover, :active) {
     background: color-mix(in srgb, var(--text) 12%, var(--surface));
     color: var(--text);
 }

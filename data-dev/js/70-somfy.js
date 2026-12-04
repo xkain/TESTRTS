@@ -1583,9 +1583,9 @@ class Somfy {
         const m = document.createElement('div');
         m.className = 'dord-menu';
         m.innerHTML = `<b>${escHtml(el.textContent.trim())}</b>
-            <div class="dord-menu-row"><button type="button" data-m="first"${i <= 0 ? ' disabled' : ''}>${tr('DASH_ORDER_FIRST')}</button><button type="button" data-m="last"${i >= sibs.length - 1 ? ' disabled' : ''}>${tr('DASH_ORDER_LAST')}</button></div>
-            <div class="dord-menu-row"><button type="button" data-m="up"${i <= 0 ? ' disabled' : ''}>${tr('DASH_ORDER_BEFORE')}</button><button type="button" data-m="down"${i >= sibs.length - 1 ? ' disabled' : ''}>${tr('DASH_ORDER_AFTER')}</button></div>
-            ${kind === 'room' ? '' : `<div class="dord-menu-sec">${tr('DASH_ORDER_MOVE_TO')}</div>${[...work.room, 0].map(r => `<button type="button" data-m="to" data-room="${r}"${r === cur ? ' disabled' : ''}><svg><use href="#svg-navRoom"></use></svg>${dest(r)}</button>`).join('')}`}
+            <div class="dord-menu-row"><button class="btn" type="button" data-m="first"${i <= 0 ? ' disabled' : ''}>${tr('DASH_ORDER_FIRST')}</button><button class="btn" type="button" data-m="last"${i >= sibs.length - 1 ? ' disabled' : ''}>${tr('DASH_ORDER_LAST')}</button></div>
+            <div class="dord-menu-row"><button class="btn" type="button" data-m="up"${i <= 0 ? ' disabled' : ''}>${tr('DASH_ORDER_BEFORE')}</button><button class="btn" type="button" data-m="down"${i >= sibs.length - 1 ? ' disabled' : ''}>${tr('DASH_ORDER_AFTER')}</button></div>
+            ${kind === 'room' ? '' : `<div class="dord-menu-sec">${tr('DASH_ORDER_MOVE_TO')}</div>${[...work.room, 0].map(r => `<button class="btn" type="button" data-m="to" data-room="${r}"${r === cur ? ' disabled' : ''}><svg><use href="#svg-navRoom"></use></svg>${dest(r)}</button>`).join('')}`}
             <button type="button" class="dord-menu-close" data-m="close">${tr('BT_CANCEL')}</button>`;
         if (innerWidth < 768) { m.classList.add('is-sheet'); document.body.appendChild(m); }
         else {

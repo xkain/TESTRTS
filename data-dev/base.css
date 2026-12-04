@@ -1124,17 +1124,14 @@ button {
     justify-content:center;
     align-items:center;
     gap:4px;
-    width:100%;
-    padding:10px;
+    margin:0;
+    padding:0;
+    border:0;
+    background:none;
+    color:inherit;
+    font:inherit;
     text-align:center;
-    text-transform:uppercase;
-    font-size:0.95em;
-    font-weight:bold;
     cursor:pointer;
-    border-radius: var(--radius-btn);
-    color:#fff;
-    background:var(--color-accent);
-    border: 2px solid var(--color-accent);
     user-select:none;
     transition:all 250ms ease,transform 0.2s ease-in-out;
 }
@@ -1144,91 +1141,48 @@ button svg {
     fill: currentColor;
     opacity: 0.9;
 }
-button:hover {
-
-    background:color-mix(in srgb,var(--color-accent),#060606 20%);
-}
 button:active {
     transform:scale(0.95);
     opacity:0.7;
+}
+button:disabled {
+    opacity:0.6;
+    cursor:not-allowed;
+    transform:none;
+    pointer-events:none;
+}
+button:where(.btn) {
+    width:100%;
+    padding:10px;
+    text-transform:uppercase;
+    font-size:0.95em;
+    font-weight:bold;
+    border-radius: var(--radius-btn);
+    color:#fff;
+    background:var(--color-accent);
+    border: 2px solid var(--color-accent);
+}
+button:where(.btn):hover {
+    background:color-mix(in srgb,var(--color-accent),#060606 20%);
+}
+button:where(.btn):active {
     background:color-mix(in srgb,var(--color-accent),black 3%);
 }
-button[red] {
-    background:var(--color-text-warning);
-    border: 2px solid var(--color-text-warning);
-}
-button[redFit] {
-    background:var(--color-text-warning);
-    padding: 4px 9px;
-}
-button[red]:hover,
-button[redFit]:hover {
-    background:color-mix(in srgb,var(--color-text-warning),#060606 20%);
-
-}
-button[red]:active {
-    background:color-mix(in srgb,var(--color-text-warning),black 3%);
-}
-button[line] {
+button:where(.btn)[line] {
     border:2px solid #555;
     color:#555;
     background:transparent;
 }
-button[line]:hover {
+button:where(.btn)[line]:hover {
     background:var(--color-button);
     color:white;
     border-color:transparent;
 }
-button[line]:active {
+button:where(.btn)[line]:active {
     background:#555;
     color:white;
 }
-button[lineGreen] {
-    color:var(--color-success);
-    background:transparent;
-    border:2px solid var(--color-success-tint-border);
-}
-button[lineGreen]:hover {
-    background:var(--color-success);
-    color:#ffffff;
-}
-button[lineRed] {
-    color:var(--color-danger);
-    background:transparent;
-    border:2px solid var(--color-danger-tint-border);
-}
-button[lineRed]:hover {
-    background:var(--color-danger);
-    color:#ffffff;
-}
-button[lineAccent] {
-    color:var(--color-accent);
-    background:transparent;
-    border:2px solid var(--color-accent);
-}
-button[lineAccent]:hover {
-    background:var(--color-accent);
-    color:#ffffff;
-}
-
-button[btsText] {
-    background: none !important;
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    display: flex;
-    font-size: 0.85em;
-    padding: 6px 0;
-    width: fit-content;
-    box-shadow: none !important;
-    text-transform: none;
-    transition: all 0.2s ease;
-    border: none;
-}
-button[btsText]:hover {
-    filter:brightness(var(--brightness-hover));
-}
-
-button[pop] {
+button:where(.btn)[pop] {
     padding:2px 8px;
     font-size:0.85em;
     border-radius:var(--radius-btn);
@@ -1236,23 +1190,15 @@ button[pop] {
     text-transform:none;
     width:auto;
 }
-button[srow] {
-    width:auto;
-}
-button:disabled {
+button:where(.btn):disabled,
+button:where(.btn):disabled:hover,
+button:where(.btn):disabled:active {
     background:#555 !important;
     border: 2px solid #555;
     color:#aaaaaa !important;
     opacity:0.6 !important;
     cursor:not-allowed !important;
     transform:none !important;
-    pointer-events:none;
-}
-button:disabled:hover,
-button:disabled:active {
-    background:#555555 !important;
-    transform:none !important;
-    opacity:0.6 !important;
 }
 
 /* -----------------------------------------------------------------------
@@ -1423,6 +1369,7 @@ button:disabled:active {
     border-radius: var(--r-2);
     text-transform: none;
     font-size: 14px;
+    font-weight: 700;
 }
 .save-bar-revert-btn {
     border: 1px solid var(--border);
@@ -1433,6 +1380,9 @@ button:disabled:active {
     border: 0;
     background: var(--color-accent);
     color: var(--color-text-on-accent);
+}
+.save-bar-save-btn:hover {
+    background: color-mix(in srgb, var(--color-accent), #060606 20%);
 }
 @media (min-width: 768px) {
     .save-bar {

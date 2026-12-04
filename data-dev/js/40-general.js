@@ -979,8 +979,8 @@ class General {
             <div class="gen-input-box gen-pin-box dirty-target" id="divLedPinCustom">
             <input type="number" id="inputLedPinManual" class="gen-input" min="0" max="48" value="${this._lastValidLedPin}" autocomplete="new-password">
             <span class="gen-pin-steps">
-            <button type="button" id="btnLedPinMinus" aria-label="-1">−</button>
-            <button type="button" id="btnLedPinPlus" aria-label="+1">+</button>
+            <button class="btn" type="button" id="btnLedPinMinus" aria-label="-1">−</button>
+            <button class="btn" type="button" id="btnLedPinPlus" aria-label="+1">+</button>
             </span>
             </div>
             </div>
@@ -1601,7 +1601,7 @@ class General {
             info = `
             <div class="lang-catalog-manual-import">
                 <p class="lang-catalog-manual-import-info">${tr('MSG_LANG_PENDING_INFO')}</p>
-                <button type="button" pop line onclick="general.cancelPendingLang('${sel}')">${tr('BT_CANCEL_PENDING')}</button>
+                <button class="btn" type="button" pop line onclick="general.cancelPendingLang('${sel}')">${tr('BT_CANCEL_PENDING')}</button>
             </div>`;
         }
         // Le relais navigateur a confirmé qu'aucune route Internet n'existe depuis cet
@@ -1617,7 +1617,7 @@ class General {
                 <input id="fileLangImport_${sel}" type="file" accept="application/json,.json,application/gzip,.gz" style="display:none"
                 onchange="general.handleManualLangImport('${sel}', this)"/>
                 ${fileDropZone(`fileLangImport_${sel}`, 'FILE_PICK_LANG')}
-                <button type="button" pop line style="margin-top:8px;" onclick="general.setPendingLang('${sel}')">${tr('BT_APPLY_LATER')}</button>
+                <button class="btn" type="button" pop line style="margin-top:8px;" onclick="general.setPendingLang('${sel}')">${tr('BT_APPLY_LATER')}</button>
             </div>`;
         }
         get('langSelInfo').innerHTML = info;

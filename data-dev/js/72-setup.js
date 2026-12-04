@@ -934,7 +934,7 @@ class ShadeSetup {
             if (!isPrimaryPress(evt)) return;
             somfy.sendCommand(id, 'prog', null, fnRep);
             this.s.sent = true;
-            if (!this.w && !this.$('.genmod-window')) btn.setAttribute('line', '');
+            if (!this.w && !this.$('.genmod-window')) { btn.classList.add('btn'); btn.setAttribute('line', ''); }
             const after = this.$('#setupAfterProg'), xs = this.$('#setupXStatus');
             if (after) after.hidden = false;
             if (xs) xs.textContent = tr('PAIR_X_SENT');
@@ -1090,27 +1090,27 @@ class ShadeSetup {
     bodyDir(T) {
         const s = this.s, W = s.W;
         if (T.sub === 'view') return s.isToggle ? `<div class="setup-okline"><svg><use href="#svg-check"></use></svg><span>${tr('SETUP_S_RESPONDS')}</span></div>
-            <div class="setup-actions"><button type="button" onclick="shadeSetup.go('test')">${tr('SETUP_RETEST')}</button></div>`
+            <div class="setup-actions"><button class="btn" type="button" onclick="shadeSetup.go('test')">${tr('SETUP_RETEST')}</button></div>`
             : `<div class="setup-okline"><svg><use href="#svg-check"></use></svg><span>${tr(s.flip ? 'SETUP_V_DIR_FLIPPED' : 'SETUP_V_DIR_NORMAL')}</span></div>
-            <div class="setup-actions"><button type="button" line onclick="shadeSetup.flipDir()">${tr('SETUP_FLIP_DIR')}</button><button type="button" onclick="shadeSetup.go('test')">${tr('SETUP_RETEST')}</button></div>`;
+            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.flipDir()">${tr('SETUP_FLIP_DIR')}</button><button class="btn" type="button" onclick="shadeSetup.go('test')">${tr('SETUP_RETEST')}</button></div>`;
         if (T.sub === 'rien') return `
             <p class="setup-p">${tr('SETUP_NO_REACT')}</p>
-            <div class="setup-actions"><button type="button" line onclick="shadeSetup.go('test')">${tr('SETUP_RETEST')}</button><button type="button" onclick="shadeSetup.reopen(0)">${tr('SETUP_REPAIR')}</button></div>`;
+            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.go('test')">${tr('SETUP_RETEST')}</button><button class="btn" type="button" onclick="shadeSetup.reopen(0)">${tr('SETUP_REPAIR')}</button></div>`;
         if (s.isToggle) {
             const v = s.isDry ? (s.shade.stateVocab || 0) : -1;
             const cmd = somfy.toggleShadeTypes.includes(s.shade.shadeType) ? 'toggle' : 'Up';
             return `
             <p class="setup-p">${tr('SETUP_TEST_PRESS')}</p>
-            <button type="button" ${s.sent ? 'line' : ''} onclick="shadeSetup.cmd('${cmd}')">${tr(v >= 0 ? ['SETUP_SW_DO_0', 'SETUP_SW_DO_1', 'BT_OPEN', 'SETUP_SW_DO_3'][v] : 'VR_TOGGLE')}</button>
-            ${s.sent ? `<div class="setup-actions"><button type="button" line onclick="shadeSetup.go('rien')">${tr('SETUP_NOTHING_HAPPENED')}</button><button type="button" class="btn-success" onclick="shadeSetup.dirDone()">${tr(v >= 0 ? `SETUP_SW_OK_${v}` : 'SETUP_REACTED')}</button></div>` : ''}`;
+            <button class="btn" type="button" ${s.sent ? 'line' : ''} onclick="shadeSetup.cmd('${cmd}')">${tr(v >= 0 ? ['SETUP_SW_DO_0', 'SETUP_SW_DO_1', 'BT_OPEN', 'SETUP_SW_DO_3'][v] : 'VR_TOGGLE')}</button>
+            ${s.sent ? `<div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.go('rien')">${tr('SETUP_NOTHING_HAPPENED')}</button><button type="button" class="btn-success" onclick="shadeSetup.dirDone()">${tr(v >= 0 ? `SETUP_SW_OK_${v}` : 'SETUP_REACTED')}</button></div>` : ''}`;
         }
         const testUp = s.tt === 3 ? tr('SETUP_OPEN_SLATS') : W.up, testOk = s.tt === 3 ? tr('SETUP_OK_SLATS') : W.upOk;
         return `
             ${s.flip ? `<div class="setup-warn">${tr('SETUP_FLIPPED_NOTE')}</div>` : ''}
             <p class="setup-p">${this.t('SETUP_DIR_PRESS', { cmd: testUp })}</p>
-            <div class="setup-actions"><button type="button" ${s.sent ? 'line' : ''} onclick="shadeSetup.cmd('Up')">▲ ${testUp}</button><button type="button" line onclick="shadeSetup.cmd('My')">■ ${tr('BT_STOP')}</button></div>
+            <div class="setup-actions"><button class="btn" type="button" ${s.sent ? 'line' : ''} onclick="shadeSetup.cmd('Up')">▲ ${testUp}</button><button class="btn" type="button" line onclick="shadeSetup.cmd('My')">■ ${tr('BT_STOP')}</button></div>
             ${s.sent ? `<p class="setup-p sub">${tr('SETUP_WHAT_DID')}</p>
-            <div class="setup-actions"><button type="button" line onclick="shadeSetup.go('rien')">${tr('SETUP_NOTHING')}</button><button type="button" line onclick="shadeSetup.flipDir()">${tr('SETUP_REVERSE')}</button><button type="button" class="btn-success" onclick="shadeSetup.dirDone()">${testOk}</button></div>` : ''}`;
+            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.go('rien')">${tr('SETUP_NOTHING')}</button><button class="btn" type="button" line onclick="shadeSetup.flipDir()">${tr('SETUP_REVERSE')}</button><button type="button" class="btn-success" onclick="shadeSetup.dirDone()">${testOk}</button></div>` : ''}`;
     }
     // Enregistré tout de suite : le test suivant doit déjà partir dans le bon sens.
     flipDir() {
@@ -1147,9 +1147,9 @@ class ShadeSetup {
     }
     rowAdj(label, which, val) {
         return `<div class="setup-mrow"><span>${label}</span><span class="setup-adj">
-            <button type="button" line title="${escAttr(tr('CAL_ADJUST_TOO_LATE_DESC'))}" onclick="shadeSetup.adj('${which}',-100)"><svg><use href="#svg-min"></use></svg></button>
+            <button class="btn" type="button" line title="${escAttr(tr('CAL_ADJUST_TOO_LATE_DESC'))}" onclick="shadeSetup.adj('${which}',-100)"><svg><use href="#svg-min"></use></svg></button>
             <b>${this.fmt(val)}</b>
-            <button type="button" line title="${escAttr(tr('CAL_ADJUST_TOO_EARLY_DESC'))}" onclick="shadeSetup.adj('${which}',100)"><svg><use href="#svg-add"></use></svg></button></span></div>`;
+            <button class="btn" type="button" line title="${escAttr(tr('CAL_ADJUST_TOO_EARLY_DESC'))}" onclick="shadeSetup.adj('${which}',100)"><svg><use href="#svg-add"></use></svg></button></span></div>`;
     }
     timeField(id, label, val) {
         return this.w ? `<div class="gen-field"><label class="gen-field-label" for="${id}">${label}</label><div class="gen-input-box"><input id="${id}" class="gen-input" type="number" min="0" max="180" step="0.1" value="${val}"></div></div>`
@@ -1166,12 +1166,12 @@ class ShadeSetup {
         };
         const cells = `<div class="setup-meas">${cell('up', this.t('SETUP_CELL', { verb: W.up, from: W.closed, to: W.open }))}${cell('down', this.t('SETUP_CELL', { verb: W.down, from: W.open, to: W.closed }))}</div>`;
         if (T.sub === 'view') return `${cells}
-            <div class="setup-actions"><button type="button" line onclick="shadeSetup.go('manual')">${tr('SETUP_EDIT_TIMES')}</button><button type="button" onclick="shadeSetup.remeasure()">${tr('SETUP_REMEASURE')}</button></div>
+            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.go('manual')">${tr('SETUP_EDIT_TIMES')}</button><button class="btn" type="button" onclick="shadeSetup.remeasure()">${tr('SETUP_REMEASURE')}</button></div>
             ${this.curveOk() ? `<button type="button" class="setup-link setup-start" onclick="shadeSetup.go('midq')">${tr('SETUP_MID_FINE')}</button>` : ''}`;
         if (T.sub === 'intro') return `
             <p class="setup-p">${tr('SETUP_CAL_INTRO')}</p>
             <p class="setup-p sub">${tr('SETUP_CAL_INTRO_2')}${s.tt > 0 ? ' ' + tr('SETUP_CAL_TILT_AFTER') : ''}</p>
-            <div class="setup-actions"><button type="button" onclick="shadeSetup.go('up')">${tr('BT_BEGIN')}</button></div>
+            <div class="setup-actions"><button class="btn" type="button" onclick="shadeSetup.go('up')">${tr('BT_BEGIN')}</button></div>
             <button type="button" class="setup-link setup-start" onclick="shadeSetup.go('manual')">${tr('SETUP_CAL_KNOWN')}</button>`;
         if (T.sub === 'manual') {
             const v = (d, f) => { if (f === 'slack') { const x = this.slackOf('dz' + d); return x ? x / 1000 : ''; } const k = M[f === 'mid' ? 'm' + d : d]; return k ? k.final / 1000 : ''; };
@@ -1192,7 +1192,7 @@ class ShadeSetup {
             <p class="setup-p"><b>${tr('SETUP_DZ_Q')}</b></p>
             <p class="setup-p sub">${this.t('SETUP_DZ_EXPLAIN', { theUp: W.theUp, theDown: W.theDown })}</p>
             <p class="setup-p sub">${tr('SETUP_DZ_WHY')}</p>
-            <div class="setup-actions"><button type="button" line onclick="shadeSetup.go('dzup')">${tr('SETUP_DZ_YES')}</button><button type="button" onclick="shadeSetup.afterDz()">${tr('SETUP_DZ_NO')}</button></div>`;
+            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.go('dzup')">${tr('SETUP_DZ_YES')}</button><button class="btn" type="button" onclick="shadeSetup.afterDz()">${tr('SETUP_DZ_NO')}</button></div>`;
         if (T.sub === 'midq') {
             const has = M.mup || M.mdown;
             return `${cells}
@@ -1200,7 +1200,7 @@ class ShadeSetup {
             <p class="setup-p sub">${this.t('SETUP_MID_EXPLAIN', { open: W.open })}</p>
             <p class="setup-p sub">${tr('SETUP_MID_LATER')}</p>
             ${has ? `<div class="setup-intermark">${this.t('SETUP_MID_CUR', { up: M.mup ? this.fmt(M.mup.final) : '—', down: M.mdown ? this.fmt(M.mdown.final) : '—' })}</div>` : ''}
-            <div class="setup-actions"><button type="button" line onclick="shadeSetup.midStart()">${tr(has ? 'SETUP_REMEASURE' : 'SETUP_MID_YES')}</button><button type="button" onclick="shadeSetup.finishCal()">${tr(has ? 'SETUP_VALIDATE' : 'SETUP_DZ_NO')}</button></div>
+            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.midStart()">${tr(has ? 'SETUP_REMEASURE' : 'SETUP_MID_YES')}</button><button class="btn" type="button" onclick="shadeSetup.finishCal()">${tr(has ? 'SETUP_VALIDATE' : 'SETUP_DZ_NO')}</button></div>
             ${has ? `<button type="button" class="setup-link setup-start" onclick="shadeSetup.midClear()">${tr('SETUP_MID_CLEAR')}</button>` : ''}`;
         }
         if (T.sub === 'mup' || T.sub === 'mdown') return this.bodyMid(T, cells);
@@ -1230,13 +1230,13 @@ class ShadeSetup {
               <div class="setup-mrow der"><span>${tr('SETUP_T_TRAVEL')}</span><b>${this.fmt(k.final)}</b></div>
               ${dz ? `<div class="setup-mrow der${this.slackOf(sub) ? ' on' : ''}"><span>${tr('SETUP_DEADTIME')}</span><b>${this.fmt(this.slackOf(sub))}</b></div>` : ''}
             </div>
-            <div class="setup-actions"><button type="button" line onclick="shadeSetup.redo()">${tr('CAL_BTN_REDO')}</button><button type="button" onclick="shadeSetup.next()">${next}</button></div>`;
+            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.redo()">${tr('CAL_BTN_REDO')}</button><button class="btn" type="button" onclick="shadeSetup.next()">${next}</button></div>`;
         }
         return `${cells}
             <p class="setup-p">${instr}</p>
             ${this.chronoHtml(false)}
             ${s.err ? `<div class="setup-err">${s.err}</div>` : ''}
-            <div class="setup-actions"><button type="button" line onclick="shadeSetup.sendCmd('${up ? 'Down' : 'Up'}')">${this.t('SETUP_FIRST', { cmd: up ? W.down : W.up })}</button><button type="button" onclick="shadeSetup.start()">${tr('BT_START')}</button></div>
+            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.sendCmd('${up ? 'Down' : 'Up'}')">${this.t('SETUP_FIRST', { cmd: up ? W.down : W.up })}</button><button class="btn" type="button" onclick="shadeSetup.start()">${tr('BT_START')}</button></div>
             ${dz ? `<button type="button" class="setup-link setup-start" onclick="shadeSetup.noDz()">${tr('SETUP_NO_DZ')}</button>` : ''}`;
     }
     start() {
@@ -1322,12 +1322,12 @@ class ShadeSetup {
             <button type="button" class="setup-link setup-start" onclick="shadeSetup.cancel()">${tr('SETUP_CANCEL_MEASURE')}</button>`;
         if (k) return `${cells}
             <div class="setup-marks"><p class="setup-p sub">${tr('CAL_ADJUST_INTRO')}</p>${this.rowAdj(tr('SETUP_MID_TIME'), 'final', k.final)}</div>
-            <div class="setup-actions"><button type="button" line onclick="shadeSetup.redo()">${tr('CAL_BTN_REDO')}</button><button type="button" onclick="shadeSetup.next()">${up ? this.t('SETUP_MID_NEXT', { what: W.downN }) : tr('SETUP_VALIDATE_TIMES')}</button></div>`;
+            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.redo()">${tr('CAL_BTN_REDO')}</button><button class="btn" type="button" onclick="shadeSetup.next()">${up ? this.t('SETUP_MID_NEXT', { what: W.downN }) : tr('SETUP_VALIDATE_TIMES')}</button></div>`;
         return `${cells}
             <p class="setup-p">${instr}</p>
             ${this.chronoHtml(false)}
             ${s.err ? `<div class="setup-err">${s.err}</div>` : ''}
-            <div class="setup-actions"><button type="button" line onclick="shadeSetup.sendCmd('${up ? 'Down' : 'Up'}')">${this.t('SETUP_FIRST', { cmd: up ? W.down : W.up })}</button><button type="button" onclick="shadeSetup.start()">${tr('BT_START')}</button></div>`;
+            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.sendCmd('${up ? 'Down' : 'Up'}')">${this.t('SETUP_FIRST', { cmd: up ? W.down : W.up })}</button><button class="btn" type="button" onclick="shadeSetup.start()">${tr('BT_START')}</button></div>`;
     }
     finishCal() {
         const M = this.s.marks, bu = this.best('up'), bd = this.best('down');
@@ -1368,7 +1368,7 @@ class ShadeSetup {
         const instr = tr(up ? (integ ? 'CAL_TILT_UP_INSTRUCTION_INTEGRATED' : 'CAL_TILT_UP_INSTRUCTION') : (integ ? 'CAL_TILT_DOWN_INSTRUCTION_INTEGRATED' : 'CAL_TILT_DOWN_INSTRUCTION'));
         const cells = `<div class="setup-meas"><div class="${T.sub === 'tup' ? 'cur' : ''}">${tr('SETUP_TILT_OPEN')}<b>${M.tup ? this.fmt(M.tup.final) : '—'}</b></div><div class="${T.sub === 'tdown' ? 'cur' : ''}">${tr('SETUP_TILT_CLOSE')}<b>${M.tdown ? this.fmt(M.tdown.final) : '—'}</b></div></div>`;
         if (T.sub === 'view') return `${cells}
-            <div class="setup-actions"><button type="button" line onclick="shadeSetup.go('tmanual')">${tr('SETUP_EDIT_TIMES')}</button><button type="button" onclick="shadeSetup.remeasure()">${tr('SETUP_REMEASURE')}</button></div>`;
+            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.go('tmanual')">${tr('SETUP_EDIT_TIMES')}</button><button class="btn" type="button" onclick="shadeSetup.remeasure()">${tr('SETUP_REMEASURE')}</button></div>`;
         if (T.sub === 'tmanual') return `
             <div class="setup-fields">${this.timeField('setupTiltUp', tr('SETUP_TILT_OPEN') + ' (s)', M.tup ? M.tup.final / 1000 : '')}${this.timeField('setupTiltDown', tr('SETUP_TILT_CLOSE') + ' (s)', M.tdown ? M.tdown.final / 1000 : '')}</div>
             <div class="setup-err" id="setupManErr"></div>
@@ -1381,13 +1381,13 @@ class ShadeSetup {
             <button type="button" class="setup-link setup-start" onclick="shadeSetup.runToManual()">${tr('SETUP_CAL_KNOWN_RUN')}</button>`;
         if (k) return `${cells}
             <div class="setup-marks"><p class="setup-p sub">${tr('CAL_ADJUST_INTRO')}</p>${this.rowAdj(tr('CAL_RESULT_LABEL'), 'final', k.final)}</div>
-            <div class="setup-actions"><button type="button" line onclick="shadeSetup.redo()">${tr('CAL_BTN_REDO')}</button><button type="button" onclick="shadeSetup.next()">${up ? this.t('SETUP_MEASURE_NEXT', { what: tr('SETUP_TILT_CLOSE').toLowerCase() }) : tr('SETUP_VALIDATE')}</button></div>`;
+            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.redo()">${tr('CAL_BTN_REDO')}</button><button class="btn" type="button" onclick="shadeSetup.next()">${up ? this.t('SETUP_MEASURE_NEXT', { what: tr('SETUP_TILT_CLOSE').toLowerCase() }) : tr('SETUP_VALIDATE')}</button></div>`;
         return `${cells}
             ${up ? `<p class="setup-p sub">${tr(integ ? 'SETUP_TILT_INTRO_INTEGRATED' : 'SETUP_TILT_INTRO')}</p>` : ''}
             <p class="setup-p">${instr}</p>
             ${this.chronoHtml(false)}
             ${s.err ? `<div class="setup-err">${s.err}</div>` : ''}
-            <div class="setup-actions"><button type="button" line onclick="shadeSetup.sendTilt('${up ? 'Down' : 'Up'}')">${tr(up ? 'CAL_TILT_UP_PREP' : 'CAL_TILT_DOWN_PREP')}</button><button type="button" onclick="shadeSetup.start()">${tr('BT_START')}</button></div>
+            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.sendTilt('${up ? 'Down' : 'Up'}')">${tr(up ? 'CAL_TILT_UP_PREP' : 'CAL_TILT_DOWN_PREP')}</button><button class="btn" type="button" onclick="shadeSetup.start()">${tr('BT_START')}</button></div>
             ${up ? `<button type="button" class="setup-link setup-start" onclick="shadeSetup.go('tmanual')">${tr('SETUP_CAL_KNOWN')}</button>` : ''}`;
     }
     tiltManual() {
@@ -1407,13 +1407,13 @@ class ShadeSetup {
             const sw = (key, lbl) => `<div class="uniRow"><div class="uniLeft"><div class="uniText"><div class="uniLabel">${tr(lbl)}</div><div class="uniStatus">${tr(lbl + '_DESC')}</div></div></div>
                 <div class="uniRight"><span class="gen-seg gen-seg-bool"><input type="checkbox" aria-label="${escAttr(tr(lbl))}"${s[key] ? ' checked' : ''} onchange="shadeSetup.s.${key} = this.checked"><span class="gen-seg-yes">${tr('BT_YES')}</span><span class="gen-seg-no">${tr('BT_NO')}</span></span></div></div>`;
             return `${sw('orderOpen', 'DEVICE_TILT_FIRST_ON_OPEN')}${sw('orderClose', 'DEVICE_TILT_FIRST_ON_CLOSE')}
-            <div class="setup-actions"><button type="button" line onclick="shadeSetup.go('open')">${tr('SETUP_RETEST')}</button><button type="button" onclick="shadeSetup.orderSave()">${tr('BT_SAVE')}</button></div>`;
+            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.go('open')">${tr('SETUP_RETEST')}</button><button class="btn" type="button" onclick="shadeSetup.orderSave()">${tr('BT_SAVE')}</button></div>`;
         }
         return `${open ? `<p class="setup-p sub">${tr('CAL_ORDER_INTRO')}</p>` : `<p class="setup-p sub">${tr('SETUP_ORDER_AGAIN')}</p>`}
             <p class="setup-p">${this.t('SETUP_ORDER_PRESS', { cmd: verb })}</p>
-            <div class="setup-actions"><button type="button" ${s.sent ? 'line' : ''} onclick="shadeSetup.cmd('${open ? 'Up' : 'Down'}')">${open ? '▲' : '▼'} ${verb}</button><button type="button" line onclick="shadeSetup.cmd('My')">■ ${tr('BT_STOP')}</button></div>
+            <div class="setup-actions"><button class="btn" type="button" ${s.sent ? 'line' : ''} onclick="shadeSetup.cmd('${open ? 'Up' : 'Down'}')">${open ? '▲' : '▼'} ${verb}</button><button class="btn" type="button" line onclick="shadeSetup.cmd('My')">■ ${tr('BT_STOP')}</button></div>
             ${s.sent ? `<p class="setup-p sub">${tr('SETUP_ORDER_Q')}</p>
-            <div class="setup-actions"><button type="button" line onclick="shadeSetup.order(true)">${tr('SETUP_ORDER_SLATS')}</button><button type="button" line onclick="shadeSetup.order(false)">${tr('SETUP_ORDER_TRAVEL')}</button></div>` : ''}`;
+            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.order(true)">${tr('SETUP_ORDER_SLATS')}</button><button class="btn" type="button" line onclick="shadeSetup.order(false)">${tr('SETUP_ORDER_TRAVEL')}</button></div>` : ''}`;
     }
     order(slatsFirst) {
         const s = this.s, T = s.tasks[s.cur];
@@ -1438,7 +1438,7 @@ class ShadeSetup {
         const useful = (s.shade.downTime || 0) - (s.shade.slackDown || 0);
         const timesOk = this.timesOk();
         const calIdx = s.tasks.findIndex(T => T.id === 'cal');
-        const needTimes = `<div class="setup-warn">${tr('SETUP_NEED_TIMES')}</div>${calIdx >= 0 ? `<div class="setup-actions"><button type="button" line onclick="shadeSetup.reopen(${calIdx})">${tr('SETUP_MEASURE_TIMES')}</button></div>` : ''}`;
+        const needTimes = `<div class="setup-warn">${tr('SETUP_NEED_TIMES')}</div>${calIdx >= 0 ? `<div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.reopen(${calIdx})">${tr('SETUP_MEASURE_TIMES')}</button></div>` : ''}`;
         const hasTilt = this.myHasTilt(), saveLbl = tr(hasTilt ? 'SETUP_SAVE_POSS' : 'SETUP_SAVE_POS');
         const slider = (val, fn, tilt) => `<div class="slider-wrapper${tilt ? ' tilt-slider' : ''}"><div class="slider-progress" style="width:${val}%;--pct:${val}"><div class="slider-thumb-line"></div></div><input type="range" class="md3-range-input" min="0" max="100" step="1" value="${val}" oninput="syncSliderProgress(this); shadeSetup.${fn}(this.value)"></div>`;
         const learned = `<div class="setup-okline"><svg><use href="#svg-check"></use></svg><span>${hasTilt ? this.t('SETUP_MY_SAVED_TILT', { pos: s.myPos, tilt: s.myTilt }) : this.t('SETUP_MY_SAVED', { pos: s.myPos })}</span><button type="button" class="setup-link" onclick="shadeSetup.myGo(null)">${tr('CAL_BTN_REDO')}</button></div>`;
@@ -1452,26 +1452,26 @@ class ShadeSetup {
             else if (s.myStep === 'learned') my = learned;
             else if (s.myStep === 'later') my = `<p class="setup-p sub">${tr('SETUP_MY_LATER_NOTE')} <button type="button" class="setup-link" onclick="shadeSetup.myGo(null)">${tr('SETUP_MY_LEARN_NOW')}</button></p>`;
             else if (!s.myStep) my = `<div class="setup-info">${tr('SETUP_MY_LEARN_INFO')}</div>
-                <div class="setup-actions"><button type="button" onclick="shadeSetup.myGo('open')">${tr('SETUP_MY_LEARN')}</button></div>
+                <div class="setup-actions"><button class="btn" type="button" onclick="shadeSetup.myGo('open')">${tr('SETUP_MY_LEARN')}</button></div>
                 <button type="button" class="setup-link setup-start" onclick="shadeSetup.myGo('later')">${tr('SETUP_LATER_SHORT')}</button>`;
             else if (s.myStep === 'open') my = `<p class="setup-p">${this.t('SETUP_MY_STEP1', { open: W.open })}</p>
-                <div class="setup-actions"><button type="button" ${s.sent ? 'line' : ''} onclick="shadeSetup.cmd('Up')">▲ ${W.up}</button></div>
-                ${s.sent ? `<div class="setup-actions"><button type="button" onclick="shadeSetup.myGo('ready')">${this.t('SETUP_IS_FULLY', { open: W.open })}</button></div>` : ''}`;
+                <div class="setup-actions"><button class="btn" type="button" ${s.sent ? 'line' : ''} onclick="shadeSetup.cmd('Up')">▲ ${W.up}</button></div>
+                ${s.sent ? `<div class="setup-actions"><button class="btn" type="button" onclick="shadeSetup.myGo('ready')">${this.t('SETUP_IS_FULLY', { open: W.open })}</button></div>` : ''}`;
             else if (s.myStep === 'ready' || s.myStep === 'run') {
                 const run = !!s.timer;
                 my = `<p class="setup-p">${tr('SETUP_MY_STEP2')}</p>
                 <p class="setup-p sub setup-why"><i>${tr('SETUP_MY_WHY')}</i></p>
                 ${this.chronoHtml(run)}
-                ${run ? `<button type="button" class="btn-success" onclick="shadeSetup.myStop()">${tr('SETUP_STOPPED')}</button>` : `<div class="setup-actions"><button type="button" onclick="shadeSetup.myStart()">■ My</button></div>`}`;
+                ${run ? `<button type="button" class="btn-success" onclick="shadeSetup.myStop()">${tr('SETUP_STOPPED')}</button>` : `<div class="setup-actions"><button class="btn" type="button" onclick="shadeSetup.myStart()">■ My</button></div>`}`;
             }
             else if (s.myStep === 'res') my = `${s.myWarn ? `<div class="setup-warn">${s.myWarn}</div>` : ''}
                 <div class="setup-mypos"><div class="setup-mybar"><span style="width:${s.myPos}%"></span></div>${ends}
                 <div class="setup-mrow"><span>${tr('SETUP_FAV_POS')}</span><span class="setup-adj">
-                <button type="button" line onclick="shadeSetup.myAdj(-1)"><svg><use href="#svg-min"></use></svg></button><b>${s.myPos} %</b>
-                <button type="button" line onclick="shadeSetup.myAdj(1)"><svg><use href="#svg-add"></use></svg></button></span></div></div>
+                <button class="btn" type="button" line onclick="shadeSetup.myAdj(-1)"><svg><use href="#svg-min"></use></svg></button><b>${s.myPos} %</b>
+                <button class="btn" type="button" line onclick="shadeSetup.myAdj(1)"><svg><use href="#svg-add"></use></svg></button></span></div></div>
                 <p class="setup-p sub">${this.t('SETUP_MY_CALC', { raw: this.fmt(s.myRaw), react: this.fmt(SETUP_REACT_MS), t: this.fmt(s.myEl), useful: this.fmt(useful), what: W.downN })}</p>
                 ${tiltRow ? `${tiltRow}<p class="setup-p sub">${tr('SETUP_MY_TILT_HINT')}</p>` : ''}
-                <div class="setup-actions"><button type="button" line onclick="shadeSetup.myGo('open')">${tr('CAL_BTN_REDO')}</button><button type="button" onclick="shadeSetup.myLearn()">${saveLbl}</button></div>`;
+                <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.myGo('open')">${tr('CAL_BTN_REDO')}</button><button class="btn" type="button" onclick="shadeSetup.myLearn()">${saveLbl}</button></div>`;
         }
         if (s.my === 'non') {
             const desc = { motor: 'SETUP_MY_ON_MOTOR_DESC', sim: 'SETUP_MY_SIMULATE_DESC' }[s.myMode];
@@ -1484,11 +1484,11 @@ class ShadeSetup {
                 else {
                     my += `<div class="setup-mypos"><div class="setup-mrow"><span>${tr('SETUP_FAV_POS')}</span><b id="setupMyT">${s.myTarget} %</b></div>
                         ${slider(s.myTarget, 'myTargetInput', false)}${ends}</div>${tiltRow}`;
-                    if (s.myMode === 'sim') my += `<div class="setup-actions"><button type="button" onclick="shadeSetup.mySim()">${saveLbl}</button></div>`;
+                    if (s.myMode === 'sim') my += `<div class="setup-actions"><button class="btn" type="button" onclick="shadeSetup.mySim()">${saveLbl}</button></div>`;
                     else if (s.myStep === 'prog') my += `<p class="setup-p">${this.t('SETUP_MY_PROG_Q', { pos: s.myTarget })}</p>
-                        <div class="setup-actions"><button type="button" line onclick="shadeSetup.myGo(null)">${tr('SETUP_RETRY_NO')}</button><button type="button" class="btn-success" onclick="shadeSetup.myDone(${s.myTarget})">${tr('BT_YES')}</button></div>`;
+                        <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.myGo(null)">${tr('SETUP_RETRY_NO')}</button><button type="button" class="btn-success" onclick="shadeSetup.myDone(${s.myTarget})">${tr('BT_YES')}</button></div>`;
                     else my += `<p class="setup-p sub">${tr('SETUP_MY_PROG_NOTE')}</p>
-                        <div class="setup-actions"><button type="button" onclick="shadeSetup.myProg()">${tr('SETUP_MY_PROG')}</button></div>`;
+                        <div class="setup-actions"><button class="btn" type="button" onclick="shadeSetup.myProg()">${tr('SETUP_MY_PROG')}</button></div>`;
                 }
             }
         }
@@ -1500,7 +1500,7 @@ class ShadeSetup {
             <p class="setup-p sub">${tr('SETUP_MY_DESC')}</p>${myReady ? '' : req}
             <div class="setup-chips">${chip('my', 'oui', tr('BT_YES'))}${chip('my', 'non', tr('BT_NO'))}${chip('my', 'nsp', tr('SETUP_DONT_KNOW'))}</div>
             ${s.my === 'nsp' ? `<p class="setup-p sub">${tr('SETUP_MY_CHECK')}</p>
-                <div class="setup-actions"><button type="button" line onclick="shadeSetup.cmd('My')">■ My</button></div>
+                <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.cmd('My')">■ My</button></div>
                 <div class="setup-chips">${chip('my', 'oui', tr('SETUP_MY_WENT'))}${chip('my', 'non', tr('SETUP_MY_STILL'))}</div>` : ''}
             ${my}</div>`;
         if (s.myOnly) return h;

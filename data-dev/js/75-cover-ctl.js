@@ -147,7 +147,7 @@ const coverCtl = {
         const start = idx >= 0 ? list[idx] : t ? sh.tiltPosition : sh.position;
         const p = ui.dialog({
             level: 'info', icon: 'svg-favori', title: tr(idx < 0 ? 'CARD_FAV_NEW' : 'CARD_FAV_CHANGE'), desc: escHtml(tr(t ? 'OPT_PAGE_TILT' : 'IS_POSITION')),
-            html: `<div class="cover-fav-input"><button type="button" data-step="-5" aria-label="-5">−</button><label><input id="${fid}" type="number" min="0" max="100" step="1" inputmode="numeric" value="${start}"><span>%</span></label><button type="button" data-step="5" aria-label="+5">+</button></div>`,
+            html: `<div class="cover-fav-input"><button class="btn" type="button" data-step="-5" aria-label="-5">−</button><label><input id="${fid}" type="number" min="0" max="100" step="1" inputmode="numeric" value="${start}"><span>%</span></label><button class="btn" type="button" data-step="5" aria-label="+5">+</button></div>`,
             buttons: [{ id: 'cancel', label: tr('BT_CANCEL') }, { id: 'ok', label: tr('BT_SAVE'), kind: 'primary' }],
             onConfirm: async () => {
                 const raw = inp.value.trim(), v = Math.round(+raw);
