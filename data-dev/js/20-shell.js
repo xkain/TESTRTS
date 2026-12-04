@@ -1076,7 +1076,7 @@ const mobileNav = {
         });
     },
     addMenu() {
-        // La tuile ouvre la liste, le rond « + » ajoute : deux boutons frères, pas imbriqués.
+        // La tuile ajoute, le crayon ouvre la liste : deux boutons frères, pas imbriqués.
         const KINDS = [
             ['shade', 'svg-indicShutter', 'SUBTAB_DEVICES', 'BT_ADD_DEVICE', 'divSomfyMotors'],
             ['group', 'svg-group', 'SUBTAB_GROUPS', 'BT_ADD_GROUP', 'divSomfyGroups'],
@@ -1085,13 +1085,14 @@ const mobileNav = {
         ];
         const tile = ([kind, icon, title, addKey, page]) => {
             const n = somfy._cfgUsed(kind), max = somfy._cfgConf(kind).max;
-            const cap = max ? `${n} ${tr('LIST_CAP_OF').replace('{MAX}', max)}` : `${n}`;
-            return `<div class="add-tile add-tile-${kind}"><button type="button" class="set-tile" data-page="${page}"><span class="set-tile-icon"><svg><use href="#${icon}"></use></svg></span><b>${tr(title)}<svg><use href="#svg-arrowRight"></use></svg></b><span class="set-tile-val">${cap}</span></button>`
-                + `<button type="button" class="add-tile-plus" data-add="${kind}" aria-label="${tr(addKey)}" title="${tr(addKey)}"${max && n >= max ? ' disabled' : ''}><svg><use href="#svg-add"></use></svg></button></div>`;
+            const full = max && n >= max;
+            const cap = (max ? `${n} ${tr('LIST_CAP_OF').replace('{MAX}', max)}` : `${n}`) + (full ? ` · ${tr('HAB_FULL')}` : '');
+            return `<div class="add-tile add-tile-${kind}"><button type="button" class="set-tile" data-add="${kind}" title="${tr(addKey)}"${full ? ' disabled' : ''}><span class="set-tile-icon"><svg><use href="#${icon}"></use></svg><i><svg><use href="#svg-add"></use></svg></i></span><b>${tr(title)}</b><span class="set-tile-val">${cap}</span></button>`
+                + `<button type="button" class="add-tile-edit" data-page="${page}" aria-label="${tr(title)}" title="${tr(title)}"><svg><use href="#svg-edit"></use></svg></button></div>`;
         };
         const div = document.createElement('div');
         div.className = 'modal-overlay is-panel';
-        div.innerHTML = `<div class="message-content">${panelHead({ icon: 'svg-add', title: tr('DASH_ADD_MENU_TITLE'), desc: tr('DASH_ADD_MENU_DESC'), close: true, center: true })}
+        div.innerHTML = `<div class="message-content">${panelHead({ icon: 'svg-add', obj: 'creer', title: tr('DASH_ADD_MENU_TITLE'), desc: tr('DASH_ADD_MENU_DESC'), close: true, center: true })}
             <div class="side-panel-body"><div class="set-grid add-grid">${KINDS.map(tile).join('')}</div></div></div>`;
         div.addEventListener('click', (e) => {
             const add = e.target.closest('[data-add]');

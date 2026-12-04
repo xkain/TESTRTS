@@ -3408,6 +3408,25 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 /* =======================================================================
  *  MENU « + » DE LA MAISON (mobileNav.addMenu, 20-shell.js)
  *  ======================================================================= */
+.side-panel-head:has(> .hero-media[data-obj="creer"]) {
+    isolation: isolate;
+}
+.side-panel-head > .hero-media[data-obj="creer"] {
+    position: relative;
+    box-shadow: none;
+}
+.side-panel-head > .hero-media[data-obj="creer"]::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -4px;
+    border-radius: 50%;
+    background: conic-gradient(from -45deg,
+        color-mix(in srgb, var(--cat-equipement), #ffffff 25%) 0 90deg,
+        color-mix(in srgb, var(--cat-groupe), #ffffff 25%) 90deg 180deg,
+        color-mix(in srgb, var(--cat-planning), #ffffff 25%) 180deg 270deg,
+        color-mix(in srgb, var(--cat-piece), #ffffff 25%) 270deg 360deg);
+}
 .add-tile {
     position: relative;
     display: flex;
@@ -3423,43 +3442,77 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     align-items: flex-start;
     text-align: left;
 }
+.add-tile .set-tile:hover {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--cat-c) 55%, transparent);
+}
+.add-tile .set-tile:disabled {
+    opacity: .5;
+    box-shadow: none;
+    cursor: default;
+}
 .add-tile .set-tile b {
-    display: flex;
-    align-items: center;
-    gap: 2px;
     font-size: 14px;
 }
-.add-tile .set-tile b svg {
-    flex: none;
-    width: 14px;
-    height: 14px;
-    fill: var(--text-3);
+.add-tile-shade { --cat: var(--cat-equipement); }
+.add-tile-group { --cat: var(--cat-groupe); }
+.add-tile-room { --cat: var(--cat-piece); }
+.add-tile-schedule { --cat: var(--cat-planning); }
+.add-tile { --cat-c: var(--cat); }
+:root[data-theme="dark"] .add-tile { --cat-c: color-mix(in srgb, var(--cat), #ffffff 45%); --cat-c: oklch(from var(--cat) max(l, 0.72) c h); }
+.add-tile .set-tile-icon {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--cat-c) 15%, var(--surface));
+    color: var(--cat-c);
 }
-.add-tile-plus {
+.add-tile .set-tile-icon svg {
+    width: 22px;
+    height: 22px;
+}
+.add-tile .set-tile-icon i {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--cat-c);
+    color: #fff;
+    box-shadow: 0 0 0 2px var(--surface);
+}
+:root[data-theme="dark"] .add-tile .set-tile-icon i { color: #12161c; }
+.add-tile .set-tile-icon i svg {
+    width: 13px;
+    height: 13px;
+}
+.add-tile-edit {
     position: absolute;
     top: 10px;
     right: 10px;
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     margin: 0;
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: var(--accent);
-    color: var(--on-fill-text);
+    background: var(--surface-2);
+    color: var(--text-2);
     cursor: pointer;
 }
-.add-tile-plus svg {
-    width: 20px;
-    height: 20px;
-    fill: currentColor;
+.add-tile-edit:hover {
+    background: color-mix(in srgb, var(--text) 12%, var(--surface));
+    color: var(--text);
 }
-.add-tile-plus:disabled {
-    background: var(--surface-2);
-    color: var(--text-3);
-    cursor: default;
+.add-tile-edit svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
 }
 
 /* =======================================================================

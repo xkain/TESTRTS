@@ -142,7 +142,7 @@
 "INDEX_PAGE_DASHBOARD": "PAGE DASHBOARD",
     "DASH_HOUSE_TITLE": "Casa",
     "DASH_ADD_MENU_TITLE": "Crear y gestionar",
-    "DASH_ADD_MENU_DESC": "Pulse un mosaico para abrir la lista, «+» para añadir.",
+    "DASH_ADD_MENU_DESC": "Pulse un mosaico para añadir, el lápiz para abrir la lista.",
     "DASH_ALL_ROOMS": "Todas las estancias",
     "DASH_SHOW_ALL": "Mostrar todo",
     "DASH_HOUSE_ALL": "Toda la casa",
