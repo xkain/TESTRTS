@@ -2234,10 +2234,6 @@
                     <div class="dash-rooms-head">
                         <div class="dash-rooms-title" tr="DASH_HOUSE_TITLE">Maison</div>
                         <button type="button" class="dash-tool-btn" onclick="mobileNav.addMenu();" tr="BT_ADD" title=""><svg><use href="#svg-add"></use></svg></button>
-                        <div class="dash-tools">
-                            <button type="button" class="dash-tool-btn" onclick="somfy.openDashOrder();" tr="BT_CUSTOMIZE" title=""><svg><use href="#svg-edit"></use></svg></button>
-                            <button type="button" class="dash-tool-btn" onclick="openPageHelp();" tr="HELP_THIS_PAGE" title=""><svg><use href="#svg-navHelp"></use></svg></button>
-                        </div>
                     </div>
                     <div class="dash-house is-active" onclick="if (!event.target.closest('button')) somfy.selectRoom(0);">
                         <div class="dash-house-txt"><b tr="DASH_ALL">Tout</b><span class="dash-house-sum"></span></div>
@@ -2252,7 +2248,11 @@
                         <div class="room-nav-container">
                             <div id="divRoomSelector" class="room-selector" data-roomid="0"></div>
                         </div>
-                        <button type="button" class="dash-rooms-more" onclick="somfy.openRoomSheet();" tr="DASH_ALL_ROOMS" title=""><svg><use href="#svg-menuVertical"></use></svg></button>
+                        <button type="button" class="dash-rooms-more" onclick="somfy.openRoomSheet();" tr="DASH_ALL_ROOMS" title=""><svg><use href="#svg-navRoom"></use></svg></button>
+                    </div>
+                    <div class="dash-tools">
+                        <button type="button" class="dash-tool-btn" onclick="somfy.openDashOrder();" tr="BT_CUSTOMIZE" title=""><svg><use href="#svg-edit"></use></svg><span class="dash-tool-lbl" tr="BT_CUSTOMIZE"></span></button>
+                        <button type="button" class="dash-tool-btn" onclick="openPageHelp();" tr="HELP_THIS_PAGE" title=""><svg><use href="#svg-navHelp"></use></svg><span class="dash-tool-lbl" tr="HELP_THIS_PAGE"></span></button>
                     </div>
                 </aside>
                 <div class="dash-main">
@@ -2295,6 +2295,7 @@
                         </div>
                         <div id="divGroupControls"></div>
                         <button type="button" class="column-hidden-toggle" data-col="group" hidden onclick="somfy.openDashOrder();"><svg><use href="#svg-eyeOff"></use></svg><span></span></button>
+                        <div class="dash-foot"><button type="button" class="dash-foot-btn" onclick="openPageHelp();"><svg><use href="#svg-navHelp"></use></svg><span tr="HELP_THIS_PAGE"></span></button></div>
                     </section>
 
                     <!-- SECTION DROITE : ÉQUIPEMENTS -->
@@ -2306,6 +2307,7 @@
                         </div>
                         <div id="divShadeControls"></div>
                         <button type="button" class="column-hidden-toggle" data-col="shade" hidden onclick="somfy.openDashOrder();"><svg><use href="#svg-eyeOff"></use></svg><span></span></button>
+                        <div class="dash-foot"><button type="button" class="dash-foot-btn" onclick="openPageHelp();"><svg><use href="#svg-navHelp"></use></svg><span tr="HELP_THIS_PAGE"></span></button></div>
                     </section>
 
                 </div>

@@ -5654,6 +5654,7 @@ input.gen-input.mqtt-mono {
 #divHomePnl .dash-tool-btn { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: var(--r-2); background: var(--surface); color: var(--text); }
 #divHomePnl .dash-tool-btn:hover { background: var(--surface-2); color: var(--text); }
 #divHomePnl .dash-tool-btn svg { width: 18px; height: 18px; }
+#divHomePnl .dash-tool-lbl { display: none; }
 #divHomePnl .dash-house { display: flex; align-items: center; gap: 12px; min-width: 0; }
 #divHomePnl .dash-house-txt { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 #divHomePnl .dash-house-txt b { font-size: .95em; font-weight: 800; color: var(--color-text-main); }
@@ -5720,9 +5721,10 @@ body.dash-house-off .mobile-house { display: none !important; }
     #divHomePnl .dash-rooms { gap: 14px; padding: 28px 22px; overflow-y: auto; background: var(--color-bg-surface-1); }
     #divHomePnl .dash-rooms-title { font-size: 1.7em; }
     #divHomePnl .dash-tool-btn { width: 32px; height: 32px; }
-    #divHomePnl:not(.no-rooms) { position: relative; }
-    #divHomePnl:not(.no-rooms) .dash-tools { position: absolute; top: 28px; right: 28px; z-index: 2; gap: 6px; }
-    #divHomePnl:not(.no-rooms) .dash-tools .dash-tool-btn { width: 36px; height: 36px; }
+    #divHomePnl:not(.no-rooms) .dash-tools { flex-direction: column; gap: 2px; margin-top: auto; padding-top: 12px; }
+    #divHomePnl:not(.no-rooms) .dash-tools .dash-tool-btn { display: flex; justify-content: flex-start; gap: 12px; width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: var(--color-text-secondary); font-size: .9em; font-weight: 600; }
+    #divHomePnl:not(.no-rooms) .dash-tools .dash-tool-btn:hover { background: color-mix(in srgb, var(--color-text-main) 5%, transparent); color: var(--color-text-main); }
+    #divHomePnl:not(.no-rooms) .dash-tool-lbl { display: inline; }
     #divHomePnl:not(.no-rooms) :is(.dash-rooms, .dash-rooms-head) { display: flex; }
     #divHomePnl:not(.no-rooms) .dash-rooms { align-items: stretch; }
     #divHomePnl:not(.no-rooms) .dash-house .dash-house-sum { margin-top: -10px; }
@@ -5998,10 +6000,22 @@ body.dash-house-off .mobile-house { display: none !important; }
     #divHomePnl .card-sheet-body { flex: 1 1 auto !important; }
 }
 #divHomePnl :is(.somfyShadeCtl, .somfyGroupCtl).card-hidden { display: none; }
+#divHomePnl .dash-foot { display: none; }
 @media (max-width: 767px) {
     #divHomePnl .dash-rooms { padding-top: 10px; }
     #divHomePnl .dash-rooms-head,
-    #divHomePnl .dash-house { display: none; }
+    #divHomePnl .dash-house,
+    #divHomePnl .dash-tools { display: none; }
+    #divHomePnl:not(.dash-mlist) .dashboard-column { overflow-y: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to bottom, transparent, black 12px); mask-image: linear-gradient(to bottom, transparent, black 12px); }
+    #divHomePnl:not(.dash-mlist) :is(#divShadeControls, #divGroupControls) { flex: 1 0 auto; overflow: visible !important; padding-bottom: 8px !important; -webkit-mask-image: none; mask-image: none; }
+    #divHomePnl .dash-foot { display: flex; flex: none; justify-content: center; margin-top: auto; padding: 18px 0 8px; }
+    #divHomePnl.dash-mlist:not(.reverse-columns):not(.no-shades) .column-groups .dash-foot,
+    #divHomePnl.dash-mlist.reverse-columns:not(.no-groups) .column-shades .dash-foot { display: none; }
+    #divHomePnl.dash-mlist:not(.reverse-columns) .column-shades,
+    #divHomePnl.dash-mlist.reverse-columns .column-groups { flex: 1 0 auto; }
+    #divHomePnl .dash-foot-btn { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: transparent; color: var(--color-text-secondary); font-size: .85em; font-weight: 600; }
+    #divHomePnl .dash-foot-btn:hover { background: color-mix(in srgb, var(--color-text-main) 5%, transparent); color: var(--color-text-main); }
+    #divHomePnl .dash-foot-btn svg { width: 18px; height: 18px; }
 }
 /* =======================================================================
  *  PAGES SOMFY - LISTES (Équipements, Groupes, Pièces, Plannings, maquette A2)
