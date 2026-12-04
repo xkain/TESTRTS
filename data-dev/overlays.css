@@ -1384,15 +1384,21 @@ button[line].fw-sidebar-button:hover {
 .room-sheet .side-panel-body { gap: 0; padding-top: 0; }
 .room-sheet-row { display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 0; border-radius: var(--r-2); }
 .room-sheet-row + .room-sheet-row { border-top: 1px solid var(--divider); }
-.room-sheet-row.is-active { background: var(--on-fill); }
-.room-sheet-row.is-active .room-sheet-name { color: var(--on-fill-text); }
+.room-sheet-row.is-active { background: color-mix(in srgb, var(--color-accent) 12%, transparent); }
+:root[data-theme="dark"] .room-sheet-row.is-active { background: color-mix(in srgb, var(--color-accent) 24%, transparent); }
+.room-sheet-row.is-active .room-sheet-name { color: var(--color-accent); }
+:root[data-theme="dark"] .room-sheet-row.is-active .room-sheet-name { color: color-mix(in srgb, var(--color-accent), #fff 35%); }
 .room-sheet-name { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; margin: 0; padding: 10px 12px; border: 0; background: transparent; color: var(--text); text-align: left; text-transform: none; letter-spacing: normal; }
 .room-sheet-name:hover { background: transparent; color: inherit; }
 .room-sheet-name b { max-width: 100%; overflow: hidden; font-size: var(--fs-3); text-overflow: ellipsis; white-space: nowrap; }
 .room-sheet-name small { font-size: var(--fs-1); font-weight: 400; opacity: .75; }
 .room-sheet-name small.is-moving { color: var(--accent); font-weight: 700; opacity: 1; }
 .room-sheet-row.is-active .room-sheet-name small.is-moving { color: inherit; }
-.room-sheet .cmd-seg-btn { width: 40px; }
+.room-sheet .cmd-seg { gap: 6px; color: var(--color-text-main); }
+.room-sheet .cmd-seg-btn { width: 42px; border-radius: 10px; background: #fff; box-shadow: 0 1px 2px rgb(16 20 28 / .18), 0 0 0 1px rgb(16 20 28 / .06); }
+:root[data-theme="dark"] .room-sheet .cmd-seg-btn { background: color-mix(in srgb, #fff 12%, transparent); box-shadow: 0 1px 2px rgb(0 0 0 / .5); }
+:root .room-sheet .cmd-seg-btn.is-moving { background: var(--color-accent); color: #fff; }
+.room-sheet .cmd-seg-btn svg { width: 18px; height: 18px; }
 
 /* =======================================================================
  *  FENÊTRES DE LIAISON D'UNE TÉLÉCOMMANDE (#divLinkListener, #divLinkRepeater, 70-somfy.js)

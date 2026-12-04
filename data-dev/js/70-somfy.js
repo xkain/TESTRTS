@@ -1167,16 +1167,16 @@ class Somfy {
             const moving = all.filter(isMoving).length;
             const sum = moving ? `<small class="is-moving">${tr('IS_SUMMARY_MOVING').replace('{n}', moving)}</small>`
                 : `<small>${positioned.length ? tr('IS_SUMMARY_OPEN').replace('{n}', open).replace('{t}', positioned.length) : ''}</small>`;
-            const cmds = id !== 0 && this.houseShades().filter(sh => sh.roomId === id).length > 1 ? this.cmdSegHtml(id, moving > 0) : '';
+            const cmds = id !== 0 && this.houseShades().filter(sh => sh.roomId === id).length ? this.cmdSegHtml(id, moving > 0) : '';
             return `<div class="room-sheet-row${id === active ? ' is-active' : ''}"><button type="button" class="room-sheet-name" data-close onclick="somfy.selectRoom(${id});"><b>${escHtml(name)}</b>${sum}</button>${cmds}</div>`;
         };
-        return row(0, tr('DASH_HOUSE_ALL')) + _rooms.filter(r => r.roomId !== 0).map(r => row(r.roomId, r.name)).join('');
+        return row(0, tr('DASH_SHOW_ALL')) + _rooms.filter(r => r.roomId !== 0).map(r => row(r.roomId, r.name)).join('');
     }
     openRoomSheet() {
         const div = document.createElement('div');
         div.className = 'side-panel-overlay room-sheet';
         div.innerHTML = `<aside class="side-panel" role="dialog" aria-modal="true" aria-labelledby="roomSheetTitle">
-        ${panelHead({ icon: 'svg-navRoom', id: 'roomSheetTitle', title: tr('DASH_ALL_ROOMS'), close: true })}
+        ${panelHead({ icon: 'svg-navRoom', obj: 'piece', id: 'roomSheetTitle', title: tr('DASH_ALL_ROOMS'), close: true })}
         <div class="side-panel-body">${this.roomSheetRows()}</div>
         </aside>`;
         this._roomSheet = div;
