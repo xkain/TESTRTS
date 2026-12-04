@@ -5779,7 +5779,9 @@ body.dash-house-off .mobile-house { display: none !important; }
     #divHomePnl .dash-rooms-title { grid-column: 1; grid-row: 1; }
     #divHomePnl .dash-house-txt b { display: none; }
     #divHomePnl .dash-house .dash-house-sum { grid-column: 2; grid-row: 1; margin-top: 4px; color: var(--color-text-secondary); font-size: .9em; font-weight: 600; opacity: 1; }
-    #divHomePnl .dash-tool-btn:nth-of-type(1) { grid-column: 3; grid-row: 1; }
+    #divHomePnl .dash-tool-btn:nth-of-type(1) { grid-column: 3; grid-row: 1; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--color-accent); color: #fff; box-shadow: 0 4px 12px -2px color-mix(in srgb, var(--color-accent) 45%, transparent); }
+    #divHomePnl .dash-tool-btn:nth-of-type(1):hover { background: color-mix(in srgb, var(--color-accent), #000 12%); color: #fff; }
+    #divHomePnl .dash-tool-btn:nth-of-type(1) svg { width: 22px; height: 22px; }
     #divHomePnl .dash-tool-btn:nth-of-type(2) { grid-column: 4; grid-row: 1; }
     #divHomePnl .dash-house .cmd-seg { grid-column: 1 / -1; grid-row: 2; justify-self: start; width: 270px; height: 40px; gap: 6px; color: var(--color-text-main); }
     #divHomePnl .dash-house .cmd-seg-btn { display: flex; flex: 1; align-items: center; justify-content: center; gap: 4px; width: auto; height: 40px; border-radius: 11px; background: #fff; box-shadow: 0 1px 2px rgb(16 20 28 / .18), 0 0 0 1px rgb(16 20 28 / .06); font-size: .78em; font-weight: 700; text-transform: none; letter-spacing: normal; }
@@ -5800,6 +5802,8 @@ body.dash-house-off .mobile-house { display: none !important; }
     #divHomePnl:not(.no-rooms) .dash-rooms { align-items: stretch; }
     #divHomePnl:not(.no-rooms) .dash-house .dash-house-sum { margin-top: -10px; }
     #divHomePnl:not(.no-rooms) .dash-house .cmd-seg { width: 100%; margin-bottom: 4px; }
+    #divHomePnl:not(.no-rooms) .dash-house-lbl { display: none; }
+    #divHomePnl:not(.no-rooms) .dash-house .cmd-seg-btn svg { width: 20px; height: 20px; }
     #divHomePnl:not(.no-rooms) .dash-rooms-label { --cat: var(--cat-piece); display: flex; align-items: center; gap: 10px; margin: 10px 0 2px 5px; color: var(--color-text-main); font-size: 1.05rem; font-weight: 750; }
     #divHomePnl .dash-rooms-count { color: var(--color-text-secondary); font-size: .82rem; font-weight: 600; }
     #divHomePnl.no-rooms { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
