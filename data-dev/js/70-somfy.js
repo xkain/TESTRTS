@@ -2153,9 +2153,9 @@ class Somfy {
         <div class="message-content vr-overlay-content" role="dialog" aria-modal="true">
         ${panelHead({ icon: info.type === 'group' ? 'svg-group' : 'svg-remote', obj: info.type === 'group' ? 'groupe' : 'equipement', title: '', desc: ' ', close: true })}
         <div class="overlay-scroll-content"></div>
-        <nav class="vr-tabs">
-        <button type="button" class="vr-tab" data-view="remote" aria-pressed="true" onclick="somfy.setVRView('remote');"><svg><use href="#svg-remote"></use></svg><span>${tr('SUBTAB_VIRTUAL_REMOTE_S')}</span></button>
-        <button type="button" class="vr-tab" data-view="adv" aria-pressed="false" onclick="somfy.setVRView('adv');"><svg><use href="#svg-tabSettings"></use></svg><span>${tr('VR_VIEW_ADV')}</span></button>
+        <nav class="gen-tabs vr-tabs" role="tablist">
+        <button type="button" class="gen-tab selected" role="tab" aria-selected="true" data-view="remote" onclick="somfy.setVRView('remote');"><svg><use href="#svg-remote"></use></svg><span>${tr('SUBTAB_VIRTUAL_REMOTE_S')}</span></button>
+        <button type="button" class="gen-tab" role="tab" aria-selected="false" data-view="adv" onclick="somfy.setVRView('adv');"><svg><use href="#svg-tabSettings"></use></svg><span>${tr('VR_VIEW_ADV')}</span></button>
         </nav>
         </div>`;
         // Le nom de la cible est posé en textContent et non injecté dans le gabarit : c'est la
@@ -2179,6 +2179,7 @@ class Somfy {
         });
         obs.observe(get('divContainer'), { childList: true });
         shOverlay(div);
+        genTabsSync(div.querySelector('.vr-tabs'));
     }
     setVRView(view) {
         const ov = document.querySelector('.vr-overlay');
@@ -2186,7 +2187,11 @@ class Somfy {
         ov.setAttribute('data-view', view);
         ov.classList.toggle('genmod-overlay', view === 'adv');
         ov.classList.toggle('is-panel', view === 'remote');
-        ov.querySelectorAll('.vr-tab').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view ? 'true' : 'false'));
+        ov.querySelectorAll('.vr-tabs .gen-tab').forEach(b => {
+            b.classList.toggle('selected', b.dataset.view === view);
+            b.setAttribute('aria-selected', b.dataset.view === view);
+        });
+        genTabsSync(ov.querySelector('.vr-tabs'));
         const body = ov.querySelector('.overlay-scroll-content');
         if (body) body.scrollTop = 0;
     }

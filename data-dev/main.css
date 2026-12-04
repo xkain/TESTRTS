@@ -2990,10 +2990,6 @@ html[data-feedback-commands="off"] .rcpack [data-press] { display: none; }
 .vr-overlay .hero-media.pulse { animation: vrBadgePing 0.6s ease-out; }
 .vr-overlay[data-view="adv"] .vr-overlay-content { max-width: 480px; max-height: 92vh; max-height: 92dvh; text-align: left; }
 .vr-overlay .overlay-scroll-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
-.vr-tabs { flex: none; display: flex; gap: 4px; padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-border); }
-.vr-tab { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 7px; width: auto; min-width: 0; min-height: 44px; margin: 0; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--color-text-secondary); font-size: 0.85em; font-weight: 600; text-transform: none; letter-spacing: normal; cursor: pointer; }
-.vr-tab svg { width: 18px; height: 18px; fill: currentColor; }
-.vr-tab[aria-pressed="true"] { color: var(--color-accent); }
 /* Rien d'avancé pour un équipement à impulsion ni pour un contact sec : pas d'onglets du tout. */
 .vr-overlay:has(#divVRContent:is([data-kind="impulse"], [data-drycontact="yes"])) .vr-tabs { display: none; }
 .vr-overlay[data-view="remote"] .vr-adv { display: none; }
@@ -3013,18 +3009,15 @@ html[data-feedback-commands="off"] .rcpack [data-press] { display: none; }
     .vr-overlay[data-view="adv"] .side-panel-head .hero-media { display: none; }
     .vr-overlay[data-view="adv"] .side-panel-head h2 { font-size: 1.375em; letter-spacing: -0.01em; }
     .vr-overlay[data-view="adv"] .side-panel-desc { align-self: flex-start; margin-top: 8px; padding: 5px 11px; border-radius: 999px; background: var(--surface-2); font-size: var(--fs-1); font-weight: 700; color: var(--text-2); }
-    .vr-overlay[data-view="adv"] .vr-tabs { grid-row: 2; order: 0; justify-self: stretch; margin: 0; padding: 0 22px 14px 28px; border: 0; border-bottom: 1px solid var(--divider); border-radius: 0; }
-    .vr-overlay[data-view="adv"] .vr-tab { flex: 0 1 180px; background: var(--surface-2); }
-    .vr-overlay[data-view="adv"] .vr-tab[aria-pressed="true"] { background: var(--text); color: var(--surface); }
+    .vr-overlay[data-view="adv"] .vr-tabs { grid-row: 2; padding: 0 22px 0 28px; }
     .vr-overlay[data-view="adv"] .vr-adv { grid-row: 3; min-height: 0; overflow-y: auto; padding: 18px 28px 24px; }
     .vr-overlay[data-view="adv"] .vr-hold-hint { grid-row: 4; padding: 12px 28px; border-top: 1px solid var(--divider); border-radius: 0 0 var(--r-5) 0; }
 }
 /* Ordinateur : onglets en pilule sous l'en-tête (la vue « Télécommande » est un Panneau, overlays.css). */
-@media (min-width: 1001px) {
-    .vr-tabs { order: 1; margin: 0 16px 6px; padding: 4px; border: 0; border-radius: 999px; background: var(--color-bg-card); }
-    .vr-overlay[data-view="adv"] .vr-tabs { max-width: 360px; background: var(--color-bg-row); }
+@media (min-width: 768px) {
+    .vr-overlay .vr-tabs { --gb-px: 22px; position: static; order: 1; margin: 0; padding: 0 22px; }
     .vr-overlay .overlay-scroll-content { order: 2; }
-    .vr-tab[aria-pressed="true"] { background: var(--color-text-main); color: var(--color-bg-card); }
+    .vr-tabs .gen-tab svg { display: none; }
 }
 @media (max-width: 999px) {
     .modal-overlay.vr-overlay.genmod-overlay { align-items: center; }
@@ -3032,6 +3025,12 @@ html[data-feedback-commands="off"] .rcpack [data-press] { display: none; }
 }
 @media (max-width: 767px) {
     .modal-overlay.vr-overlay.genmod-overlay { align-items: flex-end; }
+    .vr-overlay .vr-tabs { position: static; flex-direction: row; margin: 0; padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-border); background: none; overflow: visible; }
+    .vr-overlay .vr-tabs .gen-tabs-names { flex: 1; gap: 4px; max-height: none; }
+    .vr-overlay .vr-tabs .gen-tab { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 10px; color: var(--color-text-secondary); font-size: 0.85em; font-weight: 600; }
+    .vr-overlay .vr-tabs .gen-tab svg { width: 18px; height: 18px; fill: currentColor; }
+    .vr-overlay .vr-tabs .gen-tab.selected { color: var(--color-accent); }
+    .vr-overlay .vr-tabs .gen-tabs-bar { display: none; }
 }
 
 /* -----------------------------------------------------------------------
