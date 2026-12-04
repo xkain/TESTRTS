@@ -86,16 +86,20 @@ const dashScene = {
     },
     gate(c) {
         const { sh, W, H, u, p } = c, R = this.R, t = sh.shadeType, f = n => +n.toFixed(1);
-        const PIL = 12 * u, POST = 4 * u, top = H * .14, gy0 = H * .22, gy1 = H - 10 * u, L = PIL + POST, Wg = W - 2 * L;
+        const PIL = 12 * u, POST = 4 * u, top = H * .14, gy0 = H * .26, gy1 = H - 10 * u, L = PIL + POST, Wg = W - 2 * L;
         let hd = `M0 ${f(H * .68)}`;
         for (let x = 0, i = 0; x < W; x += 26 * u, i++) hd += `Q${f(x + 13 * u)} ${f(H * .56 + (i % 2) * 4 * u)} ${f(x + 26 * u)} ${f(H * .66)}`;
         let s = R(0, 0, W, H, 'url(#dt-glass)') + `<path d="${hd}V${f(gy1)}H0Z" fill="var(--dt-hedge)"/>` + R(0, H * .76, W, gy1 - H * .76, 'var(--dt-lawn)')
             + `<path d="M${f(W / 2 - 22 * u)} ${f(gy1)}L${f(W / 2 - 9 * u)} ${f(H * .76)}H${f(W / 2 + 9 * u)}L${f(W / 2 + 22 * u)} ${f(gy1)}Z" fill="var(--dt-path)"/>` + R(0, gy1, W, H - gy1, 'var(--dt-ground)') + R(L, gy1 - 3 * u, Wg, 6 * u, '#000', ' opacity=".14"');
         const leaf = (x, w) => {
-            const n = Math.max(3, Math.round(w / (9 * u))), h = gy1 - gy0 - 3 * u, b = 2.5 * u, st = 5 * u;
-            let o = R(x, gy0, w, 5 * u, 'var(--dt-panel)') + R(x, gy1 - 12 * u, w, 9 * u, 'var(--dt-panel)');
-            for (let i = 0; i <= n; i++) o += R(x + i * (w - b) / n, gy0, b, h, 'var(--dt-panel)');
-            return o + R(x, gy0, st, h, 'var(--dt-stile)', ' rx="1"') + R(x + w - st, gy0, st, h, 'var(--dt-stile)', ' rx="1"') + R(x, gy0, w, 3 * u, 'var(--dt-stile)', ' rx="1"');
+            const h = gy1 - gy0 - 3 * u, st = 3 * u, lx = x + w * .38, lw = w * .62 - st - u;
+            let o = R(x, gy0, w, h, 'var(--dt-panel)') + R(x, gy0, w, Math.max(.6, .8 * u), '#fff', ' opacity=".22"') + R(x, gy0, w, Math.min(14 * u, h), 'url(#dt-dn)', ' opacity=".5"')
+                + R(x, gy0, st, h, 'var(--dt-stile)') + R(x + w - st, gy0, st, h, 'var(--dt-stile)');
+            for (const r of [.3, .45, .6]) {
+                const y = gy0 + h * r;
+                o += R(lx - 2 * u, y - 2 * u, lw + 4 * u, 4.4 * u, 'var(--dt-led)', ' rx="2" style="opacity:var(--dt-glow)"') + R(lx, y - .5 * u, lw, 1.2 * u, 'var(--dt-led)');
+            }
+            return o;
         };
         if (t === 12 || t === 15) {
             const k = f(coverCtl.swingP(p)), hw = Wg / 2 - .6;
@@ -135,10 +139,12 @@ const dashScene = {
     gateArt(type, pos) {
         const p = pos / 100, swing = type === 12 || type === 15, right = type === 13 || type === 16;
         const tr = 'transition:transform .4s ease-in-out', ns = 'vector-effect="non-scaling-stroke"';
-        const n = w => Math.max(3, Math.round(w / 5.5));
-        const leaf = (x, w) => `<rect x="${x}" y="17" width="${w}" height="4" fill="var(--dt-panel)"/><rect x="${x}" y="62" width="${w}" height="8" fill="var(--dt-panel)"/>`
-            + Array.from({ length: n(w) + 1 }, (_, i) => `<rect x="${(x + i * (w - 1.6) / n(w)).toFixed(2)}" y="17" width="1.6" height="53" fill="var(--dt-panel)"/>`).join('')
-            + `<rect x="${x}" y="17" width="3.4" height="53" rx="1" fill="var(--dt-stile)"/><rect x="${x + w - 3.4}" y="17" width="3.4" height="53" rx="1" fill="var(--dt-stile)"/><rect x="${x}" y="17" width="${w}" height="3" rx="1" fill="var(--dt-stile)"/>`;
+        const leaf = (x, w) => {
+            const y = 19, h = 51, lx = x + w * .38, lw = w * .62 - 3.2, n = v => +v.toFixed(2);
+            return `<rect x="${n(x)}" y="${y}" width="${n(w)}" height="${h}" fill="var(--dt-panel)"/><rect x="${n(x)}" y="${y}" width="${n(w)}" height=".6" fill="#fff" opacity=".22"/><rect x="${n(x)}" y="${y}" width="${n(w)}" height="9" fill="url(#dt-dn)" opacity=".5"/>`
+                + `<rect x="${n(x)}" y="${y}" width="2.2" height="${h}" fill="var(--dt-stile)"/><rect x="${n(x + w - 2.2)}" y="${y}" width="2.2" height="${h}" fill="var(--dt-stile)"/>`
+                + [.3, .45, .6].map(r => `<rect x="${n(lx - 1)}" y="${n(y + h * r - 1.1)}" width="${n(lw + 2)}" height="2.2" rx="1" fill="var(--dt-led)" style="opacity:var(--dt-glow)"/><rect x="${n(lx)}" y="${n(y + h * r - .4)}" width="${n(lw)}" height=".8" fill="var(--dt-led)"/>`).join('');
+        };
         const L = 11, W = 78, mid = L + W / 2;
         const leaves = swing
             ? `<g style="transform-box:fill-box;transform-origin:left center;transform:scaleX(${p});${tr}">${leaf(L, W / 2 - .6)}</g><g style="transform-box:fill-box;transform-origin:right center;transform:scaleX(${p});${tr}">${leaf(mid + .6, W / 2 - .6)}</g>`
