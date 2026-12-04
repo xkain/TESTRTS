@@ -2234,7 +2234,10 @@
                     <div class="dash-rooms-head">
                         <div class="dash-rooms-title" tr="DASH_HOUSE_TITLE">Maison</div>
                         <button type="button" class="dash-tool-btn" onclick="mobileNav.addMenu();" tr="BT_ADD" title=""><svg><use href="#svg-add"></use></svg></button>
-                        <button type="button" class="dash-tool-btn" onclick="somfy.openDashOrder();" tr="BT_CUSTOMIZE" title=""><svg><use href="#svg-edit"></use></svg></button>
+                        <div class="dash-tools">
+                            <button type="button" class="dash-tool-btn" onclick="somfy.openDashOrder();" tr="BT_CUSTOMIZE" title=""><svg><use href="#svg-edit"></use></svg></button>
+                            <button type="button" class="dash-tool-btn" onclick="openPageHelp();" tr="HELP_THIS_PAGE" title=""><svg><use href="#svg-navHelp"></use></svg></button>
+                        </div>
                     </div>
                     <div class="dash-house is-active" onclick="if (!event.target.closest('button')) somfy.selectRoom(0);">
                         <div class="dash-house-txt"><b tr="DASH_ALL">Tout</b><span class="dash-house-sum"></span></div>
