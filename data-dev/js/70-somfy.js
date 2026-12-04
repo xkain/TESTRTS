@@ -4506,7 +4506,6 @@ class Somfy {
         body.style.flex = `0 1 ${Math.ceil(h + pad)}px`;
         body.scrollTop = top;
     }
-    // Volet 0 = commandes + lignes ; les autres volets s'ouvrent depuis une ligne, avec un retour.
     cardSheetTab(index) {
         if (!this._cardSheet) return;
         this._cardSheet.tab = index;
@@ -4524,25 +4523,33 @@ class Somfy {
         if (!item) { this.closeCardSheet(); return; }
         const tabs = isShade ? this.shadeSheetTabs(item) : this.groupSheetTabs(item);
         cs.tab = Math.min(cs.tab, tabs.length - 1);
+        const tab = tabs[cs.tab];
+        if (!tab.my) coverCtl._my = null;
+        else if (!coverCtl.myOn(item)) coverCtl.myInit(item);
         const prev = ov.querySelector('.card-sheet-body');
         const top = prev ? prev.scrollTop : 0;
         const room = (_rooms.find(r => r.roomId === item.roomId) || { name: '' }).name;
+        const nav = tabs.length > 1 ? `<nav class="gen-tabs vr-tabs" role="tablist">${tabs.map((t, i) => `<button type="button" class="gen-tab${i === cs.tab ? ' selected' : ''}" role="tab" aria-selected="${i === cs.tab}" onclick="somfy.cardSheetTab(${i});"><svg><use href="#${t.icon}"></use></svg><span>${tr(t.label)}</span></button>`).join('')}</nav>` : '';
         ov.innerHTML = `<aside class="side-panel card-sheet" role="dialog" aria-modal="true" ${isShade ? `data-shadeid="${item.shadeId}" data-tilt="${item.tiltType || 0}" data-direction="${item.direction || 0}"` : `data-groupid="${item.groupId}"`}>
-        ${panelHead({ media: isShade ? false : '<svg><use href="#svg-group"></use></svg>', obj: isShade ? 'equipement' : 'groupe', title: escHtml(item.name), desc: room ? escHtml(room) : '', close: true, tools: cs.tab ? '' : isShade ? this.shadeSheetToolsHtml(item) : this.groupSheetToolsHtml(item),
-            lead: cs.tab ? `<button type="button" class="card-sheet-back" title="${tr('BT_GO_BACK')}" onclick="somfy.cardSheetTab(0);"><svg><use href="#svg-arrowLeft"></use></svg></button>` : '' })}
-        <div class="card-sheet-body">${tabs.map((t, i) => `<div class="card-sheet-pane"${i === cs.tab ? '' : ' hidden'}>${t.html}</div>`).join('')}</div>
+        ${panelHead({ media: isShade ? false : '<svg><use href="#svg-group"></use></svg>', obj: isShade ? 'equipement' : 'groupe', title: escHtml(item.name), desc: room ? escHtml(room) : '', close: true })}
+        <div class="card-sheet-body"><div class="card-sheet-pane">${tab.html()}</div></div>${nav}
         </aside>`;
         ov.querySelector('.card-sheet-body').scrollTop = top;
-        const panes = ov.querySelectorAll('.card-sheet-pane');
-        tabs.forEach((t, i) => { if (t.bind) t.bind(panes[i]); });
+        if (tab.bind) tab.bind(ov.querySelector('.card-sheet-pane'));
+        genTabsSync(ov.querySelector('.vr-tabs'));
         this.fitCardSheetHeight(ov);
         if (!this._cardAgoTimer && ov.querySelector('.card-ago')) this._cardAgoTimer = setInterval(() => this.tickCardAgo(), 1000);
     }
     shadeSheetTabs(shade) {
-        return [{ icon: 'svg-ctl', label: 'RADIO_COMMAND', html: this.shadeSheetControlsHtml(shade), bind: (pane) => { this.bindShadeCmdButtons(pane); coverCtl.mount(pane); pane.querySelectorAll('.card-sheet-hero > .dcard-art').forEach(a => this.dashDrawArt(a, shade)); } }];
+        const bind = (pane) => { this.bindShadeCmdButtons(pane); coverCtl.mount(pane); pane.querySelectorAll('.card-sheet-hero > .dcard-art').forEach(a => this.dashDrawArt(a, shade)); };
+        const tabs = [{ icon: 'svg-ctl', label: 'RADIO_COMMAND', html: () => this.shadeSheetControlsHtml(shade), bind }];
+        if (this.shadeTypeSupportsMy(this.shadeTypeOf(shade))) tabs.push({ icon: 'svg-star', label: 'VR_MY', html: () => coverCtl.html(shade), bind, my: true });
+        tabs.push({ icon: 'svg-tabSettings', label: 'OPTION', html: () => this.shadeSheetOptionsHtml(shade) });
+        return tabs;
     }
     groupSheetTabs(group) {
-        return [{ icon: 'svg-ctl', label: 'RADIO_COMMAND', html: this.groupSheetControlsHtml(group), bind: (pane) => this.drawSheetMembers(pane) }];
+        return [{ icon: 'svg-ctl', label: 'RADIO_COMMAND', html: () => this.groupSheetControlsHtml(group), bind: (pane) => this.drawSheetMembers(pane) },
+            { icon: 'svg-tabSettings', label: 'OPTION', html: () => this.groupSheetOptionsHtml(group) }];
     }
     drawSheetMembers(root) {
         root.querySelectorAll('.sheet-mem').forEach(row => {
@@ -4553,7 +4560,7 @@ class Somfy {
     shadeSheetControlsHtml(shade) {
         const id = shade.shadeId;
         if (!this.dryContactShadeTypes.includes(this.shadeTypeOf(shade))) {
-            return `${coverCtl.html(shade)}${coverCtl.myOn(shade) ? '' : this.shadeSheetLowerHtml(shade)}`;
+            return coverCtl.html(shade);
         }
         const p = shade.flipPosition ? 100 - shade.position : shade.position;
         const btn = (cmd) => `<div class="button-outline cmd-button btn-somfy-svg animScale" data-cmd="${cmd}" data-shadeid="${id}"><svg><use href="#svg-${cmd}"></use></svg></div>`;
@@ -4562,29 +4569,34 @@ class Somfy {
         <span class="dcard-art${dashScene.tileArtClass(shade.shadeType)}">${dashScene.tileArt(shade, p)}</span>
         <span class="card-sheet-state"><span class="val-pos">${this.shadeStateText(shade)}</span></span>
         </div>
-        <div class="card-sheet-buttons">${buttons}</div>
-        ${this.shadeSheetLowerHtml(shade)}`;
+        <div class="card-sheet-buttons">${buttons}</div>`;
     }
-    groupSheetToolsHtml(group) {
-        const id = group.groupId, edit = (t) => `somfy.closeCardSheet(); somfy.openCardEditor('group', ${id}, ${t});`;
-        const item = (js, icon, key, extra = '') => `<div class="dropdown-item" role="menuitem" onclick="this.parentElement.classList.remove('show'); ${js}"><svg><use href="#${icon}"></use></svg>${tr(key)}${extra}</div>`;
-        const confirm = this.cardUIPrefs('group', id).confirm;
-        return `<div class="overlayHeader-dropdown-container card-sheet-menu" onclick="event.stopPropagation();"><button type="button" class="genmod-close" aria-label="${escAttr(tr('OPTION'))}" aria-haspopup="menu" onclick="somfy.toggleTileMenu(this);"><svg><use href="#svg-menuVertical"></use></svg></button>
-        <div class="overlayHeader-dropdown-menu" role="menu">
-        ${item(edit(0), 'svg-edit', 'NAME_AND_ROOM')}${item(edit(1), 'svg-list', 'SUBTAB_DEVICES')}${item(edit(2), 'svg-schedule', 'SUBTAB_SCHEDULES')}
-        <div class="dropdown-item" role="menuitemcheckbox" aria-checked="${confirm}" onclick="this.parentElement.classList.remove('show'); somfy.setCardUIPrefs('group', ${id}, { confirm: ${!confirm} }); somfy.renderCardSheet();"><svg><use href="#svg-check"></use></svg>${tr('CARD_OPT_CONFIRM')}<b>${tr(confirm ? 'BT_YES' : 'BT_NO')}</b></div>
-        </div></div>`;
+    sheetStateRowHtml(label, val, js) {
+        return js
+            ? `<button type="button" class="sheet-state-row" onclick="${js}"><span>${label}</span><b>${val}<svg class="sheet-state-chev"><use href="#svg-arrowRight"></use></svg></b></button>`
+            : `<div class="sheet-state-row"><span>${label}</span><b>${val}</b></div>`;
+    }
+    sheetActHtml(js, icon, key) {
+        return `<button type="button" class="sheet-act-btn" onclick="${js}"><span><svg><use href="#${icon}"></use></svg></span>${tr(key)}</button>`;
+    }
+    sheetConfirmRowHtml(kind, id) {
+        const confirm = this.cardUIPrefs(kind, id).confirm;
+        return `<button type="button" class="sheet-state-row" onclick="somfy.setCardUIPrefs('${kind}', ${id}, { confirm: ${!confirm} }); somfy.renderCardSheet();"><span>${tr('CARD_OPT_CONFIRM')}</span><b>${tr(confirm ? 'BT_YES' : 'BT_NO')}</b></button>`;
+    }
+    sheetRoomName(item) {
+        return escHtml((_rooms.find(r => r.roomId === item.roomId) || { name: '' }).name) || '—';
     }
     groupSheetControlsHtml(group) {
-        const id = group.groupId, edit = (t) => `somfy.closeCardSheet(); somfy.openCardEditor('group', ${id}, ${t});`;
+        const id = group.groupId;
         const btn = (cmd, key, inner) => `<button type="button" class="cmd-button cover-btn" data-cmd="${cmd}" data-groupid="${id}" aria-label="${escAttr(tr(key))}" onclick="somfy.cardGroupCommand(${id}, '${cmd}');">${inner}</button>`;
         const sun = group.sunSensor ? `<button type="button" class="cmd-button cover-btn button-sunflag" data-cmd="sunflag" data-groupid="${id}" data-on="${(group.flags & 0x01) ? 'true' : 'false'}" aria-label="${escAttr(tr('VR_SUN_FLAG'))}" title="${escAttr(tr('VR_SUN_FLAG'))}" onclick="somfy.sendGroupCommand(${id}, makeBool(this.dataset.on) ? 'flag' : 'sunflag');"><svg><use href="#svg-sun"></use></svg></button>` : '';
-        const act = (js, icon, key) => `<button type="button" class="sheet-act-btn" onclick="${js}"><span><svg><use href="#${icon}"></use></svg></span>${tr(key)}</button>`;
-        const row = (label, val, js) => `<button type="button" class="sheet-state-row" onclick="${js}"><span>${label}</span><b>${val}<svg class="sheet-state-chev"><use href="#svg-arrowRight"></use></svg></b></button>`;
         return `<div class="cover-btns">${btn('up', 'BT_OPEN', `<svg><use href="#svg-up"></use></svg><span>${tr('BT_OPEN')}</span>`)}${btn('my', 'BT_MY', '<span class="cover-my-rest"><svg><use href="#svg-my"></use></svg></span>')}${btn('down', 'BT_CLOSE', `<svg><use href="#svg-down"></use></svg><span>${tr('BT_CLOSE')}</span>`)}${sun}</div>
-        ${this.groupSheetMembersHtml(group)}
-        <div class="sheet-acts is-one">${act(`somfy.closeCardSheet(); somfy.openVirtualRemote('group', ${id});`, 'svg-remote', 'SUBTAB_VIRTUAL_REMOTE_S')}</div>
-        <div class="card-block"><div class="card-block-head"><span>${tr('CARD_INFO')}</span></div><div class="sheet-state">${row(tr('SUBTAB_DEVICES'), String((group.linkedShades || []).length), edit(1))}${row(tr('PROTOCOL'), `${escHtml(this.frameProtoLabel(group.proto))} · ${group.bitLength} bits`, edit(0))}</div></div>
+        ${this.groupSheetMembersHtml(group)}`;
+    }
+    groupSheetOptionsHtml(group) {
+        const id = group.groupId, edit = (t) => `somfy.closeCardSheet(); somfy.openCardEditor('group', ${id}, ${t});`, row = this.sheetStateRowHtml;
+        return `<div class="sheet-acts is-one">${this.sheetActHtml(`somfy.closeCardSheet(); somfy.openVirtualRemote('group', ${id});`, 'svg-remote', 'SUBTAB_VIRTUAL_REMOTE_S')}</div>
+        <div class="card-block"><div class="card-block-head"><span>${tr('CARD_INFO')}</span></div><div class="sheet-state">${row(tr('NAME_AND_ROOM'), this.sheetRoomName(group), edit(0))}${row(tr('SUBTAB_DEVICES'), String((group.linkedShades || []).length), edit(1))}${row(tr('PROTOCOL'), `${escHtml(this.frameProtoLabel(group.proto))} · ${group.bitLength} bits`, edit(0))}${this.sheetConfirmRowHtml('group', id)}</div></div>
         ${this.cardSchedulesHtml('group', id)}`;
     }
     groupSheetMembersHtml(group) {
@@ -4651,43 +4663,32 @@ class Somfy {
         const W = typeof shadeSetup !== 'undefined' ? shadeSetup.words(type) : {};
         return { Up: W.up, Down: W.down }[cmd] || cmd || '';
     }
-    shadeSheetToolsHtml(shade) {
-        const id = shade.shadeId, edit = (t) => `somfy.closeCardSheet(); somfy.openCardEditor('shade', ${id}, ${t});`;
-        const item = (js, icon, key, extra = '') => `<div class="dropdown-item" role="menuitem" onclick="this.parentElement.classList.remove('show'); ${js}"><svg><use href="#${icon}"></use></svg>${tr(key)}${extra}</div>`;
-        const confirm = this.cardUIPrefs('shade', id).confirm;
-        return `<div class="overlayHeader-dropdown-container card-sheet-menu" onclick="event.stopPropagation();"><button type="button" class="genmod-close" aria-label="${escAttr(tr('OPTION'))}" aria-haspopup="menu" onclick="somfy.toggleTileMenu(this);"><svg><use href="#svg-menuVertical"></use></svg></button>
-        <div class="overlayHeader-dropdown-menu" role="menu">
-        ${item(edit(0), 'svg-edit', 'NAME_AND_ROOM')}${item(edit(1), 'svg-remote', 'SUBTAB_REMOTES')}${item(edit(2), 'svg-tabSettings', 'SUBTAB_SETTINGS')}
-        <div class="dropdown-item" role="menuitemcheckbox" aria-checked="${confirm}" onclick="this.parentElement.classList.remove('show'); somfy.setCardUIPrefs('shade', ${id}, { confirm: ${!confirm} }); somfy.renderCardSheet();"><svg><use href="#svg-check"></use></svg>${tr('CARD_OPT_CONFIRM')}<b>${tr(confirm ? 'BT_YES' : 'BT_NO')}</b></div>
-        </div></div>`;
-    }
-    shadeSheetLowerHtml(shade) {
-        const id = shade.shadeId, type = this.shadeTypeOf(shade);
-        const act = (js, icon, key) => `<button type="button" class="sheet-act-btn" onclick="${js}"><span><svg><use href="#${icon}"></use></svg></span>${tr(key)}</button>`;
-        const row = (label, val, js) => js
-            ? `<button type="button" class="sheet-state-row" onclick="${js}"><span>${label}</span><b>${val}<svg class="sheet-state-chev"><use href="#svg-arrowRight"></use></svg></b></button>`
-            : `<div class="sheet-state-row"><span>${label}</span><b>${val}</b></div>`;
-        const rows = [];
+    shadeSheetOptionsHtml(shade) {
+        const id = shade.shadeId, type = this.shadeTypeOf(shade), row = this.sheetStateRowHtml;
+        const edit = (t) => `somfy.closeCardSheet(); somfy.openCardEditor('shade', ${id}, ${t});`;
+        const rows = [row(tr('NAME_AND_ROOM'), this.sheetRoomName(shade), edit(0))];
         if (typeof shade.lastSentAgo === 'number') {
             if (typeof shade._sentAt !== 'number') shade._sentAt = shade.lastSentAgo >= 0 ? Date.now() - shade.lastSentAgo * 1000 : 0;
             rows.push(row(tr('SHADE_ACT_SENT'), shade._sentAt ? `${escHtml(this.sentCommandLabel(shade, shade.lastSentCmd))} · <span class="card-ago" data-at="${shade._sentAt}">${this.cardAgoText(shade._sentAt)}</span>` : tr('SHADE_ACT_NEVER')));
         }
-        if (this.shadeTypeSupportsMy(type)) rows.push(row(tr('SETMYPOS_TITLE'), escHtml(this.myBadgeText(shade).replace(/^ · My /, '')) || tr('CARD_MY_NONE'), `coverCtl.myStart(${id});`));
+        if (this.shadeTypeSupportsMy(type)) rows.push(row(tr('SETMYPOS_TITLE'), escHtml(this.myBadgeText(shade).replace(/^ · My /, '')) || tr('CARD_MY_NONE'), 'somfy.cardSheetTab(1);'));
         const remotes = (shade.linkedRemotes || []).map((r, i) => {
             let rssi = r.lastRssi;
             if (!(typeof rssi === 'number' && rssi > -128)) rssi = this._getStoredRemoteSignal(r.remoteAddress);
             const has = typeof rssi === 'number' && rssi > -128;
             return `<i class="sheet-sig sig-${has ? this.rssiLevel(rssi) : 'unknown'}" title="${r.remoteAddress}${has ? ` · ${rssi} dBm` : ''}">${i + 1}</i>`;
         }).join('');
-        rows.push(row(tr('SUBTAB_REMOTES'), remotes || tr('REMOTESLIST_EMPTY'), `somfy.closeCardSheet(); somfy.openCardEditor('shade', ${id}, 1);`));
+        rows.push(row(tr('SUBTAB_REMOTES'), remotes || tr('REMOTESLIST_EMPTY'), edit(1)));
         if (shade.sunSensor) {
             const sunny = (shade.flags & 0x20) === 0x20, windy = (shade.flags & 0x10) === 0x10;
             rows.push(row(tr('CARD_SENSORS'), sunny ? tr('VR_SUN') : windy ? tr('VR_WIND') : tr('CARD_CALM')));
         }
         const missing = typeof shadeSetup !== 'undefined' ? shadeSetup.missingSteps(shade) : 0;
-        if (missing) rows.push(row(tr('SUBTAB_SETTINGS'), `<em class="sheet-state-warn">${missing > 1 ? shadeSetup.t('SETUP_BADGE_MANY', { n: missing }) : tr('SETUP_BADGE_ONE')}</em>`, `somfy.closeCardSheet(); shadeSetup.resume(${id});`));
-        const my = this.shadeTypeSupportsMy(type);
-        return `<div class="sheet-acts${my ? '' : ' is-two'}">${act(`somfy.closeCardSheet(); somfy.openVirtualRemote('shade', ${id});`, 'svg-remote', 'SUBTAB_VIRTUAL_REMOTE_S')}${my ? act(`coverCtl.myStart(${id});`, 'svg-star', 'SETMYPOS_TITLE') : ''}${act(`somfy.openCardRadioLog(${id});`, 'svg-wave', 'SUBTAB_LOGS')}</div>
+        rows.push(missing
+            ? row(tr('SUBTAB_SETTINGS'), `<em class="sheet-state-warn">${missing > 1 ? shadeSetup.t('SETUP_BADGE_MANY', { n: missing }) : tr('SETUP_BADGE_ONE')}</em>`, `somfy.closeCardSheet(); shadeSetup.resume(${id});`)
+            : row(tr('SUBTAB_SETTINGS'), '', edit(2)));
+        rows.push(this.sheetConfirmRowHtml('shade', id));
+        return `<div class="sheet-acts is-two">${this.sheetActHtml(`somfy.closeCardSheet(); somfy.openVirtualRemote('shade', ${id});`, 'svg-remote', 'SUBTAB_VIRTUAL_REMOTE_S')}${this.sheetActHtml(`somfy.openCardRadioLog(${id});`, 'svg-wave', 'SUBTAB_LOGS')}</div>
         <div class="card-block"><div class="card-block-head"><span>${tr('CARD_INFO')}</span></div><div class="sheet-state">${rows.join('')}</div></div>
         ${this.cardSchedulesHtml('shade', id)}`;
     }

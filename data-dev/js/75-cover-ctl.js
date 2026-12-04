@@ -63,32 +63,34 @@ const coverCtl = {
             + btn('my', 'BT_MY', `<span class="cover-my-rest">${icon('my')}</span><span class="cover-my-move"><i></i>${tr('BT_STOP')}</span>`)
             + btn('down', 'BT_CLOSE', `${icon('down')}<span>${tr('BT_CLOSE')}</span>`);
         const block = rail && !h ? `<div class="cover-row">${draw}${rail}</div>` : draw + rail;
-        if (this.myOn(sh)) return `<div class="cover-ctl is-my" data-shadeid="${id}"><div class="cover-my-banner"><b>${tr('SETMYPOS_TITLE')}</b><span>${tr('CARD_MY_EDIT_HINT')}${sh.tiltType ? ` ${tr('CARD_MY_EDIT_HINT_TILT')}` : ''}</span></div>${block}${this.myFootHtml(sh)}</div>`;
+        if (this.myOn(sh)) return `<div class="cover-ctl is-my" data-shadeid="${id}">${block}${this.myFootHtml(sh)}</div>`;
         return `<div class="cover-ctl" data-shadeid="${id}">${block}<div class="cover-btns">${btns}</div>${this.favsHtml(sh)}</div>`;
     },
 
     myOn(sh) { return !!this._my && this._my.id === sh.shadeId; },
     myAxes(sh) { const t = sh.tiltType || 0; return { p: t !== 3, t: t > 0 }; },
     myFmt(sh, p, t) { const a = this.myAxes(sh); return [a.p ? `${p} %` : '', a.t ? `∠ ${t} %` : ''].filter(Boolean).join(' · '); },
+    myInit(sh) {
+        this._favEdit = null;
+        this._my = { id: sh.shadeId, p: sh.myPos >= 0 ? sh.myPos : sh.position, t: sh.myTiltPos >= 0 ? sh.myTiltPos : sh.tiltPosition || 0 };
+    },
     myStart(id) {
         const sh = (somfy.shades || []).find(x => x.shadeId === id);
         if (!sh) return;
-        this._favEdit = null;
-        this._my = { id, p: sh.myPos >= 0 ? sh.myPos : sh.position, t: sh.myTiltPos >= 0 ? sh.myTiltPos : sh.tiltPosition || 0 };
-        somfy.cardSheetTab(0);
+        this.myInit(sh);
+        somfy.cardSheetTab(1);
     },
     myState(sh) {
         const d = this._my, a = this.myAxes(sh);
         const has = (!a.p || sh.myPos >= 0) && (!a.t || sh.myTiltPos >= 0);
-        return { d, a, has, same: has && (!a.p || d.p === sh.myPos) && (!a.t || d.t === sh.myTiltPos), cur: (!a.p || d.p === sh.position) && (!a.t || d.t === (sh.tiltPosition || 0)) };
+        return { d, a, has, same: has && (!a.p || d.p === sh.myPos) && (!a.t || d.t === sh.myTiltPos) };
     },
     myFootHtml(sh) {
-        const { d, has, same, cur } = this.myState(sh);
+        const { d, has, same } = this.myState(sh);
         return `<div class="cover-my-foot">
-            <div class="cover-my-val"><b>${this.myFmt(sh, d.p, d.t)}</b><span>${tr('CARD_MY_SAVED').replace('{v}', has ? this.myFmt(sh, sh.myPos, sh.myTiltPos) : tr('CARD_MY_NONE'))}</span></div>
-            <button type="button" class="cover-my-cur-btn" data-myact="cur"${cur ? ' aria-disabled="true"' : ''}>${tr('CARD_MY_CURRENT')} (${this.myFmt(sh, sh.position, sh.tiltPosition || 0)})</button>
-            <p class="cover-my-note">${tr(sh.simMy ? 'CARD_MY_SIM_NOTE' : 'CARD_MY_MOVE_NOTE')}</p>
-            <div class="cover-my-btns"><button type="button" class="gen-btn" data-myact="cancel">${tr('BT_CANCEL')}</button><button type="button" class="gen-btn gen-btn-primary" data-myact="save"${same ? ' aria-disabled="true"' : ''}>${tr('BT_SET_MY_POSITION')}</button></div>
+            <div class="cover-my-val"><small>${tr('CARD_MY_EDITING')}</small><b>${this.myFmt(sh, d.p, d.t)}</b><span>${tr('CARD_MY_SAVED').replace('{v}', has ? this.myFmt(sh, sh.myPos, sh.myTiltPos) : tr('CARD_MY_NONE'))}</span></div>
+            <p class="cover-my-note">${tr('CARD_MY_EDIT_HINT')}${sh.tiltType ? ` ${tr('CARD_MY_EDIT_HINT_TILT')}` : ''} ${tr(sh.simMy ? 'CARD_MY_SIM_NOTE' : 'CARD_MY_MOVE_NOTE')}</p>
+            <div class="cover-my-btns"><button type="button" class="gen-btn" data-myact="cancel">${tr('BT_CANCEL')}</button><button type="button" class="gen-btn gen-btn-primary" data-myact="save"${same ? ' aria-disabled="true"' : ''}>${tr('BT_SAVE')}</button></div>
             ${has ? `<button type="button" class="cover-my-clear-btn" data-myact="clear">${tr('BT_CLEAR_MY_POSITION')}</button>` : ''}
         </div>`;
     },
@@ -97,11 +99,10 @@ const coverCtl = {
         const sh = (somfy.shades || []).find(x => this._my && x.shadeId === this._my.id);
         if (!sh) return;
         const { d, a } = this.myState(sh), act = el.dataset.myact, id = sh.shadeId;
-        if (act === 'cur') { d.p = sh.position; d.t = sh.tiltPosition || 0; return this.myRefresh(sh); }
         this._my = null;
         if (act === 'save') somfy.sendShadeMyPosition(id, a.p ? d.p : sh.position, d.t);
         if (act === 'clear') somfy.sendShadeMyPosition(id, a.p ? sh.myPos : sh.position, sh.myTiltPos);
-        somfy.renderCardSheet();
+        somfy.cardSheetTab(0);
     },
     myRefresh(sh) {
         document.querySelectorAll(`.cover-ctl[data-shadeid="${sh.shadeId}"] .cover-my-foot`).forEach(el => { el.outerHTML = this.myFootHtml(sh); });
