@@ -1314,7 +1314,7 @@ button[line].fw-sidebar-button:hover {
 #divDashOrder .gen-row + .gen-row { border-top: 1px solid var(--divider); }
 #divDashOrder .genmod-head { padding-top: 16px; }
 .dord-tabs { display: flex; gap: 26px; align-self: stretch; }
-.dord-tab { flex: none; width: auto; min-height: 0; margin: 0 0 -15px; padding: 4px 0 13px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--text-3); font-size: var(--fs-4); font-weight: 700; text-transform: none; letter-spacing: 0; }
+.dord-tab { flex: none; min-height: 0; margin: 0 0 -15px; padding: 4px 0 13px; border-bottom: 3px solid transparent; color: var(--text-3); font-size: var(--fs-4); font-weight: 700; letter-spacing: 0; }
 .dord-tab:hover { background: none; color: var(--text-2); }
 .dord-tab[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--text); }
 .dord-pane { display: flex; flex-direction: column; gap: 2px; }
@@ -1388,7 +1388,7 @@ button[line].fw-sidebar-button:hover {
 :root[data-theme="dark"] .room-sheet-row.is-active { background: color-mix(in srgb, var(--color-accent) 24%, transparent); }
 .room-sheet-row.is-active .room-sheet-name { color: var(--color-accent); }
 :root[data-theme="dark"] .room-sheet-row.is-active .room-sheet-name { color: color-mix(in srgb, var(--color-accent), #fff 35%); }
-.room-sheet-name { display: flex; flex: 1; font-size: .95em; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; margin: 0; padding: 10px 12px; border: 0; background: transparent; color: var(--text); text-align: left; text-transform: none; letter-spacing: normal; }
+.room-sheet-name { display: flex; flex: 1; font-size: .95em; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 10px 12px; color: var(--text); text-align: left; }
 .room-sheet-name:hover { background: transparent; color: inherit; }
 .room-sheet-name b { max-width: 100%; overflow: hidden; font-size: var(--fs-3); text-overflow: ellipsis; white-space: nowrap; }
 .room-sheet-name small { font-size: var(--fs-1); font-weight: 400; opacity: .75; }
@@ -1677,7 +1677,7 @@ button[line].fw-sidebar-button:hover {
 }
 .dcard-art { position: relative; height: 124px; overflow: hidden; background: radial-gradient(120% 100% at 50% 100%, var(--dcard-tint), var(--surface-2) 80%); cursor: pointer; transition: background .4s; }
 .dcard-art.is-drape { background: var(--surface); }
-.dcard-sun-btn, .dcard-sun-btn:hover { flex: none; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: var(--dcard-pill); color: var(--color-text-main); display: grid; place-items: center; cursor: pointer; opacity: .75; }
+.dcard-sun-btn, .dcard-sun-btn:hover { flex: none; width: 32px; height: 32px; border: 0; border-radius: 999px; background: var(--dcard-pill); color: var(--color-text-main); display: grid; place-items: center; cursor: pointer; opacity: .75; }
 .dcard-sun-btn svg { width: 17px; height: 17px; fill: currentColor; }
 .dcard-sun-btn[data-on="true"] { background: #f5b301; color: #3a2a00; opacity: 1; }
 .dcard-chip { position: absolute; left: 8px; top: 8px; z-index: 1; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; box-sizing: border-box; border-radius: 999px; background: var(--surface); color: var(--dcard-tone); font-size: .72em; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 1px color-mix(in srgb, var(--dcard-tone) 25%, transparent), 0 2px 8px rgba(0, 0, 0, .18); }
@@ -1691,7 +1691,7 @@ button[line].fw-sidebar-button:hover {
 .dcard-cv { color: var(--dt-tilt); }
 .dcard-ind { display: inline-flex; gap: 1px; margin-left: -1px; color: var(--text-3); }
 .dcard-ind svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.dcard-flip, .dcard-fsun { position: absolute; z-index: 1; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--surface); text-transform: none; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .18), 0 0 0 1px var(--color-border); }
+.dcard-flip, .dcard-fsun { position: absolute; z-index: 1; min-width: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--surface); cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .18), 0 0 0 1px var(--color-border); }
 .dcard-flip::after, .dcard-fsun::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
 .dcard-flip { right: 8px; bottom: 8px; width: 36px; height: 36px; color: var(--text); }
 .dcard-flip svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -1705,10 +1705,10 @@ button[line].fw-sidebar-button:hover {
 .dcard-body { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 8px 10px 10px; min-width: 0; border-radius: 0 0 20px 20px; background: linear-gradient(#fff, #e4e8ee 85%); }
 :root[data-theme="dark"] .dcard-body { background: linear-gradient(#232832, #121419 85%); }
 /* Les <button> héritent de base.css (pleine largeur, capitales, fond d'accent) : chaque bouton de la carte les annule. */
-.dcard-name, .dcard-name:hover { display: block; width: auto; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--color-text-main); text-align: left; text-transform: none; cursor: pointer; font: inherit; }
+.dcard-name, .dcard-name:hover { display: block; min-width: 0; color: var(--color-text-main); text-align: left; cursor: pointer; }
 .dcard-name .shadectl-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.4em; font-size: .875rem; font-weight: 700; line-height: 1.2; }
 .dcard-trio { display: flex; gap: 8px; min-width: 0; cursor: default; }
-.dcard-kb { position: relative; flex: 1 1 0; width: auto; min-width: 0; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); font: inherit; font-size: .875em; font-weight: 800; letter-spacing: -.02em; text-transform: none; cursor: pointer; }
+.dcard-kb { position: relative; flex: 1 1 0; min-width: 0; height: 44px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); font-size: .875em; font-weight: 800; letter-spacing: -.02em; cursor: pointer; }
 .dcard-kb:hover { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
 :root[data-theme="dark"] .dcard-kb { background: color-mix(in srgb, var(--text) 11%, transparent); }
 :root[data-theme="dark"] .dcard-kb:hover { background: color-mix(in srgb, var(--text) 18%, transparent); }
@@ -1757,7 +1757,7 @@ button[line].fw-sidebar-button:hover {
 :root[data-theme="dark"] .gc-seg i { background: rgb(255 255 255 / .12); }
 :root .gc-seg i.is-open, :root[data-theme] .gc-seg i.is-open { background: var(--color-accent); }
 :root .gc-seg i.is-mv, :root[data-theme] .gc-seg i.is-mv { background: repeating-linear-gradient(135deg, var(--color-accent) 0 4px, color-mix(in srgb, var(--color-accent) 35%, transparent) 4px 8px); }
-.gcard-name, .gcard-name:hover { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; flex: 1; width: auto; min-width: 0; overflow: hidden; margin: 0 0 0 -2px; padding: 0 0 0 2px; border: 0; background: none; color: var(--color-text-main); text-align: left; text-transform: none; font: inherit; cursor: pointer; }
+.gcard-name, .gcard-name:hover { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; flex: 1; min-width: 0; overflow: hidden; margin: 0 0 0 -2px; padding: 0 0 0 2px; color: var(--color-text-main); text-align: left; cursor: pointer; }
 .gcard-name .groupctl-name { display: block; font-size: 1rem; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gcard-sum { font-size: .8em; font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .gcard[data-moving="true"] .dcard-kb.is-mid { background: var(--color-accent); color: #fff; }
@@ -1859,18 +1859,14 @@ html:not([data-show-movement="off"]) .column-summary:not([data-moving="0"]) .col
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    width: auto;
     height: 24px;
     margin: -4px 0 -4px auto;
     padding: 0 10px 0 6px;
-    border: 0;
     border-radius: 999px;
     background: color-mix(in srgb, var(--color-moving) 16%, transparent);
     color: var(--color-moving);
-    font: inherit;
     font-size: .78rem;
     font-weight: 700;
-    text-transform: none;
     line-height: 1;
     cursor: pointer;
     /* var(--ui-pulse-speed) et non 2.4s en dur, contrairement au halo ci-dessous : :root la passe
@@ -2677,13 +2673,13 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
    Une seule fenêtre pour créer, modifier et créer depuis la fiche d'un équipement ou d'un groupe. */
 #divEditRoomOverlay .gen-field { max-width: 460px; }
 .room-win-presets { display: flex; flex-wrap: wrap; gap: 6px; }
-.room-win-preset, .room-win-preset:hover { width: auto; min-height: 36px; margin: 0; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: var(--surface-2); color: var(--text-2); font-size: var(--fs-3); font-weight: 600; text-transform: none; }
+.room-win-preset, .room-win-preset:hover { min-height: 36px; padding: 0 14px; border-radius: var(--r-pill); background: var(--surface-2); color: var(--text-2); font-size: var(--fs-3); font-weight: 600; }
 .room-win-preset:hover { background: var(--sunken); }
 .room-win-label { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-top: 6px; }
 .room-win-label b { font-size: var(--fs-1); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .room-win-label span { font-size: var(--fs-2); color: var(--text-3); }
 .room-win-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(var(--tile-min), calc((100% - 30px) / 4)), 100%), 1fr)); gap: 10px; }
-.room-win-item, .room-win-item:hover { display: flex; font-size: .95em; justify-content: flex-start; align-items: center; gap: 12px; width: auto; min-height: 64px; margin: 0; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: var(--r-4); background: var(--surface); color: var(--text); text-align: left; text-transform: none; font-weight: 400; }
+.room-win-item, .room-win-item:hover { display: flex; font-size: .95em; justify-content: flex-start; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: var(--r-4); background: var(--surface); color: var(--text); text-align: left; }
 .room-win-item.on, .room-win-item.on:hover { border-color: var(--on-fill); box-shadow: inset 0 0 0 1px var(--on-fill); }
 .room-win-item-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--r-2); background: var(--surface-2); color: var(--text-2); }
 .room-win-item-icon svg { width: 22px; height: 22px; }
@@ -2706,7 +2702,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .wiz-side { grid-area: side; display: flex; flex-direction: column; gap: 22px; min-height: 0; overflow: auto; padding: clamp(24px, 4vh, 44px) clamp(20px, 2.2vw, 36px); background-color: var(--panel); }
 .wiz-side-head { display: flex; align-items: center; gap: 12px; }
 .wiz-title { margin: 0; font-size: clamp(24px, 2.2vw, 34px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
-.wiz-close, .wiz-close:hover { display: grid; flex: none; place-items: center; width: 40px; height: 40px; margin: 0 0 0 auto; padding: 0; border: 1px solid var(--border); border-radius: var(--r-2); background: var(--surface-2); color: var(--text-2); }
+.wiz-close, .wiz-close:hover { display: grid; flex: none; place-items: center; width: 40px; height: 40px; margin: 0 0 0 auto; border: 1px solid var(--border); border-radius: var(--r-2); background: var(--surface-2); color: var(--text-2); }
 .wiz-close svg { width: 18px; height: 18px; }
 /* Croix des assistants : coin haut droit de la fenêtre (au-dessus du corps sur PC, du bandeau
    d'identité en dessous de 1000 px) ; le menu du mode d'appairage reste dans la colonne. */
@@ -2830,7 +2826,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 /* Huit types : deux rangées pleines de quatre, toujours
    sur toute la largeur, comme la tuile de copie en dessous ; jamais de tuile seule en bout de grille. */
 .wiz-fam { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.wiz-fam-card, .wiz-fam-card:hover { flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 14px; width: auto; min-height: 190px; margin: 0; padding: 18px; border: 2px solid var(--surface); border-radius: var(--r-4); background: var(--surface); color: var(--text); font-size: var(--fs-4); font-weight: 700; text-align: left; text-transform: none; }
+.wiz-fam-card, .wiz-fam-card:hover { flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 14px; min-height: 190px; padding: 18px; border: 2px solid var(--surface); border-radius: var(--r-4); background: var(--surface); color: var(--text); font-size: var(--fs-4); font-weight: 700; text-align: left; }
 .wiz-fam-card.on, .wiz-fam-card.on:hover { border-color: var(--on-fill); }
 .wiz-fam-icon { display: block; align-self: center; width: 100%; max-width: 160px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r-3); background: var(--surface-2); box-shadow: 0 0 0 4px color-mix(in srgb, var(--text) 16%, transparent); }
 .wiz-fam-icon > .dcard-art { display: block; height: 100%; cursor: inherit; }
@@ -2889,7 +2885,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .tw-card span { font-size: var(--fs-3); line-height: 1.45; }
 .tw-facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .tw-facts i { padding: 4px 10px; border-radius: var(--r-pill); background: var(--surface); font-size: var(--fs-1); font-style: normal; font-weight: 700; }
-.tw-link, .tw-link:hover { align-self: flex-start; width: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--color-accent); font-size: var(--fs-3); font-weight: 700; text-transform: none; }
+.tw-link, .tw-link:hover { align-self: flex-start; min-height: 0; color: var(--color-accent); font-size: var(--fs-3); font-weight: 700; }
 .tw-sec { margin: 4px 0 0; font-size: var(--fs-1); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .tw-rlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(300px, calc((100% - 30px) / 4)), 100%), 1fr)); gap: 10px; }
 .tw-rt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; padding: 12px; border: 1.5px solid var(--border); border-radius: var(--r-3); }
@@ -2903,7 +2899,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
    ligne du titre, pastille, puis les boutons de la v2 en colonne. --- */
 .genmod-side-title.pair-mode-title { display: inline; vertical-align: middle; }
 .pair-mode-menu { flex: none; margin-left: 4px; vertical-align: middle; text-align: left; }
-.pair-mode-btn, .pair-mode-btn:hover { display: grid; place-items: center; width: 36px; height: 36px; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--text-3); }
+.pair-mode-btn, .pair-mode-btn:hover { display: grid; place-items: center; width: 36px; height: 36px; min-width: 0; border-radius: var(--r-pill); color: var(--text-3); }
 .pair-mode-btn:hover { background: var(--surface-2); color: var(--text); }
 .pair-mode-btn svg { width: 18px; height: 18px; fill: currentColor; }
 .pair-mode-menu .overlayHeader-dropdown-menu { width: 200px; min-width: 0; }
@@ -2923,7 +2919,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 /* --- Fenêtres de planning : programmation (ScheduleOverlay, gabarit genmod-) et horaire posé dessus. --- */
 .sw-sec { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 4px; font-size: var(--fs-1); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .sw-days { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.sw-days .schedule-day-btn, .sw-days .schedule-day-btn:hover { flex: none; box-sizing: border-box; display: grid; place-items: center; width: 44px; height: 44px; min-width: 0; margin: 0; padding: 0; border: 2px solid var(--surface-2); border-radius: var(--r-pill); background: var(--surface); color: var(--text-2); font-size: var(--fs-3); font-weight: 800; text-transform: none; }
+.sw-days .schedule-day-btn, .sw-days .schedule-day-btn:hover { flex: none; box-sizing: border-box; display: grid; place-items: center; width: 44px; height: 44px; min-width: 0; border: 2px solid var(--surface-2); border-radius: var(--r-pill); background: var(--surface); color: var(--text-2); font-size: var(--fs-3); font-weight: 800; text-transform: none; }
 .sw-days .schedule-day-btn.active { border-color: var(--on-fill); background: var(--on-fill); color: var(--on-fill-text); }
 .sw-hours { display: flex; flex-direction: column; gap: 8px; }
 .sw-hr { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: var(--r-3); background: var(--surface); cursor: pointer; }
@@ -2937,7 +2933,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .sw-hr-t small { font-size: var(--fs-2); color: var(--text-3); }
 .sw-hr-del, .sw-hr-del:hover { flex: none; display: grid; place-items: center; width: 36px; height: 36px; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--danger); }
 .sw-hr-del svg { width: 18px; height: 18px; fill: currentColor; }
-.sw-add, .sw-add:hover { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; margin: 0; border: 2px dashed color-mix(in srgb, var(--text-3) 45%, transparent); border-radius: var(--r-3); background: transparent; color: var(--text-2); font-size: var(--fs-3); font-weight: 700; text-transform: none; }
+.sw-add, .sw-add:hover { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; border: 2px dashed color-mix(in srgb, var(--text-3) 45%, transparent); border-radius: var(--r-3); color: var(--text-2); font-size: var(--fs-3); font-weight: 700; }
 .sw-add:hover { border-color: var(--on-fill); }
 .sw-add svg { width: 20px; height: 20px; fill: currentColor; }
 .genmod-side .sw-off { align-self: center; padding: 4px 10px; border-radius: var(--r-pill); background: var(--warn-bg); color: var(--warn); font-size: var(--fs-1); font-weight: 700; }
@@ -2948,13 +2944,12 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .sw-chips .schedule-quickpos-btn svg { width: 20px; height: 20px; fill: currentColor; }
 .sw-chips .schedule-quickpos-btn.active { border-color: var(--on-fill); background: var(--on-fill); color: var(--on-fill-text); }
 .sw-hour .schedule-sun-offset-field { flex: 0 0 110px; height: auto; padding: 0 12px; }
-.sw-hour .gen-btn, .sw-days .tw-link { width: auto; }
 @media (max-width: 767px) {
     .sw-hr { gap: 10px; padding: 10px 12px; }
     .sw-hr-time { min-width: 52px; font-size: var(--fs-5); }
     /* Jours : les sept ronds se partagent la ligne (44 px au plus), « Tous les jours » passe dessous. */
     .sw-days { gap: 6px; }
-    .sw-days .schedule-day-btn, .sw-days .schedule-day-btn:hover { flex: 1 1 0; width: auto; max-width: 44px; height: auto; aspect-ratio: 1; }
+    .sw-days .schedule-day-btn, .sw-days .schedule-day-btn:hover { flex: 1 1 0; max-width: 44px; height: auto; aspect-ratio: 1; }
     .sw-days .tw-link { flex-basis: 100%; text-align: left; }
     /* Positions en icônes seules, sur une ligne : le libellé reste lu par les lecteurs d'écran. */
     .sw-chips { flex-wrap: nowrap; gap: 6px; }
@@ -3500,9 +3495,6 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     place-items: center;
     width: 38px;
     height: 38px;
-    margin: 0;
-    padding: 0;
-    border: 0;
     border-radius: 50%;
     background: var(--surface-2);
     color: var(--text-2);

@@ -1316,7 +1316,6 @@ button:where(.btn):disabled:active {
     flex: none;
     width: 40px;
     height: 40px;
-    padding: 0;
     border: 0;
     border-radius: var(--r-2);
     background: var(--surface-2);
@@ -1377,7 +1376,6 @@ button:where(.btn):disabled:active {
     color: var(--text);
 }
 .save-bar-save-btn {
-    border: 0;
     background: var(--color-accent);
     color: var(--color-text-on-accent);
 }
@@ -1833,15 +1831,9 @@ button:where(.btn):disabled:active {
         gap: 10px;
         width: 100%;
         min-height: 44px;
-        margin: 0;
         padding: 0 14px;
-        border: 0;
-        background: none;
         color: var(--text);
-        font: inherit;
         font-size: var(--fs-3);
-        letter-spacing: normal;
-        text-transform: none;
         text-align: left;
     }
     .hero-fold-btn span {
