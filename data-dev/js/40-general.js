@@ -493,7 +493,6 @@ class General {
             this._dashboardPrefs = {
                 headerMobileDisplay: typeof settings.headerMobileDisplay === 'number' ? settings.headerMobileDisplay : 0,
                 reverseDashboardColumns: !!settings.reverseDashboardColumns,
-                defaultMobileTab: settings.defaultMobileTab === 'devices' ? 'devices' : 'groups',
                 showRadioActivity: !!settings.showRadioActivity,
                 // Activé par défaut côté firmware : une valeur absente (réponse d'un boîtier plus
                 // ancien) doit donc valoir true, pas false -- d'où le test sur !== false plutôt
@@ -515,13 +514,13 @@ class General {
             this._dashHideS = (settings.dashHideS || 0) >>> 0;
             this._dashHideG = (settings.dashHideG || 0) >>> 0;
             if (typeof somfy !== 'undefined') somfy.applyDashHidden();
-            // L'onglet mobile par défaut ne s'applique qu'UNE SEULE fois, au tout premier rendu :
+            // L'onglet mobile de départ (celui « En premier ») ne s'applique qu'UNE SEULE fois, au tout premier rendu :
             // le rejouer à chaque loadGeneral() (ex. après Enregistrer dans somfy.openDashOrder())
             // arracherait l'utilisateur de l'onglet où il se trouve déjà.
-            if (!this._defaultMobileTabApplied) {
-                this._defaultMobileTabApplied = true;
+            if (!this._startTabApplied) {
+                this._startTabApplied = true;
                 if (typeof somfy !== 'undefined' && typeof somfy.switchMobileTab === 'function') {
-                    somfy.switchMobileTab(this._dashboardPrefs.defaultMobileTab);
+                    somfy.switchMobileTab(this._dashboardPrefs.reverseDashboardColumns ? 'devices' : 'groups');
                 }
             }
 
@@ -706,8 +705,8 @@ class General {
     // Pose les attributs/classes que le CSS et le reste du JS consomment -- même patron que
     // applyFeedbackPrefs() plus haut, mais pour des réglages serveur au lieu de localStorage.
     // Idempotente et sans effet de bord sur l'onglet mobile courant : appelable à tout moment
-    // (chargement initial ET après Enregistrer dans la modale), contrairement à l'application de
-    // defaultMobileTab qui, elle, ne doit avoir lieu qu'une fois (cf. loadGeneral()).
+    // (chargement initial ET après Enregistrer dans la modale), contrairement au choix de l'onglet
+    // mobile de départ qui, lui, ne doit avoir lieu qu'une fois (cf. loadGeneral()).
     applyDashboardPrefs(p) {
         const root = document.documentElement;
         root.setAttribute('data-header-mobile-display', String(p.headerMobileDisplay));
@@ -753,7 +752,7 @@ class General {
     // champ. Ici s'ajoute une raison propre au réseau : une coupure en cours de modification ne
     // doit pas laisser un sous-ensemble de champs appliqué silencieusement.
     _dashPrefs() {
-        return this._dashboardPrefs || { headerMobileDisplay: 0, reverseDashboardColumns: false, defaultMobileTab: 'groups', showRadioActivity: false, showMovementIndicator: true, dashCompact: 0, dashLayout: 0, dashMobile: 0, dashSky: 0 };
+        return this._dashboardPrefs || { headerMobileDisplay: 0, reverseDashboardColumns: false, showRadioActivity: false, showMovementIndicator: true, dashCompact: 0, dashLayout: 0, dashMobile: 0, dashSky: 1 };
     }
     _dashChoice(name, opts, val) {
         return `<span class="dp-lay">${opts.map(([v, k]) => `<label><input type="radio" name="${name}" value="${v}"${v === val ? ' checked' : ''}><svg viewBox="0 0 56 38" aria-hidden="true"></svg><span>${tr(k)}</span></label>`).join('')}</span>`;
@@ -785,7 +784,6 @@ class General {
             <span class="gen-seg-yes">${tr('BT_YES')}</span><span class="gen-seg-no">${tr('BT_NO')}</span></span>`;
         const row = (k, d, ctl) => `<div class="gen-row dirty-target"><span class="gen-row-text"><b>${tr(k)}</b><span>${tr(d)}</span></span>${ctl}</div>`;
         const sel = (id, opts, v) => `<span class="gen-input-box dp-sel"><select id="${id}" class="gen-input">${opts.map(([val, k]) => `<option value="${val}"${v === val ? ' selected' : ''}>${tr(k)}</option>`).join('')}</select></span>`;
-        const tab = p.defaultMobileTab === 'devices' ? 'devices' : 'groups';
         return `
             <h3 class="dp-sec">${tr('DASHB_PREFS_SECTION_HOME')}</h3>
             ${row('DASHB_PREFS_HOME_NAME', 'DASHB_PREFS_HOME_NAME_DESC', `<span class="gen-input-box dp-sel"><input id="inpHomeName" class="gen-input" type="text" maxlength="20" value="${escAttr(this._homeName || '')}" placeholder="${escAttr(tr('DASH_HOUSE_TITLE'))}"></span>`)}
@@ -798,9 +796,6 @@ class General {
             ${row('DASHB_PREFS_MOBILE', 'DASHB_PREFS_MOBILE_DESC', this._dashChoice('dashMobile', [['0', 'DASHB_PREFS_MOBILE_TABS'], ['1', 'DASHB_PREFS_LAYOUT_STACK']], String(p.dashMobile || 0)))}
             ${row('DASHB_PREFS_FIRST', p.dashLayout ? 'DASHB_PREFS_FIRST_DESC_SIDE' : 'DASHB_PREFS_FIRST_DESC_STACK', this._dashChoice('dashFirst', [['groups', 'SUBTAB_GROUPS'], ['devices', 'SUBTAB_DEVICES']], p.reverseDashboardColumns ? 'devices' : 'groups'))}
             ${row('DASH_ORDER_BY_ROOM', flat ? 'DASH_ORDER_BY_ROOM_OFF' : 'DASH_ORDER_BY_ROOM_ON', bool('cbDordRooms', !flat))}
-            ${row('DASHB_PREFS_DEFAULT_TAB', 'DASHB_PREFS_DEFAULT_TAB_DESC', `<span class="gen-seg">
-                <label><input type="radio" name="defaultMobileTab" value="groups"${tab === 'groups' ? ' checked' : ''}><span>${tr('SUBTAB_GROUPS')}</span></label>
-                <label><input type="radio" name="defaultMobileTab" value="devices"${tab === 'devices' ? ' checked' : ''}><span>${tr('SUBTAB_DEVICES')}</span></label></span>`)}
             <h3 class="dp-sec">${tr('DASHB_PREFS_SECTION_HEADER')}</h3>
             ${row('DASHB_PREFS_RADIO_ACTIVITY', 'DASHB_PREFS_RADIO_ACTIVITY_DESC', bool('cbShowRadioActivity', p.showRadioActivity))}`;
     }
@@ -830,7 +825,6 @@ class General {
             headerMobileDisplay: this._dashPrefs().headerMobileDisplay,
             reverseDashboardColumns: div.querySelector('input[name="dashFirst"]:checked')?.value === 'devices',
             dashLayout: (parseInt(div.querySelector('input[name="dashLayout"]:checked')?.value, 10) || 0) | (div.querySelector('input[name="dashMobile"]:checked')?.value === '1' ? 2 : 0) | (div.querySelector('#cbDashSky').checked ? 4 : 0),
-            defaultMobileTab: div.querySelector('input[name="defaultMobileTab"]:checked')?.value || 'groups',
             showRadioActivity: div.querySelector('#cbShowRadioActivity').checked,
             showMovementIndicator: div.querySelector('#cbShowMovementIndicator').checked,
             dashCompact: parseInt(div.querySelector('#selDashCompact').value, 10) || 0,
@@ -842,14 +836,10 @@ class General {
         this.applyDashboardPrefs(this._dashboardPrefs);
         this._homeName = payload.homeName;
         if (typeof somfy !== 'undefined') somfy.applyHomeName();
-        // Contrairement à l'application au chargement (loadGeneral(), gardée à UNE seule
-        // fois pour ne pas arracher l'utilisateur de l'onglet où il se trouve lors d'un
-        // rechargement de settings passif), ici l'utilisateur vient de choisir CET onglet
-        // par défaut explicitement et de cliquer Appliquer : le rejouer immédiatement est
-        // attendu, pas une surprise -- sinon le changement restait invisible jusqu'au
-        // prochain rechargement complet de page.
+        // Contrairement au chargement (loadGeneral(), une seule fois), ici l'utilisateur vient de
+        // choisir la colonne « En premier » : montrer tout de suite l'onglet correspondant.
         if (typeof somfy !== 'undefined' && typeof somfy.switchMobileTab === 'function') {
-            somfy.switchMobileTab(payload.defaultMobileTab);
+            somfy.switchMobileTab(payload.reverseDashboardColumns ? 'devices' : 'groups');
         }
         ui.toast(tr('MSG_SAVE_SUCCESS'));
     }

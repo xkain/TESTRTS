@@ -919,7 +919,8 @@ bool ShadeConfigFile::readSettingsRecord() {
     if(this->header.version >= 27) {
       settings.headerMobileDisplay = this->readUInt8(0);
       settings.reverseDashboardColumns = this->readBool(false);
-      this->readVarString(settings.defaultMobileTab, sizeof(settings.defaultMobileTab));
+      char unusedTab[8];
+      this->readVarString(unusedTab, sizeof(unusedTab));
       settings.showRadioActivity = this->readBool(false);
       if(!this->atRecordEnd()) settings.themeMode = this->readUInt8(0);
       if(!this->atRecordEnd()) settings.showMovementIndicator = this->readBool(true);

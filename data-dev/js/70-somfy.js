@@ -1341,7 +1341,7 @@ class Somfy {
     // défilement vers la carte en mouvement -- l'onglet mobile porte le témoin mais ne peut pas
     // porter son propre bouton (pas de bouton dans un bouton), c'est donc lui qui enchaîne les deux
     // gestes, ce qui tombe bien : sur mobile, aller voir ce qui bouge demande de toute façon de
-    // basculer sur la colonne d'abord. Les appels automatiques (defaultMobileTab au chargement, et
+    // basculer sur la colonne d'abord. Les appels automatiques (onglet de départ au chargement, et
     // après Enregistrer dans somfy.openDashOrder()) ne passent rien et ne
     // déclenchent donc aucun défilement surprise.
     switchMobileTab(tab, fromUser) {

@@ -73,7 +73,6 @@ bool ShadeConfigFile::backupNdjson(SomfyShadeController *s) {
   fmt.addElem("language", settings.language);
   fmt.addElem("headerMobileDisplay", settings.headerMobileDisplay);
   fmt.addElem("reverseDashboardColumns", settings.reverseDashboardColumns);
-  fmt.addElem("defaultMobileTab", settings.defaultMobileTab);
   fmt.addElem("showRadioActivity", settings.showRadioActivity);
   fmt.addElem("themeMode", settings.themeMode);
   fmt.addElem("showMovementIndicator", settings.showMovementIndicator);

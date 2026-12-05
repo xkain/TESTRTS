@@ -516,7 +516,7 @@ static void handleReset() {
       static const char *k[] = {"hostname", "ssdpBroadcast", "checkForUpdate", "accentColor", "themeMode",
                                 "swShowGpio", "onboardingDone", "pendingLang", "langCode", "language",
                                 "ledPin", "ledActiveLow", "ledAddr", "ledRfBlink", "ledColAct", "ledColOrder",
-                                "dashCompact", "dashOrder", "revDashCols", "defMobileTab", "hdrMobileDisp",
+                                "dashCompact", "dashOrder", "revDashCols", "hdrMobileDisp",
                                 "showMoveInd", "showRadioAct", "geoLat", "geoLon"};
       removeKeys("CFG", k, sizeof(k) / sizeof(k[0]));
     }

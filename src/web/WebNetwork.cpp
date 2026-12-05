@@ -211,13 +211,6 @@ namespace WebNetwork {
             return;
           }
         }
-        if(obj.containsKey("defaultMobileTab")) {
-          String tab = obj["defaultMobileTab"].as<const char*>();
-          if(tab != "groups" && tab != "devices") {
-            webServer.sendError(request, 400, "Invalid default mobile tab.", "DEFAULT_MOBILE_TAB_INVALID");
-            return;
-          }
-        }
         // La couleur ne concerne qu'une LED adressable, qu'aucun boîtier n'embarque : le profil
         // figé la refuse comme il refuse ledPin, plutôt que d'accepter un réglage qui n'aurait
         // aucun effet visible.
@@ -276,7 +269,7 @@ namespace WebNetwork {
             || obj.containsKey("ledColorActivity")
             || obj.containsKey("ledColorOrder")
             || obj.containsKey("headerMobileDisplay") || obj.containsKey("reverseDashboardColumns")
-            || obj.containsKey("defaultMobileTab") || obj.containsKey("showRadioActivity")
+            || obj.containsKey("showRadioActivity")
             || obj.containsKey("showMovementIndicator") || obj.containsKey("dashCompact") || obj.containsKey("dashOrder") || obj.containsKey("dashLayout") || obj.containsKey("dashHideS") || obj.containsKey("dashHideG") || obj.containsKey("homeName")
             || obj.containsKey("accentColor") || obj.containsKey("themeMode") || obj.containsKey("swShowGpio")
             || obj.containsKey("geoLat") || obj.containsKey("geoLon")) {

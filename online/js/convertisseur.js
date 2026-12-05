@@ -266,7 +266,7 @@ function readSettings(r, h) {
   if (v >= 27) {
     s.headerMobileDisplay = r.u8(0);
     s.reverseDashboardColumns = r.bool(false);
-    s.defaultMobileTab = r.varField() ?? '';
+    r.varField();
     s.showRadioActivity = r.bool(false);
     if (!r.atRecordEnd()) s.themeMode = r.u8(0);
     if (!r.atRecordEnd()) s.showMovementIndicator = r.bool(true);

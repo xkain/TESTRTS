@@ -282,19 +282,16 @@ bool ConfigSettings::load() {
   this->ledColorOrder = static_cast<uint8_t>(pref.getUChar("ledColOrder", 0));
   // Clés NVS raccourcies (≤ 15 caractères, limite dure de l'API Preferences/NVS ESP32 --
   // ESP_ERR_NVS_KEY_TOO_LONG sinon) : les noms complets ("headerMobileDisplay",
-  // "reverseDashboardColumns", "defaultMobileTab", "showRadioActivity") dépasseraient tous cette
+  // "reverseDashboardColumns", "showRadioActivity") dépasseraient tous cette
   // limite, faisant échouer silencieusement CHAQUE écriture. Pas de migration nécessaire : une clé
   // trop longue n'a jamais pu contenir de valeur valide.
   this->headerMobileDisplay = pref.getUChar("hdrMobileDisp", 0);
   this->reverseDashboardColumns = pref.getBool("revDashCols", false);
-  // Comme hostname/accentColor ci-dessus : si la clé est absente (première exécution), le buffer
-  // garde son initialiseur de champ ("groups", cf. ConfigSettings.h) au lieu d'être vidé.
-  pref.getString("defMobileTab", this->defaultMobileTab, sizeof(this->defaultMobileTab));
   this->showRadioActivity = pref.getBool("showRadioAct", false);
   this->showMovementIndicator = pref.getBool("showMoveInd", true);
   this->dashCompact = pref.getUChar("dashCompact", 0) & 0x03;
   this->dashOrder = pref.getUChar("dashOrder", 0) & 0x03;
-  this->dashLayout = pref.getUChar("dashLayout", 0) & 0x07;
+  this->dashLayout = pref.getUChar("dashLayout", 4) & 0x07;
   this->dashHideS = pref.getULong("dashHideS", 0);
   this->dashHideG = pref.getUShort("dashHideG", 0);
   pref.getString("homeName", this->homeName, sizeof(this->homeName));
@@ -352,7 +349,6 @@ bool ConfigSettings::save() {
   // Mêmes clés raccourcies qu'en lecture ci-dessus (load()) -- cf. commentaire détaillé là-bas.
   ok &= nvsPutOk(pref.putUChar("hdrMobileDisp", this->headerMobileDisplay));
   ok &= nvsPutOk(pref.putBool("revDashCols", this->reverseDashboardColumns));
-  ok &= nvsPutOk(pref.putString("defMobileTab", this->defaultMobileTab), this->defaultMobileTab);
   ok &= nvsPutOk(pref.putBool("showRadioAct", this->showRadioActivity));
   ok &= nvsPutOk(pref.putBool("showMoveInd", this->showMovementIndicator));
   ok &= nvsPutOk(pref.putUChar("dashCompact", this->dashCompact));
@@ -389,7 +385,6 @@ void ConfigSettings::toJSON(JsonFormatter &json) {
   json.addElem("ledColorOrder", this->ledColorOrder);
   json.addElem("headerMobileDisplay", this->headerMobileDisplay);
   json.addElem("reverseDashboardColumns", this->reverseDashboardColumns);
-  json.addElem("defaultMobileTab", this->defaultMobileTab);
   json.addElem("showRadioActivity", this->showRadioActivity);
   json.addElem("showMovementIndicator", this->showMovementIndicator);
   json.addElem("dashCompact", this->dashCompact);
@@ -439,11 +434,10 @@ bool ConfigSettings::fromJSON(JsonObject &obj) {
     // Format validé en amont (#rrggbb), dans /setgeneral -- mêmes raisons que ledPin ci-dessus.
     if(obj.containsKey("ledColorActivity")) this->parseValueString(obj, "ledColorActivity", this->ledColorActivity, sizeof(this->ledColorActivity));
     jget(obj, "ledColorOrder", this->ledColorOrder);
-    // Validation de plage (0..3) et de valeur ("groups"/"devices") en amont, dans /setgeneral --
+    // Validation de plage (0..3) en amont, dans /setgeneral --
     // mêmes raisons que ledPin ci-dessus.
     jget(obj, "headerMobileDisplay", this->headerMobileDisplay);
     jget(obj, "reverseDashboardColumns", this->reverseDashboardColumns);
-    if(obj.containsKey("defaultMobileTab")) this->parseValueString(obj, "defaultMobileTab", this->defaultMobileTab, sizeof(this->defaultMobileTab));
     jget(obj, "showRadioActivity", this->showRadioActivity);
     jget(obj, "showMovementIndicator", this->showMovementIndicator);
     if(obj.containsKey("dashCompact")) this->dashCompact = obj["dashCompact"].as<uint8_t>() & 0x03;

@@ -422,10 +422,6 @@ class ConfigSettings: BaseSettings {
     // Inverse l'ordre Gauche/Droite des colonnes Équipements/Groupes du tableau de bord en
     // largeur desktop (cf. .dashboard-split-container, data-dev/overlays.css).
     bool reverseDashboardColumns = false;
-    // Colonne affichée par défaut à l'ouverture du tableau de bord en largeur mobile. Reprend
-    // tel quel le vocabulaire déjà utilisé par somfy.switchMobileTab('groups'|'devices') côté
-    // web pour éviter une couche de correspondance supplémentaire.
-    char defaultMobileTab[8] = "groups";
     // Indicateur logiciel (point lumineux dans le header, toutes pages) d'activité radio RTS
     // (émission/réception) ou de mouvement d'un équipement/groupe -- pendant visuel de la LED
     // GPIO physique (ledRfBlink) pour les appareils qui n'en ont pas, ou en plus de celle-ci.
@@ -438,7 +434,7 @@ class ConfigSettings: BaseSettings {
     // Cartes compactes du tableau de bord : bit 0 = groupes (une ligne), bit 1 = équipements (sans scène).
     uint8_t dashCompact = 0;
     uint8_t dashOrder = 0;
-    uint8_t dashLayout = 0;
+    uint8_t dashLayout = 4;
     uint32_t dashHideS = 0;
     uint16_t dashHideG = 0;
     char homeName[21] = "";
