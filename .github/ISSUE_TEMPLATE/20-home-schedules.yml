@@ -104,7 +104,7 @@ body:
   attributes:
     label: What happened, and how to reproduce it?
     description: Which device, which button, what it did instead of what you expected. Then the steps.
-    value: |
+    placeholder: |
       What happened:
 
       Expected:
