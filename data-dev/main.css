@@ -3,11 +3,9 @@
  * Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
  */
 /* =======================================================================
- *  MODE HOTSPOT (bandeau affiché avant configuration réseau initiale)
+ *  HOTSPOT MODE (body.mode-hotspot: access point before the first network setup)
  *  ======================================================================= */
 
-.hotspot-hidden {
-}
 body.mode-hotspot .hotspot-hidden {
     display: none !important;
 }
@@ -20,34 +18,25 @@ body.mode-hotspot .hotspot-hidden {
     position: relative;
 
 }
-/* Assistant de premier démarrage actif (cf. showAuthenticatedShellOrWizard(), 35-security.js, et
- * onboarding.relaunch()) : la sidebar reste affichée et à sa place normale dans la mise en page (aucun
- * display/margin ne bouge, donc aucun flicker possible), mais floutée et non cliquable -- même
- * traitement que .modal-overlay/.inst-overlay -- pour signaler qu'elle est indisponible tant que
- * l'onboarding n'est pas terminé (le garde-fou dans activateGrpid() la double niveau routeur). */
+/* Onboarding wizard active: the sidebar keeps its place in the layout (no display or margin
+ * change, so no flicker) but is blurred and inert. activateGrpid() also blocks it at router level. */
 body.onboarding-active .sidebar {
     filter: none;
     pointer-events: none;
     user-select: none;
 }
-/* Flou porté par le contenu seul : un filter: blur() sur la sidebar elle-même fondait ses bords
- * dans le fond du navigateur, d'où un liseré clair sur le contour de l'écran. Le logo reste net,
- * c'est la première chose que voit l'utilisateur. */
+/* Blur on the children, not on the sidebar: filter: blur() on the sidebar itself bled its edges
+ * into the page background (light fringe along the screen edge). The logo stays sharp. */
 body.onboarding-active .sidebar > :not(.sidebar-brand) {
     filter: blur(6px);
 }
-/* Aucun choix de langue n'est proposé en mode hotspot (aucun téléchargement n'y est possible, cf.
- * checkBrowserLangSuggestion()) -- si le toast de suggestion de langue navigateur était déjà
- * affiché avant une relance manuelle de l'assistant (cf. onboarding.relaunch()), il resterait
- * sinon affiché par-dessus (checkBrowserLangSuggestion()/langSuggestionChecked ne gardent qu'un
- * premier affichage, pas une réapparition). Masquage forcé et inconditionnel tant que l'onboarding
- * est actif, quel que soit le moment où le toast a été créé. */
+/* checkBrowserLangSuggestion() only guards the first display: a language toast shown before
+ * onboarding.relaunch() would otherwise stay on top of the wizard. */
 body.onboarding-active .toast[data-toast-id="langPrompt"] {
     display: none !important;
 }
 /* =======================================================================
- *  CHROME PARTAGÉ (en-tête, barre latérale, tooltip uptime, sous-onglets)
- *  Éléments communs affichés sur toutes les pages
+ *  SHARED CHROME (top bar, sidebar, uptime tooltip, sub-tabs), on every page
  *  ======================================================================= */
 
 .header {
@@ -123,7 +112,7 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
     background: var(--color-accent-transp-94);
     color: var(--color-accent);
 }
-/*uptime*/
+/* Uptime tooltip */
 .uptime-tooltip-container {
     position: relative;
     display: inline-flex;
@@ -135,11 +124,8 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
     font-weight: 700;
     color: var(--color-text-main);
 }
-/* Style visuel commun à TOUS les tooltips de l'app (fond, rayon, ombre, typographie du titre) --
-   base de l'harmonisation : la bulle uptime ci-dessous (ancrée en CSS pur via :hover) et la bulle
-   partagée .app-tooltip-portal (icônes d'aide, positionnée en JS, cf. bindAppTooltips() dans
-   20-shell.js) portent toutes les deux la classe .app-tooltip et n'en diffèrent que par leur
-   mécanisme de positionnement. */
+/* Look shared by every tooltip: the uptime bubble (CSS :hover) and .app-tooltip-portal (placed in
+   JS by bindAppTooltips(), 20-shell.js) both carry .app-tooltip and differ only in positioning. */
 .app-tooltip {
     background: var(--color-tooltip-bg);
     padding: 12px 14px;
@@ -243,16 +229,11 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
     font-size: 1.1em;
     font-weight: 700;
 }
-/* Bulle "aide" partagée (icônes ? -- GPIO/fréquences radio, crédits firmware, upload/mise à jour) :
-   élément UNIQUE ajouté au <body> et positionné en JS en position:fixed, plutôt qu'ancré en CSS pur
-   comme .uptime-tooltip ci-dessus -- plusieurs de ces icônes vivent dans des conteneurs scrollables
-   ou en overflow:hidden (ex: UploadFile-content) qui rogneraient sinon la bulle dès qu'elle déborde.
-   Cf. bindAppTooltips()/showAppTooltip() dans
-   20-shell.js.
-   Ne pas ajouter pointer-events:none ici : cette
-   propriété bascule à `none` INSTANTANÉMENT dès le retrait de .open, avant la fin du fondu de
-   sortie -- un clic pendant cette fenêtre traverserait jusqu'à l'élément situé derrière.
-   visibility:hidden suffit seul et ne bascule qu'à la FIN de la transition. */
+/* Shared help bubble: one element appended to <body>, position:fixed and placed in JS
+   (showAppTooltip(), 20-shell.js), because several help icons sit in scrolling or overflow:hidden
+   containers that would clip a CSS-anchored bubble.
+   No pointer-events:none here: it switches instantly when .open is removed, so a click during the
+   fade-out would reach the element behind. visibility:hidden only switches at the end of the transition. */
 .app-tooltip-portal {
     position: fixed;
     width: 280px;
@@ -310,7 +291,7 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
     opacity: 0.5;
 }
 .schedule-popover-time {
-    position: relative; /* ancre l'icône lever/coucher ci-dessous, sortie du flux */
+    position: relative; /* anchors the absolute sunrise/sunset icon */
     font-weight: 700;
     color: var(--color-text-main);
     min-width: 42px;
@@ -322,9 +303,8 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
     color: var(--color-text-secondary);
     margin-left: 1px;
 }
-/* Icône lever/coucher (#indic-sun/#svg-night, cf. _scheduleTriggerBadgeHtml, 71-schedule.js) : en
-   position absolute (coin haut-droit de l'heure) pour ne jamais décaler le bloc des jours à
-   droite, qu'elle soit présente ou non -- absente pour un déclenchement à heure fixe. */
+/* Sunrise/sunset icon (_scheduleTriggerBadgeHtml, 71-schedule.js): absolute so the days block
+   never shifts, whether the icon is there or not (absent for a fixed-time trigger). */
 .schedule-popover-trigger-icon {
     position: absolute;
     top: 2px;
@@ -362,9 +342,6 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
     padding: 1px 6px;
     border-radius: var(--radius-sm);
 }
-/* Indicateurs réseau + uptime de l'en-tête mobile : n'existent que sous 768px, où .top-bar (qui
-   les porte sur desktop) est masquée. Déclarés masqués ici pour que le desktop ne les voie jamais,
-   même le temps d'un chargement de feuille de style. */
 
 
 .sidebar {
@@ -390,7 +367,7 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
     background: color-mix(in srgb, var(--color-accent) 5%, #121316) !important;
     padding: 0 16px;
     box-sizing: border-box;
-    /* Trait en ombre et non en bordure : 56 px pleins centrent le logo de 36 px sur un pixel entier. */
+    /* Shadow, not border: the full 56px height centres the 36px logo on a whole pixel. */
     box-shadow: inset 0 -1px 0 #22262d;
 }
 .sidebar-logo {
@@ -531,7 +508,7 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
     scrollbar-width: thin;
     scrollbar-color: #333943 transparent;
 }
-/* Tableau de bord : bande pleine largeur (déborde du padding de .sidebar-nav), sélection teintée façon Dolphin. */
+/* Dashboard entry: full-width band, overflowing the .sidebar-nav padding. */
 .nav-dash {
     display: grid;
     grid-template-columns: 28px minmax(0, 1fr);
@@ -650,7 +627,7 @@ body.fw-update .sub-nav-item[data-grpid="divFirmware"]::after {
     border-top: 1px solid #22262d;
 }
 .sidebar-footer button { font-size: 0.85em; justify-content: center; }
-/* Jamais affiché : source de l'ordre des sous-onglets et de leurs libellés (20-shell.js). */
+/* Never shown: only supplies the order and labels of the sub-tabs (20-shell.js). */
 .subtab-container {
     display: none;
 }
@@ -665,7 +642,7 @@ body.fw-update .sub-nav-item[data-grpid="divFirmware"]::after {
     gap: 15px;
 }
 /* =======================================================================
- *  PAGE D'ACCUEIL - PREMIÈRE CONFIGURATION (#divGetStarted)
+ *  HOME PAGE - FIRST SETUP (#divGetStarted)
  *  ======================================================================= */
 
 body.is-home-welcome .top-bar {
@@ -712,7 +689,7 @@ body.is-home-welcome .container {
     line-height: 1.02;
     color: var(--text);
 }
-/* Une partie par ligne : sinon le titre se coupe au hasard (« Suivez le / guide. »). */
+/* One part per line, otherwise the title breaks at a random place. */
 .home-title > span {
     display: block;
 }
@@ -774,7 +751,7 @@ body.is-home-welcome .container {
     margin: 52px auto 0;
     padding: 0 clamp(28px, 5vw, 96px);
 }
-/* --hc : teinte d'objet des heros (base.css, [data-obj] de la carte). */
+/* --hc: hero object tint (base.css, set by the card's [data-obj]). */
 .home-step-card {
     position: relative;
     display: grid;
@@ -885,8 +862,8 @@ body.is-home-welcome .container {
 .home-step-ssid {
     color: var(--text-2);
 }
-/* Chevron : plein pour l'étape à faire maintenant, en contour pour une étape ouverte mais pas
-   prioritaire (next, reco). Son ::after couvre la carte, qui se clique tout entière. */
+/* Chevron: filled for the step to do now, outlined for an open but non-priority step (next,
+   reco). Its ::after covers the card, so the whole card is clickable. */
 .home-step-go {
     grid-area: go;
     display: none;
@@ -905,8 +882,8 @@ body.is-home-welcome .container {
     inset: 0;
     border-radius: inherit;
 }
-/* Pas de transform à l'appui (button:active, base.css) : il ferait du bouton le bloc
-   conteneur de ce ::after, qui se rétracterait sous le doigt et perdrait le clic. */
+/* No transform on press (button:active, base.css): it would make the button the containing
+   block of this ::after, which would shrink under the finger and lose the click. */
 .home-step-go:is(:hover, :active) {
     transform: none;
     opacity: 1;
@@ -969,7 +946,7 @@ body.is-home-welcome .container {
 .home-idea-icon--sun { color: var(--warn); }
 .home-idea-icon--group { color: var(--accent); }
 .home-idea-icon--ha { color: var(--ok); }
-/* Collée en bas de l'écran : #divGetStarted fait au moins la hauteur de la fenêtre. */
+/* Pushed to the bottom: #divGetStarted is at least the window height. */
 .home-note {
     margin: auto 0 0;
     padding: 18px clamp(28px, 5vw, 96px);
@@ -983,7 +960,7 @@ body.is-home-welcome .container {
     .home-hero {
         padding-top: 40px;
     }
-    /* Une colonne de lignes compactes : icône | titre | état | chevron, description dessous. */
+    /* Single column of compact rows: icon | title | state | chevron, description below. */
     .home-steps {
         grid-template-columns: minmax(0, 1fr);
         gap: 10px;
@@ -1041,7 +1018,7 @@ body.is-home-welcome .container {
         text-align: center;
     }
 }
-/* Objectif : tout l'écran sans défiler sur un téléphone de 360 × 760. */
+/* Target: the whole screen without scrolling on a 360 x 760 phone. */
 @media (max-width: 767px) {
     #divGetStarted {
         min-height: calc(100vh - var(--mobile-header-height));
@@ -1075,7 +1052,7 @@ body.is-home-welcome .container {
         font-size: 15px;
         line-height: 1.4;
     }
-    /* Le chevron de l'étape courante suffit ; les liens passent sous les cartes. */
+    /* The current step's chevron is enough; the alternative links go below the cards. */
     .home-cta-btn,
     .home-next {
         display: none;
@@ -1107,14 +1084,14 @@ body.is-home-welcome .container {
     .home-step-desc {
         font-size: 13px;
     }
-    /* Sur la carte à chevron, l'étiquette ferait passer le titre sur deux lignes. */
+    /* On the chevron card, the label would push the title onto two lines. */
     .home-step-card:is([data-state="current"], [data-state="next"], [data-state="reco"]) :is(.home-step-num, .home-step-reco) {
         display: none;
     }
 }
 
 /* =======================================================================
- *  CONTENEUR DES PAGES DE CONFIGURATION
+ *  CONFIGURATION PAGES CONTAINER
  *  ======================================================================= */
 
 #divConfigPnl {
@@ -1122,40 +1099,30 @@ body.is-home-welcome .container {
 }
 
 /* =======================================================================
- *  ASSISTANT DE PREMIÈRE CONNEXION -- conteneur seul, cadré sur la zone de contenu
- *  comme les fenêtres wiz- ; son contenu (onb-) est dans overlays.css.
+ *  FIRST-CONNECTION WIZARD: container only, framed on the content area like the
+ *  wiz- windows; its content (onb-) is in overlays.css.
  *  ======================================================================= */
 #divOnboardingWizard {
     display: none;
     position: fixed;
     inset: var(--topbar-height) 0 0 var(--sidebar-width);
-    /* Sous les .modal-overlay (2000) : récapitulatif des broches, erreurs. */
+    /* Below .modal-overlay (2000): the pin summary and error dialogs open over it. */
     z-index: 1500;
 }
 @media (max-width: 767px) {
     #divOnboardingWizard { inset: 0; }
 }
 
-/* =========================================================================
- *  TABLEAU DE BORD -- COQUILLE (#divHomePnl)
- *
- *  La structure du panneau, écrite en dur dans index.html : panneau, barre de
- *  pièces, onglets mobiles, conteneur deux colonnes, colonnes, conteneurs de
- *  listes et état vide. Ce que ces conteneurs reçoivent est généré en JS et
- *  vit dans overlays.css. Les variantes d'état et le responsive ferment la
- *  section : ils surchargent à spécificité égale ce qui précède.
- * ========================================================================= */
 
 /* =========================================================================
- *  TABLEAU DE BORD (#divHomePnl)
+ *  DASHBOARD (#divHomePnl)
  *
- *  Neuf blocs, dans l'ordre du balisage : panneau, barre de pièces, onglets
- *  mobiles, conteneur deux colonnes, colonnes, listes de cartes, cartes,
- *  variantes sans groupe, responsive. Les deux derniers blocs surchargent à
- *  spécificité égale ce qui précède : ils doivent rester en fin de section.
+ *  Static shell from index.html; the cards built in JS are styled in
+ *  overlays.css. The "No groups" and "Responsive" blocks override earlier
+ *  rules at equal specificity: keep them at the end of the section.
  * ========================================================================= */
 
-/* --- 1. Le panneau ------------------------------------------------------ */
+/* --- Panel --- */
 #divHomePnl {
     display: flex;
     flex-direction: column;
@@ -1167,9 +1134,8 @@ body.is-home-welcome .container {
     padding: 0;
 }
 
-/* --- 2. Barre des pièces ------------------------------------------------ */
-/* Affichée par setRoomsList() (display:flex en style inline) dès qu'il existe
-   au moins une pièce -- d'où le display:none de départ. */
+/* --- Room bar --- */
+/* Shown by setRoomsList() (inline display:flex) once at least one room exists. */
 .room-nav-container {
     display: none;
     position: relative;
@@ -1179,9 +1145,7 @@ body.is-home-welcome .container {
     transition: mask-image 0.2s ease, -webkit-mask-image 0.2s ease;
 }
 
-/* Fondus latéraux, posés par initHorizontalScroll() selon la position du défilement :
-   à droite au départ, des deux côtés au milieu, à gauche en fin de course, et
-   aucun si tout tient à l'écran. */
+/* Side fades, toggled by initHorizontalScroll() from the scroll position. */
 .room-nav-container.mask-right {
     -webkit-mask-image: linear-gradient(to right, black calc(100% - 40px), transparent 100%);
     mask-image: linear-gradient(to right, black calc(100% - 40px), transparent 100%);
@@ -1226,8 +1190,8 @@ body.is-home-welcome .container {
     cursor: grabbing;
 }
 
-/* --- 3. Onglets mobiles ------------------------------------------------- */
-/* Affichés par le responsive ci-dessous, sous 1000 px seulement. */
+/* --- Mobile tabs --- */
+/* Shown under 1000px only (responsive block below). */
 .mobile-tabs {
     display: none;
     position: relative;
@@ -1238,11 +1202,9 @@ body.is-home-welcome .container {
 }
 
 .mobile-tabs .tab-btn {
-    /* flex-basis 0 (et non `flex: 1` seul, qui part de la largeur du contenu) + min-width 0 : les
-       deux onglets font exactement la moitié chacun quoi qu'ils contiennent. .mobile-tabs::after,
-       le soulignement de l'onglet actif, est posé à width:50% avec un translateX(100%) -- il
-       SUPPOSE donc deux onglets égaux, et se décalait de 29 px dès que le récapitulatif ajouté dans
-       l'un des deux le faisait enfler. */
+    /* flex-basis 0 + min-width 0 (flex: 1 alone starts from the content width): both tabs are
+       exactly half wide whatever they contain. The active underline (.mobile-tabs::after) is 50%
+       wide and moved by translateX, so it assumes two equal tabs. */
     flex: 1 1 0;
     min-width: 0;
     display: flex;
@@ -1289,7 +1251,7 @@ body.is-home-welcome .container {
     transform: translateX(calc(var(--tab-p, 0) * 100%));
 }
 
-/* --- 4. Conteneur deux colonnes ----------------------------------------- */
+/* --- Two-column container --- */
 .dashboard-split-container {
     display: flex;
     flex-direction: row;
@@ -1353,11 +1315,9 @@ body.is-home-welcome .container {
     color: var(--color-text-main);
 }
 
-/* Récapitulatif de colonne : « 2/10 ouvert(s) » et pastille de mouvement, remplis par
-   syncColumnSummary() (70-somfy.js). Le même balisage sert dans les .column-header (desktop) et
-   dans les .tab-btn (mobile) -- d'où une mise en page qui ne suppose rien de son contexte.
-   L'apparence de la pastille elle-même vit dans overlays.css, avec le reste du témoin de mouvement
-   dont elle partage la couleur et la pulsation. */
+/* Column summary ("2/10 open" and movement pill), filled by syncColumnSummary() (70-somfy.js).
+   The same markup sits in .column-header (desktop) and .tab-btn (mobile), so its layout assumes
+   no context. The pill itself is styled in overlays.css with the rest of the movement indicator. */
 .column-summary {
     flex: 1;
     display: flex;
@@ -1368,18 +1328,17 @@ body.is-home-welcome .container {
     letter-spacing: 0.3px;
     color: var(--color-text-secondary);
     white-space: nowrap;
-    /* Dans un .tab-btn, l'onglet est en text-transform:uppercase : le récapitulatif n'est pas un
-       titre, il reprend sa casse normale. */
+    /* The .tab-btn is uppercase; the summary is not a title. */
     text-transform: none;
 }
 
-/* Un compteur vide (parc entièrement en contacts secs, ou colonne sans groupe) laisserait sinon le
-   gap de 8px entre lui et la pastille de mouvement. */
+/* An empty count (only dry contacts, or no group) would otherwise leave the 8px gap before the
+   movement pill. */
 .column-summary-count:empty {
     display: none;
 }
 
-/* --- 5. Listes de cartes ------------------------------------------------ */
+/* --- Card lists --- */
 #divShadeControls,
 #divGroupControls {
     display: flex !important;
@@ -1400,7 +1359,7 @@ body.is-home-welcome .container {
     -ms-overflow-style: none;
 }
 
-/* --- 6. État vide ------------------------------------------------------- */
+/* --- Empty state --- */
 .empty-state-container {
     display: flex;
     flex-direction: column;
@@ -1441,12 +1400,10 @@ body.is-home-welcome .container {
     color: currentColor;
 }
 
-/* --- 8. Aucun groupe ---------------------------------------------------- */
-/* .no-groups est posée/retirée sur #divHomePnl par checkEmptyState()
-   (70-somfy.js), à chaque rendu de liste et à chaque changement de pièce : la
-   colonne Groupes disparaît, celle des Équipements prend toute la largeur et
-   centre ses cartes. Le balisage porte la classe au départ, pour éviter qu'une
-   colonne vide n'apparaisse le temps que les données arrivent. */
+/* --- No groups --- */
+/* .no-groups is toggled on #divHomePnl by checkEmptyState() (70-somfy.js) on each list render
+   and room change. The markup carries it from the start so an empty Groups column does not
+   flash before the data arrives. */
 #divHomePnl.no-groups .mobile-tabs,
 #divHomePnl.no-groups .dashboard-column.column-groups {
     display: none;
@@ -1476,7 +1433,7 @@ body.is-home-welcome .container {
     justify-content: center;
 }
 
-/* --- 9. Responsive ------------------------------------------------------ */
+/* --- Responsive --- */
 @media (min-width: 2500px) {
     .dashboard-split-container {
         max-width: 85%;
@@ -1491,10 +1448,8 @@ body.is-home-welcome .container {
     #divHomePnl.reverse-columns .mobile-tabs {
         flex-direction: row-reverse;
     }
-    /* align-items: le flex-start de la règle de base vise l'axe vertical tant que la direction
-       est `row` ; ici elle bascule en `column` et le même mot gouverne la largeur. */
-    /* Les deux colonnes côte à côte, une par écran : on passe de l'une à l'autre en glissant ou par
-       les onglets (switchMobileTab). Chacune garde son propre défilement vertical. */
+    /* Both columns side by side, one per screen: swipe or use the tabs (switchMobileTab). Each
+       keeps its own vertical scroll. */
     .dashboard-split-container {
         flex-direction: row;
         gap: 0;
@@ -1519,12 +1474,10 @@ body.is-home-welcome .container {
     .column-header {
         display: none;
     }
-    /* Sous 1000px ce sont les onglets qui portent le récapitulatif de colonne, l'en-tête étant
-       masqué juste au-dessus -- sauf que .no-groups masque AUSSI les onglets (cf. plus haut) : sans
-       cette exception, un utilisateur sans groupe perdrait le récapitulatif ET le témoin de
-       mouvement sur mobile, précisément là où le défilement les rend le plus utiles. L'en-tête de la
-       colonne Équipements reprend donc le rôle dans ce cas, sans ambiguïté possible puisqu'il ne
-       reste qu'une colonne. Plus spécifique que la règle ci-dessus (un id + deux classes). */
+    /* Under 1000px the tabs carry the column summary and the headers are hidden, but .no-groups
+       and .no-shades also hide the tabs: the remaining column's header takes the role back, or
+       the summary and movement indicator would be lost on mobile. More specific than the rule
+       above (one id + two classes). */
     #divHomePnl.no-groups .dashboard-column.column-shades .column-header,
     #divHomePnl.no-shades .dashboard-column.column-groups .column-header {
         display: flex;
@@ -1575,10 +1528,10 @@ body.is-home-welcome .container {
 }
 
 /* =======================================================================
- *  PAGE SYSTÈME - GÉNÉRAL & FIRMWARE
+ *  SYSTEM PAGES - GENERAL & FIRMWARE
  *  ======================================================================= */
 
-/* --- Pages Général et Appareil (#divSystemOptions, #divFirmware, maquette A2) : colonne d'identité, onglets, tuiles --- */
+/* --- General template (.gen-layout): identity column, tabs, tiles, for the pages below --- */
 #divSystemOptions.subtab-content,
 #divSecurity.subtab-content,
 #divFirmware.subtab-content,
@@ -1594,7 +1547,7 @@ body.is-home-welcome .container {
     gap: 0;
     background: var(--bg);
     color: var(--text);
-    /* Seul ancrage en px de la page : html est à 14 px pour l'ancienne interface. */
+    /* The page's only px anchor: html is 14px (base.css). */
     font-size: 16px;
 }
 #divSystemOptions [hidden],
@@ -1609,7 +1562,7 @@ body.is-home-welcome .container {
 #somfyShade [hidden] {
     display: none;
 }
-/* Sans ça, le fond s'arrête sous la dernière tuile quand l'onglet affiché est court (mobile). */
+/* Otherwise the background stops under the last tile when the shown tab is short (mobile). */
 .container:has(#divConfigPnl:not([style*="none"]) > #divSystemSettings:not([style*="none"]) > #divSystemOptions:not([style*="none"])),
 .container:has(#divConfigPnl:not([style*="none"]) > #divSystemSettings:not([style*="none"]) > #divSecurity:not([style*="none"])),
 .container:has(#divConfigPnl:not([style*="none"]) > #divSystemSettings:not([style*="none"]) > #divFirmware:not([style*="none"])),
@@ -1645,8 +1598,8 @@ body.is-home-welcome .container {
     flex-direction: column;
     gap: 16px;
     min-width: 0;
-    /* La marge réservée à la barre d'enregistrement vit ici, dans la grille : posée sur la page,
-       elle laissait la colonne d'identité collante remonter d'autant en bas de page. */
+    /* The save-bar reserve lives here, in the grid: as page padding it let the sticky identity
+       column rise by as much at the bottom of the page. */
     --gb-pt: clamp(16px, 2.4vh, 28px);
     --gb-px: clamp(20px, 3vw, 48px);
     padding: var(--gb-pt) var(--gb-px) 110px;
@@ -1761,15 +1714,15 @@ body.is-home-welcome .container {
 }
 .gen-grid {
     display: grid;
-    /* Quatre tuiles par ligne au plus, dans toute la nouvelle interface : la cinquième passe dessous. */
+    /* At most four tiles per row across the UI; the fifth wraps. */
     grid-template-columns: repeat(auto-fill, minmax(max(340px, calc((100% - 3 * 16px) / 4)), 1fr));
     gap: 16px;
 }
 .gen-panels {
     container-type: inline-size;
 }
-/* Dernier bloc impair étiré sur deux colonnes seulement : dès trois (3 × 340 + 2 × 16 px), il
-   reste dans la rangée. nth-of-type : le titre de section (<header>, mobile) ne compte pas. */
+/* The last odd block spans the row only below three columns (3 x 340 + 2 x 16 px).
+   nth-of-type: the section title (<header>, mobile) does not count. */
 @container (max-width: 1051px) {
     .gen-grid > div:last-child:nth-of-type(odd) {
         grid-column: 1 / -1;
@@ -1864,7 +1817,7 @@ body.is-home-welcome .container {
     background: var(--surface);
     transition: border-color .15s;
 }
-/* Erreur de saisie (ui.fieldError) : l'emporte sur la mise en évidence des modifications. */
+/* Input error (ui.fieldError): wins over the modified-field highlight. */
 .gen-input-box.is-invalid,
 body.dirty-alerted .gen-input-box.is-invalid {
     border-color: var(--danger) !important;
@@ -1989,10 +1942,9 @@ label.gen-row {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
 }
-/* Variante booléenne de .gen-seg : une seule case à cocher -- le data-bind et l'UIBinder restent
-   inchangés, lui ne sait pas lire un groupe de radios -- rendue en deux moitiés Oui/Non. La moitié
-   active capte le clic sans rien faire, l'inactive le laisse passer jusqu'à la case : cliquer
-   « Oui » quand c'est déjà oui n'inverse pas l'état, contrairement à une bascule. */
+/* Boolean variant of .gen-seg: one checkbox (the UIBinder cannot read a radio group) drawn as
+   Yes/No halves. The active half swallows the click, the inactive one lets it through to the
+   checkbox: clicking Yes when already yes does not toggle. */
 .gen-seg-bool {
     position: relative;
 }
@@ -2022,8 +1974,7 @@ label.gen-row {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
 }
-/* Même patron que .SwitchBig:has(input:disabled) dans base.css : l'interrupteur haptique est
-   désactivé sur un appareil sans écran tactile (general._renderFeedback). */
+/* The haptic switch is disabled on devices without a touch screen (general._renderFeedback). */
 .gen-seg-bool:has(input:disabled) {
     opacity: 0.4;
     cursor: not-allowed;
@@ -2083,7 +2034,7 @@ label.gen-row {
     background: var(--color-accent);
     color: var(--color-text-on-accent);
 }
-/* Zone rouge (Appareil › Maintenance, fiche groupe) : ce qui supprime ou désynchronise. */
+/* Danger zone (Device > Maintenance, group sheet): actions that delete or desynchronise. */
 .gen-tile-danger {
     background: var(--danger-bg);
 }
@@ -2127,7 +2078,7 @@ label.gen-row {
     height: 56px;
     font-size: 2.4em;
 }
-/* Page Sécurité : tuile Portée inerte quand la protection est désactivée ; note d'accès du mode. */
+/* Security page: Scope tile inert while protection is off; access note of the mode. */
 #secScopeTile.is-off .gen-row { opacity: 0.55; }
 .sec-access-note {
     display: flex;
@@ -2176,7 +2127,7 @@ label.gen-row {
         display: none;
     }
 }
-/* Titres de section : sur mobile seulement, où les onglets deviennent des sections empilées. */
+/* Section titles: mobile only (pages without tabs, e.g. MQTT). */
 .gen-sec-head {
     display: none;
 }
@@ -2195,10 +2146,9 @@ label.gen-row {
         gap: 0;
         padding: 0 16px 140px;
     }
-    /* Un onglet à la fois, comme sur PC : empilées, les sections faisaient 4 à 5 écrans. Tous
-       les onglets s'écrivent sur une ligne qui défile, le courant ramené dans la vue ; la barre
-       segmentée dessous dit où l'on est. Collée sous l'en-tête (.is-min), la bande se réduit à
-       cette barre, bord à bord. */
+    /* One tab at a time, as on desktop. All tabs on one scrolling line, the current one brought
+       into view; the segmented bar below shows the position. Stuck under the header (.is-min),
+       the band shrinks to that bar, edge to edge. */
     .gen-tabs {
         position: sticky;
         top: var(--gen-stick-top, var(--mobile-header-height));
@@ -2300,8 +2250,8 @@ label.gen-row {
         padding: 7px 16px;
         background: var(--bg);
     }
-    /* Filet sur le titre réellement collé seulement ; une ombre et non une bordure, pour que la
-       barre ne grandisse pas d'un pixel en se collant. */
+    /* Line only on the title actually stuck; a shadow, not a border, so the bar does not grow by
+       a pixel when it sticks. */
     .gen-sec-head.is-stuck {
         box-shadow: 0 1px 0 var(--border);
     }
@@ -2337,8 +2287,8 @@ label.gen-row {
     .gen-row-text {
         flex-basis: 100%;
     }
-    /* Oui/Non réduit et remonté à droite du titre, la description passe dessous. :not([hidden]) :
-       display:grid battrait l'attribut hidden hors des pages qui le forcent par id. */
+    /* Yes/No shrunk and moved right of the title, description below. :not([hidden]): display:grid
+       would override the hidden attribute outside the pages that force it by id. */
     .gen-row:has(> .gen-seg-bool):not([hidden]) {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
@@ -2360,7 +2310,7 @@ label.gen-row {
         grid-column: 2;
         grid-row: 1;
     }
-    /* Tous les segments, Oui/Non comme choix multiples, à la même taille réduite. */
+    /* All segments, Yes/No and multiple choice, at the same reduced size. */
     .gen-seg {
         gap: 3px;
         padding: 3px;
@@ -2369,13 +2319,13 @@ label.gen-row {
         padding: 5px 11px;
         font-size: var(--fs-1);
     }
-    /* Sous 16 px, Safari iPhone zoome toute la page au toucher d'un champ. */
+    /* Below 16px, iPhone Safari zooms the whole page when a field is touched. */
     :is(input.gen-input, select.gen-input, .gen-search-input) {
         font-size: 16px;
     }
 }
 
-/* --- Page Appareil (#divFirmware, maquette A2) : même gabarit que Général, rien à enregistrer --- */
+/* --- Device page (#divFirmware): same template as General, nothing to save --- */
 .fw-hero[data-state="off"] {
     --hc: #64748b;
 }
@@ -2716,19 +2666,15 @@ button.fw-act:hover .fw-act-chev {
 .uniRow:has(> .uniRight > .accent-swatch) {
     cursor: pointer;
 }
-/* Pastilles de couleur du témoin LED. Elles reprennent la géométrie de .accent-swatch mais pas sa
-   teinte : celle-ci est câblée sur --color-accent, alors qu'il y en a DEUX dans la même modale et
-   qu'elles doivent montrer la couleur choisie, pas celle de l'interface. D'où la propriété posée en
-   ligne, mise à jour à chaque `input`. Le noir -- témoin éteint, réglage par défaut -- s'affiche
-   donc comme un rectangle noir, ce qui est exactement ce que la LED fera. */
+/* LED indicator swatches: .accent-swatch geometry but not its colour, which is wired to
+   --color-accent. There are two in the same dialog and they show the chosen colour, set inline as
+   --led-swatch on each input event. Black (LED off, the default) shows black, as the LED will. */
 .accent-swatch.led-swatch {
     background: var(--led-swatch, #000000);
-    /* Anneau intérieur neutre : le réglage par défaut est #000000, et une pastille noire sur le
-       panneau sombre du thème nuit se confond avec un trou dans la mise en page. Le gris moyen
-       translucide tient sur les deux thèmes sans avoir à être redéfini pour chacun. */
+    /* Neutral inner ring: a black swatch on the dark theme panel looks like a hole in the layout.
+       Translucent mid grey works on both themes. */
     box-shadow: var(--shadow-card), inset 0 0 0 1px rgba(128, 128, 128, 0.45);
 }
-/* Boutons-lignes de l'ancienne interface, encore utilisés par l'assistant et les fenêtres. */
 .status-detail {
     font-size: 12px;
     color: var(--color-text-secondary);
@@ -2743,12 +2689,9 @@ button.fw-act:hover .fw-act-chev {
     transition: transform 0.2s ease;
 }
 
-/* =======================================================================
- *  PAGE RÉSEAU - CONNEXION & MQTT
- *  ======================================================================= */
 
 /* =======================================================================
- *  PAGE SOMFY - PIÈCES, ÉQUIPEMENTS, GROUPES, RÉPÉTEUR, TÉLÉCOMMANDE VIRTUELLE
+ *  SOMFY PAGES - ROOMS, DEVICES, GROUPS, REPEATER, VIRTUAL REMOTE
  *  ======================================================================= */
 
 .disabled {
@@ -2815,22 +2758,22 @@ button.fw-act:hover .fw-act-chev {
     display: none;
 }
 /* -----------------------------------------------------------------------
- *  Télécommande virtuelle
- *  Deux vues portées par .vr-overlay[data-view] : « remote », un Panneau (.is-panel, comme la fiche
- *  du tableau de bord), et « adv », une fenêtre coque à gauche, fonctions à droite. Règles
- *  d'overlay qualifiées par .vr-overlay : overlays.css est chargée APRÈS main.css.
+ *  Virtual remote
+ *  Two views on .vr-overlay[data-view]: "remote", a Panel (.is-panel, like the dashboard card
+ *  sheet), and "adv", a window with the remote on the left and functions on the right. Overlay
+ *  rules are qualified with .vr-overlay because overlays.css loads AFTER main.css.
  * ----------------------------------------------------------------------- */
 .vr-cmd-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 .vr-content { display: flex; flex-direction: column; gap: 16px; width: 100%; text-align: left; }
 .vr-side { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-/* Coque dessinée (76-remotes.js). Le pack n'apporte aucun CSS : tout est ici, repères du contrat v1. */
+/* Drawn remote (76-remotes.js). Packs bring no CSS: all of it is here, keyed on the v1 contract markers. */
 .vr-coque { display: flex; justify-content: center; padding: 8px 0 14px; }
 .rcpack { display: block; width: auto; max-height: 62vh; overflow: visible; filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.25)); touch-action: none; user-select: none; -webkit-user-select: none; }
 .rcpack.rc-wall { filter: drop-shadow(0 10px 13px rgba(0, 0, 0, 0.16)); }
 @media (min-width: 768px) {
     .vr-overlay.is-panel .vr-coque .rcpack { zoom: 1.4; max-height: 50vh; }
 }
-/* base.css coupe les pointeurs sur tout svg : seules les touches les reprennent. */
+/* base.css turns pointer events off on every svg: only the keys take them back. */
 .rcpack [data-key], .rcpack [data-key] * { pointer-events: auto; }
 .rcpack [data-key] { cursor: pointer; outline: none; }
 .rcpack [data-key]:focus-visible { filter: drop-shadow(0 0 2px var(--color-accent)); }
@@ -2858,7 +2801,7 @@ html[data-feedback-commands="off"] .rcpack [data-press] { display: none; }
 .vr-note { margin: 0; padding: 10px 12px; border-radius: var(--radius-btn); background: var(--color-bg-row); font-size: 0.85em; line-height: 1.45; color: var(--color-text-main); }
 .vr-note b { color: var(--color-warning); }
 .vr-model-btn { align-self: flex-start; }
-/* Appuis simultanés : des touches dessinées côte à côte, pas des barres segmentées. */
+/* Simultaneous presses: keys drawn side by side, not segmented bars. */
 .vr-combo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .vr-combo-btn { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 10px 12px; border: 1px solid var(--color-control-border); border-radius: 16px; background: var(--color-bg-card); color: var(--color-text-main); cursor: pointer; }
 .vr-combo-btn:hover { background: var(--color-control-bg-hover); }
@@ -2868,7 +2811,7 @@ html[data-feedback-commands="off"] .rcpack [data-press] { display: none; }
 .vr-plus { font-size: 13px; font-weight: 700; color: var(--color-text-secondary); }
 .vr-combo-label { font-size: 0.85em; font-weight: 600; text-align: center; }
 .vr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-/* Case masquée mais focalisable : l'anneau passe sur son étiquette. */
+/* Hidden but focusable checkbox: the focus ring goes to its label. */
 .vr-toggle-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .vr-toggle-btn, .vr-fav-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--color-control-border); border-radius: var(--radius-btn); background: var(--color-control-bg); color: var(--color-text-main); font-size: 0.9em; font-weight: 600; cursor: pointer; }
 .vr-toggle-btn svg, .vr-fav-btn svg { width: 20px; height: 20px; }
@@ -2882,7 +2825,7 @@ html[data-feedback-commands="off"] .rcpack [data-press] { display: none; }
 .vr-step-btn svg { width: 32px; height: 32px; color: var(--color-text-secondary); }
 .vr-step-size { display: flex; flex-direction: column; gap: 6px; font-size: 0.85em; color: var(--color-text-secondary); }
 .vr-step-size b { color: var(--color-text-main); }
-/* Restreint à ce bloc : .slider-wrapper est partagée avec les curseurs des cartes. */
+/* Scoped to this block: .slider-wrapper is shared with the card sliders. */
 .vr-step-size .slider-wrapper { height: 44px; border-radius: var(--radius-md); }
 .vr-step-size .slider-progress { border-radius: var(--radius-md); }
 .vr-step-size input { width: 100%; margin: 0; cursor: pointer; }
@@ -2895,16 +2838,15 @@ html[data-feedback-commands="off"] .rcpack [data-press] { display: none; }
 .vr-overlay .hero-media.pulse { animation: vrBadgePing 0.6s ease-out; }
 .vr-overlay[data-view="adv"] .vr-overlay-content { max-width: 480px; max-height: 92vh; max-height: 92dvh; text-align: left; }
 .vr-overlay .overlay-scroll-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
-/* Rien d'avancé pour un équipement à impulsion ni pour un contact sec : pas d'onglets du tout. */
+/* Nothing advanced for an impulse device or a dry contact: no tabs at all. */
 .vr-overlay:has(#divVRContent:is([data-kind="impulse"], [data-drycontact="yes"])) .vr-tabs { display: none; }
 .vr-overlay[data-view="remote"] .vr-adv { display: none; }
 .vr-overlay[data-view="adv"] .vr-hold-hint { order: 1; }
-/* Fenêtre « Avancé » : coque des fenêtres de la nouvelle interface (genmod-window, overlays.css),
-   cadrée sur la page, colonne d'identité à gauche portant la coque, fonctions à droite.
-   Le bloc #divVRContent et son conteneur passent en display:contents : ses parties deviennent
-   des cellules de la grille sans quitter le bloc, dont les attributs pilotent l'affichage.
-   Sous 1000 px, comme les autres fenêtres genmod, plus de deux colonnes : la coque reste dans
-   l'onglet « Télécommande ». */
+/* "adv" window: genmod-window shell (overlays.css) framed on the page, identity column with the
+   remote on the left, functions on the right. #divVRContent and its container become
+   display:contents: their parts become grid cells while staying inside the block whose
+   attributes drive visibility. Under 1000px, like other genmod windows, no second column: the
+   remote stays in the "remote" tab. */
 @media (min-width: 1000px) {
     .vr-overlay[data-view="adv"] .vr-overlay-content { font-size: 16px; flex: 1; width: auto; max-width: none; max-height: none; height: auto; margin: calc(var(--topbar-height) + 16px) 16px 16px calc(var(--sidebar-width) + 16px); display: grid; grid-template-columns: minmax(280px, 32fr) minmax(0, 68fr); grid-template-rows: auto auto minmax(0, 1fr) auto; border: 0; border-radius: var(--r-5); box-shadow: var(--shadow-window); background: var(--panel); color: var(--text); }
     .vr-overlay[data-view="adv"] :is(.overlay-scroll-content, #divVRContent) { display: contents; }
@@ -2918,7 +2860,7 @@ html[data-feedback-commands="off"] .rcpack [data-press] { display: none; }
     .vr-overlay[data-view="adv"] .vr-adv { grid-row: 3; min-height: 0; overflow-y: auto; padding: 18px 28px 24px; }
     .vr-overlay[data-view="adv"] .vr-hold-hint { grid-row: 4; padding: 12px 28px; border-top: 1px solid var(--divider); border-radius: 0 0 var(--r-5) 0; }
 }
-/* Ordinateur : onglets en pilule sous l'en-tête (la vue « Télécommande » est un Panneau, overlays.css). */
+/* Desktop: pill tabs under the header (the "remote" view is a Panel, overlays.css). */
 @media (min-width: 768px) {
     :is(.vr-overlay, .card-sheet) .vr-tabs { --gb-px: 22px; position: static; order: 1; margin: 0; padding: 0 22px; }
     .vr-overlay .overlay-scroll-content { order: 2; }
@@ -2939,7 +2881,7 @@ html[data-feedback-commands="off"] .rcpack [data-press] { display: none; }
 }
 
 /* -----------------------------------------------------------------------
- *  Jours et positions de l'éditeur de planning (restylés par .sw-days / .sw-chips, overlays.css)
+ *  Schedule editor days and positions (restyled by .sw-days / .sw-chips, overlays.css)
  * ----------------------------------------------------------------------- */
 .schedule-day-btn {
     flex: 1;
@@ -3026,10 +2968,10 @@ html[data-feedback-commands="off"] .rcpack [data-press] { display: none; }
 }
 
 /* =======================================================================
- *  PAGE RADIO - CONFIGURATION & JOURNAUX
+ *  RADIO PAGE - CONFIGURATION & LOGS
  *  ======================================================================= */
 
-/* --- Masquage par défaut pour les BOX --- */
+/* --- Hidden by default on BOX profiles --- */
 
 [data-hardwareprofile^="BOX-WIFI"] .ifBOX-Wifi,
 [data-hardwareprofile^="BOX"] #divRadioBoardType,
@@ -3037,15 +2979,15 @@ html[data-feedback-commands="off"] .rcpack [data-press] { display: none; }
     display: none;
 }
 
-/* Le boîtier Ethernet connaît sa propre carte : le bloc "Configuration matérielle" de la page
-   Connexion n'y a rien à régler, et proposer un type de carte sur un matériel figé n'expose qu'un
-   moyen de le rendre injoignable. Profil exact et non ^="BOX" : BOX-WIFI n'affiche déjà pas la
-   section Ethernet, et GENERIC doit garder le réglage. */
+/* The Ethernet box knows its own board: the hardware configuration block of the Connection page
+   has nothing to set, and a board type choice on fixed hardware only offers a way to make it
+   unreachable. Exact profile, not ^="BOX": BOX-WIFI already hides the Ethernet section, and
+   GENERIC must keep the setting. */
 [data-hardwareprofile="BOX-ETH"] #divETHConfigBlock {
     display: none;
 }
 
-/* --- Déblocage via l'Easter Egg (Classe ajoutée sur le body) --- */
+/* --- Unlocked by the easter egg (body.show-expert-gpio) --- */
 body.show-expert-gpio [data-hardwareprofile^="BOX"] #divRadioBoardType {
     display: flex !important;
 }
@@ -3252,7 +3194,7 @@ body.show-expert-gpio [data-hardwareprofile="BOX-ETH"] #divETHConfigBlock {
     fill: none;
 }
 /* -----------------------------------------------------------------------
- *  Graphique de fréquence radio (visualisation RSSI en temps réel)
+ *  Radio frequency graph (live RSSI)
  * ----------------------------------------------------------------------- */
 
 .radio-graph-container {
@@ -3301,9 +3243,9 @@ body.show-expert-gpio [data-hardwareprofile="BOX-ETH"] #divETHConfigBlock {
     text-shadow: 0 0 10px color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
 
-/* -------- L'ACCORDEUR --------
-   Aucun axe vertical : tout se joue sur la POSITION et la LARGEUR du rectangle -- les deux
-   curseurs -- jamais sur une hauteur. */
+/* -------- Tuner --------
+   No vertical axis: everything is in the POSITION and WIDTH of the rectangle (the two sliders),
+   never a height. */
 .radio-graph-viewport { margin-top: 20px; }
 .radio-graph-tuner { padding: 0 18px; }
 #radioGraphSvg { width: 100%; height: 76px; display: block; }
@@ -3341,15 +3283,15 @@ body.show-expert-gpio [data-hardwareprofile="BOX-ETH"] #divETHConfigBlock {
 }
 .radio-graph-tuner-scale span:nth-child(2) { font-family: inherit; font-size: 11px; }
 
-/* Contour tiré vers la couleur de texte du thème : le jeton pur tombe sous le seuil de contraste
-   3:1 des composants sur piste claire. Le remplissage, grande surface, garde le jeton tel quel. */
+/* Outline mixed toward the theme text colour: the pure token falls below the 3:1 component
+   contrast on a light track. The fill, a large area, keeps the token as is. */
 .radio-graph-container {
     --tuner-line-ok: color-mix(in srgb, var(--color-success) 78%, var(--color-text-main));
 }
 /* =======================================================================
- *  PAGE RADIO - CONFIGURATION (maquette A2, gabarit de Général)
- *  Curseurs (.blocradio), champs de broches et réglette viennent de la page précédente : seule
- *  leur enveloppe change ici.
+ *  RADIO PAGE - CONFIGURATION (General template)
+ *  Sliders (.blocradio), pin fields and ruler keep their own components: only their
+ *  wrapper is styled here.
  *  ======================================================================= */
 .rdc-band {
     display: flex;
@@ -3408,7 +3350,7 @@ body.show-expert-gpio [data-hardwareprofile="BOX-ETH"] #divETHConfigBlock {
     padding-left: 0;
     padding-right: 0;
 }
-/* Les curseurs gardent leur composant ; la tuile leur tient lieu de cadre. */
+/* The sliders keep their component; the tile acts as their frame. */
 .rdc-sliders .blocradio {
     margin: 0;
     padding: 0;
@@ -3471,13 +3413,12 @@ body.show-expert-gpio [data-hardwareprofile="BOX-ETH"] #divETHConfigBlock {
 .rdc-preset-btn b { font-size: var(--fs-5); font-variant-numeric: tabular-nums; }
 .rdc-preset-btn span { font-size: var(--fs-2); color: var(--text-3); }
 .rdc-tx-offset { margin-top: 8px; }
-/* Explications qui remplacent l'ancienne modale d'aide radio. */
 .rdc-help-list { margin: 0; }
 .rdc-help-list > div { padding: 12px 0; border-top: 1px solid var(--border); }
 .rdc-help-list > div:first-child { padding-top: 0; border-top: 0; }
 .rdc-help-list dt { font-size: var(--fs-4); font-weight: 700; color: var(--text); }
 .rdc-help-list dd { margin: 4px 0 0; font-size: var(--fs-3); line-height: 1.5; color: var(--text-2); }
-/* Profil BOX : brochage figé, montré en lecture seule. */
+/* BOX profile: fixed pinout, shown read-only. */
 .rdc-box-id { display: flex; align-items: center; gap: 14px; }
 .rdc-box-id > svg {
     width: var(--tile-icon);
@@ -3506,7 +3447,7 @@ body.show-expert-gpio [data-hardwareprofile="BOX-ETH"] #divETHConfigBlock {
 .rdc-box-pins span { font-size: var(--fs-1); font-weight: 700; color: var(--text-3); }
 .rdc-box-pins b { font-size: var(--fs-4); font-variant-numeric: tabular-nums; color: var(--text); }
 
-/* --- Résultat du test des télécommandes (#divRadioFleet, construit par renderRadioFleet) --- */
+/* --- Remote test result (#divRadioFleet, built by renderRadioFleet) --- */
 .rd-fleet {
     display: flex;
     flex-direction: column;
@@ -3688,7 +3629,7 @@ body.show-expert-gpio [data-hardwareprofile="BOX-ETH"] #divETHConfigBlock {
     justify-content: flex-end;
     margin-top: auto;
 }
-/* Lien « Réglages manuels » sous le résultat du test : déplie le balayage et les curseurs. */
+/* "Manual settings" link under the test result: expands the sweep and the sliders. */
 .rd-manual-btn,
 .rd-manual-btn:hover {
     display: flex;
@@ -3717,10 +3658,10 @@ body.show-expert-gpio [data-hardwareprofile="BOX-ETH"] #divETHConfigBlock {
 }
 
 /* =======================================================================
- *  PAGES RADIO - DÉCLENCHEURS, RÉPÉTEUR, JOURNAUX (maquette A2, gabarit de Général)
+ *  RADIO PAGES - TRIGGERS, REPEATER, LOG (General template)
  *  ======================================================================= */
 
-/* --- Déclencheurs et Répéteur (.rx-) : chiffres et jauge dans la colonne, une tuile par télécommande --- */
+/* --- Triggers and Repeater (.rx-): figures and gauge in the identity column, one tile per remote --- */
 .rx-stats {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3835,9 +3776,9 @@ body.show-expert-gpio [data-hardwareprofile="BOX-ETH"] #divETHConfigBlock {
     margin-top: auto;
 }
 
-/* --- Journal (.lg-), onglet 4 de Radio : trames, activité, émetteurs entendus --- */
-/* Trois tuiles dont la première couvre déjà la ligne : la règle du dernier bloc impair étiré
-   mettrait les émetteurs seuls sur la leur. */
+/* --- Log (.lg-), Radio tab 4: frames, activity, transmitters heard --- */
+/* Three tiles, the first already spanning the row: the stretched-last-odd-block rule would put
+   the transmitters alone on theirs. */
 @container (max-width: 1051px) {
     .gen-grid.rdc-log > div:last-child:nth-of-type(odd) { grid-column: auto; }
 }
@@ -3865,14 +3806,14 @@ body.show-expert-gpio [data-hardwareprofile="BOX-ETH"] #divETHConfigBlock {
 }
 .lg-live[data-state="paused"] { color: var(--warn); }
 .lg-live[data-state="offline"] { color: var(--text-3); }
-/* Pastilles reprises de l'ancienne colonne : dans une tuile (--surface), elles passent en --surface-2. */
+/* Inside a tile (--surface), the pills switch to --surface-2. */
 :is(.rdc-log, .rdc-rep) .rx-stat,
 .rdc-log .lg-src-item,
 .rdc-log .lg-src-item:hover {
     background: var(--surface-2);
 }
 
-/* --- Répéteur, onglet 5 de Radio : synthèse puis une tuile par télécommande répétée --- */
+/* --- Repeater, Radio tab 5: summary, then one tile per repeated remote --- */
 .rdc-rep-list {
     display: contents;
 }
@@ -4215,7 +4156,7 @@ div.frame-pulses {
     font-size: var(--fs-2);
     color: var(--text-3);
 }
-/* Sept colonnes demandent 670 px : en deçà, une trame par carte, quelle que soit la largeur d'écran. */
+/* Seven columns need 670px: below that, one frame per card whatever the screen width. */
 @container (max-width: 679px) {
     .frame-header {
         display: none;
@@ -4304,7 +4245,7 @@ div.frame-pulses {
         justify-content: center;
     }
 }
-/* Œil des champs mot de passe (Wi-Fi, point d'accès, MQTT, Sécurité, assistant). */
+/* Eye toggle of password fields (Wi-Fi, access point, MQTT, Security, wizard). */
 .pwd-icon {
     width: 20px;
     height: 20px;
@@ -4324,10 +4265,10 @@ div.frame-pulses {
 }
 
 /* =======================================================================
- *  PAGE DE CONNEXION (saisie PIN ou mot de passe)
+ *  LOGIN PAGE (PIN or password)
  *  ======================================================================= */
 
-/* L'écran est affiché par un style inline (35-security.js) : :has() le lit pour masquer les barres. */
+/* The screen is shown via an inline style (35-security.js): :has() reads it to hide the bars. */
 body:has(#divUnauthenticated:not([style*="none"])) :is(.sidebar, .top-bar) { display: none; }
 .container:has(> #divUnauthenticated:not([style*="none"])) { flex: 1 1 auto; width: 100%; min-height: 0; margin: 0; padding: 0; }
 #divUnauthenticated {
@@ -4337,7 +4278,7 @@ body:has(#divUnauthenticated:not([style*="none"])) :is(.sidebar, .top-bar) { dis
     justify-content: center;
     gap: 22px;
     min-height: 100vh;
-    /* Sur téléphone, 100vh compte la barre d'adresse repliée : la page défilerait. */
+    /* On phones, 100vh counts the collapsed address bar: the page would scroll. */
     min-height: 100dvh;
     padding: 24px;
 }
@@ -4367,7 +4308,7 @@ body:has(#divUnauthenticated:not([style*="none"])) :is(.sidebar, .top-bar) { dis
 #divLoginPin, #divLoginPassword { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
 #divLoginPassword { align-items: stretch; }
 .login-pin-row { display: flex; justify-content: center; gap: 10px; }
-/* :focus repris : celui de base.css change marge et padding, et décale les cases voisines. */
+/* :focus restated: the base.css one changes margin and padding and shifts the neighbouring boxes. */
 .login-pin-row input.pin-digit, .login-pin-row input.pin-digit:focus { width: 60px; height: 68px; margin: 0; padding: 0; font-size: 2.6em; }
 #fldPinEntry.is-invalid, .login-dots.is-invalid { animation: shake .4s; }
 .login-msg { margin: 0; min-height: 1.4em; font-size: var(--fs-2); font-weight: 600; line-height: 1.4; text-align: center; color: var(--danger); }
@@ -4380,7 +4321,7 @@ body:has(#divUnauthenticated:not([style*="none"])) :is(.sidebar, .top-bar) { dis
     .login-card { padding: 24px 16px 20px; }
     .login-btns svg { display: none; }
 }
-/* Écran tactile : le pavé remplace les quatre cases, qui ouvriraient le clavier virtuel. */
+/* Touch screen: the keypad replaces the four boxes, which would open the virtual keyboard. */
 @media (pointer: coarse) {
     #divUnauthenticated[data-mode="pin"] .login-card { padding: 0; background: none; box-shadow: none; --text: #fff; }
     #divUnauthenticated[data-mode="pin"] :is(.hero-media, .login-pin-row, .login-btns) { display: none; }
@@ -4389,7 +4330,7 @@ body:has(#divUnauthenticated:not([style*="none"])) :is(.sidebar, .top-bar) { dis
     #divUnauthenticated[data-mode="pin"] .login-msg:not(:empty) { padding: 6px 14px; border-radius: 999px; background: rgba(0, 0, 0, .35); color: #fff; }
     .login-dots i { width: 16px; height: 16px; border: 2px solid rgba(255, 255, 255, .85); border-radius: 50%; }
     .login-dots i.on { background: #fff; }
-    /* all: unset : la règle globale button (base.css) étirerait chaque touche. */
+    /* all: unset: the global button rule (base.css) would stretch each key. */
     .login-keys button { all: unset; display: flex; align-items: center; justify-content: center; width: 70px; height: 70px; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; font: 600 30px/1 inherit; cursor: pointer; }
     .login-keys button:active { background: rgba(255, 255, 255, .36); }
     .login-keys button.is-text { background: none; font-size: var(--fs-3); font-weight: 700; }
@@ -4398,7 +4339,7 @@ body:has(#divUnauthenticated:not([style*="none"])) :is(.sidebar, .top-bar) { dis
 }
 
 /* =======================================================================
- *  MEDIA QUERIES RESPONSIVE (toutes pages)
+ *  RESPONSIVE MEDIA QUERIES (all pages)
  *  ======================================================================= */
 
 @media (max-width: 900px) {
@@ -4411,8 +4352,7 @@ body:has(#divUnauthenticated:not([style*="none"])) :is(.sidebar, .top-bar) { dis
     .gpioRadioSep {
         display: none;
     }
-    /* Le "?" occupait la premiere cellule de cette grille et decalait tout d'un rang : sans lui,
-       la seconde ligne commence a l'enfant 7 (item4) et non plus 8. */
+    /* The middle separator is hidden: the second row starts at child 7 (the fourth item). */
     .gpioRadio-item:nth-child(n+7),
     .gpioRadio-sep:nth-child(n+7) {
         grid-row: 2;
@@ -4445,8 +4385,8 @@ body:has(#divUnauthenticated:not([style*="none"])) :is(.sidebar, .top-bar) { dis
     padding: 14px 14px 96px;
     box-sizing: border-box;
 }
-/* Menu (mobile) : grille de tuiles résumé ; la carte d'état en tête, puis les trois sections
-   de la barre latérale sous un intertitre chacune. */
+/* Mobile menu: grid of summary tiles; the status card first, then the three sidebar sections,
+   each under a subheading. */
 .set-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4530,7 +4470,7 @@ body.fw-update .set-fw-new {
     flex-direction: column;
     min-width: 0;
 }
-/* Carte d'identité (#setStateTile), dans la peau du hero. */
+/* Identity card (#setStateTile), in the hero skin. */
 .set-id {
     grid-column: 1 / -1;
     display: flex;
@@ -4663,7 +4603,7 @@ body.fw-update .set-fw-new {
 }
 
 /* =======================================================================
- *  NAVIGATION MOBILE : en-tête (retour, titre, +, trois destinations) et micro-bandeau
+ *  MOBILE NAVIGATION: header (back, title, +, three destinations) and micro-banner
  *  ======================================================================= */
 .mobile-title,
 .mobile-brand,
@@ -4827,7 +4767,7 @@ body.fw-update .set-fw-new {
     .net-banner[data-tone="info"] .net-banner-chev {
         display: none;
     }
-    /* Aide de la page : en haut à droite de son en-tête (l'en-tête mobile n'a plus de « ? »). */
+    /* Page help: top right of its hero (the mobile header has no help button). */
     .gen-hero-help {
         position: absolute;
         top: 12px;
@@ -4846,7 +4786,7 @@ body.fw-update .set-fw-new {
         height: 18px;
         fill: currentColor;
     }
-    /* L'en-tête porte déjà « Maison ». */
+    /* The mobile header already shows the "Home" title. */
     #divHomePnl .dash-rooms-title {
         display: none;
     }
@@ -4875,8 +4815,8 @@ body.fw-update .set-fw-new {
     color: var(--color-accent);
     font-weight: 600;
 }
-/* Feuille identique à la section (ex: Radio > Radio) : on masque le séparateur et le second
-   niveau, _updateBreadcrumb() laissant alors section-breadcrumb-active vide. */
+/* Leaf same as the section (e.g. Radio > Radio): _updateBreadcrumb() leaves
+   section-breadcrumb-active empty. */
 .section-breadcrumb-active:empty {
     display: none;
 }
@@ -4941,9 +4881,6 @@ body.fw-update .set-fw-new {
         display: flex;
         flex-direction: column !important;
         min-height: 100vh;
-        /* Sans ce zéro, la règle desktop (.container { padding: 1px; }) décale d'1px les blocs
-           sticky mobiles au premier pixel de scroll. */
-        padding: 0;
     }
     .container:has(.inst-overlay) {
         overflow: hidden !important;
@@ -5061,7 +4998,7 @@ body.fw-update .set-fw-new {
 }
 
 /* =======================================================================
-   CRÉATION ET MISE EN SERVICE D'UN ÉQUIPEMENT (72-setup.js)
+   DEVICE CREATION AND COMMISSIONING (72-setup.js)
    ======================================================================= */
 #divShadeSetup .setup-q2 { font-size: 14px; color: var(--color-text-main); font-weight: 600; }
 #divShadeSetup .setup-chips { display: inline-flex; flex-wrap: wrap; align-self: flex-start; max-width: 100%; gap: 2px; padding: 3px; border-radius: var(--radius-btn); border: 1px solid var(--color-control-border); background: var(--color-control-bg); }
@@ -5129,7 +5066,7 @@ body:has(.inst-overlay, .modal-overlay) #divSettingsPnl > .button-container-foot
 @media (min-width: 768px) {
     #divSettingsPnl > .button-container-footerHtml { left: var(--sidebar-width); }
 }
-/* --- Page Connexion (#divNetAdapter) sur le gabarit Général : tête d'état, types, résumé --- */
+/* --- Connection page (#divNetAdapter) on the General template: status head, types, summary --- */
 #divNetAdapter .net-off {
     display: none !important;
 }
@@ -5159,9 +5096,9 @@ body:has(.inst-overlay, .modal-overlay) #divSettingsPnl > .button-container-foot
     background: var(--on-fill);
     color: var(--on-fill-text);
 }
-/* Les trois types empilés, une ligne chacun : la tuile garde une largeur normale et le résumé
-   vient à côté. Fond --surface-2 (la tuile est en --surface) ; seule la carte choisie porte une
-   bordure, le badge dit ce qui tourne. */
+/* The three types stacked, one row each: the tile keeps a normal width and the summary sits
+   beside it. Background --surface-2 (the tile is --surface); only the chosen card has a border,
+   the badge says which one is running. */
 .net-type-list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -5229,8 +5166,7 @@ body:has(.inst-overlay, .modal-overlay) #divSettingsPnl > .button-container-foot
     display: flex;
     flex-direction: column;
 }
-/* Valeur plafonnée à 60 % de la ligne : au-delà elle passe à la ligne au lieu d'écraser le
-   libellé (« Définir manuellement (utilisateur avancé) » recouvrait « Carte Ethernet »). */
+/* Value capped at 60% of the row: beyond that it wraps instead of crushing the label. */
 .net-sum-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) fit-content(60%) auto;
@@ -5287,14 +5223,14 @@ body:has(.inst-overlay, .modal-overlay) #divSettingsPnl > .button-container-foot
         grid-row: 1 / 3;
     }
 }
-/* --- Page Home Assistant (#divHomeAssistant) : l'intégration recommandée --- */
+/* --- Home Assistant page (#divHomeAssistant): the recommended integration --- */
 .ha-cta {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 12px;
     width: 100%;
-    /* Le bouton Marketplace se règle sur la largeur de la colonne d'identité (unités cqi). */
+    /* The Marketplace button scales on the identity column width (cqi units). */
     container-type: inline-size;
 }
 .ha-market-btn {
@@ -5348,8 +5284,8 @@ body:has(.inst-overlay, .modal-overlay) #divSettingsPnl > .button-container-foot
     color: var(--accent);
     font-weight: 700;
 }
-/* Comme les cartes de la page Connexion : trois tuiles de large au plus, jamais toute la ligne.
-   Seuils = 2 et 3 colonnes de .gen-grid (340 px + 16 px d'écart). */
+/* Like the Connection page cards: at most three tiles wide, never the full row.
+   Thresholds = 2 and 3 columns of .gen-grid (340px + 16px gap). */
 @container (min-width: 696px) {
     #divHomeAssistant .ha-feature {
         grid-column: 1 / span 2;
@@ -5494,7 +5430,7 @@ body:has(.inst-overlay, .modal-overlay) #divSettingsPnl > .button-container-foot
         align-items: flex-start;
     }
 }
-/* Sur la largeur des tuiles et non de l'écran : à 1000 px, la colonne d'identité en garde 300. */
+/* On the tiles' width, not the screen's: at 1000px the identity column keeps 300px. */
 @container (max-width: 619px) {
     .ha-cols,
     .ha-step-list {
@@ -5502,7 +5438,7 @@ body:has(.inst-overlay, .modal-overlay) #divSettingsPnl > .button-container-foot
         gap: 16px;
     }
 }
-/* --- Page MQTT (#divMQTT) sur le gabarit Général : sans onglets, sections sur mobile seulement --- */
+/* --- MQTT page (#divMQTT) on the General template: no tabs, sections on mobile only --- */
 .mqtt-mono,
 input.gen-input.mqtt-mono {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -5535,8 +5471,7 @@ input.gen-input.mqtt-mono {
     overflow-wrap: anywhere;
     color: var(--text);
 }
-/* Ordinateur et tablette : une seule grille comme sur les autres pages ; les titres de
-   section ne servent qu'au mobile. */
+/* Desktop and tablet: one grid as on the other pages; section titles are for mobile only. */
 @media (min-width: 768px) {
     #divMQTT .gen-panels,
     #divHomeAssistant .gen-panels {
@@ -5561,8 +5496,8 @@ input.gen-input.mqtt-mono {
     }
 }
 @keyframes rdpulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
-/* Haut de page : colonne « Maison » des pièces (ordinateur) ou rangée de puces (tablette, mobile),
-   commandes de toute la maison, message de mouvement. */
+/* Top of page: "Home" rooms column (desktop) or row of chips (tablet, mobile), whole-house
+   commands, movement message. */
 #divHomePnl .dash-rooms { display: flex; flex-direction: column; gap: 10px; min-width: 0; box-sizing: border-box; padding: 12px 15px 8px; }
 #divHomePnl .dash-rooms-head { display: flex; align-items: center; gap: 6px; }
 #divHomePnl .dash-rooms-title { flex: 1; min-width: 0; font-size: 1.6em; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; color: var(--color-text-main); }
@@ -5583,7 +5518,7 @@ input.gen-input.mqtt-mono {
 #divHomePnl .dash-rooms-more { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border: 1px solid var(--border); border-radius: var(--r-pill); background: var(--surface); color: var(--text); }
 #divHomePnl .dash-rooms-more:hover { background: var(--surface-2); color: var(--text); }
 #divHomePnl .dash-rooms-more svg { width: 18px; height: 18px; }
-/* Puces (tablette, mobile) : blanches, nombre discret, pièce choisie teintée d'accent. */
+/* Chips (tablet, mobile): white, discreet count, selected room tinted with the accent. */
 #divHomePnl .dash-rooms .room-pill { gap: 5px; height: 32px; padding: 0 11px; border-radius: 999px; background: var(--color-bg-card); font-size: .8em; font-weight: 700; box-shadow: none; }
 #divHomePnl .dash-rooms .room-pill:hover { background: var(--color-bg-alt); }
 :root[data-theme] #divHomePnl .dash-rooms .room-pill.active { background: color-mix(in srgb, var(--color-accent) 12%, transparent); color: var(--color-accent); border-color: color-mix(in srgb, var(--color-accent) 30%, transparent); box-shadow: none; }
@@ -5594,7 +5529,7 @@ input.gen-input.mqtt-mono {
 #divHomePnl .dash-rooms .room-pill .cmd-seg { display: none; }
 #divHomePnl .dash-rooms .room-pill[data-roomid="0"] .room-pill-sum { display: inline; font-size: inherit; opacity: 1; }
 #divHomePnl .dash-main { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; min-height: 0; }
-/* Pièce vide : le message (affiché par checkEmptyState) remplace les colonnes, titres compris. */
+/* Empty room: the message (shown by checkEmptyState) replaces the columns, titles included. */
 #divHomePnl #divNoDevice:not([style*="none"]) ~ .dashboard-split-container { display: none; }
 body.dash-house-off #divHomePnl .dash-house,
 body.dash-house-off .mobile-house { display: none !important; }
@@ -5609,8 +5544,8 @@ body.dash-house-off .mobile-house { display: none !important; }
 #divHomePnl .dash-move-txt span { display: block; font-size: .9em; color: #c9ccd3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #divHomePnl .dash-move-btn, #divHomePnl .dash-move-btn:hover { flex: none; min-height: 36px; padding: 0 6px; color: #9ec3f0; font-size: .9em; font-weight: 700; }
 @keyframes dashToastIn { from { transform: translateY(140%); opacity: 0; } to { transform: none; opacity: 1; } }
-/* Tablette et ordinateur : « Maison » et son état sur une ligne, les commandes de toute la maison
-   dessous, en relief comme les touches des cartes, puis les puces des pièces. */
+/* Tablet and desktop: "Home" and its state on one line, whole-house commands below, raised like
+   the card keys, then the room chips. */
 @media (min-width: 768px) {
     #divHomePnl .dash-rooms { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; row-gap: 14px; }
     #divHomePnl :is(.dash-rooms-head, .dash-house, .dash-house-txt) { display: contents; }
@@ -5629,8 +5564,8 @@ body.dash-house-off .mobile-house { display: none !important; }
     #divHomePnl .dash-house .cmd-seg-btn svg { width: 17px; height: 17px; }
     #divHomePnl .dash-house-lbl { display: inline; }
     #divHomePnl .dash-rooms-row { grid-column: 1 / -1; grid-row: 3; }
-/* Ordinateur : la colonne des pièces à gauche, le reste dans une seule zone qui défile ; les groupes
-   passent au-dessus des équipements (reverse-columns les met dessous). */
+/* Desktop: rooms column on the left, the rest in one scrolling area; groups above devices
+   (reverse-columns puts them below). */
 @media (min-width: 1001px) {
     #divHomePnl { display: grid; grid-template-columns: minmax(240px, 22%) minmax(0, 1fr); }
     #divHomePnl .dash-rooms { gap: 14px; padding: 28px 22px; overflow-y: auto; background: var(--color-bg-surface-1); }
@@ -5687,7 +5622,6 @@ body.dash-house-off .mobile-house { display: none !important; }
     }
 }
 }
-/* Tablette et mobile : puces des pièces, puis « Toute la maison » sur toute la largeur. */
 @media (max-width: 1000px) {
     #divHomePnl .dash-move-toast { left: 12px; right: 12px; bottom: 12px; width: auto; max-width: none; }
 }
@@ -5700,7 +5634,6 @@ body.dash-house-off .mobile-house { display: none !important; }
 #divHomePnl .dash-room-count { font-size: .82rem; font-weight: 600; color: var(--color-text-secondary); }
 #divHomePnl .somfyShadeCtl,
 #divHomePnl .somfyGroupCtl { height: auto; min-width: 0; max-width: none; width: auto; flex: none; }
-/* Connexion perdue : l'état affiché est celui d'avant la coupure, on l'atténue. */
 #divHomePnl .button-sunflag svg { width: 20px; height: 20px; }
 #divHomePnl .button-sunflag[data-on="true"] { color: var(--color-warning); border-color: color-mix(in srgb, var(--color-warning), transparent 50%); background: color-mix(in srgb, var(--color-warning), transparent 88%); }
 #divHomePnl .card-block-head { font-size: 0.85em; color: var(--color-text-secondary); }
@@ -5897,8 +5830,8 @@ body.dash-house-off .mobile-house { display: none !important; }
 #divHomePnl .card-sheet :is(.card-li svg, .sheet-li-ico) { flex: none; width: 18px; height: 18px; fill: var(--color-text-secondary); color: var(--color-text-secondary); }
 #divHomePnl .card-sheet .card-li span { flex: 1; min-width: 0; }
 #divHomePnl .card-sheet .card-empty { font-size: 0.8em; }
-/* Coque Panneau (overlays.css). fitCardSheetHeight() fige le corps pour la feuille du bas mobile ;
-   le panneau latéral le laisse remplir la hauteur. */
+/* Panel shell (overlays.css). fitCardSheetHeight() fixes the body height for the mobile bottom
+   sheet; the side panel lets it fill the height. */
 @media (min-width: 768px) {
     #divHomePnl .card-sheet-body { flex: 1 1 auto !important; order: 2; padding-top: 18px; }
 }
@@ -5921,19 +5854,19 @@ body.dash-house-off .mobile-house { display: none !important; }
     #divHomePnl .dash-foot-btn svg { width: 18px; height: 18px; }
 }
 /* =======================================================================
- *  PAGES SOMFY - LISTES (Équipements, Groupes, Pièces, Plannings, maquette A2)
- *  Gabarit de Général (.gen-layout, .hero, .gen-body) ; s'y ajoutent la capacité, les
- *  filtres (menu ⋮ à droite du tri), les outils (menu ⋮ sur mobile) et les tuiles.
+ *  SOMFY PAGES - LISTS (Devices, Groups, Rooms, Schedules)
+ *  General template (.gen-layout, .hero, .gen-body) plus capacity, filters (⋮ menu right of
+ *  the sort), tools (⋮ menu on mobile) and tiles.
  *  ======================================================================= */
-/* La fiche d'un équipement ou d'un groupe partage le sous-onglet : seule la liste prend le gabarit. */
+/* A device or group sheet shares the sub-tab: only the list takes the template. */
 :is(#divSomfyMotors, #divSomfyGroups, #divSomfyRooms, #divSomfySchedules).subtab-content:has(> :is(.cfg-list, .ed-page):not([style*="none"])) { max-width: none; margin: 0; padding: 0; gap: 0; background: var(--bg); color: var(--text); font-size: 16px; }
 .container:has(#divConfigPnl:not([style*="none"]) > #divSomfySettings:not([style*="none"]) > .subtab-content:not([style*="none"]) > :is(.cfg-list, .ed-page):not([style*="none"])) { background: var(--bg); }
 .cfg-list [hidden] { display: none; }
 
-/* --- Fiches équipement et groupe (classes ed-, gabarit de Général) : commandes dans la colonne
-   d'identité, code tournant en zone rouge, membres et plannings en tuiles de pages-listes. --- */
+/* --- Device and group sheets (ed- classes, General template): commands in the identity column,
+   rolling code in the danger zone, members and schedules as list-page tiles. --- */
 .ed-cmds { width: 100%; max-width: 420px; }
-/* Comme la maquette : trois commandes qui se partagent la largeur, la télécommande en carré. */
+/* Three commands sharing the width, the remote one square. */
 .ed-cmds-row { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: 10px; }
 .ed-cmd, .ed-cmd:hover { display: grid; place-items: center; flex: 1 1 0; min-width: 0; height: 56px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); color: var(--text); }
 .ed-cmd:hover { background: var(--surface-2); }
@@ -5947,7 +5880,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .ed-dot { flex: none; width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--text-3); }
 .ed-dot.ok { background: var(--ok); }
 .ed-slider-ends { display: flex; justify-content: space-between; gap: 12px; font-size: var(--fs-2); color: var(--text-3); }
-/* Onglet Réglages : étapes de mise en service, temps de course, position favorite. */
+/* Settings tab: commissioning steps, travel time, favourite position. */
 .ed-steps { display: flex; flex-direction: column; }
 .ed-step { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0; border-top: 1px solid var(--border); color: var(--text); text-align: left; cursor: pointer; }
 .ed-step:first-child { border-top: 0; padding-top: 0; }
@@ -5977,12 +5910,12 @@ body.dash-house-off .mobile-house { display: none !important; }
 .ed-cmds-row[data-tmode="tilt"] .ed-slat { display: block; }
 #divSomfyGroupButtons.disabled { opacity: .5; pointer-events: none; }
 .ed-page.ed-new :is(#blocPairGroup, #blocShadeCmds, .gen-tabs, #grpPanels > [data-tab="1"], #grpPanels > [data-tab="2"], #shdPanels > :is([data-tab="1"], [data-tab="3"]), #shdSummaryTile, #grpDangerTile, #grpRcRow) { display: none; }
-/* Fiche vierge : le protocole et l'ID, rangés dans Réglages, restent nécessaires pour créer. Les deux
-   onglets s'effacent (display: contents) pour que Communication rejoigne la grille de Général. */
+/* Blank sheet: protocol and ID, kept in Settings, are still needed to create. Both tabs become
+   display: contents so Communication joins the General grid. */
 .ed-page.ed-new #shdPanels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(340px, calc((100% - 3 * 16px) / 4)), 100%), 1fr)); gap: 16px; }
 .ed-page.ed-new #shdPanels > :is([data-tab="0"], [data-tab="2"]) { display: contents; }
 .ed-page.ed-new #shdPanels .gen-tile { grid-column: auto; }
-/* !important : onShadeTypeChanged pose un display en ligne sur ces tuiles. */
+/* !important: onShadeTypeChanged sets an inline display on these tiles. */
 .ed-page.ed-new #shdPanels > [data-tab="2"] > :not(#shdCommTile) { display: none !important; }
 .ed-add-room { align-self: flex-start; }
 .ed-roll { display: flex; gap: 8px; }
@@ -5993,7 +5926,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .ed-tip { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 14px 16px; border-radius: var(--r-4); background: var(--surface); font-size: var(--fs-3); line-height: 1.45; color: var(--text-2); }
 .ed-tip svg { flex: none; width: 20px; height: 20px; fill: currentColor; color: var(--color-accent); }
 .ed-tip-link { color: var(--color-accent); font-weight: 600; white-space: nowrap; cursor: pointer; }
-/* Interrupteur « Répéter » d'une télécommande liée : passe sous le libellé dans une tuile étroite. */
+/* "Repeat" switch of a linked remote: wraps under the label in a narrow tile. */
 .ed-rep-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-top: 10px; padding: 10px 12px; border-radius: var(--r-3); background: var(--surface-2); }
 .ed-rep-row b { font-size: var(--fs-3); }
 .ed-rep-row .gen-seg { flex: none; white-space: nowrap; }
@@ -6057,7 +5990,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .gen-hero-note .gen-btn { align-self: center; min-height: 36px; background: var(--surface); }
 .gen-tools { display: flex; align-items: center; gap: 10px; }
 .gen-tools .gen-search { min-width: 0; padding-left: 16px; border-radius: var(--r-pill); }
-/* Filtres : un ⋮ à droite du tri ; la pastille signale un filtre autre que « Tous ». */
+/* Filters: a ⋮ right of the sort; the dot signals a filter other than "All". */
 .tools-more { position: relative; flex: none; }
 .tools-more-btn, .tools-more-btn:hover { position: relative; display: grid; place-items: center; width: 44px; height: 44px; min-width: 0; border-radius: var(--r-pill); background: var(--surface); color: var(--text-2); }
 .tools-more-btn svg { width: 20px; height: 20px; fill: currentColor; }
@@ -6080,7 +6013,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .cfg-list.is-empty .cfg-empty { display: flex; }
 .cfg-list.is-empty :is(.gen-filters, .gen-hero-note, .gen-hero-menu, .gen-tools) { display: none; }
 
-/* --- Tuiles (mesures A2 : jetons --tile-* de base.css) --- */
+/* --- Tiles (sizes from the --tile-* tokens of base.css) --- */
 .cfg-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(var(--tile-min), calc((100% - 3 * var(--tile-gap)) / 4)), 100%), 1fr)); align-content: start; gap: var(--tile-gap); }
 .sched-tiles { --tile-min: 300px; }
 .cfg-tiles-title { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; margin-top: 10px; font-size: var(--fs-4); font-weight: 800; color: var(--text); }
@@ -6143,8 +6076,8 @@ body.dash-house-off .mobile-house { display: none !important; }
 .sched-tile-days span.on { background: var(--on-fill); color: var(--on-fill-text); }
 .sched-tile.is-off :is(.cfg-tile-icon, .sched-tile-hours, .sched-tile-days) { opacity: .5; }
 @media (max-width: 999px) {
-    /* Hero des listes sur une ligne : cercle, titre (tablette), jauge ; notes masquées sauf la
-       note géo des plannings, qui passe dessous. */
+    /* List hero on one line: circle, title (tablet), gauge; notes hidden except the schedules'
+       geo note, which goes below. */
     .cfg-list .hero { grid-template-columns: auto auto minmax(160px, 1fr); }
     .cfg-list .hero-data { display: contents; }
     .cfg-list .hero-head { grid-column: 2; grid-row: 1; }
@@ -6156,7 +6089,7 @@ body.dash-house-off .mobile-house { display: none !important; }
     .cfg-list:not([data-kind="schedule"]) .gen-hero-note { display: none; }
     .gen-hero-note { flex-direction: row; justify-content: space-between; text-align: left; }
     .gen-hero-note .gen-btn { flex: none; }
-    /* Menu latéral affiché : à 820 px il reste 461 px, deux tuiles de 230 n'y tiennent pas. */
+    /* Side menu shown: at 820px only 461px remain, two 230px tiles do not fit. */
     .cfg-tiles { --tile-min: 200px; }
     .sched-tiles { --tile-min: 300px; }
 }
@@ -6178,7 +6111,7 @@ body.dash-house-off .mobile-house { display: none !important; }
     .gen-tools-label { display: block; margin: 2px 4px -4px; font-size: var(--fs-1); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
     .gen-tools .cfg-sort { background: var(--surface-2); }
     .gen-tools .cfg-sort button { flex: 1 1 0; }
-    /* La barre d'outils est déjà le panneau du ⋮ : les filtres s'y posent à plat. */
+    /* The toolbar already is the ⋮ panel: the filters lie flat in it. */
     .tools-more-btn { display: none; }
     .tools-more, .tools-more-pop { position: static; display: block; width: auto; padding: 0; box-shadow: none; background: none; }
     .cfg-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -6194,7 +6127,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 }
 
 /* =====================================================================
-   HABITATION (#divRoomListContainer.hab, rendu par 77-habitation.js)
+   HABITATION (#divRoomListContainer.hab, rendered by 77-habitation.js)
    ===================================================================== */
 .hab-hero-title { font-size: var(--fs-6); font-weight: 800; }
 .hab-full { display: flex; flex-direction: column; gap: 6px; }
@@ -6246,7 +6179,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .hab-peek > span { display: grid; place-items: center; width: 28px; height: 28px; margin-left: -8px; border-radius: 50%; border: 2px solid var(--surface); background: color-mix(in srgb, var(--c) 15%, var(--surface)); color: var(--c); }
 .hab-peek > span:first-child { margin-left: 0; }
 .hab-peek svg { width: 14px; height: 14px; fill: currentColor; }
-/* Lignes : tronc continu, un coude par ligne, depuis le centre de l'icône de la pièce. */
+/* Rows: continuous trunk, one elbow per row, from the centre of the room icon. */
 .hab-rows { display: flex; flex-direction: column; gap: 6px; }
 .hab-rows.is-tree { --trunk: 16px; margin: 10px 0 0 calc(42px + var(--trunk)); }
 .hab-node { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--panel); cursor: pointer; }
@@ -6262,7 +6195,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .hab-node-text b { font-size: var(--fs-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hab-node-text small { font-size: var(--fs-2); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hab-node-go { flex: none; width: 16px; height: 16px; color: var(--text-3); fill: currentColor; }
-/* Groupe : « Commande : » puis une pastille par membre ; la zone de toucher dépasse le dessin. */
+/* Group: "Command:" then one pill per member; the touch area exceeds the drawing. */
 .hab-node-text small.is-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; white-space: normal; overflow: visible; }
 .hab-gp-text { margin-right: 2px; }
 .hab-gpill { position: relative; height: 24px; gap: 4px; padding: 0 8px 0 6px; font-size: .92em; cursor: pointer; }
@@ -6331,7 +6264,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 @media (max-width: 600px) {
     #divHomePnl #divShadeControls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* Au repos : la même teinte que le survol, en plus léger, pour que la zone se détache du fond. */
+/* At rest: the hover tint, lighter, so the zone stands out from the background. */
 .file-drop { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; box-sizing: border-box; padding: 18px; border: 1.5px dashed color-mix(in srgb, var(--color-accent), transparent 55%); background: color-mix(in srgb, var(--color-accent), transparent 97%); border-radius: var(--radius-row); cursor: pointer; text-align: center; color: var(--color-text-secondary); font-size: .85em; transition: border-color .2s, background .2s; }
 .file-drop:hover, .file-drop.is-over { border-color: var(--color-accent); background: var(--color-accent-transp-94); }
 .file-drop svg { width: 26px; height: 26px; color: var(--color-accent); fill: var(--color-accent); pointer-events: none; }

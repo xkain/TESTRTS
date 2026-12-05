@@ -1282,6 +1282,7 @@
     "ETH_SETTINGS_PHY_ADDRESS": "PHY-adresse",
     "ETH_SETTINGS_CLOCK_MODE": "Urtilstand",
     "ETH_SETTINGS_POWER_PIN": "Strømben",
+    "ETH_SETTINGS_POWER_TOGGLE": "Slå strømbenet til eller fra",
     "ETH_SETTINGS_MDC_PIN": "MDC-ben",
     "ETH_SETTINGS_MDIO_PIN": "MDIO-ben",
     "ETH_SETTINGS_NONE": "Ingen",

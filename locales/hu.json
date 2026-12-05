@@ -1282,6 +1282,7 @@
     "ETH_SETTINGS_PHY_ADDRESS": "PHY-cím",
     "ETH_SETTINGS_CLOCK_MODE": "Órajel mód",
     "ETH_SETTINGS_POWER_PIN": "Tápellátás lába",
+    "ETH_SETTINGS_POWER_TOGGLE": "Tápellátási láb be- vagy kikapcsolása",
     "ETH_SETTINGS_MDC_PIN": "MDC láb",
     "ETH_SETTINGS_MDIO_PIN": "MDIO láb",
     "ETH_SETTINGS_NONE": "Nincs",

@@ -1282,6 +1282,7 @@
     "ETH_SETTINGS_PHY_ADDRESS": "Адреса PHY",
     "ETH_SETTINGS_CLOCK_MODE": "Режим тактування",
     "ETH_SETTINGS_POWER_PIN": "Вивід живлення",
+    "ETH_SETTINGS_POWER_TOGGLE": "Увімкнути або вимкнути пін живлення",
     "ETH_SETTINGS_MDC_PIN": "Вивід MDC",
     "ETH_SETTINGS_MDIO_PIN": "Вивід MDIO",
     "ETH_SETTINGS_NONE": "Немає",

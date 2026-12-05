@@ -1282,6 +1282,7 @@
     "ETH_SETTINGS_PHY_ADDRESS": "PHY-adress",
     "ETH_SETTINGS_CLOCK_MODE": "Klockläge",
     "ETH_SETTINGS_POWER_PIN": "Strömstift",
+    "ETH_SETTINGS_POWER_TOGGLE": "Slå på eller av strömstiftet",
     "ETH_SETTINGS_MDC_PIN": "MDC-stift",
     "ETH_SETTINGS_MDIO_PIN": "MDIO-stift",
     "ETH_SETTINGS_NONE": "Inget",

@@ -18,26 +18,18 @@
       document.documentElement.setAttribute('data-theme',m);
       if(l)document.documentElement.lang=l;
     })();
-    // Serveur de dev ou vrai firmware ? build_data_image.py remplace {{VERSION}} au build, et
-    // UNIQUEMENT dans les .html (cf. process_file) : le jeton reste donc littéral quand un serveur
-    // sert data-dev/ tel quel. C'est le discriminant utilisé plus bas pour décider quoi faire d'un
-    // asset qui ne se charge pas. La valeur de référence est concaténée pour que la substitution,
-    // qui remplace TOUTES les occurrences, ne l'atteigne pas elle aussi.
+    // Dev server or firmware? build_data_image.py (process_file) replaces {{VERSION}} in .html
+    // files only, so the token stays literal when data-dev/ is served as is. The reference value
+    // is concatenated so that the build, which replaces every occurrence, leaves it alone.
     window.__buildVersion = '{{VERSION}}';
     window.__isDevServer = (window.__buildVersion === '{{' + 'VERSION}}');
 
-    // index.css/index.js n'existent que fusionnés (base+main+overlays / les chunks js/ de JS_CHUNKS), générés par
-    // build_data_image.py dans data/ au moment du build PlatformIO -- jamais dans data-dev/. Les replis
-    // ci-dessous chargent les sources séparées à la place, dans le même ordre que CSS_CHUNKS et
-    // JS_CHUNKS.
-    //
-    // Ils sont RÉSERVÉS AU DEV. Sur le firmware ces fichiers existent toujours, mais
-    // Web::handleStreamFile() répond 503 tant que git.lockFS est posé -- c'est-à-dire pendant toute
-    // une installation de langue (/downloadLang) ou une mise à jour OTA. L'échec y est donc
-    // transitoire, alors que les sources séparées, elles, ne sont pas flashées : y basculer
-    // chargerait douze fichiers absents, laisserait __jsReady se résoudre sans rien avoir défini, et
-    // tuerait la page sur "init is not defined" jusqu'au rechargement suivant. On réessaie donc
-    // l'asset au lieu de se rabattre (cf. __onAssetError).
+    // index.css/index.js only exist in data/, bundled by build_data_image.py; data-dev/ has the
+    // separate sources. These fallbacks load them in CSS_CHUNKS / JS_CHUNKS order, DEV ONLY: on the
+    // firmware the bundles always exist but Web::handleStreamFile() answers 503 while git.lockFS is
+    // held (language install, OTA). The separate sources are not flashed, so falling back there
+    // would resolve __jsReady with nothing defined and die on "init is not defined". The firmware
+    // retries the bundle instead (see __onAssetError).
     window.__loadCssFallback = function(){
       if (window.__cssFallbackLoaded) return;
       window.__cssFallbackLoaded = true;
@@ -48,19 +40,12 @@
         document.head.appendChild(l);
       });
     };
-    // Même principe que __loadCssFallback ci-dessus, pour index.js, et même restriction au dev.
-    // `async = false` sur chaque <script> injecté
-    // préserve l'ordre d'exécution malgré le chargement dynamique (les chunks partagent un même
-    // scope global et dépendent de cet ordre, ex. 70-somfy.js référence des helpers définis dans
-    // 10-core-utils.js) -- même ordre que JS_CHUNKS dans build_data_image.py.
+    // `async = false` keeps injected scripts executing in list order: the chunks share one global
+    // scope and depend on it. The list must match JS_CHUNKS in build_data_image.py.
     //
-    // __jsReady : contrairement à un <script src> statique (qui bloque le parseur HTML tant
-    // qu'il n'est pas exécuté), les <script> injectés dynamiquement ici chargent en tâche de
-    // fond -- le parseur continue immédiatement sans les attendre. Sans ce garde-fou, le script
-    // inline en bas de page (`await init();`) s'exécuterait AVANT que les chunks n'aient fini de
-    // charger. Résolue soit par l'onload du <script src="index.js"> normal (firmware),
-    // soit une fois tous les chunks du fallback chargés (onerror inclus, pour ne jamais rester
-    // bloquée si un chunk manque).
+    // Injected scripts do not block the parser, so the inline `await init()` at the end of the page
+    // waits on __jsReady. It resolves on index.js onload (firmware), or once every fallback chunk
+    // has settled, onerror included, so a missing chunk never leaves it pending.
     window.__jsReady = new Promise(function(resolve){ window.__resolveJsReady = resolve; });
     window.__loadJsFallback = function(){
       if (window.__jsFallbackLoaded) return;
@@ -80,12 +65,9 @@
       });
     };
 
-    // Point d'entrée unique des échecs de chargement d'index.css/index.js. En dev, on se rabat sur
-    // les sources séparées. Sur le firmware, l'asset EXISTE : l'échec ne peut être que transitoire
-    // (503 pendant un git.lockFS), donc on réessaie avec un délai croissant -- une installation de
-    // langue tient le verrou le temps d'un téléchargement HTTPS, quelques secondes suffisent
-    // rarement, d'où 2s/4s/8s plutôt qu'un intervalle fixe. Après quoi on le dit franchement au
-    // lieu de laisser une page morte et une console pleine d'erreurs trompeuses.
+    // On the firmware a failed bundle can only be a transient 503 under git.lockFS. A language
+    // install holds the lock for a whole HTTPS download, hence growing delays rather than a fixed
+    // interval; after the last one, show an explicit message instead of a dead page.
     var ASSET_RETRY_DELAYS = [2000, 4000, 8000];
     window.__assetRetries = { css: 0, js: 0 };
     window.__onAssetError = function(kind){
@@ -100,8 +82,8 @@
       }
       if (kind === 'js') window.__showAssetFailure();
     };
-    // Le paramètre &r= ne sert qu'à ne pas retomber sur une éventuelle entrée de cache : l'URL
-    // d'origine est marquée immutable (cf. handleStreamFile, immutableVersioned).
+    // &r= only bypasses the cache: the original URL is served immutable (applyAssetHeaders,
+    // immutableVersioned).
     window.__retryAsset = function(kind, attempt){
       var url = (kind === 'css' ? 'index.css' : 'index.js') + '?v=' + window.__buildVersion + '&r=' + attempt;
       var el;
@@ -113,17 +95,15 @@
         el = document.createElement('script');
         el.src = url;
         el.async = false;
-        // __jsReady n'est résolue QUE par un chargement réussi : si tout échoue, elle reste en
-        // attente pour toujours et le `await` du script de bas de page n'appelle jamais init().
-        // C'est voulu -- appeler init() sans les chunks est précisément ce qui produisait le
-        // "ReferenceError: init is not defined" qui masquait la vraie cause.
+        // Resolved only on success: if every retry fails, __jsReady stays pending on purpose,
+        // since calling init() without the code would throw "init is not defined" and hide the cause.
         el.onload = function(){ window.__resolveJsReady(); };
       }
       el.onerror = function(){ window.__onAssetError(kind); };
       document.head.appendChild(el);
     };
-    // Aucune feuille de style ni traduction n'est disponible à ce stade : message autonome, stylé
-    // en ligne, et bilingue puisque la langue de l'appareil est justement inconnue.
+    // No stylesheet or translation is available here: inline styles, and bilingual text since the
+    // device language is unknown.
     window.__showAssetFailure = function(){
       var d = document.createElement('div');
       d.setAttribute('style', 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;'
@@ -153,7 +133,7 @@
 </head>
 <body>
     <header class="top-bar">
-        <!-- Fil d'Ariane (desktop) : contenu généré par activateGrpid() dans index.js. -->
+        <!-- Desktop breadcrumb, filled by _updateBreadcrumb() (20-shell.js). -->
         <div id="divSectionBreadcrumb" class="section-breadcrumb">
             <span class="section-breadcrumb-parent"></span>
             <svg class="section-breadcrumb-sep"><use href="#svg-arrowRight"></use></svg>
@@ -167,9 +147,8 @@
             <svg class="top-bar-help-ext"><use href="#svg-linkOut"></use></svg>
         </button>
     </header>
-    <!-- Reste dans le flux normal (visible) même pendant l'onboarding : body.onboarding-active
-    (main.css) la floute et la rend non cliquable, plutôt que de la masquer -- élimine tout
-    risque de flicker au boot puisqu'aucune règle ne bascule plus son display. -->
+    <!-- Stays visible during onboarding: body.onboarding-active (main.css) blurs it and blocks
+    clicks instead of hiding it, so no rule toggles its display and nothing flickers at boot. -->
     <aside class="sidebar">
         <div class="sidebar-brand">
             <svg class="sidebar-logo"><use href="#svg-logo"></use></svg>
@@ -863,7 +842,7 @@
                                                         <div class="gen-input-box dirty-target"><select id="selETHClkMode" class="gen-input" name="clkmode" data-datatype="int" data-bind="ethernet.CLKMode"></select></div></div>
                                                     <div class="gen-field"><label class="gen-field-label" for="selETHAddress">Adresse</label>
                                                         <div class="gen-input-box dirty-target"><select id="selETHAddress" class="gen-input" name="address" data-datatype="int" data-bind="ethernet.phyAddress"></select></div></div>
-                                                    <div class="gen-field"><span class="gen-pin-head"><label class="gen-field-label" for="inputETHPWRPin">Power</label><button type="button" id="btnEthPwrShortcut" class="gen-pin-none" onclick="wifi.setPowerToNone()" title="Activer/Désactiver l'alimentation"><svg><use href="#svg-powerOff"></use></svg></button></span>
+                                                    <div class="gen-field"><span class="gen-pin-head"><label class="gen-field-label" for="inputETHPWRPin">Power</label><button type="button" id="btnEthPwrShortcut" class="gen-pin-none" onclick="wifi.setPowerToNone()" tr="ETH_SETTINGS_POWER_TOGGLE" title=""><svg><use href="#svg-powerOff"></use></svg></button></span>
                                                         <div class="gen-input-box gen-pin-box dirty-target"><input id="inputETHPWRPin" type="text" class="gen-input" name="pwr" data-datatype="int" data-bind="ethernet.PWRPin" autocomplete="new-password"><span class="gen-pin-steps"><button class="btn" type="button" onclick="wifi.stepGpio('PWRPin', -1)">−</button><button class="btn" type="button" onclick="wifi.stepGpio('PWRPin', 1)">+</button></span></div></div>
                                                     <div class="gen-field"><label class="gen-field-label" for="inputETHMDCPin">MDC</label>
                                                         <div class="gen-input-box gen-pin-box dirty-target"><input id="inputETHMDCPin" type="number" class="gen-input" name="mdc" min="0" max="39" data-datatype="int" data-bind="ethernet.MDCPin" autocomplete="new-password"><span class="gen-pin-steps"><button class="btn" type="button" onclick="wifi.stepGpio('MDCPin', -1)">−</button><button class="btn" type="button" onclick="wifi.stepGpio('MDCPin', 1)">+</button></span></div></div>
@@ -877,7 +856,7 @@
                                     <div class="gen-grid" role="tabpanel" data-tab="2" hidden>
                                         <div class="gen-tile">
                                             <h3 class="gen-tile-title" tr="CONNEXION_NEAR_TITLE"></h3>
-                                            <!-- Rempli par WifiNear (50-wifi.js), le même composant que dans l'assistant. -->
+                                            <!-- Filled by WifiNear (50-wifi.js), the same component as in the onboarding wizard. -->
                                             <div id="netNear" class="wifi-near"></div>
                                         </div>
                                         <div class="gen-tile">
@@ -1111,8 +1090,8 @@
                                             <div class="mqtt-addr">
                                                 <div class="gen-field mqtt-addr-proto">
                                                     <span class="gen-field-label" tr="PROTOCOL"></span>
-                                                    <!-- Pas de MQTTS : MQTT.cpp ouvre un WiFiClient nu. value explicite, sans quoi
-                                                         l'option vaudrait son texte traduit dans le JSON envoyé. -->
+                                                    <!-- No MQTTS: MQTT.cpp opens a plain WiFiClient. Explicit value, otherwise
+                                                         the option would be sent as its translated text. -->
                                                     <select name="mqtt-protocol" hidden data-bind="mqtt.protocol"><option value="mqtt://">mqtt://</option></select>
                                                     <div class="gen-input-box"><span class="mqtt-proto mqtt-mono">mqtt://</span></div>
                                                 </div>
@@ -1811,9 +1790,8 @@
                                                         <line id="tunerCenter" class="radio-graph-tuner-center" x1="400" y1="14" x2="400" y2="64" vector-effect="non-scaling-stroke" />
                                                         <line id="tunerTx" class="radio-graph-tuner-tx" x1="400" y1="8" x2="400" y2="70" vector-effect="non-scaling-stroke" />
                                                     </svg>
-                                                    <!-- Bornes de l'echelle et largeur de la fenetre. En HTML et non dans le
-                                                    SVG : celui-ci est en preserveAspectRatio="none" pour que la reglette
-                                                    occupe toute la largeur, ce qui etirerait n'importe quel <text>. -->
+                                                    <!-- Scale labels in HTML, not in the SVG: it uses preserveAspectRatio="none"
+                                                    to fill the width, which would stretch any <text>. -->
                                                     <div class="radio-graph-tuner-scale">
                                                         <span>433.000</span>
                                                         <span id="tunerScaleMid">--- kHz</span>
@@ -2147,8 +2125,8 @@
                                         </div>
                                     </div>
                                     <div class="gen-grid rdc-log" data-tab="3" hidden>
-                                        <!-- Le filtre arrête input/change : la page Radio est suivie par watchDirty, il
-                                        passerait pour un réglage non enregistré. -->
+                                        <!-- The filter stops input/change: the Radio page is tracked by watchDirty and
+                                        would take it for an unsaved setting. -->
                                         <div class="gen-tile rdc-log-frames">
                                             <h3 class="gen-tile-title" tr="RADIO_RX_FRAMES"></h3>
                                             <p class="gen-tile-desc" tr="LOG_DESC"></p>
@@ -2207,7 +2185,7 @@
                                             </div>
                                             <p class="gen-tile-desc is-warning" tr="REPEATER_WIN_WARN"></p>
                                         </div>
-                                        <!-- display: contents : les tuiles rendues par _renderRepeaters entrent dans la grille. -->
+                                        <!-- display: contents: the tiles rendered by _renderRepeaters join the grid. -->
                                         <div id="divRepeatList" class="rdc-rep-list"></div>
                                     </div>
                                 </div>
@@ -2222,11 +2200,8 @@
                 </div>
             </div>
 
-            <!-- class="no-groups" par défaut : évite qu'un utilisateur sans groupe ne voie la
-            colonne Groupes vide s'afficher brièvement avant que checkEmptyState() (index.js)
-            n'ait reçu les données réelles et ne retire la classe -- cf. #divHomePnl.no-groups
-            dans overlays.css. checkEmptyState() la retire/remet ensuite à chaque rendu selon le
-            nombre de groupes réel, une fois this.dataLoaded passé à true (Somfy.loadSomfy()). -->
+            <!-- no-groups by default so an empty Groups column never flashes before data loads;
+            checkEmptyState() then sets or clears it on each render (#divHomePnl.no-groups, main.css). -->
             <div id="divHomePnl" class="no-groups" style="display: none;">
                 <aside class="dash-rooms">
                     <div class="dash-rooms-head">
@@ -2269,19 +2244,16 @@
                     <button type="button" class="gen-btn" hidden onclick="somfy.openDashOrder();"><svg><use href="#svg-edit"></use></svg><span tr="BT_CUSTOMIZE"></span></button>
                 </div>
 
-                <!-- CONTENEUR SPLIT-VIEW (2 COLONNES SUR PC) -->
+                <!-- Split view (two columns on desktop) -->
                 <div class="dashboard-split-container" id="dashboardContainer">
 
-                    <!-- SECTION GAUCHE : GROUPES -->
                     <section class="dashboard-column column-groups">
                         <div class="column-header">
                             <span class="column-icon"><svg><use href="#svg-group"></use></svg></span>
                             <span class="column-title" tr="SUBTAB_GROUPS">Groupes</span>
-                            <!-- Pas de ratio ouvert/fermé côté groupes : la carte .somfyGroupCtl ne
-                            porte aucune position, et un « groupe ouvert » ne voudrait rien dire
-                            (ses membres peuvent être dans des états différents). Seul le nombre de
-                            groupes visibles, et le témoin de mouvement -- celui-là est déjà dérivé
-                            des membres par syncGroupMovement(). -->
+                            <!-- No open/closed ratio for groups: a group has no position and its members
+                            can differ. Only the count, plus the moving indicator derived from the members
+                            by syncGroupMovement(). -->
                             <span class="column-summary" data-col="group" data-moving="0" data-direction="0">
                                 <span class="column-summary-count"></span>
                                 <button class="column-summary-moving" type="button" onclick="somfy.scrollToMovingCard('group');">
@@ -2296,7 +2268,6 @@
                         <div class="dash-foot"><button type="button" class="dash-foot-btn" onclick="openPageHelp();"><svg><use href="#svg-navHelp"></use></svg><span tr="HELP_THIS_PAGE"></span></button></div>
                     </section>
 
-                    <!-- SECTION DROITE : ÉQUIPEMENTS -->
                     <section class="dashboard-column column-shades">
                         <div class="column-header">
                             <span class="column-icon"><svg><use href="#svg-indicShutter"></use></svg></span>
@@ -2320,8 +2291,8 @@
 
         </div>
         <div id="divGetStarted" style="display:none;">
-            <!-- Page d'accueil tant qu'aucun équipement, groupe ni pièce n'existe. data-stage (net,
-            radio, ready) et le data-state de chaque étape sont posés par somfy.updateWelcomeSteps(). -->
+            <!-- Shown while no device, group or room exists. data-stage (net, radio, ready) and each
+            step's data-state are set by somfy.updateWelcomeSteps(). -->
             <section class="home-hero">
                 <h1 class="home-title"><span tr="WELCOME_TITLE"></span> <span class="home-title-accent" tr="WELCOME_TITLE_ACCENT"></span></h1>
                 <p class="home-lead" tr="WELCOME_LEAD"></p>
@@ -2401,13 +2372,11 @@
             </form>
             <p id="loginScope" class="login-scope"></p>
         </div>
-        <!-- Assistant de première connexion : rempli par onboarding.open() (60-onboarding.js). -->
+        <!-- First-connection wizard, filled by onboarding.open() (60-onboarding.js). -->
         <div id="divOnboardingWizard" style="display:none;"></div>
-        <!-- Télécommande virtuelle : bloc unique, sans page à lui. Il réside ici, masqué, et
-             openVirtualRemote() le DÉPLACE le temps d'une ouverture dans l'overlay appelé depuis
-             une carte d'équipement ou de groupe (cf. 70-somfy.js). Il vit dans le balisage plutôt
-             que dans un littéral JS pour que ses attributs `tr` soient traduits comme le reste, et
-             il est déplacé plutôt que cloné pour ne pas dupliquer ses identifiants. -->
+        <!-- Virtual remote: lives here hidden; openVirtualRemote() (70-somfy.js) MOVES it into its
+             overlay while open. In markup rather than a JS literal so its `tr` attributes get
+             translated, and moved rather than cloned so its ids stay unique. -->
         <div id="divVRHome" style="display:none;">
             <div id="divVRContent" class="vr-content" data-bitlength="56" data-kind="standard" data-radio="on">
                 <span id="divVRRadioStatus" class="sr-only" role="status"></span>
@@ -2476,16 +2445,15 @@
     </div>
     <script type="text/javascript">
         (async () => {
-            // cf. window.__jsReady dans le <head> : ne fait rien en firmware réel (déjà résolue
-            // avant d'arriver ici), attend le fallback dev quand index.js est chargé en chunks.
+            // See window.__jsReady in <head>: already resolved on the firmware, waits for the
+            // dev chunk fallback otherwise.
             await window.__jsReady;
             await init();
         })();
     </script>
-    <!-- Matières des dessins de tuiles (dashScene) : dégradés.
-         Hors du sprite, car un <svg> en display:none ne garantit pas qu'on puisse y référencer un
-         dégradé ou un clipPath ; et leurs var() se résolvent ICI, à la racine du thème, pas sur l'icône
-         qui les utilise -- un --color-accent redéfini localement (.empty-icon) n'y change rien. -->
+    <!-- Gradients for the tile drawings (dashScene) and the logo. Outside the sprite: gradients in
+         a display:none <svg> may not be referenceable. Their var() resolve here, at the theme root,
+         not on the icon using them, so a locally redefined --color-accent has no effect. -->
     <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
         <defs>
             <linearGradient id="logo-s" gradientUnits="userSpaceOnUse" x1="15.5" x2="35.2"><stop offset="0" stop-color="#3a9cf0"/><stop offset="1" stop-color="#36b4ff"/></linearGradient>
@@ -2511,7 +2479,7 @@
         </defs>
     </svg>
     <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
-        <!-- BARRE DU HAUT (header) -->
+        <!-- TOP BAR -->
         <symbol id="svg-arrowRight" viewBox="0 0 24 24">
             <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m9 5l6 7l-6 7" />
         </symbol>
@@ -2532,9 +2500,9 @@
             <path d="m5 9 7 6 7-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
         </symbol>
 
-        <!-- BARRE LATERALE (sidebar) -->
-        <!-- Logo : couleurs fixes, il ne suit pas l'accent. Dégradé logo-s hors du sprite (plus haut).
-             Ramené à 36 = sa taille dans la barre latérale : arêtes droites sur des pixels entiers, arrondis gardés. -->
+        <!-- SIDEBAR -->
+        <!-- Logo: fixed colours, does not follow the accent; gradient logo-s is outside the sprite.
+             viewBox 36 = its size in the sidebar, so straight edges land on whole pixels. -->
         <symbol id="svg-logo" viewBox="0 0 36 36">
             <path fill="#1d7be6" d="M0 32.5V15.6q0-1.5 1.2-2.5L13.6 3l5.5 6L8 19.9v12.6q0 1.5-1.5 1.5h-5Q0 34 0 32.5z"/>
             <path fill="#145bb9" d="M0 23.4l8-3.5V34H1.5Q0 34 0 32.5z"/>
@@ -2581,7 +2549,7 @@
             <path fill="currentColor" d="M24 31a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm14.9-5.1c0-.6.1-1.3.1-1.9s-.1-1.3-.1-2l4.2-3.3c.4-.3.5-.8.2-1.3l-4-6.9c-.2-.4-.8-.6-1.2-.4l-5 2c-1-.8-2.1-1.5-3.5-2l-.7-5.3c-.1-.5-.5-.8-1-.8h-7.8c-.5 0-.9.3-1 .8l-.7 5.3c-1.4.5-2.5 1.2-3.5 2l-5-2c-.4-.2-1 0-1.2.4l-4 6.9c-.3.4-.2 1 .2 1.3l4.2 3.3c-.1.7-.1 1.3-.1 2s0 1.3.1 1.9l-4.2 3.3c-.4.3-.5.9-.2 1.3l4 6.9c.2.4.8.6 1.2.4l5-2c1 .8 2.1 1.5 3.5 2l.7 5.3c.1.5.5.8 1 .8h7.8c.5 0 .9-.3 1-.8l.7-5.3c1.4-.5 2.5-1.2 3.5-2l5 2c.4.2 1 0 1.2-.4l4-6.9c.3-.4.2-1-.2-1.3z"/>
         </symbol>
 
-        <!-- SYSTEME > GENERAL -->
+        <!-- SYSTEM > GENERAL -->
         <symbol id="svg-homeAssistant0" viewBox="0 0 24 24">
             <path d="M0 0h24v24H0z" fill="none"/>
             <path d="m21.9 10.6-8.94-8.63c-0.587-0.583-1.53-0.583-2.12 0l-8.82 8.63c-0.583 0.583-1.06 1.74-1.06 2.56v7.81c0 0.826 0.675 1.5 1.5 1.5l8.23-3e-3 -4.06-2.87c-0.213 0.0749-0.438 0.113-0.664 0.113-1.13 0-2.05-0.92-2.05-2.05s0.92-2.05 2.05-2.05 2.05 0.92 2.05 2.05c0 0.233-0.041 0.456-0.113 0.665l3.16 3.16v-11.6c-0.703-0.344-1.15-1.06-1.15-1.84 0-1.13 0.92-2.05 2.05-2.05s2.05 0.92 2.05 2.05c-7.16e-4 0.783-0.447 1.5-1.15 1.84v8.13l3.15-3.15c-0.419-1.32 0.567-2.67 1.95-2.67 1.13 0 2.05 0.92 2.05 2.05s-0.92 2.05-2.05 2.05c-0.242-3.6e-5 -0.482-0.0441-0.709-0.13l-4.39 4.39v1.9h8.6c0.825 0 1.5-0.675 1.5-1.5v-7.81c0-0.825-0.477-1.98-1.06-2.56z" fill="currentColor"/>
@@ -2596,7 +2564,7 @@
             <path fill="currentColor" d="M5 21h14a2 2 0 0 0 2-2V8a1 1 0 0 0-.29-.71l-4-4A1 1 0 0 0 16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2m10-2H9v-5h6zM13 7h-2V5h2zM5 5h2v4h8V5h.59L19 8.41V19h-2v-5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v5H5z" />
         </symbol>
 
-        <!-- SYSTEME > APPAREIL -->
+        <!-- SYSTEM > DEVICE -->
         <symbol id="svg-refresh" viewBox="0 0 24 24">
             <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>
         </symbol>
@@ -2639,7 +2607,7 @@
             <path fill="currentColor" d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16m0-11.25c-.69 0-1.25.56-1.25 1.25v.1a.75.75 0 1 1-1.5 0V10A2.75 2.75 0 0 1 12 7.25h.1a2.6 2.6 0 0 1 1.7 4.6l-.8.7a.9.9 0 0 0-.3.7v.5a.75.75 0 0 1-1.5 0v-.5c0-.7.3-1.4.8-1.8l.8-.7a1.1 1.1 0 0 0-.7-2zM13 16a1 1 0 1 1-2 0 1 1 0 0 1 2 0" />
         </symbol>
 
-        <!-- RESEAU > CONNEXION -->
+        <!-- NETWORK > CONNECTION -->
         <symbol id="svg-hotspot" viewBox="0 0 24 24">
             <path fill="currentColor" d="M4.93 3.93A9.97 9.97 0 0 0 2 11c0 2.76 1.12 5.26 2.93 7.07l1.41-1.41A7.94 7.94 0 0 1 4 11c0-2.21.89-4.22 2.34-5.66zm14.14 0l-1.41 1.41A7.96 7.96 0 0 1 20 11c0 2.22-.89 4.22-2.34 5.66l1.41 1.41A9.97 9.97 0 0 0 22 11c0-2.76-1.12-5.26-2.93-7.07M7.76 6.76A5.98 5.98 0 0 0 6 11c0 1.65.67 3.15 1.76 4.24l1.41-1.41A4 4 0 0 1 8 11c0-1.11.45-2.11 1.17-2.83zm8.48 0l-1.41 1.41A4 4 0 0 1 16 11c0 1.11-.45 2.11-1.17 2.83l1.41 1.41A5.98 5.98 0 0 0 18 11c0-1.65-.67-3.15-1.76-4.24M12 9a2 2 0 0 0-2 2a2 2 0 0 0 2 2a2 2 0 0 0 2-2a2 2 0 0 0-2-2m-1 6v4h-1a1 1 0 0 0-1 1H2v2h7a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1h7v-2h-7a1 1 0 0 0-1-1h-1v-4z" />
         </symbol>
@@ -2663,7 +2631,7 @@
             <path fill="currentColor" d="M18 14.49V9c0-1-1.01-2.01-2-2V3h-2v4h-4V3H8v2.48l9.51 9.5zm-1.76 1.77L7.2 7.2l-.01.01L3.98 4L2.71 5.25l3.36 3.36C6.04 8.74 6 8.87 6 9v5.48L9.5 18v3h5v-3l.48-.48L19.45 22l1.26-1.28z" />
         </symbol>
 
-        <!-- RESEAU > MQTT -->
+        <!-- NETWORK > MQTT -->
         <symbol id="svg-mqtt" viewBox="0 0 24 24">
             <path fill="currentColor" d="M5.134 3.01c8.231 1.111 14.746 7.625 15.857 15.856a1.001 1.001 0 0 1-1.982.268c-.991-7.339-6.804-13.15-14.143-14.142a1 1 0 0 1 .268-1.983m.065 9.16A8.51 8.51 0 0 1 11.83 18.8a1 1 0 0 1-.98 1.2H5a1 1 0 0 1-1-1v-5.85a1 1 0 0 1 1.2-.98m-.04-4.497a13.51 13.51 0 0 1 11.17 11.168a1.001 1.001 0 0 1-1.975.319A11.51 11.51 0 0 0 4.84 9.648a1 1 0 0 1 .318-1.975M20 3a1 1 0 0 1 1 1v4.007l-.012.157a1.001 1.001 0 0 1-1.775.46a22.7 22.7 0 0 0-3.83-3.832A1 1 0 0 1 16 3.006z" />
         </symbol>
@@ -2671,7 +2639,7 @@
             <path fill="currentColor" d="M11.83 9L15 12.16V12a3 3 0 0 0-3-3zm-4.3.8l1.55 1.55c-.05.21-.08.42-.08.65a3 3 0 0 0 3 3c.22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53a5 5 0 0 1-5-5c0-.79.2-1.53.53-2.2M2 4.27l2.28 2.28l.45.45C3.08 8.3 1.78 10 1 12c1.73 4.39 6 7.5 11 7.5c1.55 0 3.03-.3 4.38-.84l.43.42L19.73 22L21 20.73L3.27 3M12 7a5 5 0 0 1 5 5c0 .64-.13 1.26-.36 1.82l2.93 2.93c1.5-1.25 2.7-2.89 3.43-4.75c-1.73-4.39-6-7.5-11-7.5c-1.4 0-2.74.25-4 .7l2.17 2.15C10.74 7.13 11.35 7 12 7" />
         </symbol>
 
-        <!-- SOMFY > EQUIPEMENTS -->
+        <!-- SOMFY > DEVICES -->
         <symbol id="svg-add" viewBox="0 0 24 24">
             <path fill="currentColor" d="M19 12.998h-6v6h-2v-6H5v-2h6v-6h2v6h6z" />
         </symbol>
@@ -2724,13 +2692,13 @@
             <path fill="currentColor" d="M7 7a1.75 1.75 0 0 0-1.75 1.75v4.44l-1.72-1.72l-1.06 1.06L6 16.06l3.53-3.53l-1.06-1.06l-1.72 1.72V8.75A.25.25 0 0 1 7 8.5h10a.25.25 0 0 1 .25.25v6.5a.25.25 0 0 1-.25.25h-6.379l-1.5 1.5H17a1.75 1.75 0 0 0 1.75-1.75v-6.5A1.75 1.75 0 0 0 17 7z" />
         </symbol>
 
-        <!-- SOMFY > GROUPES -->
+        <!-- SOMFY > GROUPS -->
         <symbol id="svg-group" viewBox="0 0 24 24">
             <path fill="currentColor" opacity=".2" d="M4 6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm10 0a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2zM4 16a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>
             <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm10 0a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2zM4 16a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm13.5-1v6M15 17.5l2.5-2.5 2.5 2.5"/>
         </symbol>
 
-        <!-- SOMFY > PLANNINGS -->
+        <!-- SOMFY > SCHEDULES -->
 
         <!-- RADIO > CONFIGURATION -->
         <symbol id="svg-min" viewBox="0 0 24 24">
@@ -2740,7 +2708,7 @@
             <path fill="currentColor" fill-rule="evenodd" d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12m9.25-7a.75.75 0 0 1 .75-.75A7.75 7.75 0 1 1 4.25 12a.75.75 0 0 1 1.5 0A6.25 6.25 0 1 0 12 5.75a.75.75 0 0 1-.75-.75M12 7.25a.75.75 0 0 0 0 1.5a3.25 3.25 0 0 1 0 6.5a.75.75 0 0 0 0 1.5a4.75 4.75 0 1 0 0-9.5" clip-rule="evenodd" />
         </symbol>
 
-        <!-- RADIO > JOURNAUX -->
+        <!-- RADIO > LOGS -->
         <symbol id="svg-search" viewBox="0 0 24 24">
             <path fill="currentColor" d="m19.6 21l-6.3-6.3q-.75.6-1.725.95T9.5 16q-2.725 0-4.612-1.888T3 9.5t1.888-4.612T9.5 3t4.613 1.888T16 9.5q0 1.1-.35 2.075T14.7 13.3l6.3 6.3zM9.5 14q1.875 0 3.188-1.312T14 9.5t-1.312-3.187T9.5 5T6.313 6.313T5 9.5t1.313 3.188T9.5 14" />
         </symbol>
@@ -2770,18 +2738,14 @@
             </g>
         </symbol>
 
-        <!-- TABLEAU DE BORD -->
+        <!-- DASHBOARD -->
         <symbol id="svg-placeholder" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="8" fill="currentColor" fill-opacity=".2"/>
 
             <path d="M12 2a10 10 0 0 0-10 10 10 10 0 0 0 2.26 6.33l-1.97 1.96a1 1 0 0 0 1.42 1.42l1.96-1.97A10 10 0 0 0 12 22a10 10 0 0 0 10-10 10 10 0 0 0-2.26-6.33l1.97-1.96a1 1 0 0 0-1.42-1.42l-1.96 1.97A10 10 0 0 0 12 2zm0 2a8 8 0 0 1 4.9 1.68L5.68 16.9A8 8 0 0 1 4 12a8 8 0 0 1 8-8zm6.32 3.1a8 8 0 0 1 1.68 4.9 8 8 0 0 1-8 8 8 8 0 0 1-4.9-1.68l11.22-11.22z" fill="currentColor"/>
         </symbol>
 
-        <!-- ACCUEIL VIDE -->
-
-        <!-- CONNEXION (login) -->
-
-        <!-- TELECOMMANDE VIRTUELLE -->
+        <!-- VIRTUAL REMOTE -->
         <symbol id="vr-up" viewBox="0 0 24 24">
             <path d="m4.5 15.5 6.3-8.3c0.6-1 1.8-1 2.4 0l6.3 8.3c0.6 1-0.2 2.5-1.5 2.5h-12c-1.3 0-2.1-1.5-1.5-2.5z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"/>
         </symbol>
@@ -2806,7 +2770,7 @@
             <path d="M5 14 12 20.5 19 14Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"/>
         </symbol>
 
-        <!-- CHROME COMMUN (JS : overlays et modales generiques) -->
+        <!-- SHARED CHROME (JS: generic overlays and modals) -->
         <symbol id="svg-info" viewBox="0 0 24 24">
             <path fill="currentColor" d="M15.333 9.5A3.5 3.5 0 0 0 8.8 7.75a1 1 0 0 0 1.733 1a1.5 1.5 0 0 1 1.3-.75a1.5 1.5 0 1 1 0 3h-.003a1 1 0 0 0-.19.039a1 1 0 0 0-.198.04a1 1 0 0 0-.155.105a1 1 0 0 0-.162.11a1 1 0 0 0-.117.174a1 1 0 0 0-.097.144a1 1 0 0 0-.043.212a1 1 0 0 0-.035.176v1l.002.011v.491a1 1 0 0 0 1 .998h.003a1 1 0 0 0 .998-1.002l-.002-.662A3.49 3.49 0 0 0 15.333 9.5m-4.203 6.79a1 1 0 0 0 .7 1.71a1.04 1.04 0 0 0 .71-.29a1.015 1.015 0 0 0 0-1.42a1.034 1.034 0 0 0-1.41 0" />
         </symbol>
@@ -2829,9 +2793,9 @@
             <path fill="currentColor" d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10s10-4.5 10-10S17.5 2 12 2m-2 15l-5-5l1.41-1.41L10 14.17l7.59-7.59L19 8z" />
         </symbol>
 
-        <!-- SYSTEME > GENERAL (JS : securite, preferences, dashboard) -->
+        <!-- SYSTEM > GENERAL (JS: security, preferences, dashboard) -->
         <symbol id="svg-eyeOn" viewBox="0 0 24 24">
-            <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" fill="currentColor"/>';
+            <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" fill="currentColor"/>
         </symbol>
         <symbol id="svg-target" viewBox="0 0 24 24">
             <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12.002 17.247v6m0-22.5v6m-5.25 5.25h-6m22.5 0h-6m-13.5.001a8.25 8.25 0 1 0 16.5 0a8.25 8.25 0 0 0-16.5 0" />
@@ -2840,7 +2804,7 @@
             <path fill="currentColor" d="M6 20q-.825 0-1.412-.587T4 18v-2q0-.425.288-.712T5 15t.713.288T6 16v2h12v-2q0-.425.288-.712T19 15t.713.288T20 16v2q0 .825-.587 1.413T18 20zm5-12.15L9.125 9.725q-.3.3-.712.288T7.7 9.7q-.275-.3-.288-.7t.288-.7l3.6-3.6q.15-.15.325-.212T12 4.425t.375.063t.325.212l3.6 3.6q.3.3.288.7t-.288.7q-.3.3-.712.313t-.713-.288L13 7.85V15q0 .425-.288.713T12 16t-.712-.288T11 15z" />
         </symbol>
 
-        <!-- RESEAU > CONNEXION (JS) -->
+        <!-- NETWORK > CONNECTION (JS) -->
         <symbol id="svg-power" viewBox="0 0 24 24">
             <path fill="currentColor" d="M16.01 7L16 3h-2v4h-4V3H8v4h-.01C7 6.99 6 7.99 6 8.99v5.49L9.5 18v3h5v-3l3.5-3.51v-5.5c0-1-1-2-1.99-1.99" />
         </symbol>
@@ -2851,7 +2815,7 @@
             <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m15 5l-6 7l6 7" />
         </symbol>
 
-        <!-- SOMFY (JS : types d'equipement, cartes, modales) -->
+        <!-- SOMFY (JS: device types, cards, modals) -->
         <symbol id="svg-indicRoller" viewBox="0 0 24 24">
             <path fill="currentColor" d="M4 19V5q0-.825.588-1.412T6 3h12q.825 0 1.413.588T20 5v14h1q.425 0 .713.288T22 20t-.288.713T21 21H3q-.425 0-.712-.288T2 20t.288-.712T3 19zm2-8h12V5H6zm0 8h12v-6h-5v1.8q.35.25.55.625t.2.825q0 .725-.513 1.238T12 18t-1.237-.513t-.513-1.237q0-.45.2-.812t.55-.613V13H6zM6 5h12z" />
         </symbol>
@@ -2867,11 +2831,9 @@
         <symbol id="svg-indicGarage" viewBox="0 0 24 24">
             <path fill="currentColor" d="M4 21V9l8-6l8 6v12h-3V11H7v10zm5-2h6v-2H9zm0-4h6v-2H9z" />
         </symbol>
-        <!-- Déclinaison plate pour les listes et les petites tailles (familles .shade-icon-wrapper
-             et positionneur de groupe) : currentColor comme toute la famille indic, et pas d'état --
-             ni --fpos ni --shade-position n'y sont posées. Un ou deux basculeurs : à 16-20 px c'est
-             la seule chose qui distingue encore les deux types, et c'est celle sur laquelle les
-             utilisateurs se trompent. -->
+        <!-- Flat switch icons for lists and small sizes, currentColor and stateless like the other
+             svg-indic*. One or two rockers: at 16-20 px that is the only cue left between the two
+             types, and the one users get wrong. -->
         <symbol id="svg-indicSwitch1" viewBox="0 0 24 24">
             <g fill="none" stroke="currentColor" stroke-width="1.5">
                 <rect x="4.6" y="2.6" width="14.8" height="18.8" rx="2.2"/>
@@ -2926,7 +2888,7 @@
             <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" />
         </symbol>
 
-        <!-- SOMFY > PLANNINGS (JS) -->
+        <!-- SOMFY > SCHEDULES (JS) -->
         <symbol id="svg-schedule" viewBox="0 0 24 24">
             <path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8s8 3.59 8 8s-3.59 8-8 8m.5-13H11v6l5.25 3.15l.75-1.23l-4.5-2.67z"/>
         </symbol>

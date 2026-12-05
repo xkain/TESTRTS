@@ -1282,6 +1282,7 @@
     "ETH_SETTINGS_PHY_ADDRESS": "PHY-Adresse",
     "ETH_SETTINGS_CLOCK_MODE": "Clock-Modus",
     "ETH_SETTINGS_POWER_PIN": "Power-Pin",
+    "ETH_SETTINGS_POWER_TOGGLE": "Versorgungs-Pin aktivieren oder deaktivieren",
     "ETH_SETTINGS_MDC_PIN": "MDC-Pin",
     "ETH_SETTINGS_MDIO_PIN": "MDIO-Pin",
     "ETH_SETTINGS_NONE": "Keine",

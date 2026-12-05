@@ -1282,6 +1282,7 @@
     "ETH_SETTINGS_PHY_ADDRESS": "Adresse PHY",
     "ETH_SETTINGS_CLOCK_MODE": "Mode d’horloge",
     "ETH_SETTINGS_POWER_PIN": "Broche d’alimentation",
+    "ETH_SETTINGS_POWER_TOGGLE": "Activer ou désactiver la broche d’alimentation",
     "ETH_SETTINGS_MDC_PIN": "Broche MDC",
     "ETH_SETTINGS_MDIO_PIN": "Broche MDIO",
     "ETH_SETTINGS_NONE": "Aucune",

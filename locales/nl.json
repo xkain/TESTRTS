@@ -1282,6 +1282,7 @@
     "ETH_SETTINGS_PHY_ADDRESS": "PHY-adres",
     "ETH_SETTINGS_CLOCK_MODE": "Klokmodus",
     "ETH_SETTINGS_POWER_PIN": "Voedingspin",
+    "ETH_SETTINGS_POWER_TOGGLE": "Voedingspin in- of uitschakelen",
     "ETH_SETTINGS_MDC_PIN": "MDC-pin",
     "ETH_SETTINGS_MDIO_PIN": "MDIO-pin",
     "ETH_SETTINGS_NONE": "Geen",

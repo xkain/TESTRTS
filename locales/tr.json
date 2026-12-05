@@ -1282,6 +1282,7 @@
     "ETH_SETTINGS_PHY_ADDRESS": "PHY adresi",
     "ETH_SETTINGS_CLOCK_MODE": "Saat modu",
     "ETH_SETTINGS_POWER_PIN": "Güç pini",
+    "ETH_SETTINGS_POWER_TOGGLE": "Güç pinini etkinleştir veya devre dışı bırak",
     "ETH_SETTINGS_MDC_PIN": "MDC pini",
     "ETH_SETTINGS_MDIO_PIN": "MDIO pini",
     "ETH_SETTINGS_NONE": "Yok",

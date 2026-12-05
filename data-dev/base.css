@@ -8,10 +8,9 @@
     --topbar-height:56px;
     --mobile-header-height:52px;
     --color-accent:#1a5fb4;
-    /* L'accent ne change pas d'un thème à l'autre, son premier plan ne doit donc pas changer non
-       plus (à ne pas confondre avec --color-text-inverse, qui bascule clair <-> sombre).
-       Ne pas hériter --color-text-main sur ces surfaces : noir sur l'accent en thème clair tombe
-       à 3,34:1, sous le seuil AA. */
+    /* The accent is the same in both themes, so its foreground is fixed too (unlike
+       --color-text-inverse). Do not inherit --color-text-main here: black on the light
+       accent is 3.34:1, below WCAG AA. */
     --color-text-on-accent:#ffffff;
     --color-accent-dark:color-mix(in srgb,var(--color-accent),#000 34%);
     --color-accent-transp-94: color-mix(in srgb,var(--color-accent),transparent 94%);
@@ -149,9 +148,7 @@
 }
 
 /* =======================================================================
- *  JETONS DE LA NOUVELLE INTERFACE (maquette A2, validés le 05/11/2026)
- *  Les pages migrées n'utilisent que ceux-ci ; les --color-* au-dessus
- *  disparaîtront avec la dernière page de l'ancienne interface.
+ *  DESIGN TOKENS
  *  ======================================================================= */
 :root {
     --r-1: 6px;
@@ -160,10 +157,10 @@
     --r-4: 18px;
     --r-5: 22px;
     --r-pill: 999px;
-    /* Fond du bouton qui détruit : le même rouge dans les deux thèmes, texte blanc. */
+    /* Destructive button fill: same red in both themes, white text. */
     --destroy: #b3261e;
-    /* Échelle de texte en em : la page migrée pose 16 px sur son conteneur (html est à 14 px),
-       et seuls les éléments qui portent du texte fixent une taille, sinon les em se multiplient. */
+    /* em-based type scale: a page sets 16px on its container (html is 14px), and only
+       elements that carry text set a size, otherwise the em values compound. */
     --fs-1: .75em;
     --fs-2: .8125em;
     --fs-3: .875em;
@@ -171,9 +168,6 @@
     --fs-5: 1.125em;
     --fs-6: 1.25em;
     --fs-7: 1.375em;
-    /* Tuiles de catalogue et de liste, relevées sur la maquette A2 (ListPage) : la page
-       Général et ses deux fenêtres servent de gabarit, les pages migrées ensuite reprennent
-       ces jetons plutôt que de réinventer des chiffres. */
     --tile-min: 230px;
     --tile-gap: 14px;
     --tile-pad: 18px;
@@ -185,8 +179,7 @@
     --cat-planning: #c2410c;
 }
 :root[data-theme="light"] {
-    /* Fond neutre (gris froid) choisi le 16/11 : le gris chaud #eceae6 rendait mal.
-       Contrastes revus le 18/11 : tuile/page et contrôle/tuile >= 1,25, bordure de champ >= 3:1. */
+    /* Contrast targets: tile/page and control/tile >= 1.25, field border >= 3:1. */
     --bg: #e1e5eb;
     --panel: #f3f5f8;
     --surface: #ffffff;
@@ -198,7 +191,7 @@
     --text: #17181c;
     --text-2: #3b3d44;
     --text-3: #5b5e66;
-    /* Suit la couleur d'accent choisie dans Général (posée en style sur <html>). */
+    /* Follows the accent chosen in General (set as an inline style on <html>). */
     --accent: var(--color-accent);
     --on-fill: #17181c;
     --on-fill-text: #ffffff;
@@ -211,24 +204,23 @@
     --danger: #b3261e;
     --ok-bg: #e3f3e5;
     --ok: #1f6b24;
-    /* Bleu de la marque Home Assistant (bouton « Open in Marketplace »). */
+    /* Home Assistant brand blue (.ha-market-btn, main.css). */
     --ha: #03a9f4;
     --ha-bg: #e8f4fa;
-    /* Le badge garde ses couleurs de marque dans les deux thèmes. */
+    /* The badge keeps its brand colours in both themes. */
     --ha-on: #ffffff;
     --ha-pill: #e8f4fa;
-    /* Ombre des fenêtres (JETONS A2) : c'est elle qui détache une fenêtre du panneau de même
-       couleur qu'elle recouvre -- sans quoi la colonne d'identité de la fenêtre se confond
-       avec celle de la page. */
+    /* Separates a window from a panel of the same colour underneath; without it the
+       window's identity column blends into the page's. */
     --shadow-window: 0 14px 34px rgba(0, 0, 0, .18);
-    /* Message bref : plaque sombre dans les deux thèmes, un cran plus claire en sombre. */
+    /* Toast: dark plate in both themes, one step lighter in dark. */
     --toast-bg: #17181c;
     --toast-border: #17181c;
     --wait-bg: #141619;
     --wait-border: #141619;
     --danger-field-bg: #fffafa;
-    /* Voile de la page derrière une fenêtre : assombrit la zone de contenu seule, pour
-       que la page recule et que la fenêtre s'en détache même à couleur égale. */
+    /* Scrim over the content area only, behind a window, so the window stands out even
+       when both share the same colour. */
     --scrim-page: rgba(0, 0, 0, .14);
 }
 :root[data-theme="dark"], .hero, .hero-skin {
@@ -243,7 +235,8 @@
     --text: #eceef2;
     --text-2: #c3c8d1;
     --text-3: #a3a9b4;
-    /* Accent éclairci pour le fond sombre (#1a5fb4 -> ~#6aa5ee) ; color-mix si « from » manque. */
+    /* Lightened accent for dark backgrounds; color-mix is the fallback where relative
+       color syntax (from) is not supported. */
     --accent: color-mix(in srgb, var(--color-accent), #ffffff 40%);
     --accent: oklch(from var(--color-accent) max(l, 0.72) c h);
     --on-fill: #eceef2;
@@ -269,10 +262,9 @@
     --danger-field-bg: #2d1c1c;
     --scrim-page: rgba(0, 0, 0, .35);
 }
-/* Palette unique : l'ancienne échelle --color-* (pages pas encore migrées) suit les jetons A2 pour
-   les fonds, bordures et textes. Accent, couleurs d'état et teintes des équipements restent les
-   leurs (remplissages sous texte blanc, illustrations). Même spécificité que les blocs de thème,
-   placé après eux : c'est lui qui l'emporte. */
+/* Maps the legacy --color-* scale onto the tokens for backgrounds, borders and text. Accent,
+   state and equipment colours keep their own values (fills under white text, illustrations).
+   Same specificity as the theme blocks and placed after them, so this one wins. */
 :root[data-theme="light"], :root[data-theme="dark"] {
     --color-bg-page: var(--bg);
     --color-bg-body: var(--bg);
@@ -300,13 +292,12 @@
 }
 
 /* =======================================================================
- *  COMPOSANTS GENERIQUES REUTILISABLES
+ *  REUSABLE COMPONENTS
  *  ======================================================================= */
 
-/* Contenu réservé aux lecteurs d'écran : retiré du flux visuel sans être retiré de l'arbre
-   d'accessibilité -- display:none et visibility:hidden l'en sortiraient tous les deux. À poser
-   partout où une information n'est portée QUE par une couleur ; premier emploi : l'état radio de
-   la télécommande virtuelle, réduit à la teinte de sa bordure. */
+/* Screen-reader-only content: out of the visual flow but kept in the accessibility tree,
+   which display:none and visibility:hidden would both remove. Use it wherever information
+   is carried only by colour. */
 .sr-only {
     position: absolute;
     width: 1px;
@@ -320,7 +311,7 @@
 }
 
 /* -----------------------------------------------------------------------
- *  En-tête d'overlay générique (dropdown, boutons d'action)
+ *  Overlay header (dropdown, action buttons)
  * ----------------------------------------------------------------------- */
 
 .overlayHeader-dropdown-container {
@@ -374,7 +365,7 @@
 }
 
 /* -----------------------------------------------------------------------
- *  Éléments HTML de base, typographie, séparateurs
+ *  Base HTML elements, typography, separators
  * ----------------------------------------------------------------------- */
 
 html,
@@ -421,9 +412,9 @@ input[type="time"] {
 }
 
 /* =========================================================================
- *  SLIDERS -- pattern "slider visuel superposé"
+ *  SLIDERS: visual track layered under a transparent range input
  *
- *  Balisage attendu (cf. syncSliderProgress(), 20-shell.js) :
+ *  Expected markup (see syncSliderProgress(), 20-shell.js):
  *  <div class="slider-wrapper">
  *    <div class="slider-progress"><div class="slider-thumb-line"></div></div>
  *    <input type="range" class="md3-range-input" oninput="syncSliderProgress(this); ...">
@@ -445,7 +436,7 @@ input[type="time"] {
     top: 0;
     left: 0;
     height: 100%;
-    width: 0%; /* piloté par JS -- cf. syncSliderProgress(), 20-shell.js */
+    width: 0%; /* set by syncSliderProgress(), 20-shell.js */
     background-color: var(--color-accent);
     border-radius:var(--radius-lg);
     pointer-events: none;
@@ -494,7 +485,7 @@ input[type="time"] {
 }
 
 /* =========================================================================
- * VARIANTE SLIDER TILT (.tilt-slider)
+ * TILT SLIDER VARIANT (.tilt-slider)
  * ========================================================================= */
 
 .slider-wrapper.tilt-slider {
@@ -567,7 +558,7 @@ input[type="time"] {
 }
 
 /* =========================================================================
- * SLIDER TILT - PROGRESSION TRANSPARENTE ET CURSEUR UNIQUE
+ * TILT SLIDER: transparent progress and single thumb
  * ========================================================================= */
 
 .slider-wrapper.tilt-slider .slider-progress {
@@ -613,7 +604,7 @@ input[type="time"] {
 }
 
 /* -----------------------------------------------------------------------
- *  Décalage solaire d'un horaire (slider + champ nombre synchronisés, cf. 71-schedule.js)
+ *  Schedule sun offset (slider and number field kept in sync, see 71-schedule.js)
  * ----------------------------------------------------------------------- */
 .schedule-sun-offset-row {
     display: flex;
@@ -672,14 +663,13 @@ form {
 }
 
 /* -----------------------------------------------------------------------
- *  Utilitaires de marge & flexbox
+ *  Margin and flexbox utilities
  * ----------------------------------------------------------------------- */
 .margin0 {
     margin:0 !important;
 }
 /* -----------------------------------------------------------------------
- *  Système de blocs génériques (unibloc / uniRow / uni*) + soft = sans dcoration
- *  Composants de mise en page réutilisés sur toutes les pages de réglages
+ *  Generic row blocks (uniRow / uni*) used by the settings pages
  * ----------------------------------------------------------------------- */
 
 .label {
@@ -741,21 +731,10 @@ label.uniRow {
     font-weight: inherit;
 }
 
-/* Mise en évidence des champs modifiés non enregistrés (voir watchDirty()/confirmDiscardChanges(),
- * 20-shell.js). Le JS ne touche jamais qu'à .is-dirty sur le champ modifié lui-même ; tout
- * ciblage d'un conteneur englobant se fait ici, en CSS pur, via .dirty-target à poser manuellement
- * dans le HTML sur les blocs voulus.
- *
- * Deux niveaux :
- * - Niveau 1 (discret, par défaut) : simple saisie en cours, aucune tentative de sortie encore.
- * - Niveau 2 (avertissement) : une navigation a été tentée et bloquée par la modale "Modifications
- *   non enregistrées" -- body.dirty-alerted reste posé même après "Annuler", et n'est retiré qu'à
- *   l'enregistrement effectif ou à "Quitter sans enregistrer" (clearDirty()).
- *
- * Spécificité "élément+classe" (input.is-dirty, etc.) volontaire : certains champs ont un style
- * propre avec `border: ... !important` (ex: .custom-number-input) ; à specificité égale une classe
- * seule perdrait selon l'ordre du CSS, donc on qualifie par le tag pour gagner à coup sûr.
- */
+/* Unsaved fields (watchDirty(), 20-shell.js). JS only sets .is-dirty on the field itself;
+ * containers are highlighted here through .dirty-target, set by hand in the markup.
+ * body.dirty-alerted (warning level) is set once a navigation was blocked by the unsaved-
+ * changes dialog, survives Cancel, and is cleared only by saving or leaving (clearDirty()). */
 
 .dirty-target:has(.is-dirty) {
     border-color: var(--color-dirty-subtle);
@@ -766,12 +745,10 @@ body.dirty-alerted .dirty-target:has(.is-dirty) {
 }
 
 /* =========================================================================
- * SECTION : RETOURS TACTILE & VISUEL (préférences utilisateur -- voir
- * tuile #genFeedbackTile de la page Général, 40-general.js).
+ * TOUCH AND VISUAL FEEDBACK (user preferences, #genFeedbackTile, 40-general.js)
  *
- * Entièrement ADDITIF : n'édite aucune des règles :active déjà présentes
- * plus haut/plus bas dans ce fichier -- neutralisées ici via des overrides
- * !important, gardés par un attribut sur <html> posé par applyFeedbackPrefs().
+ * Overrides the :active rules elsewhere with !important, gated by attributes that
+ * applyFeedbackPrefs() sets on <html>.
  * ========================================================================= */
 
 html[data-feedback-commands="off"] .btn-somfy-svg:active,
@@ -820,11 +797,7 @@ html:not([data-feedback-forms="off"])[data-feedback-style="flash"] .dirty-target
     animation: fbFormPulseGlow 0.35s ease-out;
 }
 
-/* .feedback-card : à poser À CÔTÉ de .uniblocCol, sur un bloc n'enveloppant qu'UN SEUL
- * <button>/<label> de navigation pleine largeur -- PAS un bloc à plusieurs commandes
- * indépendantes (ex: up/my/down d'une carte équipement), qui presseraient toutes ensemble à
- * tort. Réutilise les keyframes fbFormPulseScale/fbFormPulseGlow de .dirty-target (mêmes noms) :
- * les deux catégories doivent rendre exactement le même geste visuel. */
+/* .no-feedback: disables every press effect inside a container (firmware update flow). */
 
 .no-feedback:active,
 .no-feedback:focus-within,
@@ -842,8 +815,7 @@ html:not([data-feedback-forms="off"])[data-feedback-style="flash"] .dirty-target
     box-shadow: none !important;
 }
 
-/* Garde-fou d'accessibilité, indépendant des réglages ci-dessus : coupe tout
- * mouvement/variation quel que soit l'état des interrupteurs utilisateur. */
+/* Applies whatever the user's feedback settings are. */
 @media (prefers-reduced-motion: reduce) {
     .btn-somfy-svg:active,
     .animScale:active,
@@ -898,7 +870,7 @@ html:not([data-feedback-forms="off"])[data-feedback-style="flash"] .dirty-target
 }
 
 /* -----------------------------------------------------------------------
- *  Formulaires & champs de saisie
+ *  Forms and input fields
  * ----------------------------------------------------------------------- */
 
 *::placeholder {
@@ -1003,7 +975,7 @@ input[type="radio"]:hover {
 }
 
 /* -----------------------------------------------------------------------
- *  Badges de statut (sécurité, mises à jour, états disabled/success)
+ *  Status badges (security, updates, disabled/success states)
  * ----------------------------------------------------------------------- */
 
 .status-simple {
@@ -1021,8 +993,8 @@ input[type="number"]::-webkit-inner-spin-button {
 input[type="number"] {
     -moz-appearance:textfield !important;
 }
-/* Champ de broche GPIO (fenêtre LED, Ethernet manuel, broches radio) : grille de deux champs
-   gen-field, boutons − / + dans la boîte, bouton « aucune broche » pour l'alimentation Ethernet. */
+/* GPIO pin field (LED window, manual Ethernet, radio pins): two gen-field columns, - / +
+   buttons inside the box, a "no pin" button for the Ethernet power pin. */
 .gen-pin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
 .gen-pin-steps { display: flex; gap: 6px; flex: none; }
 .gen-pin-steps > button,
@@ -1042,7 +1014,7 @@ input[type="number"] {
     font-size: var(--fs-5);
     font-weight: 700;
 }
-/* « Aucune broche » sur la ligne du libellé : dans la boîte, il prenait la place de la valeur. */
+/* The "no pin" button sits on the label row: inside the box it took the value's place. */
 .gen-pin-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .gen-pin-head .gen-pin-none,
 .gen-pin-head .gen-pin-none:hover { width: 26px; height: 26px; }
@@ -1066,23 +1038,8 @@ fieldset {
     position:relative;
 }
 
-/* Icône optionnelle dans un label (ex: Assistant/Manuel de la calibration) -- suit la couleur du
- * texte (currentColor) donc reste visible et correctement teintée dans les deux positions,
- * cochée ou non, sans règle séparée. */
-/* Variante à 3 positions (ex: sécurité Désactivé / Code PIN / Mot de passe). Le curseur se cale
- * sur le rang du bouton coché -- nth-of-type porte sur les <input>, seul type d'élément compté. */
-/* Variante à 2 positions pilotée par deux <input type="radio"> (même mécanique nth-of-type que
- * SwitchBig-3) -- à la différence des SwitchBig 2 positions existants (DHCP/IP statique,
- * Wi-Fi/Ethernet...), qui reposent chacun sur une case à cocher unique + une règle CSS par #id,
- * celle-ci est générique et réutilisable sans dupliquer de règle à chaque nouvel usage. */
-/* Même patron que .slider-wrapper:has(.md3-range-input:disabled) :
- * grise la bascule et bloque le clic dès que ses entrées sont désactivées. Utilisé pour un réglage
- * qui n'a de sens que si un interrupteur amont est actif (ex: le style des commandes quand le
- * retour visuel des commandes est coupé) -- le curseur reste
- * visible sur la position mémorisée, il ne s'agit pas de perdre le choix mais de montrer qu'il
- * ne s'applique pas en l'état. */
 /* -----------------------------------------------------------------------
- *  Boutons, conteneurs de boutons & variantes (line/red/accent/pop...)
+ *  Buttons, button containers and variants (line/red/accent/pop...)
  * ----------------------------------------------------------------------- */
 
 .svgInTextSmall {
@@ -1189,7 +1146,7 @@ button:where(.btn):disabled:active {
 }
 
 /* -----------------------------------------------------------------------
- *  Boîtes d'alerte génériques (warning / information / error) & barre de progression
+ *  Alert boxes (warning / information / error) and progress bar
  * ----------------------------------------------------------------------- */
 
 .progress-bar-header {
@@ -1227,7 +1184,7 @@ button:where(.btn):disabled:active {
     animation:progress-bar-halo 2s infinite ease-in-out;
     z-index:1;
 }
-/* Jauge figée (mémoire, stockage) : le balayage dirait « en cours » là où rien ne bouge. */
+/* Static gauge (memory, storage): the sweep would suggest work in progress. */
 .progress-bar.is-static::before {
     display: none;
 }
@@ -1241,9 +1198,8 @@ button:where(.btn):disabled:active {
     z-index:2;
 }
 /* -----------------------------------------------------------------------
- *  Icône d'aide (icône ? déclenchant le tooltip partagé .app-tooltip-portal, cf. main.css et
- *  bindAppTooltips() dans 20-shell.js -- la bulle elle-même n'a plus de style ici, seule l'icône
- *  déclencheuse reste locale à ses points d'usage).
+ *  Help icon: trigger of the shared tooltip (.app-tooltip-portal in main.css,
+ *  bindAppTooltips() in 20-shell.js); only the icon is styled here.
  * ----------------------------------------------------------------------- */
 
 .help-container {
@@ -1269,9 +1225,8 @@ button:where(.btn):disabled:active {
 }
 
 /* =========================================================================
- *  BARRE D'ENREGISTREMENT (class SaveBar, 20-shell.js)
- *  Hors écran tant qu'aucune valeur ne diffère de l'enregistrée. La page
- *  hôte garde 110 px de marge basse pour ne rien masquer.
+ *  SAVE BAR (class SaveBar, 20-shell.js)
+ *  Off screen until a value differs from the saved one.
  *  ======================================================================= */
 .save-bar {
     position: fixed;
@@ -1418,11 +1373,10 @@ button:where(.btn):disabled:active {
 }
 
 /* =========================================================================
- *  COMPOSANTS PARTAGÉS DES COMMANDES SOMFY
+ *  SHARED SOMFY COMMAND COMPONENTS
  *
- *  Utilisés à la fois par les cartes du tableau de bord (générées en JS, cf.
- *  overlays.css) et par les pages écrites en dur (fiche équipement,
- *  télécommande virtuelle, cf. main.css) -- d'où leur place ici.
+ *  Used both by dashboard cards (built in JS, see overlays.css) and by static
+ *  pages (equipment sheet, virtual remote, see main.css), hence their place here.
  * ========================================================================= */
 
 .button-outline {
@@ -1433,7 +1387,7 @@ button:where(.btn):disabled:active {
     cursor:pointer;
 }
 
-/* --- Utilitaires partagés (icônes, retours d'appui) -------------------- */
+/* --- Shared utilities (icons, press feedback) -------------------------- */
 .animScale {
     transition:transform 0.2s ease-in-out,opacity 0.1s ease-in-out;
     cursor:pointer;
@@ -1467,7 +1421,7 @@ button:where(.btn):disabled:active {
     filter:brightness(1.1);
 }
 
-/* --- Bloc de commandes ▲ ■ ▼ en pilule segmentée ------------------------ */
+/* --- Up / stop / down commands as a segmented pill ---------------------- */
 .cmd-seg {
     display:flex;
     flex:none;
@@ -1527,9 +1481,8 @@ button:where(.btn):disabled:active {
 }
 
 /* =========================================================================
- *  RÉSEAUX WI-FI À PROXIMITÉ (class WifiNear, 50-wifi.js)
- *  Même liste dans l'assistant de première connexion et l'onglet Wi-Fi de la
- *  page Connexion.
+ *  NEARBY WI-FI NETWORKS (class WifiNear, 50-wifi.js)
+ *  Same list in the first-connection wizard and the Connection page Wi-Fi tab.
  *  ========================================================================= */
 .wifi-near { display: flex; flex: 1 1 auto; flex-direction: column; gap: 14px; }
 .wifi-near-list { display: flex; flex-direction: column; gap: 2px; }
@@ -1550,23 +1503,21 @@ button:where(.btn):disabled:active {
 .wifi-near-links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: auto; }
 
 /* =========================================================================
- *  HERO DE PAGE (.hero) : colonne d'identité à gauche sur PC, bandeau compact
- *  sur tablette et mobile. Fond = dégradé de l'installateur (online/), tiré de
- *  l'accent ; jetons sombres dans les deux thèmes (cf. bloc dark ci-dessus).
- *  .hero-media (pastille) / .hero-head / .hero-act / .hero-data (blocs).
- *  data-obj : couleur de la pastille ; data-tone : état (ok, warn, bad, off).
- *  data-mobile="hide" : masqué sous 1000 px. data-static : texte masqué aussi.
- *  data-sys : page de réglage de l'appareil (section Système), fond gris sombre au lieu du bleu ;
- *  un cran plus clair que le menu latéral, pour que les deux ne se fondent pas.
+ *  PAGE HERO (.hero): identity column on the left on PC, compact band on
+ *  tablet and mobile. Gradient derived from the accent; dark tokens in both
+ *  themes. .hero-media (badge) / .hero-head / .hero-act / .hero-data (blocks).
+ *  data-obj: badge colour. data-mobile="hide": hidden below 1000px.
+ *  data-sys: device settings page, dark grey instead of blue, one step lighter
+ *  than the side menu so the two do not merge.
  *  ========================================================================= */
-/* Peau du hero : jetons et dégradé. .hero-skin la pose sur une colonne qui n'est pas un .hero
-   (identité des fenêtres pièce et planning). */
+/* Hero skin (tokens and gradient). .hero-skin applies it to a column that is not a .hero
+   (identity column of the room and schedule windows). */
 .hero, .hero-skin {
-    /* Accent assombri : une couleur libre claire laisserait le texte blanc illisible. */
+    /* Darkened accent: a light custom accent would make the white text unreadable. */
     --g: color-mix(in srgb, var(--color-accent) 78%, #0b1220);
     --g: oklch(from var(--color-accent) min(l, 0.5) c h);
     --hc: #475569;
-    /* Anneau de la pastille : la couleur de son icône (currentColor, résolu sur la pastille), éclaircie. */
+    /* Badge ring: the badge's icon colour (currentColor, resolved on the badge), lightened. */
     --hero-ring: color-mix(in srgb, color-mix(in srgb, currentColor 60%, #ffffff) 40%, transparent);
     --hero-media: clamp(96px, min(9vw, 17vh), 150px);
     --hero-col: 340px;
@@ -1600,7 +1551,7 @@ button:where(.btn):disabled:active {
     display: flex;
     flex-direction: column;
     align-items: center;
-    /* « safe » : si le contenu déborde, le haut reste visible et la colonne défile. */
+    /* "safe": on overflow the top stays visible and the column scrolls. */
     justify-content: safe center;
     gap: clamp(12px, 2.2vh, 22px);
     padding: clamp(20px, 3vh, 40px) clamp(20px, 2.5vw, 44px);
@@ -1614,7 +1565,7 @@ button:where(.btn):disabled:active {
                                 color-mix(in srgb, color-mix(in srgb, var(--g) 80%, #000000), #ffffff 9%) 100%);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .07);
 }
-/* Lèvre : la teinte assombrie sur le bord côté contenu (à droite en colonne, en bas en bandeau). */
+/* Lip: darkened tint on the edge facing the content (right as a column, bottom as a band). */
 .hero { --hero-lip: 4px 0 0 color-mix(in srgb, var(--g) 70%, #000000); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), inset 0 0 0 1px rgba(255, 255, 255, .14), var(--hero-lip); }
 :root[data-theme="dark"] .hero { --hero-lip: 4px 0 0 color-mix(in srgb, var(--g) 45%, #000000); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .07), var(--hero-lip); }
 .home-step-card[data-obj="reseau"] { --hc: #0f766e; }
@@ -1629,9 +1580,6 @@ button:where(.btn):disabled:active {
 :is(.hero, .hero-skin)[data-obj="piece"] { --g: #08736b; }
 :is(.hero, .hero-skin)[data-obj="planning"] { --g: #8e3b1f; }
 :is(.hero, .hero-skin)[data-sys], .hero-skin[data-obj="fw"], .hero[data-obj="habitation"] { --g: #2f343c; }
-.hero[data-tone="warn"] { --hc: #c2410c; }
-.hero[data-tone="bad"] { --hc: #b3261e; }
-.hero[data-tone="off"] { --hc: #64748b; }
 
 .hero-media {
     display: grid;
@@ -1698,7 +1646,6 @@ button:where(.btn):disabled:active {
 }
 .hero-sub[data-tone="ok"] { color: var(--ok); }
 .hero-sub[data-tone="warn"] { color: var(--warn); }
-.hero-sub[data-tone="bad"] { color: var(--danger); }
 .hero-desc {
     max-width: 36ch;
     margin: 4px 0 0;
@@ -1715,10 +1662,10 @@ button:where(.btn):disabled:active {
     max-width: var(--hero-col);
 }
 .hero-act > .gen-btn { flex: 1 1 auto; justify-content: center; }
-/* Sur le dégradé, le bouton principal passe en blanc : bleu sur bleu, il ne se détachait pas. */
+/* White primary button on the gradient: blue on blue did not stand out. */
 .hero .gen-btn-primary { background: #ffffff; color: var(--g); }
 
-/* --- Blocs (.hero-data) : colonne sur PC, grille sur tablette, pile sur mobile --- */
+/* --- Blocks (.hero-data): column on PC, grid on tablet, stack on mobile --- */
 .hero-data {
     display: flex;
     flex-direction: column;
@@ -1752,11 +1699,11 @@ button:where(.btn):disabled:active {
 }
 .hero-facts > div[hidden] { display: none; }
 .hero-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-/* État posé par le JS sur la pastille (Connexion, MQTT) : il l'emporte sur la couleur de section. */
+/* State set by JS on the badge: overrides the section colour. */
 .hero-media.is-medium, .hero-media.is-ap { --hc: #c2410c; }
 .hero-media.is-bad { --hc: #b3261e; }
 .hero-media.is-off { --hc: #64748b; }
-/* Titre-question : le Oui/Non répond sur la ligne du titre (MQTT, Radio). */
+/* Question title: the Yes/No switch sits on the title row (MQTT, Radio). */
 .hero-titlerow {
     display: flex;
     flex-wrap: wrap;
@@ -1765,7 +1712,7 @@ button:where(.btn):disabled:active {
     gap: 8px 14px;
 }
 .hero-titlerow > .gen-seg { flex: none; }
-/* Repliable : ouvert sur PC (le bouton n'existe pas), une ligne « Détails » sous 1000 px. */
+/* Collapsible: always open on PC (button hidden), a "Details" row below 1000px. */
 .hero-fold, .hero-fold-body { display: contents; }
 .hero-fold-btn { display: none; }
 
@@ -1843,7 +1790,7 @@ button:where(.btn):disabled:active {
     .hero-fold.is-open .hero-fold-btn svg { transform: rotate(90deg); }
     .hero-fold .hero-facts { padding: 0; background: none; }
     .hero-fold .gen-btn { width: 100%; margin-top: 8px; justify-content: center; }
-    /* En-tête et barre du haut sombres, dans le prolongement du hero (theme-color #141619). */
+    /* Dark header and top bar continuing the hero (matches the theme-color meta, #141619). */
     #appHeader, .top-bar {
         --text: #eceef2;
         --text-2: #c3c8d1;
@@ -1856,9 +1803,9 @@ button:where(.btn):disabled:active {
 }
 .hero-more { display: none; }
 @media (max-width: 767px) {
-    /* Place du « ? » d'aide, posé en haut à droite (main.css, .gen-hero-help). */
+    /* Room for the help "?" placed top right (.gen-hero-help, main.css). */
     .hero { padding-right: 52px; }
-    /* Bloc Détails : il passe dans le menu ⋮ (feuille du bas), seul son résumé reste, en petite ligne. */
+    /* Details block: moves into the ⋮ menu (bottom sheet); only its summary stays, as a small row. */
     .hero:has(.hero-more) { overflow: visible; z-index: 5; }
     .hero-fold { background: none; }
     .hero-fold-btn { min-height: 0; padding: 0; pointer-events: none; }
@@ -1880,7 +1827,7 @@ button:where(.btn):disabled:active {
 }
 
 /* =======================================================================
- *  MEDIA QUERIES RESPONSIVE (composants génériques)
+ *  RESPONSIVE MEDIA QUERIES (generic components)
  *  ======================================================================= */
 
 @media screen and (max-width:780px) {

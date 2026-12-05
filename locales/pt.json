@@ -1282,6 +1282,7 @@
     "ETH_SETTINGS_PHY_ADDRESS": "Endereço PHY",
     "ETH_SETTINGS_CLOCK_MODE": "Modo de relógio",
     "ETH_SETTINGS_POWER_PIN": "Pino de alimentação",
+    "ETH_SETTINGS_POWER_TOGGLE": "Ativar ou desativar o pino de alimentação",
     "ETH_SETTINGS_MDC_PIN": "Pino MDC",
     "ETH_SETTINGS_MDIO_PIN": "Pino MDIO",
     "ETH_SETTINGS_NONE": "Nenhum",

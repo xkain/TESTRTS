@@ -1282,6 +1282,7 @@
     "ETH_SETTINGS_PHY_ADDRESS": "Indirizzo PHY",
     "ETH_SETTINGS_CLOCK_MODE": "Modalità di clock",
     "ETH_SETTINGS_POWER_PIN": "Pin di alimentazione",
+    "ETH_SETTINGS_POWER_TOGGLE": "Attiva o disattiva il pin di alimentazione",
     "ETH_SETTINGS_MDC_PIN": "Pin MDC",
     "ETH_SETTINGS_MDIO_PIN": "Pin MDIO",
     "ETH_SETTINGS_NONE": "Nessuno",

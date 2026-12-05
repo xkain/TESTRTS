@@ -1282,6 +1282,7 @@
     "ETH_SETTINGS_PHY_ADDRESS": "Adres PHY",
     "ETH_SETTINGS_CLOCK_MODE": "Tryb zegara",
     "ETH_SETTINGS_POWER_PIN": "Pin zasilania",
+    "ETH_SETTINGS_POWER_TOGGLE": "Włącz lub wyłącz pin zasilania",
     "ETH_SETTINGS_MDC_PIN": "Pin MDC",
     "ETH_SETTINGS_MDIO_PIN": "Pin MDIO",
     "ETH_SETTINGS_NONE": "Brak",

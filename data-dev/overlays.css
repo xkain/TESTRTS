@@ -3,7 +3,7 @@
  * Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
  */
 /* =======================================================================
- *  ANIMATIONS & UTILITAIRES PARTAGÉS (keyframes, chargement, transitions)
+ *  SHARED ANIMATIONS & UTILITIES (keyframes, loading, transitions)
  *  ======================================================================= */
 
 .lang-loaded .sidebar {
@@ -15,9 +15,8 @@
     background-color: var(--color-danger-tint-bg) !important;
     animation: shake 0.5s ease-in-out;
 }
-/* Même traitement pour la boîte d'un champ de broche (.gen-pin-box) : la bordure rouge et la
- * secousse portent sur le bloc entier (champ + boutons +/-), pas seulement sur le champ, pour que
- * l'erreur saute aux yeux même sur un petit écran. */
+/* Same treatment for a pin field box (.gen-pin-box): the red border and the shake apply to
+ * the whole block (field + +/- buttons), so the error stands out even on a small screen. */
 .gen-pin-box.input-error {
     border-color: var(--color-danger) !important;
     animation: shake 0.5s ease-in-out;
@@ -70,18 +69,16 @@ div.wait-overlay {
     left: 0;
     z-index: 1000;
     cursor: no-drop;
-    /* Transition plutôt qu'animation @keyframes -- cf. .overlay-entered plus bas pour l'explication
-       (bug de rejeu Firefox/Linux). */
+    /* Transition, not @keyframes: see .overlay-entered below (Firefox/Linux replay bug). */
     opacity: 0;
     backdrop-filter: blur(0px);
     transform: scale(0.95);
     transition: opacity 0.4s ease-out, backdrop-filter 0.4s ease-out, transform 0.4s ease-out;
 }
-/* Posé en JS juste après insertion dans le DOM (cf. shOverlay() dans 20-shell.js et
-   waitMessage() dans 30-ui-binder.js). TRANSITION déclenchée par une classe et non @keyframes :
-   une @keyframes animation ici est rejouée par Firefox (Linux) sur un simple blur/focus de la
-   fenêtre, sans aucun retrait ni réinsertion DOM -- l'overlay semblait alors se refermer puis se
-   rouvrir tout seul en pleine session. Une transition n'a pas de timeline à rejouer. */
+/* Set by JS right after DOM insertion (shOverlay() in 20-shell.js, waitMessage() in
+   30-ui-binder.js). A class-triggered TRANSITION, not @keyframes: Firefox (Linux) replays a
+   @keyframes animation on a mere window blur/focus, with no DOM removal or reinsertion, so the
+   overlay seemed to close and reopen by itself. A transition has no timeline to replay. */
 .inst-overlay.overlay-entered,
 .modal-overlay.overlay-entered,
 div.wait-overlay.overlay-entered {
@@ -89,7 +86,7 @@ div.wait-overlay.overlay-entered {
     backdrop-filter: blur(5px);
     transform: scale(1);
 }
-/* Plaque sombre dans les deux thèmes (JETONS A2) : une pastille sans texte, une fenêtre avec. */
+/* Dark plate in both themes: a small badge without text, a window with text. */
 .wait-overlay-inner {
     display: flex;
     flex-direction: column;
@@ -136,7 +133,7 @@ div.wait-overlay.overlay-entered {
 .wait-overlay-steps .is-cur::before { content: '●  '; }
 .wait-overlay-note { margin: 0; font-size: var(--fs-2); color: #9a999e; }
 @media (max-width: 767px) {
-    /* Feuille du bas, sans poignée ni fermeture : on ne la ferme pas pendant l'attente. */
+    /* Bottom sheet with no handle or close button: it cannot be dismissed while waiting. */
     div.wait-overlay.has-text { align-items: flex-end; }
     .wait-overlay.has-text .wait-overlay-inner {
         width: 100%;
@@ -149,10 +146,9 @@ div.wait-overlay .wait-overlay-inner > .wait-spinner {
     z-index:1000;
     opacity:1;
 }
-/* Deux cercles superposés : .wait-spinner-track, un anneau complet et discret dessiné EN DESSOUS,
-   qui matérialise en permanence l'emplacement du loader -- sans lui, l'arc au plus court réduit
-   le spinner à un point isolé et l'utilisateur perd la zone du regard ; puis .wait-spinner-arc,
-   seul animé. */
+/* Two stacked circles: .wait-spinner-track, a faint full ring drawn UNDERNEATH that always marks
+   where the loader is (at its shortest the arc shrinks to a dot and the eye loses the spot), then
+   .wait-spinner-arc, the only animated one. */
 .wait-spinner {
     --wait-spinner-size: 110px;
     display: inline-block;
@@ -164,16 +160,15 @@ div.wait-overlay .wait-overlay-inner > .wait-spinner {
 :root[data-theme="dark"] .wait-spinner {
     color: var(--color-accent-light);
 }
-/* Ne suit PAS currentColor : reste sur la couleur de texte du thème pendant que l'arc porte
-   l'accent, sinon les deux se confondraient et l'anneau ne se lirait plus comme un fond. */
+/* Does NOT follow currentColor: stays on the theme text colour while the arc carries the
+   accent, otherwise both would merge and the ring would no longer read as a background. */
 .wait-spinner-track {
     stroke: var(--color-text-main);
     opacity: var(--wait-spinner-track-opacity, 0.15);
 }
 .wait-spinner-arc {
     stroke: currentColor;
-    /* Valeurs SANS unité : ce sont des unités utilisateur SVG (viewBox de 50 de côté), pas des
-       pixels -- un suffixe px n'y a pas de sens ici. */
+    /* Unitless on purpose: SVG user units (50-unit viewBox), not pixels. */
     stroke-dasharray: 1 200;
     stroke-dashoffset: 0;
     stroke-linecap: round;
@@ -187,8 +182,8 @@ div.wait-overlay .wait-overlay-inner > .wait-spinner {
     50% { stroke-dasharray: 89 200; stroke-dashoffset: -35; }
     100% { stroke-dasharray: 89 200; stroke-dashoffset: -124; }
 }
-/* Mouvement réduit demandé au niveau système : on garde la rotation -- elle seule dit "ça
-   travaille" -- mais ralentie, et on fige la longueur de l'arc pour supprimer le battement. */
+/* Reduced motion: keep the rotation (it alone says "working") but slower, and freeze the arc
+   length to remove the pulsing. */
 @media (prefers-reduced-motion: reduce) {
     .wait-spinner {
         animation-duration: 3s;
@@ -223,35 +218,24 @@ div.wait-overlay .wait-overlay-inner > .wait-spinner {
 @media (prefers-reduced-motion: reduce) {
     :root { --ui-pulse-speed: 0s; --ui-pulse-rest: 1; }
 }
-@keyframes slideFromRight {
-    0% {
-        opacity: 0;
-        transform: translateX(100%);
-    }
-    100% {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-/* Course en DEUX segments plutôt qu'une courbe unique, qui accélérerait du début
- * à la fin alors qu'un moteur tubulaire prend sa vitesse en une fraction de
- * seconde puis ne varie plus : rampe brève, puis linéaire jusqu'à la butée. Les
- * vitesses se raccordent parce que la rampe couvre 4,17 % du trajet en 8 % du
- * temps, ce qui impose une pente de sortie double de sa pente moyenne -- d'où
- * cubic-bezier(.5,0,.6,.2). Toucher à l'un de ces deux chiffres sans l'autre
- * réintroduit l'à-coup au raccord. */
+/* Travel in TWO segments rather than one curve, which would accelerate all the way while a
+ * tubular motor reaches its speed in a fraction of a second and then stays constant: a short
+ * ramp, then linear to the end stop. The speeds match at the joint because the ramp covers
+ * 4.17 % of the travel in 8 % of the time, which requires an exit slope twice its mean slope,
+ * hence cubic-bezier(.5,0,.6,.2). Changing one of these numbers without the other brings back
+ * the jolt at the joint. */
 @keyframes rts-close {
     0% { transform: translateY(-100%); --rts-l: 30px; --rts-j: 5px;
          animation-timing-function: cubic-bezier(.5, 0, .6, .2); }
     6.6% { transform: translateY(-95.83%);
            animation-timing-function: linear; }
-    /* Butée : le tablier continue de se dérouler, les lattes se tassent. */
+    /* End stop: the curtain keeps unrolling, the slats close up. */
     82% { transform: translateY(0); --rts-l: 30px; --rts-j: 5px;
           animation-timing-function: ease-out; }
     100% { transform: translateY(0); --rts-l: 26px; --rts-j: 0px; }
 }
 @keyframes rts-raise {
-    /* Les lattes se ré-écartent sous leur poids avant que la course ne commence. */
+    /* The slats spread apart under their weight before the travel starts. */
     0% { transform: translateY(0); --rts-l: 26px; --rts-j: 0px;
          animation-timing-function: ease-in; }
     15% { transform: translateY(0); --rts-l: 30px; --rts-j: 5px;
@@ -261,7 +245,7 @@ div.wait-overlay .wait-overlay-inner > .wait-spinner {
     100% { transform: translateY(-100%); --rts-l: 30px; --rts-j: 5px; }
 }
 @keyframes rts-fade { from { opacity: 0; } to { opacity: 1; } }
-/* Consommés depuis base.css et main.css -- tous les @keyframes du projet vivent ici. */
+/* Used by base.css and main.css. */
 @keyframes fbFormPulseScale {
     0%   { transform: scale(0.99); }
     100% { transform: scale(1); }
@@ -294,23 +278,11 @@ div.wait-overlay .wait-overlay-inner > .wait-spinner {
     color: var(--color-text-main);
     background: var(--color-overlay-backdrop);
     font-size: 13px;
-    /* cf. .overlay-entered dans la section .wait-overlay plus haut. */
+    /* See .overlay-entered in the .wait-overlay section above. */
     opacity: 0;
     backdrop-filter: blur(0px);
     transform: scale(0.95);
     transition: opacity 0.2s ease-out, backdrop-filter 0.2s ease-out, transform 0.2s ease-out;
-}
-.instructions-content {
-    position: relative;
-    max-width: 600px;
-    width: 100%;
-    padding-bottom: 20px;
-    display: flex;
-    flex-direction: column;
-    color: var(--color-text-main);
-    background: var(--color-bg-card);
-    border-radius: 25px;
-    border: 1px solid var(--color-border);
 }
 .overlay-scroll-content {
 
@@ -350,8 +322,8 @@ div.wait-overlay .wait-overlay-inner > .wait-spinner {
     height: 28px;
     fill: currentColor;
 }
-/* cf. flashOverlayLocked() dans 20-shell.js -- réutilise l'animation `shake` définie pour
-   .input-error en haut de ce fichier. */
+/* See flashOverlayLocked() in 20-shell.js; reuses the `shake` animation defined for
+   .input-error at the top of this file. */
 .overlay-locked-shake {
     animation: shake 0.4s ease-in-out;
 }
@@ -359,17 +331,16 @@ div.wait-overlay .wait-overlay-inner > .wait-spinner {
     animation: none !important;
     opacity: 0 !important;
     transform: scale(0.9) !important;
-    /* Liste explicite (opacity/transform/backdrop-filter), PAS `all` : si la fermeture arrive
-       pendant que la transition d'entrée (.overlay-entered, cf. plus haut) tourne encore, changer
-       la liste des propriétés transitionnées en plein vol peut faire sauter l'interpolation en
-       cours au lieu de la poursuivre en douceur. Garder les mêmes noms entre entrée et sortie
-       assure une continuité quel que soit le moment de l'interruption. */
+    /* Explicit list (opacity/transform/backdrop-filter), NOT `all`: if closing happens while the
+       entry transition (.overlay-entered) is still running, changing the list of transitioned
+       properties mid-flight can make the running interpolation jump. Keeping the same names
+       for entry and exit keeps it smooth whenever the interruption happens. */
     transition: opacity 0.2s ease-out, backdrop-filter 0.2s ease-out, transform 0.2s ease-out !important;
     pointer-events: none;
 }
 
 /* =======================================================================
- *  DESIGN GÉNÉRIQUE MODAL OVERLAY (prompt, message d'erreur, etc...)
+ *  GENERIC MODAL OVERLAY (prompt, error message, etc.)
  *  ======================================================================= */
 body.modal-open {
     overflow: hidden;
@@ -385,7 +356,7 @@ body.modal-open {
     justify-content: center;
     align-items: center;
     z-index: 2000;
-    /* cf. .overlay-entered dans la section .wait-overlay plus haut. */
+    /* See .overlay-entered in the .wait-overlay section above. */
     opacity: 0;
     backdrop-filter: blur(0px);
     transform: scale(0.95);
@@ -418,7 +389,7 @@ body.modal-open {
 }
 
 /* =======================================================================
- *  FENÊTRE DE MESSAGE (ui.dialog, 30-ui-binder.js : confirmation, erreur, information)
+ *  MESSAGE WINDOW (ui.dialog, 30-ui-binder.js: confirmation, error, information)
  *  ======================================================================= */
 .message-content.msg-window {
     width: calc(100% - 32px);
@@ -614,7 +585,7 @@ body.modal-open {
     }
     .msg-body { padding: 8px 20px 4px; }
     .msg-error { margin: 8px 20px 0; }
-    /* En ligne, à parts égales, jamais empilés (choix du user, cf. .genmod-foot-btns). */
+    /* Inline, equal widths, never stacked (same as .genmod-foot-btns). */
     .msg-foot {
         gap: 8px;
         padding: 16px 20px 24px;
@@ -632,7 +603,7 @@ body.modal-open {
 }
 
 /* =======================================================================
- *  ATTENTE COURTE DANS UN BOUTON (ui.busy, 30-ui-binder.js)
+ *  SHORT WAIT INSIDE A BUTTON (ui.busy, 30-ui-binder.js)
  *  ======================================================================= */
 button.is-busy {
     cursor: progress;
@@ -652,7 +623,7 @@ button.is-busy::before {
 }
 
 /* =======================================================================
- *  BANDEAUX (ui.banner, 30-ui-binder.js) : erreurs de requête, connexion perdue
+ *  BANNERS (ui.banner, 30-ui-binder.js): request errors, lost connection
  *  ======================================================================= */
 .banner-stack {
     position: fixed;
@@ -755,7 +726,7 @@ button.is-busy::before {
 }
 
 /* =======================================================================
- *  MESSAGES BREFS (ui.toast, 30-ui-binder.js) : une pile en bas, au-dessus des barres
+ *  TOASTS (ui.toast, 30-ui-binder.js): a stack at the bottom, above the bars
  *  ======================================================================= */
 .toast-stack {
     position: fixed;
@@ -828,7 +799,7 @@ button.is-busy::before {
 .toast-detail { font-size: var(--fs-3); color: #c9ccd3; }
 .toast-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin-left: auto; }
 .toast-actions:empty { display: none; }
-/* Plusieurs actions : elles passent sous le texte au lieu de l'écraser. */
+/* Several actions: they wrap under the text instead of squeezing it. */
 .toast:has(.toast-btn + .toast-btn) .toast-actions { flex-basis: 100%; }
 .toast-btn,
 .toast-btn:hover {
@@ -857,17 +828,13 @@ button.is-busy::before {
     }
 }
 
-/* =======================================================================
- *  ASSISTANTS À ÉTAPES (wizard/stepper partagé : appairage, liaison groupe...)
- *  ======================================================================= */
 
 
 /* =======================================================================
- *  ASSISTANTS MISE À JOUR (upload firmware & installation GitHub/HACS)
+ *  UPDATE WINDOWS (firmware upload, GitHub install)
  *  ======================================================================= */
 
 .fw-band {
-    margin: 12px -20px 16px;
     padding: 10px 12px 11px;
     border-top: 1px solid var(--color-border);
     border-bottom: 1px solid var(--color-border);
@@ -888,22 +855,8 @@ button.is-busy::before {
 .fw-id {
     background: var(--color-accent-transp-94);
 }
-/* .error apporte son propre encart (rayon, liseré gauche, marges, padding) qu'il faut neutraliser
-   pour qu'un bandeau pleine largeur le reste. */
-#divPrereleaseWarning.fw-band {
-    border-radius: 0;
-    border-left: 0;
-    border-right: 0;
-    border-top-color: var(--color-danger-tint-border);
-    border-bottom-color: var(--color-danger-tint-border);
-    /* Le débord négatif de .fw-band annule la gouttière du parent dans divUploadFile -- FAUX ici :
-       ce bandeau est un enfant direct de .instructions-content, sans padding horizontal. Marges
-       remises à zéro, le bandeau touche exactement les bords -- même résultat, par l'autre chemin. */
-    margin-left: 0;
-    margin-right: 0;
-}
-/* nowrap est le coeur du dispositif : c'est lui qui rend scrollWidth représentatif de la largeur
-   réelle du nom, ce sur quoi fitFileName() s'appuie pour choisir la taille. */
+/* nowrap is essential: it makes scrollWidth reflect the real width of the name, which
+   fitFileName() relies on to pick the font size. */
 .fw-id-name {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 13px;
@@ -979,12 +932,9 @@ button.is-busy::before {
     display: list-item;
 }
 
-/* =======================================================================
- *  Led Overlay
- *  ======================================================================= */
 
 /* -----------------------------------------------------------------------
- *  Télécommandes liées : adresse et badge de signal (fiche, fenêtre de tâche)
+ *  Linked remotes: address and signal badge (device sheet, task window)
  * ----------------------------------------------------------------------- */
 .linkedRemote-sep {
     opacity: 0.5;
@@ -1037,7 +987,7 @@ button.is-busy::before {
 }
 
 /* =======================================================================
- *  ASSISTANT RECHERCHE WI-FI (inst-wifiscan)
+ *  WI-FI SCAN (.wifiConnectScan)
  *  ======================================================================= */
 
 .wifiConnectScan {
@@ -1048,11 +998,11 @@ button.is-busy::before {
 }
 
 /* =======================================================================
- *  PANNEAU (side-panel-) : feuille latérale de 440 px sur PC et tablette, feuille montante sur
- *  mobile. Deux hôtes, une seule apparence : .side-panel-overlay (openSidePanel) et
- *  .modal-overlay.is-panel (shOverlay : garde des modifications, empilement). En-tête : panelHead().
+ *  PANEL (side-panel-): 440 px side sheet on desktop and tablet, bottom sheet on mobile.
+ *  Two hosts, one look: .side-panel-overlay (openSidePanel) and .modal-overlay.is-panel
+ *  (shOverlay: unsaved-changes guard, stacking). Header: panelHead().
  *  ======================================================================= */
-/* Feuille « Détails » d'un hero : le contenu du bloc replié, hors du hero (jetons de la page). */
+/* "Details" sheet of a hero: the folded block's content, outside the hero (page tokens). */
 .side-panel .hero-fold-body { display: flex; flex-direction: column; gap: 14px; padding: 0; }
 .side-panel .hero-fold-body .gen-btn { width: 100%; justify-content: center; }
 .side-panel-overlay { position: fixed; inset: 0; z-index: 2000; display: flex; justify-content: flex-end; background: rgba(0, 0, 0, 0); transition: background 0.25s ease; }
@@ -1076,7 +1026,7 @@ button.is-busy::before {
 .side-panel-overlay.open .side-panel { transform: none; }
 .side-panel.is-danger { border-left: 3px solid var(--danger); }
 .side-panel-head { display: flex; align-items: center; gap: 12px; padding: 18px 20px 14px; }
-/* Pastille ronde des pages ; :where() laisse [data-obj] et .is-bad (base.css) fixer sa couleur. */
+/* Round page badge; :where() lets [data-obj] and .is-bad (base.css) set its colour. */
 :where(.side-panel-head) > .hero-media { --hero-media: 48px; --hc: #475569; --hero-ring: color-mix(in srgb, color-mix(in srgb, currentColor 60%, #ffffff) 40%, transparent); box-shadow: 0 0 0 4px var(--hero-ring); }
 .side-panel-texts { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
 .side-panel-head h2 { margin: 0; font-size: var(--fs-5); font-weight: 800; line-height: 1.2; }
@@ -1113,15 +1063,15 @@ button.is-busy::before {
 .side-panel-wait span:last-child { font-size: var(--fs-3); line-height: 1.5; color: #c9ccd3; }
 .side-panel-spin { width: 44px; height: 44px; border-radius: var(--r-pill); border: 4px solid rgba(255, 255, 255, .15); border-top-color: #fff; animation: wait-spinner-rotate 0.9s linear infinite; }
 .side-panel-btn-spin { width: 16px; height: 16px; flex: none; border-radius: var(--r-pill); border: 3px solid rgba(255, 255, 255, .35); border-top-color: #fff; animation: wait-spinner-rotate 0.9s linear infinite; }
-/* Hôte modal-overlay : glisse de la droite au lieu du zoom des modales (le mobile garde slideUp). */
+/* modal-overlay host: slides in from the right instead of the modal zoom (mobile keeps slideUp). */
 @media (min-width: 768px) {
     .modal-overlay.is-panel { justify-content: flex-end; align-items: stretch; transform: none; }
     .is-panel > .message-content { max-width: none; max-height: none; border: 0; border-radius: 0; overflow: hidden; transform: translateX(100%); transition: transform 0.25s ease; }
     .is-panel.overlay-entered > .message-content { transform: none; }
     .is-panel.overlay-exit > .message-content { transform: translateX(100%); }
 }
-/* Mobile : feuille montante à la hauteur de son contenu ; .is-full garde le plein écran
-   (confirmations réseau, qu'on ne quitte pas par erreur). */
+/* Mobile: bottom sheet sized to its content; .is-full keeps full screen (network
+   confirmations, which must not be left by mistake). */
 @media (max-width: 767px) {
     .side-panel.is-danger { border-left: 0; border-top: 3px solid var(--danger); }
     .side-panel-overlay { transition: background 0.25s ease, backdrop-filter 0.25s ease; }
@@ -1142,7 +1092,7 @@ button.is-busy::before {
     .side-panel-head.is-center .side-panel-texts { align-items: center; }
     .side-panel-head.is-center .genmod-close { position: absolute; top: 10px; right: 14px; }
 }
-/* Notes de version rendues depuis le Markdown (parseMarkdown) dans une carte. */
+/* Release notes rendered from Markdown (parseMarkdown) inside a card. */
 .side-panel-md { padding: 14px 16px; font-size: var(--fs-3); line-height: 1.6; color: var(--text-2); }
 .side-panel-md :is(h1, h2, h3, h4) { margin: 16px 0 6px; font-size: var(--fs-1); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .side-panel-md > :first-child { margin-top: 0; }
@@ -1152,7 +1102,7 @@ button.is-busy::before {
 .side-panel-md code { padding: 1px 6px; border-radius: var(--r-1); background: var(--surface-2); font-family: ui-monospace, monospace; font-size: .9em; }
 .side-panel-md a { color: var(--color-accent); }
 .side-panel-foot a.gen-btn { text-decoration: none; }
-/* Installation GitHub (renderGitInstallProgress, 95-firmware.js) : étapes à venir en gris. */
+/* GitHub install (renderGitInstallProgress, 95-firmware.js): upcoming steps in grey. */
 .git-istep:not(.is-done):not(.is-current) .genmod-step-num { background: var(--surface-2); color: var(--text-3); }
 .git-istep .genmod-step-num svg { width: 16px; height: 16px; fill: currentColor; }
 .git-istep .genmod-step-body span { color: var(--text-3); }
@@ -1168,14 +1118,14 @@ button.is-busy::before {
 }
 
 /* =======================================================================
- *  PAGE BALAYAGE DE LA BANDE (#divScanFrequency, scanPage() dans 70-somfy.js)
- *  Sous-page de Radio : hero et corps des pages ; la croix ramène à Radio.
+ *  BAND SCAN PAGE (#divScanFrequency, scanPage() in 70-somfy.js)
+ *  Radio sub-page: page hero and body; the close button returns to Radio.
  *  ======================================================================= */
 #divScanFrequency [hidden] { display: none; }
 .scan-head { position: relative; padding-right: 56px; }
 .scan-head > .genmod-close { display: flex; position: absolute; top: 0; right: 0; }
 .scan-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-/* Posé sur la page et non dans une tuile : un cran au-dessus du fond (--surface), sinon il s'y fond. */
+/* On the page, not in a tile: one step above the background (--surface), or it blends in. */
 .scan-actions .gen-btn:not(.gen-btn-primary, .gen-btn-danger) { background: var(--surface); }
 .scan-legend {
     display: flex;
@@ -1243,8 +1193,8 @@ button.is-busy::before {
 }
 
 /* =======================================================================
- *  ONGLET AFFICHAGE DE LA FENÊTRE PERSONNALISER (#divDashOrder, 40-general.js)
- *  Rangées gen-row et sélecteurs Oui/Non de la page Général ; aperçu dans la colonne d'identité.
+ *  DISPLAY TAB OF THE CUSTOMIZE WINDOW (dp-*, built in 40-general.js)
+ *  gen-row rows and Yes/No selectors of the General page; preview in the identity column.
  *  ======================================================================= */
 .dp-sec { margin: 18px 0 4px; font-size: var(--fs-1); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .dp-sec:first-child { margin-top: 0; }
@@ -1276,8 +1226,8 @@ button.is-busy::before {
 }
 
 /* =======================================================================
- *  FENÊTRE PERSONNALISER LE TABLEAU DE BORD (#divDashOrder, 70-somfy.js)
- *  Onglets Ordre / Affichage dans la bande de section ; badges compacts à glisser par section.
+ *  CUSTOMIZE DASHBOARD WINDOW (#divDashOrder, 70-somfy.js)
+ *  Order / Display tabs in the section band; compact draggable badges per section.
  *  ======================================================================= */
 #divDashOrder .genmod-body { gap: 2px; padding: 20px 28px; }
 #divDashOrder .gen-row + .gen-row { border-top: 1px solid var(--divider); }
@@ -1347,8 +1297,8 @@ button.is-busy::before {
 .dord-menu.is-sheet .dord-menu-close { display: flex !important; justify-content: center; margin-top: 6px; background: var(--surface-2); }
 
 /* =======================================================================
- *  LISTE DES PIÈCES DU TABLEAU DE BORD (.room-sheet, openRoomSheet() dans 70-somfy.js)
- *  Panneau : une ligne par pièce, son état et ses commandes dès deux équipements de fenêtre.
+ *  DASHBOARD ROOM LIST (.room-sheet, openRoomSheet() in 70-somfy.js)
+ *  Panel: one row per room, its state, and its controls once it has two window devices.
  *  ======================================================================= */
 .room-sheet .side-panel-body { gap: 2px; padding-top: 0; }
 .room-sheet-row { display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 0; border-radius: var(--r-2); }
@@ -1369,8 +1319,8 @@ button.is-busy::before {
 .room-sheet .cmd-seg-btn svg { width: 18px; height: 18px; }
 
 /* =======================================================================
- *  FENÊTRES DE LIAISON D'UNE TÉLÉCOMMANDE (#divLinkListener, #divLinkRepeater, 70-somfy.js)
- *  Coque genmod- cadrée à 16 px ; l'écoute reprend .rw-listen de l'assistant radio.
+ *  REMOTE LINKING WINDOWS (#divLinkListener, #divLinkRepeater, 70-somfy.js)
+ *  genmod- shell with 16 px margins; listening reuses .rw-listen from the radio wizard.
  *  ======================================================================= */
 .rx-link-meter { height: 6px; overflow: hidden; border-radius: var(--r-pill); background: var(--surface-2); }
 .rx-link-meter i { display: block; height: 100%; border-radius: var(--r-pill); background: var(--color-accent); }
@@ -1388,14 +1338,14 @@ button.is-busy::before {
 }
 @media (max-width: 767px) {
     :is(#divLinkListener, #divLinkRepeater) .genmod-body { padding: 12px 16px; gap: 14px; }
-    /* L'avertissement quitte le bloc de titre pour le haut du contenu. */
+    /* The warning is shown at the top of the content, not in the identity column. */
     .genmod-side > .rx-link-warn { display: none; }
     .genmod-main > .rx-link-warn { display: flex; width: auto; max-width: none; margin: 12px 16px 0; }
 }
 
 /* =======================================================================
- *  ASSISTANT TEST DES TÉLÉCOMMANDES (#divRadioWizard, radioWizard() dans 70-somfy.js)
- *  Coque des assistants (wiz-window) ; les télécommandes testées sous le contenu de l'étape.
+ *  REMOTE TEST WIZARD (#divRadioWizard, radioWizard() in 70-somfy.js)
+ *  Wizard shell (wiz-window); tested remotes listed under the step content.
  *  ======================================================================= */
 .rw-fleet { width: 100%; text-align: left; }
 .rw-tips { display: flex; flex-direction: column; gap: 12px; max-width: 640px; margin: 0; padding: 0; list-style: none; }
@@ -1457,12 +1407,11 @@ button.is-busy::before {
 }
 
 /* =========================================================================
- *  TABLEAU DE BORD -- CONTENU GÉNÉRÉ
+ *  DASHBOARD -- GENERATED CONTENT
  *
- *  Ce que le JS fabrique et injecte dans les conteneurs du panneau : les
- *  pastilles de pièce (setRoomsList) et les cartes équipement et groupe
- *  (setShadesList / setGroupsList), dans l'ordre du balisage produit.
- *  La coquille qui les accueille est écrite en dur et vit dans main.css.
+ *  What JS builds and injects into the panel containers: room chips
+ *  (setRoomsList) and device and group cards (setShadesList / setGroupsList),
+ *  in the order of the generated markup. The static shell lives in main.css.
  * ========================================================================= */
 
 .room-pill {
@@ -1470,8 +1419,7 @@ button.is-busy::before {
     display: flex;
     align-items: center;
     gap: 8px;
-    /* Padding droit plus court que le gauche : le compteur porte déjà sa propre
-       gélule, il n'a pas besoin d'autant de marge que le libellé. */
+    /* Right padding shorter than the left: the counter already has its own pill. */
     padding: 8px 10px 8px 18px;
     background: var(--color-bg-room-pill);
     border-radius: var(--radius-btn);
@@ -1491,7 +1439,7 @@ button.is-busy::before {
     background: var(--color-accent);
     color: white;
     font-weight: 600;
-    /* Teinté depuis l'accent : il est personnalisable par l'utilisateur. */
+    /* Derived from the accent because the user can customise it. */
     box-shadow: 0 4px 12px color-mix(in srgb, var(--color-accent) 25%, transparent);
 }
 
@@ -1514,10 +1462,10 @@ button.is-busy::before {
     background: rgba(255, 255, 255, 0.25);
 }
 
-/* --- 7. Les cartes -------------------------------------------------------
-   Ordonnées dans l'ordre du balisage produit par setShadesList() et
-   setGroupsList(). Elles viennent après les conteneurs qui les portent, et
-   avant les variantes d'état et le responsive, qui les surchargent. */
+/* --- 7. Cards (numbering continues main.css) ------------------------------
+   In the order of the markup built by setShadesList() and setGroupsList().
+   They come after their containers and before the state variants and
+   responsive rules, which override them. */
 .somfyShadeCtl,
 .somfyGroupCtl {
     display: flex;
@@ -1538,7 +1486,7 @@ button.is-busy::before {
     align-items: stretch;
 }
 
-/* --- En-tête : icône --------------------------------------------------- */
+/* --- Header: icon ------------------------------------------------------ */
 
 .somfyGroupCtl .group-icon-wrapper {
     width: 42px;
@@ -1557,7 +1505,7 @@ button.is-busy::before {
     height: 24px;
 }
 
-/* --- En-tête : nom et pièce -------------------------------------------- */
+/* --- Header: name and room --------------------------------------------- */
 
 .groupctl-name,
 .shadectl-name {
@@ -1570,7 +1518,7 @@ button.is-busy::before {
     line-height: 1.2;
 }
 
-/* --- En-tête : position affichée (carte équipement) -------------------- */
+/* --- Header: displayed position (device card) ------------------------- */
 
 .val-pos {
     color: var(--color-accent-light);
@@ -1580,7 +1528,7 @@ button.is-busy::before {
     color: #00bcd4;
 }
 
-/* --- En-tête : badges d'action ----------------------------------------- */
+/* --- Header: action badges -------------------------------------------- */
 
 .button-sunflag {
     cursor: pointer;
@@ -1606,22 +1554,22 @@ button.is-busy::before {
     background-color: var(--color-control-bg-hover);
 }
 
-/* Carte équipement : #svg-sun est un glyphe nu en currentColor, le disque du badge ayant migré
-   sur le bouton (background + border-radius). La couleur active se pose donc par color. */
+/* Device card: #svg-sun is a bare currentColor glyph, the badge disc being the button's
+   background and border-radius. The active colour is therefore set with color. */
 .somfyShadeCtl .button-sunflag[data-on="true"] svg {
     color: var(--color-sun);
 }
 
-/* --- Rangée de contrôles : boutons de commande ------------------------- */
+/* --- Control row: command buttons ------------------------------------- */
 
 .somfyGroupCtl .button-sunflag[data-on="true"] svg {
     color: var(--color-sun);
 }
 
-/* --- Carte d'équipement : en-tête, scène et barre (dcard) ----------------
-   Gabarit de dashCardHtml() (70-somfy.js), scène dessinée par dashScene (74-dash-scene.js).
-   Le haut du ciel reprend le fond de la carte : l'en-tête se fond dans la scène sans bande. */
-/* Teintes des pastilles et de la barre, communes aux cartes d'équipement et de groupe. */
+/* --- Device card: header, scene and bar (dcard) --------------------------
+   Template from dashCardHtml() (70-somfy.js), scene drawn by dashScene (74-dash-scene.js).
+   The top of the sky reuses the card background so the header blends into the scene. */
+/* Chip and bar tints, shared by device and group cards. */
 .somfyShadeCtl.dcard, .somfyGroupCtl.gcard { --dcard-pill: var(--color-bg-alt); }
 .somfyShadeCtl.dcard { --dcard-tint: var(--surface-2); --dcard-tone: var(--text-2); container-type: inline-size; flex-direction: column; gap: 0; padding: 0; border-radius: 20px; box-shadow: 0 6px 16px -4px rgb(16 20 28 / .25), 0 1px 3px rgb(16 20 28 / .1); background: var(--color-bg-card); cursor: pointer; }
 :root[data-theme="dark"] .somfyShadeCtl.dcard { box-shadow: 0 6px 18px -4px rgb(0 0 0 / .7); }
@@ -1673,7 +1621,7 @@ button.is-busy::before {
 #divHomePnl .dcard-fsun[data-on="true"] svg { color: inherit; }
 .dcard-body { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 8px 10px 10px; min-width: 0; border-radius: 0 0 20px 20px; background: linear-gradient(#fff, #e4e8ee 85%); }
 :root[data-theme="dark"] .dcard-body { background: linear-gradient(#272d37, #1e232b 85%); }
-/* Les <button> héritent de base.css (pleine largeur, capitales, fond d'accent) : chaque bouton de la carte les annule. */
+/* <button>s inherit base.css (full width, uppercase, accent background): each card button resets them. */
 .dcard-name, .dcard-name:hover { display: block; min-width: 0; color: var(--color-text-main); text-align: left; cursor: pointer; }
 .dcard-name .shadectl-name { display: block; max-width: 100%; font-size: .875rem; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dcard-trio { display: flex; gap: 8px; min-width: 0; cursor: default; }
@@ -1708,7 +1656,7 @@ button.is-busy::before {
     .dcard .dcard-kb { height: 38px; }
 }
 
-/* --- Carte de groupe (gcard) : pastilles des membres, nom, touches de la carte d'équipement --- */
+/* --- Group card (gcard): member chips, name, device-card controls --- */
 .somfyGroupCtl.gcard { flex-direction: column; gap: 10px; padding: 12px; border-radius: 20px; box-shadow: 0 6px 16px -4px rgb(16 20 28 / .25), 0 1px 3px rgb(16 20 28 / .1); background: linear-gradient(#fff, #e4e8ee 85%); cursor: pointer; }
 :root[data-theme="dark"] .somfyGroupCtl.gcard { box-shadow: 0 6px 18px -4px rgb(0 0 0 / .7); background: linear-gradient(#272d37, #1e232b 85%); }
 .gcard-head { display: flex; align-items: center; gap: 10px; min-width: 0; padding-left: 4px; }
@@ -1746,7 +1694,7 @@ button.is-busy::before {
 .groupctl-name .cc-sunb svg { width: 14px; height: 14px; }
 .groupctl-name .cc-sunb[data-on="true"] { display: inline-grid; }
 
-/* --- Carte d'équipement compacte (cc) : l'en-tête de la carte de groupe à la place du dessin --- */
+/* --- Compact device card (cc): group-card header instead of the drawing --- */
 .somfyShadeCtl.dcard.cc { gap: 10px; padding: 12px; background: linear-gradient(#fff, #e4e8ee); }
 :root[data-theme="dark"] .somfyShadeCtl.dcard.cc { background: linear-gradient(#2a303a, #1e232b); }
 .cc-head { display: flex; align-items: center; gap: 14px; min-width: 0; padding-left: 4px; }
@@ -1781,20 +1729,20 @@ button.is-busy::before {
 .cc-flip svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .cc[data-tmode="tilt"] .cc-flip { background: var(--on-fill); color: var(--on-fill-text); opacity: 1; }
 
-/* --- Témoin de mouvement ------------------------------------------------
-   Deux organes complémentaires : un halo qui respire sur toute la carte, et l'icône de la commande
-   en cours qui se colore pour le sens -- visible uniquement sur la page Boutons du carrousel (sur
-   Position/Inclinaison, le curseur qui se déplace tout seul dit déjà la même chose).
-   Conditionné à html:not([data-show-movement="off"]) -- réglage boîtier, cf.
-   ConfigSettings::showMovementIndicator. La forme :not(="off") et non ="on" laisse le témoin
-   visible tant que /general n'a pas répondu, ce qui est le défaut du réglage.
-   Aucun rafraîchissement dédié : la carte équipement porte déjà data-direction et
-   data-tiltdirection, tenus à jour en direct par procShadeState(). La carte groupe n'a pas
-   d'équivalent -- d'où data-moving/data-direction, dérivés des membres par ce même procShadeState(). */
-/* Une seule couleur pour les deux organes, et un jeton plutôt que --color-accent-light en clair :
-   sur le fond de bouton du thème sombre (#23272f), l'accent tombe à environ 3:1 -- le seuil exact
-   pour un élément graphique. Le sunflag règle le même problème de la même façon, avec un
-   --color-sun défini différemment dans chaque thème. */
+/* --- Movement indicator ----------------------------------------------------
+   Two parts: a halo breathing over the whole card, and the icon of the running command coloured
+   for the direction -- only on the Buttons page of the carousel (on Position/Tilt the moving
+   slider already says it).
+   Gated by html:not([data-show-movement="off"]) (device setting
+   ConfigSettings::showMovementIndicator). :not(="off") rather than ="on" keeps the indicator
+   visible until /general has answered, which matches the setting's default.
+   No dedicated refresh: the device card already carries data-direction and data-tiltdirection,
+   kept live by procShadeState(). The group card has none, hence data-moving/data-direction,
+   derived from its members by the same procShadeState(). */
+/* One colour for both parts, and a token rather than plain --color-accent-light: on the dark
+   theme button background (#23272f) the accent drops to about 3:1, the exact threshold for a
+   graphic element. The sunflag solves the same problem the same way, with a --color-sun
+   defined differently per theme. */
 .somfyShadeCtl,
 .somfyGroupCtl,
 .column-summary {
@@ -1807,23 +1755,21 @@ button.is-busy::before {
     --color-moving: color-mix(in srgb, var(--color-accent-light), #ffffff 22%);
 }
 
-/* Témoin de mouvement DÉPORTÉ, dans l'en-tête de colonne (desktop) ou l'onglet (mobile) : le halo
-   de la carte ne dit rien quand celle-ci est hors de la zone visible, et les listes défilent.
-   Rempli par syncColumnSummary() (70-somfy.js), sa mise en page vit dans main.css avec le reste du
-   récapitulatif ; ici sa couleur et sa pulsation, qu'il partage avec le halo.
-   Même gouvernance que le halo -- html:not([data-show-movement="off"]) : il serait incohérent qu'un
-   utilisateur ayant coupé le témoin des cartes récupère une pastille animée dans l'en-tête. La forme
-   :not(="off") et non ="on" laisse la pastille visible tant que /general n'a pas répondu, ce qui est
-   le défaut du réglage (cf. applyDashboardPrefs, 40-general.js). */
+/* Movement indicator mirrored in the column header (desktop) or tab (mobile): the card halo
+   says nothing once the card is scrolled out of view. Filled by syncColumnSummary()
+   (70-somfy.js); its layout lives in main.css with the rest of the summary, here only its
+   colour and pulse, shared with the halo.
+   Same gating as the halo, html:not([data-show-movement="off"]), and same reason for
+   :not(="off"): visible until /general has answered (see applyDashboardPrefs, 40-general.js). */
 .column-summary-moving {
     display: none;
 }
 
-/* Sur desktop la pastille est un <button>, et le `button` global de base.css est envahissant
-   (width:100%, padding:10px, fond accent, texte blanc, uppercase, bordure de 2px, et un :hover qui
-   repeint le fond) : tout est repris ici explicitement, width et text-transform compris, sinon la
-   pastille sortirait en gros bouton pleine largeur. Le sélecteur est largement plus spécifique que
-   `button`, et que `button:hover` pour la règle de survol plus bas. */
+/* On desktop the chip is a <button>, and the global `button` of base.css is invasive (width:100%,
+   padding:10px, accent background, white uppercase text, 2px border, and a :hover that repaints
+   the background): everything is reset here explicitly, width and text-transform included, or
+   the chip would render as a full-width button. The selector outranks `button`, and
+   `button:hover` for the hover rule below. */
 html:not([data-show-movement="off"]) .column-summary:not([data-moving="0"]) .column-summary-moving {
     display: inline-flex;
     align-items: center;
@@ -1838,9 +1784,9 @@ html:not([data-show-movement="off"]) .column-summary:not([data-moving="0"]) .col
     font-weight: 700;
     line-height: 1;
     cursor: pointer;
-    /* var(--ui-pulse-speed) et non 2.4s en dur, contrairement au halo ci-dessous : :root la passe
-       déjà à 0s sous prefers-reduced-motion (cf. base.css), ce qui suffit -- une animation de durée
-       nulle ne peint rien et la pastille reste à son opacité normale, sans @media dédié. */
+    /* var(--ui-pulse-speed), not 2.4s like the halo below: :root sets it to 0s under
+       prefers-reduced-motion (next to .ui-pulse, top of this file); a zero-length animation
+       paints nothing and the chip keeps its normal opacity, no dedicated @media needed. */
     --ui-pulse-rest: 0.55;
     animation: ui-pulse-breathe var(--ui-pulse-speed, 2.4s) ease-in-out infinite;
 }
@@ -1859,13 +1805,13 @@ html:not([data-show-movement="off"]) .column-summary:not([data-moving="0"]) .col
     flex-shrink: 0;
 }
 
-/* Deux flèches dans le balisage, une seule affichée : le sens se choisit en CSS, sans toucher au
-   href du <use> depuis le JS.
-   Attention au signe, le même piège que pour les boutons de carte plus bas : p_direction() vaut +1
-   vers la position 100 et Up vise 0 (cf. SomfyPositioning.cpp), donc +1 est une DESCENTE.
-   data-direction="0" -- sens non unanime, ou inclinaison seule qui n'a ni haut ni bas -- n'affiche
-   aucune flèche : la pastille dit alors « ça bouge » sans prétendre dire quoi. Le `title` porte la
-   mention du sens différent (IS_SUMMARY_MIXED). */
+/* Two arrows in the markup, only one shown: the direction is picked in CSS, without changing
+   the <use> href from JS.
+   Mind the sign, same trap as the card buttons below: p_direction() is +1 towards position 100
+   and Up targets 0 (see SomfyPositioning.cpp), so +1 is a DOWNWARD move.
+   data-direction="0" (mixed directions, or tilt only, which has no up or down) shows no arrow:
+   the chip then says "moving" without claiming which way. The `title` carries the mixed
+   direction text (IS_SUMMARY_MIXED). */
 .column-summary .sum-arrow-up,
 .column-summary .sum-arrow-down {
     display: none;
@@ -1876,7 +1822,7 @@ html:not([data-show-movement="off"]) .column-summary:not([data-moving="0"]) .col
     display: block;
 }
 
-/* Sans flèche, le rembourrage asymétrique prévu pour elle déséquilibre la pastille. */
+/* Without an arrow, the asymmetric padding meant for it unbalances the chip. */
 html:not([data-show-movement="off"]) .column-summary[data-direction="0"] .column-summary-moving {
     padding: 0 10px;
 }
@@ -1888,24 +1834,22 @@ html:not([data-show-movement="off"]) .somfyShadeCtl[data-tiltdirection="-1"]::af
 html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
     content: '';
     position: absolute;
-    /* inset:0 et non -2px comme .ui-pulse : la carte est en overflow:hidden, un anneau débordant
-       serait rogné et une ombre portée vers l'extérieur disparaîtrait entièrement. La lueur est
-       donc dirigée vers l'intérieur. */
+    /* inset:0, not -2px like .ui-pulse: the card is overflow:hidden, an overflowing ring would
+       be clipped and an outer shadow would vanish entirely, so the glow points inward. */
     inset: 0;
     border: 1px solid var(--color-moving);
     border-radius: inherit;
     box-shadow: inset 0 0 14px -6px var(--color-moving);
     pointer-events: none;
     will-change: opacity;
-    /* Mêmes keyframes que .ui-pulse, mais pas sa classe : celle-ci est du vocabulaire d'attention
-       (« appuie ici maintenant »), un équipement qui se déplace est l'évènement le plus banal du
-       tableau de bord -- plancher haut et cadence lente. */
+    /* Same keyframes as .ui-pulse but not its class: that class means "press here now", while a
+       moving device is the most ordinary dashboard event -- high floor and slow pace. */
     --ui-pulse-rest: 0.45;
     animation: ui-pulse-breathe 2.4s ease-in-out infinite;
 }
 
-/* Le halo cesse de respirer sans cesser d'exister, et la couleur du bouton ne dépendait d'aucune
-   animation : le témoin reste complet pour qui a demandé moins de mouvement. */
+/* The halo stops breathing but stays, and the button colour never depended on an
+   animation: the indicator stays complete for users who asked for less motion. */
 @media (prefers-reduced-motion: reduce) {
     html:not([data-show-movement="off"]) .somfyShadeCtl[data-direction="1"]::after,
     html:not([data-show-movement="off"]) .somfyShadeCtl[data-direction="-1"]::after,
@@ -1928,26 +1872,22 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
 }
 
 /* =======================================================================
- *  FENÊTRE LANGUES (page Système › Général)
+ *  LANGUAGES WINDOW (System > General page)
  *
- *  Catalogue des langues (Phase 2 i18n) : grille construite par
- *  general.openLangManager() et peuplée par renderLangCatalog() (40-general.js). La mise en
- *  page reprend les classes icon-pack-*, héritées de l'ancien catalogue d'icônes et partagées
- *  avec les versions du firmware ; seuls le code de langue, les badges, la progression et
- *  l'import manuel sont propres ici.
+ *  Grid built by general.openLangManager() and filled by renderLangCatalog() (40-general.js).
+ *  The layout reuses the icon-pack-* classes, shared with the firmware version list; only the
+ *  language code, badges, progress and manual import are specific here.
  *  ======================================================================= */
-/* --- Coque commune aux deux fenêtres (genmod-) -------------------------------
-   La fenêtre est cadrée sur .gen-layout et reprend le MÊME gabarit de colonnes que la
-   page (main.css). L'overlay, lui, reste celui de toutes les autres fenêtres : même voile
-   flouté plein écran, même fermeture au clic dehors (gestionnaire de clic de 20-shell.js).
-   Le menu latéral et la barre du haut restent donc lisibles derrière, et toute cette
-   surface sert de cible de sortie -- pas seulement un liseré de 16 px. */
+/* --- Shared genmod- window shell ------------------------------------------
+   The window is framed on .gen-layout and uses the SAME column template as the page
+   (main.css). The overlay stays the one of every other window: same full-screen blurred
+   veil, same close on outside click (click handler in 20-shell.js). The side menu and top
+   bar stay readable behind, and the whole surface is a way out, not just a 16 px edge. */
 .modal-overlay.genmod-overlay { align-items: stretch; }
-/* Le voile ne floute QUE la page : le menu latéral et la barre du haut restent nets, on
-   continue de lire où l'on est. L'overlay, lui, couvre toujours tout l'écran et reste donc
-   cliquable partout pour sortir -- le flou est porté par cette couche, pas par lui.
-   position:absolute et non fixed : l'overlay porte un transform pendant son entrée, ce qui
-   ferait de lui le bloc conteneur d'un enfant fixed et mettrait le voile à l'échelle. */
+/* The veil blurs ONLY the page: side menu and top bar stay sharp. The overlay still covers
+   the whole screen and stays clickable everywhere to exit -- the blur is on this layer, not on it.
+   position:absolute, not fixed: the overlay has a transform during its entry, which would make
+   it the containing block of a fixed child and scale the veil. */
 .modal-overlay.genmod-overlay,
 .modal-overlay.genmod-overlay.overlay-entered { backdrop-filter: none; }
 .genmod-overlay::before {
@@ -1964,28 +1904,28 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
     backdrop-filter: blur(5px);
 }
 .message-content.genmod-window {
-    /* 16 px comme le conteneur de la page migrée : sans ça les --fs-* en em
-       tomberaient sur les 14 px de <html>. */
+    /* 16 px like the page container: otherwise the em-based --fs-* would
+       resolve against the 14 px of <html>. */
     font-size: 16px;
     flex: 1;
     width: auto;
     max-width: none;
     max-height: none;
-    /* Cadrée sur .gen-layout : sous la barre du haut, à droite du menu latéral. */
+    /* Framed on .gen-layout: below the top bar, right of the side menu. */
     margin: calc(var(--topbar-height) + 16px) 16px 16px calc(var(--sidebar-width) + 16px);
     display: grid;
     grid-template-columns: minmax(300px, 32fr) minmax(0, 68fr);
     border: 0;
     border-radius: var(--r-5);
-    /* L'ombre n'est pas un ornement : la fenêtre recouvre un panneau de la même couleur
-       qu'elle (la colonne d'identité de la page), c'est elle qui l'en détache. */
+    /* The shadow is not decoration: the window covers a panel of the same colour
+       (the page identity column), and the shadow separates them. */
     box-shadow: var(--shadow-window);
     background: var(--panel);
     color: var(--text);
     text-align: left;
 }
 
-/* Colonne d'identité : ce que fait l'appareil, pas ce qu'on lui demande. */
+/* Identity column: what the device does, not what is asked of it. */
 .genmod-side {
     display: flex;
     flex-direction: column;
@@ -2004,7 +1944,7 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
 @media (min-width: 1000px) {
     :is(.genmod-side, .wiz-side).hero-skin { border-right: 4px solid var(--lip); }
 }
-/* Pastille ronde des pages, couleur de l'objet ([data-obj] de la section, base.css). */
+/* Round page badge, coloured by the object ([data-obj] of the section, base.css). */
 .genmod-side-icon {
     --hero-ring: color-mix(in srgb, color-mix(in srgb, currentColor 60%, #ffffff) 40%, transparent);
     width: clamp(72px, min(7vw, 13vh), 120px);
@@ -2066,9 +2006,9 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
     color: var(--text-3);
 }
 
-/* Colonne de configuration. Les rangées du corps et du pied sont posées à la main :
-   quand le bandeau de section est masqué (mobile) il sort du flux, et le placement
-   automatique donnerait la rangée 1 au corps et le 1fr au pied, réduit à zéro. */
+/* Configuration column. Body and footer rows are placed by hand: when the section band
+   is hidden (mobile) it leaves the flow, and auto-placement would give row 1 to the body
+   and the 1fr to the footer, shrunk to zero. */
 .genmod-main {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
@@ -2106,7 +2046,7 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
 }
 .genmod-close svg { width: 18px; height: 18px; fill: currentColor; }
 .genmod-close[disabled] { opacity: .45; cursor: default; }
-/* La croix du bandeau d'identité ne sert qu'en tablette (cf. plus bas). */
+/* The close button of the identity band is only used on tablet (see below). */
 .genmod-side .genmod-close { display: none; }
 .genmod-body {
     grid-row: 2;
@@ -2118,10 +2058,8 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
     padding: 14px 22px 16px;
 }
 .genmod-body > * { flex: none; }
-/* Tuiles aux mesures de la maquette A2 (ListPage) hors mobile : la page Général et ces deux
-   fenêtres servent de gabarit à la nouvelle interface, elles doivent donc porter les mêmes
-   chiffres que les pages-listes à venir. Sous 768 px la valeur de base reprend la main, sans
-   quoi la feuille retomberait à une seule colonne. */
+/* Tile sizes of the list pages from 768 px up: these windows must match them. Below 768 px
+   the base value applies, otherwise the sheet would drop to a single column. */
 @media (min-width: 768px) {
     .genmod-body .icon-pack-grid {
         grid-template-columns: repeat(auto-fill, minmax(max(var(--tile-min), calc((100% - 3 * var(--tile-gap)) / 4)), 1fr));
@@ -2133,11 +2071,11 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
         padding: var(--tile-pad);
         border-radius: var(--r-5);
     }
-    /* L'aperçu prend la place libre au lieu d'un rapport fixe : il grandit avec la tuile. */
+    /* The preview takes the free space instead of a fixed ratio: it grows with the tile. */
     .genmod-body .icon-pack-name { margin-top: auto; font-size: 1.0625em; font-weight: 800; }
     .genmod-body .icon-pack-meta { font-size: var(--fs-2); font-weight: 500; }
-    /* Une langue n'a pas de vignette : son code tient lieu d'icône, dans la pastille d'A2
-       (48 px, --r-3, plaque neutre et contenu à la couleur d'accent). */
+    /* A language has no thumbnail: its code stands in for the icon, in the 48 px badge
+       (--r-3, neutral plate, accent-coloured content). */
     .genmod-body .lang-catalog-code {
         width: var(--tile-icon);
         height: var(--tile-icon);
@@ -2169,16 +2107,15 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
     gap: 10px;
     margin-left: auto;
 }
-/* Les boutons sont ceux de la page migrée (.gen-btn, main.css) : rien de neuf ici,
-   sauf la variante destructrice, qui n'existait pas. */
+/* Buttons are the page ones (.gen-btn, main.css); only the destructive variant is added here. */
 .genmod-foot-btns .gen-btn { align-self: auto; }
 .genmod-btn-danger, .genmod-btn-danger:hover {
     background: var(--danger-bg);
     color: var(--danger);
 }
 
-/* Tablette : même cadre à 16 px que sur PC, une seule colonne ; l'identité devient l'en-tête
-   (pastille, titre, croix) et l'état une bande pleine largeur dessous. */
+/* Tablet: same 16 px frame as desktop, one column; the identity becomes the header
+   (badge, title, close) and the state a full-width band below. */
 @media (max-width: 999px) {
     .message-content.genmod-window {
         grid-template-columns: minmax(0, 1fr);
@@ -2220,8 +2157,8 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
     .genmod-head .genmod-close { display: none; }
 }
 
-/* Mobile : la feuille montante de .message-content fait déjà le gros du travail
-   (slideUp, 90vh, coins hauts, poignée) -- on n'écrit que les écarts. */
+/* Mobile: the .message-content bottom sheet already does most of the work
+   (slideUp, 90vh, top corners, handle); only the differences are written here. */
 @media (max-width: 767px) {
     .genmod-overlay::before { inset: var(--mobile-header-height) 0 0 0; }
     .message-content.genmod-window {
@@ -2237,8 +2174,8 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
     .genmod-overlay:not(.genmod-task) .genmod-side.hero-skin { border-top: 2px solid color-mix(in srgb, var(--g), #ffffff 40%); }
     :root[data-theme="dark"] .genmod-overlay:not(.genmod-task) .genmod-side.hero-skin { border-top-color: color-mix(in srgb, var(--g), #ffffff 25%); }
     .genmod-side-icon { width: 40px; height: 40px; padding: 9px; box-shadow: 0 0 0 3px var(--hero-ring); }
-    /* Pastille, titre et croix sur une rangée, description dessous. order : la croix suit la
-       description dans le DOM et tomberait sous elle. */
+    /* Badge, title and close on one row, description below. order: the close button
+       follows the description in the DOM and would fall under it. */
     .genmod-side > * { grid-column: 1 / -1; order: 2; }
     .genmod-side > .genmod-side-icon { grid-column: 1; order: 0; }
     .genmod-side > .genmod-close { grid-column: 3; order: 0; }
@@ -2248,8 +2185,8 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
     .genmod-side:has(.pair-mode-menu) { grid-template-columns: auto minmax(0, 1fr) auto auto; overflow: visible; z-index: 2; }
     .genmod-side .pair-mode-menu { grid-column: 3; order: 0; }
     .genmod-side:has(.pair-mode-menu) > .genmod-close { grid-column: 4; }
-    /* Badge du planning posé à droite sur la bande d'état (rangée 3), avec ses marges pour
-       être centré comme elle. */
+    /* Schedule badge on the right of the state band (row 3), with margins to be
+       centred like it. */
     .genmod-side:has(> .overlayHeader-state) > .genmod-state,
     .genmod-side > .overlayHeader-state { grid-row: 3; }
     .genmod-side > .overlayHeader-state { grid-column: 3; justify-self: end; z-index: 1; margin: 2px 0 -14px; }
@@ -2257,7 +2194,7 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
     .genmod-state-val { font-size: var(--fs-4); }
     .genmod-head { display: none; }
     .genmod-body { padding: 12px 16px 14px; }
-    /* nowrap : hérité en colonne, le flex-wrap du pied d'ordinateur l'écrase. */
+    /* nowrap: inherited in column mode, the desktop footer flex-wrap would override it. */
     .genmod-foot {
         flex-direction: column;
         flex-wrap: nowrap;
@@ -2266,8 +2203,8 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
         padding: 12px 16px;
     }
     .genmod-foot-hint { flex: none; }
-    /* Boutons côte à côte, à parts égales, sur toutes les fenêtres genmod- (choix du user) :
-       empilés, ils mangeaient la hauteur utile du contenu. */
+    /* Buttons side by side, equal widths, on every genmod- window: stacked, they
+       ate the usable content height. */
     .genmod-foot-btns {
         flex-wrap: nowrap;
         margin-left: 0;
@@ -2276,14 +2213,14 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
     .genmod-foot-btns .gen-btn { flex: 1 1 0; justify-content: center; }
 }
 
-/* --- Fenêtres de tâche de la page Appareil (genmod-task) : GitHub, téléversement, restauration.
-   Même coque que les fenêtres de Général ; seuls leurs éléments propres et le mobile changent. */
+/* --- Task windows of the Device page (genmod-task): GitHub, upload, restore.
+   Same shell as the General windows; only their own elements and mobile differ. */
 .genmod-state-note { font-size: var(--fs-2); line-height: 1.4; color: var(--text-3); }
 .genmod-seg { display: grid; grid-template-columns: 1fr 1fr; align-self: stretch; }
 .genmod-seg span { text-align: center; }
 .genmod-link { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-2); font-weight: 700; text-transform: none; letter-spacing: 0; }
 .genmod-notes { max-height: none; padding: 14px 16px; border-radius: var(--r-4); background: var(--panel); font-size: var(--fs-3); }
-/* La ligne entière déclenche la sauvegarde (bouton), dans l'étape 3 comme dans le pied GitHub. */
+/* The whole row triggers the backup (a button), in step 3 as in the GitHub footer. */
 button.genmod-backup,
 button.genmod-backup:hover,
 button.genmod-backup:active {
@@ -2322,7 +2259,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .genmod-foot-hint:has(.genmod-backup) { flex: none; }
 }
 .genmod-form { display: flex; flex-direction: column; gap: 12px; }
-/* Restauration : le fichier lu, puis un Oui/Non par partie ; les plannings, rattachés aux équipements. */
+/* Restore: the file read, then a Yes/No per part; schedules attached to their devices. */
 .rst-file { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--r-4); background: var(--panel); }
 .rst-file-ico { grid-row: 1 / 3; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-3); background: var(--surface); color: var(--color-accent); }
 .rst-file-ico svg { width: 22px; height: 22px; fill: currentColor; }
@@ -2359,8 +2296,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .genmod-body .fw-band-label { color: var(--text-2); }
 .genmod-body .fw-id-name .fw-lit,
 .genmod-body .fw-id-name .fw-ver { color: var(--text-2); }
-/* Zone de dépôt aux couleurs A2 : le mélange d'accent à 97 % de l'ancienne interface
-   disparaissait sur le fond sombre de la fenêtre. */
+/* Drop zone on surface tokens: an accent tint at 97 % vanished on the dark window background. */
 .genmod-body .file-drop {
     border-color: color-mix(in srgb, var(--color-accent) 65%, var(--border));
     border-radius: var(--r-3);
@@ -2370,12 +2306,12 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .genmod-body .file-drop:hover,
 .genmod-body .file-drop.is-over { background: color-mix(in srgb, var(--color-accent) 14%, var(--surface-2)); }
 .genmod-body .file-drop-title { color: var(--text); }
-/* Menu du canal et bouton d'ouverture des notes : mobile seulement. */
+/* Channel menu and notes open button: mobile only. */
 #divGitInstall .genmod-side .pair-mode-menu,
 .genmod-notes-open { display: none; }
 .git-old { color: var(--text-3); white-space: nowrap; }
-/* Étapes : un rail par étape (pastille, puis trait qui remplit la hauteur de l'étape) plutôt
-   qu'un trait posé en absolu, qui se décalait dès que le contenu changeait de hauteur. */
+/* Steps: one rail per step (badge, then a line filling the step height) rather than an
+   absolutely positioned line, which shifted whenever the content height changed. */
 .genmod-step { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 14px; }
 .genmod-step-rail { display: flex; flex-direction: column; align-items: center; }
 .genmod-step-num {
@@ -2394,11 +2330,11 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .genmod-step:last-child .genmod-step-line { display: none; }
 .genmod-step-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 6px 0 16px; font-size: var(--fs-3); }
 .genmod-step:last-child .genmod-step-body { padding-bottom: 0; }
-/* La zone de dépôt et la ligne de sauvegarde ne portent pas de texte en tête : collées au haut
-   de la pastille plutôt qu'à la ligne de texte. */
+/* The drop zone and the backup row have no leading text: aligned with the top of the
+   badge rather than with the text line. */
 .genmod-step-body:has(> .file-drop:first-of-type, > .genmod-backup) { padding-top: 0; }
-/* L'aide du nom de fichier s'affiche en clair dès qu'il y a la place (tablette et plus) ;
-   en dessous, elle reste dans l'infobulle du « ? ». */
+/* The file name help is shown in full when there is room (tablet and up);
+   below that it stays in the "?" tooltip. */
 .fw-id-help { display: none; }
 @media (min-width: 768px) {
     .genmod-body .fw-id-help {
@@ -2414,18 +2350,18 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     }
     .genmod-body .fw-id .help-container { display: none; }
 }
-/* Mode Développeur validé : la colonne d'identité se teinte, on ne l'oublie pas en cours de route. */
+/* Developer mode confirmed: the identity column is tinted so it is not forgotten. */
 #divGitInstall[data-mode="dev"] .genmod-side { --hc: #b3261e; --g: #8a1c1c; }
 #divGitInstall[data-mode="dev"] .genmod-state-note { color: var(--danger); }
 #divGitInstall[data-mode="dev"] .genmod-seg input:checked + span { background: var(--danger); color: var(--on-fill-text); }
-/* Tablette et mobile : l'état passe en ligne ; celui du canal garde le sélecteur et sa note
-   sous le titre au lieu de les serrer côte à côte. */
+/* Tablet and mobile: the state goes inline; the channel state keeps its selector and note
+   under the title instead of squeezing them side by side. */
 @media (max-width: 999px) {
     .genmod-state:has(.genmod-seg) { flex-wrap: wrap; align-items: center; }
     .genmod-state:has(.genmod-seg) .genmod-state-note { flex-basis: 100%; }
     .genmod-seg { align-self: auto; }
 }
-/* Mobile : plein écran comme l'ancien .inst-overlay, sans feuille, poignée ni montée. */
+/* Mobile: full screen like .inst-overlay, no sheet, handle or slide-up. */
 @media (max-width: 767px) {
     .genmod-task::before { inset: 0; }
     .genmod-task .message-content.genmod-window {
@@ -2433,22 +2369,22 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
         height: 100%;
         max-height: none;
         border-radius: 0;
-        /* La feuille mobile part de translateY(100%) et monte par l'animation : sans elle, il
-           faut aussi annuler le décalage, sinon la fenêtre reste sous l'écran. */
+        /* The mobile sheet starts at translateY(100%) and rises through the animation: without
+           it, the offset must be cancelled too, or the window stays below the screen. */
         animation: none;
         transform: none;
         box-shadow: none;
     }
     .genmod-task .genmod-side { border-radius: 0; padding-top: 14px; }
     .genmod-task .genmod-backup { flex: none; }
-    /* Pied compact : boutons côte à côte, et plus de coins arrondis en bas d'un plein écran. */
+    /* Compact footer: buttons side by side, and no rounded bottom corners on full screen. */
     .genmod-task .genmod-main { border-radius: 0; }
     .genmod-task button.genmod-backup { padding: 8px 12px; }
-    /* GitHub : le canal passe dans le menu ⋮ du bloc de titre. */
+    /* GitHub: the channel moves into the ⋮ menu of the title block. */
     #divGitInstall .genmod-state:has(.genmod-seg) { display: none; }
     #divGitInstall .genmod-side .pair-mode-menu { display: block; }
     #divGitInstall[data-mode="dev"] .pair-mode-btn { color: var(--danger); }
-    /* Les notes prennent la hauteur restante et s'ouvrent en grand au toucher. */
+    /* The notes take the remaining height and open full size on tap. */
     #divGitInstall .genmod-notes-wrap { position: relative; display: flex; flex-direction: column; flex: 1 0 200px; min-height: 200px; cursor: pointer; }
     #divGitInstall .genmod-notes { flex: 1; min-height: 0; overflow: hidden; }
     #divGitInstall .genmod-notes-open {
@@ -2469,8 +2405,8 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     #divGitInstall .genmod-notes-open svg { width: 16px; height: 16px; fill: currentColor; }
 }
 
-/* --- Fenêtre du témoin LED (#divLedOverlay) : coque genmod- de Général, blocs de réglages.
-   À gauche l'aperçu du voyant tient lieu d'icône ; à droite un bloc par sujet. */
+/* --- LED indicator window (#divLedOverlay): General genmod- shell, settings blocks.
+   On the left the LED preview stands in for the icon; on the right one block per topic. */
 #divLedOverlay .genmod-side-icon { display: none; }
 #divLedOverlay .genmod-side > div:not([class]) { order: 0; }
 .led-preview {
@@ -2510,8 +2446,8 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     color: var(--danger);
     font-size: var(--fs-3);
 }
-/* La moitié cochée doit suivre la case dans le HTML (.gen-seg input:checked + span) : GRB
-   passe devant par l'ordre d'affichage seulement. */
+/* The checked half must follow its input in the HTML (.gen-seg input:checked + span): GRB
+   comes first through display order only. */
 .led-order .gen-seg-no { order: -1; }
 .led-color { display: inline-flex; align-items: center; gap: 10px; flex: none; cursor: pointer; }
 .led-color .accent-swatch {
@@ -2572,8 +2508,8 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     min-width: 34px;
     text-align: right;
 }
-/* Sous la grille, pour la langue choisie : import manuel quand le relais navigateur a confirmé
- * qu'aucune route Internet n'existe depuis cet appareil, ou rappel d'une mise en attente. */
+/* Under the grid, for the chosen language: manual import when the browser relay confirmed
+ * that this device has no Internet route, or a reminder of a pending install. */
 .lang-catalog-manual-import {
     padding: 10px 12px;
     background: var(--color-bg-surface-2);
@@ -2598,11 +2534,11 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .icon-pack-name { font-weight: 700; font-size: 0.9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .icon-pack-meta { font-size: 0.75em; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .icon-pack-tag { position: absolute; top: 6px; right: 6px; }
-/* Pointillés : la version installée du firmware, ou une langue pas encore sur l'appareil. */
+/* Dashed: the installed firmware version, or a language not yet on the device. */
 .icon-pack-tile.is-default, .icon-pack-tile.is-remote { border-style: dashed; }
 .icon-pack-tile.is-default.selected, .icon-pack-tile.is-remote.selected { border-style: solid; }
-/* Sur écran tactile, aucun fichier ne peut être glissé dans la page : la grande zone de dépôt
-   n'y serait qu'un bouton haut de 100 px, remplacé par ce lien à droite du compteur. */
+/* On touch screens no file can be dragged into the page: the big drop zone would only be a
+   100 px tall button, replaced by this link next to the counter. */
 .icon-pack-import { display: none; align-items: center; gap: 4px; color: var(--color-accent); font-weight: 600; text-transform: none; letter-spacing: 0; cursor: pointer; }
 .icon-pack-import svg { width: 14px; height: 14px; }
 @media (hover: none) and (pointer: coarse) {
@@ -2610,8 +2546,8 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .icon-pack-drop { display: none; }
 }
 
-/* --- Fenêtre « Choisir la télécommande » (remotePicker, 76-remotes.js) : coque genmod- et tuiles icon-pack-,
-       puis les vignettes des assistants (création d'équipement, groupe › Options). --- */
+/* --- "Choose the remote" window (remotePicker, 76-remotes.js): genmod- shell and icon-pack- tiles,
+       then the wizard thumbnails (device creation, group > Options). --- */
 #divRemotePick .genmod-side-icon { display: none; }
 .rcpick-prev { display: flex; justify-content: center; padding: 6px 0 10px; }
 .rcpick-prev .rcpack { max-height: 300px; }
@@ -2638,8 +2574,8 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     #divRemotePick .rcpick-prev { display: none; }
 }
 
-/* --- Fenêtre pièce (#divEditRoomOverlay) : coque genmod- de Général, nom puis contenu à cocher.
-   Une seule fenêtre pour créer, modifier et créer depuis la fiche d'un équipement ou d'un groupe. */
+/* --- Room window (#divEditRoomOverlay): General genmod- shell, name then checkable content.
+   One window to create, edit, and create from a device or group sheet. */
 #divEditRoomOverlay .gen-field { max-width: 460px; }
 .room-win-presets { display: flex; flex-wrap: wrap; gap: 6px; }
 .room-win-preset, .room-win-preset:hover { min-height: 36px; padding: 0 14px; border-radius: var(--r-pill); background: var(--surface-2); color: var(--text-2); font-size: var(--fs-3); font-weight: 600; }
@@ -2665,16 +2601,16 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .room-win-items { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* --- Assistants (coque wiz-) : créer un groupe, ajouter un équipement. Collés aux bords de la zone de contenu, sans
-   les 16 px des fenêtres genmod- ; étapes à gauche, contenu à droite, pied sur toute la largeur. */
+/* --- Wizards (wiz- shell): create a group, add a device. Flush with the content area, without
+   the 16 px of genmod- windows; steps on the left, content on the right, footer full width. */
 .message-content.wiz-window, .onb-window { font-size: 16px; flex: 1; align-self: stretch; width: auto; max-width: none; max-height: none; margin: var(--topbar-height) 0 0 var(--sidebar-width); display: grid; grid-template-columns: minmax(280px, 26fr) minmax(0, 74fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "side main" "foot foot"; border: 0; border-radius: 0; background: var(--bg); color: var(--text); text-align: left; }
 .wiz-side { grid-area: side; display: flex; flex-direction: column; gap: 22px; min-height: 0; overflow: auto; padding: clamp(24px, 4vh, 44px) clamp(20px, 2.2vw, 36px); background-color: var(--panel); }
 .wiz-side-head { display: flex; align-items: center; gap: 12px; }
 .wiz-title { margin: 0; font-size: clamp(24px, 2.2vw, 34px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
 .wiz-close, .wiz-close:hover { display: grid; flex: none; place-items: center; width: 40px; height: 40px; margin: 0 0 0 auto; border: 1px solid var(--border); border-radius: var(--r-2); background: var(--surface-2); color: var(--text-2); }
 .wiz-close svg { width: 18px; height: 18px; }
-/* Croix des assistants : coin haut droit de la fenêtre (au-dessus du corps sur PC, du bandeau
-   d'identité en dessous de 1000 px) ; le menu du mode d'appairage reste dans la colonne. */
+/* Wizard close button: top right corner of the window (above the body on desktop, of the
+   identity band below 1000 px); the pairing mode menu stays in the column. */
 .message-content.wiz-window { position: relative; }
 .wiz-window > .wiz-close { position: absolute; top: 22px; right: 24px; z-index: 2; }
 @media (min-width: 1000px) {
@@ -2694,19 +2630,19 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .wiz-step.skipped .wiz-step-n { border-style: dashed; }
 .wiz-step.pick { cursor: pointer; }
 .wiz-step.pick:hover b { color: var(--color-accent); }
-/* Titre de phase (« Créer », « Mettre en service ») : simple trait en bandeau, absent sur mobile. */
+/* Phase title ("Create", "Commission"): a plain band divider, hidden on mobile. */
 .wiz-phase { padding: 14px 0 2px; font-size: var(--fs-1); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .wiz-phase.first { padding-top: 0; }
-/* Barre segmentée sous le bandeau mobile : la vue d'ensemble que les étapes masquées ne donnent plus. */
+/* Segmented bar under the mobile band: the overview the hidden steps no longer give. */
 .wiz-pbar { display: none; gap: 3px; }
 .wiz-pbar i { flex: 1; height: 4px; border-radius: 2px; background: var(--sunken); }
 .wiz-pbar i.done { background: var(--ok); }
 .wiz-pbar i.skipped { background: var(--text-3); }
 .wiz-pbar i.on { background: var(--on-fill); }
 .wiz-pbar i.cut { margin-left: 6px; }
-/* Ajouter un équipement, créer un groupe : colonne en peau du hero (.hero-skin, base.css), comme les
-   fenêtres pièce et planning. En tête, l'identité : pastille du type, titre de l'assistant en surtitre,
-   nom, type · pièce ; la croix (tablette, mobile) en coin. Sur PC le pied ne court que sous le contenu. */
+/* Add a device, create a group: column in hero skin (.hero-skin, base.css), like the room and
+   schedule windows. At the top, the identity: type badge, wizard title as overline, name,
+   type · room; the close button (tablet, mobile) in the corner. On desktop the footer only spans the content. */
 .wiz-side.hero-skin { position: relative; gap: 26px; }
 .hero-skin .wiz-side-head { position: absolute; top: 16px; right: 20px; z-index: 1; }
 .wiz-sum { display: flex; flex-direction: column; align-items: center; gap: calc(14px + clamp(4px, 1vw, 12px)); padding-bottom: 26px; border-bottom: 1px solid var(--divider); text-align: center; }
@@ -2727,7 +2663,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .hero-skin .wiz-pbar i.on { background: #ffffff; }
 .hero-skin .wiz-pbar i.done { background: var(--ok); }
 .hero-skin .wiz-pbar i.skipped { background: var(--text-3); }
-/* Menu ⋮ du mode expert (liaison d'un groupe) : sa liste garde les couleurs de la page, pas celles du hero. */
+/* Expert mode ⋮ menu (group linking): its list keeps the page colours, not the hero ones. */
 .hero-skin .pair-mode-item b { color: var(--color-text-main); }
 .hero-skin .pair-mode-badge { background: rgba(255, 213, 154, .18); }
 @media (min-width: 1000px) {
@@ -2759,10 +2695,10 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .wiz-ok svg { flex: none; width: 18px; height: 18px; fill: currentColor; }
 .wiz-warn { background: var(--warn-bg); color: var(--warn); }
 .wiz-info { background: var(--info-bg); color: var(--info); }
-/* Création en mode expert (72-setup.js) : les mêmes sections, sans leurs textes d'aide. */
+/* Expert mode creation (72-setup.js): the same sections, without their help texts. */
 .wiz-x .wiz-lead, .wiz-x .wiz-info, .wiz-x .gen-tile-desc { display: none; }
 .wiz-link, .wiz-link:hover { align-self: flex-start; width: auto; min-height: 40px; margin: 0; padding: 0; border: 0; background: none; color: var(--color-accent); font-size: var(--fs-3); font-weight: 700; text-align: left; text-transform: none; }
-/* « Passer cette étape » : au pied sur ordinateur, dans le contenu en dessous de 1000 px. */
+/* "Skip this step": in the footer on desktop, in the content below 1000 px. */
 .wiz-skip-in { display: none; }
 .wiz-task { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--surface-2); font-size: var(--fs-3); }
 .wiz-task:first-of-type { border-top: 0; }
@@ -2776,24 +2712,24 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .wiz-opt.on, .wiz-opt.on:hover { background: var(--on-fill); color: var(--on-fill-text); }
 .wiz-foot { grid-area: foot; display: flex; align-items: center; gap: 12px; padding: 12px clamp(24px, 3.4vw, 64px); border-top: 1px solid var(--border); background: var(--surface); }
 .wiz-foot .gen-btn { align-self: auto; }
-/* Sortie : neutre mais bien visible (ce n'est pas une action destructrice), juste avant le bouton principal. */
+/* Exit: neutral but clearly visible (not destructive), right before the primary button. */
 .wiz-foot .wiz-quit, .wiz-foot .wiz-quit:hover { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
 .wiz-add-room { align-self: flex-start; min-height: 40px; }
 .wiz-busy { gap: 10px; }
-/* aria-disabled et non disabled : button:disabled (base.css) le grise en !important. */
+/* aria-disabled, not disabled: button:disabled (base.css) greys it with !important. */
 .wiz-busy { pointer-events: none; cursor: progress; }
 .wiz-spin { width: 16px; height: 16px; flex: none; box-sizing: border-box; border: 2px solid currentColor; border-right-color: transparent; border-radius: var(--r-pill); animation: wait-spinner-rotate .8s linear infinite; }
 .wiz-foot-gap { flex: 1; }
 .wiz-foot-hint { font-size: var(--fs-3); color: var(--text-3); }
 .wiz-foot-hint:empty { display: none; }
-/* --- Ajouter un équipement : la page de création (trois sections), puis l'appairage (72-setup.js). */
+/* --- Add a device: the creation page (three sections), then pairing (72-setup.js). */
 .wiz-sec { display: flex; flex-direction: column; gap: 16px; }
 .wiz-sec + .wiz-sec { padding-top: 28px; border-top: 1px solid var(--border); }
 .wiz-sec-h { display: flex; align-items: center; gap: 10px; margin: 0; font-size: var(--fs-6); font-weight: 800; }
 .wiz-sec-n { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: var(--r-pill); background: var(--on-fill); color: var(--on-fill-text); font-size: var(--fs-3); }
 .wiz-sec-off { opacity: .45; pointer-events: none; }
-/* Huit types : deux rangées pleines de quatre, toujours
-   sur toute la largeur, comme la tuile de copie en dessous ; jamais de tuile seule en bout de grille. */
+/* Eight types: two full rows of four, always full width like the copy tile below;
+   never a lone tile at the end of the grid. */
 .wiz-fam { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .wiz-fam-card, .wiz-fam-card:hover { flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 14px; min-height: 190px; padding: 18px; border: 2px solid var(--surface); border-radius: var(--r-4); background: var(--surface); color: var(--text); font-size: var(--fs-4); font-weight: 700; text-align: left; }
 .wiz-fam-card.on, .wiz-fam-card.on:hover { border-color: var(--on-fill); }
@@ -2817,10 +2753,10 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .wiz-prog { min-width: 120px; letter-spacing: .08em; }
 .wiz-after { display: flex; flex-direction: column; gap: 10px; }
 .wiz-after[hidden] { display: none; }
-/* Contenu des tâches de mise en service (corps setup-*, partagés avec l'overlay d'une tâche seule)
-   remis aux couleurs de la coque : boutons pilule, contrôles segmentés, tuiles pour les options. */
-/* --- Tâche seule au gabarit genmod- (cf. renderTask) : appairage, télécommandes, puis le contenu des
-   autres tâches repris de l'assistant, restylé par :is(.wiz-main, .genmod-body). --- */
+/* Commissioning task content (setup-* bodies, shared with the single-task overlay)
+   restyled to the shell: pill buttons, segmented controls, tiles for options. */
+/* --- Single task in the genmod- template (see renderTask): pairing, remotes, then the content of
+   the other tasks taken from the wizard, restyled by :is(.wiz-main, .genmod-body). --- */
 #divShadeSetup .genmod-body > .wiz-body { display: flex; flex-direction: column; gap: 16px; }
 .tw-steps { display: flex; flex-direction: column; gap: 10px; }
 .tw-step { display: flex; align-items: flex-start; gap: 14px; padding: 16px; border-radius: var(--r-4); background: var(--surface-2); }
@@ -2864,8 +2800,8 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .tw-rt-t b { font-size: var(--fs-3); }
 .tw-rt-t small { font-size: var(--fs-1); color: var(--text-3); }
 .tw-rt .linkedRemote-signal { margin-left: auto; }
-/* --- Mode expert de l'appairage et de la liaison d'un groupe (pairMode, 72-setup.js) : menu ⋮ sur la
-   ligne du titre, pastille, puis les boutons de la v2 en colonne. --- */
+/* --- Expert mode of pairing and group linking (pairMode, 72-setup.js): ⋮ menu on the
+   title line, badge, then the buttons in a column. --- */
 .genmod-side-title.pair-mode-title { display: inline; vertical-align: middle; }
 .pair-mode-menu { flex: none; margin-left: 4px; vertical-align: middle; text-align: left; }
 .pair-mode-btn, .pair-mode-btn:hover { display: grid; place-items: center; width: 36px; height: 36px; min-width: 0; border-radius: var(--r-pill); color: var(--text-3); }
@@ -2885,7 +2821,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .pair-mode-status.is-busy { color: var(--text-2); }
 @media (max-width: 767px) { .pair-mode-col { max-width: none; } }
 
-/* --- Fenêtres de planning : programmation (ScheduleOverlay, gabarit genmod-) et horaire posé dessus. --- */
+/* --- Schedule windows: programming (ScheduleOverlay, genmod- template) and the time window on top. --- */
 .sw-sec { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 4px; font-size: var(--fs-1); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .sw-days { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sw-days .schedule-day-btn, .sw-days .schedule-day-btn:hover { flex: none; box-sizing: border-box; display: grid; place-items: center; width: 44px; height: 44px; min-width: 0; border: 2px solid var(--surface-2); border-radius: var(--r-pill); background: var(--surface); color: var(--text-2); font-size: var(--fs-3); font-weight: 800; text-transform: none; }
@@ -2916,11 +2852,11 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 @media (max-width: 767px) {
     .sw-hr { gap: 10px; padding: 10px 12px; }
     .sw-hr-time { min-width: 52px; font-size: var(--fs-5); }
-    /* Jours : les sept ronds se partagent la ligne (44 px au plus), « Tous les jours » passe dessous. */
+    /* Days: the seven circles share the line (44 px max), "Every day" goes below. */
     .sw-days { gap: 6px; }
     .sw-days .schedule-day-btn, .sw-days .schedule-day-btn:hover { flex: 1 1 0; max-width: 44px; height: auto; aspect-ratio: 1; }
     .sw-days .tw-link { flex-basis: 100%; text-align: left; }
-    /* Positions en icônes seules, sur une ligne : le libellé reste lu par les lecteurs d'écran. */
+    /* Positions as icons only, on one line: the label is still read by screen readers. */
     .sw-chips { flex-wrap: nowrap; gap: 6px; }
     .sw-chips .schedule-quickpos-btn, .sw-chips .schedule-quickpos-btn:hover { position: relative; flex: 1 1 0; justify-content: center; min-height: 52px; padding: 0; }
     .sw-chips .schedule-quickpos-btn svg { width: 26px; height: 26px; }
@@ -2947,7 +2883,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 #divShadeSetup :is(.wiz-main, .genmod-body) .setup-meas .cur { border-color: var(--on-fill); }
 #divShadeSetup :is(.wiz-main, .genmod-body) .setup-chrono { font-size: clamp(40px, 4.4vw, 64px); text-align: left; }
 #divShadeSetup :is(.wiz-main, .genmod-body) :is(.setup-marks, .setup-mypos) { border: 0; border-radius: var(--r-3); background: var(--surface-2); }
-/* Tablette : étapes en bandeau au-dessus du contenu, croix au bout de la ligne du titre. */
+/* Tablet: steps in a band above the content, close button at the end of the title line. */
 @media (max-width: 999px) {
     .message-content.wiz-window, .onb-window { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "side" "main" "foot"; }
     .wiz-side { gap: 14px; padding: 18px 24px; overflow: visible; }
@@ -2963,7 +2899,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .wiz-sum-text b { font-size: var(--fs-6); }
     .hero-skin .wiz-step { background: rgba(255, 255, 255, .1); }
     .hero-skin .wiz-step.on { background: rgba(255, 255, 255, .2); }
-    /* Menu ⋮ et croix côte à côte dans le coin : le nom leur laisse la place. */
+    /* ⋮ menu and close button side by side in the corner: the name leaves them room. */
     .hero-skin:has(.pair-mode-menu) .wiz-sum { padding-right: 100px; }
     .wiz-skip-in { display: block; }
     .wiz-foot .wiz-skip { display: none; }
@@ -2973,23 +2909,23 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .wiz-main { padding: 24px; }
     .wiz-foot { padding: 12px 24px; }
 }
-/* Tablette seule : plus de 4 étapes ne tiennent pas en toutes lettres, seule la courante garde son
-   nom ; le titre de phase devient un trait entre « Créer » et « Mettre en service ». */
+/* Tablet only: more than 4 steps do not fit in full, only the current one keeps its
+   name; the phase title becomes a divider between "Create" and "Commission". */
 @media (min-width: 768px) and (max-width: 999px) {
     .wiz-phase { align-self: center; width: 2px; height: 28px; padding: 0; border-radius: 2px; background: var(--sunken); font-size: 0; }
     .wiz-phase.first { display: none; }
     .wiz-steps.many .wiz-step:not(.on) { flex: none; padding: 4px; background: none; }
     .wiz-steps.many .wiz-step:not(.on) .wiz-step-text { display: none; }
 }
-/* Mobile : plein écran comme les fenêtres de tâche ; étapes réduites à leur numéro sauf la
-   courante ; pied comme .genmod-foot, indication au-dessus et boutons en ligne à parts égales. */
+/* Mobile: full screen like the task windows; steps reduced to their number except the
+   current one; footer like .genmod-foot, hint above and buttons inline at equal widths. */
 @media (max-width: 767px) {
     .wiz-overlay::before { inset: 0; }
     .message-content.wiz-window, .onb-window { height: 100%; margin: 0; border-top: 0; border-radius: 0; box-shadow: none; overflow: hidden; animation: none; transform: none; }
     .wiz-side { gap: 10px; padding: 14px 16px 10px; }
     .wiz-title { font-size: var(--fs-6); }
-    /* Seulement trois repères : la précédente (coche), la courante en toutes lettres, la suivante
-       en fondu vers la droite. Le nom courant garde toute la place, quelle que soit la langue. */
+    /* Only three markers: the previous (check), the current in full, the next fading
+       to the right. The current name keeps all the room, whatever the language. */
     .wiz-steps { gap: 10px; overflow: hidden; }
     .wiz-phase { display: none; }
     .wiz-step { display: none; flex: none; gap: 8px; padding: 0; background: none; }
@@ -2999,8 +2935,8 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .wiz-step.on { flex: 0 1 auto; }
     .wiz-step.next { flex: 1 1 0; overflow: hidden; -webkit-mask-image: linear-gradient(to right, #000 20%, transparent 95%); mask-image: linear-gradient(to right, #000 20%, transparent 95%); }
     .wiz-pbar { display: flex; }
-    /* Peau du hero : une ligne d'identité, l'étape courante en toutes lettres et la barre ; les
-       trois repères disparaissent, le bandeau dit déjà où l'on est. */
+    /* Hero skin: one identity line, the current step in full and the bar; the three
+       markers disappear, the band already says where you are. */
     .hero-skin .wiz-side-head { top: 12px; right: 60px; }
     .wiz-window > .wiz-close { top: 12px; right: 12px; }
     .wiz-sum { gap: 14px; padding-right: 52px; }
@@ -3012,11 +2948,11 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .hero-skin .wiz-steps { display: none; }
     .wiz-fam { gap: 10px; }
     .wiz-sec-h { font-size: var(--fs-5); }
-    /* Réponses des questions : chips séparés, comme les questions du type, plutôt qu'un segmenté. */
+    /* Question answers: separate chips, like the type questions, rather than a segmented control. */
     #divShadeSetup :is(.wiz-main, .genmod-body) .setup-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; background: none; }
     #divShadeSetup :is(.wiz-main, .genmod-body) .setup-chip { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid var(--surface-2); border-radius: var(--r-5); background: var(--surface); color: var(--text); font-size: var(--fs-3); font-weight: 700; }
     #divShadeSetup :is(.wiz-main, .genmod-body) .setup-chip.sel { border-color: var(--on-fill); background: var(--on-fill); color: var(--on-fill-text); }
-    /* Page de création : le pied devient le message flottant de la barre d'enregistrement (.save-bar). */
+    /* Creation page: the footer becomes the floating message of the save bar (.save-bar). */
     .wiz-main.wiz-main-float { padding-bottom: 96px; }
     .wiz-foot.wiz-float { position: absolute; left: 12px; right: 12px; bottom: 14px; z-index: 1; flex-wrap: nowrap; gap: 8px; padding: 8px 8px 8px 12px; border: 0; border-radius: var(--r-3); background: var(--on-fill); color: var(--on-fill-text); box-shadow: 0 10px 24px rgba(0, 0, 0, .2); }
     .wiz-foot.wiz-float .wiz-foot-hint { order: 0; flex: 1 1 auto; min-width: 0; overflow: hidden; font-size: var(--fs-2); font-weight: 700; color: inherit; text-overflow: ellipsis; white-space: nowrap; }
@@ -3031,9 +2967,9 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .wiz-foot .gen-btn { flex: 1 1 0; justify-content: center; min-width: 0; padding: 0 10px; }
 }
 
-/* --- Assistant de première connexion (60-onboarding.js) : la coque wiz- dans #divOnboardingWizard
-   (main.css), déjà cadré sur la zone de contenu. Seule la colonne des étapes change : sombre comme le
-   menu latéral, dans les deux thèmes. */
+/* --- First-connection wizard (60-onboarding.js): the wiz- shell inside #divOnboardingWizard
+   (main.css), already framed on the content area. Only the steps column changes: dark like
+   the side menu, in both themes. */
 .onb-window { margin: 0; }
 @media (min-width: 1000px) {
     .onb-window { grid-template-columns: minmax(300px, 30fr) minmax(0, 70fr); }
@@ -3065,20 +3001,20 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .onb-card-tag { margin-top: auto; padding: 4px 10px; border-radius: var(--r-pill); background: var(--info-bg); color: var(--info); font-size: var(--fs-1); font-weight: 700; }
 .onb-restore { margin: 20px 0 0; font-size: var(--fs-3); color: var(--text-3); }
 .onb-restore a { color: var(--accent); font-weight: 600; }
-/* La colonne des étapes est plus large que dans les autres assistants : 320 px laissent deux tuiles côte à côte. */
+/* Wider than in the other wizards: 320 px allows two tiles side by side. */
 .onb-window .wiz-grid { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
 .onb-tile-h { display: flex; align-items: center; gap: 10px; margin: 0; font-size: var(--fs-5); font-weight: 800; line-height: 1.25; }
 .onb-tile-h .wiz-sec-n { width: 28px; height: 28px; }
-/* Une adresse ne se coupe jamais : la taille suit la largeur de la tuile et la longueur de l'URL
-   (--chars, posé par le JS ; un caractère à chasse fixe fait ~0,6 em). */
+/* An address never wraps: the size follows the tile width and the URL length
+   (--chars, set by JS; a monospace character is ~0.6 em). */
 .onb-window .gen-tile { container-type: inline-size; }
 .onb-addr { align-self: flex-start; max-width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: min(var(--fs-4), calc(100cqi / (var(--chars, 24) * 0.62))); font-weight: 700; white-space: nowrap; }
-/* Un lien, et il doit se voir sans survol (mobile) : souligné, icône de lien sortant. La place de
-   l'icône (1em + 10 px) est retirée du calcul de taille. */
+/* A link that must show without hover (mobile): underlined, outbound link icon. The icon
+   width (1em + 10 px) is subtracted from the size calculation. */
 .onb-addr-big { display: inline-flex; align-items: center; gap: 10px; padding: 16px 20px; border-radius: var(--r-4); background: var(--surface-2); color: var(--color-accent); font-size: min(24px, calc((100cqi - 40px - 34px) / (var(--chars, 24) * 0.62))); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .onb-addr-big:hover { background: color-mix(in srgb, var(--color-accent) 12%, var(--surface)); }
 .onb-addr-big svg { flex: none; width: 1em; height: 1em; fill: currentColor; }
-/* Étape 3 : la consigne suit le titre, elle n'est pas un pied de tuile. */
+/* Step 3: the instruction follows the title, it is not a tile footer. */
 .onb-done .gen-tile > .gen-tile-desc:last-child { margin-top: 0; }
 .wiz-foot:empty { display: none; }
 @media (max-width: 999px) {
@@ -3092,18 +3028,18 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .onb-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .onb-card, .onb-card:hover { min-height: 0; padding: 20px; }
 }
-/* Mobile : « Ignorer » monte dans le bandeau, les cartes se couchent, icône à gauche. */
+/* Mobile: "Skip" moves into the band, the cards lie flat, icon on the left. */
 @media (max-width: 767px) {
     .onb-side { gap: 12px; padding: 14px 16px 12px; }
     .onb-brand { flex: 1 1 100%; font-size: var(--fs-4); }
     .onb-logo { width: 30px; height: 30px; }
     .onb-skip-in, .onb-skip-in:hover { display: block; min-height: 40px; color: var(--onb-text-2); }
     .onb-window .wiz-foot .onb-quit { display: none; }
-    /* « Retour » à sa largeur, l'action principale prend le reste : à parts égales, son libellé
-       ne tenait pas. */
+    /* "Back" at its own width, the primary action takes the rest: at equal widths its label
+       did not fit. */
     .onb-window .wiz-foot .gen-btn { flex: 0 0 auto; padding: 0 16px; }
     .onb-window .wiz-foot .gen-btn-primary { flex: 1 1 auto; }
-    /* Étape 1 : « Ignorer » est dans le bandeau, le pied n'a plus rien à porter. */
+    /* Step 1: "Skip" is in the band, the footer has nothing left to hold. */
     .onb-window .wiz-foot:not(:has(.gen-btn:not(.onb-quit))) { display: none; }
     .onb-welcome { display: none; }
     .onb-side .wiz-steps { padding-top: 12px; }
@@ -3117,7 +3053,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 }
 
 /* =======================================================================
- *  MEDIA QUERIES RESPONSIVE (toutes modales/overlays)
+ *  RESPONSIVE MEDIA QUERIES (all modals/overlays)
  *  ======================================================================= */
 
 @media (max-width: 767px) {
@@ -3139,7 +3075,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .modal-overlay.overlay-exit .message-content {
         animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
     }
-    /* La croix ferme : un liseré remplace la poignée. */
+    /* The close button closes: a thin bar replaces the handle. */
     .modal-overlay:not(.genmod-task, .wiz-overlay) > .message-content:not(:has(> .genmod-side.hero-skin)) { border-top: 2px solid var(--color-border-hr-soft); }
     .inst-overlay {
         position: fixed !important;
@@ -3152,19 +3088,6 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
         box-sizing: border-box;
         padding: 0;
     }
-    .instructions-content {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        height: 100%;
-        max-width: none;
-        padding: 0;
-        overflow: hidden;
-        box-sizing: border-box;
-        border-radius: 0;
-        border: none;
-        background: var(--color-bg-card);
-    }
     .overlay-scroll-content {
         flex: 1;
         overflow-y: auto;
@@ -3174,26 +3097,6 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
         box-sizing: border-box;
         -webkit-overflow-scrolling: touch;
         margin-bottom: 0;
-    }
-    /* Le débord de .fw-band suit le padding de .overlay-scroll-content, qui tombe à 15px ici :
-       sans cet ajustement le bandeau dépasserait de 5px et serait rogné par l'overflow-x. */
-    .fw-band {
-        margin-left: -15px;
-        margin-right: -15px;
-    }
-    /* Cf. le commentaire de #divPrereleaseWarning.fw-band : ce bandeau-là n'a pas de gouttière à
-       annuler, la règle ci-dessus ne doit pas la lui rendre. */
-    #divPrereleaseWarning.fw-band {
-        margin-left: 0;
-        margin-right: 0;
-    }
-
-    #divGitInstall .instructions-content {
-        display: flex !important;
-        flex-direction: column !important;
-        height: 100vh !important;
-        overflow: hidden !important;
-        padding: 0 !important;
     }
 
     .release-notes-preview {
@@ -3216,7 +3119,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     font-weight: 600;
     white-space: nowrap;
 }
-/* margin-right remplace l'espace littéral dans le gabarit JS pour un espacement fiable. */
+/* margin-right instead of a literal space in the JS template, for reliable spacing. */
 .schedule-trigger-icon {
     width: 13px;
     height: 13px;
@@ -3232,9 +3135,8 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .schedule-hour-row {
     margin-bottom: 6px;
 }
-/* Même panneau plein hauteur que .shade-icon-wrapper -- .uniLeft doit aussi
- * s'étirer (il a sa propre ligne flex avec .uniText, pas la hauteur de .uniRow) pour que l'icône
- * atteigne réellement le haut/bas de la ligne, pas seulement la hauteur de .uniText. */
+/* .uniLeft has its own flex line with .uniText: without the stretch the icon would only span
+ * the height of .uniText, not the whole row. */
 .schedule-hour-row .uniLeft {
     align-self: stretch;
 }
@@ -3245,16 +3147,14 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     }
 }
 /* =======================================================================
- *  TABLIER PLEIN ÉCRAN (.rts-shade)
+ *  FULL-SCREEN SHADE CURTAIN (.rts-shade)
  *  ======================================================================= */
 
-/* Les lattes sont peintes par un motif de dégradé répété (background-size =
- * hauteur d'une latte) plutôt que par N nœuds empilés : une seule couche
- * composée, donc une course qui n'anime que `transform`, et un tassement des
- * lattes qui se réduit à une interpolation de background-size. Ce tassement
- * interpole des propriétés personnalisées, d'où leur enregistrement ci-dessous ;
- * là où @property n'est pas géré elles basculent d'un coup, l'état final restant
- * correct. */
+/* Slats are painted by a repeating gradient (background-size = one slat height) rather than
+ * N stacked nodes: a single composited layer, so the travel only animates `transform`, and
+ * the slats closing up is just a background-size interpolation. That interpolates custom
+ * properties, hence their registration below; where @property is unsupported they switch
+ * at once, the end state staying correct. */
 @property --rts-l { syntax: '<length>'; inherits: false; initial-value: 26px; }
 @property --rts-j { syntax: '<length>'; inherits: false; initial-value: 0px; }
 
@@ -3266,9 +3166,9 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     position: fixed;
     inset: 0;
     z-index: 99999;
-    /* État au repos : tablier en butée, lattes jointives. */
-    --rts-l: 26px;  /* hauteur d'une latte */
-    --rts-j: 0px;   /* ajour entre deux lattes */
+    /* At rest: curtain at its end stop, slats closed up. */
+    --rts-l: 26px;  /* slat height */
+    --rts-j: 0px;   /* gap between slats */
     --rts-face: #b4b8bd;
     --rts-hi: #dcdfe2;
     --rts-lo: #7e8388;
@@ -3278,7 +3178,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
         var(--rts-face) calc(var(--rts-j) + 1px) calc(100% - 4px),
         var(--rts-lo) calc(100% - 4px) 100%);
     background-size: 100% var(--rts-l);
-    /* Ancrage bas : les lattes se tassent en partant de la lame finale. */
+    /* Bottom anchor: the slats close up from the bottom slat. */
     background-position: 0 100%;
     animation: rts-close 2.6s both;
 }
@@ -3294,7 +3194,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     animation: rts-raise 2.2s both;
 }
 
-/* Le délai suit la durée de rts-close : à garder en phase. */
+/* The delay follows the rts-close duration: keep them in sync. */
 .rts-msg {
     position: absolute;
     left: 50%;
@@ -3355,19 +3255,18 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 :root[data-theme="dark"] .rts-btn:active {
     background: linear-gradient(#333940, #4a5057);
 }
-/* Ni course ni tassement : le tablier est déjà en butée et n'apparaît qu'en
- * fondu. Les minuteries du script testent la même media-query et se
- * raccourcissent d'autant, sinon la sortie resterait inerte le temps d'une
- * animation qui n'a pas lieu. */
+/* No travel or closing up: the curtain is already at its end stop and only fades in. The
+ * script timers test the same media query and shorten accordingly, otherwise the exit would
+ * sit idle for an animation that does not happen. */
 @media (prefers-reduced-motion: reduce) {
     .rts-shade { animation: rts-fade .3s both; }
     .rts-shade.rts-open { animation: rts-fade .3s reverse both; }
-    /* La règle de disparition du message est plus spécifique et tient. */
+    /* The message hide rule is more specific and wins. */
     .rts-msg { animation: rts-fade .3s .3s both; }
 }
 
 /* =======================================================================
- *  MENU « + » DE LA MAISON (mobileNav.addMenu, 20-shell.js)
+ *  HOME "+" MENU (mobileNav.addMenu, 20-shell.js)
  *  ======================================================================= */
 .side-panel-head:has(> .hero-media[data-obj="creer"]) {
     isolation: isolate;
@@ -3393,7 +3292,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     display: flex;
     min-width: 0;
 }
-/* Équipements et Plannings prennent la ligne ; Groupes et Pièces se la partagent. */
+/* Devices and Schedules take the full line; Groups and Rooms share one. */
 .add-tile-shade,
 .add-tile-schedule {
     grid-column: 1 / -1;
@@ -3477,7 +3376,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 }
 
 /* =======================================================================
- *  FICHE D'ÉTAT DE L'APPAREIL (wifi.openStatus, 50-wifi.js)
+ *  DEVICE STATUS SHEET (wifi.openStatus, 50-wifi.js)
  *  ======================================================================= */
 .dstat-alert {
     margin: 0;

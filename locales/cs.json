@@ -1282,6 +1282,7 @@
     "ETH_SETTINGS_PHY_ADDRESS": "Adresa PHY",
     "ETH_SETTINGS_CLOCK_MODE": "Režim hodin",
     "ETH_SETTINGS_POWER_PIN": "Napájecí pin",
+    "ETH_SETTINGS_POWER_TOGGLE": "Zapnout nebo vypnout napájecí pin",
     "ETH_SETTINGS_MDC_PIN": "Pin MDC",
     "ETH_SETTINGS_MDIO_PIN": "Pin MDIO",
     "ETH_SETTINGS_NONE": "Žádný",

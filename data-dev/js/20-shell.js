@@ -269,7 +269,7 @@ const closeOverlay = (div, callback) => {
 document.addEventListener('click', (e) => {
     const overlay = e.target.closest('.modal-overlay, .inst-overlay');
     if (!overlay) return;
-    if (e.target.closest('.message-content, .instructions-content')) return;
+    if (e.target.closest('.message-content')) return;
     if (overlay.querySelector('.msg-alert')) return;
     requestCloseOverlay(overlay);
 });
@@ -516,7 +516,7 @@ function overlayLockGuard(overlay) {
 // A silently ignored close would look like a frozen UI; the shake alone does not say why, hence
 // the message.
 function flashOverlayLocked(overlay) {
-    const target = overlay.querySelector('.message-content, .instructions-content') || overlay;
+    const target = overlay.querySelector('.message-content') || overlay;
     target.classList.remove('overlay-locked-shake');
     void target.offsetWidth;
     target.classList.add('overlay-locked-shake');
