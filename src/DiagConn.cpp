@@ -14,25 +14,20 @@
 extern ConfigSettings settings;
 extern SocketEmitter sockEmit;
 
-// Ordre des colonnes du relevé. 80 = UI (ESPAsyncWebServer), 8081 = API REST (seconde instance
-// AsyncWebServer), 8082 = serveur synchrone des opérations OTA GitHub (cf. WebGitSync.cpp),
-// 8080 = WebSocket temps réel (cf. Sockets.cpp). Un onglet ouvert sur l'UI les touche tous les
-// quatre, et c'est précisément ce cumul que la limite SOCK_MAX_CLIENTS ne dit pas.
+// 80 = UI, 8081 = REST API (second AsyncWebServer), 8080 = WebSocket (Sockets.cpp); 8082 has no
+// listener in the firmware. An open UI tab uses several of them, a total SOCK_MAX_CLIENTS does
+// not show.
 const uint16_t DiagConn::ports[DIAGCONN_PORTS] = {80, 8081, 8082, 8080};
 
-// Cadence d'échantillonnage. 1 s : assez fin pour attraper la bouffée de connexions d'un
-// chargement de page (qui dure 1 à 3 s), assez lâche pour que le coût -- un aller-retour vers la
-// tâche tcpip -- reste négligeable devant le reste de la boucle.
+// 1 s: fine enough to catch the connection burst of a page load (1-3 s), coarse enough for the
+// round trip to the tcpip task to stay negligible.
 #define DIAGCONN_TICK_MS 1000
-// Plancher entre deux lignes "composition changée" : pendant un chargement de page la composition
-// bouge à chaque paquet, sans quoi le journal deviendrait illisible au moment précis où on veut le
-// lire.
+// Minimum gap between "change" lines: during a page load the census changes on every packet.
 #define DIAGCONN_MIN_GAP_MS 500
-// Battement de fond, pour qu'un palier stable laisse quand même une trace horodatée dans le
-// journal (c'est elle qui sert de niveau de référence du palier).
+// Heartbeat so a stable plateau still leaves a timestamped baseline in the log.
 #define DIAGCONN_HEARTBEAT_MS 30000
-// Nombre d'adresses distantes distinctes suivies. Au-delà on cesse de compter : la mesure vise à
-// distinguer "un poste avec quatre onglets" de "quatre postes", pas à inventorier un réseau.
+// Counting stops beyond this: the goal is to tell "one machine with four tabs" from "four
+// machines", not to inventory the network.
 #define DIAGCONN_MAX_PEERS 8
 
 typedef struct {
@@ -40,8 +35,8 @@ typedef struct {
   conn_census_t *out;
 } census_call_t;
 
-// S'exécute SUR la tâche tcpip (cf. le commentaire d'en-tête de DiagConn.h) : c'est la seule
-// façon sûre de parcourir ces listes sans verrouillage de cœur lwIP. Ne fait que compter.
+// Runs ON the tcpip task (see DiagConn.h): the only safe way to walk these lists without lwIP core
+// locking. Counts only.
 static err_t diagCensusApi(struct tcpip_api_call_data *msg) {
   census_call_t *c = (census_call_t *)msg;
   conn_census_t *out = c->out;
@@ -52,8 +47,7 @@ static err_t diagCensusApi(struct tcpip_api_call_data *msg) {
     for(uint8_t i = 0; i < DIAGCONN_PORTS; i++)
       if(pcb->local_port == DiagConn::ports[i]) { idx = (int8_t)i; break; }
     if(idx < 0) {
-      // Port local non surveillé : ce sont nos connexions SORTANTES (GitHub, MQTT, NTP), qui
-      // portent elles aussi un coût mémoire -- d'où leur comptage séparé plutôt que leur omission.
+      // Unwatched local port = our OUTGOING connections, counted because they cost memory too.
       if(pcb->state == ESTABLISHED) out->otherPort++;
     }
     else if(pcb->state == ESTABLISHED) out->est[idx]++;
@@ -65,24 +59,20 @@ static err_t diagCensusApi(struct tcpip_api_call_data *msg) {
       if(!known) { seen[out->peers] = pcb->remote_ip; out->peers++; }
     }
   }
-  // Liste séparée dans lwIP, et pas un état de tcp_active_pcbs. Elle mérite sa propre colonne :
-  // ESPAsyncWebServer fermant après chaque réponse, c'est le sous-produit direct du nombre de
-  // requêtes servies, et il persiste 2*MSL bien après que l'onglet a fini de charger.
+  // A separate lwIP list, not a state of tcp_active_pcbs. Since ESPAsyncWebServer closes after
+  // each response, it tracks the number of requests served and lingers 2*MSL after the page loads.
   for(struct tcp_pcb *pcb = tcp_tw_pcbs; pcb != NULL; pcb = pcb->next) out->timeWait++;
   return ERR_OK;
 }
 
 bool DiagConn::snapshot(conn_census_t *census) {
   memset(census, 0, sizeof(conn_census_t));
-  // Pile réseau pas encore montée : la tâche tcpip n'existe pas, il n'y a ni liste de PCB à
-  // parcourir ni interlocuteur pour tcpip_api_call(). Relevé marqué invalide.
+  // Network stack not up: no tcpip task to answer tcpip_api_call().
   if(xTaskGetHandle("tiT") == NULL) return false;
   census_call_t msg;
   msg.out = census;
-  // Reset HORS branche, des deux côtés de l'appel : tcpip_api_call() attend sur un sémaphore que
-  // la tâche tcpip ait traité le message, sans délai maximal. L'attente est très courte en
-  // pratique (le parcours est en microsecondes) mais elle n'est pas bornée par construction --
-  // même précaution que pour les autres attentes réseau de loopTask.
+  // Watchdog reset on both sides: tcpip_api_call() waits on a semaphore with no timeout. The wait
+  // is microseconds in practice but not bounded by construction.
   wdtReset();
   err_t err = tcpip_api_call(diagCensusApi, (struct tcpip_api_call_data *)&msg);
   wdtReset();
@@ -92,10 +82,8 @@ bool DiagConn::snapshot(conn_census_t *census) {
   return true;
 }
 
-// Pics accumulés depuis le démarrage ou depuis le dernier resetPeaks(). Ce sont eux qui portent la
-// réponse : le coût d'un client ne se lit pas sur un état au repos (où tout est refermé) mais sur
-// le PIRE instant du chargement, c'est-à-dire le moment où le plus gros bloc contigu touche son
-// plancher.
+// Peaks since boot or the last resetPeaks(). A client's cost shows at the WORST instant of a page
+// load (when the largest free block bottoms out), not at rest when everything is closed.
 static uint16_t s_peakEst = 0;
 static uint16_t s_peakActive = 0;
 static uint16_t s_peakTimeWait = 0;
@@ -129,10 +117,8 @@ static void printCensus(const char *label, const conn_census_t *c) {
     (unsigned)c->otherPort, (unsigned)c->timeWait, (unsigned)c->activeTotal, (unsigned)c->peers);
 }
 
-// Le tas est relu ICI, sur la tâche principale, et pas dans le recensement : mélanger les deux
-// mesures dans un même instant supposé n'a déjà induit en erreur qu'une fois de trop (cf. la
-// re-lecture de dumpHeapFragmentationIfLow()). Les deux lignes portent le même horodatage, ce qui
-// suffit à les apparier sans prétendre à la simultanéité.
+// Heap read here on the main task, not inside the census: the two are not simultaneous. Both lines
+// carry the same timestamp, enough to pair them.
 static void printHeapLine(const char *label) {
   multi_heap_info_t info;
   heap_caps_get_info(&info, MALLOC_CAP_8BIT);
@@ -161,8 +147,7 @@ void DiagConn::report(const char *label, bool force) {
     (unsigned long)s_minLargestAt, (unsigned)s_maxAllocBlocks);
 }
 
-// Commandes de mesure sur la liaison série. Choisies là plutôt que sur une route HTTP parce
-// qu'une route se paie une connexion de plus : l'instrument fausserait la mesure qu'il prend.
+// Serial rather than an HTTP route: a route would add a connection and skew the measurement.
 static void handleSerialCommands() {
   while(Serial.available()) {
     int ch = Serial.read();
@@ -172,14 +157,14 @@ static void handleSerialCommands() {
         break;
       case 'M':
         DiagConn::report("MARK+DUMP", true);
-        // Volumineux (~140 lignes) et conditionné à enableDebugLogs à l'intérieur.
+        // ~140 lines; gated by enableDebugLogs inside.
         ConfigSettings::dumpHeapBlocks("step mark");
         break;
       case 'r':
         DiagConn::resetPeaks();
         break;
       default:
-        break;   // tout le reste (CR, LF, frappe accidentelle) est ignoré sans bruit
+        break;
     }
   }
 }
@@ -202,9 +187,8 @@ void DiagConn::loop() {
     s_peakAt = millis();
   }
   if(c.timeWait > s_peakTimeWait) s_peakTimeWait = c.timeWait;
-  // Le pic de fragmentation est suivi à CHAQUE tic, pas seulement quand on imprime : c'est un
-  // minimum instantané, et il tombe précisément pendant la rafale d'ouverture, là où l'échantillon
-  // imprimé peut passer à côté.
+  // Tracked on EVERY tick, not only when printing: the minimum falls during the opening burst,
+  // which a printed sample can miss.
   multi_heap_info_t info;
   heap_caps_get_info(&info, MALLOC_CAP_8BIT);
   if(info.largest_free_block < s_minLargest) {

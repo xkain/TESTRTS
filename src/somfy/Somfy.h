@@ -7,22 +7,20 @@
 #include "ConfigSettings.h"
 #include "web/WResp.h"
 #include <atomic>
-// Couche radio (protocole RTS bas niveau + pilote CC1101), extraite dans ses propres en-têtes ;
-// ce fichier ne garde que le modèle de domaine (Room/Remote/Shade/Group/ShadeController) qui en
-// dépend (radio_proto/somfy_commands/somfy_frame_t comme types de champs, Transceiver comme
-// membre de SomfyShadeController).
+// The radio layer (low-level RTS protocol, CC1101 driver) has its own headers; this file holds the
+// domain model (Room/Remote/Shade/Group/ShadeController) built on top of it.
 #include "SomfyRadioCodec.h"
 #include "SomfyRadioDriver.h"
 
 #define SOMFY_MAX_SHADES 32
 #define SOMFY_MAX_GROUPS 16
 #define SOMFY_MAX_LINKED_REMOTES 15
-// Places 1..7 à leur position historique dans shades.cfg, 8..15 en fin de bloc 27.
+// Slots 1..7 at their original position in shades.cfg, 8..15 at the end of the version-27 block.
 #define SOMFY_LEGACY_LINKED_REMOTES 7
-// Littéral et non une soustraction : check_config_layout.py ne résout que les #define numériques.
+// A literal, not a subtraction: check_config_layout.py only resolves numeric #defines.
 #define SOMFY_EXTRA_LINKED_REMOTES 8
 static_assert(SOMFY_LEGACY_LINKED_REMOTES + SOMFY_EXTRA_LINKED_REMOTES == SOMFY_MAX_LINKED_REMOTES,
-  "places liées");
+  "linked slots");
 #define SOMFY_MAX_GROUPED_SHADES 32
 #define SOMFY_MAX_FAVS 6
 #define SOMFY_MAX_ROOMS 32
@@ -40,17 +38,15 @@ static_assert(SOMFY_LEGACY_LINKED_REMOTES + SOMFY_EXTRA_LINKED_REMOTES == SOMFY_
 #define SOMFY_NO_WIND_TIMEOUT MINS_TO_MILLIS(12)
 #define SOMFY_NO_WIND_REMOTE_TIMEOUT SECS_TO_MILLIS(30)
 
-// Répétitions de trame pour les commandes qui doivent tenir un appui long : apprentissage My
-// (SETMY_REPEATS) et bascule tilt/euromode (TILT_REPEATS). Partagées ici parce que SomfyDispatch.cpp
-// et SomfyPositioning.cpp s'en servent tous les deux.
+// Frame repeats for commands that must emulate a long press: My learning (SETMY_REPEATS) and
+// tilt/euromode toggle (TILT_REPEATS). Here because SomfyDispatch.cpp and SomfyPositioning.cpp use them.
 #define SETMY_REPEATS 35
 #define TILT_REPEATS 15
-// L'appui long sur Prog de l'assistant de groupe en demande 40 ; au-delà, une salve occuperait
-// la tâche appelante plus de 6 s.
+// The group wizard's long Prog press asks for 40; beyond that a burst would hold the calling task
+// for more than 6 s.
 #define MAX_TX_REPEATS 40
 
-// Enums du modèle de domaine (par opposition à radio_proto/somfy_commands, propres au protocole
-// radio et déplacés dans SomfyRadioCodec.h) : restent ici, avec les classes qui les utilisent.
+// Domain-model enums; the radio protocol ones (radio_proto, somfy_commands) are in SomfyRadioCodec.h.
 enum class group_types : byte {
   channel = 0x00
 };
@@ -80,7 +76,7 @@ enum class tilt_types : byte {
   tiltonly = 0x03,
   euromode = 0x04
 };
-// Valeurs reçues du réseau ou relues d'un fichier : hors domaine -> défaut, jamais un cast aveugle.
+// Values from the network or read from a file: out of range -> default, never a blind cast.
 inline shade_types toShadeType(uint8_t v) { return v <= static_cast<uint8_t>(shade_types::rgate1) ? static_cast<shade_types>(v) : shade_types::roller; }
 inline tilt_types toTiltType(uint8_t v) { return v <= static_cast<uint8_t>(tilt_types::euromode) ? static_cast<tilt_types>(v) : tilt_types::none; }
 inline radio_proto toRadioProto(uint8_t v) {
@@ -100,31 +96,24 @@ enum class somfy_flags_t : byte {
 enum class gpio_flags_t : byte {
   LowLevelTrigger = 0x01
 };
-// Mode de sortie d'un interrupteur (shade_types::drycontact et drycontact2). Deux comportements
-// existaient déjà dans le firmware mais accrochés au PROTOCOLE -- GP_Relay maintenait le contact,
-// GP_Remote le relâchait après `repeats * 200` ms (cf. SomfyGpio.cpp) -- là où personne n'allait
-// les chercher, et sans aucun équivalent en RTS. Le comportement devient une propriété de
-// l'équipement, déclarable quel que soit le protocole.
-// En RTS la trame émise ne change PAS : c'est le suivi d'état qui suit, `currentPos` retombant
-// seul en mode impulsion au lieu de rester verrouillé. C'est une DÉCLARATION sur le récepteur
-// (« le mien est configuré en impulsion »), pas une commande.
-// Bornes de la durée d'impulsion. Le plancher écarte une valeur trop courte pour qu'un relais
-// mécanique colle ; le plafond évite qu'une saisie aberrante laisse un contact fermé une minute.
+// Output mode of a switch (drycontact, drycontact2), a device property whatever the protocol.
+// In RTS the transmitted frame does NOT change: only state tracking follows, `currentPos` falling
+// back by itself in pulse mode. It DECLARES how the receiver is configured; it is not a command.
+// Pulse duration bounds: the floor rejects a value too short for a mechanical relay to pull in;
+// the ceiling keeps an absurd input from holding a contact closed for a minute.
 #define SWITCH_PULSE_MIN_MS 50
 #define SWITCH_PULSE_MAX_MS 10000
 enum class switch_output_t : byte {
   latching = 0x00,
   pulse = 0x01
 };
-// Vocabulaire d'état affiché. Un relais pilote des choses qui ne se racontent pas avec les mêmes
-// mots -- une lampe est allumée, un portail ouvert, une pompe en marche -- et aucun couple unique
-// ne convenait à tous. Purement de présentation : côté interface tout passe par un point unique,
-// shadeStateLabel() dans 70-somfy.js.
+// Displayed state wording (a lamp is lit, a gate open, a pump running). Presentation only: the UI
+// goes through a single point, shadeStateLabel() in 70-somfy.js.
 enum class switch_vocab_t : byte {
-  onOff = 0x00,       // Marche / Arrêt
-  litUnlit = 0x01,    // Allumé / Éteint
-  openClosed = 0x02,  // Ouvert / Fermé
-  activeIdle = 0x03   // Actif / Inactif
+  onOff = 0x00,       // On / Off
+  litUnlit = 0x01,    // Lit / Unlit
+  openClosed = 0x02,  // Open / Closed
+  activeIdle = 0x03   // Active / Idle
 };
 
 class SomfyRoom {
@@ -160,12 +149,12 @@ class SomfyRemote {
     uint32_t gpioRelease = 0;
     somfy_frame_t lastFrame;
     bool flipCommands = false;
-    // Éclat du témoin à chaque commande envoyée à CET équipement / CE groupe. Champ dédié et non un
-    // bit libre de `flags` : SomfyGroup::updateFlags() recalcule cet octet intégralement depuis les
-    // équipements membres, ce qui effacerait silencieusement une préférence de groupe rangée là.
+    // LED blink on each command sent to THIS device / group. A dedicated field, not a free bit of
+    // `flags`: SomfyGroup::updateFlags() rebuilds that byte from the member devices and would
+    // silently erase a group preference stored there.
     bool ledFeedback = false;
-    // Télécommande virtuelle choisie, identifiant d'un pack (../audit/CONTRAT-TELECOMMANDES-v1.md).
-    // Vide = celle que l'interface déduit du type. Le firmware ne fait que la garder.
+    // Chosen virtual remote, a pack id (../audit/CONTRAT-TELECOMMANDES-v1.md). Empty = the one the
+    // UI derives from the type. The firmware only stores it.
     char remoteModel[33] = "";
     bool setRemoteModel(const char *id);
     uint16_t lastRollingCode = 0;
@@ -194,20 +183,20 @@ class SomfyRemote {
     virtual void triggerGPIOs(somfy_frame_t &frame);
    
 };
-// Écoutée, jamais émise : hors de SomfyRemote, dont l'outillage d'émission (lastFrame, gpio*...)
-// portait une place à 80 octets au lieu de 12, multipliés par 32 x SOMFY_MAX_LINKED_REMOTES.
+// Received, never transmitted: kept out of SomfyRemote, whose transmit state (lastFrame, gpio*...)
+// would make each slot 80 bytes instead of 12, times 32 x SOMFY_MAX_LINKED_REMOTES.
 class SomfyLinkedRemote {
   protected:
     uint32_t m_remoteAddress = 0;
   public:
-    // Dernier RSSI (dBm) reçu, tenu à jour en RAM à chaque trame valide (cf. SomfyShade::processFrame).
-    // -128 (INT8_MIN) = aucune trame reçue depuis le boot.
+    // Last received RSSI (dBm), updated in RAM on each valid frame (see SomfyShade::processFrame).
+    // -128 (INT8_MIN) = no frame received since boot.
     static const int8_t RSSI_UNKNOWN = -128;
     uint32_t lastRxMs = 0;
-    // Affiché, jamais comparé : RAM seulement. Une clé NVS par place saturait la NVS à 15 places.
+    // Displayed, never compared: RAM only. One NVS key per slot filled up the NVS at 15 slots.
     uint16_t lastRollingCode = 0;
     int8_t lastRssi = RSSI_UNKNOWN;
-    // Ce que le courtier MQTT détient pour remotes/N/rssi ; 127 = jamais publié.
+    // What the MQTT broker holds for remotes/N/rssi; 127 = never published.
     int8_t pubRssi = 127;
     void setRemoteAddress(uint32_t address) { this->m_remoteAddress = address; }
     uint32_t getRemoteAddress() { return this->m_remoteAddress; }
@@ -274,16 +263,15 @@ class SomfyShade : public SomfyRemote {
     bool paired = false;
     int8_t validateJSON(JsonObject &obj);
     void toJSONRef(JsonFormatter &json);
-    // Variante masquable du format allégé : il sert les `linkedShades` d'un groupe, donc il
-    // traverse lui aussi le document de découverte.
+    // Maskable variant of the light format: it serves a group's `linkedShades`, so it also goes
+    // through the discovery document.
     void toJSONRef(JsonFormatter &json, bool secrets);
     int8_t fromJSON(JsonObject &obj);
     void toJSON(JsonFormatter &json) override;
-    // Variante masquable : `secrets = false` met `remoteAddress` et `lastRollingCode` à 0 et vide
-    // `linkedRemotes`, sans jamais retirer de clé (cf. SomfySerialize.cpp). C'est ce couple qui
-    // permet de forger une trame RTS valide et de piloter les équipements en contournant le PIN. La
-    // surcharge à un argument délègue ici avec secrets = true : un seul corps de sérialisation,
-    // deux divergeraient tôt ou tard.
+    // Maskable variant: `secrets = false` zeroes `remoteAddress` and `lastRollingCode` and empties
+    // `linkedRemotes`, never removing a key (see SomfySerialize.cpp). That pair is enough to forge a
+    // valid RTS frame and drive the devices around the PIN. The one-argument overload delegates here
+    // with secrets = true: one serialization body, two would drift apart.
     void toJSON(JsonFormatter &json, bool secrets);
     
     char name[21] = "";
@@ -291,64 +279,51 @@ class SomfyShade : public SomfyRemote {
     uint8_t getShadeId() { return shadeId; }
     uint32_t upTime = 10000;
     uint32_t downTime = 10000;
-    // Remplace l'ancien champ unique tiltTime (asymétrie montée/descente du tilt non réglable,
-    // cf. retour utilisateur issue #33 : "the tilt takes a slight different amount of time with
-    // each direction which can also not be set right now"). tiltTimeUp = temps pour ramener les
-    // lames à plat (tiltDirection < 0), tiltTimeDown = temps pour les fermer (tiltDirection > 0) --
-    // même correspondance que upTime/downTime pour la translation. Migration depuis un fichier de
-    // config v26 ou antérieur : voir ConfigFile.cpp (les deux valeurs héritent de l'ancien tiltTime).
+    // tiltTimeUp = time to bring the slats flat (tiltDirection < 0), tiltTimeDown = time to close
+    // them (tiltDirection > 0), same mapping as upTime/downTime. A v26 or older file gives both the
+    // single legacy tiltTime (see ConfigFile.cpp).
     uint32_t tiltTimeUp = 7000;
     uint32_t tiltTimeDown = 7000;
-    // Zone morte de translation (issue #40) : sur beaucoup d'installations, une fin de course basse
-    // "physique" fait que le moteur tourne encore quelques secondes APRÈS que le bas du tablier s'est
-    // posé : les lames se tassent, la position ne change plus. À la remontée, elles se détassent
-    // AVANT que le bas ne décolle. C'est une seule zone morte mécanique, au bas de la course, mais elle
-    // est traversée dans les deux sens.
-    //   slackDown : fin de la descente, position déjà à 100 % pendant que le moteur finit.
-    //   slackUp   : début de la montée, position figée à 100 % tant que le jeu n'est pas repris --
-    //               appliqué UNIQUEMENT si le mouvement part de la butée basse (cf. checkMovement).
-    // upTime/downTime gardent leur sens : course moteur complète, butée à butée. La course UTILE
-    // (celle qui est mappée sur 0-100 %) en est déduite. 0 = comportement d'avant l'issue #40, au
-    // bit près : c'est la valeur par défaut, et aucune migration n'est nécessaire.
+    // Travel dead zone: with a physical bottom limit the motor runs a few seconds AFTER the bottom
+    // bar has landed (the slats compress, the position no longer changes); going up they decompress
+    // BEFORE the bar lifts. One mechanical dead zone at the bottom, crossed both ways.
+    //   slackDown: end of descent, position already at 100 % while the motor finishes.
+    //   slackUp:   start of ascent, position held at 100 % until the slack is taken up --
+    //              applied ONLY when the move starts from the bottom stop (see checkMovement).
+    // upTime/downTime keep their meaning: full motor travel, stop to stop. The USEFUL travel (mapped
+    // to 0-100 %) is derived from them. 0 = no dead zone, the default.
     uint32_t slackUp = 0;
     uint32_t slackDown = 0;
-    // Course UTILE : la portion de la course moteur qui déplace réellement l'équipement, donc la
-    // seule qui se mappe sur 0-100 %. Tout calcul qui convertit un TEMPS en POURCENTAGE doit passer
-    // par ici -- pas seulement checkMovement(), mais aussi les commandes par pas de SomfyDispatch,
-    // qui déduisent un incrément de position d'une durée de pas. Plancher à 1 ms : une config
-    // incohérente (zone morte >= temps de course) ne doit jamais produire de division par zéro.
-    // Les gardes `if(upTime == 0) return;` des appelants, elles, portent toujours sur la valeur
-    // brute : elles signifient "pas de temps de course configuré", ce qui reste une autre question.
+    // USEFUL travel: the part of the motor travel that actually moves the device, the only part
+    // mapped to 0-100 %. Every TIME to PERCENT conversion must go through here -- checkMovement() and
+    // also SomfyDispatch's step commands. 1 ms floor: an inconsistent config (dead zone >= travel
+    // time) must never divide by zero. Callers' `if(upTime == 0) return;` guards test the raw value:
+    // they mean "no travel time configured", a different question.
     uint32_t usefulUpTime() const { return this->upTime > this->slackUp ? this->upTime - this->slackUp : 1; }
     uint32_t usefulDownTime() const { return this->downTime > this->slackDown ? this->downTime - this->slackDown : 1; }
-    // Vitesse variable d'un tablier enroulé : instant du passage à mi-course, chronométré depuis
-    // le départ du moteur (butée basse pour upMidTime, haute pour downMidTime). 0 = linéaire.
+    // Variable speed of a rolled-up curtain: time at which mid-travel is reached, measured from the
+    // motor start (bottom stop for upMidTime, top for downMidTime). 0 = linear.
     uint32_t upMidTime = 0;
     uint32_t downMidTime = 0;
-    // Pour tiltType::integrated, ordre tilt/translation par sens de mouvement -- true = incliner
-    // d'abord puis translater (comportement historique, seul modélisé jusqu'ici). Certains moteurs
-    // (issue #33, remote 80 bits) font l'inverse à la fermeture : ils translatent d'abord et
-    // n'inclinent qu'une fois en butée. Quand le flag est à false pour un sens donné, checkMovement()
-    // (SomfyPositioning.cpp) prend naturellement le même chemin que pour un tiltType::tiltmotor
-    // classique : translation normale, puis stop + moveToTiltTarget() une fois la position atteinte.
+    // For tilt_types::integrated, tilt/lift order per direction: true = tilt first, then lift. Some
+    // motors (80-bit remotes) lift first when closing and only tilt at the stop. With false for a
+    // direction, checkMovement() (SomfyPositioning.cpp) takes the tilt_types::tiltmotor path: normal
+    // lift, then stop + moveToTiltTarget() once the position is reached.
     bool tiltFirstOnOpen = true;
     bool tiltFirstOnClose = true;
     uint16_t stepSize = 100;
-    // Interrupteurs uniquement (drycontact, drycontact2) ; ignorés par tous les autres types.
-    // Les valeurs par défaut reconduisent exactement le comportement d'avant leur introduction :
-    // contact maintenu, et 200 ms qui étaient la durée figée de GP_Remote à `repeats` = 1.
+    // Switches only (drycontact, drycontact2); ignored by every other type.
     switch_output_t outputMode = switch_output_t::latching;
     uint16_t pulseTime = 200;
     switch_vocab_t stateVocab = switch_vocab_t::onOff;
-    // Étapes de mise en service faites, un bit par étape (SETUP_BIT de 72-setup.js). Le badge
-    // « à finir » de la carte vient de l'écart avec ce que le type demande.
+    // Commissioning steps done, one bit per step (SETUP_BIT in 72-setup.js). The card's "to finish"
+    // badge comes from the gap with what the type requires.
     uint8_t setupSteps = 0;
-    // Échéance de réouverture en mode impulsion. Purement d'exécution : jamais écrite dans
-    // shades.cfg, un contact au repos étant le seul état qu'il ait un sens de retrouver au
-    // redémarrage.
+    // Pulse-mode release deadline. Runtime only: never written to shades.cfg, a released contact
+    // being the only state worth restoring at boot.
     uint32_t pulseExpires = 0;
-    // Courbure de course dérivée des temps de mi-course. Écrite par loopTask seule (checkMovement),
-    // recalculée quand la signature des temps change : async_tcp n'écrit que les entrées.
+    // Travel curve derived from the mid-travel times. Written by loopTask only (checkMovement),
+    // recomputed when the times' signature changes: async_tcp only writes the inputs.
     float curveUp = 0.0f;
     float curveDown = 0.0f;
     uint32_t curveSig = 0xFFFFFFFFu;
@@ -370,7 +345,7 @@ class SomfyShade : public SomfyRemote {
     void sendCommand(somfy_commands cmd);
     void sendCommand(somfy_commands cmd, uint8_t repeat, uint8_t stepSize = 0);
     bool isLastCommand(somfy_commands cmd) override;
-    // 0, ou -19 quand les SOMFY_MAX_LINKED_REMOTES places sont prises.
+    // 0, or -19 when all SOMFY_MAX_LINKED_REMOTES slots are taken.
     int8_t linkRemote(uint32_t remoteAddress, uint16_t rollingCode = 0);
     bool unlinkRemote(uint32_t remoteAddress);
     void emitState(const char *evt = "shadeState");
@@ -387,38 +362,32 @@ class SomfyShade : public SomfyRemote {
     static void unpublish(uint8_t id);
     static void unpublish(uint8_t id, const char *topic);
     void publishState();
-    // Émetteur UNIQUE des topics dérivés de `flags` (`sunFlag`, `sunny`, `windy`), appelé aussi
-    // bien par publishState() que par publishMovementState() : cette logique ne doit PAS vivre
-    // uniquement dans publishState(), qui n'est atteinte qu'à l'enregistrement d'un équipement et
-    // à la connexion au courtier -- sinon un changement de drapeau en cours de vie (capteur
-    // soleil/vent, commande d'une télécommande, MQTT) ne remonterait jamais.
-    // Publie ce que publishState() publiait, aux mêmes conditions : `sunFlag`/`sunny` seulement
-    // si hasSunSensor() (et retirés sinon), `windy` toujours. `hasSunSensor()` lisant le bit
-    // SunSensor du MÊME octet `flags`, une bascule de ce bit passe naturellement par ici.
+    // SINGLE publisher of the `flags`-derived topics (`sunFlag`, `sunny`, `windy`), called by both
+    // publishState() and publishMovementState(): publishState() only runs when a device is saved
+    // and on broker connect, so a runtime flag change (sun/wind sensor, remote, MQTT) would never
+    // be published. `sunFlag`/`sunny` only if hasSunSensor() (removed otherwise), `windy` always.
     void publishFlags();
-    // Publication MQTT des six topics qui bougent pendant un mouvement, plus les drapeaux.
-    // Appelée à chaque tour de SomfyShadeController::loop(), elle compare l'état courant à ce qui
-    // a RÉELLEMENT été publié et n'émet que la différence -- même principe que les masques de
-    // SomfyExpose.cpp : ne jamais supposer ce que le courtier détient, le retenir.
+    // MQTT publish of the six topics that change during a move, plus the flags. Called on every
+    // SomfyShadeController::loop() pass: compares the current state to what was ACTUALLY published
+    // and sends only the difference (as SomfyExpose.cpp's masks: never assume what the broker holds).
     void publishMovementState();
-    // Ce que le courtier détient pour ces six topics. -2 = jamais publié : transformPosition()
-    // rend -1..100 et les directions valent -1..1, la valeur est donc hors de toute plage réelle.
-    // Rafraîchi par publishState(), qui republie ces mêmes topics à l'enregistrement d'un équipement
-    // et à la connexion au courtier.
+    // What the broker holds for these six topics. -2 = never published: transformPosition() returns
+    // -1..100 and directions are -1..1. Refreshed by publishState(), which republishes these topics
+    // when a device is saved and on broker connect.
     int8_t pubPosition = -2;
     int8_t pubTarget = -2;
     int8_t pubDirection = -2;
     int8_t pubTiltPosition = -2;
     int8_t pubTiltTarget = -2;
     int8_t pubTiltDirection = -2;
-    // Ce que le courtier détient pour les topics dérivés de `flags`. int16_t et non uint8_t : il
-    // faut une sentinelle « jamais publié » hors de la plage d'un uint8_t, soit 0..255. -1 la joue.
+    // What the broker holds for the `flags`-derived topics. int16_t, not uint8_t: the "never
+    // published" sentinel (-1) must lie outside 0..255.
     int16_t pubFlags = -1;
-    // Horodatage de la dernière publication de position, pour l'étranglement pendant un mouvement.
+    // Time of the last position publish, to throttle during a move.
     uint32_t lastMqttMove = 0;
     uint32_t lastMqttRssi = 0;
-    // Places dont le courtier peut détenir des topics retenus (bit i = place i+1), toutes au boot :
-    // seules celles-là sont effacées, au lieu de 4 messages par place vide à chaque connexion.
+    // Slots for which the broker may hold retained topics (bit i = slot i+1), all set at boot: only
+    // those are cleared, instead of 4 messages per empty slot on each connect.
     uint16_t pubRemoteSlots = 0xFFFF;
     void publishRemotes();
     void publishRemoteState();
@@ -431,8 +400,8 @@ class SomfyShade : public SomfyRemote {
     void clear();
     int8_t transformPosition(float fpos);
     void setGPIOs();
-    // Pose les broches de sortie d'un équipement relais ; une broche inutilisable relue d'un fichier
-    // est écartée (255) au lieu de planter l'appareil au démarrage.
+    // Sets up a relay device's output pins; an unusable pin read from a file is discarded (255)
+    // instead of crashing the device at boot.
     void applyGpioModes();
     void triggerGPIOs(somfy_frame_t &frame);
     bool usesPin(uint8_t pin);
@@ -473,14 +442,13 @@ class SomfyGroup : public SomfyRemote {
     uint8_t getGroupId() { return groupId; }
     bool save();
     void clear();
-    // fromJSON renvoie le code d'erreur (0 = accepté), plus le bool que les routes ignoraient.
+    // Returns an error code, 0 = accepted.
     int8_t validateJSON(JsonObject &obj);
     int8_t fromJSON(JsonObject &obj);
     void toJSON(JsonFormatter &json);
-    // Même variante masquable que SomfyShade, pour la même raison.
+    // Same maskable variant as SomfyShade, for the same reason.
     void toJSON(JsonFormatter &json, bool secrets);
-    // Scalaires seuls, sans `linkedShades` : à l'usage des émetteurs à tampon borné, cf.
-    // WebChunkedJson.h.
+    // Scalars only, without `linkedShades`: for bounded-buffer emitters, see WebChunkedJson.h.
     void toJSONHead(JsonFormatter &json, bool secrets);
     void toJSONRef(JsonFormatter &json);
     void toJSONRef(JsonFormatter &json, bool secrets);
@@ -502,9 +470,9 @@ class SomfyGroup : public SomfyRemote {
     void moveToTarget(float pos, float tilt = -1.0f);
     void moveTiltOnly(float tilt);
     int8_t p_direction(int8_t dir);
-    // Surcharge CHAÎNE indispensable : sans elle, `publish("name", this->name, true)` compile quand
-    // même, `char*` n'ayant qu'une seule conversion viable vers le reste du jeu de surcharges, la
-    // conversion booléenne -- le courtier recevrait alors littéralement `groups/1/name = true`.
+    // The STRING overload is required: without it `publish("name", this->name, true)` still
+    // compiles, `char*` having one viable conversion to the other overloads, to bool -- the broker
+    // would then receive `groups/1/name = true`.
     bool publish(const char *topic, const char *val, bool retain = false);
     bool publish(const char *topic, uint8_t val, bool retain = false);
     bool publish(const char *topic, int8_t val, bool retain = false);
@@ -512,57 +480,53 @@ class SomfyGroup : public SomfyRemote {
     bool publish(const char *topic, uint16_t val, bool retain = false);
     bool publish(const char *topic, bool val, bool retain = false);
 };
-// Télécommande « écoutée » : appairée à aucun équipement du boîtier, ses appuis sont seulement
-// relayés vers Home Assistant comme des évènements (bouton déclencheur d'automatisation). Indexée
-// par l'adresse, pas par un id : address à 0 = emplacement libre, la capacité réelle est donc bien
-// SOMFY_MAX_LISTENERS (pas de réservation façon getNextXId()). Champs rangés du plus large au plus
-// étroit ; lastRssi fait passer de 32 à 36 octets (3 de remplissage en fin). Seuls address et name
-// sont persistés ; le reste est l'état de réception, tenu en RAM et remis à zéro à chaque redémarrage.
 struct somfy_remote_name_t {
   uint32_t address = 0;
   char name[21] = "";
 };
+// Listened remote: paired with no device of this unit, its presses are only relayed to Home
+// Assistant as events (automation trigger). Indexed by address, not by id: address 0 = free slot,
+// so the real capacity is SOMFY_MAX_LISTENERS (no getNextXId()-style reservation). Fields ordered
+// widest to narrowest; lastRssi takes it from 32 to 36 bytes (3 padding bytes at the end). Only
+// address and name are persisted; the rest is reception state, RAM only, reset at each reboot.
 struct somfy_listener_t {
   uint32_t address = 0;
-  uint32_t lastRx = 0;      // millis() du dernier appui retenu, 0 = aucun depuis le démarrage.
-  uint16_t lastRcode = 0;   // Code tournant du dernier appui retenu, sert au dédoublonnage.
+  uint32_t lastRx = 0;      // millis() of the last accepted press, 0 = none since boot.
+  uint16_t lastRcode = 0;   // Rolling code of the last accepted press, used for deduplication.
   somfy_commands lastCmd = somfy_commands::Unknown0;
   char name[21] = "";
-  int8_t lastRssi = SomfyLinkedRemote::RSSI_UNKNOWN; // Même sens que SomfyLinkedRemote::lastRssi.
+  int8_t lastRssi = SomfyLinkedRemote::RSSI_UNKNOWN; // Same meaning as SomfyLinkedRemote::lastRssi.
 };
-static_assert(sizeof(somfy_listener_t) == 36, "somfy_listener_t : 36 octets attendus, ordre des champs à revoir");
+static_assert(sizeof(somfy_listener_t) == 36, "somfy_listener_t: expected 36 bytes, check field order");
 class SomfyShadeController {
   protected:
     uint8_t m_shadeIds[SOMFY_MAX_SHADES];
     uint32_t lastCommit = 0;
-    TaskHandle_t ownerTask = nullptr;   // loopTask, seul écrivain de shades.cfg (cf. commit())
+    TaskHandle_t ownerTask = nullptr;   // loopTask, the only writer of shades.cfg (see commit())
   public:
     bool useNVS();
     bool isDirty = false;
-    uint32_t startingAddress = 0;  // valeur réelle posée par begin(), cf. SomfyRegistry.cpp
+    uint32_t startingAddress = 0;  // actual value set by begin(), see SomfyRegistry.cpp
     uint8_t getNextRoomId();
     uint8_t getNextShadeId();
     uint8_t getNextGroupId();
-    // Republient les topics d'INDEX `shades` et `groups` (le tableau des identifiants existants),
-    // à appeler chaque fois qu'un équipement/groupe est créé ou supprimé pendant que MQTT est
-    // connecté -- ne pas les construire UNIQUEMENT dans SomfyShadeController::publish() (appelée
-    // depuis MQTTClass::connect()) laisserait sinon l'index périmé jusqu'à la prochaine
-    // reconnexion (`shades = []` alors que `shades/1/name` est bien publié).
+    // Republish the INDEX topics `shades` and `groups` (array of existing ids); call them whenever a
+    // device/group is created or deleted while MQTT is connected. Built only in publish() (called
+    // from MQTTClass::connect()), the index would stay stale until the next reconnect.
     void publishShadeIndex();
     void publishGroupIndex();
-    // Index `rooms`, par symétrie avec les deux ci-dessus (cf. SomfyExpose.cpp pour le reste du
-    // mécanisme de publication/nettoyage MQTT).
+    // `rooms` index, same as above (see SomfyExpose.cpp for the MQTT publish/cleanup mechanism).
     void publishRoomIndex();
-    // Retire les fiches de découverte Home Assistant de tous les équipements. Appelée par
-    // /connectmqtt avant d'appliquer des réglages qui désactivent la découverte ou en changent le
-    // préfixe -- après, plus rien ne permettrait de désigner les fiches déjà publiées.
+    // Removes the Home Assistant discovery entries of every device. Called by /connectmqtt before
+    // applying settings that disable discovery or change its prefix: afterwards nothing could
+    // address the entries already published.
     void unpublishDisco();
     int8_t getMaxRoomOrder();
     int8_t getMaxShadeOrder();
     int8_t getMaxGroupOrder();
     uint32_t getNextRemoteAddress(uint8_t shadeId);
-    // Adresses propres des équipements et des groupes, télécommandes écoutées et répéteurs (pas les
-    // linkedRemotes). exceptShadeId/exceptGroupId à 255 = l'appelant n'est pas de ce type.
+    // Own addresses of devices and groups, listened remotes and repeaters (not linkedRemotes).
+    // exceptShadeId/exceptGroupId 255 = the caller is not of that type.
     bool isRemoteAddressInUse(uint32_t address, uint8_t exceptShadeId, uint8_t exceptGroupId);
     bool fixRemoteAddresses();
     SomfyShadeController();
@@ -570,8 +534,7 @@ class SomfyShadeController {
     SomfyRoom *addRoom();
     SomfyRoom *addRoom(JsonObject &obj);
     SomfyShade *addShade();
-    // `err` = code de validation, retour nul dès qu'il est non nul. Ces surcharges jetaient le
-    // retour de fromJSON() : rien n'était validé à la création. Slot rendu par clear() si refus.
+    // `err` = validation code; returns null as soon as it is non-zero, the slot freed by clear().
     SomfyShade *addShade(JsonObject &obj, int8_t &err);
     SomfyGroup *addGroup();
     SomfyGroup *addGroup(JsonObject &obj, int8_t &err);
@@ -581,22 +544,18 @@ class SomfyShadeController {
     bool begin();
     void loop();
     void end();
-    // Restauration demandée par /restore (async_tcp) et exécutée au tour suivant de loop() : le
-    // modèle ne se réécrit que sur loopTask, et le redémarrage suit le commit.
+    // Restore requested by /restore (async_tcp) and run on the next loop() pass: the model is only
+    // rewritten on loopTask, and the reboot follows the commit.
     std::atomic<bool> restorePending{false};
     restore_options_t restoreOpts;
     void requestRestore(const restore_options_t &opts);
-    // Même mécanisme pour /updateShadeConfig : relecture de /shades.tmp par loop(), sans redémarrage.
+    // Same mechanism for /updateShadeConfig: loop() reloads /shades.tmp, no reboot.
     std::atomic<bool> loadPending{false};
     void requestLoadShadesFile() { this->loadPending = true; }
-    // Vrai si au moins un équipement est actuellement en mouvement (SomfyShade::isIdle() == false).
-    // Sert de garde avant un appel réseau bloquant (fetch GitHub synchrone dans le handler HTTP,
-    // cf. GitOTA/WebSystem) : le laisser s'exécuter pendant un mouvement retarderait le STOP et
-    // provoquerait un dépassement de course.
     bool isAnyShadeMoving();
     void compressRepeaters();
     uint32_t repeaters[SOMFY_MAX_REPEATERS] = {0};
-    // Même rang que repeaters[] : compressRepeaters() déplace les deux ensemble.
+    // Same index as repeaters[]: compressRepeaters() moves both together.
     char repeaterNames[SOMFY_MAX_REPEATERS][21] = {};
     SomfyRoom rooms[SOMFY_MAX_ROOMS];
     SomfyShade shades[SOMFY_MAX_SHADES];
@@ -604,24 +563,24 @@ class SomfyShadeController {
     bool linkRepeater(uint32_t address);
     bool unlinkRepeater(uint32_t address);
     bool renameRepeater(uint32_t address, const char *name);
-    // Noms des télécommandes liées, par ADRESSE (une même télécommande liée à deux équipements n'a
-    // qu'un nom) et non par place : 32 x 25 octets au lieu de 32 x 15 x 21. Écrits par async_tcp
-    // (/renameRemote) sans verrou, comme repeaterNames.
+    // Linked remotes' names, by ADDRESS (a remote linked to two devices has one name), not per slot:
+    // 32 x 25 bytes instead of 32 x 15 x 21. Written by async_tcp (/renameRemote) without a lock,
+    // like repeaterNames.
     somfy_remote_name_t remoteNames[SOMFY_MAX_REMOTE_NAMES];
     const char *remoteName(uint32_t address);
-    // Faux quand la table est pleine même après avoir oublié les adresses qui ne sont plus liées.
+    // False when the table is full even after forgetting the addresses no longer linked.
     bool renameRemote(uint32_t address, const char *name);
     bool isLinkedRemote(uint32_t address);
     somfy_listener_t listeners[SOMFY_MAX_LISTENERS];
     void compressListeners();
-    // 0 si ajoutée (ou déjà présente : son nom est alors mis à jour), sinon un code de refus pris
-    // dans la table d'erreurs commune de l'interface (10-core-utils.js) : -15 adresse nulle ou hors
-    // des 24 bits RTS, -16 liste pleine, -17 adresse déclarée comme répéteur, -14 adresse propre
-    // d'un équipement ou d'un groupe de ce boîtier (il ne s'entend pas émettre, l'entrée serait
-    // morte) -- même code et même sens que le contrôle d'unicité de SomfyShade::fromJSON.
+    // 0 if added (or already there: its name is then updated), else a refusal code from the UI's
+    // shared error table (10-core-utils.js): -15 null address or beyond the 24 RTS bits, -16 list
+    // full, -17 address declared as a repeater, -14 own address of a device or group of this unit (it
+    // does not hear itself transmit, the entry would be dead) -- same code and meaning as the
+    // uniqueness check in SomfyShade::fromJSON.
     int8_t linkListener(uint32_t address, const char *name);
     bool unlinkListener(uint32_t address);
-    // Faux si l'adresse n'est pas écoutée.
+    // False if the address is not listened to.
     bool renameListener(uint32_t address, const char *name);
     somfy_listener_t *findListener(uint32_t address);
     void processListenerFrame(somfy_frame_t &frame);
@@ -631,8 +590,8 @@ class SomfyShadeController {
     void publishListeners();
     void publishHomeDisco();
     uint8_t listenerCount();
-    // Premier équipement dont une télécommande liée porte cette adresse, nullptr sinon. Sert à
-    // AVERTIR au scan (l'appui ferait aussi bouger cet équipement), jamais à refuser.
+    // First device with a linked remote at this address, nullptr otherwise. Used to WARN at scan
+    // time (the press would also move that device), never to refuse.
     SomfyShade *findShadeByLinkedRemote(uint32_t address);
     void toJSONShades(JsonFormatter &json);
     void toJSONRooms(JsonFormatter &json);
@@ -656,8 +615,7 @@ class SomfyShadeController {
     void publish();
     void processWaitingFrame();
     void commit();
-    // false si le filesystem est momentanément verrouillé par GitOTA (rien n'a été écrit) ou si
-    // l'écriture a échoué -- /backup doit alors refuser plutôt que servir un fichier périmé.
+    // false if the write failed: /backup must then refuse rather than serve a stale file.
     bool writeBackup();
     bool loadShadesFile(const char *filename);
     #ifdef USE_NVS
@@ -665,20 +623,18 @@ class SomfyShadeController {
     #endif
 };
 
-// Indique si une broche est déjà attribuée au transceiver ou à un relais d'équipement, et renseigne
-// `owner` d'un libellé exploitable dans un message d'erreur. Vit ici parce que c'est le seul endroit
-// qui connaît à la fois la configuration radio et les GPIO des équipements. Appelée par la validation
-// d'API (WebNetwork.cpp pour le témoin, WebRadioCommands.cpp pour la radio) et par le garde-fou
-// d'exécution de StatusLed.cpp.
-// `includeRadio` à false ignore les six broches du transceiver : indispensable pour valider une
-// NOUVELLE affectation radio, qui se détecterait sinon comme sa propre occupante.
+// Whether a pin is already taken by the transceiver or a device relay; fills `owner` with a label
+// usable in an error message. Lives here, the only place that knows both the radio config and the
+// device GPIOs. Called by API validation (WebNetwork.cpp for the LED, WebRadioCommands.cpp for the
+// radio) and by StatusLed.cpp's runtime guard.
+// `includeRadio` false ignores the six transceiver pins: required to validate a NEW radio
+// assignment, which would otherwise find itself as its own occupant.
 bool somfyPinInUse(int8_t pin, const char **owner, bool includeRadio = true);
 
-// Émet un événement socket léger ("radioActivity", corps vide) pour l'indicateur logiciel du header
-// web (general.showRadioActivity côté frontend) -- pendant de statusLed.blink() pour les clients
-// web, indépendant de la LED GPIO physique. Appelée SANS condition par les 4 points d'activité
-// RF/mouvement (SomfyRadioDriver.cpp, SomfyPositioning.cpp) : la garde settings.showRadioActivity
-// et l'anti-saturation sont internes, comme pour statusLed.blink() -- aucun test côté appelant.
+// Emits a light socket event ("radioActivity", empty body) for the web header's activity indicator
+// (general.showRadioActivity in the UI): the web counterpart of statusLed.blink(), independent of the
+// GPIO LED. Called UNCONDITIONALLY from the RF/movement points (SomfyRadioDriver.cpp,
+// SomfyPositioning.cpp): the settings.showRadioActivity guard and the rate limit are internal.
 void emitRadioActivity();
 
 #endif

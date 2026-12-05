@@ -2,17 +2,15 @@
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 //
-// Deux détournements d'édition de liens, sans aucune fonctionnalité :
-// 1. Même compilé en -fno-exceptions, le projet référence operator new et des std::__throw_* de la
-//    libstdc++, qui tiraient tout l'étage d'exceptions (eh_alloc, cow-stdexcept, string-inst...) pour
-//    finir de toute façon en terminate(). Les fournir ici avec abort() donne le même résultat, sans
-//    l'étage. Un symbole oublié ferait revenir functexcept.o de la libstdc++ et échouer l'édition de
-//    liens sur un doublon : c'est le signal pour l'ajouter ici. Réservé au cœur Arduino 2.x (GCC 8,
-//    cibles 4 Mo) : la libstdc++ de GCC 14 du cœur 3.x (ESP32-C6, pioarduino) fait entrer functexcept.o
-//    malgré ces définitions et l'édition de liens échoue en doublons ; en 8 Mo le gain est sans objet.
-// 2. WiFiGeneric.cpp du core référence WIFI_PROV_EVENT et wifi_prov_mgr_deinit() : cela lie toute la
-//    bibliothèque de provisioning Wi-Fi, que ce firmware n'utilise jamais. Définis localement, elle
-//    reste dehors ; le gestionnaire que le core enregistre sur cette base ne sera jamais appelé.
+// Two link-time overrides, no functionality:
+// 1. Even with -fno-exceptions, operator new and libstdc++ std::__throw_* pull in the whole
+//    exception stage (eh_alloc, cow-stdexcept, string-inst...) only to end in terminate(). Defining
+//    them here with abort() gives the same result without it. A missing symbol brings functexcept.o
+//    back and the link fails on a duplicate: add that symbol here. Arduino core 2.x (GCC 8) only:
+//    with core 3.x (GCC 14, ESP32-C6) functexcept.o is linked anyway and duplicates break the link.
+// 2. The core's WiFiGeneric.cpp references WIFI_PROV_EVENT and wifi_prov_mgr_deinit(), which links
+//    the whole Wi-Fi provisioning library this firmware never uses. Local definitions keep it out;
+//    the handler the core registers on that base is never called.
 #include <cstdlib>
 #include <cstddef>
 #include <new>
@@ -49,9 +47,7 @@ namespace std {
 }
 #endif
 
-// F5-BEGIN
 extern "C" {
   ESP_EVENT_DEFINE_BASE(WIFI_PROV_EVENT);
   void wifi_prov_mgr_deinit(void) {}
 }
-// F5-END

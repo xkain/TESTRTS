@@ -6,11 +6,9 @@
 #define SOMFY_RADIO_CODEC_H
 #include "ConfigSettings.h"
 
-// Déclarations du protocole RTS bas niveau, extraites de Somfy.h : les opcodes de commande
-// radio, les structures de réception/émission (ISR + files TX/RX) et la trame elle-même
-// (somfy_frame_t, implémentée dans SomfyRadioCodec.cpp). Ne dépend d'aucune classe du modèle de
-// domaine (SomfyShade/Group/...) -- uniquement du protocole radio, donc peut être inclus seul par
-// tout code qui n'a besoin que d'encoder/décoder une trame.
+// Low-level RTS protocol: command opcodes, RX/TX structures (ISR + queues) and the frame itself.
+// Depends on no model class (SomfyShade/Group/...), so it can be included alone by code that only
+// encodes or decodes frames.
 
 enum class radio_proto : byte { // Ordinal byte 0-255
   RTS = 0x00,
@@ -127,12 +125,9 @@ struct somfy_frame_t {
     radio_proto proto = radio_proto::RTS;
     int rssi = 0;
     byte lqi = 0x0;
-    // Initialiseur INDISPENSABLE : handleSendRemoteCommand() traite `command` comme OPTIONNEL, donc
-    // sans lui un `GET /sendRemoteCommand?address=123&rcode=1` émettait une vraie trame RTS portant
-    // un opcode issu du contenu résiduel de la pile -- Prog (0x8) inclus, qui apparie ou désapparie
-    // un équipement. `My` n'est pas arbitraire : c'est déjà ce que rend translateSomfyCommand("")
-    // (dernière branche, Somfy.cpp), donc ce que produit le chemin JSON du même handler. Les deux
-    // concordent désormais.
+    // Required initializer: handleSendRemoteCommand() treats `command` as optional, so without it
+    // the frame would carry a stack-garbage opcode (Prog can pair or unpair a device). `My` matches
+    // translateSomfyCommand("") in Somfy.cpp, i.e. the JSON path of the same handler.
     somfy_commands cmd = somfy_commands::My;
     uint32_t remoteAddress = 0;
     uint16_t rollingCode = 0;

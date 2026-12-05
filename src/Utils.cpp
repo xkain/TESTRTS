@@ -131,7 +131,7 @@ int Timestamp::calcTZOffset(time_t *dt) {
   long diff = mktime(&tmLocal) - mktime(&tmUTC);
   if(tmLocal.tm_isdst) diff += 3600;
   int hrs = (int)((diff/3600) * 100);
-  // Encodé en hhmm : +05:30 donne 530, -03:30 donne -330 (l'ancien `diff - hrs * 36` sortait 2300).
+  // hhmm encoding: +05:30 gives 530, -03:30 gives -330.
   int mins = (int)((diff % 3600) / 60);
   return hrs + mins;
 }
@@ -141,7 +141,7 @@ int Timestamp::tzOffset() {
   return Timestamp::calcTZOffset(&now);
 }
 
-// Définies ici et non en static dans Utils.h : chaque unité de compilation en recevait sa copie.
+// Defined here, not static in Utils.h, so each translation unit does not get its own copy.
 String jsonEscape(const char *s) {
   String out;
   if(!s) return out;

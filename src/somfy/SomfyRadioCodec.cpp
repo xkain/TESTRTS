@@ -7,11 +7,9 @@
 #include "ConfigSettings.h"
 #include "Somfy.h"
 
-// Codec bit à bit du protocole RTS : somfy_frame_t::decodeFrame() désobscurcit et vérifie une
-// trame reçue (checksum, extensions 80 bits pour Stop/Favorite/StepUp/StepDown), encodeFrame()/
-// encode80BitFrame() font l'inverse pour une trame à émettre. Extrait de Somfy.cpp car c'est un
-// bloc autonome (aucune dépendance vers SomfyShade/SomfyShadeController) qui ne change quasiment
-// jamais, contrairement au reste du fichier.
+// RTS bit codec: decodeFrame() de-obfuscates and checks a received frame (checksum, 80-bit
+// extensions for Stop/Favorite/StepUp/StepDown); encodeFrame()/encode80BitFrame() build a frame to
+// transmit. No dependency on SomfyShade/SomfyShadeController.
 
 extern ConfigSettings settings;
 
@@ -43,7 +41,6 @@ void somfy_frame_t::decodeFrame(byte* frame) {
 
     this->checksum = decoded[1] & 0b1111;
     this->encKey = decoded[0];
-    // Lets first determine the protocol.
     this->cmd = (somfy_commands)((decoded[1] >> 4));
     if(this->cmd == somfy_commands::RTWProto) {
       if(this->encKey >= 160) {
@@ -67,7 +64,6 @@ void somfy_frame_t::decodeFrame(byte* frame) {
     this->remoteAddress = (decoded[6] + (decoded[5] << 8) + (decoded[4] << 16));
     this->valid = this->checksum == checksum && this->remoteAddress > 0 && this->remoteAddress < 16777215;
     if (this->cmd != somfy_commands::Sensor && this->valid) this->valid = (this->rollingCode > 0);
-    // Next lets process some of the RTS extensions for 80-bit frames
     if(this->valid && this->proto == radio_proto::RTS && this->bitLength == 80) {
       // Do a parity checksum on the 80 bit data.
       if((decoded[9] & 0x0F) != this->calc80Checksum(decoded[7], decoded[8], decoded[9])) this->valid = false;
@@ -80,9 +76,7 @@ void somfy_frame_t::decodeFrame(byte* frame) {
     }
     if (this->valid) {
 
-        // Check for valid command.
         switch (this->cmd) {
-        //case somfy_commands::Unknown0:
         case somfy_commands::My:
         case somfy_commands::Up:
         case somfy_commands::MyUp:
@@ -101,7 +95,6 @@ void somfy_frame_t::decodeFrame(byte* frame) {
             break;
         case somfy_commands::StepUp:
         case somfy_commands::StepDown:
-            // Decode the step size.
             this->stepSize = ((decoded[8] & 0x07) << 4) | ((decoded[9] & 0xF0) >> 4);
             break;
         case somfy_commands::Toggle:
@@ -316,8 +309,8 @@ void somfy_frame_t::encodeFrame(byte *frame) {
 
   }
   else if(this->bitLength == 80) {
-    // Les répétitions ne rappellent que encode80BitFrame(), sur des octets 1 à 6 déjà brouillés :
-    // l'en-tête du Toggle ne peut s'écrire qu'ici, sur la trame en clair.
+    // Repeats only call encode80BitFrame() again, on bytes 1-6 already obfuscated: the Toggle
+    // header can only be written here, on the clear frame.
     if(this->cmd == somfy_commands::Toggle) {
       frame[0] = 164;
       frame[1] = 0xF0;
@@ -330,7 +323,6 @@ void somfy_frame_t::encodeFrame(byte *frame) {
       checksum = checksum ^ frame[i] ^ (frame[i] >> 4);
   }
   checksum &= 0b1111;  // We keep the last 4 bits only
-  // Checksum integration
   frame[1] |= checksum;
   // Obfuscation: a XOR of all the bytes
   for (byte i = 1; i < 7; i++) {
@@ -375,7 +367,7 @@ void somfy_frame_t::copy(somfy_frame_t &frame) {
     this->checksum = frame.checksum;
     this->hwsync = frame.hwsync;
     this->repeats = frame.repeats;
-    // Sans elle, StepUp/StepDown reçus avançaient de la dernière taille de pas ÉMISE par l'équipement.
+    // Without it, a received StepUp/StepDown would move by the last step size this device sent.
     this->stepSize = frame.stepSize;
   }
 }

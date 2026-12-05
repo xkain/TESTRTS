@@ -9,11 +9,8 @@
 #include "Sockets.h"
 #include "MQTT.h"
 
-// Publication de l'état des équipements/groupes/pièces vers MQTT, et de leur fiche de découverte
-// Home Assistant (publishDisco -- device_class, topics command/state/tilt selon le shadeType).
-// Extrait de Somfy.cpp : c'est un consommateur de l'état (currentPos, tiltType, ...), jamais un
-// producteur -- ne touche à aucune cible de mouvement, contrairement à SomfyDispatch.cpp/
-// SomfyPositioning.cpp.
+// MQTT state of devices, groups and rooms, and their Home Assistant discovery entries. Reads the
+// model only: never writes a movement target.
 
 #include <Preferences.h>
 
@@ -22,57 +19,41 @@ extern SomfyShadeController somfy;
 extern SocketEmitter sockEmit;
 extern ConfigSettings settings;
 
-// --- Mémoire des identifiants RÉELLEMENT publiés vers MQTT ---
+// --- Ids actually published to MQTT ---
 //
-// Nettoyer les topics retenus en balayant TOUS les identifiants possibles à chaque connexion au
-// courtier -- 1..32 pour les équipements, 1..16 pour les groupes -- émettrait un message vide sur
-// chacun de leurs ~19 sous-topics, soit près de 600 publications à chaque connexion, la
-// quasi-totalité pour des emplacements qui n'ont jamais rien publié (un explorateur MQTT afficherait
-// des équipements et groupes fantômes). Ce nettoyage a pourtant sa raison d'être : un équipement
-// supprimé PENDANT que MQTT était déconnecté ne passe jamais par SomfyShade::unpublish(), ses
-// topics retenus resteraient donc chez le courtier indéfiniment. Il faut seulement savoir QUOI
-// nettoyer.
-//
-// D'où ces masques persistés : un bit par identifiant, ce qui tient exactement dans un uint32_t
-// (32 équipements) et deux uint16_t (16 groupes, 16 pièces) -- PIÈCES incluses, qui publient elles
-// aussi (SomfyRoom::emitState() appelle publish()). À la connexion, on ne nettoie que les
-// identifiants présents dans le masque de la session précédente et absents de la configuration
-// actuelle. Zéro publication inutile, et le cas "supprimé hors ligne" reste couvert.
-//
-// Écriture NVS uniquement quand le masque CHANGE : ces fonctions sont aussi appelées à chaque
-// ajout/suppression, et réécrire à l'identique userait la flash pour rien.
+// A device deleted while MQTT was disconnected never goes through unpublish(), so its retained
+// topics would stay on the broker. Sweeping every possible id on each connection would send ~600
+// empty messages and create ghost entries. Instead one bit per published id is persisted (devices,
+// groups, rooms), and on connect only ids in the previous mask that no longer exist are cleared.
+// NVS is written only when a mask changes: these run on every add/delete and would wear the flash.
 #define MQTT_PUB_NAMESPACE "mqttpub"
 static void loadPublishedMasks(uint32_t &shadeMask, uint16_t &groupMask, uint32_t &roomMask) {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
-  // Ouverture en LECTURE-ÉCRITURE, pas en lecture seule : au tout premier démarrage le namespace
-  // n'existe pas encore, et Preferences::begin(..., true) échoue alors en imprimant un log_e
-  // ("nvs_open failed: NOT_FOUND") -- visible en rouge sur la liaison série avec le
-  // CORE_DEBUG_LEVEL=1 du projet. Les valeurs par défaut seraient correctes malgré tout, mais ce
-  // serait une ligne d'erreur pour un fonctionnement parfaitement nominal : le projet a déjà eu à
-  // démêler ce genre de faux signal (cf. les "does not exist" de LittleFS.exists() dans
-  // WebI18n.cpp). Le mode lecture-écriture crée simplement le namespace, sans rien y écrire.
+  Preferences pref;  // local instance: see the invariant at the top of ConfigSettings.h
+  // Read-write on purpose: on first boot the namespace does not exist and a read-only begin()
+  // prints a false "nvs_open failed: NOT_FOUND" error (CORE_DEBUG_LEVEL=1). Read-write just
+  // creates it.
   pref.begin(MQTT_PUB_NAMESPACE, false);
   shadeMask = pref.getULong("shades", 0);
   groupMask = (uint16_t)pref.getUShort("groups", 0);
-  // Nouvelle clé : NVS est typé, un getULong sur l'ancienne clé U16 rendrait 0. L'ancienne n'est
-  // relue qu'au premier démarrage après la mise à jour, pour ne pas perdre un cycle de nettoyage.
+  // Separate key because NVS is typed: getULong on the U16 "rooms" key would return 0. The U16
+  // key is read only until storeRoomMask() replaces it.
   roomMask = pref.isKey("rooms32") ? pref.getULong("rooms32", 0) : pref.getUShort("rooms", 0);
   pref.end();
 }
 static void storeShadeMask(uint32_t mask) {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance: see the invariant at the top of ConfigSettings.h
   pref.begin(MQTT_PUB_NAMESPACE, false);
   if(pref.getULong("shades", 0) != mask) pref.putULong("shades", mask);
   pref.end();
 }
 static void storeGroupMask(uint16_t mask) {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance: see the invariant at the top of ConfigSettings.h
   pref.begin(MQTT_PUB_NAMESPACE, false);
   if(pref.getUShort("groups", 0) != mask) pref.putUShort("groups", mask);
   pref.end();
 }
 static void storeRoomMask(uint32_t mask) {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance: see the invariant at the top of ConfigSettings.h
   pref.begin(MQTT_PUB_NAMESPACE, false);
   if(!pref.isKey("rooms32") || pref.getULong("rooms32", 0) != mask) {
     pref.putULong("rooms32", mask);
@@ -93,9 +74,7 @@ void SomfyRoom::publish() {
   }
 }
 void SomfyRoom::unpublish() { SomfyRoom::unpublish(this->roomId); }
-// Variante par identifiant, sur le modèle de SomfyShade/SomfyGroup : le balayage des pièces
-// supprimées hors ligne n'a plus d'objet SomfyRoom à sa disposition -- l'emplacement a été
-// remis à zéro par clear(), c'est justement la raison pour laquelle il faut le masque.
+// By id: the sweep of rooms deleted offline has no SomfyRoom left, the slot was cleared.
 void SomfyRoom::unpublish(uint8_t id) {
   if(mqtt.connected()) {
     char topic[64];
@@ -107,20 +86,11 @@ void SomfyRoom::unpublish(uint8_t id) {
     mqtt.unpublish(topic);
   }
 }
-// RÉTENTION : tout ce qui sort d'ici est un ÉTAT, pas un événement -- un abonné qui se connecte
-// après coup doit pouvoir le lire sans attendre le prochain changement. `lastRollingCode`,
-// `sunFlag`, `sunny` et `windy` étaient les seuls à ne pas être retenus, sans raison apparente :
-// `lastRollingCode` l'est depuis toujours côté groupe pour la même donnée, et les trois autres
-// sont même PILOTABLES (`shades/+/sunny/set` est abonné), donc une domotique qui relit avant
-// d'écrire n'avait rien à relire au redémarrage. À ne pas confondre avec cmdSource/cmdAddress/cmd
-// (Somfy.cpp), délibérément non retenus : ceux-là sont des événements.
-//
-// PUBLICATION SOUS CONDITION : quand la condition tombe, le topic retenu doit être EFFACÉ, sinon
-// il survit indéfiniment avec sa dernière valeur. Passer un équipement d'un type incliné à `none`
-// laissait ainsi trois topics d'inclinaison périmés chez le courtier -- même famille de défaut
-// que les fiches de découverte cover/switch (cf. publishDisco). Le nettoyage est ici gratuit :
-// publishState() n'est atteinte que depuis publish(), donc à l'enregistrement d'un équipement et à la
-// connexion au courtier -- jamais pendant un mouvement.
+// Everything here is a state, so it is retained: a late subscriber reads it without waiting for
+// a change. cmdSource/cmdAddress/cmd (Somfy.cpp) are events and deliberately not retained.
+// A topic published under a condition must be cleared when the condition goes false, or its
+// retained value stays forever. Only reached from publish() (device save, broker connect), never
+// during a movement.
 void SomfyShade::publishState() {
   if(mqtt.connected()) {
     this->publish("position", this->transformPosition(this->currentPos), true);
@@ -139,10 +109,9 @@ void SomfyShade::publishState() {
       SomfyShade::unpublish(this->shadeId, "tiltPosition");
       SomfyShade::unpublish(this->shadeId, "tiltTarget");
     }
-    // Le cache de publishMovementState() suit ce qui vient d'être émis ici, sinon le tour de
-    // boucle suivant republierait les six topics à l'identique. Les topics d'inclinaison
-    // repassent à "jamais publié" quand ils sont effacés : réactiver l'inclinaison doit les
-    // republier, même si la valeur n'a pas changé entre-temps.
+    // Sync the publishMovementState() cache, or the next loop pass would republish the same
+    // values. Cleared tilt topics go back to "never published" (-2) so re-enabling tilt
+    // republishes them even if the value did not change.
     this->pubPosition = this->transformPosition(this->currentPos);
     this->pubDirection = this->direction;
     this->pubTarget = this->transformPosition(this->target);
@@ -156,17 +125,13 @@ void SomfyShade::publishState() {
     this->pubFlags = this->flags;
   }
 }
-// Émetteur unique des topics dérivés de `flags`. Cf. sa déclaration dans Somfy.h pour le pourquoi
-// de la factorisation. Ne touche PAS à pubFlags : c'est à l'appelant de le poser, parce que les
-// deux appelants n'ont pas la même notion de « à jour » (publishState() republie tout de force,
-// publishMovementState() ne vient ici qu'après avoir constaté une différence).
+// Single emitter of the topics derived from `flags`. Does NOT set pubFlags: the two callers differ
+// (publishState() forces everything, publishMovementState() comes here only on a change).
 void SomfyShade::publishFlags() {
   if(!mqtt.connected()) return;
   const uint8_t sunFlag = !!(this->flags & static_cast<uint8_t>(somfy_flags_t::SunFlag));
   const uint8_t isSunny = !!(this->flags & static_cast<uint8_t>(somfy_flags_t::Sunny));
   const uint8_t isWindy = !!(this->flags & static_cast<uint8_t>(somfy_flags_t::Windy));
-  // `flags` lui-même : c'est le topic que consomme un client qui veut le masque brut, et c'est
-  // celui sur lequel la divergence a été mesurée le 24/08 (REST 129 / MQTT 128 figé).
   this->publish("flags", this->flags, true);
   if(this->hasSunSensor()) {
     this->publish("sunFlag", sunFlag, true);
@@ -178,27 +143,17 @@ void SomfyShade::publishFlags() {
   }
   this->publish("windy", isWindy, true);
 }
-// Étranglement de la POSITION pendant un mouvement. checkMovement() fait changer la position
-// entière jusqu'à cinq fois par seconde : republier autant vers le courtier saturerait la liaison
-// pour rien, et chaque mqtt.publish() se fait sur la tâche principale, celle qui porte aussi le
-// séquencement radio -- un courtier lent y coûterait jusqu'à setSocketTimeout(2). Une seconde est
-// largement suffisante pour qu'une entité domotique suive le trajet, et la position finale, elle,
-// est publiée sans délai (cf. ci-dessous).
+// Position throttle during a movement: checkMovement() changes the integer position up to 5 times
+// a second, and each mqtt.publish() runs on loopTask, which also sequences the radio (a slow broker
+// costs up to setSocketTimeout(2)). The final position is published without delay.
 #define MQTT_MOVE_PUBLISH_MS 1000
-// Ce que la WebSocket diffusait déjà et que MQTT ne voyait pas : SomfyShade::emitState() n'émet
-// que sur la socket, et publishState() n'est atteinte que depuis publish() -- appelée à
-// l'enregistrement d'un équipement et à la connexion au courtier. `shades/N/position` restait donc figé
-// pendant tout le trajet, et un ordre venu d'une télécommande physique ne remontait jamais.
-//
-// Le choix a été de NE PAS greffer la publication sur les douze appels à emitState() du chemin de
-// mouvement -- trop de sites, et certains ne sont que des renvois ciblés vers un seul client, pas
-// des changements d'état. On compare l'état courant à ce qui a réellement été publié, à chaque
-// tour de boucle : quel que soit le chemin qui a modifié la position, il est vu.
+// emitState() only feeds the WebSocket. Rather than hooking every emitState() call of the movement
+// path, the current state is compared with what was published, on every loop pass, so any path
+// that changes the position is seen.
 void SomfyShade::publishMovementState() {
   if(!mqtt.connected()) return;
-  // La direction n'est JAMAIS retardée : c'est elle qui fait passer une entité domotique en
-  // "ouverture"/"fermeture" puis à l'arrêt, et elle ne change qu'aux transitions -- son coût est
-  // celui de deux messages par trajet, pas d'un flux.
+  // Direction is never throttled: it drives the opening/closing/stopped state and only changes
+  // at transitions.
   if(this->direction != this->pubDirection) {
     this->publish("direction", this->direction, true);
     this->pubDirection = this->direction;
@@ -207,18 +162,13 @@ void SomfyShade::publishMovementState() {
     this->publish("tiltDirection", this->tiltDirection, true);
     this->pubTiltDirection = this->tiltDirection;
   }
-  // Les drapeaux ne sont JAMAIS étranglés non plus, et pour la même raison que la direction : ils
-  // ne changent qu'à des transitions (capteur soleil/vent, commande SunFlag/Flag reçue d'une
-  // télécommande ou de MQTT), jamais en flux. Placé AVANT le return d'étranglement ci-dessous,
-  // sans quoi un drapeau qui bascule pendant un mouvement attendrait la fin de la fenêtre --
-  // or c'est précisément pendant un mouvement qu'un capteur de vent se déclenche.
+  // Flags are not throttled either, and must stay before the throttle return below: a wind
+  // sensor typically fires during a movement.
   if((int16_t)this->flags != this->pubFlags) {
     this->publishFlags();
     this->pubFlags = this->flags;
   }
-  // Étranglement pendant le mouvement UNIQUEMENT. À l'arrêt, la comparaison passe sans délai :
-  // la position finale part donc dès le tour de boucle qui suit l'arrêt, exacte, sans attendre
-  // la fin d'une fenêtre. C'est la valeur qui compte le plus, c'est celle qui reste affichée.
+  // Throttled only while moving: once idle, the final position goes out on the next loop pass.
   if(!this->isIdle() && (uint32_t)(millis() - this->lastMqttMove) < MQTT_MOVE_PUBLISH_MS) return;
   bool sent = false;
   const int8_t pos = this->transformPosition(this->currentPos);
@@ -231,8 +181,8 @@ void SomfyShade::publishMovementState() {
     if(tpos != this->pubTiltPosition) { this->publish("tiltPosition", tpos, true); this->pubTiltPosition = tpos; sent = true; }
     if(ttgt != this->pubTiltTarget) { this->publish("tiltTarget", ttgt, true); this->pubTiltTarget = ttgt; sent = true; }
   }
-  // Horodatage posé seulement si quelque chose est parti : un équipement immobile ne doit pas décaler
-  // la fenêtre à chaque tour, sans quoi le premier mouvement attendrait une seconde de trop.
+  // Timestamp only when something was sent, or an idle device would delay the first movement
+  // update by a full window.
   if(sent) this->lastMqttMove = millis();
 }
 void SomfyShade::publishRemotes() {
@@ -263,13 +213,13 @@ void SomfyShade::publishRemoteDisco(uint8_t slot, bool present) {
   snprintf(topic, sizeof(topic), "%s/sensor/%ur%u/config", settings.MQTT.discoTopic, this->shadeId, slot);
   if(!present) { mqtt.unpublishDisco(topic); return; }
   if(!settings.MQTT.pubDisco) return;
-  char buf[96];   // rootTopic (64) + "/listeners/" + adresse
+  char buf[96];   // rootTopic (64) + "/shades/" + id
   DynamicJsonDocument doc(1024);
   JsonObject obj = doc.to<JsonObject>();
   snprintf(buf, sizeof(buf), "%s/shades/%u", settings.MQTT.rootTopic, this->shadeId);
   obj["~"] = buf;
   mqtt.discoDevice(obj);
-  // Nommée : le nom s'affiche à la prochaine publication de la découverte, l'unique_id ne bouge pas.
+  // A remote name shows up at the next discovery publish; unique_id does not change.
   const char *rname = somfy.remoteName(this->linkedRemotes[slot - 1].getRemoteAddress());
   if(rname[0] && this->name[0] != '\0') snprintf(buf, sizeof(buf), "%s %s", this->name, rname);
   else if(this->name[0] != '\0') snprintf(buf, sizeof(buf), "%s telecommande %u", this->name, slot);
@@ -307,7 +257,7 @@ void SomfyShade::publishRemoteState() {
     this->publish(rtopic, rssi, true);
     this->linkedRemotes[i].pubRssi = rssi;
   }
-  // Réarmé même sans publication, sinon le balayage repart à chaque tour de boucle passé 5 s.
+  // Rearmed even when nothing was sent, or the scan would run on every loop pass after 5 s.
   this->lastMqttRssi = millis();
 }
 void SomfyShade::publishDisco() {
@@ -343,7 +293,7 @@ void SomfyShade::publishDisco() {
   }
   if(devClass) {
     obj["device_class"] = devClass;
-    // Un store banne se déploie vers 100 : son sens « ouvert » est l'inverse des autres types.
+    // An awning extends towards 100: its "open" is the reverse of the other types.
     bool inv = this->flipPosition != (this->shadeType == shade_types::awning);
     obj["payload_close"] = inv ? "-1" : "1";
     obj["payload_open"] = inv ? "1" : "-1";
@@ -385,32 +335,18 @@ void SomfyShade::publishDisco() {
 
   obj["enabled_by_default"] = true;
   mqtt.publishDisco(topic, obj, true);
-  // Fiche de l'AUTRE famille effacée dans la foulée. Le type d'un équipement peut passer de la famille
-  // "cover" à drycontact (famille "switch") et inversement ; publishDisco() n'écrit alors plus que
-  // la nouvelle fiche, et l'ancienne -- retenue -- restait chez le courtier : Home Assistant
-  // continuait d'afficher une entité fantôme du type précédent, que seule la suppression de l'équipement
-  // faisait disparaître (SomfyShade::unpublish efface bien les deux, elle).
-  // Même famille de défaut que le nettoyage des groupes plus bas : on comparait ce qui est publié
-  // à ce qui est nettoyé, sans jamais se demander ce qui avait été publié AVANT.
-  // Un message vide sur un topic sans rétention ne coûte rien chez le courtier, et rend ce
-  // nettoyage rétroactif : les installations déjà polluées se purgent à la prochaine connexion.
+  // Clear the entry of the OTHER family: a device can switch between cover and drycontact
+  // (switch), and the old retained entry would stay as a ghost entity in Home Assistant.
   if(this->shadeType != shade_types::drycontact && this->shadeType != shade_types::drycontact2)
     snprintf(topic, sizeof(topic), "%s/switch/%d/config", settings.MQTT.discoTopic, this->shadeId);
   else
     snprintf(topic, sizeof(topic), "%s/cover/%d/config", settings.MQTT.discoTopic, this->shadeId);
   mqtt.unpublishDisco(topic);
 }
-// Retire la fiche de découverte de CET équipement. Pendant de publishDisco(), appelée par la route
-// /connectmqtt quand l'utilisateur désactive la découverte ou change son préfixe.
-//
-// La garde `!settings.MQTT.pubDisco` n'est PAS auto-bloquante, contrairement à ce qu'on pourrait
-// croire : elle n'est correcte que parce que l'appel a lieu AVANT que les nouveaux réglages ne
-// soient appliqués. `pubDisco` vaut alors encore l'ancienne valeur, et `discoTopic` désigne encore
-// les fiches réellement publiées. Appelée après, elle ne pourrait plus rien nommer.
-//
-// Les DEUX familles sont effacées, pas seulement celle du type courant : publishDisco() ne retire
-// la fiche de l'autre famille que MQTT connecté, un changement de type fait hors ligne peut donc
-// avoir laissé une fiche de la famille opposée.
+// Removes this device's discovery entries; called by /connectmqtt when discovery is disabled or
+// its prefix changes. Must run BEFORE the new settings are applied: pubDisco and discoTopic must
+// still describe what was published. Both families are cleared, since a type change made offline
+// can leave an entry of the other family.
 void SomfyShade::unpublishDisco() {
   if(!mqtt.connected() || !settings.MQTT.pubDisco) return;
   char topic[128] = "";
@@ -420,7 +356,7 @@ void SomfyShade::unpublishDisco() {
   mqtt.unpublishDisco(topic);
   SomfyShade::unpublishRemoteDisco(this->shadeId);
 }
-// Balayage de toutes les fiches, pour le compte de /connectmqtt.
+// Sweep of every entry, for /connectmqtt.
 void SomfyShadeController::unpublishDisco() {
   if(mqtt.connected() && settings.MQTT.pubDisco) {
     char topic[128];
@@ -439,10 +375,7 @@ void SomfyShade::publish() {
     this->publish("remoteAddress", this->getRemoteAddress(), true);
     this->publish("shadeType", static_cast<uint8_t>(this->shadeType), true);
     this->publish("tiltType", static_cast<uint8_t>(this->tiltType), true);
-    // `flags` n'est plus publié ici : publishFlags(), atteinte juste en dessous via publishState(),
-    // en est désormais le propriétaire unique. Le publier aux deux endroits produisait deux
-    // messages retenus identiques par enregistrement d'équipement, chacun coûtant un aller-retour vers
-    // le courtier sur la tâche principale.
+    // `flags` is published by publishFlags() via publishState() below, its single owner.
     this->publish("flipCommands", this->flipCommands, true);
     this->publish("flipPosition", this->flipPosition, true);
     this->publishState();
@@ -459,8 +392,7 @@ void SomfyGroup::publishState() {
     const uint8_t sunFlag = !!(this->flags & static_cast<uint8_t>(somfy_flags_t::SunFlag));
     const uint8_t isSunny = !!(this->flags & static_cast<uint8_t>(somfy_flags_t::Sunny));
     const uint8_t isWindy = !!(this->flags & static_cast<uint8_t>(somfy_flags_t::Windy));
-    // Retenus, comme tous les autres états du groupe (cf. SomfyShade::publishState). Publiés
-    // sans condition, contrairement à l'équipement : rien à effacer ici.
+    // Retained like every other group state; unconditional, unlike the device, so nothing to clear.
     this->publish("sunFlag", sunFlag, true);
     this->publish("sunny", isSunny, true);
     this->publish("windy", isWindy, true);
@@ -477,16 +409,9 @@ void SomfyGroup::publish() {
     this->publishState();
   }
 }
-// mqttTopicBuffer était ici un GLOBAL, rempli par snprintf() PUIS passé à mqtt.publish() --
-// lequel ne prend son mutex qu'une fois appelé, donc APRÈS le remplissage. Deux tâches pouvaient
-// s'y entrelacer : async_tcp remplit (via /saveShade -> save() -> publish(), une quinzaine de
-// topics d'affilée) pendant que loopTask remplit aussi (publishMovementState(), à chaque tour).
-// La valeur d'un équipement partait alors sur le topic d'un AUTRE équipement -- donnée fausse sur la
-// mauvaise entité domotique, en silence.
-//
-// Un tampon LOCAL par appel supprime le partage : 55 octets de pile, contre un global que rien ne
-// protégeait. Ne jamais réintroduire de tampon de composition à portée fichier ici (cf. le même
-// raisonnement pour g_content en tête de web/WebCommon.h).
+// Topic buffers are LOCAL on purpose: async_tcp (/saveShade -> publish()) and loopTask
+// (publishMovementState()) both compose topics, and mqtt.publish() only takes its mutex after the
+// buffer is filled. A shared file-scope buffer would send one device's value on another's topic.
 #define MQTT_TOPIC_BUF 55
 void SomfyGroup::unpublish() { SomfyGroup::unpublish(this->groupId); }
 void SomfyShade::unpublish() { SomfyShade::unpublish(this->shadeId); }
@@ -518,9 +443,8 @@ void SomfyShade::unpublish(uint8_t id) {
       snprintf(rtopic, sizeof(rtopic), "remotes/%u/rssi", (unsigned)i);
       SomfyShade::unpublish(id, rtopic);
     }
-    // publishState() émet aussi `sunFlag` (sous condition hasSunSensor(), qui n'est plus
-    // consultable ici -- l'emplacement est vide) : absent de cette liste, un `shades/N/sunFlag`
-    // retenu survivait seul à la suppression de l'équipement.
+    // publishState() also emits `sunFlag` (under hasSunSensor(), which cannot be read here since
+    // the slot is empty), so it is cleared unconditionally.
     SomfyShade::unpublish(id, "sunFlag");
     if(settings.MQTT.pubDisco) {
       char topic[128] = "";
@@ -542,17 +466,11 @@ void SomfyGroup::unpublish(uint8_t id) {
     SomfyGroup::unpublish(id, "lastRollingCode");
     SomfyGroup::unpublish(id, "flags");
     SomfyGroup::unpublish(id, "flipCommands");
-    // Les topics MQTT sont SENSIBLES À LA CASSE. SomfyGroup::publish() émet `sunSensor`, cette
-    // liste nettoyait `SunSensor` : le vrai topic n'était donc jamais effacé, et le nettoyage
-    // créait en prime un topic fantôme `groups/N/SunSensor` qui n'avait jamais été publié.
-    // Les deux étaient visibles côte à côte dans un explorateur MQTT.
+    // MQTT topics are case-sensitive: publish() emits `sunSensor`.
     SomfyGroup::unpublish(id, "sunSensor");
-    // Conservé le temps que les installations existantes se purgent : un message vide retenu
-    // supprime la rétention chez le courtier, c'est le seul moyen de faire disparaître le
-    // fantôme laissé par les versions précédentes.
+    // Clears a retained `SunSensor` topic left on brokers by older firmware.
     SomfyGroup::unpublish(id, "SunSensor");
-    // Émis par SomfyGroup::publishState(), et absents de cette liste jusqu'ici : trois topics
-    // retenus survivaient donc à la suppression du groupe.
+    // Emitted by SomfyGroup::publishState().
     SomfyGroup::unpublish(id, "sunFlag");
     SomfyGroup::unpublish(id, "sunny");
     SomfyGroup::unpublish(id, "windy");
@@ -572,8 +490,7 @@ void SomfyShade::unpublish(uint8_t id, const char *topic) {
     mqtt.unpublish(mqttTopicBuffer);
   }
 }
-// Topic "<kind>/<id>/<topic>" quand MQTT est connecté ; sinon false. Les douze surcharges publish()
-// ci-dessous n'en diffèrent que par le type de la valeur.
+// Builds "<kind>/<id>/<topic>" when MQTT is connected, else returns false.
 static bool mqttTopic(char *buf, size_t n, const char *kind, uint8_t id, const char *topic) {
   if(!mqtt.connected()) return false;
   snprintf(buf, n, "%s/%u/%s", kind, id, topic);
@@ -653,15 +570,10 @@ bool SomfyGroup::publish(const char *topic, bool val, bool retain) {
   mqtt.publish(buf, val, retain);
   return true;
 }
-// Cf. le commentaire de déclaration dans Somfy.h : ces deux fonctions ont été EXTRAITES de
-// SomfyShadeController::publish() ci-dessous pour pouvoir rafraîchir l'index sans republier tout
-// le reste -- ce qu'exigent les ajouts et suppressions faits pendant que MQTT est déjà connecté.
-// 128 octets suffisent largement : 32 identifiants de 2 chiffres au plus, virgules et crochets
-// compris, soit 98 octets dans le pire cas.
+// Separate from publish() so adds and deletes while connected can refresh the index alone.
+// 128 bytes: 32 ids of at most 2 digits with commas and brackets need 98 at worst.
 void SomfyShadeController::publishShadeIndex() {
   if(!mqtt.connected()) return;
-  // Curseur explicite plutôt que `strlen(arrIds)` réévalué à chaque identifiant, qui reparcourrait
-  // la chaîne en entier à chaque tour.
   char arrIds[128];
   char *w = arrIds;
   *w++ = '[';
@@ -676,14 +588,11 @@ void SomfyShadeController::publishShadeIndex() {
   *w++ = ']';
   *w = 0x00;
   mqtt.publish("shades", arrIds, true);
-  // Le masque suit exactement ce qui vient d'être annoncé au courtier : cette fonction n'est
-  // atteinte que MQTT connecté, donc « publié » et « existant » coïncident ici.
+  // Only reached while connected, so "published" and "existing" match here.
   storeShadeMask(mask);
 }
 void SomfyShadeController::publishGroupIndex() {
   if(!mqtt.connected()) return;
-  // Curseur explicite plutôt que `strlen(arrIds)` réévalué à chaque identifiant, qui reparcourrait
-  // la chaîne en entier à chaque tour.
   char arrIds[128];
   char *w = arrIds;
   *w++ = '[';
@@ -700,11 +609,7 @@ void SomfyShadeController::publishGroupIndex() {
   mqtt.publish("groups", arrIds, true);
   storeGroupMask(mask);
 }
-// Index `rooms`, par symétrie avec `shades` et `groups`. Purement additif du point de vue des
-// intégrations : aucun topic existant ne change de forme ni de contenu, un consommateur qui
-// l'ignore continue de fonctionner à l'identique.
-// Les identifiants de pièce vont de 1 à SOMFY_MAX_ROOMS, 0 marquant un emplacement libre --
-// contrairement aux équipements et aux groupes, où l'emplacement libre vaut 255.
+// Room ids run from 1 to SOMFY_MAX_ROOMS and 0 marks a free slot (255 for devices and groups).
 void SomfyShadeController::publishRoomIndex() {
   if(!mqtt.connected()) return;
   char arrIds[128] = "[";
@@ -722,11 +627,8 @@ void SomfyShadeController::publishRoomIndex() {
 }
 void SomfyShadeController::publish() {
   this->updateGroupFlags();
-  // Nettoyage CIBLÉ, avant toute republication : les masques doivent être lus tant qu'ils portent
-  // encore l'état de la session précédente -- publishShadeIndex()/publishGroupIndex() les
-  // réécrivent plus bas. On ne touche qu'aux identifiants qui avaient réellement été publiés et
-  // qui n'existent plus (typiquement : supprimés pendant que MQTT était déconnecté, cas que
-  // SomfyShade::unpublish() appelé depuis deleteShade() ne peut pas couvrir).
+  // Read the masks before republishing: the publish*Index() calls below overwrite them. Only ids
+  // that were published and no longer exist are cleared (e.g. deleted while disconnected).
   uint32_t prevShades = 0;
   uint16_t prevGroups = 0;
   uint32_t prevRooms = 0;
@@ -750,9 +652,6 @@ void SomfyShadeController::publish() {
     this->groups[i].publish();
   }
   this->publishGroupIndex();
-  // Les pièces ne figuraient pas du tout ici : leurs topics n'existaient chez le courtier que
-  // par le publish() déclenché depuis SomfyRoom::emitState(), donc jamais republiés après une
-  // reconnexion sans modification.
   for(uint8_t i = 0; i < SOMFY_MAX_ROOMS; i++) {
     if(this->rooms[i].roomId == 0) continue;
     this->rooms[i].publish();
@@ -781,14 +680,13 @@ void SomfyShadeController::publishHomeDisco() {
   mqtt.publishDisco(topic, obj, true);
 }
 
-// --- Télécommandes écoutées ---
+// --- Listened remotes ---
 //
-// Chaque appui part sur `<racine>/listeners/<adresse>/event`, sans rétention : c'est un évènement,
-// pas un état, et un abonné qui arrive après coup ne doit pas croire à un appui. La fiche de
-// découverte en fait une entité `event` de Home Assistant, déclencheur d'automatisation.
+// Each press goes to `<root>/listeners/<address>/event`, NOT retained: it is an event, and a late
+// subscriber must not see a press. Discovery makes it a Home Assistant `event` entity.
 //
-// Identifiant d'événement attendu par Home Assistant : il rejette toute valeur absente de la liste
-// `event_types` de la fiche. nullptr = commande non relayée (Sensor, codes inconnus).
+// Home Assistant rejects any value missing from the entry's `event_types`. nullptr = command not
+// relayed (Sensor, unknown codes).
 static const char *listenerEventType(somfy_commands cmd) {
   switch(cmd) {
     case somfy_commands::Up: return "up";
@@ -813,14 +711,12 @@ static const char * const LISTENER_EVENT_TYPES[] = {
   "up", "down", "my", "my_up", "my_down", "up_down", "my_up_down", "prog",
   "sun_flag", "flag", "step_up", "step_down", "toggle", "favorite", "stop"
 };
-// Adresses dont la fiche a réellement été publiée, persistées comme les masques ci-dessus et pour
-// la même raison : une télécommande retirée pendant que MQTT était déconnecté doit voir sa fiche
-// effacée à la connexion suivante. Pas de masque possible, l'adresse tient sur 24 bits : on garde
-// la liste elle-même. Et on n'efface QUE ces adresses-là, jamais un balayage -- les fiches d'un
-// autre boîtier sur le même courtier ne sont pas les nôtres.
+// Addresses whose entry was published, persisted like the masks above (24-bit addresses, so the
+// list itself). Only these are cleared, never a sweep: another device on the same broker owns its
+// own entries.
 static void loadPublishedListeners(uint32_t (&addrs)[SOMFY_MAX_LISTENERS]) {
   memset(addrs, 0x00, sizeof(addrs));
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance: see the invariant at the top of ConfigSettings.h
   pref.begin(MQTT_PUB_NAMESPACE, false);
   if(pref.getBytesLength("listeners") == sizeof(addrs)) pref.getBytes("listeners", addrs, sizeof(addrs));
   pref.end();
@@ -829,13 +725,12 @@ static void storePublishedListeners(const uint32_t (&addrs)[SOMFY_MAX_LISTENERS]
   uint32_t prev[SOMFY_MAX_LISTENERS];
   loadPublishedListeners(prev);
   if(memcmp(prev, addrs, sizeof(prev)) == 0) return;
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance: see the invariant at the top of ConfigSettings.h
   pref.begin(MQTT_PUB_NAMESPACE, false);
   pref.putBytes("listeners", addrs, sizeof(prev));
   pref.end();
 }
-// L'identifiant du boîtier est DANS le topic : deux boîtiers qui entendent la même télécommande
-// publient chacun leur propre fiche, sans s'écraser.
+// The serverId is in the topic so two devices hearing the same remote do not overwrite each other.
 static void listenerDiscoTopic(char *topic, size_t len, uint32_t address) {
   snprintf(topic, len, "%s/event/%s_l%u/config", settings.MQTT.discoTopic, settings.serverId, (unsigned)address);
 }
@@ -852,7 +747,7 @@ void SomfyShadeController::publishListenerEvent(somfy_listener_t *l, int rssi) {
 void SomfyShadeController::publishListenerDisco(somfy_listener_t *l) {
   if(!mqtt.connected() || !settings.MQTT.pubDisco) return;
   char topic[128];
-  char buf[96];   // rootTopic (64) + "/listeners/" + adresse
+  char buf[96];   // rootTopic (64) + "/listeners/" + address
   DynamicJsonDocument doc(1536);
   JsonObject obj = doc.to<JsonObject>();
   snprintf(buf, sizeof(buf), "%s/listeners/%u", settings.MQTT.rootTopic, (unsigned)l->address);
@@ -878,9 +773,8 @@ void SomfyShadeController::unpublishListenerDisco(uint32_t address) {
   listenerDiscoTopic(topic, sizeof(topic), address);
   mqtt.unpublishDisco(topic);
 }
-// Rappelée à la connexion (publish()) et après chaque ajout, renommage ou retrait : efface les
-// fiches des adresses publiées qui ne sont plus écoutées, (re)publie les autres, puis mémorise
-// la liste annoncée. Au plus 14 fiches, et seulement sur action de l'utilisateur ou connexion.
+// Called on connect and after each add, rename or removal: clears entries no longer listened,
+// (re)publishes the others, then stores the announced list.
 void SomfyShadeController::publishListeners() {
   if(!mqtt.connected()) return;
   uint32_t prev[SOMFY_MAX_LISTENERS];

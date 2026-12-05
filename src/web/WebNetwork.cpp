@@ -15,7 +15,7 @@
 #include "MQTT.h"
 #include "FwInfo.h"
 #include "NetManager.h"
-#include "Recovery.h"    // LED_PROFILE_FIXED, LED_PIXEL_ORDER_*
+#include "Recovery.h"
 #include "StatusLed.h"
 #include "WebCommon.h"
 #include "WebNetwork.h"
@@ -30,43 +30,32 @@ extern SomfyShadeController somfy;
 extern ScheduleController schedule;
 
 namespace WebNetwork {
-  // Scan bloquant (WiFi.scanNetworks(false, ...), 2-6s) directement dans le handler, comme
-  // /getReleases pour GitHub (WebSystem.cpp) et comme l'ancienne version WebServer : un seul
-  // appel HTTP, réponse complète immédiate, pas de statut "scanning" à repoller côté JS. Ça bloque
-  // la tâche async_tcp (donc les autres clients HTTP/WebSocket) pendant le scan, mais /scanaps
-  // n'est déclenché que manuellement (page Wifi), un cas rare qui ne justifie pas la complexité
-  // du mode non bloquant (scanNetworks(true, ...) + scanComplete() + polling).
+  // Blocking scan (WiFi.scanNetworks(false, ...), 2-6 s) right in the handler: one HTTP call, full
+  // answer, no "scanning" state to poll. It blocks async_tcp (other HTTP/WebSocket clients) during
+  // the scan, acceptable for a manual action.
   //
-  // Verrou du scan : contrairement à l'ancien WebServer (un seul client traité à la fois via
-  // handleClient()), AsyncWebServer peut exécuter ce handler pour plusieurs requêtes se chevauchant
-  // dans le temps (deux onglets, un bouton "rafraîchir" cliqué pendant qu'un chargement automatique
-  // est déjà en cours, etc.). Sans protection, deux exécutions concurrentes peuvent interférer sur
-  // l'état global du pilote WiFi -- ex: l'une itère WiFi.SSID(i)/RSSI(i) sur un résultat de scan
-  // pendant que l'autre appelle WiFi.scanDelete() ou WiFi.disconnect(false) sur ce même résultat,
-  // ce qui invalide les données lues par la première en plein milieu de sa réponse. Le verrou
-  // sérialise tout le cycle scanNetworks()/lecture résultat/scanDelete() par requête (une requête
-  // concurrente attend donc jusqu'à la fin du scan en cours, comme sous l'ancien WebServer).
+  // Scan lock: AsyncWebServer may run this handler for overlapping requests (two tabs, a refresh
+  // during an automatic load). Unprotected, one run could iterate WiFi.SSID(i)/RSSI(i) while the
+  // other calls WiFi.scanDelete() or WiFi.disconnect(false) on the same results. The lock
+  // serializes scanNetworks()/read/scanDelete() per request.
   //
-  // Ce verrou vit dans NetManager (pas un `static SemaphoreHandle_t` local à ce fichier) : trois
-  // autres acteurs touchent au même état de scan global sans le savoir -- WifiSettings::
-  // ssidExists() appelé par /connectwifi (async_tcp, scan bloquant lui aussi), et
-  // NetManager::loop()/getStrongestAP() sur la tâche principale (scanNetworks asynchrone,
-  // scanComplete, scanDelete). Les quatre s'y réfèrent -- cf. NetManager::lockScan().
+  // The lock lives in NetManager, not in this file: WifiSettings::ssidExists() (called by
+  // /connectwifi on async_tcp, also a blocking scan) and NetManager::loop()/getStrongestAP() on the
+  // main task (async scan, scanComplete, scanDelete) touch the same global scan state. All four go
+  // through NetManager::lockScan().
 
   static void handleScanAps(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
 
-    // Attente illimitée : on est sur async_tcp, dont c'est le rôle d'attendre. Seule la tâche
-    // principale utilise le mode non bloquant (cf. NetManager::lockScan).
+    // Unbounded wait: this is async_tcp, whose job is to wait. Only the main task uses the
+    // non-blocking mode (see NetManager::lockScan).
     net.lockScan();
 
     if(net.softAPOpened) WiFi.disconnect(false);
-    // Temps par canal explicite. La valeur retenue est celle du défaut Arduino, mais c'est un choix
-    // mesuré : la raccourcir RALENTIT cette route au lieu de l'accélérer -- cf. le A/B chiffré sur
-    // WIFI_SCAN_MS_PER_CHAN_INVENTORY dans NetManager.h. Le vrai problème de cette route n'est pas
-    // sa durée mais le fait qu'elle gèle le service HTTP entier pendant qu'elle tourne (2,92 s
-    // mesurés pour une requête concurrente) -- reste à corriger.
+    // Explicit per-channel time, equal to the Arduino default: shortening it SLOWS this route down
+    // (see WIFI_SCAN_MS_PER_CHAN_INVENTORY in NetManager.h). The open problem is that the scan
+    // freezes the whole HTTP service while it runs (2.92 s measured for a concurrent request).
     int16_t n = WiFi.scanNetworks(false, true, false, WIFI_SCAN_MS_PER_CHAN_INVENTORY);
 
     DBG_PRINT("Scanned ");
@@ -77,19 +66,15 @@ namespace WebNetwork {
     resp.beginObject();
     resp.beginObject("connected");
     resp.addElem("name", settings.WIFI.ssid);
-    // JAMAIS la passphrase en clair. Cette route la renvoyait telle quelle, à rebours du masquage
-    // appliqué partout ailleurs (WifiSettings::toJSON ne publie que `hasPassphrase`) -- et comme
-    // checkAuth() laisse tout passer tant que Security.type vaut None (défaut d'usine), le mot de
-    // passe du réseau domestique était lisible par n'importe qui sur le LAN, et par n'importe quel
-    // site web sur les builds qui activaient ENABLE_DEV_CORS. Aucun consommateur côté client : le
-    // formulaire Wi-Fi repart de ses propres champs de saisie (cf. 50-wifi.js), jamais de ce champ.
+    // NEVER the passphrase in clear: checkAuth() lets everything through while Security.type is
+    // None (factory default), so anyone on the LAN could read it. The Wi-Fi form never reads it.
     resp.addElem("hasPassphrase", strlen(settings.WIFI.passphrase) > 0);
     resp.addElem("strength", (int32_t)WiFi.RSSI());
     resp.addElem("channel", (int32_t)WiFi.channel());
     resp.endObject();
     resp.beginArray("accessPoints");
     for(int i = 0; i < n; ++i) {
-      if(WiFi.SSID(i).length() == 0 || WiFi.RSSI(i) < -95) continue; // Ignore hidden and weak networks that we cannot connect to anyway.
+      if(WiFi.SSID(i).length() == 0 || WiFi.RSSI(i) < -95) continue; // Hidden or too weak to connect to.
       resp.beginObject();
       resp.addElem("name", WiFi.SSID(i).c_str());
       resp.addElem("channel", (int32_t)WiFi.channel(i));
@@ -100,23 +85,19 @@ namespace WebNetwork {
     resp.endArray();
     resp.endObject();
     resp.endResponse();
-    // Libère les résultats : un prochain appel à /scanaps déclenchera un scan frais plutôt que de
-    // resservir indéfiniment ce même résultat (comportement équivalent à l'ancienne version
-    // WebServer&, qui refaisait un scan bloquant complet à chaque appel). Toujours sous le mutex :
-    // une requête concurrente ne doit pas pouvoir lire ces résultats après leur libération.
+    // Free the results so the next /scanaps runs a fresh scan. Still under the lock: a concurrent
+    // request must not read these results after they are freed.
     WiFi.scanDelete();
     net.unlockScan();
-    // Relevé de pile async_tcp : ce handler est probablement le chemin le plus profond de toute la
-    // tâche (WiFi.scanNetworks() descend dans la pile WiFi depuis async_tcp). Cf.
-    // ConfigSettings::reportAsyncTcpStackLow() et le commentaire de CONFIG_ASYNC_TCP_STACK_SIZE
-    // dans platformio.ini.
+    // async_tcp stack watermark: probably the deepest path of that task (WiFi.scanNetworks() goes
+    // down the Wi-Fi stack). See ConfigSettings::reportAsyncTcpStackLow() and
+    // CONFIG_ASYNC_TCP_STACK_SIZE in platformio.ini.
     ConfigSettings::reportAsyncTcpStackLow("/scanaps");
   }
 
-  // Format #rrggbb strict, pour les couleurs du témoin LED. accentColor, juste à côté, n'est pas
-  // validée : une valeur fantaisiste n'y produit qu'une teinte d'interface inattendue. Ici une
-  // chaîne illisible donnerait un témoin NOIR en silence (cf. parseLedColor, StatusLed.cpp), ce qui
-  // ressemble à une LED en panne -- un refus explicite vaut mieux qu'un diagnostic à faire.
+  // Strict #rrggbb for the status LED colors. accentColor is not validated (a bad value only gives
+  // an unexpected UI tint), but an unreadable string here silently gives a BLACK LED (see
+  // parseLedColor, StatusLed.cpp), which looks like a broken LED: refuse it explicitly.
   static bool isHexColor(const char *s) {
     if(!s || *s != '#') return false;
     for(uint8_t i = 1; i <= 6; i++)
@@ -177,8 +158,8 @@ namespace WebNetwork {
       JsonObject obj = doc.as<JsonObject>();
       WebRequestMethodComposite method = request->method();
       if (method == AsyncHttp::POST || method == AsyncHttp::PUT) {
-        // Le nom d'hôte appartient à /setNetwork (validé, appliqué au réseau) : retiré ici pour que
-        // fromJSON() ne le pose pas par un second chemin sans contrôle.
+        // The host name belongs to /setNetwork (validated, applied to the network): removed here so
+        // fromJSON() does not set it through a second, unchecked path.
         obj.remove("hostname");
         if(obj.containsKey("ledPin")) {
           int ledPin = obj["ledPin"].as<int>();
@@ -195,8 +176,7 @@ namespace WebNetwork {
             String msg = "{\"status\":\"ERROR\",\"code\":\"LED_PIN_IN_USE\",\"pin\":";
             msg += ledPin;
             msg += ",\"owner\":\"";
-            // Le nom d'un equipement est saisi par l'utilisateur : sans echappement, un guillemet
-            // rendait ce corps illisible et l'erreur incomprehensible (cf. jsonEscape, Utils.h).
+            // The device name is user input: escape it or a quote breaks this body.
             msg += jsonEscape(owner ? owner : "");
             msg += "\",\"desc\":\"GPIO already assigned.\"}";
             request->send(400, "application/json", msg);
@@ -211,9 +191,8 @@ namespace WebNetwork {
             return;
           }
         }
-        // La couleur ne concerne qu'une LED adressable, qu'aucun boîtier n'embarque : le profil
-        // figé la refuse comme il refuse ledPin, plutôt que d'accepter un réglage qui n'aurait
-        // aucun effet visible.
+        // The color only applies to an addressable LED, which no box has: the fixed profile refuses
+        // it like ledPin rather than accept a setting with no visible effect.
         if(obj.containsKey("ledColorActivity")) {
           #if LED_PROFILE_FIXED
           webServer.sendError(request, 400, "The status LED is wired in hardware on this device.", "LED_PIN_FIXED");
@@ -238,10 +217,8 @@ namespace WebNetwork {
         }
         if(obj.containsKey("geoLat")) {
           float geoLat = obj["geoLat"].as<float>();
-          // 99.0 = sentinelle "position non configurée" (cf. ConfigSettings.h, hasGeoPosition()),
-          // volontairement hors de la plage valide -- c'est la valeur envoyée par le bouton
-          // "Effacer" (btnGeoClear, cf. index.js) et ne doit pas être rejetée comme une latitude
-          // invalide.
+          // 99.0 = "position not set" sentinel (ConfigSettings.h, hasGeoPosition()), deliberately
+          // out of range: the UI sends it to clear the position, it must not be rejected.
           if(geoLat != 99.0f && (geoLat < -90.0f || geoLat > 90.0f)) {
             webServer.sendError(request, 400, "Latitude must be between -90 and 90.", "GEO_LAT_INVALID");
             return;
@@ -254,15 +231,13 @@ namespace WebNetwork {
             return;
           }
         }
-        // Cette liste doit couvrir TOUTES les clés que ConfigSettings::fromJSON() sait traiter,
-        // sinon un corps ne contenant qu'une clé absente d'ici est ignoré en silence -- avec un
-        // 200 « Successfully set General Settings » pour couronner le tout. L'interface ne le
-        // verrait pas : elle poste toujours le panneau entier ; seul un client REST ciblé sur une
-        // seule clé tomberait dessus.
-        // `hostname`, `connType` et `language`, également lues par fromJSON(), sont VOLONTAIREMENT
-        // absentes : elles ont des routes dédiées (/setNetwork, /setLang) qui font davantage que
-        // poser le champ -- contrôle et application du nom au réseau, reconfiguration de
-        // l'interface réseau, validation du code langue et purge de pendingLang.
+        // This list must cover EVERY key ConfigSettings::fromJSON() handles, or a body holding only
+        // a missing key is silently ignored with a 200 (the UI always posts the whole panel; a REST
+        // client setting a single key would hit it).
+        // `hostname`, `connType` and `language`, also read by fromJSON(), are DELIBERATELY absent:
+        // their dedicated routes (/setNetwork, /setLang) do more than set the field (host name
+        // check and network update, network interface reconfiguration, language code check and
+        // pendingLang purge).
         if (obj.containsKey("ssdpBroadcast") || obj.containsKey("checkForUpdate") || obj.containsKey("enableDebugLogs")
             || obj.containsKey("ledPin") || obj.containsKey("ledActiveLow") || obj.containsKey("ledRfBlink")
             || obj.containsKey("ledAddressable")
@@ -283,12 +258,9 @@ namespace WebNetwork {
              || obj.containsKey("ledColorActivity")
              || obj.containsKey("ledColorOrder")) statusLed.reconfigure();
         }
-        // NTPSettings::fromJSON traite `ntpServer` ET `posixZone` (cf. ConfigSettings.cpp) : la
-        // condition ci-dessous doit tester les DEUX avec un OU, jamais `ntpServer` seul -- sinon un
-        // corps ne portant que le fuseau horaire n'entrerait jamais dans la branche, le changement
-        // serait perdu, et la route répondrait quand même 200. L'interface masque ce piège en
-        // postant toujours les deux champs ensemble (`data-bind="general.posixZone"` et
-        // `general.ntpServer` appartiennent au même panneau, cf. index.html).
+        // NTPSettings::fromJSON handles `ntpServer` AND `posixZone` (ConfigSettings.cpp): test BOTH
+        // with an OR, or a body carrying only the time zone is lost while the route answers 200.
+        // The UI hides this by always posting both fields together.
         if (obj.containsKey("ntpServer") || obj.containsKey("posixZone")) {
           settings.NTP.fromJSON(obj);
           settings.NTP.save();
@@ -316,8 +288,8 @@ namespace WebNetwork {
       JsonObject obj = doc.as<JsonObject>();
       WebRequestMethodComposite method = request->method();
       if (method == AsyncHttp::POST || method == AsyncHttp::PUT) {
-        // Contrôlé avant toute écriture : un refus ne doit rien laisser à moitié enregistré.
-        // parseValueString() couperait sans prévenir au-delà de 31 caractères (char hostname[32]).
+        // Checked before any write: a refusal must leave nothing half saved. parseValueString()
+        // would silently cut past 31 characters (char hostname[32]).
         const char *host = obj.containsKey("hostname") ? (obj["hostname"] | "") : nullptr;
         if(host) {
           size_t n = strlen(host);
@@ -332,7 +304,7 @@ namespace WebNetwork {
           }
         }
         bool reboot = false;
-        // Enregistré avant le type de connexion : un redémarrage programmé plus bas le reprend.
+        // Saved before the connection type: a reboot scheduled below picks it up.
         if(host && strcmp(host, settings.hostname) != 0) {
           strlcpy(settings.hostname, host, sizeof(settings.hostname));
           settings.save();
@@ -345,14 +317,11 @@ namespace WebNetwork {
         }
         if(obj.containsKey("wifi")) {
           JsonObject objWifi = obj["wifi"];
-          // Refus explicite d'un mot de passe de point d'accès hors bornes WPA2 (8-63).
-          // WifiSettings::fromJSON écarte déjà la valeur, mais EN SILENCE : l'appelant recevait
-          // un 200 et croyait le changement appliqué alors que l'appareil avait gardé l'ancien
-          // mot de passe. L'interface borne déjà sa saisie (cf. Wifi.saveAPPassword), mais elle
-          // n'est pas le seul client de cette route -- un script ou une intégration tierce y
-          // accède directement. Vide = inchangé, le client ne recevant jamais l'existant ; pour
-          // OUVRIR le point d'accès, c'est `apPasswordClear: true` qu'il faut envoyer (traité par
-          // WifiSettings::fromJSON, et sans longueur à contrôler ici).
+          // Explicit refusal of an access point password outside WPA2 bounds (8-63):
+          // WifiSettings::fromJSON drops it SILENTLY, so a caller other than the UI would get a 200
+          // with the old password kept. Empty = unchanged (the client never receives the current
+          // one); to OPEN the access point, send `apPasswordClear: true` (handled by
+          // WifiSettings::fromJSON, no length to check here).
           if(objWifi.containsKey("apPassword")) {
             size_t apLen = strlen(objWifi["apPassword"] | "");
             if(apLen > 0 && (apLen < 8 || apLen > 63)) {
@@ -434,9 +403,6 @@ namespace WebNetwork {
         String passphrase = "";
         jget(obj, "ssid", ssid);
         jget(obj, "passphrase", passphrase);
-        // Corrigé par rapport à la version WebServer& d'origine : "bool reboot;" y était déclarée
-        // sans initialisation -- si ni le ssid ni la passphrase ne changeaient, la variable restait
-        // lue non initialisée (comportement indéterminé) dans le "if(reboot)" plus bas.
         bool reboot = false;
         if (ssid.compareTo(settings.WIFI.ssid) != 0) reboot = true;
         if (passphrase.compareTo(settings.WIFI.passphrase) != 0) reboot = true;
@@ -448,9 +414,7 @@ namespace WebNetwork {
           SETCHARPROP(settings.WIFI.passphrase, passphrase.c_str(), sizeof(settings.WIFI.passphrase));
           settings.WIFI.save();
           TRACE_ONLY(settings.WIFI.print());
-          // 200, pas 201 : les clients JS génériques (putJSONSync) traitent tout code != 200 comme
-          // une erreur -- un 201 sur ce chemin de succès serait donc confondu avec une erreur, la
-          // seule différence visible étant le corps de la réponse.
+          // 200, not 201: the generic JS clients (putJSONSync) treat any code != 200 as an error.
           request->send(200, _encoding_json, "{\"status\":\"OK\",\"desc\":\"Successfully set server connection\"}");
           if (reboot) {
             DBG_PRINTLN("Rebooting ESP for new WiFi settings...");
@@ -472,9 +436,8 @@ namespace WebNetwork {
     resp.beginResponse(request);
     resp.beginObject();
     resp.addElem("fwVersion", settings.fwVersion.name);
-    // Jeton matériel du nom d'asset, calculé par le firmware et NON plus reconstitué par
-    // l'interface : sa table de correspondance puce -> suffixe avait divergé de celle du firmware
-    // (le C6 y manquait, cf. FwInfo::boardToken).
+    // Hardware token of the asset name, computed by the firmware (FwInfo::boardToken) so the UI
+    // does not keep its own chip -> suffix table.
     char assetDevice[40];
     FwInfo::boardToken(assetDevice, sizeof(assetDevice));
     resp.addElem("assetDevice", assetDevice);
@@ -521,19 +484,17 @@ namespace WebNetwork {
       DBG_PRINT(F("HTTP Method: "));
       DBG_PRINTLN(request->method());
       if (method == AsyncHttp::POST || method == AsyncHttp::PUT) {
-        // Topic racine contrôlé ici, avant le moindre effet de bord. fromJSON() refuse la même
-        // chose plus bas et fait autorité, mais le balayage des fiches de découverte qui suit ne
-        // doit pas avoir lieu pour une charge utile qui sera de toute façon rejetée.
+        // Root topic checked here, before any side effect. fromJSON() refuses the same thing below
+        // and is authoritative, but the discovery sweep that follows must not run for a payload
+        // that will be rejected anyway.
         if(obj.containsKey("rootTopic") && !MQTTSettings::isValidRootTopic(obj["rootTopic"] | "")) {
           webServer.sendError(request, 400, "Invalid MQTT root topic");
           return;
         }
-        // Fiches de découverte Home Assistant retirées AVANT d'appliquer les nouveaux réglages :
-        // c'est le seul instant où MQTT est encore connecté ET où pubDisco/discoTopic désignent
-        // encore les fiches réellement publiées. Une fois fromJSON() passé, le firmware n'a plus
-        // aucun moyen de nommer ce qu'il avait publié -- les fiches resteraient retenues chez le
-        // courtier et Home Assistant garderait indéfiniment des entités pour un appareil qui ne
-        // se déclare plus.
+        // Home Assistant discovery entries removed BEFORE applying the new settings: it is the only
+        // moment MQTT is still connected AND pubDisco/discoTopic still name the published entries.
+        // After fromJSON() the firmware can no longer name them: they would stay retained on the
+        // broker and HA would keep entities for a device that no longer announces itself.
         const char *newDiscoTopic = obj["discoTopic"] | settings.MQTT.discoTopic;
         const bool discoTurnedOff = obj.containsKey("pubDisco") && !obj["pubDisco"].as<bool>();
         if(discoTurnedOff || strcmp(newDiscoTopic, settings.MQTT.discoTopic) != 0) {
@@ -545,10 +506,9 @@ namespace WebNetwork {
           return;
         }
         mqtt.disconnect();
-        // Retour de save() enfin regardé : une écriture NVS peut échouer (cf. l'invariant n°2 en
-        // tête de ConfigSettings.h). Répondre 200 sur un enregistrement perdu, c'est exactement ce
-        // qui rendait le défaut indiagnosticable -- l'utilisateur voyait un succès et retrouvait
-        // ses anciens réglages au redémarrage suivant.
+        // save() result checked: an NVS write can fail (see the NVS invariants in
+        // ConfigSettings.h). Answering 200 on a lost save shows success while the old settings
+        // come back on the next reboot.
         if(!settings.MQTT.save()) {
           webServer.sendError(request, 500, "Settings could not be saved to NVS.");
           return;

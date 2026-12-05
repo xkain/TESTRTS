@@ -5,12 +5,10 @@
 #include <Arduino.h>
 #include "Somfy.h"
 
-// Pilotage GPIO direct des équipements câblés en relais (radio_proto::GP_Relay, deux boutons Up/Down)
-// ou en "faux télécommande" (GP_Remote, trois boutons Up/Down/My) -- une alternative filaire au
-// RTS pour des moteurs qui n'ont pas de récepteur radio. setGPIOs() maintient l'état des broches
-// en continu (rappelée depuis checkMovement()), triggerGPIOs() réagit à une commande ponctuelle.
-// somfyPinInUse() centralise la vérification anti-collision de broche (radio + tous les équipements
-// GPIO), utilisée par la validation de config des équipements et par StatusLed.
+// Direct GPIO drive for wired devices: relay outputs (GP_Relay, Up/Down) or a wired remote
+// (GP_Remote, Up/Down/My). setGPIOs() holds the pin state on every controller loop pass,
+// triggerGPIOs() reacts to a single command. somfyPinInUse() is the shared pin-collision check
+// (radio + GPIO devices) used by the radio, network and status LED pin validation.
 
 extern SomfyShadeController somfy;
 extern ConfigSettings settings;
@@ -142,8 +140,8 @@ void SomfyShade::triggerGPIOs(somfy_frame_t &frame) {
 }
 bool somfyPinInUse(int8_t pin, const char **owner, bool includeRadio) {
   if(pin < 0) return false;
-  // Broches de la radio : elles sont configurées même quand le transceiver est désactivé, et les
-  // écraser casserait l'émission sans qu'aucun message ne le signale.
+  // Radio pins are configured even when the transceiver is disabled; reusing one would silently
+  // break transmission.
   if(includeRadio) {
     const transceiver_config_t &cfg = somfy.transceiver.config;
     if(pin == (int8_t)cfg.SCKPin)  { if(owner) *owner = "SCK";  return true; }
@@ -153,8 +151,8 @@ bool somfyPinInUse(int8_t pin, const char **owner, bool includeRadio) {
     if(pin == (int8_t)cfg.TXPin)   { if(owner) *owner = "TX";   return true; }
     if(pin == (int8_t)cfg.RXPin)   { if(owner) *owner = "RX";   return true; }
   }
-  // Relais d'équipements : seuls les équipements pilotés en direct (GPIO) réservent réellement des broches ;
-  // pour les autres, gpioUp/Down/My gardent une valeur par défaut jamais appliquée en sortie.
+  // Only GPIO-driven devices really own pins; for the others gpioUp/Down/My hold a default value
+  // that is never driven.
   for(uint8_t i = 0; i < SOMFY_MAX_SHADES; i++) {
     SomfyShade *shade = &somfy.shades[i];
     if(shade->getShadeId() == 255) continue;

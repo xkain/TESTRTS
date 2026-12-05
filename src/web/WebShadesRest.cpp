@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2023 Robert Strouse <https://github.com/rstrouse>
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-#include <memory>            // std::make_shared -- état de la réponse chunked de /shades
+#include <memory>            // std::make_shared: state of the chunked /shades and /groups responses
 #include "ConfigSettings.h"
 #include "somfy/Somfy.h"
 #include "Schedule.h"
@@ -34,24 +34,22 @@ namespace WebShadesRest {
     }
     else {
       request->send(404, _encoding_text, _response_404);
-      return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+      return;
     }
   }
 
-  // --- Sérialisation chunked de /shades ---
-  // Cf. WebChunkedJson.h. Cette route est typiquement interrogée à intervalle régulier par une
-  // intégration externe (Home Assistant) : une version bufferisée reprendrait le coin de 16 Ko à
-  // chaque sondage, avec à chaque fois une occasion d'échouer une petite allocation permanente au
-  // milieu de la région. Réponse plate (un simple tableau d'équipements), donc machine à états
-  // minimale.
+  // --- Chunked serialization of /shades ---
+  // See WebChunkedJson.h. Home Assistant polls this route: a buffered version would take the 16 KB
+  // block on every poll, each time a chance to strand a small permanent allocation in the middle.
+  // Flat response (an array of devices), hence a minimal state machine.
   enum shades_phase_t : uint8_t { SH_OPEN = 0, SH_ITEMS, SH_DONE };
   struct ShadesChunkState {
     ChunkedJsonEmitter em;
     uint8_t phase = SH_OPEN;
     uint8_t idx = 0;
     bool firstItem = true;
-    // Décidé à la RÉCEPTION de la requête et figé ici : la réponse chunked s'étale sur plusieurs
-    // cycles d'ACK, et `request` n'est plus consultable pendant l'émission.
+    // Decided when the request ARRIVES and frozen here: the chunked response spans several ACK
+    // cycles and `request` cannot be read while it is sent.
     bool secrets = true;
     uint8_t shades[SOMFY_MAX_SHADES]; uint8_t nShades = 0;
   };
@@ -77,11 +75,10 @@ namespace WebShadesRest {
       default:
         return false;
     }
-    // Élément tronqué : il n'est pas expédié (même filet que dans WebSystem.cpp). Réponse PLATE en
-    // revanche, donc aucun endroit où poser le drapeau `truncated` de /controller : on s'arrête ici
-    // sans refermer le tableau. Le document devient inanalysable, et c'est le choix voulu -- cette
-    // route alimente une intégration domotique, pour qui une liste d'équipements amputée en silence
-    // est pire qu'une erreur franche : un équipement manquant y passe pour un équipement supprimé.
+    // A truncated item is not sent (same guard as WebSystem.cpp). The response is FLAT, so there is
+    // no place for the `truncated` flag of /controller: stop without closing the array. The document
+    // becomes unparsable on purpose: for a home automation integration a silently shortened list is
+    // worse than an error, since a missing device looks like a deleted one.
     if(!st->em.endItem()) {
       Serial.printf("[CHUNKED] /shades: item truncated (%u-byte buffer exceeded), response cut short\n",
         (unsigned)CHUNKED_ITEM_BUF);
@@ -98,14 +95,11 @@ namespace WebShadesRest {
     if (method == AsyncHttp::POST || method == AsyncHttp::GET) {
       if(webServer.refuseIfLowMemory(request)) return;
       auto st = std::make_shared<ShadesChunkState>();
-      // Adresse de télécommande et code tournant ne sortent qu'avec une authentification de niveau
-      // CONFIG. La route elle-même reste au niveau `false`, comme avant : ce sont les SECRETS qui
-      // montent d'un cran, pas l'accès. Sans cela, le mode « config seule » -- où
-      // checkAuth(request, false) passe sans clé -- servirait le couple qui permet de forger une
-      // trame RTS à n'importe qui sur le réseau local, le même risque que sur /discovery (cf.
-      // ci-dessous). Même modèle que le fork actif du projet.
+      // Remote address and rolling code are only sent with CONFIG-level auth; the route itself
+      // stays at level `false`. Otherwise "config only" mode, where checkAuth(request, false) passes
+      // without a key, would give anyone on the LAN what is needed to forge an RTS frame.
       st->secrets = webServer.checkAuth(request, true);
-      // Même filtre de sentinelle que SomfyShadeController::toJSONShades.
+      // Same sentinel filter as SomfyShadeController::toJSONShades.
       for(uint8_t i = 0; i < SOMFY_MAX_SHADES; i++)
         if(somfy.shades[i].getShadeId() != 255) st->shades[st->nShades++] = i;
 
@@ -127,23 +121,23 @@ namespace WebShadesRest {
     }
     else {
       request->send(404, _encoding_text, _response_404);
-      return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+      return;
     }
   }
 
-  // --- Sérialisation chunked de /groups ---
-  // Un groupe plein ne tient pas dans le tampon d'élément (~6,9 Ko, cf. WebChunkedJson.h) : en-tête
-  // puis une référence d'équipement par élément, comme CTL_GROUPS dans WebSystem.cpp. Bufferisée,
-  // cette route faisait redémarrer l'appareil par TASK_WDT à 14 groupes de 30 liés (banc, 21/11/2026).
+  // --- Chunked serialization of /groups ---
+  // A full group (~6.9 KB) does not fit in the item buffer (see WebChunkedJson.h): header, then one
+  // device reference per item, like CTL_GROUPS in WebSystem.cpp. Buffered, this route triggered a
+  // TASK_WDT reboot with many full groups.
   enum groups_phase_t : uint8_t { GR_OPEN = 0, GR_HEAD, GR_SHADES, GR_CLOSE, GR_END, GR_DONE };
   struct GroupsChunkState {
     ChunkedJsonEmitter em;
     uint8_t phase = GR_OPEN;
-    uint8_t idx = 0;      // groupe courant dans groups[]
-    uint8_t gshade = 0;   // emplacement courant de linkedShades[]
+    uint8_t idx = 0;      // current group in groups[]
+    uint8_t gshade = 0;   // current slot in linkedShades[]
     bool firstItem = true;
     bool firstShade = true;
-    bool secrets = true;  // figé à la réception, comme pour /shades
+    bool secrets = true;  // frozen on arrival, as for /shades
     uint8_t groups[SOMFY_MAX_GROUPS]; uint8_t nGroups = 0;
   };
 
@@ -158,7 +152,7 @@ namespace WebShadesRest {
         JsonFormatter *j = st->em.beginItem(!st->firstItem);
         j->beginObject();
         group.toJSONHead(*j, st->secrets);
-        // L'objet du groupe et son tableau restent ouverts jusqu'à GR_CLOSE.
+        // The group object and its array stay open until GR_CLOSE.
         st->em.appendRaw(",\"linkedShades\":[");
         st->phase = GR_SHADES; st->gshade = 0; st->firstShade = true;
         break;
@@ -166,7 +160,7 @@ namespace WebShadesRest {
       case GR_SHADES: {
         SomfyGroup &group = somfy.groups[st->groups[st->idx]];
         if(st->gshade >= SOMFY_MAX_GROUPED_SHADES) { st->phase = GR_CLOSE; return true; }
-        // Emplacement vide ou orphelin : rien à émettre, on rend la main sans passer par endItem().
+        // Empty or orphan slot: nothing to emit, return without going through endItem().
         uint8_t shadeId = group.linkedShades[st->gshade++];
         SomfyShade *shade = (shadeId > 0 && shadeId < 255) ? somfy.getShadeById(shadeId) : nullptr;
         if(!shade) return true;
@@ -189,7 +183,7 @@ namespace WebShadesRest {
       default:
         return false;
     }
-    // Même filet que /shades : un élément tronqué n'est pas expédié et la réponse s'arrête là.
+    // Same guard as /shades: a truncated item is not sent and the response stops there.
     if(!st->em.endItem()) {
       Serial.printf("[CHUNKED] /groups: item truncated (%u-byte buffer exceeded), response cut short\n",
         (unsigned)CHUNKED_ITEM_BUF);
@@ -206,7 +200,7 @@ namespace WebShadesRest {
     if (method == AsyncHttp::POST || method == AsyncHttp::GET) {
       if(webServer.refuseIfLowMemory(request)) return;
       auto st = std::make_shared<GroupsChunkState>();
-      st->secrets = webServer.checkAuth(request, true); // cf. /shades
+      st->secrets = webServer.checkAuth(request, true); // see /shades
       for(uint8_t i = 0; i < SOMFY_MAX_GROUPS; i++)
         if(somfy.groups[i].getGroupId() != 255) st->groups[st->nGroups++] = i;
 
@@ -228,7 +222,7 @@ namespace WebShadesRest {
     }
     else {
       request->send(404, _encoding_text, _response_404);
-      return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+      return;
     }
   }
 
@@ -246,7 +240,7 @@ namespace WebShadesRest {
     }
     else {
       request->send(404, _encoding_text, _response_404);
-      return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+      return;
     }
   }
 
@@ -278,7 +272,7 @@ namespace WebShadesRest {
     }
     else {
       webServer.rejectMethod(request);
-      return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+      return;
     }
   }
 
@@ -300,7 +294,7 @@ namespace WebShadesRest {
         }
         else {
           webServer.sendError(request, 500, "Room Id not found.");
-          return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+          return;
         }
       }
       else {
@@ -321,17 +315,8 @@ namespace WebShadesRest {
           if (obj.containsKey("roomId")) {
             SomfyRoom* room = somfy.getRoomById(obj["roomId"]);
             if (room) {
-              // SomfyRoom::fromJSON renvoie un BOOL (`true` = accepté, cf. SomfySerialize.cpp) : le
-              // résultat doit donc être testé comme tel, pas rangé dans un `uint8_t err` testé
-              // contre 0, ce qui lirait la convention à l'envers -- `true` deviendrait err=1, la
-              // branche d'échec partirait, et cette route répondrait systématiquement 500
-              // « Data Error » SANS jamais appeler room->save(), perdant réellement la
-              // modification. Le cas inverse (fromJSON refusant l'objet) serait rapporté comme un
-              // succès ; il ne se produit pas aujourd'hui, cette fonction n'ayant aucun chemin
-              // d'échec, mais la lecture resterait fausse.
-              // Le booléen est maintenant testé pour ce qu'il est, sans variable intermédiaire.
-              // L'interface n'était pas touchée : elle passe par /saveRoom (cf. 70-somfy.js) ;
-              // c'est /room, la route REST, qui était inutilisable.
+              // SomfyRoom::fromJSON returns a BOOL (true = accepted), unlike the int8_t error codes
+              // of SomfyShade/SomfyGroup::fromJSON.
               if(room->fromJSON(obj)) {
                 room->save();
                 JsonAsyncResponse resp;
@@ -347,18 +332,18 @@ namespace WebShadesRest {
             }
             else {
               webServer.sendError(request, 500, "Room Id not found.");
-              return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+              return;
             }
           }
           else {
             webServer.sendError(request, 500, "No room id was supplied.");
-            return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+            return;
           }
         }
       }
       else {
         webServer.sendError(request, 500, "No room object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
     }
     else
@@ -383,7 +368,7 @@ namespace WebShadesRest {
         }
         else {
           webServer.sendError(request, 500, "Shade Id not found.");
-          return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+          return;
         }
       }
       else {
@@ -404,11 +389,7 @@ namespace WebShadesRest {
           if (obj.containsKey("shadeId")) {
             SomfyShade* shade = somfy.getShadeById(obj["shadeId"]);
             if (shade) {
-              // int8_t et non uint8_t : c'est le type que SomfyShade::fromJSON déclare, et ses
-              // codes d'erreur sont NÉGATIFS. Rangés dans un uint8_t ils restaient non nuls -- la
-              // branche d'échec partait donc bien -- mais le `"code":%d` renvoyé au client était
-              // le complément à deux (un -5 s'affichait 251), donc inexploitable pour diagnostiquer.
-              // Aligné sur handleSaveShade plus bas, qui utilise déjà le bon type.
+              // int8_t: SomfyShade::fromJSON error codes are NEGATIVE and are sent as "code":%d.
               int8_t err = shade->fromJSON(obj);
               if(err == 0) {
                 shade->save();
@@ -426,18 +407,18 @@ namespace WebShadesRest {
             }
             else {
               webServer.sendError(request, 500, "Shade Id not found.");
-              return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+              return;
             }
           }
           else {
             webServer.sendError(request, 500, "No shade id was supplied.");
-            return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+            return;
           }
         }
       }
       else {
         webServer.sendError(request, 500, "No shade object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
     }
     else
@@ -462,7 +443,7 @@ namespace WebShadesRest {
         }
         else {
           webServer.sendError(request, 500, "Group Id not found.");
-          return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+          return;
         }
       }
       else {
@@ -483,7 +464,6 @@ namespace WebShadesRest {
           if (obj.containsKey("groupId")) {
             SomfyGroup* group = somfy.getGroupById(obj["groupId"]);
             if (group) {
-              // Le retour de fromJSON était jeté : un groupe n'avait aucune validation firmware.
               int8_t err = group->fromJSON(obj);
               if(err == 0) {
                 group->save();
@@ -501,18 +481,18 @@ namespace WebShadesRest {
             }
             else {
               webServer.sendError(request, 500, "Group Id not found.");
-              return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+              return;
             }
           }
           else {
             webServer.sendError(request, 500, "No group id was supplied.");
-            return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+            return;
           }
         }
       }
       else {
         webServer.sendError(request, 500, "No group object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
     }
     else
@@ -640,7 +620,7 @@ namespace WebShadesRest {
           int8_t derr = 0;
           shade = somfy.addShade(obj, derr);
           if (!shade) {
-            // Erreur de DONNÉES : même forme que handleSaveShade, pour que le code atteigne le client.
+            // DATA error: same shape as handleSaveShade, so the code reaches the client.
             if (derr != 0) {
               snprintf(g_content, sizeof(g_content), "{\"status\":\"DATA\",\"desc\":\"Data Error.\", \"code\":%d}", derr);
               request->send(500, _encoding_json, g_content);
@@ -792,7 +772,7 @@ namespace WebShadesRest {
         }
         else {
           webServer.sendError(request, 500, "Group Id not found.");
-          return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+          return;
         }
       }
       else {
@@ -830,18 +810,18 @@ namespace WebShadesRest {
             }
             else {
               webServer.sendError(request, 500, "Room Id not found.");
-              return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+              return;
             }
           }
           else {
             webServer.sendError(request, 500, "No room id was supplied.");
-            return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+            return;
           }
         }
       }
       else {
         webServer.sendError(request, 500, "No room object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
     }
   }
@@ -881,18 +861,18 @@ namespace WebShadesRest {
             }
             else {
               webServer.sendError(request, 500, "Shade Id not found.");
-              return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+              return;
             }
           }
           else {
             webServer.sendError(request, 500, "No shade id was supplied.");
-            return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+            return;
           }
         }
       }
       else {
         webServer.sendError(request, 500, "No shade object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
     }
   }
@@ -915,7 +895,6 @@ namespace WebShadesRest {
           if (obj.containsKey("groupId")) {
             SomfyGroup* group = somfy.getGroupById(obj["groupId"]);
             if (group) {
-              // Le retour de fromJSON était jeté : un groupe n'avait aucune validation firmware.
               int8_t err = group->fromJSON(obj);
               if(err == 0) {
                 group->save();
@@ -933,18 +912,18 @@ namespace WebShadesRest {
             }
             else {
               webServer.sendError(request, 500, "Group Id not found.");
-              return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+              return;
             }
           }
           else {
             webServer.sendError(request, 500, "No group id was supplied.");
-            return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+            return;
           }
         }
       }
       else {
         webServer.sendError(request, 500, "No group object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
     }
   }
@@ -965,11 +944,10 @@ namespace WebShadesRest {
         else {
           JsonObject obj = doc.as<JsonObject>();
           if (obj.containsKey("id")) {
-            // Verrouillé le temps de lire+muter le ScheduleRule ET de le committer : sans ça,
-            // checkSchedules()/checkVerifications() (tâche Arduino, toutes les ~5-30s) peuvent lire
-            // la règle à mi-chemin entre deux champs mutés par fromJSON() (ex: timeRef déjà écrit,
-            // sunOffset pas encore), ou commit() peut écrire schedules.cfg en même temps que le
-            // commit() explicite ci-dessous -- cf. le verrou déjà en place dans ScheduleController.
+            // Locked while reading, mutating AND committing the ScheduleRule: otherwise
+            // checkSchedules()/checkVerifications() (loopTask, every ~5-30 s) could read the rule
+            // halfway through fromJSON() (e.g. timeRef written, sunOffset not yet), or commit() could
+            // write schedules.cfg at the same time as the explicit commit() below.
             schedule.lock();
             ScheduleRule *rule = schedule.getScheduleById(obj["id"]);
             if (rule) {
@@ -999,13 +977,13 @@ namespace WebShadesRest {
           }
           else {
             webServer.sendError(request, 500, "No schedule id was supplied.");
-            return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+            return;
           }
         }
       }
       else {
         webServer.sendError(request, 500, "No schedule object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
     }
   }
@@ -1056,7 +1034,7 @@ namespace WebShadesRest {
       }
       else {
         webServer.sendError(request, 500, "No linking object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
     }
   }
@@ -1106,7 +1084,7 @@ namespace WebShadesRest {
       }
       else {
         webServer.sendError(request, 500, "No unlinking object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
     }
   }
@@ -1133,13 +1111,13 @@ namespace WebShadesRest {
           if(!jget(obj, "roomId", roomId))
            {
             webServer.sendError(request, 500, "No room id was supplied.");
-            return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+            return;
           }
         }
       }
       else {
         webServer.sendError(request, 500, "No room object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
     }
     SomfyRoom* room = somfy.getRoomById(roomId);
@@ -1172,13 +1150,13 @@ namespace WebShadesRest {
           if(!jget(obj, "shadeId", shadeId))
            {
             webServer.sendError(request, 500, "No shade id was supplied.");
-            return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+            return;
           }
         }
       }
       else {
         webServer.sendError(request, 500, "No shade object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
     }
     SomfyShade* shade = somfy.getShadeById(shadeId);
@@ -1214,13 +1192,13 @@ namespace WebShadesRest {
           if(!jget(obj, "groupId", groupId))
            {
             webServer.sendError(request, 500, "No group id was supplied.");
-            return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+            return;
           }
         }
       }
       else {
         webServer.sendError(request, 500, "No group object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
     }
     SomfyGroup * group = somfy.getGroupById(groupId);
@@ -1253,13 +1231,13 @@ namespace WebShadesRest {
           if(!jget(obj, "id", scheduleId))
            {
             webServer.sendError(request, 500, "No schedule id was supplied.");
-            return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+            return;
           }
         }
       }
       else {
         webServer.sendError(request, 500, "No schedule object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
     }
     if (!schedule.getScheduleById(scheduleId)) webServer.sendError(request, 500, "Schedule with the specified id not found.");
@@ -1295,10 +1273,7 @@ namespace WebShadesRest {
             if(room) room->sortOrder = order++;
           }
         }
-        // Sans ce drapeau, les trois handlers d'ordre ne faisaient QUE muter la RAM : rien ne
-        // déclenchait l'écriture de shades.cfg (SomfyShadeController::loop() ne commit que sur
-        // isDirty), donc le réordonnancement disparaissait au redémarrage suivant -- alors que
-        // l'interface affichait un succès.
+        // SomfyShadeController::loop() only writes shades.cfg when isDirty is set.
         somfy.isDirty = true;
         request->send(200, "application/json", "{\"status\":\"OK\",\"desc\":\"Successfully set room order\"}");
       }
@@ -1334,7 +1309,7 @@ namespace WebShadesRest {
             if(shade) shade->sortOrder = order++;
           }
         }
-        somfy.isDirty = true;   // cf. handleRoomSortOrder
+        somfy.isDirty = true;   // see handleRoomSortOrder
         request->send(200, "application/json", "{\"status\":\"OK\",\"desc\":\"Successfully set shade order\"}");
       }
       else {
@@ -1369,7 +1344,7 @@ namespace WebShadesRest {
             if(group) group->sortOrder = order++;
           }
         }
-        somfy.isDirty = true;   // cf. handleRoomSortOrder
+        somfy.isDirty = true;   // see handleRoomSortOrder
         request->send(200, "application/json", "{\"status\":\"OK\",\"desc\":\"Successfully set group order\"}");
       }
       else {

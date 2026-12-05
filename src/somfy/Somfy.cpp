@@ -21,10 +21,6 @@ extern ConfigSettings settings;
 extern MQTTClass mqtt;
 
 
-// SETMY_REPEATS / TILT_REPEATS : voir Somfy.h (partagés avec SomfyPositioning.cpp).
-// rxmode/SYMBOL/RECEIVE_ATTR/TX_QUEUE_DELAY/interruptPin : déplacés dans SomfyRadioDriver.cpp,
-// seul fichier qui les utilise désormais.
-
 int sort_asc(const void *cmp1, const void *cmp2) {
   int a = *((uint8_t *)cmp1);
   int b = *((uint8_t *)cmp2);
@@ -33,11 +29,10 @@ int sort_asc(const void *cmp1, const void *cmp2) {
   return 1;
 }
 
-// Longueur de trame par défaut (56/80 bits) utilisée par SomfyRemote::sendCommand() ci-dessous
-// quand this->bitLength vaut 0. Pas de static : transceiver_config_t::apply() (SomfyRadioDriver.cpp)
-// la met à jour à chaque changement de protocole -- état partagé entre les deux fichiers.
+// Default frame length (56/80 bits) used by SomfyRemote::sendCommand() when this->bitLength is 0.
+// Not static: transceiver_config_t::apply() (SomfyRadioDriver.cpp) updates it on each protocol change.
 uint8_t bit_length = 56;
-// Noms complets puis préfixes, dans l'ordre des anciens tests : « mud » avant « mu » avant « m ».
+// Full names first, then prefixes in this order: "mud" before "mu" before "m".
 struct cmd_name_t { const char *name; somfy_commands cmd; };
 static const cmd_name_t CMD_NAMES[] = {
   {"My", somfy_commands::My}, {"Up", somfy_commands::Up}, {"MyUp", somfy_commands::MyUp}, {"Down", somfy_commands::Down},
@@ -54,7 +49,7 @@ static const cmd_name_t CMD_PREFIXES[] = {
 somfy_commands translateSomfyCommand(const String& string) {
     const char *s = string.c_str();
     for(const cmd_name_t &c : CMD_NAMES) if(strcasecmp(s, c.name) == 0) return c.cmd;
-    // Les anciens tests acceptaient le préfixe tout en minuscules ou tout en majuscules, pas mêlé.
+    // A prefix matches all lowercase or all uppercase, not mixed case.
     for(const cmd_name_t &c : CMD_PREFIXES) {
         size_t n = strlen(c.name);
         if(strncmp(s, c.name, n) == 0) return c.cmd;
@@ -83,13 +78,13 @@ const char *translateSomfyCommand(const somfy_commands cmd) {
     case somfy_commands::Toggle: return "Toggle";
     case somfy_commands::Favorite: return "Favorite";
     case somfy_commands::Stop: return "Stop";
-    default: return "Unknown";   // plus de tampon statique partagé entre loopTask et async_tcp
+    default: return "Unknown";   // literals only: called from both loopTask and async_tcp
     }
 }
 void SomfyShadeController::end() { this->transceiver.disableReceive(); }
 void SomfyShade::clear() {
-  // Tout l'emplacement repart des valeurs par défaut : champ par champ, pièce, drapeaux, broches,
-  // mode impulsion et caches MQTT survivaient à la suppression et passaient à l'équipement suivant.
+  // The whole slot goes back to defaults: otherwise room, flags, pins, pulse mode and MQTT caches
+  // would carry over to the next device created in it.
   *this = SomfyShade();
   this->bitLength = somfy.transceiver.config.type;
   this->proto = somfy.transceiver.config.proto;
@@ -128,14 +123,13 @@ void SomfyRoom::clear() {
   strcpy(this->name, "");
 }
 void SomfyGroup::clear() {
-  // Même remise à zéro complète que SomfyShade::clear() : flags, flipCommands, bitLength, proto,
-  // sortOrder et groupType restaient ceux du groupe supprimé.
+  // Same full reset as SomfyShade::clear().
   *this = SomfyGroup();
   this->bitLength = somfy.transceiver.config.type;
   this->proto = somfy.transceiver.config.proto;
 }
-// Identifiant [a-z0-9-], 32 au plus, vide accepté. Tout le
-// reste est refusé sans rien changer : la valeur repart telle quelle dans shades.cfg et le JSON.
+// Id [a-z0-9-], 32 chars max, empty accepted. Anything else is refused without change: the value
+// goes as-is into shades.cfg and the JSON.
 bool SomfyRemote::setRemoteModel(const char *id) {
   if(!id) return false;
   size_t n = strlen(id);
@@ -148,7 +142,7 @@ bool SomfyRemote::setRemoteModel(const char *id) {
   return true;
 }
 int8_t SomfyShade::linkRemote(uint32_t address, uint16_t rollingCode) {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
   // Check to see if the remote is already linked. If it is
   // just return true after setting the rolling code
   for(uint8_t i = 0; i < SOMFY_MAX_LINKED_REMOTES; i++) {
@@ -203,7 +197,7 @@ bool SomfyGroup::linkShade(uint8_t shadeId) {
 }
 void SomfyShade::commit() { somfy.commit(); }
 void SomfyShade::commitShadePosition() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
   somfy.isDirty = true;
   #ifdef USE_NVS
   char shadeKey[15];
@@ -218,7 +212,7 @@ void SomfyShade::commitShadePosition() {
   #endif
 }
 void SomfyShade::commitMyPosition() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
   somfy.isDirty = true;
   #ifdef USE_NVS
   if(somfy.useNVS()) {
@@ -234,7 +228,7 @@ void SomfyShade::commitMyPosition() {
   #endif
 }
 void SomfyShade::commitTiltPosition() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
   somfy.isDirty = true;
   #ifdef USE_NVS
   if(somfy.useNVS()) {
@@ -249,10 +243,10 @@ void SomfyShade::commitTiltPosition() {
   #endif
 }
 bool SomfyShade::unlinkRemote(uint32_t address) {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
   for(uint8_t i = 0; i < SOMFY_MAX_LINKED_REMOTES; i++) {
     if(this->linkedRemotes[i].getRemoteAddress() == address) {
-      // Place remise à neuf : la prochaine télécommande liée ici n'hérite ni du RSSI ni du code.
+      // Fresh slot: the next remote linked here inherits neither the RSSI nor the rolling code.
       this->linkedRemotes[i] = SomfyLinkedRemote();
       #ifdef USE_NVS
       if(somfy.useNVS()) {
@@ -355,14 +349,12 @@ bool SomfyShade::isInGroup() {
 }
 #ifdef USE_NVS
 void SomfyShade::load() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
     char shadeKey[15];
     uint32_t linkedAddresses[SOMFY_MAX_LINKED_REMOTES];
     memset(linkedAddresses, 0x00, sizeof(uint32_t) * SOMFY_MAX_LINKED_REMOTES);
     snprintf(shadeKey, sizeof(shadeKey), "SomfyShade%u", this->shadeId);
     // Now load up each of the shades into memory.
-    //Serial.print("key:");
-    //Serial.println(shadeKey);
     
     pref.begin(shadeKey, !somfy.useNVS());
     pref.getString("name", this->name, sizeof(this->name));
@@ -371,8 +363,8 @@ void SomfyShade::load() {
       // We need to convert these to 32 bits because earlier versions did not support this.
       this->upTime = static_cast<uint32_t>(pref.getUShort("upTime", 1000));
       this->downTime = static_cast<uint32_t>(pref.getUShort("downTime", 1000));
-      // Ancien tiltTime unique (clé NVS jamais renommée depuis) : sert de valeur de départ pour
-      // les deux nouveaux sens tant qu'aucune calibration séparée n'a été enregistrée.
+      // Legacy single tiltTime (NVS key never renamed): starting value for both directions until a
+      // separate calibration is saved.
       uint32_t legacyTiltTime = static_cast<uint32_t>(pref.getUShort("tiltTime", 7000));
       this->tiltTimeUp = pref.getUInt("tiltTimeUp", legacyTiltTime);
       this->tiltTimeDown = pref.getUInt("tiltTimeDown", legacyTiltTime);
@@ -392,8 +384,8 @@ void SomfyShade::load() {
       this->tiltTimeUp = pref.getUInt("tiltTimeUp", this->tiltTimeUp);
       this->tiltTimeDown = pref.getUInt("tiltTimeDown", this->tiltTimeDown);
     }
-    // Zone morte (issue #40) : clés absentes de toute config antérieure, le défaut 0 s'applique
-    // donc naturellement -- aucune migration à prévoir dans la branche 16 bits ci-dessus.
+    // Dead zone: keys absent from older configs, so the default 0 applies -- no migration needed in
+    // the 16-bit branch above.
     this->slackUp = pref.getUInt("slackUp", this->slackUp);
     this->slackDown = pref.getUInt("slackDown", this->slackDown);
     this->upMidTime = pref.getUInt("upMidTime", this->upMidTime);
@@ -511,7 +503,6 @@ float SomfyShade::p_tiltTarget(float target) {
 float SomfyShade::p_myPos(float pos) {
   float old = this->myPos;
   if(old != pos) {
-    //if(this->transformPosition(pos) == 0) Serial.println("MyPos = %.2f", pos);
     this->myPos = pos;
     if(this->transformPosition(old) != this->transformPosition(pos))
       this->publish("mypos", this->transformPosition(this->myPos), true);
@@ -528,10 +519,9 @@ float SomfyShade::p_myTiltPos(float pos) {
   return old;
 }
 
-// Anti-saturation : une rafale de répétitions RF ou une salve de commandes groupées ne doit pas
-// inonder le socket d'un évènement par trame -- l'indicateur du header n'a besoin que d'un signe de
-// vie. Plancher STRICT, contrairement à StatusLed::blink() dont la garde tombe dès que la LED est
-// éteinte.
+// Rate limit: a burst of RF repeats or grouped commands must not flood the socket with one event per
+// frame, the header indicator only needs a sign of life. STRICT floor, unlike StatusLed::blink()
+// whose guard drops as soon as the LED is off.
 #define RADIO_ACTIVITY_MIN_INTERVAL 150
 void emitRadioActivity() {
   if(!settings.showRadioActivity) return;
@@ -568,8 +558,8 @@ void SomfyShade::emitState(uint8_t num, const char *evt) {
     json->addElem("tiltPosition", this->transformPosition(this->currentTiltPos));
     json->addElem("myTiltPos", this->transformPosition(this->myTiltPos));
   }
-  // Voie directe seulement : 15 places ne tiennent pas dans un emplacement différé. Absente, la clé
-  // laisse intacte la liste en cache de l'UI et de HA ; les trames reçues passent par la voie directe.
+  // Direct path only: 15 slots do not fit in a deferred slot. When the key is absent, the UI and HA
+  // keep their cached list; received frames go through the direct path.
   if(sockEmit.isDirectEmit()) {
     json->beginArray("linkedRemotes");
     for(uint8_t i = 0; i < SOMFY_MAX_LINKED_REMOTES; i++) {
@@ -586,22 +576,6 @@ void SomfyShade::emitState(uint8_t num, const char *evt) {
   }
   json->endObject();
   sockEmit.endEmit(num);
-  /*
-  char buf[420];
-  if(this->tiltType != tilt_types::none)
-    snprintf(buf, sizeof(buf), "{\"shadeId\":%d,\"type\":%u,\"remoteAddress\":%d,\"name\":\"%s\",\"direction\":%d,\"position\":%d,\"target\":%d,\"myPos\":%d,\"myTiltPos\":%d,\"tiltType\":%u,\"tiltDirection\":%d,\"tiltTarget\":%d,\"tiltPosition\":%d,\"flipCommands\":%s,\"flipPosition\":%s,\"flags\":%d,\"sunSensor\":%s,\"sortOrder\":%d}", 
-      this->shadeId, static_cast<uint8_t>(this->shadeType), this->getRemoteAddress(), this->name, this->direction, 
-      this->transformPosition(this->currentPos), this->transformPosition(this->target), this->transformPosition(this->myPos), this->transformPosition(this->myTiltPos), static_cast<uint8_t>(this->tiltType), this->tiltDirection, 
-      this->transformPosition(this->tiltTarget), this->transformPosition(this->currentTiltPos),
-      this->flipCommands ? "true" : "false", this->flipPosition ? "true": "false", this->flags, this->hasSunSensor() ? "true" : "false", this->sortOrder);
-  else
-    snprintf(buf, sizeof(buf), "{\"shadeId\":%d,\"type\":%u,\"remoteAddress\":%d,\"name\":\"%s\",\"direction\":%d,\"position\":%d,\"target\":%d,\"myPos\":%d,\"tiltType\":%u,\"flipCommands\":%s,\"flipPosition\":%s,\"flags\":%d,\"sunSensor\":%s,\"sortOrder\":%d}", 
-      this->shadeId, static_cast<uint8_t>(this->shadeType), this->getRemoteAddress(), this->name, this->direction, 
-      this->transformPosition(this->currentPos), this->transformPosition(this->target), this->transformPosition(this->myPos), 
-      static_cast<uint8_t>(this->tiltType), this->flipCommands ? "true" : "false", this->flipPosition ? "true": "false", this->flags, this->hasSunSensor() ? "true" : "false", this->sortOrder);
-  if(num >= 255) sockEmit.sendToClients(evt, buf);
-  else sockEmit.sendToClient(num, evt, buf);
-  */
 }
 void SomfyShade::emitCommand(somfy_commands cmd, const char *source, uint32_t sourceAddress, const char *evt) { this->emitCommand(255, cmd, source, sourceAddress, evt); }
 void SomfyShade::emitCommand(uint8_t num, somfy_commands cmd, const char *source, uint32_t sourceAddress, const char *evt) {
@@ -613,34 +587,13 @@ void SomfyShade::emitCommand(uint8_t num, somfy_commands cmd, const char *source
   json->addElem("source", source);
   json->addElem("rcode", (uint32_t)this->lastRollingCode);
   json->addElem("sourceAddress", (uint32_t)sourceAddress);
-  // this->lastFrame a été mis à jour (processFrame) avant tout appel à emitCommand() dans la même
-  // trame : son rssi est donc celui de LA trame à l'origine de cet évènement, "remote" comme
-  // "internal" (dans ce dernier cas, celui de la dernière trame réelle reçue -- pas de fausse
-  // fraîcheur affichée, cf. RSSI_UNKNOWN qui reste le sentinel tant qu'aucune trame n'a été reçue).
-  // Beaucoup de branches de commande n'émettent JAMAIS shadeState (cf. emitState ci-dessus) : sans ce
-  // champ ici, le RSSI d'une télécommande liée ne se rafraîchissait qu'au hasard des commandes qui,
-  // elles, appellent aussi emitState.
+  // processFrame updates this->lastFrame before any emitCommand() for the same frame, so its rssi is
+  // that of THE frame behind this event, "remote" or "internal" (for internal, the last real frame
+  // received; RSSI_UNKNOWN until one is). Many command branches NEVER emit shadeState: without this
+  // field a linked remote's RSSI would only refresh by chance.
   json->addElem("lastRssi", (int32_t)this->lastFrame.rssi);
   json->endObject();
   sockEmit.endEmit(num);
-  /*
-  ClientSocketEvent e(evt);
-  char buf[30];
-  snprintf(buf, sizeof(buf), "{\"shadeId\":%d", this->shadeId);
-  e.appendMessage(buf);
-  snprintf(buf, sizeof(buf), ",\"remoteAddress\":%d", this->getRemoteAddress());
-  e.appendMessage(buf);
-  snprintf(buf, sizeof(buf), ",\"cmd\":\"%s\"", translateSomfyCommand(cmd));
-  e.appendMessage(buf);
-  snprintf(buf, sizeof(buf), ",\"source\":\"%s\"", source);
-  e.appendMessage(buf);
-  snprintf(buf, sizeof(buf), ",\"rcode\":%d", this->lastRollingCode);
-  e.appendMessage(buf);
-  snprintf(buf, sizeof(buf), ",\"sourceAddress\":%d}", sourceAddress);
-  e.appendMessage(buf);
-  if(num >= 255) sockEmit.sendToClients(&e);
-  else sockEmit.sendToClient(num, &e);
-  */
   if(mqtt.connected()) {
     this->publish("cmdSource", source);
     this->publish("cmdAddress", sourceAddress);
@@ -656,19 +609,6 @@ void SomfyRoom::emitState(uint8_t num, const char *evt) {
   json->addElem("sortOrder", this->sortOrder);
   json->endObject();
   sockEmit.endEmit(num);
-  /*
-  ClientSocketEvent e(evt);
-  char buf[55];
-  uint8_t flags = 0;
-  snprintf(buf, sizeof(buf), "{\"roomId\":%d,", this->roomId);
-  e.appendMessage(buf);
-  snprintf(buf, sizeof(buf), "\"name\":\"%s\",", this->name);
-  e.appendMessage(buf);
-  snprintf(buf, sizeof(buf), "\"sortOrder\":%d}", this->sortOrder);
-  e.appendMessage(buf);
-  if(num >= 255) sockEmit.sendToClients(&e);
-  else sockEmit.sendToClient(num, &e);
-  */
   this->publish();
 }
 void SomfyGroup::emitState(const char *evt) { this->emitState(255, evt); }
@@ -682,11 +622,9 @@ void SomfyGroup::emitState(uint8_t num, const char *evt) {
   json->addElem("sunSensor", this->hasSunSensor());
   json->beginArray("shades");
   for(uint8_t i = 0; i < SOMFY_MAX_GROUPED_SHADES; i++) {
-    // Sortie au premier emplacement libre plutôt que 32 tours systématiques. Le tableau est
-    // COMPACT par construction -- vérifié sur les cinq mutateurs : clear() met tout à zéro,
-    // linkShade() remplit le premier zéro, unlinkShade() et le chargement de fichier appellent
-    // compressLinkedShadeIds(), et fromJSON() recopie un tableau local zéroté. C'est exactement
-    // l'invariant sur lequel hasShadeId() s'appuie déjà pour sortir de la même façon.
+    // Stop at the first free slot: the array is COMPACT by construction (clear() zeroes it,
+    // linkShade() fills the first zero, unlinkShade() and file loading call
+    // compressLinkedShadeIds(), fromJSON() copies a zeroed local array). hasShadeId() relies on it too.
     if(this->linkedShades[i] == 0) break;
     if(this->linkedShades[i] != 255) {
       SomfyShade *shade = somfy.getShadeById(this->linkedShades[i]);
@@ -700,38 +638,6 @@ void SomfyGroup::emitState(uint8_t num, const char *evt) {
   json->addElem("flags", flags);
   json->endObject();
   sockEmit.endEmit(num);
-  /*
-  ClientSocketEvent e(evt);
-  char buf[55];
-  uint8_t flags = 0;
-  snprintf(buf, sizeof(buf), "{\"groupId\":%d,", this->groupId);
-  e.appendMessage(buf);
-  snprintf(buf, sizeof(buf), "\"remoteAddress\":%d,", this->getRemoteAddress());
-  e.appendMessage(buf);
-  snprintf(buf, sizeof(buf), "\"name\":\"%s\",", this->name);
-  e.appendMessage(buf);
-  snprintf(buf, sizeof(buf), "\"sunSensor\":%s,", this->hasSunSensor() ? "true" : "false");
-  e.appendMessage(buf);
-  snprintf(buf, sizeof(buf), "\"shades\":[");
-  e.appendMessage(buf);
-  for(uint8_t i = 0; i < SOMFY_MAX_GROUPED_SHADES; i++) {
-    if(this->linkedShades[i] != 255) {
-      if(this->linkedShades[i] != 0) {
-        SomfyShade *shade = somfy.getShadeById(this->linkedShades[i]);
-        if(shade) {
-          flags |= shade->flags;
-          snprintf(buf, sizeof(buf), "%s%d", i != 0 ? "," : "", this->linkedShades[i]);
-          e.appendMessage(buf);
-        }
-      }
-    }
-  }
-  snprintf(buf, sizeof(buf), "],\"flags\":%d}", flags);
-  e.appendMessage(buf);
-  
-  if(num >= 255) sockEmit.sendToClients(&e);
-  else sockEmit.sendToClient(num, &e);
-  */
   this->publish();
 }
 int8_t SomfyShade::transformPosition(float fpos) { 
@@ -742,7 +648,7 @@ bool SomfyShade::isIdle() {
   return this->isAtTarget() && this->direction == 0 && this->tiltDirection == 0; 
 }
 bool SomfyShade::save() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
   #ifdef USE_NVS
   if(somfy.useNVS()) {
     char shadeKey[15];
@@ -779,28 +685,14 @@ bool SomfyShade::save() {
   #endif
   this->commit();
   this->publish();
-  // Même angle mort que pour les groupes ci-dessous, un cran plus tôt : les routes de configuration
-  // (/saveShade, /shade, /setPaired, /unpairShade) répondaient la fiche de l'équipement à L'APPELANT
-  // et rien d'autre. Le navigateur qui enregistrait se rafraîchissait tout seul (Somfy.saveShade ->
-  // updateShadeList), ce qui masquait le défaut ; les AUTRES clients -- second onglet, téléphone,
-  // intégration -- gardaient l'ancien nom, l'ancien type, l'ancien bouton soleil.
-  // Émis AVANT le recalcul des groupes, pour que l'ordre des trames suive la causalité : l'équipement
-  // change, puis le groupe en tire les conséquences.
-  // Sans effet sur une animation en cours : c'est exactement la trame que la boucle de mouvement
-  // diffuse déjà en continu, procShadeState côté client sait donc la traiter à tout instant.
-  // Sur le chemin d'ajout (SomfyShadeController::addShade), cette trame précède le "shadeAdded"
-  // déjà émis là-bas : deux évènements DISTINCTS, pas un doublon -- et "shadeAdded" ne fait rien
-  // côté navigateur (cf. le dispatch de 20-shell.js), il n'existe que pour les autres consommateurs.
+  // The config routes (/saveShade, /shade, /setPaired, /unpairShade) answer only the caller: this
+  // tells the OTHER clients (second tab, phone, integration). Sent BEFORE the group recompute so the
+  // frame order follows causality. Harmless during a move: the movement loop sends this same frame.
+  // On addShade() it precedes "shadeAdded": two distinct events, not a duplicate.
   this->emitState();
-  // Les drapeaux d'un GROUPE sont la somme de ceux de ses équipements (cf. SomfyGroup::updateFlags) :
-  // changer `sunSensor` sur un équipement change donc `hasSunSensor()` du groupe qui le contient, et
-  // avec lui la visibilité du bouton soleil de sa carte. Jusqu'ici seuls les chemins de COMMANDE
-  // recalculaient ces drapeaux -- une modification de CONFIGURATION laissait les groupes sur leur
-  // ancienne somme, sans émettre de groupState. Le bouton restait donc affiché (ou masqué) jusqu'au
-  // rechargement de page, y compris pour les autres clients connectés.
-  // Placé ici plutôt que dans handleSaveShade : les cinq appelants de save() sont tous des chemins
-  // de mutation de configuration, et aucun ne doit laisser un groupe périmé derrière lui.
-  // No-op silencieux quand rien ne change : updateFlags() n'émet que si la somme a bougé.
+  // A GROUP's flags are the OR of its devices' (SomfyGroup::updateFlags): changing `sunSensor` on a
+  // device changes hasSunSensor() of its groups, hence their sun button. Here rather than in
+  // handleSaveShade because every save() caller is a config change. updateFlags() only emits on change.
   somfy.updateGroupFlags();
   return true;
 }
@@ -942,14 +834,11 @@ void SomfyRemote::sendCommand(somfy_commands cmd, uint8_t repeat, uint8_t stepSi
   }
   somfy.processFrame(this->lastFrame, true);
 }
-// Arbitre de /repeatCommand : vrai -> repeatFrame() rejoue la MEME trame (aucun passage par
-// processFrame, donc aucun effet d'état) ; faux -> sendCommand() en émet une NEUVE, avec un code
-// tournant neuf et un passage par processFrame.
-//
-// lastFrame.cmd porte la commande TRANSFORMÉE, pas celle qu'on a demandée : sendCommand y range
-// transformCommand(cmd), qui échange Haut et Bas quand flipCommands est actif. Comparer le brut au
-// transformé répondait donc faux à chaque tic de répétition sur un équipement inversé -- une
-// commande neuve par tic, et un code tournant brûlé à chaque fois.
+// Arbiter of /repeatCommand: true -> repeatFrame() replays the SAME frame (no processFrame, so no
+// state effect); false -> sendCommand() sends a NEW one, with a new rolling code and processFrame.
+// lastFrame.cmd holds the TRANSFORMED command (transformCommand swaps Up and Down when flipCommands
+// is set): comparing the raw command would fail on every repeat tick of a flipped device, sending a
+// new command and burning a rolling code each time.
 bool SomfyRemote::isLastCommand(somfy_commands cmd) {
   somfy_commands sent = this->transformCommand(cmd);
   if(this->lastFrame.cmd != sent || this->lastFrame.rollingCode != this->lastRollingCode) {
@@ -958,13 +847,9 @@ bool SomfyRemote::isLastCommand(somfy_commands cmd) {
   }
   return true;
 }
-// Seconde substitution, propre à SomfyShade : Toggle n'existe qu'en 80 bits, et sendCommand émet My
-// à sa place en 56 -- c'est donc My qui se retrouve dans lastFrame. Sans cette équivalence, un appui
-// MAINTENU sur le centre de la molette d'un équipement impulsionnel (garage/portail 1-bouton,
-// contact sec 1-bouton) faisait repartir chaque tic sur une commande neuve, donc une bascule par
-// tic : marche, arrêt, marche, arrêt tant que le doigt reste posé. Le défaut ne se voyait qu'en
-// appui long, la durée d'une émission radio suffisant à espacer les tics au-delà d'un clic ordinaire
-// -- et sautait aux yeux radio désactivée, où l'aller-retour tombe à la milliseconde.
+// Second substitution, SomfyShade only: Toggle exists only in 80 bits and sendCommand sends My
+// instead in 56, so My is what lands in lastFrame. Without this, HOLDING the wheel center on a pulse
+// device (1-button garage/gate, 1-button dry contact) would send a new command, so a toggle, per tick.
 bool SomfyShade::isLastCommand(somfy_commands cmd) {
   if(cmd == somfy_commands::Toggle && this->bitLength != 80) cmd = somfy_commands::My;
   return SomfyRemote::isLastCommand(cmd);
@@ -979,15 +864,11 @@ void SomfyRemote::repeatFrame(uint8_t repeat) {
   }
   repeat = constrain(repeat, 1, MAX_TX_REPEATS);
   somfy.transceiver.beginTransmit();
-  // Une seule source pour la longueur, résolue ici, avec exactement le même repli que
-  // sendCommand() : `this->lastFrame.bitLength` sert à choisir l'encodage (ligne du
-  // encode80BitFrame ci-dessous) ET l'argument passé à sendFrame(), jamais `this->bitLength` seul.
-  // `SomfyRemote::bitLength` vaut 0 par défaut (Somfy.h) et sendCommand() ne corrige QUE
-  // `lastFrame.bitLength` quand il est nul -- jamais `this->bitLength`. Mélanger les deux
-  // reviendrait, pour un équipement dont la configuration porte bitLength = 0, à choisir le profil
-  // 80 bits (12 puis 6 impulsions) tout en passant bitLength = 0 à sendFrame() : sa boucle
-  // `for(i = 0; i < bitLength; i++)` n'émettrait alors AUCUN bit utile -- seul le préambule
-  // partirait, la répétition serait silencieuse sur l'air.
+  // One length source, resolved here with the same fallback as sendCommand(): it picks the encoding
+  // (encode80BitFrame below) AND the sendFrame() argument, never `this->bitLength` alone, which
+  // defaults to 0 while sendCommand() only fixes `lastFrame.bitLength`. Mixing both would, with
+  // bitLength = 0, pick the 80-bit profile (12 then 6 pulses) and pass 0 to sendFrame(), whose bit
+  // loop would send NO payload bit: only the preamble, a silent repeat on air.
   uint8_t bl = this->lastFrame.bitLength;
   if(bl == 0) bl = bit_length;
   byte frm[10];
@@ -1001,17 +882,15 @@ void SomfyRemote::repeatFrame(uint8_t repeat) {
     wdtReset();
   }
   somfy.transceiver.endTransmit();
-  //somfy.processFrame(this->lastFrame, true);
 }
 uint16_t SomfyRemote::getNextRollingCode() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
   pref.begin("ShadeCodes");
   uint16_t code = pref.getUShort(this->m_remotePrefId, 0);
   code++;
   pref.putUShort(this->m_remotePrefId, code);
   pref.end();
   this->p_lastRollingCode(code);
-  //Serial.printf("Getting Next Rolling code %d\n", this->lastRollingCode);
   return code;
 }
 uint16_t SomfyRemote::p_lastRollingCode(uint16_t code) { 
@@ -1020,7 +899,7 @@ uint16_t SomfyRemote::p_lastRollingCode(uint16_t code) {
   return old;
 }
 uint16_t SomfyRemote::setRollingCode(uint16_t code) {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
   if(this->lastRollingCode != code) {
     pref.begin("ShadeCodes");
     pref.putUShort(this->m_remotePrefId, code);

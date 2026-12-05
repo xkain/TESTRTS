@@ -6,16 +6,12 @@
 #define webcommon_h
 #include <ESPAsyncWebServer.h>
 
-// Constantes partagées entre les modules Web* (routes HTTP). Définies une seule fois dans
-// Web.cpp (noyau WebCore) ; chaque module qui en a besoin les déclare ici en extern plutôt que
-// de dupliquer les littéraux.
+// Constants shared by the Web* route modules. Defined once in Web.cpp; modules declare them
+// extern here instead of duplicating the literals.
 
-// Méthodes HTTP pour AsyncWebServerRequest::method() : les bitmasks que WebRequest.cpp pose en
-// analysant chaque requête. Nées d'un bug vu sur matériel : tant que <WebServer.h> précédait
-// ESPAsyncWebServer.h (mode Récupération synchrone, aujourd'hui en async), HTTP_GET/HTTP_POST
-// valaient ses entiers séquentiels et toute comparaison directe échouait (un OPTIONS sur
-// /shadeCommand tombait en « Invalid Http method »). Gardées explicites : indépendantes de
-// l'ordre d'inclusion.
+// HTTP methods for AsyncWebServerRequest::method(): the bitmasks WebRequest.cpp sets. Kept explicit
+// so they do not depend on include order: if <WebServer.h> precedes ESPAsyncWebServer.h, HTTP_GET /
+// HTTP_POST become its sequential integers and direct comparisons fail.
 namespace AsyncHttp {
   constexpr WebRequestMethodComposite GET      = 0b00000001;
   constexpr WebRequestMethodComposite POST     = 0b00000010;
@@ -31,97 +27,66 @@ extern const char _encoding_text[];
 extern const char _encoding_html[];
 extern const char _encoding_json[];
 
-// Buffer de sérialisation JSON partagé, réutilisé requête après requête. Défini dans Web.cpp.
+// Shared JSON serialization buffer, reused request after request. Defined in Web.cpp.
 //
-// INVARIANT : ce tampon n'est écrit que depuis des handlers ESPAsyncWebServer, lesquels tournent
-// tous sur l'UNIQUE tâche async_tcp et sont donc sérialisés entre eux. C'est ce qui le rend sûr.
+// INVARIANT: only written from ESPAsyncWebServer handlers, which all run on the single async_tcp
+// task and are therefore serialized. Never write it from loopTask: async_tcp is pinned to core 0
+// and loopTask to core 1, they truly run in parallel. handleLogin() and handleSaveSecurity() put a
+// valid API key in this buffer, so interleaving would also leak it.
 //
-// Ne JAMAIS y écrire depuis la tâche principale (loopTask). async_tcp est épinglée sur le cœur 0
-// et loopTask sur le cœur 1 : les deux s'exécutent réellement en parallèle, pas en préemption. Le
-// serveur synchrone du port 8082 (WebGitSync) dispose de son propre tampon transitoire, précisément
-// pour cette raison -- il ne doit jamais partager celui-ci. Un entrelacement
-// n'aurait pas seulement produit une réponse illisible : handleLogin() et handleSaveSecurity()
-// déposent une clé d'API valide dans ce tampon.
-//
-// Écrivains légitimes : WebAuth.cpp et WebShadesRest.cpp (chemins d'erreur), tous sur async_tcp.
+// Writers: WebAuth.cpp and WebShadesRest.cpp (error paths), all on async_tcp.
 #define WEB_MAX_RESPONSE 4096
 extern char g_content[WEB_MAX_RESPONSE];
 
-// Langue d'usine de cet environnement, compilée dans l'application (cf. build_data_image.py) :
-// repli de WebI18n::handleLang(), jamais supprimable ni remplaçable par un pack. Doit rester
-// aligné sur _embedded_lang_for_env().
+// Factory language of this environment, compiled into the application (build_data_image.py):
+// fallback of WebI18n::handleLang(), never removable nor replaceable by a pack. Must stay aligned
+// with _embedded_lang_for_env().
 #if defined(HARDWARE_BOX_ETH) || defined(HARDWARE_BOX_WIFI)
 #define DEFAULT_EMBEDDED_LANG "fr"
 #else
 #define DEFAULT_EMBEDDED_LANG "en"
 #endif
 
-// --- Corps de requête brut pour les routes Async à payload JSON ---
-// request->arg("body")/hasArg("body") NE capture PAS automatiquement le corps d'une requête
-// Content-Type: application/json -- un PUT/POST porteur de JSON répondrait "No object supplied"
-// alors que le corps est bien envoyé. Cf. ESPAsyncWebServer WebRequest.cpp :
-// un paramètre "body" (T_BODY) n'est peuplé automatiquement QUE si le corps est
-// application/x-www-form-urlencoded, ou text/plain au format "clef=valeur" (chemin _isPlainPost) ;
-// pour tout autre Content-Type (dont application/json, ce que le front-end envoie), le corps est
-// livré via le callback onBody du handler -- qui reste NULL tant qu'on ne le fournit pas
-// explicitement à server.on(). asyncBodyHandler doit donc être enregistré comme argument onBody de
-// chaque route Async dont le handler lit un corps JSON (server.on(uri, méthode, onRequest, nullptr,
-// asyncBodyHandler)) ; il accumule les octets reçus dans request->_tempObject (buffer malloc()'d +
-// terminateur nul, libéré automatiquement par free() dans ~AsyncWebServerRequest() -- ne jamais y
-// stocker un type non trivialement destructible comme String/std::string, qui fuirait ou
-// corromprait le tas puisque le destructeur ne serait jamais appelé). Sans effet sur les requêtes
-// sans corps (GET, OPTIONS...) : total vaut alors 0 et le callback ne fait rien.
-// Le corps est plafonné à ASYNC_MAX_BODY_BYTES -- cf. le commentaire détaillé sur asyncBodyHandler
-// dans Web.cpp : sans ce plafond, un Content-Length annoncé par le client dicte directement la
-// taille d'une allocation CONTIGUË, en concurrence frontale avec le budget d'une poignée de main
-// TLS. Toute nouvelle route Async à corps JSON hérite automatiquement de cette borne.
+// --- Raw request body for Async routes with a JSON payload ---
+// request->arg("body") is only filled for application/x-www-form-urlencoded or "key=value"
+// text/plain bodies (ESPAsyncWebServer WebRequest.cpp). Any other Content-Type, application/json
+// included (what the front end sends), only reaches the handler's onBody callback, which is NULL
+// unless passed to server.on(). So every Async route reading a JSON body must register
+// asyncBodyHandler as onBody: server.on(uri, method, onRequest, nullptr, asyncBodyHandler).
+// It accumulates bytes in request->_tempObject (malloc'd + NUL terminator, released by free() in
+// ~AsyncWebServerRequest()): never store a non-trivially destructible type (String, std::string)
+// there, its destructor would never run. No effect on bodiless requests (total is 0).
+// The body is capped at ASYNC_MAX_BODY_BYTES: otherwise the client's Content-Length dictates the
+// size of a CONTIGUOUS heap allocation.
 #define ASYNC_MAX_BODY_BYTES 8192
 void asyncBodyHandler(AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total);
 
-// --- Verrou filesystem des uploads par chunks, AVEC PROPRIÉTAIRE ---
-// Les trois écrivains LittleFS par chunks (/uploadLang, /restore, /updateShadeConfig) posaient
-// git.lockFS puis enregistraient `request->onDisconnect([]() { git.lockFS = false; })` comme filet
-// de sécurité. Ce filet est nécessaire -- une connexion qui tombe en plein transfert laisserait
-// sinon le verrou tenu jusqu'au redémarrage -- mais tel quel il RELÂCHE UN VERROU QUI N'EST PLUS LE
-// SIEN. Le rappel est armé au premier chunk et ne se déclenche qu'à la fermeture de la CONNEXION,
-// pas de la requête : sur une connexion persistante (le cas normal d'un navigateur), il peut donc
-// partir plusieurs secondes ou plusieurs minutes après la fin de l'upload -- typiquement au
-// rechargement de page qui suit une installation de langue (General.onLanguageChanged). Si une
-// autre opération détient alors le verrou (téléchargement de langue, écriture de partition OTA),
-// elle se le fait ouvrir sous les pieds : une écriture LittleFS depuis la tâche principale reprend
-// pendant qu'une autre est en cours, ce qui est exactement la configuration de l'assert interne
-// "lfs_mlist_isopen" déjà rencontrée en usage réel.
-// D'où ce couple : la libération ne fait quelque chose QUE si le verrou est encore tenu par
-// l'upload qui l'a posé. Idempotent des deux côtés, donc sûr à appeler depuis le chunk final ET
-// depuis le rappel de déconnexion, dans n'importe quel ordre. Un seul upload peut le détenir à la
-// fois -- les trois handlers refusent de démarrer quand git.lockFS est déjà posé.
-// Le fichier de destination est OUVERT UNE FOIS et détenu par ce même mécanisme, au lieu d'un
-// open/append/close par paquet TCP reçu (~1,4 Ko). Sur une sauvegarde de 30 Ko cela ferait une
-// vingtaine de cycles complets d'ouverture, chacun reparcourant les métadonnées LittleFS -- et
-// allongerait d'autant la fenêtre pendant laquelle git.lockFS est tenu, donc pendant laquelle
-// planification et registre Somfy sont gelés.
-//
-// Le handle vit ICI et non dans request->_tempObject : ce tampon est libéré par un free() brut
-// dans ~AsyncWebServerRequest() (cf. le commentaire sur
-// asyncBodyHandler plus haut). Un fs::File y aurait vu son destructeur JAMAIS appelé -- il porte un
-// std::shared_ptr<FileImpl> -- laissant le handle LittleFS ouvert. C'est précisément la
-// configuration de l'assert "lfs_mlist_isopen" que ce verrou existe pour empêcher.
-//
-// Un seul téléversement peut détenir le verrou à la fois, donc un seul fichier ouvert : la
-// fermeture appartient à fsUploadLockRelease(), au même endroit que la libération du verrou et
-// sous la même condition de propriété.
+// --- Owned filesystem lock for chunked uploads ---
+// Chunked LittleFS writers set fsLocked and arm request->onDisconnect() as a safety net, since a
+// dropped transfer would otherwise hold the lock until reboot. But onDisconnect fires when the
+// CONNECTION closes, not the request: on a keep-alive connection that can be minutes after the
+// upload, when another operation may own the lock. Releasing it then lets two LittleFS writes
+// overlap, which trips the "lfs_mlist_isopen" assert. So release only acts if the lock is still
+// held by the upload that took it; both sides are idempotent and safe in any order. Only one
+// upload can hold it at a time (handlers refuse to start while fsLocked is set).
+// The destination file is opened ONCE and owned here, not reopened per TCP packet (~1.4 KB), which
+// would lengthen the time fsLocked is held (scheduling and Somfy registry frozen).
+// The handle lives HERE and not in request->_tempObject: that buffer is released with a raw free()
+// in ~AsyncWebServerRequest(), so an fs::File (holding a std::shared_ptr<FileImpl>) would never be
+// destroyed and the LittleFS handle would stay open. Closing belongs to fsUploadLockRelease(),
+// under the same ownership condition as the lock release.
 bool fsUploadLockAcquire(const char *path);
 bool fsUploadWrite(const uint8_t *data, size_t len);
 void fsUploadLockRelease();
-// Verrou court pour une écriture LittleFS ponctuelle (remove, rename, sauvegarde) depuis async_tcp :
-// faux si un autre écrivain le tient, à rendre par fsLockGive() sitôt l'opération faite.
+// Short lock for a one-off LittleFS write (remove, rename, backup) from async_tcp: false if another
+// writer holds it; give it back with fsLockGive() as soon as the operation is done.
 bool fsLockTake();
 void fsLockGive();
 bool asyncHasBody(AsyncWebServerRequest *request);
 String asyncGetBody(AsyncWebServerRequest *request);
-// Corps capturé par asyncBodyHandler, pour deserializeJson(doc, ptr, len) : parse en place, zéro
-// copie, et la même instanciation du désérialiseur que le NDJSON au lieu de deux de plus pour String.
-// Le tampon est MODIFIÉ par le parse : toute trace du corps passe avant.
+// Body captured by asyncBodyHandler, for deserializeJson(doc, ptr, len): in-place zero-copy parse,
+// sharing the NDJSON deserializer instantiation instead of two more for String.
+// The buffer is MODIFIED by the parse: log the body before parsing.
 char *asyncBodyPtr(AsyncWebServerRequest *request);
 size_t asyncBodyLen(AsyncWebServerRequest *request);
 

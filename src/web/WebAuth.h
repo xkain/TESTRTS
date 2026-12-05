@@ -6,9 +6,8 @@
 #define webauth_h
 #include <ESPAsyncWebServer.h>
 
-// Authentification et contexte de session : /login, /loginContext, /getSecurity, /saveSecurity.
-// handleLogin est exposée séparément car mirrorée telle quelle sur apiServer (port 8081) dans
-// Web::begin(), en plus de son enregistrement via registerRoutes() sur le serveur principal.
+// Authentication and session context: /login, /loginContext, /getSecurity, /saveSecurity.
+// handleLogin is exported because Web::begin() also mirrors it on apiServer (port 8081).
 namespace WebAuth {
   void handleLogin(AsyncWebServerRequest *request);
   void registerRoutes(AsyncWebServer &server);

@@ -6,14 +6,10 @@
 #define webradiocommands_h
 #include <ESPAsyncWebServer.h>
 
-// Commandes RF Somfy (protocole/transceiver) : /shadeCommand, /groupCommand, /tiltCommand,
-// /repeatCommand, /setPositions, /setSensor, /setMyPosition, /setRollingCode, /setPaired,
-// /unpairShade, /linkRepeater, /renameRepeater, /unlinkRepeater, /linkListener, /renameListener, /unlinkListener,
-// /unlinkRemote, /linkRemote, /sendRemoteCommand, /beginFrequencyScan, /endFrequencyScan,
-// /saveRadio, /getRadio.
-// handleShadeCommand/handleGroupCommand/handleTiltCommand/handleRepeatCommand/handleSetPositions/
-// handleSetSensor sont exposées séparément car mirrorées telles quelles sur apiServer (port 8081)
-// dans Web::begin(), en plus de leur enregistrement via registerRoutes() sur le serveur principal.
+// Somfy RF routes: commands, positions, sensor, pairing, linked remotes, repeaters, listeners,
+// frequency scan, radio settings.
+// The handlers declared below are also mounted as-is on apiServer (port 8081) by Web::begin(),
+// in addition to registerRoutes() on the main server.
 namespace WebRadioCommands {
   void handleShadeCommand(AsyncWebServerRequest *request);
   void handleGroupCommand(AsyncWebServerRequest *request);

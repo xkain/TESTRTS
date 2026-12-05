@@ -4,7 +4,7 @@
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 #include <LittleFS.h>
 #include <esp_task_wdt.h>
-#include "Utils.h"   // wdtReset()
+#include "Utils.h"
 #include "ConfigSettings.h"
 #include "WResp.h"
 #include "Web.h"
@@ -17,16 +17,14 @@ extern ConfigSettings settings;
 extern Web webServer;
 
 #define MAX_LANG_CATALOG_ENTRIES 24
-// Langue d'usine comprise, bien qu'elle vive dans l'application : deux packs au plus sur la
-// partition spiffs (256 Ko), où un remplacement fait coexister l'ancienne et la nouvelle version.
+// Factory language included although it lives in the application: at most two packs on the
+// spiffs partition (256 KB), where a replacement holds the old and new versions side by side.
 #define MAX_INSTALLED_LANGS 3
 
 namespace WebI18n {
-  // Validation stricte partagée par tous les endpoints qui reçoivent un code langue en paramètre
-  // (handleSetLang/handleDownloadLang/handleDeleteLang/handleUploadLang) : celui-ci sert à
-  // construire un chemin de fichier LittleFS, donc on n'accepte que des caractères
-  // alphanumériques/tiret dans la limite de la taille du champ -- évite toute tentative
-  // d'injection de chemin (ex: "../../secret").
+  // Strict check for every endpoint taking a language code (handleSetLang, handleDeleteLang,
+  // handleUploadLang): the code builds a LittleFS path, so only alphanumerics and '-' within the
+  // field size are accepted (no path injection such as "../../secret").
   static bool isValidLangCode(const String &code) {
     if(code.length() == 0 || code.length() >= sizeof(settings.language)) return false;
     for(size_t i = 0; i < code.length(); i++) {
@@ -38,9 +36,8 @@ namespace WebI18n {
 
   static bool isFactoryLang(const String &code) { return code == DEFAULT_EMBEDDED_LANG; }
 
-  // Nom de fichier d'un pack (« de.json.gz ») vers son code, chaîne vide si ce n'en est pas un.
-  // Un fichier au nom de la langue d'usine est ignoré : c'est toujours la copie de l'application
-  // qui est servie.
+  // Pack file name ("de.json.gz") to its code, empty string if it is not a pack. A file named
+  // after the factory language is ignored: the application copy is always served.
   static String packCode(File &entry) {
     if(entry.isDirectory()) return String();
     String name = entry.name();
@@ -57,8 +54,8 @@ namespace WebI18n {
     webServer.handleEmbeddedAsset(request, data, len, _encoding_json, false, false);
   }
 
-  // Une langue déjà installée peut toujours être remplacée. Un seul parcours du dossier, sans
-  // LittleFS.exists() : il journalise une erreur pour tout fichier absent.
+  // An installed language can always be replaced. One pass over the directory, no
+  // LittleFS.exists(): it logs an error for every missing file.
   static bool langSlotAvailable(const String &code) {
     if(isFactoryLang(code)) return true;
     uint8_t count = 1;
@@ -88,8 +85,8 @@ namespace WebI18n {
 
   static void handleLang(AsyncWebServerRequest *request) {
     if (request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
-    // Pack absent (jamais téléchargé, ou effacé par un reset) : repli sur la langue d'usine plutôt
-    // qu'une erreur. handleStreamFile() prend le chemin sans .gz et ajoute le suffixe lui-même.
+    // Missing pack (never downloaded, or erased by a reset): fall back to the factory language
+    // instead of an error. handleStreamFile() takes the path without .gz and adds the suffix.
     if(strcmp(settings.language, DEFAULT_EMBEDDED_LANG) != 0) {
       char filename[32];
       snprintf(filename, sizeof(filename), "/locale/%s.json", settings.language);
@@ -109,14 +106,10 @@ namespace WebI18n {
 
   static void handleSetLang(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
-    // cfg=false, exactement pour les mêmes raisons que handleSetOnboardingDone() ci-dessous : la
-    // langue se choisit depuis le gestionnaire de langues, accessible en mode "config seule" avant
-    // toute connexion -- exiger une clé API y renverrait un 401 sur un écran légitime. En sécurité
-    // complète, l'authentification reste requise.
-    // Sans ce contrôle, n'importe qui sur le réseau pouvait changer la langue de l'appareil et,
-    // surtout, provoquer une écriture NVS (settings.save()) par requête -- usure de flash à la
-    // fréquence des requêtes. Aggravé par la méthode GET, déclenchable en cross-origin par une
-    // simple balise <img> sur les variantes compilées avec ENABLE_DEV_CORS.
+    // cfg=false, for the same reasons as handleSetOnboardingDone() below: the language is chosen
+    // from the language manager, reachable in "config only" mode before any login; requiring an
+    // API key there would answer 401 on a legitimate screen. Full security still requires
+    // authentication. Each call writes NVS (settings.save()), hence the check.
     if(!webServer.isAuthenticated(request, false)) return;
     if(!request->hasArg("lang")) {
       request->send(400, _encoding_json, "{\"error\":\"missing lang\"}");
@@ -135,9 +128,8 @@ namespace WebI18n {
 
   static void handleSetPendingLang(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
-    // Même raisonnement que handleSetLang() ci-dessus : la mise en attente se fait précisément en
-    // mode AP, avant toute connexion, d'où cfg=false -- mais elle écrit elle aussi en NVS à chaque
-    // appel et n'a aucune raison d'être ouverte quand la sécurité complète est active.
+    // Same reasoning as handleSetLang() above: the pending language is set in AP mode, before any
+    // login, hence cfg=false; it also writes NVS on every call.
     if(!webServer.isAuthenticated(request, false)) return;
     if(request->hasArg("clear")) {
       settings.pendingLang[0] = '\0';
@@ -162,15 +154,10 @@ namespace WebI18n {
 
   static void handleSetOnboardingDone(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
-    // cfg=false, à la différence de /downloadLang plus bas. Ce drapeau n'est qu'un état d'interface
-    // (afficher ou non l'assistant de premier démarrage), pas un réglage sensible : le protéger
-    // comme un point de configuration exigerait une clé API même en sécurité "config seule" -- or
-    // dans ce mode l'assistant s'affiche AVANT toute connexion (cf. showAuthenticatedShellOrWizard()
-    // et Security.init()), et "Ignorer" se prendrait alors un 401, faisant réapparaître l'assistant
-    // au démarrage suivant. Avec cfg=false, la sécurité complète reste exigée (Web::isAuthenticated)
-    // et le mode "config seule" continue de passer.
-    // Sans ce contrôle, n'importe qui sur le réseau pouvait réarmer l'assistant à distance, et
-    // provoquer une écriture NVS (settings.save()) par requête.
+    // cfg=false: this flag is only UI state (show the first-run wizard or not). In "config only"
+    // mode the wizard shows BEFORE any login (showAuthenticatedShellOrWizard() and Security.init()),
+    // so requiring an API key would answer 401 to "Skip" and bring the wizard back on next boot.
+    // Full security is still required (Web::isAuthenticated). Each call writes NVS.
     if(!webServer.isAuthenticated(request, false)) return;
     if(!request->hasArg("done")) {
       request->send(400, _encoding_json, "{\"error\":\"missing done\"}");
@@ -302,27 +289,21 @@ namespace WebI18n {
     resp.endResponse();
   }
 
-  // /uploadLang : même patron d'upload par-requête que WebSystem::handleRestore (cf. commentaire
-  // sur UploadState là-bas) -- état alloué via request->_tempObject, libéré automatiquement par le
-  // destructeur d'AsyncWebServerRequest, plutôt qu'un flag global partagé entre requêtes.
-  // `rejected` : posé par handleUploadLangBody() si GitOTA était déjà occupé au moment où l'upload
-  // a démarré (aucun octet écrit dans ce cas) -- fait retomber handleUploadLang() sur le même
-  // message "Upload failed" que les autres échecs d'upload, `LittleFS.remove(tempPath)` restant un
-  // no-op sûr sur un fichier jamais créé.
-  // `writeFailed` : le résultat de CHAQUE écriture LittleFS doit être retenu -- une écriture courte
-  // ou refusée (partition pleine, secteur défaillant, handle perdu) tronquerait sinon le fichier
-  // sans que rien ne le remarque, `success` passant quand même à true au dernier paquet. Pour une
-  // langue, cela donnerait un .json.gz coupé, renommé, puis servi par /lang avec
-  // `Content-Encoding: gzip` : le navigateur répond « Erreur d'encodage de contenu ».
+  // /uploadLang: same per-request upload pattern as WebSystem::handleRestore (see UploadState
+  // there): state in request->_tempObject, freed by the AsyncWebServerRequest destructor.
+  // `rejected`: set by handleUploadLangBody() when the upload is refused at start (nothing
+  // written); handleUploadLang() then answers "Upload failed", and `LittleFS.remove(tempPath)`
+  // stays a safe no-op on a file never created.
+  // `writeFailed`: the result of EVERY LittleFS write must be kept, or a short or refused write
+  // truncates the file unnoticed while `success` still ends true; the truncated .json.gz would
+  // then be served by /lang with `Content-Encoding: gzip` and the browser fails to decode it.
   struct UploadState { bool success = false; bool rejected = false; bool writeFailed = false; bool full = false; bool factory = false; uint32_t written = 0; };
 
   static void handleUploadLang(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
 
-    // Pas de LittleFS.remove() sur ce chemin, contrairement aux échecs plus bas : le temporaire
-    // est partagé entre requêtes, et le supprimer ici permettrait à un appelant NON authentifié
-    // de détruire l'upload légitime d'un autre client en cours. C'est sans objet de toute façon,
-    // handleUploadLangBody() ne créant plus rien sans authentification.
+    // No LittleFS.remove() on this path, unlike the failures below: the temporary file is shared
+    // between requests, and an UNauthenticated caller must not destroy another client's upload.
     if(!webServer.isAuthenticated(request, true)) return;
 
     const char *tempPath = "/locale/upload.json.gz.tmp";
@@ -333,7 +314,7 @@ namespace WebI18n {
       return;
     }
     if(!state || !state->success) {
-      // Refusé = jamais écrit : le temporaire appartient alors à un autre téléversement en cours.
+      // Rejected = never written: the temporary file then belongs to another upload in progress.
       if(state && !state->rejected) LittleFS.remove(tempPath);
       webServer.sendError(request, 500, "Upload failed");
       return;
@@ -354,17 +335,12 @@ namespace WebI18n {
       return;
     }
 
-    // Les DEUX octets magiques seuls ne suffisent pas : un fichier tronqué avec un en-tête intact
-    // les porterait quand même, serait renommé en /locale/<code>.json.gz, puis servi par /lang avec
-    // `Content-Encoding: gzip` -- le navigateur répond « Erreur d'encodage de contenu » sur CHAQUE
-    // chargement, sans que rien côté firmware ne le signale.
-    // On vérifie donc aussi la méthode de compression (0x08 = deflate, la seule que gzip définisse)
-    // et une taille plausible : 18 octets est le minimum absolu d'un flux gzip valide (10 d'en-tête
-    // + 8 de fin CRC32/ISIZE), donc tout ce qui est en dessous est tronqué à coup sûr.
-    // Ce contrôle reste peu coûteux et NE PROUVE PAS l'intégrité du flux -- une coupure à 90 %
-    // passerait encore. La vraie garantie est ailleurs : `state->writeFailed` ci-dessus, qui refuse
-    // l'upload dès qu'une écriture n'a pas abouti, et l'absence du paquet `final` si la connexion
-    // tombe. Ceci n'est qu'un dernier filet.
+    // The two magic bytes alone are not enough: a truncated file with an intact header would be
+    // renamed to /locale/<code>.json.gz and served by /lang with `Content-Encoding: gzip`, failing
+    // on EVERY load. Also check the compression method (0x08 = deflate, the only one gzip defines)
+    // and a plausible size: 18 bytes is the minimum valid gzip stream (10 header + 8 CRC32/ISIZE).
+    // This does NOT prove stream integrity (a cut at 90 % still passes): the real guard is
+    // `state->writeFailed` and the missing `final` chunk when the connection drops.
     File check = LittleFS.open(tempPath, "r");
     bool validGzip = false;
     if(check && check.size() >= 18) {
@@ -397,25 +373,22 @@ namespace WebI18n {
     wdtReset();
     if (index == 0) {
       UploadState *state = (UploadState *)malloc(sizeof(UploadState));
-      // Test de nullité indispensable : cette allocation se fait précisément quand le tas est sous
-      // pression (upload en cours) -- sans lui, un échec produirait un déréférencement nul immédiat
-      // (reboot) au lieu du "Upload failed" propre déjà prévu par handleUploadLang().
+      // Null check required: this allocation happens while the heap is under pressure (upload in
+      // progress); a failure would otherwise dereference null instead of the clean "Upload failed".
       if(!state) return;
       state->success = false;
       state->writeFailed = false;
       state->full = false;
       state->factory = false;
       state->written = 0;
-      // Refus AVANT toute écriture. Sous ESPAsyncWebServer ce callback s'exécute pendant l'analyse
-      // de la requête, donc AVANT handleUploadLang() et son isAuthenticated() : sans ce test, un
-      // POST non authentifié posait fsLocked (gelant planification et registre Somfy le temps du
-      // transfert) et écrivait la totalité du corps sur LittleFS avant d'être refusé. checkAuth()
-      // plutôt qu'isAuthenticated() parce qu'ici on ne peut pas répondre -- on serait au milieu de
-      // la réception ; on réutilise le drapeau `rejected` déjà prévu pour le cas "GitOTA occupé",
-      // qui fait retomber handleUploadLang() sur son "Upload failed" sans qu'un octet soit écrit.
+      // Refused BEFORE any write. This callback runs while the request is parsed, BEFORE
+      // handleUploadLang() and its isAuthenticated(): without this test an unauthenticated POST
+      // would set fsLocked (freezing schedules and the Somfy registry during the transfer) and
+      // write the whole body to LittleFS. checkAuth() rather than isAuthenticated() because no
+      // response can be sent here (middle of the reception).
       state->rejected = fsLocked || !webServer.checkAuth(request, true);
-      // Plafond et langue d'usine vérifiés avant d'ouvrir le temporaire : refusé, l'envoi n'écrit
-      // pas un octet. Un pack au nom de la langue d'usine ne serait jamais servi.
+      // Limit and factory language checked before opening the temporary file: refused, the upload
+      // writes nothing. A pack named after the factory language would never be served.
       if(!state->rejected && isFactoryLang(request->arg("code")))
         state->rejected = state->factory = true;
       else if(!state->rejected && isValidLangCode(request->arg("code")) && !langSlotAvailable(request->arg("code")))
@@ -425,29 +398,21 @@ namespace WebI18n {
         Serial.printf("uploadLang: refused (%s)\n", state->full ? "language limit reached" : state->factory ? "factory language" : fsLocked ? "filesystem busy" : "not authenticated");
       else
         Serial.println("uploadLang: receiving");
-      // GitOTA a déjà la main sur le filesystem (firmware/langue en cours) : on n'écrit rien,
-      // handleUploadLang() retombera sur "Upload failed" via state->success resté false.
+      // Filesystem already locked, or refused above: write nothing, handleUploadLang() answers
+      // "Upload failed" since state->success stays false.
       if(state->rejected) return;
-      // Section critique FS : sans ce verrou, un écrit concurrent d'un autre acteur tournant sur la
-      // tâche principale (planification, registre Somfy) pendant l'écriture par chunks ci-dessous
-      // peut heurter LittleFS -- l'assert interne "lfs_mlist_isopen" est fatal (reboot immédiat).
-      // fsLocked est le verrou déjà utilisé par le reste du code pour signaler "FS occupé, ne pas
-      // toucher" (cf. Schedule.cpp, SomfyRegistry.cpp, WebI18n.cpp::handleDownloadLang/
-      // handleDeleteLang) -- réutilisé ici côté écriture plutôt qu'inventer un 2e mécanisme. Relâché
-      // au chunk final ci-dessous ; onDisconnect() sert de filet de sécurité si la connexion tombe
-      // en cours de transfert -- sans lui, un upload interrompu laisserait ce verrou bloqué jusqu'au
-      // reboot, gelant schedules/registre Somfy.
-      // fsUploadLockAcquire()/fsUploadLockRelease() plutôt que fsLocked écrit directement (cf. le
-      // commentaire détaillé dans WebCommon.h) : le rappel de déconnexion ci-dessous ne se
-      // déclenche qu'à la fermeture de la CONNEXION, potentiellement bien après la fin de cet
-      // upload -- il ne doit donc jamais relâcher un verrou repris entre-temps par une autre
-      // opération.
-      // Acquisition VÉRIFIÉE : entre le test de fsLocked ci-dessus et cette ligne, la tâche
-      // principale a pu poser le verrou (téléchargement de langue, OTA). Écrire quand même
-      // ferait cohabiter deux écrivains LittleFS -- le scénario "lfs_mlist_isopen" que ce verrou
-      // existe précisément pour empêcher. On retombe alors sur le refus normal, aucun octet écrit.
-      // L'acquisition ouvre aussi le fichier : plus d'open/append/close par paquet reçu.
-      // Le filesystem d'usine est vide : /locale n'existe qu'après le premier pack.
+      // FS critical section: without the lock, a concurrent write from the main task (schedules,
+      // Somfy registry) during the chunked write below can hit LittleFS, and the internal assert
+      // "lfs_mlist_isopen" is fatal (immediate reboot). Released on the final chunk;
+      // onDisconnect() is the safety net when the connection drops mid-transfer, otherwise the
+      // lock would stay held until reboot.
+      // fsUploadLockAcquire()/fsUploadLockRelease() rather than writing fsLocked directly (see
+      // WebCommon.h): the disconnect callback fires when the CONNECTION closes, possibly long after
+      // this upload, and must never release a lock taken since by another operation.
+      // Acquisition CHECKED: the main task may have set the lock since the fsLocked test above
+      // (OTA); writing anyway would make two LittleFS writers. It also opens the file once for the
+      // whole upload.
+      // The factory filesystem is empty: /locale only exists after the first pack.
       LittleFS.mkdir("/locale");
       if(!fsUploadLockAcquire("/locale/upload.json.gz.tmp")) {
         Serial.println("uploadLang: cannot open the temporary file (filesystem busy or full)");
@@ -459,8 +424,8 @@ namespace WebI18n {
     UploadState *state = (UploadState *)request->_tempObject;
     if(!state || state->rejected) return;
     if(!fsUploadWrite(data, len)) {
-      // Une seule ligne, au PREMIER échec : la suite du transfert continuerait d'en produire une
-      // par paquet, ce qui noierait le motif initial.
+      // One line, on the FIRST failure only: the rest of the transfer would log one per chunk and
+      // bury the initial cause.
       if(!state->writeFailed)
         Serial.printf("uploadLang: write FAILED after %u bytes (heap or filesystem)\n", (unsigned)state->written);
       state->writeFailed = true;
@@ -502,8 +467,8 @@ namespace WebI18n {
     server.on("/getInstalledLangs", AsyncHttp::GET, handleGetInstalledLangs);
     server.on("/getAvailableLangs", AsyncHttp::GET, handleGetAvailableLangs);
     server.on("/deleteLang", AsyncHttp::POST, handleDeleteLang);
-    // Callback d'upload enveloppé dans une lambda : sa signature ne correspond pas exactement au
-    // std::function attendu par on() sans cette conversion explicite (idem WebSystem.cpp).
+    // Upload callback wrapped in a lambda: its signature does not match the std::function expected
+    // by on() without this explicit conversion (same in WebSystem.cpp).
     server.on("/uploadLang", AsyncHttp::POST, handleUploadLang,
       [](AsyncWebServerRequest *request, const String &filename, size_t index, uint8_t *data, size_t len, bool final) { handleUploadLangBody(request, filename, index, data, len, final); });
   }

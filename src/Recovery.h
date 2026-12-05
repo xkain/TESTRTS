@@ -6,95 +6,81 @@
 
 #include <Arduino.h>
 
-// Coupures d'alimentation successives (chacune pendant la fenêtre BOOT_TIMEOUT du démarrage
-// précédent) qui mènent au Mode installation.
+// Successive power cuts (each one within the BOOT_TIMEOUT window of the previous boot) that lead
+// to Install mode.
 #define RECOVERY_CYCLES 3
 #define BOOT_TIMEOUT 5000
 
-// --- CONFIGURATION DE LA LED SELON LE BOÎTIER ---
-// Ces constantes décrivent un CÂBLAGE, pas une préférence. Sur les boîtiers elles font autorité et
-// priment sur NVS (LED_PROFILE_FIXED) : une valeur enregistrée aberrante -- typiquement la
-// restauration sur un boîtier d'une sauvegarde faite depuis une carte générique -- ne doit pas
-// pouvoir éteindre ou détourner la LED d'un matériel connu-bon.
-// Sur les cartes génériques, l'utilisateur câble ce qu'il veut : la broche et la polarité viennent
-// de NVS et valent « aucune LED » par défaut. StatusLed.h réutilise ces mêmes constantes.
+// --- LED CONFIGURATION PER BOX ---
+// These constants describe WIRING, not a preference. On the boxes they are authoritative and win
+// over NVS (LED_PROFILE_FIXED): a bogus stored value -- typically a backup from a generic board
+// restored on a box -- must not be able to turn off or hijack the LED of known-good hardware.
+// On generic boards the user wires what they want: pin and polarity come from NVS and default to
+// "no LED". StatusLed.h reuses these same constants.
 #if defined(HARDWARE_BOX_ETH)
-// Boîtier Ethernet (WT32-ETH01) -- actif bas
+// Ethernet box (WT32-ETH01) -- active low
 #define LED_PROFILE_PIN        5
 #define LED_PROFILE_ACTIVE_LOW true
 #define LED_PROFILE_FIXED      1
 
 #elif defined(HARDWARE_BOX_WIFI)
-// Boîtier Wi-Fi (ESP32 D1 Mini) -- actif haut
+// Wi-Fi box (ESP32 D1 Mini) -- active high
 #define LED_PROFILE_PIN        2
 #define LED_PROFILE_ACTIVE_LOW false
 #define LED_PROFILE_FIXED      1
 
 #else
-// Cartes génériques : rien de câblé par défaut, tout vient des réglages.
+// Generic boards: nothing wired by default, everything comes from the settings.
 #define LED_PROFILE_PIN        -1
 #define LED_PROFILE_ACTIVE_LOW false
 #define LED_PROFILE_FIXED      0
 #endif
 
-// Niveau des trois composantes d'une LED ADRESSABLE allumée. Bas volontairement : une WS2812 à
-// pleine échelle éblouit de près sans rien apporter à un témoin d'activité. R=G=B rend du même coup
-// l'ORDRE des octets sans objet -- plusieurs cartes câblent du RGB là où le WS2812 standard attend
-// du GRB, et le firmware n'a aucun moyen de le deviner.
-// Défini ICI et pas dans StatusLed.h, où il est né : les deux témoins éclairent la MÊME LED, et
-// deux luminosités qui divergeraient se verraient à l'oeil au passage de la récupération au
-// fonctionnement nominal. Recovery.h est déjà le domicile du câblage LED, StatusLed.h l'inclut.
+// Level of the three channels of a lit ADDRESSABLE LED. Low on purpose: a full-scale WS2812 is
+// dazzling up close. R=G=B also makes the byte ORDER irrelevant -- several boards wire RGB where
+// the standard WS2812 expects GRB, and the firmware has no way to guess.
+// Defined here rather than in StatusLed.h: both indicators light the SAME LED, and two diverging
+// levels would be visible when switching from recovery to normal operation.
 #define LED_ADDRESSABLE_LEVEL 24
 
-// Couleur du témoin de DÉMARRAGE et de RÉCUPÉRATION sur une LED adressable. Bleue et non blanche :
-// elle distingue d'un coup d'oeil ces deux phases du fonctionnement nominal (éteint au repos, couleur
-// d'activité réglable via ConfigSettings::ledColorActivity).
-// Câblée en dur et NON configurable, délibérément : ce témoin est le seul retour dont dispose
-// l'utilisateur quand plus rien d'autre ne fonctionne, un réglage pourrait l'éteindre -- ou être
-// lui-même illisible, puisqu'il vit dans la configuration qu'on est précisément en train de
-// réparer. Fixe pendant la fenêtre de démarrage, clignotement rapide 1,5 s avant de basculer sur le
-// Mode installation.
+// Colour of the BOOT and RECOVERY indicator on an addressable LED. Blue rather than white, to tell
+// these phases apart from normal operation (off when idle, activity colour from
+// ConfigSettings::ledColorActivity).
+// Hard-wired and NOT configurable on purpose: this indicator is the only feedback left when nothing
+// else works, and a setting could turn it off -- or be unreadable itself, since it lives in the
+// configuration being repaired. Steady during the boot window, fast blinking for 1.5 s before
+// switching to Install mode.
 #define LED_RECOVERY_R 0
 #define LED_RECOVERY_G 0
 #define LED_RECOVERY_B LED_ADDRESSABLE_LEVEL
 
-// Écriture d'un pixel adressable, indépendante de la version du core. Les DEUX témoins passent par
-// ici (StatusLed::_write et Recovery::_led), c'est le seul point du projet qui touche le RMT.
+// Addressable pixel write, independent of the core version. BOTH indicators go through here
+// (StatusLed::_write and Recovery::_led); it is the only place in the project that touches RMT.
 //
-// Le branchement est obligatoire, pas cosmétique : le projet compile sur deux cores et aucun des
-// deux noms ne couvre les deux. rgbLedWrite() est le nom moderne, totalement ABSENT du core 2.0.17
-// qu'apporte espressif32@6.8.1 -- soit HUIT des neuf environnements ; neopixelWrite(), son alias
-// historique, est marqué [[deprecated]] dans le core 3.x et annoncé pour suppression. Seul
-// l'environnement esp32c6 passe par pioarduino et donc par le core 3.x (cf. platformio.ini) : le
-// S3, malgré sa table de partitions à part, reste sur la plateforme commune.
+// The branch is required: the project builds on two cores and neither name covers both.
+// rgbLedWrite() is absent from core 2.0.17 (espressif32@6.8.1, eight of the nine environments);
+// neopixelWrite() is [[deprecated]] in core 3.x. Only the esp32c6 environment uses pioarduino and
+// thus core 3.x (see platformio.ini).
 //
-// La broche part telle quelle. Les deux cores détournent la valeur RGB_BUILTIN vers la broche réelle
-// de la LED embarquée, mais RGB_BUILTIN vaut SOC_GPIO_PIN_COUNT + n (39 sur C6, 97 sur S3) : un vrai
-// numéro de GPIO ne peut pas la heurter par accident.
+// The pin is passed as is. Both cores remap RGB_BUILTIN to the onboard LED pin, but RGB_BUILTIN is
+// SOC_GPIO_PIN_COUNT + n (39 on C6, 97 on S3): a real GPIO number cannot hit it by accident.
 //
-// LIMITE DU CORE 2.0.17 qu'aucune garde ne corrige : son neopixelWrite() retient la broche du
-// PREMIER appel dans une variable `static` et n'en change plus jamais. Sur ces huit environnements,
-// DÉPLACER une LED adressable depuis l'interface reste donc sans effet jusqu'au redémarrage : les
-// écritures continuent de partir sur la broche d'origine. Le core 3.x réinitialise par broche et n'a
-// pas ce défaut -- le C6, seule carte du projet qui ait une LED adressable d'usine, y échappe.
-// Ordre des octets du pixel. Noms PRÉFIXÉS : le core 3.x définit déjà LED_COLOR_ORDER_RGB et ses
-// voisins dans esp32-hal-rgb-led.h, et les réutiliser ici ferait entrer une énumération qui n'existe
-// pas sur le core 2.0.17.
+// CORE 2.0.17 LIMITATION no guard fixes: its neopixelWrite() keeps the pin of the FIRST call in a
+// `static` and never changes it. On those eight environments, MOVING an addressable LED from the UI
+// has no effect until reboot. Core 3.x re-inits per pin -- the C6, the only board of the project
+// with a factory addressable LED, is not affected.
+// Pixel byte order. PREFIXED names: core 3.x already defines LED_COLOR_ORDER_RGB and friends in
+// esp32-hal-rgb-led.h, and reusing them would pull in an enum that does not exist on core 2.0.17.
 #define LED_PIXEL_ORDER_GRB 0
 #define LED_PIXEL_ORDER_RGB 1
 
 static inline void ledPixelWrite(uint8_t pin, uint8_t r, uint8_t g, uint8_t b,
                                  uint8_t order = LED_PIXEL_ORDER_GRB) {
-  // Les DEUX cores émettent les octets dans l'ordre GRB : le 2.0.17 le câble en dur, le 3.x le prend
-  // de RGB_BUILTIN_LED_COLOR_ORDER, dont le défaut est GRB et qu'aucune variante utilisée ici ne
-  // redéfinit. Pour un pixel câblé en RGB il suffit donc d'ÉCHANGER les deux premiers arguments : le
-  // core les replace en GRB, et l'octet qui part en tête redevient le rouge. rgbLedWriteOrdered(),
-  // qui ferait la même chose proprement, n'existe que sur le core 3.x -- cette permutation-ci marche
-  // sur les neuf environnements.
-  //
-  // Le blanc (composantes égales) et le bleu pur (rouge et vert à zéro) traversent les deux ordres
-  // à l'identique : c'est pourquoi le témoin a fonctionné sur toutes les cartes tant qu'il n'écrivait
-  // que du blanc, et pourquoi le bleu de récupération n'a pas besoin de ce réglage.
+  // BOTH cores send the bytes in GRB order (hard-wired in 2.0.17, RGB_BUILTIN_LED_COLOR_ORDER in
+  // 3.x, whose default is GRB and which no variant used here redefines). For an RGB-wired pixel,
+  // SWAPPING the first two arguments is enough. rgbLedWriteOrdered() would do it cleanly but only
+  // exists on core 3.x; this swap works on all nine environments.
+  // White (equal channels) and pure blue (red and green at zero) are the same in both orders.
   if(order == LED_PIXEL_ORDER_RGB) { uint8_t t = r; r = g; g = t; }
   #if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
   rgbLedWrite(pin, r, g, b);
@@ -104,66 +90,54 @@ static inline void ledPixelWrite(uint8_t pin, uint8_t r, uint8_t g, uint8_t b,
 }
 // ------------------------------------------------
 
-// Ce que factoryReset() efface. Tout est faux par défaut.
+// What factoryReset() erases. Everything is false by default.
 struct RecoveryTargets {
   bool network = false;       // WIFI + IP + ETH + connType
-  bool security = false;      // SEC + jeton d'API
+  bool security = false;      // SEC + API token
   bool radio = false;
-  bool system = false;        // MQTT + NTP + réglages généraux (hors réseau et hors debug)
-  bool shades = false;        // équipements/groupes/pièces (NVS Shades + fichiers de config)
-  bool schedules = false;     // /schedules.cfg -- forcé par shades, cf. ci-dessus
-  bool langs = false;         // packs de langue téléchargés
-  bool rollingCodes = false;  // NVS ShadeCodes -- désynchronise les moteurs appairés
-  bool factory = false;       // effacement NVS complet + fichiers de config
+  bool system = false;        // MQTT + NTP + general settings (except network and debug)
+  bool shades = false;        // devices/groups/rooms (NVS Shades + config files)
+  bool schedules = false;     // /schedules.cfg -- set together with shades
+  bool langs = false;         // downloaded language packs
+  bool rollingCodes = false;  // NVS ShadeCodes -- desyncs paired motors
+  bool factory = false;       // full NVS erase + config files
   bool enableDebugLogs = false;
 };
 
 class Recovery {
   public:
-    // Incrémente le compteur de cycles et arme le retour visuel. NE BLOQUE PAS : le reste du boot
-    // (montage du filesystem, chargement des réglages) se déroule PENDANT la fenêtre de détection
-    // au lieu d'attendre derrière elle.
+    // Increments the cycle counter and arms the visual feedback. DOES NOT BLOCK: the rest of the
+    // boot (filesystem mount, settings load) runs DURING the detection window.
     void beginDetection();
-    // Ne bloque pas : la décision est prise dès beginDetection(), et la fenêtre de BOOT_TIMEOUT ne
-    // sert plus qu'à retarder la remise à zéro du compteur (« l'appareil a tenu sans coupure »).
-    // loopDetection() l'entretient en arrière-plan.
+    // Does not block: the decision is made in beginDetection(); the BOOT_TIMEOUT window only delays
+    // the counter reset ("the device ran without a power cut"). loopDetection() services it.
     void endDetection();
-    // Entretient la fenêtre de détection depuis la boucle principale, puis la referme (compteur de
-    // cycles remis à zéro, témoin rendu à StatusLed). No-op dès qu'elle est close.
-    //
-    // Cohabitation avec StatusLed pendant ces quelques secondes : les deux pilotent la même broche,
-    // mais StatusLed s'abstient d'écrire tant que isDetecting() est vrai, et pose sa couleur de
-    // repos au premier tour de boucle qui suit la fermeture. Le partage était auparavant implicite
-    // -- StatusLed::begin() éteignait la broche et la réaffirmation suivante de Recovery la
-    // reprenait, trop vite pour être vue. Une couleur de repos autre que « éteint » aurait rendu ce
-    // va-et-vient parfaitement visible, d'où la passation explicite.
+    // Services the detection window from the main loop, then closes it (cycle counter reset,
+    // indicator handed back to StatusLed). No-op once closed.
+    // Both drive the same pin meanwhile: StatusLed does not write while isDetecting() is true and
+    // sets its idle state on the first loop pass after the window closes.
     void loopDetection();
-    // Referme la fenêtre séance tenante. À n'appeler que depuis le chemin de redémarrage volontaire
-    // de loop() : sans elle, un redémarrage demandé pendant la fenêtre laisserait le compteur de
-    // cycles incrémenté, et trois d'affilée ouvriraient le Mode installation sans qu'aucune
-    // alimentation n'ait été coupée. Cas de figure très improbable (le réseau n'est pas encore
-    // connecté à ce stade du démarrage), fermé quand même : c'est deux lignes.
+    // Closes the window immediately. Call only from the deliberate restart path of loop(): without
+    // it, a restart requested during the window would leave the cycle counter incremented, and
+    // three in a row would open Install mode without any power cut.
     void closeDetection() { this->_finishDetection(); }
-    // Vrai tant que la fenêtre de détection court. StatusLed s'en sert pour ne pas écraser le
-    // témoin de démarrage : les deux pilotent la même broche pendant ces quelques secondes, et une
-    // couleur de repos autre que « éteint » les ferait se disputer la LED dix fois par seconde.
-    // Vrai AVANT beginDetection() aussi, ce qui est correct : rien ne doit écrire là non plus.
+    // True while the detection window runs, so StatusLed does not overwrite the boot indicator.
+    // Also true BEFORE beginDetection(), which is correct: nothing should write then either.
     bool isDetecting() const { return !this->_detectClosed; }
-    // Remise à zéro demandée depuis l'interface normale (/factoryReset), juste avant ESP.restart().
-    // keepNetwork garde de quoi rejoindre l'appareil à la même adresse, et la radio.
+    // Reset requested from the normal UI (/factoryReset), right before ESP.restart().
+    // keepNetwork keeps what is needed to reach the device at the same address, and the radio.
     void factoryReset(bool keepNetwork);
   private:
-    // Résolus au tout début de beginDetection(), donc AVANT settings.begin() : la lecture se fait
-    // directement via Preferences, comme celle du compteur de cycles juste à côté.
+    // Resolved at the very start of beginDetection(), so BEFORE settings.begin(): read directly
+    // through Preferences, like the cycle counter.
     int8_t _ledPin = -1;
     bool _ledActiveLow = false;
-    // Type de LED, lu dans la même clé NVS que StatusLed. Sans lui, le témoin de récupération reste
-    // muet sur une carte à pixel adressable -- précisément le matériel où le clignotement est la
-    // SEULE chose qui atteste que les trois coupures ont été comptées.
+    // LED type, read from the same NVS key as StatusLed. Without it the recovery indicator stays
+    // dark on an addressable pixel board -- where blinking is the ONLY proof the three power cuts
+    // were counted.
     bool _ledAddressable = false;
-    // État courant du témoin. Les deux bascules du mode Récupération partaient d'un digitalRead sur
-    // la broche ; un pixel adressable ne se relit pas (RMT a la main sur la sortie), il faut donc
-    // mémoriser. Fonctionne à l'identique pour une sortie à niveau.
+    // Current indicator state: an addressable pixel cannot be read back (RMT owns the output), so
+    // it is stored. Works the same for a level output.
     bool _ledOn = false;
     int _cycle = 0;
     bool _detectClosed = false;
@@ -172,7 +146,6 @@ class Recovery {
     void _apply(const RecoveryTargets &t);
     void _resolveLed();
     void _led(bool on);
-    // Un pas d'entretien du témoin pendant la fenêtre de détection.
     void _serviceLed();
     void _finishDetection();
 };

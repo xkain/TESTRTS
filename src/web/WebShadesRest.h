@@ -6,13 +6,11 @@
 #define webshadesrest_h
 #include <ESPAsyncWebServer.h>
 
-// CRUD Rooms/Shades/Groups/Schedules : listes, get/save/add/delete par id, tri (sortOrder),
-// options de groupe, liaison/déliaison équipement<->groupe.
-// Les neuf handlers déclarés ci-dessous le sont parce que Web::begin() les mirrore sur apiServer
-// (8081), en plus de registerRoutes() sur le serveur principal -- /room, /shade, /group et /schedule
-// y sont limitées à GET, alors qu'elles acceptent aussi PUT/POST sur le port 80.
-// handleSaveSchedule est la seule des quatre handleSave* dans ce cas : /saveRoom, /saveShade et
-// /saveGroup restent strictement internes à ce fichier.
+// CRUD for rooms, shades, groups and schedules: lists, get/save/add/delete by id, sort order,
+// group options, device<->group linking.
+// The handlers declared below are those Web::begin() also mounts on apiServer (8081), in addition
+// to registerRoutes() on the main server. There /room, /shade, /group and /schedule are GET only,
+// while port 80 also accepts PUT/POST. /saveRoom, /saveShade and /saveGroup stay internal.
 namespace WebShadesRest {
   void handleGetRooms(AsyncWebServerRequest *request);
   void handleGetShades(AsyncWebServerRequest *request);

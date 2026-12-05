@@ -6,50 +6,44 @@
 
 #include <Arduino.h>
 
-// Témoin lumineux du fonctionnement nominal. Distinct du pilotage LED de Recovery, dont l'autonomie
-// totale (ni ConfigSettings, ni filesystem, ni réseau) est ce qui le rend fiable quand tout le reste
-// est cassé : les deux lisent les mêmes clés NVS sans partager de code. Le profil de câblage vit
-// dans Recovery.h.
+// Normal-operation status LED. Kept apart from the Recovery LED driver, whose full independence
+// (no ConfigSettings, filesystem or network) is what makes it reliable when everything else is
+// broken: both read the same NVS keys without sharing code. The wiring profile lives in Recovery.h.
 
-// Durée d'un éclat. Assez long pour être perçu, assez court pour distinguer deux commandes
-// rapprochées.
+// Flash length: long enough to be seen, short enough to tell two close commands apart.
 #define LED_BLINK_MS 80
-// Plancher entre deux éclats, qui empêche la LED de rester allumée en continu dans un environnement
-// RF dense (la réception se déclenche pour TOUTE trame à portée, voisinage compris). Ne mord qu'avant
-// l'extinction : une fois celle-ci faite par loop(), LED_BLINK_MS est le plancher réel.
+// Minimum gap between flashes, so the LED does not stay lit in a dense RF environment (reception
+// fires for ANY frame in range, neighbours included). Only applies while the LED is on: once loop()
+// has turned it off, LED_BLINK_MS is the real floor.
 #define LED_BLINK_MIN_INTERVAL 150
 
 class StatusLed {
   public:
-    // Résout broche et polarité (profil pour les boîtiers, NVS pour les cartes génériques) puis
-    // prend la main sur la sortie.
+    // Resolves pin and polarity (wiring profile on fixed boards, NVS on generic boards), then
+    // takes over the output.
     void begin();
     void loop();
-    // Réapplique un réglage modifié à chaud en relâchant proprement l'ancienne broche : pas de
-    // redémarrage à imposer après un changement dans l'interface.
+    // Applies a setting changed at runtime and releases the old pin cleanly: no reboot needed.
     void reconfigure();
-    // Éclat d'activité. Sans effet si aucune broche n'est configurée -- rien à tester côté appelant.
+    // No-op when no pin is configured: callers need not check.
     void blink();
     bool test(int8_t pin, bool activeLow, bool addressable, const char *color, uint8_t order);
     bool isEnabled() { return this->_pin >= 0; }
-    // Lue par la validation d'affectation radio : sans elle la radio pouvait s'approprier la broche
-    // du témoin, alors que l'inverse était déjà refusé (cf. WebNetwork.cpp).
+    // Read by the radio pin validation so the radio cannot take the LED pin (the reverse is
+    // refused in WebNetwork.cpp).
     int8_t pin() const { return this->_pin; }
   private:
     int8_t _pin = -1;
     bool _activeLow = false;
     bool _addressable = false;
     bool _on = false;
-    // Couleur déjà ramenée à l'échelle du témoin, posée une fois par _resolve() : le chemin
-    // d'écriture ne doit pas analyser une chaîne hexadécimale à chaque éclat.
-    // Initialisées à zéro et non à l'échelle du témoin : cette valeur vit dans Recovery.h, et
-    // inclure cet en-tête ICI ferait entrer ESPAsyncWebServer.h et DNSServer.h dans chaque unité de
-    // compilation qui inclut StatusLed.h. _resolve() la pose dans tous les cas.
+    // Colour already scaled to the LED level, set once by _resolve() so the write path does not
+    // parse hex on every flash. Zero-initialised because the scale lives in Recovery.h, which would
+    // pull ESPAsyncWebServer.h and DNSServer.h into every unit including this header.
     uint8_t _colorActivity[3] = {0, 0, 0};
     uint8_t _colorOrder = 0;
-    // L'état de repos a-t-il été posé depuis la fermeture de la fenêtre de détection ? Recovery
-    // pilote la même broche pendant cette fenêtre : on reprend la main en écrivant l'état éteint
-    // une fois, et pas à chaque tour de boucle.
+    // Recovery drives the same pin during its detection window: the idle (off) state is written
+    // once when the window closes, not on every loop.
     bool _idleAsserted = false;
     uint32_t _offAt = 0;
     uint32_t _lastBlink = 0;

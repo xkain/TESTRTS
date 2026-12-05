@@ -7,14 +7,10 @@
 #include "Somfy.h"
 #include "Sockets.h"
 
-// Traduit une trame radio (processFrame, déclenchée par une réception RF ou un renvoi interne
-// via processInternalCommand) ou une commande logicielle (processInternalCommand, déclenchée par
-// le web/planning/MQTT) en cibles de mouvement (target/tiltTarget) puis délègue à setMovement()
-// -- SomfyPositioning.cpp prend le relais pour l'exécution effective. processWaitingFrame() gère
-// les cas où il faut attendre un délai (ex. distinguer un appui court "My" d'un appui long avant
-// de savoir si c'est un enregistrement de position favorite) avant de trancher.
-// Extrait de Somfy.cpp : c'est la couche qui décide QUOI faire d'une commande, séparée du QUAND/
-// COMMENT déplacer l'équipement (SomfyPositioning.cpp).
+// Turns a radio frame (processFrame) or a software command (processInternalCommand: web,
+// schedule, MQTT) into target/tiltTarget, then hands over to setMovement() (SomfyPositioning.cpp).
+// processWaitingFrame() decides commands that need a delay first, e.g. a short "My" press versus a
+// long press that stores the favorite position.
 
 extern SomfyShadeController somfy;
 extern ConfigSettings settings;
@@ -49,7 +45,7 @@ void SomfyShade::processWaitingFrame() {
           break;
       case somfy_commands::Down:
       case somfy_commands::Up:
-        if(this->tiltType == tilt_types::tiltmotor) { // Theoretically this should get here unless it does have a tilt motor.
+        if(this->tiltType == tilt_types::tiltmotor) {
           if(this->lastFrame.repeats >= TILT_REPEATS) {
             int8_t dir = this->lastFrame.cmd == somfy_commands::Up ? -1 : 1;
             this->p_tiltTarget(dir > 0 ? 100.0f : 0.0f);
@@ -155,8 +151,7 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
     for(uint8_t i = 0; i < SOMFY_MAX_LINKED_REMOTES; i++) {
       if(this->linkedRemotes[i].getRemoteAddress() == frame.remoteAddress) {
         if(frame.cmd != somfy_commands::Sensor) this->linkedRemotes[i].setRollingCode(frame.rollingCode);
-        // Diagnostic RSSI "live", RAM uniquement (cf. SomfyLinkedRemote::lastRssi) : rafraîchi à
-        // chaque trame valide de cette télécommande, pas seulement lors de la liaison initiale.
+        // Live RSSI, RAM only: refreshed on every valid frame from this remote, not only at link time.
         this->linkedRemotes[i].lastRssi = (int8_t)frame.rssi;
         this->linkedRemotes[i].lastRxMs = millis() | 1;
         hasRemote = true;
@@ -187,16 +182,12 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
         const uint16_t status = frame.rollingCode << 4;
         if (status & static_cast<uint8_t>(somfy_flags_t::Sunny))
           this->p_sunny(true);
-          //this->flags |= static_cast<uint8_t>(somfy_flags_t::Sunny);
         else
           this->p_sunny(false);
-          //this->flags &= ~(static_cast<uint8_t>(somfy_flags_t::Sunny));
         if (status & static_cast<uint8_t>(somfy_flags_t::Windy))
           this->p_windy(true);
-          //this->flags |= static_cast<uint8_t>(somfy_flags_t::Windy);
         else
           this->p_windy(false);
-          //this->flags &= ~(static_cast<uint8_t>(somfy_flags_t::Windy));
         if(frame.rollingCode & static_cast<uint8_t>(somfy_flags_t::DemoMode))
           this->flags |= static_cast<uint8_t>(somfy_flags_t::DemoMode);
         else
@@ -267,7 +258,6 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
       if(this->shadeType == shade_types::drycontact || this->shadeType == shade_types::drycontact2) return;
       if(this->lastFrame.rollingCode & 0x8000) return; // Some sensors send bogus frames with a rollingCode >= 32768 that cause them to change the state.
       this->p_sunFlag(false);
-      //this->flags &= ~(static_cast<uint8_t>(somfy_flags_t::SunFlag));
       somfy.isDirty = true;
       this->emitState();
       this->emitCommand(cmd, internal ? "internal" : "remote", frame.remoteAddress);
@@ -278,7 +268,6 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
       if(this->lastFrame.rollingCode & 0x8000) return; // Some sensors send bogus frames with a rollingCode >= 32768 that cause them to change the state.
       {
         const bool isWindy = this->flags & static_cast<uint8_t>(somfy_flags_t::Windy);
-        //this->flags |= static_cast<uint8_t>(somfy_flags_t::SunFlag);
         this->p_sunFlag(true);
         if (!isWindy)
         {
@@ -344,7 +333,7 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
       }
       if (!this->windLast || (curTime - this->windLast) >= SOMFY_NO_WIND_REMOTE_TIMEOUT) {
         if(this->tiltType == tilt_types::tiltmotor || this->tiltType == tilt_types::euromode) {
-          // Wait another half seccond just in case we are potentially processing a tilt.
+          // Wait another half second just in case we are potentially processing a tilt.
           if(!internal) this->lastFrame.await = curTime + 500;
           else this->lastFrame.processed = true;
         }
@@ -417,12 +406,10 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
       if(this->stepSize == 0) return; // Avoid divide by 0.
       if(this->lastFrame.stepSize == 0) this->lastFrame.stepSize = 1;
       if(this->tiltType == tilt_types::integrated) {
-        // With integrated tilt this is more involved than ne would think because the step command can be moving not just the tilt
-        // but the lift.  So a determination needs to be made as to whether we are currently moving and it should stop.
-        // Conditions:
-        // 1. If both the tilt and lift are at 0% do nothing
-        // 2. If the tilt position is not currently at the top then shift the tilt.
-        // 3. If the tilt position is not currently at the top then shift the lift.
+        // A step can move the tilt or the lift:
+        // 1. tilt and lift both at 0%: do nothing;
+        // 2. tilt not at the top: shift the tilt;
+        // 3. tilt at the top: shift the lift.
         if(this->currentTiltPos <= 0.0f && this->currentPos <= 0.0f) return; // Do nothing
         else if(this->currentTiltPos > 0.0f) {
           // Set the tilt position.  This should stop the lift movement.
@@ -442,12 +429,8 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
         this->p_tiltTarget(max(0.0f, this->currentTiltPos - (100.0f/(static_cast<float>(this->tiltTimeUp/static_cast<float>(this->stepSize * this->lastFrame.stepSize))))));
       }
       else if(this->currentPos > 0.0f) {
-        // La garde doit porter sur `upTime`, pas `downTime` : c'est par `upTime` que le calcul
-        // divise (on monte), comme le font déjà la branche "lift" du mode integrated juste au-dessus
-        // et processInternalCommand() plus bas. Une garde sur `downTime` laisserait passer un
-        // équipement configuré avec upTime = 0 et downTime != 0 et diviserait par zéro : 100.0f/0.0f
-        // donne +inf, currentPos - inf donne -inf, et max(0.0f, -inf) vaut 0 -- l'équipement partirait
-        // en butée haute au lieu d'avancer d'un pas.
+        // Guard on upTime, the divisor when going up: with upTime = 0, 100.0f/0.0f gives +inf and
+        // max(0.0f, -inf) sends the device to the top instead of one step.
         if(this->upTime == 0 || this->stepSize == 0) return;
         this->p_target(max(0.0f, this->currentPos - (100.0f/(static_cast<float>(this->usefulUpTime()/static_cast<float>(this->stepSize * this->lastFrame.stepSize))))));
       }
@@ -465,12 +448,10 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
       if(this->lastFrame.stepSize == 0) this->lastFrame.stepSize = 1;
 
       if(this->tiltType == tilt_types::integrated) {
-        // With integrated tilt this is more involved than ne would think because the step command can be moving not just the tilt
-        // but the lift.  So a determination needs to be made as to whether we are currently moving and it should stop.
-        // Conditions:
-        // 1. If both the tilt and lift are at 100% do nothing
-        // 2. If the tilt position is not currently at the bottom then shift the tilt.
-        // 3. If the tilt position is add the bottom then shift the lift.
+        // A step can move the tilt or the lift:
+        // 1. tilt and lift both at 100%: do nothing;
+        // 2. tilt not at the bottom: shift the tilt;
+        // 3. tilt at the bottom: shift the lift.
         if(this->currentTiltPos >= 100.0f && this->currentPos >= 100.0f) return; // Do nothing
         else if(this->currentTiltPos < 100.0f) {
           // Set the tilt position.  This should stop the lift movement.
@@ -486,11 +467,7 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
         }
       }
       else if(this->tiltType == tilt_types::tiltonly) {
-        // La valeur calculée est une INCLINAISON (elle part de currentTiltPos et divise par
-        // tiltTimeDown) : elle doit donc s'écrire par p_tiltTarget(), pas p_target() (la cible de
-        // HAUTEUR), sans quoi un StepDown reçu d'une télécommande sur un store vénitien piloterait
-        // la hauteur au lieu de l'inclinaison. Le StepUp symétrique quelques lignes plus haut écrit
-        // bien p_tiltTarget(), tout comme les deux branches tiltonly de processInternalCommand().
+        // This value is a tilt, so it goes through p_tiltTarget(), not p_target() (the lift target).
         if(this->tiltTimeDown == 0 || this->stepSize == 0) return;
         this->p_tiltTarget(min(100.0f, this->currentTiltPos + (100.0f/(static_cast<float>(this->tiltTimeDown/static_cast<float>(this->stepSize * this->lastFrame.stepSize))))));
       }
@@ -532,20 +509,15 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
       dir = 0;
       break;
   }
-  //if(dir == 0 && this->tiltType == tilt_types::tiltmotor && this->tiltDirection != 0) this->setTiltMovement(0);
   this->setMovement(dir);
 }
 void SomfyShade::processInternalCommand(somfy_commands cmd, uint8_t repeat) {
-  // The reason why we are processing all frames here is so
-  // any linked remotes that may happen to be on the same ESPSomfy RTS
-  // device can trigger the appropriate actions.
   if(this->shadeId == 255) return;
   const uint32_t curTime = millis();
   int8_t dir = 0;
   this->moveStart = this->tiltStart = curTime;
   this->startPos = this->currentPos;
   this->startTiltPos = this->currentTiltPos;
-  // If the command is coming from a remote then we are aborting all these positioning operations.
   switch(cmd) {
     case somfy_commands::Up:
       if(this->tiltType == tilt_types::tiltmotor) {
@@ -608,12 +580,10 @@ void SomfyShade::processInternalCommand(somfy_commands cmd, uint8_t repeat) {
       // so we have to calculate the target with this in mind.
       if(this->stepSize == 0) return; // Avoid divide by 0.
       if(this->tiltType == tilt_types::integrated) {
-        // With integrated tilt this is more involved than ne would think because the step command can be moving not just the tilt
-        // but the lift.  So a determination needs to be made as to whether we are currently moving and it should stop.
-        // Conditions:
-        // 1. If both the tilt and lift are at 0% do nothing
-        // 2. If the tilt position is not currently at the top then shift the tilt.
-        // 3. If the tilt position is not currently at the top then shift the lift.
+        // A step can move the tilt or the lift:
+        // 1. tilt and lift both at 0%: do nothing;
+        // 2. tilt not at the top: shift the tilt;
+        // 3. tilt at the top: shift the lift.
         if(this->currentTiltPos <= 0.0f && this->currentPos <= 0.0f) return; // Do nothing
         else if(this->currentTiltPos > 0.0f) {
           // Set the tilt position.  This should stop the lift movement.
@@ -644,12 +614,10 @@ void SomfyShade::processInternalCommand(somfy_commands cmd, uint8_t repeat) {
       // so we have to calculate the target with this in mind.
       if(this->stepSize == 0) return; // Avoid divide by 0.
       if(this->tiltType == tilt_types::integrated) {
-        // With integrated tilt this is more involved than ne would think because the step command can be moving not just the tilt
-        // but the lift.  So a determination needs to be made as to whether we are currently moving and it should stop.
-        // Conditions:
-        // 1. If both the tilt and lift are at 100% do nothing
-        // 2. If the tilt position is not currently at the bottom then shift the tilt.
-        // 3. If the tilt position is add the bottom then shift the lift.
+        // A step can move the tilt or the lift:
+        // 1. tilt and lift both at 100%: do nothing;
+        // 2. tilt not at the bottom: shift the tilt;
+        // 3. tilt at the bottom: shift the lift.
         if(this->currentTiltPos >= 100.0f && this->currentPos >= 100.0f) return; // Do nothing
         else if(this->currentTiltPos < 100.0f) {
           // Set the tilt position.  This should stop the lift movement.
@@ -687,7 +655,6 @@ void SomfyShade::processInternalCommand(somfy_commands cmd, uint8_t repeat) {
       if(this->hasSunSensor()) {
         const bool isWindy = this->flags & static_cast<uint8_t>(somfy_flags_t::Windy);
         this->p_sunFlag(true);
-        //this->flags |= static_cast<uint8_t>(somfy_flags_t::SunFlag);
         if (!isWindy)
         {
           const bool isSunny = this->flags & static_cast<uint8_t>(somfy_flags_t::Sunny);
@@ -713,18 +680,17 @@ void SomfyShadeController::processFrame(somfy_frame_t &frame, bool internal) {
     if(this->shades[i].getShadeId() != 255) this->shades[i].processFrame(frame, internal);
   }
 }
-// Appui sur une télécommande écoutée. Ne traite que les trames reçues par la radio : les trames
-// internes sont celles que le boîtier émet, et aucune adresse écoutée ne peut être la sienne
-// (cf. linkListener). Une télécommande répète la même trame, code tournant compris, tant que le
-// bouton est tenu : c'est ce code qui sépare deux appuis, et non le temps. La comparaison est une
-// inégalité plutôt qu'un « plus grand que » pour survivre au passage de 65535 à 0 et à une
-// télécommande re-synchronisée. Après un redémarrage, le premier appui passe toujours (lastRx à 0).
+// Press on a listened remote. Only radio-received frames: internal frames are the ones this device
+// sends, and linkListener() refuses its own addresses. A held button repeats the same frame,
+// rolling code included, so the rolling code (not time) separates two presses. Inequality rather
+// than "greater than" survives the 65535 -> 0 wrap and a resynchronized remote. After a reboot the
+// first press always passes (lastRx is 0).
 void SomfyShadeController::processListenerFrame(somfy_frame_t &frame) {
-  // Les capteurs soleil/vent portent un état dans le champ du code tournant, pas un compteur.
+  // Sun/wind sensors carry a state in the rolling code field, not a counter.
   if(frame.cmd == somfy_commands::Sensor) return;
   somfy_listener_t *l = this->findListener(frame.remoteAddress);
   if(!l) return;
-  // Comme SomfyLinkedRemote::lastRssi : rafraîchi à chaque trame, répétitions comprises.
+  // Like SomfyLinkedRemote::lastRssi: refreshed on every frame, repeats included.
   l->lastRssi = (int8_t)frame.rssi;
   if(l->lastRx != 0 && l->lastRcode == frame.rollingCode) return;
   l->lastRcode = frame.rollingCode;

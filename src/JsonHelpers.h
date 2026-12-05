@@ -6,18 +6,17 @@
 #include <ArduinoJson.h>
 #include "Utils.h"   // strlcpyUtf8
 
-// « Si la clé existe, affecte » en UN parcours de l'objet, là où containsKey() + operator[] en
-// faisaient deux et chargeaient deux fois le littéral de la clé (plus de 300 champs lus ainsi).
-// Une clé présente mais nulle est ignorée, l'ancienne forme lui aurait affecté 0 : l'interface
-// n'envoie jamais de null. Pas de static : les instanciations se replient entre unités.
+// "If the key exists, assign" in ONE lookup instead of containsKey() + operator[] (two lookups,
+// key literal loaded twice, 300+ call sites). A present but null key is ignored: the UI never
+// sends null. Not static, so instantiations fold across units.
 template<typename TObj, typename T> inline bool jget(TObj &obj, const char *key, T &dst) {
   auto v = obj[key];
   if(v.isNull()) return false;
   dst = v.template as<T>();
   return true;
 }
-// « Si la clé porte une chaîne, recopie-la » : une valeur d'un autre type (nombre, null) convertie
-// en const char* vaut nullptr, que strlcpy déréférençait -- redémarrage sur un simple {"name": 5}.
+// "If the key holds a string, copy it": another type (number, null) converts to a nullptr
+// const char*, which strlcpy would dereference -- a reboot on {"name": 5}.
 template<typename TObj> inline bool jgetStr(TObj &obj, const char *key, char *dst, size_t size) {
   const char *v = obj[key] | (const char *)nullptr;
   if(!v) return false;

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 #include <WiFi.h>
-#include <ETH.h>          // ETH.macAddress() -- n'arrive plus par ConfigSettings.h
+#include <ETH.h>          // ETH.macAddress()
 #include <LittleFS.h>
 #include <esp_ota_ops.h>
 #include "ConfigSettings.h"
@@ -11,7 +11,7 @@
 #include "WResp.h"
 #include "Web.h"
 #include "NetManager.h"
-#include "Sockets.h"      // sockEmit.connectedClients() -- cf. "wsClients" ci-dessous
+#include "Sockets.h"      // sockEmit.connectedClients() for "wsClients"
 #include "Recovery.h"    // LED_PROFILE_FIXED
 #include "SysDiag.h"
 #include "WebCommon.h"
@@ -23,38 +23,24 @@ extern Web webServer;
 extern NetManager net;
 extern SocketEmitter sockEmit;
 
-// --- Anti brute-force sur /login, INDEXÉ PAR IP ---
+// --- /login brute-force protection, PER IP ---
 //
-// CE QUI NE VA PAS DANS UN COMPTEUR GLOBAL. Le mécanisme précédent tenait deux variables uniques
-// pour tout l'appareil : quatre échecs venus de N'IMPORTE QUELLE machine du réseau verrouillaient
-// /login pour TOUT LE MONDE pendant 180 s, et chaque nouvel échec réarmait le verrou. Un script
-// tentant un mot de passe toutes les 30 s rendait donc l'interface définitivement inaccessible à
-// son propriétaire -- un déni de service à coût nul, et le contraire de ce qu'un anti-brute-force
-// doit produire. Le suivi est désormais par adresse : un attaquant ne peut plus verrouiller que
-// lui-même.
+// Tracked per address so an attacker can only lock out itself: a single global counter would let
+// any host on the network lock /login for everyone at zero cost.
 //
-// REPLI EXPONENTIEL plutôt que verrou fixe. Le PIN ne fait que 4 chiffres (char[5], cf.
-// ConfigSettings.h), soit 10 000 combinaisons : la temporisation est le seul rempart, et un délai
-// constant de 180 s laisse un budget d'essais linéaire. Avec un doublement à chaque échec
-// au-delà du quota libre, on passe de 15 s à 15 min en sept erreurs, ce qui rend l'espace de clés
-// hors de portée tout en restant indolore pour un utilisateur qui se trompe une ou deux fois.
+// EXPONENTIAL backoff rather than a fixed lock: the PIN is only 4 digits (char[5], ConfigSettings.h),
+// 10,000 combinations, so the delay is the only defence. Doubling past the free quota goes from 15 s
+// to 15 min in seven errors, while staying painless for one or two typos.
 //
-// DÉCROISSANCE. Sans oubli, un utilisateur revenu le lendemain repartirait avec le compteur au
-// plus haut et se prendrait 15 min au premier faux pas. Après LOGIN_DECAY_MS sans tentative et
-// hors verrouillage, le compteur d'échecs est remis à zéro.
+// DECAY: after LOGIN_DECAY_MS with no attempt and no active lock, the fail counter is reset.
 //
-// ÉVICTION, et son compromis assumé. Le tableau est borné (LOGIN_TRACK_SLOTS) ; à saturation on
-// recycle d'abord un emplacement libre, puis le plus ancien NON verrouillé, et seulement en
-// dernier recours celui dont le verrou expire le plus tôt. Ce dernier cas offre effectivement à
-// un attaquant capable de faire varier son adresse un moyen de raccourcir son propre repli --
-// mais il faut pour cela saturer les 8 emplacements en permanence, et surtout l'alternative
-// (refuser toute nouvelle IP quand le tableau est plein) rétablirait très exactement le déni de
-// service qu'on vient de supprimer. Ne jamais enfermer le propriétaire dehors prime.
+// EVICTION, and its accepted trade-off: the table is bounded (LOGIN_TRACK_SLOTS); when full, reuse a
+// free slot, then the oldest NOT locked one, and only as a last resort the one whose lock expires
+// first. That last case lets an attacker who varies its address shorten its own backoff, but the
+// alternative (refusing new IPs when full) would lock the owner out. Never locking the owner out wins.
 //
-// CONCURRENCE : aucun verrou. Tous les handlers ESPAsyncWebServer -- ceux de `server`, d'
-// `apiServer`, et le miroir de /login sur ce dernier -- s'exécutent sur l'unique tâche async_tcp,
-// donc sérialisés entre eux. Le serveur OTA synchrone (WebGitSync.cpp, tâche principale) n'a pas
-// de route /login et ne touche pas ce tableau.
+// CONCURRENCY: no lock. All ESPAsyncWebServer handlers (`server`, `apiServer` and its /login mirror)
+// run on the single async_tcp task, so they are serialized.
 #define LOGIN_FREE_ATTEMPTS 3
 #define LOGIN_LOCKOUT_BASE_SECONDS 15
 #define LOGIN_LOCKOUT_MAX_SECONDS 900
@@ -65,14 +51,13 @@ struct login_tracker_t {
   bool used = false;
   uint32_t ip = 0;
   uint16_t fails = 0;
-  uint32_t lockUntil = 0;   // échelle millis()
+  uint32_t lockUntil = 0;   // millis() scale
   uint32_t lastSeen = 0;
 };
 static login_tracker_t g_loginTrackers[LOGIN_TRACK_SLOTS];
 
-// Comparaison en différence signée, comme partout ailleurs dans le projet : millis() repasse à
-// zéro tous les ~49 jours, et un `millis() < lockUntil` naïf verrouillerait alors pour la durée
-// entière du cycle.
+// Signed difference: millis() wraps every ~49 days, and a naive `millis() < lockUntil` would then
+// lock for the whole cycle.
 static bool loginIsLocked(const login_tracker_t &t) {
   return t.lockUntil != 0 && (int32_t)(t.lockUntil - millis()) > 0;
 }
@@ -83,8 +68,7 @@ static login_tracker_t *loginTrackerFor(const IPAddress &addr) {
   for(uint8_t i = 0; i < LOGIN_TRACK_SLOTS; i++) {
     if(g_loginTrackers[i].used && g_loginTrackers[i].ip == ip) {
       login_tracker_t &t = g_loginTrackers[i];
-      // Décroissance : le silence prolongé efface l'ardoise, mais JAMAIS un verrou en cours --
-      // sans quoi il suffirait d'attendre pour l'annuler.
+      // Decay never clears an active lock, otherwise waiting would cancel it.
       if(!loginIsLocked(t) && (uint32_t)(now - t.lastSeen) >= LOGIN_DECAY_MS) {
         t.fails = 0;
         t.lockUntil = 0;
@@ -93,13 +77,12 @@ static login_tracker_t *loginTrackerFor(const IPAddress &addr) {
       return &t;
     }
   }
-  // 1) un emplacement libre.
+  // 1) a free slot.
   login_tracker_t *pick = nullptr;
   for(uint8_t i = 0; i < LOGIN_TRACK_SLOTS; i++) {
     if(!g_loginTrackers[i].used) { pick = &g_loginTrackers[i]; break; }
   }
-  // 2) sinon le plus ancien NON verrouillé : on ne sacrifie jamais un verrou actif tant qu'il
-  //    reste une entrée dormante à recycler.
+  // 2) else the oldest NOT locked: never sacrifice an active lock while an idle entry remains.
   if(!pick) {
     for(uint8_t i = 0; i < LOGIN_TRACK_SLOTS; i++) {
       if(loginIsLocked(g_loginTrackers[i])) continue;
@@ -107,8 +90,7 @@ static login_tracker_t *loginTrackerFor(const IPAddress &addr) {
         pick = &g_loginTrackers[i];
     }
   }
-  // 3) tout est verrouillé : celui dont le verrou expire le plus tôt (cf. le compromis d'éviction
-  //    documenté en tête de ce bloc).
+  // 3) all locked: the one whose lock expires first (see the eviction trade-off above).
   if(!pick) {
     pick = &g_loginTrackers[0];
     for(uint8_t i = 1; i < LOGIN_TRACK_SLOTS; i++) {
@@ -123,18 +105,17 @@ static login_tracker_t *loginTrackerFor(const IPAddress &addr) {
   return pick;
 }
 
-// Durée du verrou après `fails` échecs : doublement à chaque échec au-delà du quota libre, plafonné.
+// Lock duration after `fails` failures: doubled on each failure past the free quota, capped.
 static uint32_t loginLockoutSeconds(uint16_t fails) {
   uint16_t over = (fails > LOGIN_FREE_ATTEMPTS) ? (uint16_t)(fails - LOGIN_FREE_ATTEMPTS - 1) : 0;
-  // Décalage borné AVANT de l'appliquer : au-delà de 16 le décalage déborderait l'entier bien
-  // avant que le plafond ci-dessous n'ait l'occasion d'agir.
+  // Bound the shift BEFORE applying it: past 16 it would overflow before the cap below applies.
   if(over > 16) over = 16;
   uint32_t secs = (uint32_t)LOGIN_LOCKOUT_BASE_SECONDS << over;
   return (secs > LOGIN_LOCKOUT_MAX_SECONDS) ? LOGIN_LOCKOUT_MAX_SECONDS : secs;
 }
 
-// Faux si l'identifiant reçu dépasse le champ : /login tronquait et acceptait « 12345 » pour « 1234 »,
-// ou un mot de passe de 40 caractères juste sur ses 32 premiers.
+// False if the credential exceeds the field: truncating would accept "12345" for "1234", or a
+// 40-character password matching on its first 32.
 static bool copyCredential(char *dst, size_t size, const char *src) {
   if(!src) return true;
   if(strlen(src) >= size) return false;
@@ -145,17 +126,14 @@ static bool copyCredential(char *dst, size_t size, const char *src) {
 namespace WebAuth {
   void handleLogin(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
-    // Identifiants dans une URL = historique du navigateur et journaux : le corps seulement.
+    // Credentials in a URL end up in browser history and logs: body only.
     if(request->method() == AsyncHttp::GET) { webServer.sendError(request, 405, "Log in with POST or PUT."); return; }
     StaticJsonDocument<256> doc;
     JsonObject obj = doc.to<JsonObject>();
     char token[65];
     memset(&token, 0x00, sizeof(token));
-    // Échec traité explicitement : createAPIToken() peut échouer proprement quand le tas ne permet
-    // plus d'allouer le contexte HMAC. Sans ce contrôle, la connexion "réussirait" en délivrant une
-    // clé VIDE, que le client renverrait ensuite à chaque requête pour se faire refuser -- un échec
-    // silencieux, impossible à interpréter côté utilisateur. Un 503 dit ce qui se passe réellement
-    // et invite à réessayer.
+    // createAPIToken() fails when the heap cannot allocate the HMAC context. Without this check the
+    // login would "succeed" with an EMPTY key that every later request gets refused with.
     if(!webServer.createAPIToken(request->client()->remoteIP(), token)) {
       request->send(503, _encoding_json, "{\"success\":false,\"msg\":\"Device low on memory, please retry.\"}");
       return;
@@ -177,12 +155,8 @@ namespace WebAuth {
     memset(password, 0x00, sizeof(password));
     memset(pin, 0x00, sizeof(pin));
     bool fits = true;
-    // asyncHasBody()/asyncGetBody() (WebCommon.h), pas request->hasArg("body") directement : un
-    // corps JSON n'est PAS auto-capturé par ESPAsyncWebServer (seuls x-www-form-urlencoded et
-    // text/plain "clef=valeur" le sont) -- il faut un callback onBody explicite, enregistré sur la
-    // route /login (cf. registerRoutes(AsyncWebServer&) ci-dessous). Différence d'API silencieuse
-    // avec WebServer (qui expose "plain" pour tout corps brut, quel que soit le Content-Type) à ne
-    // pas reproduire par erreur ailleurs lors de la suite de la migration.
+    // Not request->hasArg("body"): a JSON body is only captured through the onBody callback
+    // registered on /login (see WebCommon.h).
     if(asyncHasBody(request)) {
       DynamicJsonDocument docin(512);
       DeserializationError err = deserializeJson(docin, asyncBodyPtr(request), asyncBodyLen(request));
@@ -192,7 +166,7 @@ namespace WebAuth {
       }
       else {
           JsonObject objin = docin.as<JsonObject>();
-          // `| nullptr` : une valeur non chaîne (nombre, null) donnerait un nullptr à strlcpy.
+          // `| nullptr`: a non-string value (number, null) yields nullptr, handled by copyCredential.
           fits &= copyCredential(username, sizeof(username), objin["username"] | (const char *)nullptr);
           fits &= copyCredential(password, sizeof(password), objin["password"] | (const char *)nullptr);
           fits &= copyCredential(pin, sizeof(pin), objin["pin"] | (const char *)nullptr);
@@ -203,8 +177,8 @@ namespace WebAuth {
       if(request->hasArg("password")) fits &= copyCredential(password, sizeof(password), request->arg("password").c_str());
       if(request->hasArg("pin")) fits &= copyCredential(pin, sizeof(pin), request->arg("pin").c_str());
     }
-    // Anti brute-force : verrouillage actif POUR CETTE ADRESSE, on refuse sans même comparer les
-    // identifiants. L'emplacement est résolu ici, une seule fois, et réutilisé plus bas.
+    // Lock active FOR THIS ADDRESS: refuse without comparing credentials. The slot is resolved once
+    // here and reused below.
     login_tracker_t *tracker = loginTrackerFor(request->client()->remoteIP());
     if(loginIsLocked(*tracker)) {
       uint32_t retryAfter = (uint32_t)((tracker->lockUntil - millis() + 999) / 1000);
@@ -215,7 +189,6 @@ namespace WebAuth {
       request->send(429, _encoding_json, g_content);
       return;
     }
-    // At this point we should have all the data we need to login.
     if(settings.Security.type == security_types::PinEntry) {
       DBG_PRINTLN("Validating pin");
       if(!fits || strlen(pin) == 0 || !secureEquals(pin, settings.Security.pin)) {
@@ -246,7 +219,6 @@ namespace WebAuth {
     else {
       if(tracker->fails < 1000) tracker->fails++;
       if(tracker->fails > LOGIN_FREE_ATTEMPTS) {
-        // Au-delà du quota libre : verrouillage de CETTE adresse, doublé à chaque nouvel échec.
         uint32_t secs = loginLockoutSeconds(tracker->fails);
         tracker->lockUntil = millis() + (secs * 1000UL);
         obj["retryAfter"] = secs;
@@ -254,7 +226,7 @@ namespace WebAuth {
         request->send(429, _encoding_json, g_content);
         return;
       }
-      // Encore dans le quota d'essais libres : on indique où on en est pour l'UI.
+      // Still within the free quota: tell the UI where it stands.
       obj["attempt"] = tracker->fails;
       obj["maxAttempts"] = LOGIN_FREE_ATTEMPTS;
     }
@@ -270,48 +242,28 @@ namespace WebAuth {
     resp.beginObject();
     resp.addElem("type", static_cast<uint8_t>(settings.Security.type));
     resp.addElem("permissions", settings.Security.permissions);
-    // Verdict sur la clé d'API PRÉSENTÉE PAR CETTE REQUÊTE. Cette route reste volontairement non
-    // authentifiée -- c'est elle qui dit au navigateur QUEL
-    // écran de connexion afficher, elle doit donc répondre même sans session. Mais l'interface a
-    // besoin de savoir si la clé qu'elle vient de restaurer (sessionStorage, cf. Security.init()
-    // dans 35-security.js) est toujours acceptée : sans ce champ, elle n'avait aucun moyen de le
-    // vérifier sans provoquer volontairement un 401 sur une autre route.
-    // C'est ce qui permet de ne PLUS redemander le PIN à chaque rechargement de page -- et il y en
-    // a beaucoup : toute installation de langue se termine par un window.location.reload()
-    // (General.onLanguageChanged), tout comme la fin d'une mise à jour firmware.
-    // checkAuth() et non isAuthenticated() : on rend un verdict, on n'émet surtout pas de 401 --
-    // la réponse JSON est déjà en cours de construction.
+    // Verdict on the API key PRESENTED by this request. The route stays unauthenticated (it tells
+    // the browser which login screen to show), but the UI needs to know whether the key it restored
+    // from sessionStorage (Security.init(), 35-security.js) is still accepted, to avoid asking for
+    // the PIN again on every reload. checkAuth(), not isAuthenticated(): no 401 may be sent here,
+    // the JSON response is already being built.
     const bool authed = webServer.checkAuth(request, true);
     resp.addElem("authenticated", authed);
     resp.addElem("language", settings.language);
     resp.addElem("defaultLang", DEFAULT_EMBEDDED_LANG);
     resp.addElem("pendingLang", settings.pendingLang);
     resp.addElem("onboardingDone", settings.onboardingDone);
-    // Limite réelle du pool de connexions WebSocket, exposée à l'interface plutôt que redite en
-    // dur côté JS : le message "Too many clients connected" annonçait encore un maximum de 5
-    // alors que la macro vaut 10 depuis longtemps. Sockets.h documente déjà ce piège pour le
-    // dimensionnement des tableaux ("un littéral figé à 5 ici plafonnerait silencieusement...") ;
-    // la même dérive s'était produite côté message utilisateur, sans que rien ne la signale.
+    // Real WebSocket pool limit, served so the UI does not hardcode it.
     resp.addElem("maxClients", (uint8_t)SOCK_MAX_CLIENTS);
-    // Occupation COURANTE du pool, à côté de sa limite. Sans elle, l'interface ne peut que deviner :
-    // après cinq échecs de connexion initiale elle affichait "Trop de clients connectés" quelle que
-    // soit la cause réelle, y compris quand le pool est intégralement libre et que la vraie cause
-    // est un navigateur qui refuse d'ouvrir la WebSocket -- un diagnostic faux coûte plus cher que
-    // pas de diagnostic du tout, il envoie fermer des onglets qui n'existent pas. connectedClients()
-    // et non activeClients() : c'est l'occupation du pool qui compte ici, zombies en attente
-    // d'expiration comprises (cf. Sockets.h).
+    // CURRENT pool occupancy, so the UI only reports "too many clients" when the pool is really
+    // full. connectedClients(), not activeClients(): zombies awaiting expiry occupy the pool too
+    // (see Sockets.h).
     resp.addElem("wsClients", sockEmit.connectedClients());
 
-    // Type de connexion en service, servi AVANT la frontière de divulgation ci-dessous, donc sans
-    // authentification. L'en-tête (badges WIFI/LAN/POE de .status-options) est rendu en dehors de
-    // #divAuthenticated : il reste affiché derrière l'écran de saisie du PIN et en mode "config
-    // seule". Or son seul fournisseur était /networksettings, protégé par checkAuth(cfg=true) --
-    // muet tant que l'utilisateur n'est pas connecté. Aucun badge ne s'allumait alors, quelle que
-    // soit l'interface en service.
-    //
-    // Divulgation assumée, à la demande explicite de l'utilisateur : ce champ ne dit ni la version
-    // du firmware, ni le nom d'hôte, ni la géométrie flash -- seulement Wi-Fi, Ethernet, PoE ou
-    // point d'accès. Un client qui atteint déjà l'appareil par ce lien le déduit largement seul.
+    // Active connection type, served BEFORE the disclosure boundary below, so without auth: the
+    // header badges (.status-options) are rendered outside #divAuthenticated and stay visible behind
+    // the PIN screen, while /networksettings requires auth. Deliberate disclosure: only Wi-Fi,
+    // Ethernet, PoE or access point, which a client reaching the device over that link mostly infers.
     const char *netType = "wifi";
     if(net.softAPOpened) netType = "hotspot";
     else if(static_cast<uint8_t>(settings.connType) >= static_cast<uint8_t>(conn_types_t::ethernet)
@@ -319,26 +271,17 @@ namespace WebAuth {
       netType = (settings.Ethernet.boardType != 1 && settings.Ethernet.PWRPin != -1) ? "poe" : "lan";
     resp.addElem("netType", netType);
 
-    // --- Frontière de divulgation ---
-    // Tout ce qui suit décrit L'APPAREIL, pas l'écran de connexion : adresse MAC, nom d'hôte,
-    // version du firmware, profil matériel, géométrie flash/LittleFS, fréquence CPU, uptime...
-    // Aucun de ces champs n'est nécessaire pour décider QUEL formulaire de connexion afficher,
-    // et cette route est publique par construction. Un simple `curl http://<boitier>/loginContext`
-    // dressait donc la fiche signalétique complète d'un appareil pourtant protégé par un PIN --
-    // exactement ce qu'on veut refuser à un scanner réseau, d'autant que la version du firmware
-    // dit à un attaquant quelles failles connues s'appliquent.
+    // --- Disclosure boundary ---
+    // Everything below describes THE DEVICE (MAC, hostname, firmware version, hardware profile,
+    // flash/LittleFS geometry, CPU, uptime...), none of it needed to pick a login form, and this
+    // route is public. The firmware version would tell a network scanner which known flaws apply.
     //
-    // `detailed` vaut `authed || configOnly`, ce qui est EXACTEMENT ce que renverrait
-    // checkAuth(request, false) -- réécrit ainsi plutôt qu'appelé une seconde fois pour ne pas
-    // recalculer le HMAC du jeton (cf. Web::createAPIToken, sur le chemin de chaque requête).
-    // Le mode "config seule" passe donc sans clé : dans ce mode le tableau de bord EST public, son
-    // en-tête affiche uptime et informations d'appareil, et les masquer casserait un écran
-    // légitime. Sécurité désactivée : `authed` est vrai d'emblée, comportement inchangé.
+    // `detailed` is `authed || configOnly`, exactly what checkAuth(request, false) would return,
+    // written out to avoid computing the token HMAC a second time. Config-only mode passes without
+    // a key: its dashboard is public and its header shows uptime and device info.
     //
-    // Conséquence côté interface, à ne pas perdre de vue : en sécurité complète, le PREMIER appel
-    // (avant connexion) ne rapporte plus ces champs. C'est pourquoi Security.login() relit
-    // /loginContext avec la clé une fois la connexion acceptée -- sans cette relecture, l'en-tête
-    // et les panneaux d'information resteraient vides toute la session.
+    // UI consequence: with full security the FIRST call (before login) lacks these fields, so
+    // Security.login() reads /loginContext again with the key once login succeeds.
     const bool configOnly = (settings.Security.permissions & static_cast<uint8_t>(security_permissions::ConfigOnly)) == 0x01;
     const bool detailed = authed || configOnly;
     if(!detailed) {
@@ -347,18 +290,17 @@ namespace WebAuth {
       return;
     }
 
-    // `serverId` : lu par la fenêtre de restauration (sauvegarde de cet appareil ou d'un autre).
-    // `model` n'est lu par aucun appelant ; conservé, le retirer changerait le contrat.
+    // `serverId`: read by the restore window (backup from this device or another one).
+    // `model` has no caller here; kept, removing it would change the contract.
     resp.addElem("serverId", settings.serverId);
     resp.addElem("model", "ESPSomfyRTS");
     resp.addElem("version", settings.fwVersion.name);
     resp.addElem("hostname", settings.hostname);
     resp.addElem("hardwareProfile", settings.hardwareProfile);
-    // Marqueur attendu dans une image de firmware, pour que le navigateur puisse refuser un
-    // fichier incompatible AVANT de le téléverser (cf. Firmware.uploadFile). Servi plutôt que
-    // redit en dur côté JS : la génération de table de partition ne doit exister qu'à un seul
-    // endroit, FW_PARTITION_LAYOUT. Le contrôle qui compte reste celui du Mode installation --
-    // un client REST ne passe pas par l'interface.
+    // Marker expected in a firmware image, so the browser can reject an incompatible file BEFORE
+    // uploading it (Firmware.uploadFile). Served rather than hardcoded in JS: the partition layout
+    // generation lives only in FW_PARTITION_LAYOUT. The check that counts is the install mode one,
+    // since a REST client bypasses the UI.
     resp.addElem("fwImageMarker", FW_IMAGE_MARKER);
     #if LED_PROFILE_FIXED
     resp.addElem("ledPin", (int8_t)LED_PROFILE_PIN);
@@ -371,10 +313,9 @@ namespace WebAuth {
       resp.addElem("mac", WiFi.macAddress().c_str());
     }
     resp.addElem("uptime", (uint32_t)(millis() / 1000));
-    // Compteur de session réseau : reflète l'interface RÉELLEMENT active (net.softAPOpened /
-    // net.connType), pas la configuration statique -- reste donc correct pendant un repli AP
-    // temporaire même si settings.connType pointe vers Wi-Fi/Ethernet. net.apOpenedAt est distinct
-    // de net.connectedAt car l'AP ne passe jamais par NetManager::setConnected().
+    // Network session uptime from the ACTIVE interface (net.softAPOpened / net.connType), not the
+    // configuration, so it stays right during a temporary AP fallback. net.apOpenedAt is separate
+    // from net.connectedAt because the AP never goes through NetManager::setConnected().
     uint32_t netUptime = 0;
     const char *netMode = "wifi";
     if(net.softAPOpened && net.apOpenedAt > 0) {
@@ -393,8 +334,8 @@ namespace WebAuth {
     size_t used = LittleFS.usedBytes();
     resp.addElem("fsTotal", (uint32_t)(total / 1024));
     resp.addElem("fsUsed", (uint32_t)(used / 1024));
-    // getSketchSize() refait le SHA-256 de toute l'image : calculé une seule fois, l'image en
-    // cours ne change pas avant le redémarrage (l'OTA écrit l'autre emplacement).
+    // getSketchSize() hashes the whole image (SHA-256): computed once, the running image does not
+    // change before reboot (OTA writes the other slot).
     static uint32_t appUsed = 0;
     if(!appUsed) appUsed = ESP.getSketchSize();
     const esp_partition_t *app = esp_ota_get_running_partition();
@@ -415,13 +356,9 @@ namespace WebAuth {
 
     if (request->method() == AsyncHttp::POST || request->method() == AsyncHttp::PUT) {
       JsonObject obj = doc.as<JsonObject>();
-      // Garde-fou de longueur AVANT fromJSON() : parseValueString/parseSecretString recopient via
-      // strlcpy() dans des char[33] (identifiant, mot de passe) et char[5] (PIN), ce qui TRONQUE
-      // en silence -- l'appareil enregistrait alors autre chose que ce qui lui était demandé, sans
-      // que l'appelant en sache rien. L'interface web borne déjà ses champs (maxlength + contrôle
-      // dans General.saveSecurity), mais elle n'est pas le seul client de cette route : un script,
-      // un client REST ou une intégration tierce y accèdent directement. C'est donc ici, et
-      // seulement ici, qu'un refus explicite est garanti pour tous.
+      // Length check BEFORE fromJSON(): parseValueString/parseSecretString strlcpy into char[33]
+      // (username, password) and char[5] (PIN), truncating SILENTLY. The UI bounds its fields, but
+      // scripts and REST clients call this route directly.
       const char *inUser = obj["username"] | "";
       const char *inPass = obj["password"] | "";
       const char *inPin = obj["pin"] | "";
@@ -433,11 +370,8 @@ namespace WebAuth {
         webServer.sendError(request, 400, "The password may not exceed 32 characters.", "PASSWORD_TOO_LONG");
         return;
       }
-      // Un PIN vide veut dire "inchangé" (parseSecretString ignore la chaîne vide) : seule une
-      // valeur réellement fournie doit faire exactement 4 chiffres. Les CHIFFRES se vérifient ici
-      // aussi, et pas seulement la longueur : le message ci-dessous l'annonçait déjà, mais rien ne
-      // l'appliquait -- un PIN "aaaa" s'enregistrait tel quel. Comme pour les longueurs juste
-      // au-dessus, l'interface web n'est pas le seul client de cette route.
+      // An empty PIN means "unchanged" (parseSecretString ignores empty strings): only a supplied
+      // value must be exactly 4 DIGITS, checked here since the UI is not the only client.
       if(strlen(inPin) > 0) {
         if(strlen(inPin) != sizeof(settings.Security.pin) - 1) {
           webServer.sendError(request, 400, "The pin must be exactly 4 digits.", "PIN_INVALID");
@@ -450,17 +384,13 @@ namespace WebAuth {
           }
         }
       }
-      // Suppression explicite d'un secret déjà enregistré. Une chaîne vide ne peut pas jouer ce
-      // rôle -- parseSecretString l'interprète justement comme "inchangé", ce qui permet à
-      // l'interface d'enregistrer les autres réglages sans renvoyer le mot de passe -- d'où ces
-      // deux drapeaux dédiés, sans ambiguïté possible. Jusqu'ici aucun chemin ne permettait de
-      // retirer un secret : désactiver la sécurité laissait mot de passe et PIN en NVS.
+      // Explicit removal of a stored secret. An empty string cannot do it: parseSecretString reads it
+      // as "unchanged", which lets the UI save other settings without resending the password.
       bool clearPassword = obj["clearPassword"] | false;
       bool clearPin = obj["clearPin"] | false;
-      // Le type qui sera EFFECTIVEMENT actif après cet enregistrement, pas celui d'avant : effacer
-      // le secret dont dépend l'authentification enfermerait tout le monde dehors (handleLogin
-      // compare par strcmp, et aucune saisie ne peut correspondre à une chaîne vide). C'est le
-      // seul garde-fou qui protège les clients hors interface, où rien ne relit un formulaire.
+      // The type ACTIVE after this save, not before: clearing the secret authentication depends on
+      // would lock everyone out (no input can match an empty string). The only guard for non-UI
+      // clients.
       security_types newType = obj.containsKey("type") ? static_cast<security_types>(obj["type"].as<uint8_t>()) : settings.Security.type;
       if(clearPassword && newType == security_types::Password) {
         webServer.sendError(request, 400, "The password cannot be cleared while password security is active.", "CLEAR_ACTIVE_PASSWORD");
@@ -471,17 +401,13 @@ namespace WebAuth {
         return;
       }
       settings.Security.fromJSON(obj);
-      // Après fromJSON : une demande de suppression l'emporte sur une éventuelle nouvelle valeur
-      // reçue dans le même corps, plutôt que de dépendre de l'ordre des clés du JSON.
+      // After fromJSON: a clear request wins over a new value in the same body, regardless of key order.
       if(clearPassword) settings.Security.password[0] = '\0';
       if(clearPin) settings.Security.pin[0] = '\0';
       settings.Security.save();
-      // Les jetons HTTP sont recalculés à chaque requête (HMAC secret+IP+identifiants) : changer un
-      // mot de passe les invalide donc instantanément. Les sessions WebSocket, elles, ne sont
-      // authentifiées qu'à la poignée de main -- sans cette révocation, une socket ouverte avec
-      // l'ancien PIN continuerait de recevoir l'état des équipements jusqu'à ce que la connexion tombe
-      // d'elle-même. Coupure effective au prochain tour de la boucle principale ; le navigateur
-      // légitime se reconnecte tout seul avec sa nouvelle clé (cf. socket.onclose dans 20-shell.js).
+      // HTTP tokens are recomputed per request, so a new secret invalidates them at once; WebSocket
+      // sessions are only authenticated at handshake and must be revoked. The browser reconnects by
+      // itself with its new key (socket.onclose in 20-shell.js).
       sockRevokeAllClients();
 
       doc.clear();

@@ -8,15 +8,9 @@
 #include <Arduino.h>
 #include <soc/soc_caps.h>
 
-// Cette carte a-t-elle un contrôleur Ethernet filaire ?
-//
-// Un SEUL nom pour toute la base de code, défini ici, plutôt que `SOC_EMAC_SUPPORTED` répété au
-// fil des fichiers. La différence n'est pas cosmétique : `SOC_EMAC_SUPPORTED` décrit une capacité
-// de la PUCE, alors que ce qui nous intéresse est une propriété du BUILD (« ce firmware sait-il
-// parler Ethernet »). Les deux coïncident aujourd'hui, mais les confondre conduit à garder du code
-// avec le mauvais critère -- typiquement une API qui a changé de version de core, mise derrière une
-// garde matérielle parce qu'elle tombait au même endroit. Les deux axes restent distincts :
-// SOMFY_HAS_ETHERNET pour le matériel, ESP_ARDUINO_VERSION_MAJOR / ESP_IDF_VERSION pour les API.
+// Does this build speak wired Ethernet? One name for the whole code base instead of
+// SOC_EMAC_SUPPORTED (a chip capability). Keep the two axes apart: SOMFY_HAS_ETHERNET for hardware,
+// ESP_ARDUINO_VERSION_MAJOR / ESP_IDF_VERSION for API changes between cores.
 #if SOC_EMAC_SUPPORTED
   #define SOMFY_HAS_ETHERNET 1
 #else
@@ -27,35 +21,17 @@
 #define CONNECT_TIMEOUT 20000
 #define SSID_SCAN_INTERVAL 30000
 
-// Temps passé sur CHAQUE canal par les scans CIBLÉS de NetManager::loop() -- ceux qui cherchent un
-// SSID déjà connu pour en élire le meilleur BSSID.
-// Arduino applique 300 ms par défaut, une valeur jamais choisie ; sur 14 canaux elle fixait à elle
-// seule un plancher de 4,21 s, mesuré, sur le chemin du démarrage.
-//
-// 120 ms, en scan ACTIF. Un scan actif émet une probe request et reçoit sa réponse en quelques
-// millisecondes ; 120 ms lui laissent deux ordres de grandeur de marge. La valeur ne conviendrait
-// PAS à un scan passif, qui doit attendre une balise spontanée de l'AP -- 102,4 ms d'intervalle
-// par défaut, davantage sur certains modèles : la marge y serait d'une seule balise, et un scan
-// passif raccourci rendrait des réseaux intermittents. C'est pourquoi les deux appels de
-// NetManager::loop() qui scannaient en passif sont passés en actif du même coup ; ils sont tous deux
-// gardés par !settings.WIFI.hidden, donc aucun ne comptait sur le passif pour voir un SSID masqué.
+// Per-channel time of the TARGETED scans in NetManager::loop() (known SSID, best BSSID). The Arduino
+// default of 300 ms costs 4.2 s over 14 channels on the boot path. 120 ms is only valid for an
+// ACTIVE scan (probe answered within milliseconds); a passive scan must wait for a beacon (102.4 ms
+// by default) and would miss networks. Both callers are guarded by !settings.WIFI.hidden.
 #define WIFI_SCAN_MS_PER_CHAN 120
 
-// Temps par canal des scans d'INVENTAIRE -- /scanaps, ssidExists(), printNetworks() : ceux qui
-// veulent la liste de tout ce qui est visible, sans SSID cible.
-//
-// 300 ms, c'est-à-dire le défaut d'Arduino, mais posé ICI comme un choix mesuré et non plus subi.
-// Descendre cette valeur à 120 comme ci-dessus a été essayé, puis REJETÉ sur mesure A/B (matériel,
-// quatre appels de /scanaps par branche) :
-//
-//     120 ms/canal : 7,75 / 7,81 / 7,83 / 7,70 s   -> moyenne 7,77 s, très stable
-//     300 ms/canal : 1,80 / 6,26 / 6,25 / 2,84 s   -> moyenne 4,29 s, bimodale
-//
-// Le scan court est donc presque DEUX FOIS PLUS LENT, pour un résultat identique (mêmes AP rendus).
-// Le mécanisme n'est pas établi -- une piste est que `scan_time.active.min` est câblé à 100 ms par
-// WiFiScanClass::scanNetworks() et qu'une fenêtre min/max étroite (100-120) empêche le pilote
-// d'abréger un canal vide, là où 100-300 lui en laisse la latitude. Ce qui est certain est la
-// mesure. À ne pas « optimiser » de nouveau sans rejouer ce A/B.
+// Per-channel time of the INVENTORY scans (/scanaps, ssidExists(), printNetworks()). 120 ms was
+// measured on hardware to be almost TWICE AS SLOW (7.8 s vs 4.3 s average on /scanaps) for the same
+// APs. Cause not established; one lead is scanNetworks() hard-wiring scan_time.active.min to 100 ms,
+// so a 100-120 window keeps the driver from cutting an empty channel short. Do not lower it without
+// repeating that A/B measurement.
 #define WIFI_SCAN_MS_PER_CHAN_INVENTORY 300
 
 #define LINK_PROBE_MISSES 3
@@ -70,14 +46,12 @@ protected:
   int lastChannel = 0;
   int linkSpeed = 0;
 public:
-  // Regroupement des booléens (Gain de place RAM/Alignement)
+  // Booleans grouped for packing.
   bool _connecting = false;
   bool ethStarted = false;
   bool wifiFallback = false;
   bool openingSoftAP = false;
-  // std::atomic : lus par des handlers Web sur async_tcp pendant qu'ils sont écrits ici sur la tâche
-  // principale (net.loop()). Séparés du regroupement ci-dessus, std::atomic<bool> n'étant pas
-  // trivialement copiable.
+  // Atomic: read by web handlers on async_tcp while written here on the main task (net.loop()).
   std::atomic<bool> softAPOpened{false};
   std::atomic<bool> needsBroadcast{true};
 
@@ -90,8 +64,8 @@ public:
   void clearConnecting();
   conn_types_t preferredConnType();
 
-  char ssid[33]; // SSID max 32 car. + \0
-  char mac[18];  // MAC max 17 car. + \0
+  char ssid[33];
+  char mac[18];
 
   int channel;
   int strength;
@@ -101,9 +75,8 @@ public:
   uint32_t connectStart = 0;
   uint32_t connectTime = 0;
   uint32_t connectedAt = 0;
-  // Horodatage d'ouverture du point d'accès de secours (0 = AP fermé). Distinct de connectedAt
-  // qui, lui, n'est mis à jour que par setConnected() (WiFi/Ethernet) -- l'AP ne passe jamais
-  // par setConnected(), d'où ce compteur dédié pour la pop-up "Durée de fonctionnement".
+  // 0 = AP closed. The AP never goes through setConnected(), so connectedAt does not cover it;
+  // used for the network uptime reported to the UI.
   uint32_t apOpenedAt = 0;
   uint32_t linkProbeAt = 0;
   uint8_t linkMisses = 0;
@@ -117,19 +90,14 @@ public:
   bool connectWiFi(const uint8_t *bssid = nullptr, const int32_t channel = -1);
   bool connectWired();
   void setConnected(conn_types_t connType);
-  // --- Verrou du SCAN Wi-Fi, partagé par tous ses utilisateurs ---
-  // L'ESP32 n'a qu'UN état de scan global. Trois acteurs y touchaient sans coordination :
-  // /scanaps (async_tcp, scan bloquant 2-6 s), WifiSettings::ssidExists() appelé par
-  // /connectwifi (async_tcp, scan bloquant lui aussi), et NetManager lui-même (tâche principale :
-  // scanNetworks(true,...) asynchrone, scanComplete(), scanDelete()). Un mutex existait bien,
-  // mais `static` LOCAL à /scanaps : il ne protégeait cette route que d'elle-même. Un
-  // /connectwifi concurrent, ou le scan d'itinérance de NetManager::loop(), pouvaient supprimer les
-  // résultats qu'un autre était en train de lire.
+  // --- Wi-Fi SCAN lock, shared by every user ---
+  // The ESP32 has ONE global scan state, used by /scanaps and WifiSettings::ssidExists() via
+  // /connectwifi (both async_tcp, blocking 2-6 s) and by NetManager on the main task (async
+  // scanNetworks(), scanComplete(), scanDelete()). Without a shared lock one can delete the results
+  // another is reading.
   //
-  // `waitMs = 0` est le mode À UTILISER DEPUIS LA TÂCHE PRINCIPALE : elle ne doit JAMAIS attendre
-  // derrière un scan bloquant de 2 à 6 s tenu par async_tcp -- c'est le motif « réseau bloquant
-  // sur loopTask ». L'appelant renonce simplement à son scan pour ce tour ; il est de toute façon
-  // best-effort (itinérance, choix du meilleur point d'accès).
+  // The main task MUST use waitMs = 0: no blocking network wait on loopTask. The caller just skips
+  // its best-effort scan for this round.
   bool lockScan(uint32_t waitMs = portMAX_DELAY);
   void unlockScan();
   bool getStrongestAP(const char *ssid, uint8_t *bssid, int32_t *channel);

@@ -14,14 +14,13 @@ private:
 
 public:
   uint32_t lastConnect = 0;
-  // Dernier code mqttClient.state() déjà signalé sur la liaison série, pour n'émettre le
-  // diagnostic d'échec qu'au CHANGEMENT de motif et non à chacune des tentatives (une toutes les
-  // 10 s). Initialisé à MQTT_DISCONNECTED (-1), valeur que state() ne rend jamais sur un échec de
-  // connexion : le tout premier échec est donc toujours signalé.
+  // Last mqttClient.state() already logged, so the failure diagnostic is only printed when the
+  // reason CHANGES. MQTT_DISCONNECTED (-1) is never returned by state() on a connect failure, so
+  // the very first failure is always logged.
   int lastConnState = -1;
   bool suspended = false;
-  // Aligné sur MQTTSettings::clientId : l'identifiant saisi par l'utilisateur doit y tenir sans
-  // être tronqué en silence, ce qui donnerait au courtier un nom différent de celui affiché.
+  // Same size as MQTTSettings::clientId: a silently truncated id would give the broker a different
+  // name from the one shown in the UI.
   char clientId[65] = {'\0'};
   uint32_t pubIp = 0;
   uint32_t lastUptimePub = 0;
@@ -39,14 +38,13 @@ public:
   bool publish(const char *topic, uint32_t val, bool retain = false);
   bool publish(const char *topic, uint16_t val, bool retain = false);
   bool publish(const char *topic, bool val, bool retain = false);
-  // `absolute` : publie sur le topic tel quel, SANS le préfixe du topic racine. Réservé aux
-  // fiches de découverte, qui vivent dans l'espace de noms de Home Assistant et non dans celui de
-  // cet appareil (cf. publishDisco/unpublishDisco).
+  // `absolute`: publish on the topic as is, WITHOUT the root topic prefix. Only for discovery
+  // configs, which live in the Home Assistant namespace (see publishDisco/unpublishDisco).
   bool publishBuffer(const char *topic, uint8_t *data, uint16_t len, bool retain = false, bool absolute = false);
   void discoDevice(JsonObject &obj);
   bool publishDisco(const char *topic, JsonObject &obj, bool retain = false);
-  // Pendant de publishDisco() : efface une fiche de découverte. Publie sur le topic ABSOLU, et
-  // au passage sur son ancienne forme préfixée, pour purger les installations déjà polluées.
+  // Counterpart of publishDisco(): clears a discovery config on the ABSOLUTE topic, and on its old
+  // root-prefixed form to clean up installs that still carry it.
   bool unpublishDisco(const char *topic);
   bool subscribe(const char *topic);
   bool unsubscribe(const char *topic);

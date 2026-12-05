@@ -16,18 +16,15 @@ class JsonFormatter {
     uint8_t _arrays = 0;
     bool _nocomma = true;
     char _numbuff[25] = {0};
-    // JsonFormatter écrit dans un tampon FIXE : quand un fragment ne tient pas, l'abandonner puis
-    // poursuivre produirait un JSON structurellement FAUX (accolade sans clé, virgule orpheline,
-    // chaîne non fermée) plutôt qu'un JSON tronqué détectable -- un 200 que le client ne peut pas
-    // analyser. Ce drapeau vit dans la classe de BASE pour couvrir tous les écrivains.
+    // Set when a fragment did not fit the fixed buffer: the output is then structurally invalid JSON
+    // (dangling brace, orphan comma, unclosed string), not a detectable truncation. Lives in the
+    // base class so it covers every writer.
     bool _overflowed = false;
     virtual void _safecat(const char *val, bool escape = false);
     void _appendNumber(const char *name);
   public:
-    // Utilisable directement, sans sous-classe, sur un tampon déjà alloué par l'appelant :
-    // l'implémentation par défaut de _safecat() y écrit avec troncature bornée. Sert au serveur HTTP
-    // synchrone des opérations OTA bloquantes (WebGitSync.cpp), qui alloue son PROPRE tampon
-    // transitoire -- surtout pas g_content, réservé à async_tcp (cf. WebCommon.h).
+    // Usable without a subclass on a caller-owned buffer: the default _safecat() writes into it
+    // with bounded truncation (ChunkedJsonEmitter, NDJSON backup lines).
     void begin(char *buff, size_t buffSize) {
       this->buff = buff;
       this->buffSize = buffSize;
@@ -36,10 +33,8 @@ class JsonFormatter {
       this->_overflowed = false;
       if(buffSize) this->buff[0] = 0x00;
     }
-    // À INTERROGER par tout appelant qui sérialise dans un tampon fixe, avant d'émettre la réponse :
-    // vrai signifie que le contenu n'est pas du JSON valide et ne doit pas partir tel quel (cf.
-    // WebGitSync::handleGetReleases, où une liste de releases aux noms longs peut saturer ses
-    // 4096 octets).
+    // Every caller serializing into a fixed buffer must check this before sending: true means the
+    // content is not valid JSON and must not go out as is.
     bool overflowed() const { return this->_overflowed; }
     void escapeString(const char *raw, char *escaped);
     uint32_t calcEscapedLength(const char *raw);
@@ -53,12 +48,6 @@ class JsonFormatter {
     void addElem(float fval);
     void addElem(int8_t nval);
     void addElem(uint8_t nval);
-    /*
-    void addElem(int32_t nval);
-    void addElem(int16_t nval);
-    void addElem(uint16_t nval);
-    void addElem(unsigned int nval);
-    */
     void addElem(int32_t lval);
     void addElem(uint32_t lval);
     void addElem(bool bval);
@@ -66,75 +55,58 @@ class JsonFormatter {
     void addElem(const char* name, float fval);
     void addElem(const char* name, int8_t nval);
     void addElem(const char* name, uint8_t nval);
-    /*
-    void addElem(const char* name, int nval);
-    void addElem(const char* name, int16_t nval);
-    void addElem(const char* name, uint16_t nval);
-    void addElem(const char* name, unsigned int nval);
-    */
     void addElem(const char* name, int32_t lval);
     void addElem(const char* name, uint32_t lval);
     void addElem(const char* name, bool bval);
     void addElem(const char *name, const char *val);
 };
-// Écrit directement dans un AsyncResponseStream (backend StreamString qui grandit dynamiquement),
-// ce qui élimine tout risque de dépassement d'un buffer fixe partagé pour les réponses JSON.
+// Writes straight into an AsyncResponseStream (a growing StreamString), so no fixed shared buffer
+// can overflow.
 class JsonAsyncResponse : public JsonFormatter {
   protected:
     void _safecat(const char *val, bool escape = false) override;
   public:
     AsyncWebServerRequest *request = nullptr;
     AsyncResponseStream *stream = nullptr;
-    // expectedSize : réservé d'un coup dans le StreamString sous-jacent (_content.reserve, cf.
-    // ESPAsyncWebServer/WebResponses.cpp) -- PAS une capacité initiale ignorable. Sans ce paramètre,
-    // beginResponseStream() retombe sur RESPONSE_STREAM_BUFFER_SIZE = 1460 octets : dès qu'une
-    // réponse le dépasse, CHAQUE _safecat() suivant (un par champ, virgule, accolade) déclenche un
-    // realloc() exact-fit -- String::concat() fait reserve(len()+length), sans croissance
-    // géométrique sur ce core -- et truffe le tas de trous de tailles disparates. C'est la cause
-    // identifiée de la fragmentation apparue avec la migration ESPAsyncWebServer (l'ancien WebServer
-    // streamait directement sur le socket), et probablement des "ERR_GIT_LOW_HEAP" après un usage
-    // prolongé de l'UI. Réserver la bonne taille d'emblée rend les reserve() internes suivants des
-    // no-op : une grosse allocation libérée en fin de requête, au lieu de dizaines de petites.
-    // Les plus grosses réponses du projet (/controller, /discovery) ne passent plus par ici : elles
-    // sont chunkées (cf. WebChunkedJson.h).
+    // expectedSize is reserved at once in the underlying StreamString (_content.reserve). Without
+    // it, beginResponseStream() reserves RESPONSE_STREAM_BUFFER_SIZE (1460) and past that EVERY
+    // _safecat() triggers an exact-fit realloc (String::concat() has no geometric growth on this
+    // core), fragmenting the heap. The largest responses (/controller, /discovery) are chunked
+    // instead (WebChunkedJson.h).
     void beginResponse(AsyncWebServerRequest *request, size_t expectedSize = 4096);
     void endResponse();
 };
-// Envoie une trame composée à un emplacement client, ou à tous (255). Défini dans Sockets.cpp.
+// Sends a composed frame to one client slot, or to all (255). Defined in Sockets.cpp.
 void sockSendFrame(uint8_t num, const char *payload);
 
-// Vrai si l'emplacement client a présenté une clé d'API valide au moment de sa poignée de main (cf.
-// SocketEmitter::wsEvent, WS_EVT_CONNECT) et n'a pas été révoqué depuis. Défini dans Sockets.cpp.
+// True if the client slot presented a valid API key at handshake (SocketEmitter::wsEvent,
+// WS_EVT_CONNECT) and has not been revoked since. Defined in Sockets.cpp.
 bool sockClientAuthorized(uint8_t num);
 
-// Révoque toutes les sessions WebSocket en cours : les clients seront coupés au prochain tour de la
-// boucle principale et devront repasser par une poignée de main authentifiée. À appeler dès que les
-// réglages de sécurité changent -- sans quoi une session ouverte avec l'ancien PIN/mot de passe
-// continuerait de recevoir l'état des équipements indéfiniment, alors que le jeton HTTP correspondant,
-// lui, devient invalide immédiatement (il est recalculé à chaque requête). Sûre depuis n'importe
-// quelle tâche : ne touche que deux masques de bits, jamais sockWs.
+// Revokes every WebSocket session: clients are dropped on the next main loop pass and must
+// handshake again. Call it whenever security settings change, otherwise a session opened with the
+// old PIN/password keeps receiving device state while the HTTP token (recomputed per request) is
+// already invalid. Safe from any task: only touches two bitmasks, never sockWs.
 void sockRevokeAllClients();
 
 class JsonSockEvent : public JsonFormatter {
   protected:
     bool _closed = false;
-    // _overflowed vit dans JsonFormatter : le redéclarer ici le masquerait, et les deux drapeaux
-    // divergeraient silencieusement.
-    // Mode "puits" : toutes les écritures sont ignorées et rien n'est envoyé. Sert au repli quand
-    // aucun emplacement d'émission différée n'est disponible (cf. Sockets.cpp) -- les appelants
-    // continuent d'appeler beginObject()/addElem() normalement sur le pointeur reçu, sans avoir à
-    // tester quoi que ce soit, et l'évènement est simplement perdu.
+    // _overflowed lives in JsonFormatter: redeclaring it here would shadow it and the two flags
+    // would silently diverge.
+    // Sink mode: every write is ignored and nothing is sent. Fallback when no deferred-send slot is
+    // free (Sockets.cpp): callers keep calling beginObject()/addElem() without any check and the
+    // event is simply lost.
     bool _discard = false;
     void _safecat(const char *val, bool escape = false) override;
   public:
     void beginEvent(const char *evt, char *buff, size_t buffSize);
-    // Prépare l'objet en mode puits. Aucun tampon n'est requis : rien n'y sera écrit.
+    // Sets sink mode. No buffer is needed: nothing is written.
     void beginDiscard();
     void endEvent(uint8_t clientNum = 255);
     void closeEvent();
-    // Émet le contenu déjà composé vers un serveur donné, sans repasser par beginEvent(). Utilisé
-    // par le drainage des émissions différées : la composition a eu lieu sur une autre tâche, seule
-    // l'émission doit se faire sur la tâche principale.
+    // Sends already composed content without going through beginEvent(). Used when draining
+    // deferred sends: composition happened on another task, only the send runs on the main task.
     void sendComposed(uint8_t clientNum);
     bool isDiscarding() const { return this->_discard; }
 };

@@ -18,9 +18,9 @@ extern SomfyShadeController somfy;
 
 Recovery recovery;
 
-// Effacements ciblés faits DIRECTEMENT sur les namespaces NVS et les fichiers, sans passer par
-// ConfigSettings : on répare précisément les cas où la configuration peut être illisible, dépendre
-// de son chargement réintroduirait le point de panne qu'on cherche à contourner.
+// Targeted erasures done DIRECTLY on NVS namespaces and files, bypassing ConfigSettings: this
+// repairs the cases where the configuration may be unreadable, and depending on loading it would
+// bring back the very failure being worked around.
 static void clearNamespace(const char *ns) {
   Preferences p;
   if(p.begin(ns, false)) {
@@ -49,20 +49,19 @@ void Recovery::_resolveLed() {
   #if LED_PROFILE_FIXED
   this->_ledPin = LED_PROFILE_PIN;
   this->_ledActiveLow = LED_PROFILE_ACTIVE_LOW;
-  // Aucun boîtier n'embarque de LED adressable : le câblage fait autorité, une valeur enregistrée
-  // ne doit pas pouvoir faire piloter en RMT une simple sortie à niveau.
+  // No box has an addressable LED: the wiring is authoritative, a stored value must not make RMT
+  // drive a plain level output.
   this->_ledAddressable = false;
   #else
-  // Lecture directe de NVS : nous sommes appelés AVANT settings.begin(), donc `settings` n'est pas
-  // encore chargé. Les mêmes clés et les mêmes défauts que ConfigSettings::begin().
+  // Direct NVS read: called BEFORE settings.begin(), so `settings` is not loaded yet. Same keys and
+  // defaults as ConfigSettings::begin().
   Preferences p;
   if(p.begin("CFG", true)) {
     this->_ledPin = p.getChar("ledPin", -1);
     this->_ledActiveLow = p.getBool("ledActiveLow", false);
-    // ATTENTION : la clé est "ledAddr" alors que le champ de ConfigSettings s'appelle
-    // ledAddressable -- contrairement à ledPin et ledActiveLow, qui portent le même nom des deux
-    // côtés. Une divergence ici ne casse rien et ne signale rien : elle rend juste le témoin muet.
-    // La clé fait foi côté ConfigSettings.cpp, à relire avant d'y toucher.
+    // WARNING: the key is "ledAddr" while the ConfigSettings field is ledAddressable (unlike ledPin
+    // and ledActiveLow). A mismatch breaks nothing visibly, it just leaves the indicator dark.
+    // ConfigSettings.cpp is the reference for the key.
     this->_ledAddressable = p.getBool("ledAddr", false);
     p.end();
   }
@@ -72,15 +71,10 @@ void Recovery::_led(bool on) {
   if(this->_ledPin < 0) return;
   this->_ledOn = on;
   if(this->_ledAddressable) {
-    // Couleur fixe de Recovery.h, et non une couleur lue dans la configuration : le pilotage RMT
-    // ne demande ni réglages chargés, ni filesystem, ni réseau, et c'est cette indépendance qui
-    // rend le témoin fiable quand le reste est cassé. rmtInit() est idempotent d'un éclat au
-    // suivant, l'écriture répétée ne coûte donc que sa trame.
-    //
-    // L'ordre des octets du pixel n'est pas lu non plus, et ce n'est pas un oubli : le bleu pur a
-    // le rouge et le vert à zéro, les deux seules composantes que les ordres GRB et RGB échangent.
-    // Il sort identique dans les deux cas. Un réglage de plus dans ce chemin n'aurait rien apporté
-    // et lui aurait coûté une lecture NVS.
+    // Fixed colour from Recovery.h, not read from the configuration: RMT needs no loaded settings,
+    // filesystem or network, which keeps the indicator reliable when the rest is broken. rmtInit()
+    // is idempotent, so a repeated write only costs its frame.
+    // The byte order is not read either, on purpose: pure blue is identical in GRB and RGB.
     if(on) ledPixelWrite((uint8_t)this->_ledPin, LED_RECOVERY_R, LED_RECOVERY_G, LED_RECOVERY_B);
     else ledPixelWrite((uint8_t)this->_ledPin, 0, 0, 0);
   }
@@ -90,18 +84,18 @@ void Recovery::_led(bool on) {
 void Recovery::beginDetection() {
   this->_resolveLed();
   if(this->_ledPin >= 0) {
-    // Une LED adressable se pilote par RMT, qui prend lui-même la main sur la broche : un
-    // pinMode(OUTPUT) préalable n'aurait aucun objet et serait défait au premier écrit.
+    // An addressable LED is driven by RMT, which takes over the pin itself: a prior
+    // pinMode(OUTPUT) would be pointless and undone by the first write.
     if(!this->_ledAddressable) pinMode(this->_ledPin, OUTPUT);
     this->_led(false);
   }
 
   Preferences p;
   p.begin("rst_logic", false);
-  // Marqueur posé pour le Mode installation : consommé dès le retour.
+  // Marker set for Install mode: consumed on return.
   if(p.isKey("inst")) p.remove("inst");
-  // Retour du Mode installation sans nouvelle image (cf. FwInfo::selectInstallMode) : ce firmware
-  // avait déjà fait ses preuves, il n'a pas à repasser par FW_PROVEN_AFTER_MS.
+  // Back from Install mode without a new image (see FwInfo::selectInstallMode): this firmware was
+  // already proven, it does not need to go through FW_PROVEN_AFTER_MS again.
   if(p.isKey("ok")) {
     p.remove("ok");
     const esp_partition_t *run = esp_ota_get_running_partition();
@@ -111,8 +105,8 @@ void Recovery::beginDetection() {
   }
   this->_cycle = p.getInt("c", 0) + 1;
   p.putInt("c", this->_cycle);
-  // Décidé ici, avant le montage du filesystem et le chargement des réglages : un firmware qui
-  // plante plus loin dans son démarrage reste ainsi rattrapable.
+  // Decided here, before the filesystem mount and settings load, so that firmware crashing later
+  // in its boot can still be recovered.
   if(this->_cycle >= RECOVERY_CYCLES) {
     p.putInt("c", 0);
     if(FwInfo::selectInstallMode()) {
@@ -138,20 +132,18 @@ void Recovery::beginDetection() {
 
 void Recovery::_serviceLed() {
   if(this->_ledPin < 0) return;
-  // Ré-affirmation périodique, et non à chaque tour de boucle. Elle est nécessaire : pendant cette
-  // fenêtre StatusLed::begin() éteint la broche une fois (cf. la cohabitation décrite dans
-  // Recovery.h), et un éclat d'activité radio peut faire de même. Mais sur une LED adressable
-  // chaque reprise est une trame RMT d'une trentaine de microsecondes, là où le digitalWrite
-  // d'origine ne coûtait rien -- la payer des milliers de fois par seconde ralentirait le démarrage
-  // pour un résultat identique à l'oeil. 100 ms, soit bien en dessous du seuil de perception.
+  // Periodic re-assertion, not on every loop pass. Needed because a radio activity flash can switch
+  // the pin off during the window; but on an addressable LED each write is an RMT frame of about
+  // 30 us, and paying it thousands of times per second would slow the boot. 100 ms is well below
+  // the perception threshold.
   if((uint32_t)(millis() - this->_lastBlink) >= 100) {
     this->_led(true);
     this->_lastBlink = millis();
   }
 }
-// Referme la fenêtre : le compteur de cycles repart de zéro -- l'appareil a tenu BOOT_TIMEOUT sans
-// coupure, c'est la définition même d'un démarrage normal -- et le témoin est rendu à StatusLed.
-// Idempotente : closeDetection() peut l'appeler sur une fenêtre déjà close.
+// Closes the window: the cycle counter is reset (the device ran BOOT_TIMEOUT without a power cut,
+// which defines a normal boot) and the indicator is handed back to StatusLed.
+// Idempotent: closeDetection() may call it on an already closed window.
 void Recovery::_finishDetection() {
   if(this->_detectClosed) return;
   this->_detectClosed = true;
@@ -164,7 +156,7 @@ void Recovery::_finishDetection() {
   if(this->_ledPin >= 0) this->_led(false);
 }
 void Recovery::endDetection() {
-  // La fenêtre court toujours : loopDetection() l'entretient et la refermera à son terme.
+  // The window is still running: loopDetection() services it and closes it when it ends.
   Serial.println(F("Boot OK"));
 }
 void Recovery::loopDetection() {
@@ -174,8 +166,7 @@ void Recovery::loopDetection() {
     return;
   }
   this->_finishDetection();
-  // Trace de contrôle de la manoeuvre : c'est cette ligne qui atteste que la fenêtre a bien duré
-  // BOOT_TIMEOUT alors que le démarrage ne l'attendait plus.
+  // Proves the window lasted BOOT_TIMEOUT although the boot no longer waits for it.
   if(settings.enableDebugLogs)
     Serial.printf("[BOOT] Detection window closed at t=%lums\n", (unsigned long)millis());
 }
@@ -187,7 +178,7 @@ void Recovery::_apply(const RecoveryTargets &t) {
     clearNamespace("WIFI");
     clearNamespace("IP");
     clearNamespace("ETH");
-    // connType vit dans CFG mais relève du réseau : on retire la clé sans toucher au reste.
+    // connType lives in CFG but belongs to the network: remove that key only.
     static const char *k[] = {"connType"};
     removeKeys("CFG", k, 1);
   }
@@ -199,10 +190,10 @@ void Recovery::_apply(const RecoveryTargets &t) {
   if(t.system) {
     clearNamespace("MQTT");
     clearNamespace("NTP");
-    // Réglages généraux uniquement : connType (réseau) et enableDebugLogs (interrupteur dédié)
-    // sont délibérément épargnés pour que chaque case reste prévisible.
-    // Les clés LED en font partie : une broche mal choisie n'est pas anodine (elle peut écraser une
-    // sortie de la radio), et c'est ici la seule voie de retour en arrière sans effacement complet.
+    // General settings only: connType (network) and enableDebugLogs (own switch) are deliberately
+    // spared so each checkbox stays predictable.
+    // The LED keys are included: a wrong pin can override a radio output, and this is the only way
+    // back short of a full erase.
     static const char *k[] = {"hostname", "ssdpBroadcast", "checkForUpdate", "accentColor", "themeMode",
                               "swShowGpio", "onboardingDone", "pendingLang", "langCode", "language",
                               "ledPin", "ledActiveLow", "ledAddr", "ledRfBlink"};
@@ -215,14 +206,14 @@ void Recovery::_apply(const RecoveryTargets &t) {
     removeFile("/shades.tmp");
     removeFile("/controller.backup");
   }
-  // Le .bak aussi : ScheduleConfigFile::load() se rabat dessus quand schedules.cfg manque, et les
-  // plannings effacés reviendraient au démarrage suivant.
+  // The .bak too: ScheduleConfigFile::load() falls back to it when schedules.cfg is missing, and
+  // the erased schedules would come back on next boot.
   if(t.schedules) {
     removeFile("/schedules.cfg");
     removeFile("/schedules.cfg.bak");
   }
   if(t.langs) {
-    // Tous les packs téléchargés partent : la langue d'usine vit dans l'application.
+    // All downloaded packs go: the factory language lives in the app image.
     File dir = LittleFS.open("/locale");
     if(dir && dir.isDirectory()) {
       String victims[8];
@@ -250,14 +241,13 @@ void Recovery::_apply(const RecoveryTargets &t) {
     removeFile("/schedules.cfg.bak");
   }
   if(t.shades || t.factory) removeFile("/remotes/pack.json.gz");
-  // Écrit en DERNIER : un effacement d'usine ou un formatage antérieur emporterait sinon la valeur
-  // que l'utilisateur vient de demander.
+  // Written LAST: otherwise an earlier factory erase would wipe the value the user just asked for.
   Preferences p;
   if(p.begin("CFG", false)) {
     p.putBool("enableDebugLogs", t.enableDebugLogs);
     p.end();
   }
-  // Le compteur de cycles doit repartir de zéro, sinon le prochain démarrage le prolongerait.
+  // Reset the cycle counter, otherwise the next boot would continue it.
   if(p.begin("rst_logic", false)) {
     p.putInt("c", 0);
     p.end();
@@ -273,8 +263,8 @@ void Recovery::factoryReset(bool keepNetwork) {
     t.security = t.shades = t.schedules = t.rollingCodes = true;
     clearNamespace("MQTT");
     clearNamespace("NTP");
-    // "mqttpub" reste : c'est la liste de ce que le courtier retient, nettoyée à la prochaine
-    // connexion MQTT. CFG est vidé en entier (la case « système » n'en retire qu'une liste).
+    // "mqttpub" stays: it lists what the broker retains, cleaned up on the next MQTT connection.
+    // CFG is cleared entirely (the "system" checkbox only removes a list of keys).
     Preferences p;
     if(p.begin("CFG", false)) {
       int8_t conn = p.getChar("connType", 0);

@@ -16,14 +16,10 @@
 #include "ConfigSettings.h"
 #include "NetManager.h"
 #include <ETH.h>
-// <ETH.h> est inclus SANS condition, y compris sur une puce sans EMAC. Vérifié à la compilation
-// plutôt que supposé : le core 3.x y fournit quand même la classe ETHClass et l'objet global ETH,
-// parce que la bibliothèque sert aussi les contrôleurs Ethernet SPI (W5500, DM9051...) qui, eux,
-// marchent sur n'importe quelle puce. Ce qui manque sur C6 est plus étroit que « Ethernet » :
-// le type eth_clock_mode_t et la surcharge RMII de begin(), tous deux derrière
-// CONFIG_ETH_USE_ESP32_EMAC. Seuls les DEUX endroits qui décident d'emprunter le chemin filaire
-// sont donc gardés (preferredConnType() et connectWired()) ; tout le reste compile tel quel et
-// n'est jamais atteint.
+// <ETH.h> is included unconditionally, even without an EMAC: core 3.x still provides ETHClass and
+// the global ETH (for SPI Ethernet controllers). What the C6 lacks is eth_clock_mode_t and the RMII
+// begin() overload (CONFIG_ETH_USE_ESP32_EMAC), so only the two places that choose the wired path
+// are guarded: preferredConnType() and connectWired().
 #include "web/Web.h"
 #include "Sockets.h"
 #include "Utils.h"
@@ -50,14 +46,14 @@ int connectRetries = 0;
 #define LINK_PROBE_ID 0x5350
 #define LINK_ARMED_MAGIC 0x4C4B4152
 
-// Sous une rafale de connexions, la liaison peut rester associée (balises reçues, RSSI à jour)
-// sans plus laisser passer aucune trame de données ; seule une réassociation la relance.
+// Under a burst of connections the link can stay associated (beacons received, RSSI updated) yet
+// pass no data frame at all; only a reassociation restarts it.
 static raw_pcb *s_probePcb = nullptr;
 static volatile uint16_t s_probeSent = 0;
 static volatile uint16_t s_probeAck = 0xFFFF;
 static volatile uint32_t s_probeGw = 0;
-// Survit à un redémarrage logiciel : sans elle, un blocage survenu avant la première réponse
-// qui suit un abort() n'était jamais relancé.
+// Survives a software reboot: otherwise a stall before the first reply after an abort() would
+// never be recovered.
 static RTC_NOINIT_ATTR uint32_t s_linkArmedMagic;
 
 static u8_t onProbeReply(void *, raw_pcb *, pbuf *p, const ip_addr_t *) {
@@ -127,19 +123,11 @@ void NetManager::end() {
   delay(100);
 }
 bool NetManager::setup() {
-  // WIFI_FAST_SCAN et non pas WIFI_ALL_CHANNEL_SCAN. Ce réglage n'agit PAS sur nos propres appels à
-  // scanNetworks() -- il entre dans le wifi_config_t et gouverne le scan que le pilote refait
-  // LUI-MÊME à chaque esp_wifi_connect(), avant d'associer. En ALL_CHANNEL, ce scan interne
-  // rebalaierait les 14 canaux avec les paramètres de scan courants -- c'est lui, et non la radio ni
-  // l'AP, qui expliquait les 18,2 s d'association mesurées au démarrage : une durée déterministe à
-  // 60 ms près sur trois essais, soit un multiple exact de la durée d'un balayage complet. En
-  // FAST_SCAN, le pilote s'arrête au premier AP correspondant.
-  //
-  // Aucune perte pour l'itinérance : c'est NOTRE scan (NetManager::loop) qui élit le meilleur BSSID,
-  // et connectWiFi()/changeAP() passent ensuite ce BSSID et son canal explicitement à WiFi.begin(),
-  // ce qui court-circuite de toute façon le choix du pilote. setSortMethod() ci-dessous devient
-  // sans objet dans ce mode (il ordonne les résultats du scan interne) ; on le conserve pour rester
-  // cohérent si le mode venait à changer.
+  // Not our scanNetworks() calls: this goes into wifi_config_t and drives the scan the driver runs
+  // ITSELF on every esp_wifi_connect(). ALL_CHANNEL_SCAN re-sweeps all 14 channels there (18 s of
+  // association at boot); FAST_SCAN stops at the first matching AP. Roaming loses nothing: our own
+  // scan elects the BSSID and connectWiFi()/changeAP() pass it to WiFi.begin(). setSortMethod() has
+  // no effect in this mode but is kept in case the mode changes.
   WiFi.setScanMethod(WIFI_FAST_SCAN);
   WiFi.setSortMethod(WIFI_CONNECT_AP_BY_SIGNAL);
   WiFi.persistent(false);
@@ -169,10 +157,8 @@ conn_types_t NetManager::preferredConnType() {
     case conn_types_t::ethernet:
       return ETH.linkUp() || !this->ethStarted ? conn_types_t::ethernet : conn_types_t::ap;
 #else
-    // Sans Ethernet, une configuration qui en demande ne doit pas boucler sur un lien qui ne
-    // montera jamais : on retombe sur le Wi-Fi si un SSID est connu, sinon sur le point d'accès,
-    // qui reste le seul moyen de reconfigurer l'appareil. C'est la PREMIÈRE des deux décisions qui
-    // rendent le chemin filaire inatteignable, et donc l'objet ETH inerte sans conséquence.
+    // No Ethernet: fall back to Wi-Fi if an SSID is known, else the AP, the only way left to
+    // reconfigure the device. First of the two guards that make the wired path unreachable.
     case conn_types_t::ethernetpref:
     case conn_types_t::ethernet:
       return settings.WIFI.ssid[0] != '\0' ? conn_types_t::wifi : conn_types_t::ap;
@@ -182,8 +168,8 @@ conn_types_t NetManager::preferredConnType() {
   }
 }
 void NetManager::loop() {
-  // Des clients qui se reconnectent pendant la mise en réseau coupaient le tas en deux : leurs
-  // allocations temporaires repoussaient vers le haut les objets permanents posés au même moment.
+  // Listeners open late: clients reconnecting while the network comes up would split the heap, their
+  // temporary allocations pushing up the permanent objects allocated at the same time.
   if(!this->listenersOpen && ((this->connected() && (uint32_t)(millis() - this->connectedAt) >= LISTEN_DELAY_MS)
       || this->softAPOpened || millis() >= LISTEN_FALLBACK_MS)) {
     this->listenersOpen = true;
@@ -216,8 +202,7 @@ void NetManager::loop() {
 
       DBG_PRINTLN("Cancelling WiFi STA Scan...");
       _apScanning = false;
-      // Même verrou, même attente nulle : on est sur la tâche principale. Si /scanaps est en
-      // cours, on garde simplement le drapeau à false et on réessaiera au tour suivant.
+      // Zero wait: main task. If /scanaps holds the lock, retry next round.
       if(this->lockScan(0)) { WiFi.scanDelete(); this->unlockScan(); }
       }
     else {
@@ -242,14 +227,11 @@ void NetManager::loop() {
     }
   }
   if(!this->connecting() && !settings.WIFI.hidden) {
-    // Permettre le scan en tâche de fond même si quelqu'un est sur le softAP
+    // Background scan allowed even with a client on the soft AP.
     if((this->softAPOpened) || (!this->connected() && ctype == conn_types_t::wifi)) {
       if(ctype == conn_types_t::wifi) {
-        // Démarrage d'un scan asynchrone : il écrase l'état de scan global, donc il ne doit pas
-        // partir pendant qu'un scan bloquant est en cours ailleurs.
-        // ACTIF à 120 ms/canal, et non pas PASSIF à 300 (cf. WIFI_SCAN_MS_PER_CHAN dans
-        // NetManager.h). Ce scan est le dernier obstacle avant la connexion au démarrage : en passif
-        // il coûterait 4,21 s (14 canaux x 300 ms) pour retrouver un unique SSID déjà connu.
+        // An async scan overwrites the global scan state: never start it during a blocking scan
+        // elsewhere. Active at 120 ms/channel (see WIFI_SCAN_MS_PER_CHAN): it gates boot connection.
         if(!_apScanning && this->lockScan(0)) {
           if(WiFi.scanNetworks(true, false, false, WIFI_SCAN_MS_PER_CHAN, 0, settings.WIFI.ssid) == -1) _apScanning = true;
           this->unlockScan();
@@ -259,8 +241,6 @@ void NetManager::loop() {
     else if(this->connected() && ctype == conn_types_t::wifi && settings.WIFI.roaming) {
       if((int32_t)(millis() - this->lastWifiScan) >= (int32_t)SSID_SCAN_INTERVAL) {
         if(!_apScanning && this->lockScan(0)) {
-          // Même bascule actif/120 ms que ci-dessus : ce scan-ci se rejoue toutes les
-          // SSID_SCAN_INTERVAL en itinérance, donc son coût est récurrent.
           if(WiFi.scanNetworks(true, false, false, WIFI_SCAN_MS_PER_CHAN, 0, settings.WIFI.ssid) == -1) {
             _apScanning = true;
             this->lastWifiScan = millis();
@@ -271,7 +251,6 @@ void NetManager::loop() {
     }
   }
   if(millis() - this->lastEmit > 1500) {
-    // Post our connection status if needed.
     this->lastEmit = millis();
     if(this->connected()) {
       this->emitSockets();
@@ -292,7 +271,6 @@ bool NetManager::changeAP(const uint8_t *bssid, const int32_t channel) {
   wdtReset(); // Make sure we do not reboot here.
   if(SSDP.isStarted) SSDP.end();
   mqtt.disconnect();
-  //sockEmit.end();
   WiFi.disconnect(false, true);
   this->connType = conn_types_t::unset;
   this->_connecting = true;
@@ -315,9 +293,8 @@ void NetManager::emitSockets(uint8_t num) {
       JsonSockEvent *json = sockEmit.beginEmit("ethernet");
       json->beginObject();
       json->addElem("connected", this->connected());
-      // Cast explicite : ETH.linkSpeed() rend un uint8_t en core 2.x et un uint16_t en 3.x, et
-      // JsonSockEvent n'a plus de surcharge 16 bits (elles sont commentées dans WResp.h) -- un
-      // uint16_t n'y trouve donc aucune correspondance exacte et l'appel devient ambigu.
+      // ETH.linkSpeed() is uint8_t on core 2.x and uint16_t on 3.x; JsonSockEvent has no 16-bit
+      // overload, so without the cast the call is ambiguous.
       json->addElem("speed", (uint32_t)ETH.linkSpeed());
       json->addElem("fullduplex", ETH.fullDuplex());
       json->endObject();
@@ -364,10 +341,10 @@ void NetManager::setConnected(conn_types_t connType) {
   this->connectTime = this->connectedAt = millis();
   connectRetries = 0;
 
-  DBG_PRINTLN(F("Net: Connected")); // Version courte
+  DBG_PRINTLN(F("Net: Connected"));
 
   if(this->connType == conn_types_t::wifi) {
-    // dès qu'on est connecté au Wi-Fi local, on coupe le hotspot AP sans condition sur le nombre de clients connectés
+    // Close the AP as soon as Wi-Fi is up, whatever the number of AP clients.
     if(this->softAPOpened) {
       WiFi.softAPdisconnect(true);
       WiFi.mode(WIFI_STA);
@@ -391,7 +368,6 @@ void NetManager::setConnected(conn_types_t connType) {
 
   wdtReset();
 
-  // Affichage minimaliste de la réussite
   if(this->connectAttempts == 1) {
     bool isWifi = (this->connType == conn_types_t::wifi);
     Serial.print(isWifi ? F("WiFi: ") : F("ETH: "));
@@ -410,9 +386,8 @@ void NetManager::setConnected(conn_types_t connType) {
       JsonSockEvent *json = sockEmit.beginEmit("ethernet");
       json->beginObject();
       json->addElem("connected", true);
-      // Cast explicite : ETH.linkSpeed() rend un uint8_t en core 2.x et un uint16_t en 3.x, et
-      // JsonSockEvent n'a plus de surcharge 16 bits (elles sont commentées dans WResp.h) -- un
-      // uint16_t n'y trouve donc aucune correspondance exacte et l'appel devient ambigu.
+      // ETH.linkSpeed() is uint8_t on core 2.x and uint16_t on 3.x; JsonSockEvent has no 16-bit
+      // overload, so without the cast the call is ambiguous.
       json->addElem("speed", (uint32_t)ETH.linkSpeed());
       json->addElem("fullduplex", ETH.fullDuplex());
       json->endObject();
@@ -422,9 +397,9 @@ void NetManager::setConnected(conn_types_t connType) {
   SSDP.setHTTPPort(80);
   SSDP.setSchemaURL(0, "upnp.xml");
   SSDP.setChipId(0, this->getChipId());
-  SSDP.setDeviceType(0, "urn:schemas-xkain-org:device:Somfy:1"); // Raccourci
+  SSDP.setDeviceType(0, "urn:schemas-xkain-org:device:Somfy:1");
   SSDP.setName(0, settings.hostname);
-  SSDP.setModelName(0, "SomfyRTS"); // Raccourci
+  SSDP.setModelName(0, "SomfyRTS");
 
   SSDP.setModelNumber(0, (strlen(settings.chipModel) == 0) ? "ESP32" : settings.chipModel);
 
@@ -453,15 +428,13 @@ void NetManager::setConnected(conn_types_t connType) {
 }
 bool NetManager::connectWired() {
 #if !SOMFY_HAS_ETHERNET
-  // SECONDE des deux décisions : même appelée, cette fonction n'entreprend rien. Elle rend false
-  // comme le fait son chemin d'échec, donc l'appelant enchaîne sur son repli habituel.
+  // Second guard: returns false like the failure path, so the caller takes its usual fallback.
   this->_connecting = false;
   return false;
 #else
   if(ETH.linkUp()) {
     // If the ethernet link is re-established then we need to shut down wifi.
     if(WiFi.status() == WL_CONNECTED) {
-      //sockEmit.end();
       WiFi.disconnect(true);
       WiFi.mode(WIFI_OFF);
     }
@@ -492,8 +465,8 @@ bool NetManager::connectWired() {
       ETH.setHostname("ESPSomfy-RTS");
     DBG_PRINT("Set hostname to:");
     DBG_PRINTLN(ETH.getHostname());
-    // Unique endroit du projet où les deux indices stockés par EthernetSettings redeviennent
-    // les énumérations du core -- cf. le commentaire de phyType/CLKMode dans ConfigSettings.h.
+    // The only place the indices stored by EthernetSettings become core enums: see phyType/CLKMode
+    // in ConfigSettings.h.
     if(!ETH.begin(settings.Ethernet.phyAddress, settings.Ethernet.PWRPin, settings.Ethernet.MDCPin, settings.Ethernet.MDIOPin,
       static_cast<eth_phy_type_t>(settings.Ethernet.phyType), static_cast<eth_clock_mode_t>(settings.Ethernet.CLKMode))) { 
       Serial.println("Ethernet Begin failed");
@@ -537,8 +510,8 @@ void NetManager::updateHostname() {
   }
 }
 bool NetManager::connectWiFi(const uint8_t *bssid, const int32_t channel) {
-  // On ne bloque la connexion au réseau local QUE si on n'a PAS de cible définie (bssid et channel).
-  // Si l'utilisateur vient de cliquer sur Enregistrer, bssid et channel sont fournis, donc on ignore la sécurité et on fonce.
+  // Hold off while a client is on the AP, unless an explicit target (bssid, channel) is given, as
+  // on a save from the UI.
   if(!bssid && this->softAPOpened && WiFi.softAPgetStationNum() > 0) {
     WiFi.disconnect(false);
     this->_connecting = false;
@@ -594,9 +567,7 @@ bool NetManager::connectWiFi(const uint8_t *bssid, const int32_t channel) {
     if(settings.hostname[0] != '\0') WiFi.setHostname(settings.hostname);
     DBG_PRINT("Set hostname to:");
     DBG_PRINTLN(WiFi.getHostname());
-    // Cf. le commentaire détaillé dans NetManager::setup() : ces deux réglages gouvernent le scan
-    // INTERNE du pilote à la connexion, pas nos propres scans. Repris à l'identique ici parce que
-    // ce chemin est aussi atteint après un WiFi.disconnect(), qui réinitialise le wifi_config_t.
+    // See NetManager::setup(). Repeated here because WiFi.disconnect() resets wifi_config_t.
     WiFi.setScanMethod(WIFI_FAST_SCAN);
     WiFi.setSortMethod(WIFI_CONNECT_AP_BY_SIGNAL);
     uint8_t _bssid[6];
@@ -617,7 +588,6 @@ bool NetManager::connect(conn_types_t ctype) {
   if(this->connecting()) return true;
   if(this->disconnectTime == 0) this->disconnectTime = millis();
   if(ctype == conn_types_t::ethernet && this->connType != conn_types_t::ethernet) {
-    // Here we need to call the connect to ethernet.
     this->connectWired();
   }
   else if(ctype == conn_types_t::ap || (!this->connected() && (int32_t)(millis() - this->disconnectTime) >= (int32_t)CONNECT_TIMEOUT)) {
@@ -627,7 +597,7 @@ bool NetManager::connect(conn_types_t ctype) {
     }
     else if(this->softAPOpened && !this->openingSoftAP && 
       (ctype == conn_types_t::wifi && this->connType != conn_types_t::wifi && settings.WIFI.hidden)) {
-      // When thge softAP is open then we need to try to connect to wifi repeatedly if the user connects to a hidden SSID.
+      // When the softAP is open then we need to try to connect to wifi repeatedly if the user connects to a hidden SSID.
       this->connectWiFi();
     }
   }
@@ -645,17 +615,15 @@ uint32_t NetManager::getChipId() {
   }
   return chipId;
 }
-// Cf. le commentaire de lockScan() dans NetManager.h. Mutex créé à la première utilisation : un
-// static local est initialisé de façon thread-safe par le compilateur, ce qui évite toute
-// dépendance à l'ordre de construction des objets globaux.
+// Created on first use: a function-local static is initialised thread-safely and avoids any
+// dependency on global construction order.
 static SemaphoreHandle_t _scanMutex() {
   static SemaphoreHandle_t m = xSemaphoreCreateMutex();
   return m;
 }
 bool NetManager::lockScan(uint32_t waitMs) {
   SemaphoreHandle_t m = _scanMutex();
-  // Allocation impossible (tas épuisé au démarrage) : on laisse passer plutôt que de bloquer
-  // définitivement toute la pile Wi-Fi. On revient alors au comportement d'avant ce correctif.
+  // Allocation failed (heap exhausted at boot): let it through rather than block Wi-Fi forever.
   if(!m) return true;
   return xSemaphoreTake(m, waitMs == portMAX_DELAY ? portMAX_DELAY : pdMS_TO_TICKS(waitMs)) == pdTRUE;
 }
@@ -668,15 +636,10 @@ bool NetManager::getStrongestAP(const char *ssid, uint8_t *bssid, int32_t *chann
   int32_t strength = this->connected() ? WiFi.RSSI() + 10 : -127;
   int32_t chan = -1;
   memset(bssid, 0x00, 6);
-  // Attente NULLE : cette fonction tourne sur la tâche principale, elle ne doit pas se retrouver
-  // derrière le scan bloquant de /scanaps ou de /connectwifi. Renoncer coûte au pire un cycle
-  // d'itinérance.
+  // Zero wait: main task, must not queue behind the blocking scan of /scanaps or /connectwifi.
   if(!this->lockScan(0)) return false;
-  // Pas d'esp_task_wdt_delete(NULL)/esp_task_wdt_add(NULL) autour de l'appel qui suit :
-  // WiFi.scanComplete() ne bloque pas, il se contente de lire l'état du scan, donc ce couple ne
-  // protégerait rien. Le `add` serait même dangereux : il inscrit la tâche APPELANTE au chien de
-  // garde -- depuis une tâche qui n'y est pas (async_tcp, qui bloque légitimement sur le réseau), il
-  // armerait un redémarrage au premier blocage un peu long.
+  // No esp_task_wdt_delete/add(NULL) here: scanComplete() does not block, and `add` would enrol the
+  // CALLING task in the watchdog (fatal from async_tcp, which legitimately blocks on the network).
   int16_t n = WiFi.scanComplete();
   for(int16_t i = 0; i < n; i++) {
     if(WiFi.SSID(i).compareTo(ssid) == 0) {
@@ -698,11 +661,9 @@ bool NetManager::openSoftAP() {
   DBG_PRINTLN();
   DBG_PRINTLN("Turning the HotSpot On");
   wdtReset(); // Make sure we do not reboot here.
-  // WPA2 exige soit un mot de passe vide (point d'accès ouvert), soit 8-63 caractères. Une valeur
-  // invalide en NVS (jamais censée arriver via l'UI, mais on se protège quand même) ferait échouer
-  // WiFi.softAP() en silence, et l'appareil deviendrait injoignable au moment précis où il n'a plus
-  // que ce point d'accès pour être atteint. On l'ouvre donc, plutôt que d'imposer un mot de passe
-  // que l'utilisateur n'a jamais choisi et qui l'enfermerait dehors.
+  // WPA2 needs an empty password (open AP) or 8-63 characters. An invalid NVS value would make
+  // WiFi.softAP() fail silently and leave the device unreachable, so the AP opens without password
+  // rather than with one the user never chose.
   size_t apPassLen = strlen(settings.WIFI.apPassword);
   const char *apPass = (apPassLen == 0 || (apPassLen >= 8 && apPassLen < 64)) ? settings.WIFI.apPassword : "";
   WiFi.softAP(strlen(settings.hostname) > 0 ? settings.hostname : "ESPSomfy RTS", apPass);
@@ -809,36 +770,25 @@ void NetManager::emitHeap(uint8_t num) {
   uint32_t freeHeap = ESP.getFreeHeap();
   uint32_t maxHeap = ESP.getMaxAllocHeap();
   uint32_t minHeap = ESP.getMinFreeHeap();
-  // Cette fonction est appelée depuis NetManager::loop() toutes les ~1500ms tant que l'appareil est
-  // connecté (cf. emitSockets()) -- résolution suffisante pour repérer, entre deux tics, QUELLE
-  // action utilisateur (ajout d'équipement, sauvegarde d'un planning, prog RF...) fait chuter
-  // ESP.getMaxAllocHeap() de façon significative et durable, indépendamment de tout appel GitOTA.
-  // `_lastMaxHeapTick` est mis à jour à CHAQUE appel (contrairement à _lastMaxHeap plus bas, qui ne
-  // l'est que dans la branche broadcast) pour ne rater aucune chute entre deux tics.
+  // Called every ~1500 ms while connected: fine enough to tell which user action drops
+  // getMaxAllocHeap(). _lastMaxHeapTick is updated on EVERY call (unlike _lastMaxHeap, broadcast
+  // branch only) so no drop between ticks is missed.
   static uint32_t _lastMaxHeapTick = 0;
   if(settings.enableDebugLogs && _lastMaxHeapTick != 0 && maxHeap + 1000 < _lastMaxHeapTick) {
     Serial.printf("[HEAP-DEBUG] Max heap dropped %u -> %u (-%u) at t=%lums\n",
       _lastMaxHeapTick, maxHeap, _lastMaxHeapTick - maxHeap, millis());
   }
-  // Contrepartie de la ligne "chute" ci-dessus : sans elle, un silence dans le log après une chute
-  // est ambigu (heap resté bas VS remonté sans que rien ne le signale, cf. emitHeap() qui ne loggue
-  // par ailleurs qu'un statut broadcast au mieux toutes les ~10-15s). Même seuil (1000) que la
-  // chute, pour rester symétrique.
+  // Counterpart of the drop line, same threshold: otherwise silence after a drop is ambiguous.
   else if(settings.enableDebugLogs && _lastMaxHeapTick != 0 && maxHeap > _lastMaxHeapTick + 1000) {
     Serial.printf("[HEAP-DEBUG] Max heap recovered %u -> %u (+%u) at t=%lums\n",
       _lastMaxHeapTick, maxHeap, maxHeap - _lastMaxHeapTick, millis());
   }
-  // Détecteur de PLATEAU. Le dump détaillé de GitOTA ne se déclenche que par le franchissement du
-  // seuil TLS -- or un plateau peut s'installer juste AU-DESSUS de ce seuil, sans qu'aucun
-  // diagnostic ne parte. On instrumente donc le phénomène lui-même plutôt qu'un de ses symptômes :
-  // une chute significative qui ne s'est pas résorbée au bout de
-  // PLATEAU_SETTLE_MS est, par définition, un plateau -- c'est le moment exact où photographier le
-  // tas, car les allocations responsables viennent de se figer.
-  // Une seule fois par démarrage : le premier plateau est l'intéressant (il détermine le régime
-  // permanent), les suivants n'apprennent rien et le dump est volumineux.
+  // PLATEAU detector: a significant drop not recovered after PLATEAU_SETTLE_MS is the moment to dump
+  // the heap, as the responsible allocations have just settled. Once per boot: the first plateau
+  // sets the steady state and the dump is large.
   #define PLATEAU_DROP_MIN_BYTES 8192
   #define PLATEAU_SETTLE_MS 20000
-  static uint32_t _plateauFrom = 0;   // niveau d'avant la chute en cours de surveillance
+  static uint32_t _plateauFrom = 0;   // level before the drop being watched
   static uint32_t _plateauSince = 0;
   static bool _plateauDumped = false;
   if(!_plateauDumped && _lastMaxHeapTick != 0) {
@@ -849,7 +799,7 @@ void NetManager::emitHeap(uint8_t num) {
       }
     }
     else if(maxHeap + PLATEAU_DROP_MIN_BYTES >= _plateauFrom) {
-      _plateauFrom = 0;   // résorbé : comportement nominal, rien à signaler
+      _plateauFrom = 0;
     }
     else if((uint32_t)(millis() - _plateauSince) >= PLATEAU_SETTLE_MS) {
       _plateauDumped = true;
@@ -872,11 +822,7 @@ void NetManager::emitHeap(uint8_t num) {
     json->addElem("free", freeHeap);
     json->addElem("min", minHeap);
     json->addElem("total", ESP.getHeapSize());
-    // `largest` : plus gros bloc CONTIGU disponible. C'est cette valeur, et non `free`, qui décide
-    // de la faisabilité d'une poignée de main TLS (mbedTLS réclame deux tampons de 16 Ko d'un seul
-    // tenant, cf. GIT_TLS_MIN_HEAP_BYTES dans GitOTA.cpp). L'écart entre `free` et `largest` est la
-    // mesure directe de la fragmentation. Champ purement additif -- une UI qui l'ignore reste
-    // compatible.
+    // Largest CONTIGUOUS free block; the gap between `free` and `largest` measures fragmentation.
     json->addElem("largest", (uint32_t)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
     json->endObject();
     if(num == 255 && bTimeEmit && bValEmit) {
@@ -884,21 +830,16 @@ void NetManager::emitHeap(uint8_t num) {
       _lastHeapEmit = millis();
       _lastHeap = freeHeap;
       _lastMaxHeap = maxHeap;
-      //Serial.printf("BROAD HEAP: Emit:%d TimeEmit:%d ValEmit:%d\n", bEmit, bTimeEmit, bValEmit);
     }
     else if(num != 255) {
       sockEmit.endEmit(num);
-      //Serial.printf("TARGET HEAP %d: Emit:%d TimeEmit:%d ValEmit:%d\n", num, bEmit, bTimeEmit, bValEmit);
     }
     else if(bRoomEmit) {
       sockEmit.endEmitRoom(0);
-      //Serial.printf("ROOM HEAP: Emit:%d TimeEmit:%d ValEmit:%d\n", bEmit, bTimeEmit, bValEmit);
     }
     else {
-      // Aucune des trois conditions ci-dessus ne correspond (ex: bEmit seul, sur num==255) --
-      // il faut tout de même clore l'événement JSON ouvert par beginEmit() ci-dessus, sous peine
-      // de laisser sockEmit dans un état ouvert (verrou de section critique jamais relâché une
-      // fois la protection multi-tâches introduite -- cf. SocketEmitter::beginEmit/endEmit).
+      // None of the above (e.g. bEmit alone with num == 255): the event opened by beginEmit() must
+      // still be closed, or SocketEmitter's lock is never released.
       sockEmit.endEmit(num);
     }
   }

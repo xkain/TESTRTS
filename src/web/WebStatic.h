@@ -6,9 +6,9 @@
 #define webstatic_h
 #include <ESPAsyncWebServer.h>
 
-// Fichiers statiques : la page, ses JS/CSS, le favicon, la langue d'usine et le manifeste des
-// langues, compilés dans l'application (WebAssets.h, inclus ici seulement), plus les exports
-// shades.cfg/shades.tmp lus sur le filesystem.
+// Static files: the page, its JS/CSS, the favicon, the factory language and the language
+// manifest, compiled into the application (WebAssets.h, included here only), plus the
+// shades.cfg/shades.tmp exports read from the filesystem.
 namespace WebStatic {
   void registerRoutes(AsyncWebServer &server);
   const uint8_t *defaultLangGz(size_t &len);

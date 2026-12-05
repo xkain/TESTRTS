@@ -10,13 +10,11 @@
 extern Web webServer;
 
 namespace WebStatic {
-  // L'interface (index.html, index.js, index.css, favicon.svg) est compilée dans le firmware, gzip
-  // compris (cf. build_data_image.py::_write_web_assets_header) : elle ne peut plus diverger du
-  // firmware, et aucune mise à jour n'a plus à réécrire le filesystem pour elle.
-  // Seuls index.js/index.css sont versionnés : leur URL porte "?v=<version de build>" (posé par
-  // index.html, cf. build_data_image.py::resolve_build_version), d'où un cache long possible --
-  // SEULEMENT sur une release propre, cf. Web.h pour l'historique du cache statique périmé que ça
-  // a produit deux fois en dev.
+  // The UI (index.html, index.js, index.css, favicon.svg) is compiled into the firmware, gzipped
+  // (build_data_image.py::_write_web_assets_header), so it cannot diverge from the firmware.
+  // Only index.js/index.css are versioned: their URL carries "?v=<build version>"
+  // (build_data_image.py::resolve_build_version), hence a long cache, on a clean release only
+  // (see Web.h).
   static const WebAsset *findAsset(const char *path) {
     for(size_t i = 0; i < WEB_ASSET_COUNT; i++) {
       if(strcmp(WEB_ASSETS[i].path, path) == 0) return &WEB_ASSETS[i];
@@ -42,7 +40,7 @@ namespace WebStatic {
       webServer.applyAssetHeaders(response, false, false);
       request->send(response);
     });
-    // Fichiers du filesystem : shades.cfg/tmp (diagnostic, jamais gzippés).
+    // Filesystem files: shades.cfg/tmp (diagnostics, never gzipped).
     server.on("/shades.cfg", [](AsyncWebServerRequest *request) {
       if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
       if(!webServer.isAuthenticated(request, true)) return;
@@ -53,8 +51,7 @@ namespace WebStatic {
       if(!webServer.isAuthenticated(request, true)) return;
       webServer.handleStreamFile(request, "/shades.tmp", _encoding_text);
     });
-    // Aucune route d'image bitmap : l'interface n'utilise que des SVG, tous inline dans le sprite
-    // d'index.html. S'il fallait un jour introduire une image, l'ajouter à EMBEDDED_ROUTES
-    // (build_data_image.py) plutôt qu'au filesystem.
+    // No bitmap image route: the UI only uses SVG, all inline in the index.html sprite. A future
+    // image goes into EMBEDDED_ROUTES (build_data_image.py), not the filesystem.
   }
 }

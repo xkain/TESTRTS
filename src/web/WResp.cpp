@@ -3,31 +3,22 @@
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 #include <esp_task_wdt.h>
-#include "Utils.h"   // wdtReset()
+#include "Utils.h"
 #include <math.h>
 #include "WResp.h"
 
-// Rendu d'un float dans _numbuff (25 octets) -- cf. addElem(float) plus bas.
-//
-// L'ancien `sprintf(_numbuff, "%.4f", fval)` était un débordement de pile en attente : un float non
-// borné rend jusqu'à ~44 caractères ("%.4f" de 3.4e38), et _numbuff est un membre de l'objet
-// formateur, lui-même sur la pile de l'appelant. La valeur venait bel et bien du réseau -- la
-// fréquence radio est un float recopié tel quel depuis le JSON de /saveRadio, puis persisté en NVS :
-// un seul appel suffisait à faire planter l'appareil à CHAQUE /getRadio, /controller ou /discovery
-// ultérieur.
-//
-// Deux pièges au-delà du simple snprintf :
-//   - NaN/inf rendent "nan"/"inf", qui ne sont pas des nombres JSON : le navigateur lève sur
-//     JSON.parse et toute l'interface tombe (le piège est documenté pour geoLat dans
-//     ConfigSettings.h, mais la parade n'y avait jamais été généralisée).
-//   - un snprintf qui TRONQUE laisse un nombre syntaxiquement valide mais numériquement faux
-//     (1e30 -> "100000000000000001988462"), ce qui est pire qu'une notation compacte. On bascule
-//     donc sur %g quand la forme décimale ne tient pas.
+// Renders a float into _numbuff (25 bytes), see addElem(float) below.
+// An unbounded "%.4f" yields up to ~44 chars (3.4e38) and _numbuff lives on the caller's stack;
+// some floats come from the network (radio frequency), so snprintf is mandatory. Two more traps:
+//   - NaN/inf render "nan"/"inf", which are not JSON numbers: JSON.parse throws and the whole UI
+//     goes down.
+//   - a TRUNCATING snprintf leaves a valid but wrong number (1e30 -> "100000000000000001988462"),
+//     so fall back to %g when the decimal form does not fit.
 static void _fmtFloat(char *buff, size_t size, float fval) {
   if(isnan(fval) || isinf(fval)) { strlcpy(buff, "0", size); return; }
-  // %f passe par _dtoa_r, qui se crée au premier appel de chaque tâche un cache jamais libéré (176 o) :
-  // sur async_tcp il naissait pendant la rafale du premier onglet, en haut du tas, et coupait le plus
-  // gros bloc de ~25 Ko jusqu'au redémarrage.
+  // %f goes through _dtoa_r, which creates a never-freed per-task cache (176 B) on first use: on
+  // async_tcp it was allocated at the top of the heap and split the largest block (~25 KB) until
+  // reboot.
   double a = fabs((double)fval);
   if(a < 4.0e5) {
     uint32_t v = (uint32_t)rint(a * 10000.0);
@@ -58,8 +49,8 @@ void JsonSockEvent::beginDiscard() {
   this->_cursor = 0;
 }
 void JsonSockEvent::sendComposed(uint8_t clientNum) {
-  // Le contenu a déjà été composé et clos par la tâche émettrice ; on ne fait que l'envoyer. Pas de
-  // closeEvent() ici : il a été fait côté composition, avant la publication de l'emplacement.
+  // Content already composed and closed by the sending task; only send it. No closeEvent() here:
+  // it was done during composition, before the slot was published.
   if(this->_discard || this->_overflowed || !this->buff) return;
   sockSendFrame(clientNum, this->buff);
 }
@@ -83,8 +74,8 @@ void JsonSockEvent::closeEvent() {
   this->_closed = true;
 }
 void JsonSockEvent::endEvent(uint8_t num) {
-  // Mode puits : aucun tampon, aucun serveur -- il n'y a rien à clore ni à envoyer, et surtout pas
-  // de message d'erreur à logger (l'abandon est déjà comptabilisé par l'appelant).
+  // Sink mode: no buffer, no server, nothing to close or send, and no error to log (the caller
+  // already counts the drop).
   if(this->_discard) return;
   this->closeEvent();
   if(this->_overflowed) {
@@ -96,8 +87,8 @@ void JsonSockEvent::endEvent(uint8_t num) {
   sockSendFrame(num, this->buff);
 }
 void JsonSockEvent::_safecat(const char *val, bool escape) {
-  // Mode puits : on n'écrit rien. C'est ce court-circuit qui rend l'instance de repli partagée
-  // inoffensive -- aucun tampon n'est touché, cf. g_discardSink dans Sockets.cpp.
+  // Sink mode: write nothing. This is what makes the shared fallback instance harmless (see
+  // g_discardSink in Sockets.cpp).
   if(this->_discard) return;
   if(this->_overflowed) return;
   size_t len = (escape ? this->calcEscapedLength(val) : strlen(val)) + this->_cursor;
@@ -122,8 +113,8 @@ void JsonSockEvent::_safecat(const char *val, bool escape) {
 }
 void JsonAsyncResponse::beginResponse(AsyncWebServerRequest *request, size_t expectedSize) {
   this->request = request;
-  // cf. commentaire sur expectedSize dans WResp.h : réservation en un bloc pour éviter la
-  // fragmentation par petits realloc() successifs du StreamString sous-jacent.
+  // See expectedSize in WResp.h: reserved in one block to avoid fragmentation by repeated small
+  // realloc() of the underlying StreamString.
   this->stream = request->beginResponseStream("application/json", expectedSize);
   this->_nocomma = true;
 }
@@ -133,8 +124,7 @@ void JsonAsyncResponse::endResponse() {
 void JsonAsyncResponse::_safecat(const char *val, bool escape) {
   if(!this->stream) return;
   if(escape) {
-    // Taille exacte (calcEscapedLength), pas de buffer fixe à faire déborder -- alloc/free courts
-    // et bornés à chaque champ, coût négligeable face au nombre de champs d'une réponse JSON.
+    // Exact size (calcEscapedLength), no fixed buffer to overflow; short alloc/free per field.
     uint32_t len = this->calcEscapedLength(val);
     char *escaped = (char *)malloc(len + 1);
     if(!escaped) return;
@@ -158,7 +148,6 @@ void JsonFormatter::beginObject(const char *name) {
   this->_nocomma = true;
 }
 void JsonFormatter::endObject() {
-  //if(strlen(this->buff) + 1 > this->buffSize - 1) this->send();
   this->_safecat("}");
   this->_objects--;
   this->_nocomma = false;
@@ -171,7 +160,6 @@ void JsonFormatter::beginArray(const char *name) {
   this->_nocomma = true;
 }
 void JsonFormatter::endArray() {
-  //if(strlen(this->buff) + 1 > this->buffSize - 1) this->send();
   this->_safecat("]");
   this->_arrays--;
   this->_nocomma = false;
@@ -198,12 +186,6 @@ void JsonFormatter::addElem(uint8_t nval) { snprintf(this->_numbuff, sizeof(this
 void JsonFormatter::addElem(int32_t nval) { snprintf(this->_numbuff, sizeof(this->_numbuff), "%ld", (long)nval); this->_appendNumber(nullptr); }
 void JsonFormatter::addElem(uint32_t nval) { snprintf(this->_numbuff, sizeof(this->_numbuff), "%lu", (unsigned long)nval); this->_appendNumber(nullptr); }
 
-/*
-void JsonFormatter::addElem(int16_t nval) { snprintf(this->_numbuff, sizeof(this->_numbuff), "%d", nval); this->_appendNumber(nullptr); }
-void JsonFormatter::addElem(uint16_t nval) { snprintf(this->_numbuff, sizeof(this->_numbuff), "%u", nval); this->_appendNumber(nullptr); }
-void JsonFormatter::addElem(int64_t lval) { snprintf(this->_numbuff, sizeof(this->_numbuff), "%lld", (long long)lval); this->_appendNumber(nullptr); }
-void JsonFormatter::addElem(uint64_t lval) { snprintf(this->_numbuff, sizeof(this->_numbuff), "%llu", (unsigned long long)lval); this->_appendNumber(nullptr); }
-*/
 void JsonFormatter::addElem(bool bval) { strcpy(this->_numbuff, bval ? "true" : "false"); this->_appendNumber(nullptr); }
 
 void JsonFormatter::addElem(const char *name, float fval) { _fmtFloat(this->_numbuff, sizeof(this->_numbuff), fval); this->_appendNumber(name); }
@@ -212,18 +194,11 @@ void JsonFormatter::addElem(const char *name, uint8_t nval) { snprintf(this->_nu
 void JsonFormatter::addElem(const char *name, int32_t nval) { snprintf(this->_numbuff, sizeof(this->_numbuff), "%ld", (long)nval); this->_appendNumber(name); }
 void JsonFormatter::addElem(const char *name, uint32_t nval) { snprintf(this->_numbuff, sizeof(this->_numbuff), "%lu", (unsigned long)nval); this->_appendNumber(name); }
 
-/*
-void JsonFormatter::addElem(const char *name, int16_t nval) { snprintf(this->_numbuff, sizeof(this->_numbuff), "%d", nval); this->_appendNumber(name); }
-void JsonFormatter::addElem(const char *name, uint16_t nval) { snprintf(this->_numbuff, sizeof(this->_numbuff), "%u", nval); this->_appendNumber(name); }
-void JsonFormatter::addElem(const char *name, int64_t lval) { snprintf(this->_numbuff, sizeof(this->_numbuff), "%lld", (long long)lval); this->_appendNumber(name); }
-void JsonFormatter::addElem(const char *name, uint64_t lval) { snprintf(this->_numbuff, sizeof(this->_numbuff), "%llu", (unsigned long long)lval); this->_appendNumber(name); }
-*/
 void JsonFormatter::addElem(const char *name, bool bval) { strcpy(this->_numbuff, bval ? "true" : "false"); this->_appendNumber(name); }
 
 void JsonFormatter::_safecat(const char *val, bool escape) {
-  // Cf. le commentaire sur _overflowed dans WResp.h. Une fois le drapeau levé, on cesse
-  // aussi d'écrire : poursuivre ne ferait qu'ajouter des fragments cohérents à une structure déjà
-  // rompue, ce qui rend le défaut plus difficile à voir sans le rendre moins grave.
+  // See _overflowed in WResp.h. Once set, stop writing too: further fragments would only hide a
+  // structure that is already broken.
   if(this->_overflowed) return;
   size_t len = (escape ? this->calcEscapedLength(val) : strlen(val)) + this->_cursor;
   if(escape) len += 2;
@@ -247,25 +222,18 @@ void JsonFormatter::_safecat(const char *val, bool escape) {
   }
 }
 void JsonFormatter::_appendNumber(const char *name) { this->appendElem(name); this->_safecat(this->_numbuff); } 
-// --- INVARIANT : calcEscapedLength() et escapeString() DOIVENT rester d'accord au caractère près.
-// Les trois _safecat() dimensionnent avec la première PUIS écrivent avec la seconde, sans plus aucun
-// contrôle de borne. Toute divergence est un débordement de tampon, pas un affichage de travers.
-// Elles sont donc écrites côte à côte, avec la même structure de test, et se modifient ensemble.
+// --- INVARIANT: calcEscapedLength() and escapeString() MUST agree to the character.
+// The three _safecat() size with the first THEN write with the second, with no further bounds
+// check: any divergence is a buffer overflow. Keep them side by side, same test structure, and
+// change them together.
 //
-// Les caractères de contrôle 0x00-0x1F autres que \b \f \n \r \t doivent être échappés (forme
-// \u00XX, 6 caractères) : passés tels quels, le JSON devient invalide au sens de la RFC 8259 et
-// `JSON.parse()` lève -- ce qui ne dégrade pas un champ, ça fait tomber toute l'interface. Ni les
-// noms d'équipement/pièce/groupe, ni un SSID capté au scan, ni les topics MQTT ne sont filtrés en
-// amont.
+// Control characters 0x00-0x1F other than \b \f \n \r \t must be escaped (\u00XX, 6 chars):
+// otherwise the JSON is invalid (RFC 8259), `JSON.parse()` throws and the whole UI goes down.
+// Device/room/group names, scanned SSIDs and MQTT topics are not filtered upstream.
 //
-// Le transtypage en `unsigned char` n'est pas cosmétique : `char` est SIGNÉ sur xtensa, donc tout
-// octet de continuation UTF-8 (0x80-0xBF) est négatif et satisferait un `raw[i] < 0x20` naïf. Sans
-// ce cast, chaque caractère accentué d'un nom d'équipement serait haché en séquences \u00XX illisibles.
-//
-// La longueur est calculée une fois et la position d'écriture suivie par un index, plutôt que
-// `strlen(raw)` réévalué à chaque tour de boucle -- et pour escapeString(), un `strlen(escaped)`
-// par caractère écrit (via strcat) : un coût quadratique sur des chaînes parcourues à chaque
-// sérialisation.
+// The `unsigned char` cast matters: `char` is SIGNED on xtensa, so every UTF-8 continuation byte
+// (0x80-0xBF) is negative and would match a naive `raw[i] < 0x20`, turning every accented
+// character into \u00XX sequences.
 uint32_t JsonFormatter::calcEscapedLength(const char *raw) {
   uint32_t len = 0;
   const size_t rawLen = strlen(raw);
@@ -282,7 +250,7 @@ uint32_t JsonFormatter::calcEscapedLength(const char *raw) {
         len += 2;
         break;
       default:
-        // Doit couvrir exactement le même ensemble que le `default` d'escapeString().
+        // Must cover exactly the same set as the `default` of escapeString().
         if((unsigned char)raw[i] < 0x20) len += 6;   // \u00XX
         else len++;
         break;
@@ -290,10 +258,8 @@ uint32_t JsonFormatter::calcEscapedLength(const char *raw) {
   }
   return len;
 }
-// Cf. l'INVARIANT documenté sur calcEscapedLength() ci-dessus : même structure de test, même
-// ensemble de caractères, mêmes longueurs produites. Écrit depuis l'index 0 du tampon fourni (les
-// trois appelants lui passent une position qu'ils viennent de terminer par un NUL, l'ancien
-// comportement à base de strcat produisait donc déjà exactement ce résultat).
+// See the INVARIANT on calcEscapedLength() above: same test structure, same character set, same
+// lengths. Writes from index 0 of the given buffer.
 void JsonFormatter::escapeString(const char *raw, char *escaped) {
   const size_t rawLen = strlen(raw);
   size_t n = 0;
@@ -309,11 +275,9 @@ void JsonFormatter::escapeString(const char *raw, char *escaped) {
       case '\\': escaped[n++] = '\\'; escaped[n++] = '\\'; break;
       default:
         if((unsigned char)raw[i] < 0x20) {
-          // 6 caractères, exactement ce que compte calcEscapedLength(). snprintf plutôt que
-          // sprintf : la borne est ici connue et vaut ce que l'appelant a réservé pour ce
-          // caractère précis, pas la taille restante du tampon -- on écrit 6 octets plus le NUL
-          // que snprintf ajoute, lequel sera écrasé par le caractère suivant ou par la
-          // terminaison finale.
+          // 6 chars, exactly what calcEscapedLength() counts. The bound is what the caller
+          // reserved for this character; the NUL that snprintf adds is overwritten by the next
+          // character or the final terminator.
           snprintf(&escaped[n], 7, "\\u%04x", (unsigned char)raw[i]);
           n += 6;
         }

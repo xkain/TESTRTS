@@ -6,13 +6,11 @@
 #define websystem_h
 #include <ESPAsyncWebServer.h>
 
-// Système / Firmware / OTA / Backup / découverte réseau. registerRoutes() enregistre sur le serveur
-// principal : /upnp.xml, /controller, /cancelFirmware, /backup, /restore, /rebootInstall, /updateInstall,
-// /updateShadeConfig, /updateApplication, /reboot, /recoverFilesystem.
-// Les cinq handlers déclarés ci-dessous le sont parce que Web::begin() les mirrore sur apiServer
-// (8081) -- /controller, /backup et /reboot en plus du serveur principal, /discovery et
-// /downloadFirmware UNIQUEMENT là (cf. WebSystem.cpp, fin de registerRoutes). /getReleases n'est pas
-// servie par ce module : elle vit dans WebGitSync.cpp, sur son port dédié.
+// System, firmware, backup and discovery routes. registerRoutes() registers on the main server:
+// /upnp.xml, /controller, /backup, /restore, /rebootInstall, /updateInstall, /updateShadeConfig,
+// /log, /crash, /reboot, /factoryReset.
+// The handlers below are exported because Web::begin() mirrors them on apiServer (8081):
+// /controller, /backup and /reboot in addition to the main server, /discovery only there.
 namespace WebSystem {
   void handleDiscovery(AsyncWebServerRequest *request);
   void handleController(AsyncWebServerRequest *request);

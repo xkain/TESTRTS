@@ -10,12 +10,12 @@
 #include <Preferences.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
-#include <esp_heap_caps.h>   // heap_caps_get_info()/print_heap_info()/dump() -- cf. dumpHeapBlocks()
+#include <esp_heap_caps.h>
 #include "ConfigSettings.h"
 #include "Utils.h"
-#include "NetManager.h"   // net.lockScan()/unlockScan() -- verrou partagé du scan Wi-Fi, cf. ssidExists()
+#include "NetManager.h"
 #include "esp_chip_info.h"
-#include <esp_arduino_version.h>   // ESP_ARDUINO_VERSION_MAJOR -- cf. le cas C6 de chipModel
+#include <esp_arduino_version.h>
 #include "JsonHelpers.h"
 
 extern ConfigSettings settings;
@@ -32,7 +32,7 @@ uint8_t langCodeToIndex(const char *code) {
   for(uint8_t i = 0; i < LANG_CODE_TABLE_SIZE; i++) {
     if(strcmp(code, LANG_CODE_TABLE[i]) == 0) return i;
   }
-  return 0; // Défaut anglais pour un code que l'ancien format (shades.cfg) ne connaît pas.
+  return 0;
 }
 
 void restore_options_t::fromJSON(JsonObject &obj) {
@@ -70,11 +70,8 @@ static const char FW_VERSION_ID[] = FW_VERSION_PREFIX FW_VERSION;
 void appver_t::parse(const char *ver) {
   memset(this, 0x00, sizeof(appver_t));
   strlcpy(this->name, ver, sizeof(this->name));
-  // `num[3]` ne retiendrait que DEUX chiffres par composant (borne des boucles `j < sizeof(num) -
-  // 1`), et ce n'est pas cosmétique : "v3.0.100" se lirait comme build 10, et c'est `compare()`
-  // qui décide s'il existe une mise à jour -- passer de 3.0.99 à 3.0.100 apparaîtrait comme un
-  // RETOUR EN ARRIÈRE (10 < 99), donc aucune mise à jour proposée. 4 octets couvrent les trois
-  // chiffres d'un uint8_t (255) plus le terminateur.
+  // 4 bytes = three digits of a uint8_t plus the terminator. With 3, "v3.0.100" would read as
+  // build 10 and compare() would see 3.0.99 -> 3.0.100 as a downgrade.
   char num[4];
   uint8_t i = 0;
   memset(num, 0x00, sizeof(num));
@@ -107,16 +104,10 @@ void appver_t::parse(const char *ver) {
       break;
   }
   this->build = static_cast<uint8_t>(atoi(num) & 0xFF);
-  // `i` ne peut au mieux qu'ATTEINDRE strlen(ver), jamais la dépasser, puisque les trois boucles
-  // ci-dessus n'incrémentent `i` que sous `i < strlen(ver)` : la condition doit donc rester
-  // `i < strlen(ver)`, pas `strlen(ver) < i` (toujours fausse, ce qui laisserait `suffix` vide en
-  // permanence -- alors qu'il est sérialisé en JSON et exposé à l'interface et aux clients REST).
   if(i < strlen(ver)) {
-    // La boucle du build sort de deux façons : sur un caractère non numérique, qu'elle a DÉJÀ
-    // consommé (le '-' de "3.0.1-beta"), ou sur le remplissage de `num`, qui laisse ce même
-    // caractère à lire ("3.0.100-rc1"). Sans cette normalisation le suffixe vaudrait "beta" dans
-    // un cas et "-rc1" dans l'autre. On saute donc un éventuel séparateur de tête, pour que la
-    // valeur publiée ne dépende pas du nombre de chiffres du build.
+    // The build loop exits either on a non-digit it has ALREADY consumed (the '-' of
+    // "3.0.1-beta") or on a full `num`, leaving it unread ("3.0.100-rc1"). Skipping a leading
+    // separator gives the same suffix in both cases.
     const char *sfx = &ver[i];
     if(*sfx == '-' || *sfx == '.' || *sfx == '+') sfx++;
     strlcpy(this->suffix, sfx, sizeof(this->suffix));
@@ -139,11 +130,8 @@ void appver_t::toJSON(JsonSockEvent *json) {
 
 bool BaseSettings::load() { return true; }
 bool BaseSettings::parseValueString(JsonObject &obj, const char *prop, char *pdest, size_t size) {
-  // strlcpyUtf8 et non strlcpy (cf. Utils.h) : cette fonction recopie des chaînes
-  // saisies par l'utilisateur (hostname, topics MQTT, identifiants, couleur d'accent...) dans des
-  // champs de taille fixe qui sont ensuite sérialisés. Une troncature au milieu d'un caractère
-  // UTF-8 y laisserait un octet orphelin, rendant la réponse indécodable pour tout consommateur
-  // strict.
+  // jgetStr uses strlcpyUtf8: truncating user text in the middle of a UTF-8 character would leave
+  // a stray byte that makes the serialized response undecodable for strict consumers.
   jgetStr(obj, prop, pdest, size);
   return true;
 }
@@ -176,7 +164,6 @@ bool ConfigSettings::begin() {
   esp_chip_info_t ci;
   esp_chip_info(&ci);
 
-  // 1. Détermination du processeur physique
   switch(ci.model) {
     case esp_chip_model_t::CHIP_ESP32:
       if (psramFound()) {
@@ -197,12 +184,9 @@ bool ConfigSettings::begin() {
     case esp_chip_model_t::CHIP_ESP32H2:
       strcpy(this->chipModel, "h2");
       break;
-    // Garde sur la VERSION, pas sur `#ifdef CHIP_ESP32C6` : CHIP_ESP32C6 est un énumérateur
-    // (= 13 dans esp_chip_info.h), jamais une macro, donc un #ifdef dessus est TOUJOURS faux et
-    // désactive en silence le cas qu'il prétend activer. C'est le défaut d'un portage C6 qui
-    // circule, et le symptôme qu'il produit -- un appareil qui se déclare "UNK13" -- y est
-    // rapporté comme un bug sans que la cause soit vue. La garde est bien nécessaire pour autant :
-    // le SDK du core 2.0.17 (IDF 4.4) ne connaît pas cet énumérateur du tout.
+    // Guard on the core VERSION, not `#ifdef CHIP_ESP32C6`: that is an enumerator (13), not a
+    // macro, so #ifdef is always false and the device reports "UNK13". The guard is still needed:
+    // core 2.0.17 (IDF 4.4) does not know the enumerator.
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
     case esp_chip_model_t::CHIP_ESP32C6:
       strcpy(this->chipModel, "c6");
@@ -213,7 +197,6 @@ bool ConfigSettings::begin() {
       break;
   }
 
-  // 2. Détermination du profil matériel lié à l'environnement d'exécution
   #if defined(HARDWARE_BOX_ETH)
     strcpy(this->hardwareProfile, "BOX-ETH");
   #elif defined(HARDWARE_BOX_WIFI)
@@ -222,7 +205,6 @@ bool ConfigSettings::begin() {
     strcpy(this->hardwareProfile, "GENERIC");
   #endif
 
-  // Log de validation du boot
   Serial.printf("Chip Model ESP32-%s | Hardware Profile: %s\n", this->chipModel, this->hardwareProfile);
 
   this->fwVersion.parse(FW_VERSION_ID + sizeof(FW_VERSION_PREFIX) - 1);
@@ -246,7 +228,7 @@ bool ConfigSettings::begin() {
 }
 
 bool ConfigSettings::load() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   this->fwVersion.parse(FW_VERSION_ID + sizeof(FW_VERSION_PREFIX) - 1);
   this->getAppVersion();
   pref.begin("CFG");
@@ -255,11 +237,8 @@ bool ConfigSettings::load() {
   this->checkForUpdate = pref.getBool("checkForUpdate", true);
   pref.getString("accentColor", this->accentColor, sizeof(this->accentColor));
   this->themeMode = static_cast<uint8_t>(pref.getChar("themeMode", 0));
-  // Migration transparente : les versions antérieures stockaient un enum uint8_t sous la clé
-  // "language" (0=en,1=fr,2=de,3=es). La nouvelle clé "langCode" (string) est prioritaire dès
-  // qu'elle existe ; sinon on relit l'ancienne valeur et on la convertit. Si aucune des deux
-  // clés n'existe (premier boot), this->language garde son défaut de déclaration (dépendant du
-  // profil matériel, cf ConfigSettings.h).
+  // "langCode" (string) wins; otherwise the legacy uint8_t "language" key is converted. With
+  // neither (first boot), language keeps its per-profile default.
   if(pref.isKey("langCode")) {
     pref.getString("langCode", this->language, sizeof(this->language));
   }
@@ -269,22 +248,16 @@ bool ConfigSettings::load() {
   }
   this->swShowGpio = pref.getBool("swShowGpio", false);
   this->enableDebugLogs = pref.getBool("enableDebugLogs", false);
-  // Recovery lit ces mêmes clés directement via Preferences, bien avant ce point : sa fenêtre de
-  // détection s'ouvre avant settings.begin() (cf. main.cpp). Les deux lectures doivent
-  // donc rester d'accord sur les noms de clés et les défauts.
+  // Recovery reads these same keys directly, before settings.begin() (see main.cpp): both reads
+  // must agree on key names and defaults.
   this->ledPin = pref.getChar("ledPin", -1);
   this->ledActiveLow = pref.getBool("ledActiveLow", false);
   this->ledAddressable = pref.getBool("ledAddr", false);
   this->ledRfBlink = pref.getBool("ledRfBlink", false);
-  // "ledColAct" raccourci comme les clés du bloc suivant : "ledColorActivity" fait 16
-  // caractères, soit un de trop pour la limite dure de NVS -- l'écriture échouerait en silence.
+  // NVS keys are limited to 15 characters (ESP_ERR_NVS_KEY_TOO_LONG): longer field names use
+  // shortened keys here and below, or every write would fail silently.
   pref.getString("ledColAct", this->ledColorActivity, sizeof(this->ledColorActivity));
   this->ledColorOrder = static_cast<uint8_t>(pref.getUChar("ledColOrder", 0));
-  // Clés NVS raccourcies (≤ 15 caractères, limite dure de l'API Preferences/NVS ESP32 --
-  // ESP_ERR_NVS_KEY_TOO_LONG sinon) : les noms complets ("headerMobileDisplay",
-  // "reverseDashboardColumns", "showRadioActivity") dépasseraient tous cette
-  // limite, faisant échouer silencieusement CHAQUE écriture. Pas de migration nécessaire : une clé
-  // trop longue n'a jamais pu contenir de valeur valide.
   this->headerMobileDisplay = pref.getUChar("hdrMobileDisp", 0);
   this->reverseDashboardColumns = pref.getBool("revDashCols", false);
   this->showRadioActivity = pref.getBool("showRadioAct", false);
@@ -303,7 +276,7 @@ bool ConfigSettings::load() {
   pref.end();
 
   if(this->connType == conn_types_t::unset) {
-    // Migration des données d'une version antérieure à connType.
+    // Migrates settings from versions that predate connType.
     this->connType = conn_types_t::wifi;
     pref.begin("WIFI");
     pref.getString("hostname", this->hostname, sizeof(this->hostname));
@@ -317,20 +290,17 @@ bool ConfigSettings::load() {
 }
 
 bool ConfigSettings::getAppVersion() {
-  // L'interface est compilée dans le firmware (src/web/WebAssets.h) : sa version EST celle du
-  // firmware. L'ancien fichier /appversion du filesystem n'est plus jamais réécrit par une mise à
-  // jour, il serait resté figé -- et un appVersion à 0.0.0 ferait basculer useNVS() sur le
-  // stockage d'avant la v1.4.
-  // Sans le préfixe "v", comme l'ancien fichier (build.yaml y écrivait "${TAG#v}") : l'interface
-  // affiche "v" + appVersion.name.
+  // The UI is compiled into the firmware (src/web/WebAssets.h), so its version IS the firmware
+  // version. Must never be 0.0.0: useNVS() would switch to pre-1.4 storage.
+  // Without the "v" prefix: the UI shows "v" + appVersion.name.
   const char *ver = FW_VERSION;
   this->appVersion.parse((ver[0] == 'v' || ver[0] == 'V') ? ver + 1 : ver);
   return true;
 }
 bool ConfigSettings::save() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("CFG");
-  bool ok = true;  // cf. invariant n2, ConfigSettings.h
+  bool ok = true;  // invariant 2, ConfigSettings.h
   ok &= nvsPutOk(pref.putString("hostname", this->hostname), this->hostname);
   ok &= nvsPutOk(pref.putBool("ssdpBroadcast", this->ssdpBroadcast));
   ok &= nvsPutOk(pref.putChar("connType", static_cast<uint8_t>(this->connType)));
@@ -346,7 +316,7 @@ bool ConfigSettings::save() {
   ok &= nvsPutOk(pref.putBool("ledRfBlink", this->ledRfBlink));
   ok &= nvsPutOk(pref.putString("ledColAct", this->ledColorActivity), this->ledColorActivity);
   ok &= nvsPutOk(pref.putUChar("ledColOrder", this->ledColorOrder));
-  // Mêmes clés raccourcies qu'en lecture ci-dessus (load()) -- cf. commentaire détaillé là-bas.
+  // Same shortened keys as load().
   ok &= nvsPutOk(pref.putUChar("hdrMobileDisp", this->headerMobileDisplay));
   ok &= nvsPutOk(pref.putBool("revDashCols", this->reverseDashboardColumns));
   ok &= nvsPutOk(pref.putBool("showRadioAct", this->showRadioActivity));
@@ -401,7 +371,7 @@ void ConfigSettings::clearDashHide(bool group, uint8_t id) {
   if(id == 0 || id > (group ? 16 : 32)) return;
   uint32_t bit = 1UL << (id - 1);
   if(!((group ? this->dashHideG : this->dashHideS) & bit)) return;
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("CFG");
   if(group) {
     this->dashHideG &= ~bit;
@@ -424,18 +394,16 @@ bool ConfigSettings::fromJSON(JsonObject &obj) {
     jget(obj, "themeMode", this->themeMode);
     jget(obj, "swShowGpio", this->swShowGpio);
     jget(obj, "enableDebugLogs", this->enableDebugLogs);
-    // La validation de la broche (plage, collision avec la radio ou les relais) est faite en amont
-    // par WebNetwork::handleSetGeneral() : elle doit pouvoir REFUSER la requête, ce que la signature
-    // de fromJSON ne permet pas d'exprimer.
+    // Pin validation (range, clash with radio or relays) is done upstream in
+    // WebNetwork::handleSetGeneral(): it must be able to REJECT the request, which fromJSON cannot.
     jget(obj, "ledPin", this->ledPin);
     jget(obj, "ledActiveLow", this->ledActiveLow);
     jget(obj, "ledAddressable", this->ledAddressable);
     jget(obj, "ledRfBlink", this->ledRfBlink);
-    // Format validé en amont (#rrggbb), dans /setgeneral -- mêmes raisons que ledPin ci-dessus.
+    // #rrggbb format validated upstream in /setgeneral, as for ledPin.
     if(obj.containsKey("ledColorActivity")) this->parseValueString(obj, "ledColorActivity", this->ledColorActivity, sizeof(this->ledColorActivity));
     jget(obj, "ledColorOrder", this->ledColorOrder);
-    // Validation de plage (0..3) en amont, dans /setgeneral --
-    // mêmes raisons que ledPin ci-dessus.
+    // Range 0..3 validated upstream in /setgeneral.
     jget(obj, "headerMobileDisplay", this->headerMobileDisplay);
     jget(obj, "reverseDashboardColumns", this->reverseDashboardColumns);
     jget(obj, "showRadioActivity", this->showRadioActivity);
@@ -446,8 +414,8 @@ bool ConfigSettings::fromJSON(JsonObject &obj) {
     jget(obj, "dashHideS", this->dashHideS);
     jget(obj, "dashHideG", this->dashHideG);
     if(obj.containsKey("homeName")) this->parseValueString(obj, "homeName", this->homeName, sizeof(this->homeName));
-    // Validation de plage (-90..90 / -180..180) en amont, dans /setgeneral. Arrondi à 2 décimales
-    // ici quelle que soit la précision reçue : c'est la seule jamais persistée.
+    // Range validated upstream in /setgeneral. Rounded to 2 decimals here whatever the input:
+    // that is the only precision ever stored.
     if(obj.containsKey("geoLat")) this->geoLat = roundf(obj["geoLat"].as<float>() * 100.0f) / 100.0f;
     if(obj.containsKey("geoLon")) this->geoLon = roundf(obj["geoLon"].as<float>() * 100.0f) / 100.0f;
     return true;
@@ -465,28 +433,24 @@ bool MQTTSettings::isValidRootTopic(const char *topic) {
   if(!topic) return false;
   size_t len = strlen(topic);
   if(len == 0 || len >= sizeof(MQTTSettings::rootTopic)) return false;
-  // Un '/' en tête crée un premier niveau vide ; '$' est l'espace réservé aux topics système du
-  // courtier ($SYS/...), qu'un client n'a pas à s'approprier.
+  // A leading '/' makes an empty first level; '$' is the broker's system space ($SYS/...).
   if(topic[0] == '/' || topic[0] == '$') return false;
   bool hasContent = false;
   for(size_t i = 0; i < len; i++) {
     unsigned char c = (unsigned char)topic[i];
-    // Les jokers ne veulent rien dire dans un préfixe de PUBLICATION, et à l'abonnement ils
-    // feraient exactement l'inverse de ce que ce champ est censé faire : élargir la portée.
+    // Wildcards mean nothing in a publish prefix and would widen a subscription.
     if(c == '+' || c == '#') return false;
     if(c < 0x20 || c == 0x7F) return false;
     if(c != ' ') hasContent = true;
   }
-  // Une suite d'espaces est un topic valide au sens du protocole, mais illisible et
-  // indistinguable d'un champ vide pour qui le relit : même traitement que vide.
+  // Only spaces is a valid topic but reads as empty: treated as empty.
   return hasContent;
 }
 bool MQTTSettings::ensureRootTopic() {
   if(this->rootTopic[0] != '\0') return false;
-  // serverId est dérivé du MAC de l'eFuse (ConfigSettings::begin(), appelé AVANT MQTT.begin()) :
-  // stable d'un démarrage à l'autre et distinct d'un boîtier à l'autre, donc deux modules sur le
-  // même courtier ne se marchent jamais dessus. C'est aussi ce qui identifie déjà l'appareil dans
-  // les fiches de découverte Home Assistant (mqtt_espsomfyrts_<serverId>).
+  // serverId comes from the eFuse MAC (set in ConfigSettings::begin(), BEFORE MQTT.begin()):
+  // stable across boots and unique per device, and already the device id in the Home Assistant
+  // discovery payloads (mqtt_espsomfyrts_<serverId>).
   snprintf(this->rootTopic, sizeof(this->rootTopic), "espsomfy-%s", settings.serverId);
   Serial.printf("MQTT: empty root topic, default applied: %s\n", this->rootTopic);
   return true;
@@ -509,15 +473,13 @@ void MQTTSettings::toJSON(JsonFormatter &json) {
 }
 
 bool MQTTSettings::fromJSON(JsonObject &obj) {
-  // Contrôlé AVANT la moindre affectation : un topic racine inexploitable doit faire échouer la
-  // charge utile entière plutôt que d'en appliquer la moitié. L'appelant (route /connectmqtt,
-  // restauration de configuration) sait alors qu'il n'a rien à enregistrer.
+  // Checked BEFORE any assignment: a bad root topic fails the whole payload instead of applying
+  // half of it, so the caller (/connectmqtt, restore) knows there is nothing to save.
   if(obj.containsKey("rootTopic") && !MQTTSettings::isValidRootTopic(obj["rootTopic"] | "")) return false;
   jget(obj, "enabled", this->enabled);
   jget(obj, "pubDisco", this->pubDisco);
-  // "protocol" est délibérément ignoré s'il figure dans la charge utile : c'est une constante
-  // (cf. ConfigSettings.h). L'interface l'émet encore pour garder la forme du JSON stable, et une
-  // sauvegarde faite sur une version antérieure peut porter "mqtts://".
+  // "protocol" is ignored on purpose: it is a constant (see ConfigSettings.h), and an old backup
+  // may carry "mqtts://".
   this->parseValueString(obj, "hostname", this->hostname, sizeof(this->hostname));
   this->parseValueString(obj, "username", this->username, sizeof(this->username));
   this->parseSecretString(obj, "password", this->password, sizeof(this->password));
@@ -528,18 +490,14 @@ bool MQTTSettings::fromJSON(JsonObject &obj) {
   return true;
 }
 bool MQTTSettings::save() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
-  // Jamais d'enregistrement vide, quel que soit le chemin d'écriture (page de réglages,
-  // restauration d'un fichier de configuration...) : c'est le dernier point de passage commun.
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
+  // Never store an empty root topic: this is the one point every write path goes through.
   this->ensureRootTopic();
   pref.begin("MQTT");
   pref.clear();
-  // Retours vérifiés (cf. l'invariant n°2 en tête de ConfigSettings.h) : c'est cette fonction qui a
-  // révélé le défaut, un `nvs_set_u8 fail: pubDisco INVALID_HANDLE` passé totalement inaperçu parce
-  // que rien ne le regardait et que save() rendait `true` quoi qu'il arrive.
+  // Returns checked: invariant 2 in ConfigSettings.h.
   bool ok = true;
-  // Pas de putString("protocol") : constante. Le pref.clear() ci-dessus efface au passage la clé
-  // héritée des versions qui la persistaient.
+  // No "protocol" key: it is a constant. pref.clear() above also drops the legacy key.
   ok &= nvsPutOk(pref.putString("hostname", this->hostname), this->hostname);
   ok &= nvsPutOk(pref.putShort("port", this->port));
   ok &= nvsPutOk(pref.putString("username", this->username), this->username);
@@ -554,7 +512,7 @@ bool MQTTSettings::save() {
   return ok;
 }
 bool MQTTSettings::load() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("MQTT");
   pref.getString("hostname", this->hostname, sizeof(this->hostname));
   this->port = pref.getShort("port", 1883);
@@ -565,20 +523,13 @@ bool MQTTSettings::load() {
   this->pubDisco = pref.getBool("pubDisco", false);
   pref.getString("discoTopic", this->discoTopic, sizeof(this->discoTopic));
   pref.getString("clientId", this->clientId, sizeof(this->clientId));
-  // Un topic racine vide déjà gravé en NVS (appareil configuré avant ce garde-fou) est réécrit
-  // sur place, sinon makeTopic() retomberait à la racine du courtier à chaque démarrage sans que
-  // rien ne le signale. La session Preferences est encore ouverte en écriture ici.
+  // An empty root topic already in NVS is rewritten here, or makeTopic() would silently fall back
+  // to the broker root on every boot. The Preferences session is still open for writing.
   if(this->ensureRootTopic()) pref.putString("rootTopic", this->rootTopic);
-  // Migration ponctuelle du choix de protocole hérité : un boîtier mis à jour peut garder
-  // "mqtts://" en NVS (l'interface le proposait sans que le firmware sache le faire), et avec lui
-  // le port 8883 qui allait avec -- la connexion échouerait alors indéfiniment (client en clair
-  // face à un listener TLS, `errno 104`) sans qu'aucun réglage visible n'explique pourquoi,
-  // l'option ayant disparu de l'écran.
-  //
-  // Le port n'est ramené à 1883 que dans ce cas précis, où la combinaison est PROUVÉE non
-  // fonctionnelle : quelqu'un qui fait tourner du MQTT en clair sur 8883 a "mqtt://" en NVS et
-  // n'est donc pas concerné. La clé héritée est retirée dans la foulée, pour que la migration ne
-  // se rejoue pas à chaque démarrage.
+  // A legacy "mqtts://" in NVS usually comes with port 8883: a plain client against a TLS
+  // listener fails forever (`errno 104`) with no visible setting to explain it. The port is reset
+  // to 1883 only in that case -- plain MQTT on 8883 has "mqtt://" stored and is left alone. The
+  // key is removed so this runs once.
   char legacyProtocol[10] = "";
   if(pref.getString("protocol", legacyProtocol, sizeof(legacyProtocol)) > 0 &&
      strcmp(legacyProtocol, MQTTSettings::protocol) != 0) {
@@ -599,10 +550,10 @@ bool NTPSettings::begin() {
   return true;
 }
 bool NTPSettings::save() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("NTP");
   pref.clear();
-  bool ok = true;  // cf. invariant n2, ConfigSettings.h
+  bool ok = true;  // invariant 2, ConfigSettings.h
   ok &= nvsPutOk(pref.putString("ntpServer", this->ntpServer), this->ntpServer);
   ok &= nvsPutOk(pref.putString("posixZone", this->posixZone), this->posixZone);
   pref.end();
@@ -610,7 +561,7 @@ bool NTPSettings::save() {
   return ok && (this->apply());
 }
 bool NTPSettings::load() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("NTP");
   pref.getString("ntpServer", this->ntpServer, sizeof(this->ntpServer));
   pref.getString("posixZone", this->posixZone, sizeof(this->posixZone));
@@ -635,13 +586,9 @@ void NTPSettings::toJSON(JsonFormatter &json) {
 
 bool NTPSettings::apply() {
   configTime(0, 0, this->ntpServer);
-  // Le fuseau horaire doit être appliqué IMMÉDIATEMENT, indépendamment du succès de
-  // getLocalTime() ci-dessous : apply() est appelé depuis ConfigSettings::begin(), donc AVANT
-  // même que net.setup() ne démarre le WiFi -- la synchronisation NTP (asynchrone) ne peut alors
-  // jamais avoir abouti. Un retour anticipé avant setenv("TZ", ...) laisserait donc le fuseau
-  // horaire ne JAMAIS s'appliquer de toute la durée de vie du firmware, getLocalTime() renvoyant
-  // l'heure UTC brute et décalant silencieusement le déclenchement de TOUS les plannings de la
-  // valeur du fuseau (ex: 2h en France l'été, CEST=UTC+2).
+  // Set TZ unconditionally, before getLocalTime(): apply() first runs from
+  // ConfigSettings::begin(), before net.setup() starts the network, so NTP cannot have synced.
+  // An early return here would leave every schedule running on UTC.
   setenv("TZ", this->posixZone, 1);
   tzset();
   struct tm dt;
@@ -690,10 +637,10 @@ void IPSettings::toJSON(JsonFormatter &json) {
 }
 
 bool IPSettings::save() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("IP");
   pref.clear();
-  bool ok = true;  // cf. invariant n2, ConfigSettings.h
+  bool ok = true;  // invariant 2, ConfigSettings.h
   ok &= nvsPutOk(pref.putBool("dhcp", this->dhcp));
   ok &= nvsPutOk(pref.putString("ip", this->ip.toString()), this->ip.toString());
   ok &= nvsPutOk(pref.putString("gateway", this->gateway.toString()), this->gateway.toString());
@@ -705,7 +652,7 @@ bool IPSettings::save() {
   return ok;
 }
 bool IPSettings::load() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("IP");
   this->dhcp = pref.getBool("dhcp", true);
   char buff[16];
@@ -762,10 +709,10 @@ void SecuritySettings::toJSON(JsonFormatter &json) {
 }
 
 bool SecuritySettings::save() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("SEC");
   pref.clear();
-  bool ok = true;  // cf. invariant n2, ConfigSettings.h
+  bool ok = true;  // invariant 2, ConfigSettings.h
   ok &= nvsPutOk(pref.putChar("type", static_cast<uint8_t>(this->type)));
   ok &= nvsPutOk(pref.putString("username", this->username), this->username);
   ok &= nvsPutOk(pref.putString("password", this->password), this->password);
@@ -776,7 +723,7 @@ bool SecuritySettings::save() {
   return ok;
 }
 bool SecuritySettings::load() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("SEC");
   this->type = static_cast<security_types>(pref.getChar("type", 0));
   if(pref.isKey("username")) pref.getString("username", this->username, sizeof(this->username));
@@ -811,19 +758,14 @@ bool WifiSettings::begin() {
 bool WifiSettings::fromJSON(JsonObject &obj) {
   this->parseValueString(obj, "ssid", this->ssid, sizeof(this->ssid));
   this->parseSecretString(obj, "passphrase", this->passphrase, sizeof(this->passphrase));
-  // Ouverture explicite du point d'accès. Une chaîne vide ne peut pas porter cette demande : elle
-  // signifie "champ non modifié" ci-dessous, et le client renvoie un champ vide à chaque
-  // enregistrement de la page Connexion tant que l'utilisateur n'ouvre pas la modale. Sans ce
-  // drapeau distinct, enregistrer un autre réglage effacerait le mot de passe du point d'accès.
+  // Opening the AP needs its own flag: an empty apPassword means "unchanged", and the client sends
+  // it empty on every save of the connection page, so saving anything else would clear it.
   if(obj["apPasswordClear"] | false) this->apPassword[0] = '\0';
   else if(obj.containsKey("apPassword")) {
     const char *val = obj["apPassword"] | "";
     size_t len = strlen(val);
-    // Vide => champ non modifié (le client ne reçoit jamais le mot de passe existant).
-    // Sinon, doit respecter la contrainte WPA2 (8-63 caractères) : on ignore silencieusement
-    // toute valeur invalide plutôt que de risquer un point d'accès de secours mal configuré.
-    // 63 et non sizeof-1 (64) : la contrainte est celle de WPA2, pas celle du tampon. Les deux
-    // divergeaient d'un caractère -- /setNetwork refuse 64, ici il était accepté.
+    // Empty = unchanged (the client never receives the existing password). Otherwise WPA2
+    // requires 8-63 chars (63, not sizeof-1, matching /setNetwork); invalid values are ignored.
     if(len >= 8 && len <= 63) strlcpy(this->apPassword, val, sizeof(this->apPassword));
   }
   jget(obj, "roaming", this->roaming);
@@ -839,10 +781,10 @@ void WifiSettings::toJSON(JsonFormatter &json) {
 }
 
 bool WifiSettings::save() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("WIFI");
   pref.clear();
-  bool ok = true;  // cf. invariant n2, ConfigSettings.h
+  bool ok = true;  // invariant 2, ConfigSettings.h
   ok &= nvsPutOk(pref.putString("ssid", this->ssid), this->ssid);
   ok &= nvsPutOk(pref.putString("passphrase", this->passphrase), this->passphrase);
   ok &= nvsPutOk(pref.putString("apPassword", this->apPassword), this->apPassword);
@@ -853,12 +795,11 @@ bool WifiSettings::save() {
   return ok;
 }
 bool WifiSettings::load() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("WIFI");
   pref.getString("ssid", this->ssid, sizeof(this->ssid));
   pref.getString("passphrase", this->passphrase, sizeof(this->passphrase));
-  // Pas de clé "apPassword" en NVS -> on garde la valeur par défaut du membre (vide, donc point
-  // d'accès ouvert), getString() laissant le buffer inchangé si la clé est absente.
+  // A missing key leaves the buffer untouched: the default stays empty, i.e. an open AP.
   pref.getString("apPassword", this->apPassword, sizeof(this->apPassword));
   this->ssid[sizeof(this->ssid) - 1] = '\0';
   this->passphrase[sizeof(this->passphrase) - 1] = '\0';
@@ -882,9 +823,8 @@ void WifiSettings::print() {
 }
 void WifiSettings::printNetworks() {
   if(!settings.enableDebugLogs) return;
-  // Scan d'inventaire : cf. WIFI_SCAN_MS_PER_CHAN_INVENTORY (NetManager.h), dont le commentaire
-  // explique pourquoi une valeur plus courte serait contre-productive. Reste un scan BLOQUANT
-  // déclenché pour un simple affichage de diagnostic -- pas encore corrigé.
+  // BLOCKING inventory scan (see WIFI_SCAN_MS_PER_CHAN_INVENTORY, NetManager.h) just for a
+  // diagnostic printout.
   int n = WiFi.scanNetworks(false, false, false, WIFI_SCAN_MS_PER_CHAN_INVENTORY);
   Serial.print("Scanned ");
   Serial.print(n);
@@ -904,18 +844,14 @@ void WifiSettings::printNetworks() {
     Serial.println();
   }
 }
-// Ce scan est BLOQUANT (2 à 6 s) et cette fonction est appelée depuis handleConnectWifi(), donc
-// depuis async_tcp -- même motif que /scanaps. Le verrou de NetManager est partagé par tous les
-// utilisateurs du scan (cf. NetManager::lockScan) : sans lui, deux /connectwifi concurrents, ou un
-// /connectwifi pendant un /scanaps, se marcheraient sur l'unique état de scan du pilote Wi-Fi.
-//
-// WiFi.scanDelete() est appelé sur TOUTE sortie de la boucle, verrou encore tenu : laisser les
-// résultats en mémoire jusqu'au scan suivant gaspillerait cette RAM sans bénéfice.
+// BLOCKING scan (2 to 6 s) run from handleConnectWifi(), i.e. on async_tcp, like /scanaps. The
+// NetManager scan lock is shared by every scan user: without it, two /connectwifi, or one during a
+// /scanaps, would clobber the Wi-Fi driver's single scan state. Results are freed with
+// scanDelete() while the lock is still held.
 bool WifiSettings::ssidExists(const char *ssid) {
   net.lockScan();
-  // Scan d'inventaire : cf. WIFI_SCAN_MS_PER_CHAN_INVENTORY (NetManager.h). Sur le chemin de
-  // /connectwifi, donc sur async_tcp : chaque milliseconde ici est du service HTTP gelé pour tous
-  // les clients.
+  // See WIFI_SCAN_MS_PER_CHAN_INVENTORY (NetManager.h): every millisecond here freezes HTTP for
+  // all clients.
   int n = WiFi.scanNetworks(false, true, false, WIFI_SCAN_MS_PER_CHAN_INVENTORY);
   bool found = false;
   for(int i = 0; i < n; i++) {
@@ -970,10 +906,10 @@ bool EthernetSettings::usesPin(uint8_t pin) {
   return false;
 }
 bool EthernetSettings::save() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("ETH");
   pref.clear();
-  bool ok = true;  // cf. invariant n2, ConfigSettings.h
+  bool ok = true;  // invariant 2, ConfigSettings.h
   ok &= nvsPutOk(pref.putChar("boardType", this->boardType));
   ok &= nvsPutOk(pref.putChar("phyAddress", this->phyAddress));
   ok &= nvsPutOk(pref.putChar("phyType", this->phyType));
@@ -986,7 +922,7 @@ bool EthernetSettings::save() {
   return ok;
 }
 bool EthernetSettings::load() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("ETH");
   this->boardType = pref.getChar("boardType", this->boardType);
   this->phyType = pref.getChar("phyType", this->phyType);
@@ -1010,12 +946,9 @@ void ConfigSettings::printAvailHeap() {
   Serial.println(ESP.getFreeHeap());
   Serial.print("Min Heap: ");
   Serial.println(ESP.getMinFreeHeap());
-  // Marge RÉELLE jamais utilisée sur la pile de la tâche "async_tcp" (CONFIG_ASYNC_TCP_STACK_SIZE,
-  // posée dans platformio.ini, allouée une fois pour toute la vie de l'appareil dès le premier
-  // AsyncWebServer::begin()). Avant de réduire encore cette taille -- un débordement de pile serait
-  // bien pire qu'un refus propre de connexion TLS -- il faut un high-water-mark réel en usage
-  // normal. xTaskGetHandle() retrouve la tâche par son nom sans patcher AsyncTCP ; StackType_t =
-  // uint8_t sur ce port Xtensa, donc uxTaskGetStackHighWaterMark() rend déjà des OCTETS.
+  // Never-used margin of the async_tcp stack (CONFIG_ASYNC_TCP_STACK_SIZE, platformio.ini),
+  // needed before shrinking it. xTaskGetHandle() finds the task by name without patching
+  // AsyncTCP; StackType_t is uint8_t on this port, so the value is already in BYTES.
   TaskHandle_t asyncTcpTask = xTaskGetHandle("async_tcp");
   if(asyncTcpTask) {
     Serial.print("AsyncTCP Stack HWM (free, bytes): ");
@@ -1024,8 +957,8 @@ void ConfigSettings::printAvailHeap() {
 }
 void ConfigSettings::reportAsyncTcpStackLow(const char *label) {
   TaskHandle_t asyncTcpTask = xTaskGetHandle("async_tcp");
-  if(!asyncTcpTask) return;   // aucun AsyncWebServer::begin() encore effectué
-  // StackType_t = uint8_t sur ce port Xtensa (cf. portmacro.h) : la valeur est déjà en OCTETS.
+  if(!asyncTcpTask) return;   // no AsyncWebServer::begin() yet
+  // StackType_t is uint8_t on this port (portmacro.h): the value is already in BYTES.
   UBaseType_t hwm = uxTaskGetStackHighWaterMark(asyncTcpTask);
   static UBaseType_t lowest = (UBaseType_t)-1;
   if(hwm >= lowest) return;
@@ -1038,33 +971,22 @@ void ConfigSettings::dumpHeapBlocks(const char *label) {
   if(!settings.enableDebugLogs) return;
   multi_heap_info_t info;
   heap_caps_get_info(&info, MALLOC_CAP_8BIT);
-  // En-tête sur une seule ligne, avec le libellé : c'est elle qui permet de retrouver et d'apparier
-  // les deux dumps dans un long journal série avant de les comparer.
+  // One labelled line, to find and pair two dumps in a long serial log.
   Serial.printf("[HEAP-DUMP] ==== BEGIN %s ==== largest=%u free_total=%u free_blocks=%u alloc_blocks=%u min_free=%u\n",
     label, (unsigned)info.largest_free_block, (unsigned)info.total_free_bytes,
     (unsigned)info.free_blocks, (unsigned)info.allocated_blocks, (unsigned)info.minimum_free_bytes);
-  // Récapitulatif par région : montre laquelle porte réellement du libre (les autres, buffers
-  // WiFi/système, sont saturées en permanence et ne participent jamais à getMaxAllocHeap()).
-  // Une vingtaine de lignes, sans rétention de verrou notable -- sûr à appeler en fonctionnement.
+  // Per-region summary (about twenty lines, no long lock hold, safe at runtime): shows which
+  // region really has free space.
   heap_caps_print_heap_info(MALLOC_CAP_8BIT);
-  // Second relevé, après l'impression : heap_caps_print_heap_info() relit le tas pour son propre
-  // compte et son affichage prend plusieurs millisecondes, pendant lesquelles d'autres tâches
-  // allouent et libèrent. Sans cette ligne de clôture, l'en-tête et le corps du dump semblent se
-  // contredire alors qu'ils décrivent simplement deux instants (cas réel observé : 42996 en tête,
-  // 81908 dans le récapitulatif). Un écart important ici signifie "état instable pendant la
-  // mesure" -- à lire comme tel, et non comme une incohérence.
+  // Second reading: printing takes milliseconds while other tasks allocate, so header and body
+  // describe two instants. A large gap means the heap moved during the dump, not an inconsistency.
   multi_heap_info_t after;
   heap_caps_get_info(&after, MALLOC_CAP_8BIT);
   if(after.largest_free_block != info.largest_free_block)
     Serial.printf("[HEAP-DUMP] (heap moved during the dump: largest %u -> %u)\n",
       (unsigned)info.largest_free_block, (unsigned)after.largest_free_block);
-  // PAS de heap_caps_dump() ici : la fonction parcourt le tas en TENANT SON VERROU pendant toute
-  // l'impression -- plusieurs centaines de lignes, soit plusieurs secondes à 115200 bauds -- ce qui
-  // bloquerait simultanément toute allocation des autres tâches (async_tcp à la priorité 10, pile
-  // WiFi) sans qu'aucun esp_task_wdt_reset() ne puisse être intercalé, la boucle étant interne à
-  // l'ESP-IDF -- provoque un TG1WDT_SYS_RESET reproductible. Superflu de toute façon : le
-  // récapitulatif par région ci-dessus fournit déjà alloc_blocks/free_blocks/largest_free_block,
-  // suffisant pour identifier une grosse réservation contiguë transitoire qui échoue en altitude
-  // de petites allocations permanentes. Ne pas le réintroduire sans couper le réseau au préalable.
+  // NO heap_caps_dump(): it holds the heap lock for the whole printout (seconds at 115200
+  // baud), blocking every other task's allocations (async_tcp, Wi-Fi) with no chance to feed the
+  // watchdog -- a reproducible TG1WDT_SYS_RESET. Do not add it back without stopping the network.
   Serial.printf("[HEAP-DUMP] ==== END %s ====\n", label);
 }

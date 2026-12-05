@@ -4,17 +4,13 @@
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 #include <ArduinoJson.h>
 #include <Arduino.h>
-// EthernetSettings ne dépend plus d'<ETH.h> : cet en-tête est inclus par presque tout le projet,
-// y compris des unités sans rapport avec le réseau, pour trois champs seulement -- et sur une
-// puce sans EMAC (ESP32-C6), <ETH.h> du core 3.x ne fournit NI eth_clock_mode_t NI
-// ETH_PHY_LAN8720 (les deux sont derrière CONFIG_ETH_USE_ESP32_EMAC), ce qui verrouillerait toute
-// la base de code sur le réseau plutôt que juste dessus.
+// No <ETH.h> here: this header is included almost everywhere, and on a chip without EMAC
+// (ESP32-C6) core 3.x's <ETH.h> provides neither eth_clock_mode_t nor ETH_PHY_LAN8720 (both sit
+// behind CONFIG_ETH_USE_ESP32_EMAC).
 //
-// Les quatre valeurs de brochage ci-dessous viennent du variant de la carte (pins_arduino.h, tiré
-// par <Arduino.h>) quand il les définit -- c'est le cas du wt32-eth01, qui impose ETH_PHY_ADDR 1
-// et ETH_PHY_POWER 16 ; les replis ne servent qu'aux cartes muettes sur le sujet. Recopiés ici
-// car le core 3.x a supprimé les siens (présents en 2.0.17, réduits à des exemples en commentaire
-// depuis).
+// The four pin values below come from the board variant (pins_arduino.h, pulled in by
+// <Arduino.h>) when it defines them -- wt32-eth01 sets ETH_PHY_ADDR 1 and ETH_PHY_POWER 16; the
+// fallbacks only serve boards that say nothing. Core 3.x dropped its own defaults.
 #ifndef ETH_PHY_ADDR
 #define ETH_PHY_ADDR 0
 #endif
@@ -32,66 +28,56 @@
 #include "web/WResp.h"
 #include <Preferences.h>
 #define FW_VERSION "v3.0.0"
-// Précède FW_VERSION dans l'image : le Mode installation y lit la version du firmware installé,
-// le descripteur d'application ne portant que celle d'ESP-IDF.
+// Precedes FW_VERSION in the image: install mode reads the installed firmware version there, the
+// app descriptor only carries the ESP-IDF version.
 #define FW_VERSION_PREFIX "ESPSomfyRTS-VER/"
-// Précède l'identifiant du Mode installation dans son image (empreinte de ses sources, cf.
-// install/main_contract.py) : le firmware principal y lit lequel est en place.
+// Precedes the install-mode identifier in its image (hash of its sources, see
+// install/main_contract.py): the main firmware reads which one is in place.
 #define FW_INSTALL_TAG "ESPSomfyRTS-INSTALL/"
-// Tag GitHub dont viennent les assets de CE build : "dev" injecté par build.yaml pour la
-// pré-release de développement, dont FW_VERSION (v3.0.0-<sha>) n'est pas un tag existant.
+// GitHub tag this build's assets come from: build.yaml injects "dev" for the development
+// pre-release, whose FW_VERSION (v3.0.0-<sha>) is not an existing tag.
 #ifndef FW_RELEASE_TAG
 #define FW_RELEASE_TAG FW_VERSION
 #endif
 
-// --- Accès NVS : DEUX invariants ---
+// --- NVS access: TWO invariants ---
 //
-// 1. UNE INSTANCE `Preferences` PAR PORTÉE, jamais de global partagé. Un objet Preferences ne
-//    porte qu'UN handle (`uint32_t _handle`) : un `Preferences pref;` global partagé entre 14
-//    espaces de noms et utilisé depuis deux tâches qui s'exécutent réellement en parallèle sur
-//    deux cœurs (loopTask pour le code tournant RF, async_tcp pour les réglages web) laisserait
-//    le `pref.end()` de l'une fermer le handle que l'autre utilise (`nvs_set_u8 fail: pubDisco
-//    INVALID_HANDLE`). L'API NVS d'ESP-IDF étant elle-même protégée en interne, des handles
-//    distincts suffisent -- aucun verrou nécessaire. Déclarer l'instance dans la fonction qui
-//    l'utilise, entre son begin() et son end().
+// 1. ONE `Preferences` INSTANCE PER SCOPE, never a shared global. A Preferences object holds a
+//    single handle: shared between namespaces and used from loopTask and async_tcp (which really
+//    run in parallel on two cores), one task's `pref.end()` closes the handle the other is using
+//    (`nvs_set_u8 fail: ... INVALID_HANDLE`). The ESP-IDF NVS API locks internally, so separate
+//    handles are enough -- no lock needed. Declare the instance in the function that uses it.
 //
-// 2. TOUJOURS VÉRIFIER LE RETOUR DE put*(). Sans ce contrôle, un réglage peut échouer à se
-//    persister EN SILENCE, l'interface annonçant le succès et la valeur disparaissant au
-//    redémarrage suivant.
+// 2. ALWAYS CHECK THE RETURN OF put*(), or a setting can fail to persist silently while the UI
+//    reports success.
 //
-//    PIÈGE, à ne pas contourner naïvement : `Preferences::putString()` rend `strlen(value)`, donc
-//    **0 pour une chaîne vide** -- indiscernable d'un échec, alors qu'un identifiant ou un mot de
-//    passe non renseignés sont parfaitement légitimes. `nvsPutOk()` ci-dessous fait cette
-//    distinction ; ne jamais tester `putString(...) > 0` directement.
+//    TRAP: `Preferences::putString()` returns `strlen(value)`, so 0 for an empty string --
+//    indistinguishable from a failure, while an empty username or password is legitimate.
+//    `nvsPutOk()` below makes the distinction; never test `putString(...) > 0` directly.
 [[maybe_unused]] static inline bool nvsPutOk(size_t written, const char *value) {
   return written > 0 || (value != nullptr && value[0] == '\0');
 }
 [[maybe_unused]] static inline bool nvsPutOk(size_t written) { return written > 0; }
-// Surcharge pour les String Arduino (IPSettings::save() persiste des IPAddress::toString()).
+// Arduino String overload (IPSettings::save() persists IPAddress::toString()).
 [[maybe_unused]] static inline bool nvsPutOk(size_t written, const String &value) {
   return written > 0 || value.length() == 0;
 }
 
-// Génération de la TABLE DE PARTITION -- indépendante de FW_VERSION : une table vaut pour toutes les
-// versions suivantes, qui doivent rester installables par OTA. N'incrémenter QUE si un
-// partitions_*.csv change (offsets, tailles, ajout ou retrait d'une variante) : la table n'étant
-// jamais réécrite par Update, la mise à jour exige alors un flash USB.
-// Le détail de CHAQUE génération vit dans KNOWN_LAYOUTS (tools/check_partition_layout.py), qui est
-// aussi le garde-fou de build : la compilation casse si un .csv bouge sans ce numéro.
+// Partition TABLE generation, independent of FW_VERSION. Bump it ONLY when a partitions_*.csv
+// changes (offsets, sizes, variant added or removed): Update never rewrites the table, so such a
+// change needs a USB flash. Each generation is described in KNOWN_LAYOUTS
+// (tools/check_partition_layout.py), which breaks the build if a .csv moves without this number.
 #define FW_PARTITION_LAYOUT 6
 
-// Marqueur que le Mode installation exige de toute image reçue : un binaire bâti pour une autre
-// table (v2.x.x renommée, génération précédente) est refusé. Le firmware principal ne vérifie plus
-// d'image ; c'est /loginContext qui garde ce littéral dans l'image, et check_image_header.py
-// casse le build s'il venait à disparaître -- plus aucune mise à jour ne passerait.
+// Marker install mode requires in every image it receives: a binary built for another table is
+// refused. /loginContext keeps this literal in the image, and check_image_header.py breaks the
+// build if it disappears -- otherwise no update would get through.
 #define _FW_STR2(x) #x
 #define _FW_STR(x) _FW_STR2(x)
 #define FW_IMAGE_MARKER "ESPSomfyRTS-PART/" _FW_STR(FW_PARTITION_LAYOUT) "/"
-// Journalisation conditionnée par le réglage settings.enableDebugLogs (Système > Firmware >
-// Diagnostic). Les messages de démarrage et les erreurs critiques gardent Serial directement ;
-// tout ce qui se répète en fonctionnement normal (par requête, par tour de boucle, par trame RF...)
-// passe par ces macros. Chaque unité de compilation qui les utilise doit avoir
-// `extern ConfigSettings settings;` en portée.
+// Logging gated by settings.enableDebugLogs. Boot messages and critical errors use Serial
+// directly; anything that repeats in normal operation (per request, per loop, per RF frame) goes
+// through these macros. Each unit using them needs `extern ConfigSettings settings;` in scope.
 #define DBG_PRINT(...) do { if (settings.enableDebugLogs) Serial.print(__VA_ARGS__); } while(0)
 #define DBG_PRINTLN(...) do { if (settings.enableDebugLogs) Serial.println(__VA_ARGS__); } while(0)
 #define DBG_PRINTF(...) do { if (settings.enableDebugLogs) Serial.printf(__VA_ARGS__); } while(0)
@@ -108,9 +94,7 @@ enum DeviceStatus {
   DS_ERROR = 1,
   DS_FWUPDATE = 2
 };
-// Constantes symboliques pour ConfigSettings::headerMobileDisplay (stocké en uint8_t brut, comme
-// ledPin, plutôt qu'en enum typé comme conn_types_t : c'est une simple liste de choix d'affichage,
-// jamais comparée/castée ailleurs qu'ici et côté JSON).
+// Values of ConfigSettings::headerMobileDisplay, which is stored as a raw uint8_t.
 enum header_mobile_display_t : uint8_t {
   HMD_ALL = 0,
   HMD_NET_ONLY = 1,
@@ -132,9 +116,8 @@ struct appver_t {
   uint8_t major = 0;
   uint8_t minor = 0;
   uint8_t build = 0;
-  // Élargi pour retenir un suffixe réel ("beta", "rc1", "dev"...). Sans effet sur le format de
-  // configuration -- seul `fwVersion.name` est persisté, en chaîne variable (cf. ConfigFile.cpp) ;
-  // cette structure n'est jamais écrite champ par champ.
+  // Not part of any file format: only `fwVersion.name` is persisted, this struct is never
+  // written field by field.
   char suffix[12] = "";
   void parse(const char *ver);
   void toJSON(JsonFormatter &json);
@@ -148,9 +131,8 @@ class BaseSettings {
     void toJSON(JsonFormatter &json);
     bool parseIPAddress(JsonObject &obj, const char *prop, IPAddress *);
     bool parseValueString(JsonObject &obj, const char *prop, char *dest, size_t size);
-    // Comme parseValueString, mais pour les secrets (mots de passe, PIN...) : une valeur absente
-    // OU vide laisse le champ inchangé. Le client ne reçoit jamais le secret existant, donc un
-    // champ vide veut dire "l'utilisateur n'a rien retapé", pas "effacer le secret".
+    // For secrets (passwords, PIN): a missing OR empty value leaves the field unchanged. The client
+    // never receives the existing secret, so empty means "not retyped", not "clear it".
     bool parseSecretString(JsonObject &obj, const char *prop, char *dest, size_t size);
     int parseValueInt(JsonObject &obj, const char *prop, int defVal);
     double parseValueDouble(JsonObject &obj, const char *prop, double defVal);
@@ -180,15 +162,10 @@ class WifiSettings: BaseSettings {
     bool hidden = false;
     char ssid[65] = "";
     char passphrase[65] = "";
-    // Mot de passe WPA2 du point d'accès de secours (hotspot ouvert quand le Wi-Fi principal
-    // échoue). VIDE par défaut, donc point d'accès ouvert : un mot de passe d'usine identique sur
-    // tous les appareils n'est pas un secret, et il enferme dehors le seul utilisateur légitime --
-    // celui qui vient de flasher et qui n'a lu ni le source, ni la fiche, ni le journal série.
-    // L'appareil n'a de toute façon rien à protéger tant qu'il n'est pas configuré. À l'utilisateur
-    // de le protéger ensuite s'il le souhaite (la page Connexion affiche l'état du point d'accès).
-    // Une valeur non vide doit respecter WPA2 : 8 à 63 caractères.
+    // WPA2 password of the fallback access point. EMPTY by default, so the AP is open: a factory
+    // password shared by every device is no secret and locks out the user who just flashed it;
+    // an unconfigured device has nothing to protect. A non-empty value must be 8 to 63 chars.
     char apPassword[65] = "";
-    //bool ssdpBroadcast = true;
     bool begin();
     bool fromJSON(JsonObject &obj);
     void toJSON(JsonFormatter &json);
@@ -202,21 +179,19 @@ class EthernetSettings: BaseSettings {
   public:
     EthernetSettings();
     #if defined(HARDWARE_BOX_ETH)
-    uint8_t boardType = 1; // Type 1 par défaut pour le boîtier Ethernet
+    uint8_t boardType = 1;
     #else
-    uint8_t boardType = 0; // Type 0 par défaut (Wi-Fi ou Standard)
+    uint8_t boardType = 0;
     #endif
-    // Indices de l'énumération du core, PAS les types eth_phy_type_t / eth_clock_mode_t eux-mêmes
-    // (absents sur une puce sans EMAC, cf. l'en-tête de ce fichier). Convertis à l'unique endroit
-    // qui en a besoin, l'appel à ETH.begin() dans NetManager::connectWired() ; persistés en un
-    // octet en NVS (putChar/getChar) comme dans le fichier de configuration (writeUInt8/readUInt8),
-    // où 0/0 vaut ETH_PHY_LAN8720 et ETH_CLOCK_GPIO0_IN.
+    // Core enum indices, NOT eth_phy_type_t / eth_clock_mode_t themselves (missing on a chip
+    // without EMAC, see the top of this file). Cast only at ETH.begin() in
+    // NetManager::connectWired(); stored as one byte in NVS and in the config file, where 0/0 means
+    // ETH_PHY_LAN8720 and ETH_CLOCK_GPIO0_IN.
     //
-    // PIÈGE POUR PLUS TARD : ces indices ne sont stables que sur le core 2.x. Le core 3.x, à
-    // partir d'IDF 5.4, insère ETH_PHY_GENERIC EN TÊTE de l'énumération -- ETH_PHY_LAN8720 y vaut
-    // 1, pas 0. Le jour où l'ESP32 classique passera en core 3.x, la valeur enregistrée chez les
-    // utilisateurs devra être translatée, et l'interface web qui envoie ces indices avec elle. Le
-    // C6 n'est pas concerné : sans EMAC, aucun de ces PHY n'existe sur cette puce.
+    // TRAP: these indices are only stable on core 2.x. From IDF 5.4, core 3.x inserts
+    // ETH_PHY_GENERIC at the head of the enum (ETH_PHY_LAN8720 becomes 1). Moving the classic ESP32
+    // to core 3.x means translating stored values, and the indices the web UI sends. The C6 has no
+    // EMAC, so none of these PHYs exist there.
     uint8_t phyType = 0;
     uint8_t CLKMode = 0;
     int8_t phyAddress = ETH_PHY_ADDR;
@@ -278,40 +253,28 @@ class MQTTSettings: BaseSettings {
     bool enabled = false;
     bool pubDisco = false;
     char hostname[65] = "ESPSomfyRTS";
-    // CONSTANTE, et non un champ saisissable : ce firmware ne parle QUE du MQTT en clair,
-    // MQTTClass::connect() instancie un WiFiClient nu et ne consulte jamais ce champ. Le laisser
-    // saisissable donnerait la certitude fausse d'une liaison chiffrée pendant que l'identifiant
-    // et le mot de passe du courtier partiraient en clair -- le rendre CONSTANTE empêche cet état
-    // incohérent de revenir par une autre porte (restauration d'une sauvegarde ancienne, charge
-    // utile /connectmqtt forgée, valeur déjà gravée en NVS) : le compilateur refuse toute écriture,
-    // plutôt qu'un garde-fou à replacer sur chaque chemin.
+    // CONSTANT, not a setting: this firmware only speaks plain MQTT (MQTTClass::connect() uses a
+    // bare WiFiClient and never reads this). A settable field would suggest an encrypted link
+    // while the broker credentials go out in clear; being const, no path (old backup, forged
+    // /connectmqtt payload, value already in NVS) can write it.
     //
-    // Rétablir un choix suppose d'implémenter TLS côté firmware, au prix de ~34 Ko de tas retenus
-    // pour toute la durée de la connexion -- à arbitrer face au budget mémoire de l'OTA (cf.
-    // GIT_TLS_MIN_HEAP_BYTES). Le champ reste émis en JSON et écrit dans l'enregistrement réseau
-    // de la sauvegarde : ces deux formats sont positionnels, on n'en retire pas un champ sans en
-    // changer la version.
+    // Offering TLS again means implementing it, at ~34 KB of heap held for the whole connection.
+    // Still emitted in JSON so the payload shape stays stable.
     static const char *const protocol;
     uint16_t port = 1883;
     char username[33] = "";
     char password[33] = "";
     char rootTopic[65] = "";
     char discoTopic[65] = "homeassistant";
-    // Identifiant client annoncé au courtier. Vide = repli sur "client-<mac>", unique par
-    // appareil. Utile quand le courtier indexe ses ACL sur cet identifiant, ou quand deux
-    // boîtiers partagent le même courtier. Persisté en NVS uniquement : l'enregistrement réseau
-    // de la sauvegarde (writeNetRecord) est un format binaire figé, au même titre que le nom
-    // d'utilisateur et le mot de passe du courtier qui n'y figurent pas non plus.
+    // Client id sent to the broker. Empty = fallback to "client-<mac>", unique per device.
     char clientId[65] = "";
-    // Le topic racine est la SEULE chose qui délimite l'espace de noms de ce module sur le
-    // courtier : c'est lui qui fait que `shades/+/target/set` n'est pas un topic global. Vide,
-    // makeTopic() publiait ET s'abonnait à la racine du courtier, où n'importe quel autre
-    // publieur pouvait alors piloter les équipements. Refuse aussi les jokers (`+`, `#`), qui à
-    // l'abonnement élargiraient la portée au lieu de la restreindre, un `/` ou un `$` en tête
-    // (niveau vide, espace réservé du courtier) et les caractères de contrôle.
+    // The root topic is the ONLY thing scoping this device on the broker: empty, makeTopic() would
+    // publish and subscribe at the broker root, where any publisher could drive the devices.
+    // Also rejects wildcards (`+`, `#`, which widen a subscription), a leading `/` or `$` (empty
+    // level, broker-reserved space) and control characters.
     static bool isValidRootTopic(const char *topic);
-    // Comble un topic racine vide par un défaut stable dérivé de l'identifiant de l'appareil.
-    // Rend true si la valeur a dû être changée, pour que l'appelant sache qu'il faut la persister.
+    // Fills an empty root topic with a stable default derived from the device id. Returns true if
+    // the value changed, so the caller knows it must persist it.
     bool ensureRootTopic();
     bool begin();
     bool save();
@@ -319,33 +282,24 @@ class MQTTSettings: BaseSettings {
     void toJSON(JsonFormatter &json);
     bool fromJSON(JsonObject &obj);
 };
-// Table de correspondance avec l'ancien enum uint8_t (0=en,1=fr,2=de,3=es), conservée
-// uniquement pour : la migration des anciennes valeurs NVS (ConfigSettings::load()) et la
-// compatibilité binaire du format shades.cfg (ConfigFile.cpp), qui stocke toujours 1 octet.
-// Le code canonique en mémoire est désormais la chaîne ISO (ConfigSettings::language).
+// Mapping to the legacy uint8_t language enum (0=en,1=fr,2=de,3=es), used only to migrate old NVS
+// values (ConfigSettings::load()) and by shades.cfg (ConfigFile.cpp), which stores one byte. The
+// in-memory value is the ISO code (ConfigSettings::language).
 void langIndexToCode(uint8_t idx, char *dest, size_t destSize);
 uint8_t langCodeToIndex(const char *code);
 
 class ConfigSettings: BaseSettings {
   public:
     static void printAvailHeap();
-    // Liste bloc par bloc (adresse + taille + libre/alloué) du tas MALLOC_CAP_8BIT, précédée du
-    // récapitulatif par région. Sert à identifier NOMMÉMENT ce qui occupe le milieu de l'unique
-    // région exploitable : sur matériel réel, celle-ci (0x3ffe4350, 113840 octets) peut se
-    // retrouver coupée en deux moitiés libres d'environ 41 Ko séparées par un amas de petites
-    // allocations longue durée -- d'où un ESP.getMaxAllocHeap() très inférieur au total réellement
-    // libre. Le diff entre un appel de RÉFÉRENCE (juste après le boot réseau, tas encore quasi
-    // contigu) et un appel EN SITUATION DÉGRADÉE désigne l'amas sans ambiguïté ; c'est pour rendre
-    // ce diff exploitable que les deux passent par cette même fonction, donc par un format
-    // d'affichage identique au caractère près.
-    // Volumineux (~140 lignes) et réservé à `enableDebugLogs` : à n'appeler que ponctuellement.
+    // Per-region summary of the MALLOC_CAP_8BIT heap, between labelled BEGIN/END lines. A reference
+    // call (right after network boot) diffed against one in a degraded state shows what fragments
+    // the heap (ESP.getMaxAllocHeap() far below the free total), hence one function and one
+    // output format for both. Only with `enableDebugLogs`.
     static void dumpHeapBlocks(const char *label);
-    // Traceur du point bas de la pile de la tâche async_tcp. N'imprime QUE lorsqu'un nouveau
-    // minimum est atteint, en nommant le chemin qui vient de s'exécuter : un relevé absolu lu à un
-    // instant quelconque ne dirait pas QUI a creusé la pile, ce qu'il faut savoir avant de réduire
-    // CONFIG_ASYNC_TCP_STACK_SIZE. uxTaskGetStackHighWaterMark() étant un minimum historique
-    // monotone, l'appel peut se faire après coup sans rien manquer. Naturellement silencieux
-    // (quelques lignes sur toute la vie de l'appareil), donc non conditionné à enableDebugLogs.
+    // Low-water tracer of the async_tcp task stack. Prints ONLY on a new minimum, naming the path
+    // that just ran -- what you need before shrinking CONFIG_ASYNC_TCP_STACK_SIZE. The high-water
+    // mark is monotonic, so calling after the fact misses nothing. Rarely prints, hence not gated
+    // by enableDebugLogs.
     static void reportAsyncTcpStackLow(const char *label);
     char serverId[10] = "";
     char hostname[32] = "ESPSomfyRTS";
@@ -359,112 +313,78 @@ class ConfigSettings: BaseSettings {
     bool ssdpBroadcast = true;
     bool checkForUpdate = true;
     bool swShowGpio = false;
-    // Active les logs de debug verbeux (trames RF envoyées, corps bruts des requêtes HTTP)
-    // à chaud depuis l'UI, sans avoir à reflasher avec un #ifdef.
     bool enableDebugLogs = false;
-    // LED de statut. Les profils BOX ont un câblage figé et connu : ils ignorent ces trois réglages
-    // au profit des constantes de Recovery.h, pour qu'une valeur aberrante (restauration d'une
-    // sauvegarde faite depuis une carte générique, par exemple) ne puisse pas éteindre ou
-    // détourner la LED d'un boîtier connu-bon. Seul le profil GENERIC les lit.
-    // -1 = aucune LED câblée (défaut) ; ledActiveLow inverse le niveau logique d'allumage.
+    // Status LED. BOX profiles have fixed wiring and ignore pin and polarity in favour of the
+    // Recovery.h constants, so a bogus value (e.g. a backup from a generic board) cannot turn off
+    // or hijack a known-good box LED. Only the GENERIC profile reads them.
+    // -1 = no LED wired (default); ledActiveLow inverts the on level.
     int8_t ledPin = -1;
     bool ledActiveLow = false;
-    // LED ADRESSABLE (WS2812 et compatibles) plutôt qu'une simple sortie à niveau. Beaucoup de
-    // cartes compactes n'ont plus que celle-là -- la Waveshare ESP32-C6-Zero en est l'exemple qui a
-    // motivé ce champ : sa seule LED utilisateur est une WS2812 sur GPIO8, que digitalWrite() ne
-    // commande pas. Rend ledActiveLow sans objet (une LED adressable n'a pas de polarité) ; le
-    // réglage est masqué dans l'interface quand celui-ci est actif.
+    // ADDRESSABLE LED (WS2812 and compatible) instead of a plain level output; many compact boards
+    // only have that (e.g. Waveshare ESP32-C6-Zero: WS2812 on GPIO8, which digitalWrite() cannot
+    // drive). Makes ledActiveLow meaningless; the UI hides it when this is on.
     bool ledAddressable = false;
-    // Couleur d'activité du témoin, UNIQUEMENT pour une LED adressable -- une sortie à niveau n'a
-    // pas de couleur, et l'interface masque ce réglage quand ledAddressable est faux. Format
-    // #rrggbb comme accentColor, pour que <input type="color"> la serve sans conversion.
+    // Activity colour, ONLY for an addressable LED (the UI hides it otherwise). #rrggbb like
+    // accentColor, so <input type="color"> takes it as is.
     //
-    // Chaque composante est ramenée à l'échelle du témoin (LED_ADDRESSABLE_LEVEL, cf. Recovery.h)
-    // par un facteur linéaire : la teinte est conservée, l'intensité relative aussi -- un rouge
-    // sombre reste sombre -- et la pleine échelle, qui éblouit de près, reste hors d'atteinte.
+    // Each component is scaled linearly to LED_ADDRESSABLE_LEVEL (Recovery.h): hue and relative
+    // intensity are kept, and full scale, which dazzles up close, stays out of reach.
     //
-    // Le défaut reproduit EXACTEMENT le comportement d'avant ce champ : blanc sur activité. Le
-    // blanc garde en outre sa propriété utile -- composantes égales, donc indifférent à l'ordre
-    // des octets du pixel.
+    // White default: equal components, so independent of the pixel byte order.
     //
-    // Pas de couleur de repos : le témoin est toujours éteint au repos. Une couleur réglable
-    // pouvait reprendre le bleu du démarrage et de la récupération et les rendre
-    // indiscernables du fonctionnement nominal, ou égaler la couleur d'activité et effacer les
-    // éclats.
-    //
-    // La couleur du démarrage et de la récupération n'est PAS ici : elle est câblée en dur dans
-    // Recovery.h. Ce témoin-là est le seul retour disponible quand tout le reste est cassé, un
-    // réglage pourrait l'éteindre.
-    //
-    // Comme les quatre réglages LED ci-dessus, ce champ reste hors de l'enregistrement de
-    // sauvegarde (writeSettingsRecord) : il ne décrit que le matériel local.
+    // No idle colour: the LED is always off when idle. A settable one could mimic the boot and
+    // recovery blue, or the activity colour, and hide what the LED says. The boot/recovery colour
+    // is hard-wired in Recovery.h: that LED is the only feedback left when everything else is
+    // broken, a setting must not be able to turn it off.
     char ledColorActivity[8] = "#ffffff";
-    // Ordre des octets du pixel : 0 = GRB (WS2812B standard, défaut), 1 = RGB. Le firmware n'a aucun
-    // moyen de le DEVINER -- rien dans le protocole ne le dit, et beaucoup de cartes bon marché
-    // vendues comme « WS2812 » sont en fait câblées en RGB. La Waveshare ESP32-C6-Zero en est une :
-    // mesuré le 06/10/2026, un orange demandé y sortait vert.
-    // Sans effet sur le blanc ni sur le bleu de récupération, qui traversent les deux ordres à
-    // l'identique (cf. ledPixelWrite, Recovery.h) : seules les couleurs choisies sont concernées.
+    // Pixel byte order: 0 = GRB (standard WS2812B, default), 1 = RGB. The firmware cannot detect
+    // it, and many cheap "WS2812" boards are wired RGB (the Waveshare ESP32-C6-Zero is one).
+    // White and the recovery blue look the same in both orders (see ledPixelWrite, Recovery.h).
     uint8_t ledColorOrder = 0;
-    // Témoin d'activité radio : clignotement bref à chaque salve émise et à chaque trame reçue.
-    // Global et non filtrable -- en réception l'émetteur est souvent inconnu (télécommande du
-    // voisin), un filtrage par équipement n'aurait pas de sens.
+    // Short blink on every burst sent and every frame received. Global, not per device: the
+    // sender of a received frame is often unknown (a neighbour's remote).
     bool ledRfBlink = false;
-    // Personnalisation de l'interface (dashboard/header) -- Système > Général > Préférences.
-    // Contrairement au thème, à la couleur d'accent ou aux retours haptiques/visuels (100% client,
-    // cf. General.getFeedbackPrefs() côté web), ces réglages doivent survivre à un changement de
-    // navigateur ou d'appareil : ils sont donc persistés côté firmware comme n'importe quel autre
-    // réglage général (NVS + /setgeneral), pas en localStorage.
-    // Éléments affichés dans le header en largeur mobile (<768px) : 0=tout (statut réseau +
-    // uptime), 1=statut réseau seul, 2=uptime seul, 3=aucun. Constantes symboliques côté C++ :
-    // header_mobile_display_t, déclaré plus haut.
+    // Dashboard/header preferences. Unlike theme, accent colour or haptic/visual feedback
+    // (client-only, see General.getFeedbackPrefs()), these must follow the user across browsers
+    // and devices, so they live in NVS via /setgeneral, not in localStorage.
+    // Header items at mobile width: see header_mobile_display_t.
     uint8_t headerMobileDisplay = 0;
-    // Inverse l'ordre Gauche/Droite des colonnes Équipements/Groupes du tableau de bord en
-    // largeur desktop (cf. .dashboard-split-container, data-dev/overlays.css).
+    // Swaps the Devices/Groups dashboard columns (and the mobile tab order).
     bool reverseDashboardColumns = false;
-    // Indicateur logiciel (point lumineux dans le header, toutes pages) d'activité radio RTS
-    // (émission/réception) ou de mouvement d'un équipement/groupe -- pendant visuel de la LED
-    // GPIO physique (ledRfBlink) pour les appareils qui n'en ont pas, ou en plus de celle-ci.
+    // Header dot showing RTS radio activity or a device/group moving -- on-screen counterpart of
+    // the ledRfBlink LED, for devices without one or in addition to it.
     bool showRadioActivity = false;
-    // Témoin de mouvement des cartes du tableau de bord : halo qui respire sur la carte et icône
-    // de la commande en cours accentuée (cf. data-dev/overlays.css, section « Témoin de mouvement »).
-    // Activé par défaut, contrairement à showRadioActivity ci-dessus : c'est le comportement des
-    // cartes, l'option sert à le retirer pour qui le trouve trop présent.
+    // Movement indicator on dashboard cards (data-show-movement, overlays.css). On by default,
+    // unlike showRadioActivity: it is the cards' normal behaviour, the option removes it.
     bool showMovementIndicator = true;
-    // Cartes compactes du tableau de bord : bit 0 = groupes (une ligne), bit 1 = équipements (sans scène).
+    // Compact dashboard cards: bit 0 = groups (one line), bit 1 = devices (no scene).
     uint8_t dashCompact = 0;
     uint8_t dashOrder = 0;
     uint8_t dashLayout = 4;
     uint32_t dashHideS = 0;
     uint16_t dashHideG = 0;
     char homeName[21] = "";
-    // Position géographique pour le calcul lever/coucher du soleil (cf. SunCalc). Sentinelle
-    // "non configuré" : geoLat=99.0, hors plage valide -90..90 -- et non NaN, qui n'est pas un
-    // nombre JSON (_fmtFloat l'intercepte désormais, cf. WResp.cpp, mais une sentinelle DANS la
-    // plage des entiers reste plus simple à tester). Arrondi à 2 décimales (~1,1 km) par fromJSON()
-    // avant persistance : suffisant pour un calcul à la minute, et raisonnable côté vie privée.
+    // Position for sunrise/sunset (SunCalc). "Not set" sentinel: geoLat = 99.0, outside -90..90,
+    // rather than NaN, which is not a JSON number. fromJSON() rounds to 2 decimals (~1.1 km)
+    // before saving: enough for minute precision, and kinder to privacy.
     float geoLat = 99.0f;
     float geoLon = 0.0f;
     bool hasGeoPosition() { return this->geoLat >= -90.0f && this->geoLat <= 90.0f; }
     void clearDashHide(bool group, uint8_t id);
     uint8_t status;
-    // Code langue ISO (ex: "en", "fr") -- remplace l'ancien enum uint8_t (0=en,1=fr,2=de,3=es).
-    // Voir langIndexToCode()/langCodeToIndex() pour la compatibilité binaire (shades.cfg) et la
-    // migration transparente des anciennes valeurs NVS.
+    // ISO language code ("en", "fr"). See langIndexToCode()/langCodeToIndex() for shades.cfg and
+    // the migration of old NVS values.
     #if defined(HARDWARE_BOX_ETH) || defined(HARDWARE_BOX_WIFI)
     char language[8] = "fr";
     #else
     char language[8] = "en";
     #endif
-    // Langue choisie en mode AP (pas de route Internet côté ESP32), en attente de téléchargement
-    // dès qu'une vraie connexion sera disponible -- cf. GitUpdater::loop()/checkPendingLang().
-    // Absente du format binaire shades.cfg et de fromJSON(JsonObject&) (API générale) : c'est un
-    // état transitoire de file d'attente, pas une préférence stable à sauvegarder/restaurer -- ne
-    // se modifie que via /setPendingLang.
+    // Language picked in AP mode (no Internet route), waiting to be downloaded once the device is
+    // online (see checkPendingLangApplied, 10-core-utils.js). Transient queue state, not a
+    // preference: absent from backups and from fromJSON(), only changed through /setPendingLang.
     char pendingLang[8] = "";
-    // Assistant de premier démarrage (Onboarding Wizard) : true une fois terminé OU explicitement
-    // ignoré par l'utilisateur -- tant que false et que l'appareil est en mode AP, le frontend
-    // affiche l'assistant à la place du tableau de bord habituel (cf. /setOnboardingDone).
+    // First-run wizard: true once finished OR skipped. While false and in AP mode, the UI shows
+    // the wizard instead of the dashboard (see /setOnboardingDone).
     bool onboardingDone = false;
     IPSettings IP;
     WifiSettings WIFI;

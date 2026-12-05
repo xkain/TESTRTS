@@ -80,8 +80,8 @@ void ScheduleRule::clear() {
   this->lastVerifyAt = 0;
   this->verifyInterval = 0;
 }
-// validateJSON() ne voit que l'API : relu d'un fichier, targetPos = 250 laissait l'équipement « en
-// mouvement » jusqu'au prochain ordre (currentPos plafonne à 100, la cible n'est jamais atteinte).
+// validateJSON() only covers the API; a record read from file needs its own bounds (e.g. a
+// targetPos above 100 is never reached and leaves the device "moving").
 void ScheduleRule::sanitize() {
   this->dayMask &= 0x7F;
   if(this->hour > 23) this->hour = 23;
@@ -98,30 +98,28 @@ int8_t ScheduleRule::validateJSON(JsonObject &obj) {
   if(obj.containsKey("hour") && obj["hour"].as<uint8_t>() > 23) return -1;
   if(obj.containsKey("minute") && obj["minute"].as<uint8_t>() > 59) return -1;
   if(obj.containsKey("targetPos") && obj["targetPos"].as<uint8_t>() > 100) return -1;
-  if(obj.containsKey("targetTilt") && obj["targetTilt"].as<int8_t>() > 100) return -1; // -1 = non applicable, valide.
+  if(obj.containsKey("targetTilt") && obj["targetTilt"].as<int8_t>() > 100) return -1; // -1 = not applicable, valid
   if(obj.containsKey("retries") && obj["retries"].as<uint8_t>() > 10) return -1;
   if(obj.containsKey("timeRef")) {
     if(!obj["timeRef"].is<const char *>()) return -1;
     const char *r = obj["timeRef"];
     if(strncmp(r, "clock", 5) != 0 && strncmp(r, "sunrise", 7) != 0 && strncmp(r, "sunset", 6) != 0) return -1;
   }
-  // ±720 min (12h) : au-delà, le décalage n'a plus de sens vis-à-vis d'un lever/coucher.
+  // +-720 min (12 h): beyond that an offset from sunrise/sunset is meaningless.
   if(obj.containsKey("sunOffset") && abs(obj["sunOffset"].as<int32_t>()) > 720) return -1;
   if(obj.containsKey("positionMode")) {
     if(!obj["positionMode"].is<const char *>()) return -1;
     const char *m = obj["positionMode"];
     if(strncmp(m, "position", 8) != 0 && strncmp(m, "my", 2) != 0 && strncmp(m, "tiltonly", 8) != 0) return -1;
     if(strncmp(m, "tiltonly", 8) == 0) {
-      // Le tilt seul n'a de sens qu'avec une consigne d'inclinaison valide.
+      // Tilt only needs a valid tilt target.
       int8_t tt = obj.containsKey("targetTilt") ? obj["targetTilt"].as<int8_t>() : this->targetTilt;
       if(tt < 0) return -1;
     }
   }
   schedule_target_t type = this->targetType;
   if(obj.containsKey("targetType")) {
-    // Garde-fou : un client malveillant/buggé pourrait envoyer une valeur non-string
-    // (ex: un nombre) ; obj["targetType"] renverrait alors nullptr, ce qui ferait
-    // planter strncmp si on ne vérifiait pas le type au préalable.
+    // A non-string value would make obj["targetType"] return nullptr and crash strncmp.
     if(!obj["targetType"].is<const char *>()) return -1;
     const char *t = obj["targetType"];
     if(strncmp(t, "shade", 5) != 0 && strncmp(t, "group", 5) != 0) return -1;
@@ -167,9 +165,8 @@ int8_t ScheduleRule::fromJSON(JsonObject &obj) {
     else this->timeRef = schedule_time_ref_t::CLOCK;
   }
   jget(obj, "sunOffset", this->sunOffset);
-  // Toute modification invalide le dernier déclenchement mémorisé (au cas où l'heure/le
-  // jour changerait pour tomber de nouveau sur la minute courante) ainsi qu'un éventuel
-  // cycle de renvois de fiabilité en cours (les paramètres ayant pu changer entre-temps).
+  // Any change resets the last-trigger minute (the new time may fall on the current minute) and
+  // any resend cycle in progress (its parameters may have changed).
   this->lastTriggeredMinuteKey = -1;
   this->verifyAttemptsLeft = 0;
   if(settings.enableDebugLogs) {
@@ -187,10 +184,7 @@ int8_t ScheduleRule::fromJSON(JsonObject &obj) {
     else if(this->positionMode == schedule_position_mode_t::TILT_ONLY) snprintf(actionBuf, sizeof(actionBuf), "tilt only=%d%%", this->targetTilt);
     else if(this->targetTilt >= 0) snprintf(actionBuf, sizeof(actionBuf), "%u%% tilt=%d%%", this->targetPos, this->targetTilt);
     else snprintf(actionBuf, sizeof(actionBuf), "%u%%", this->targetPos);
-    // timeRef/sunOffset inclus explicitement : leur absence a compliqué le diagnostic d'un cas réel
-    // où l'heure affichée (heure/minute) restait celle du dernier réglage "Heure fixe" alors que la
-    // règle avait basculé sur lever/coucher -- sans ces deux champs, rien dans ce log ne permettait
-    // de voir laquelle des deux référence horaire avait réellement été persistée.
+    // timeRef/sunOffset are logged because hour/minute keep the last clock value on a solar rule.
     const char *timeRefStr = this->timeRef == schedule_time_ref_t::SUNRISE ? "sunrise" :
       this->timeRef == schedule_time_ref_t::SUNSET ? "sunset" : "clock";
     Serial.printf(
@@ -237,8 +231,6 @@ bool ScheduleController::begin() {
   else {
     DBG_PRINTLN("Schedules: no schedules.cfg -- no schedule saved.");
   }
-  // Conditionné à enableDebugLogs (voir Web.cpp/index.js) : permet de vérifier au boot que les
-  // plannings créés ont bien été persistés puis rechargés avec les bonnes valeurs.
   uint8_t count = 0;
   for(uint8_t i = 0; i < SOMFY_MAX_SCHEDULES; i++) {
     ScheduleRule *rule = &this->schedules[i];
@@ -259,20 +251,14 @@ bool ScheduleController::begin() {
   return true;
 }
 void ScheduleController::commit() {
-  // Verrouillé : commit() est appelé à la fois depuis loop() (tâche Arduino) et directement depuis
-  // les handlers HTTP (tâche async_tcp, cf. WebShadesRest::handleSaveSchedule) -- sans ce verrou,
-  // les deux peuvent écrire schedules.cfg en même temps, avec un risque de fichier corrompu ou
-  // d'écraser en RAM un champ en cours de modification par l'autre tâche.
+  // Called from loop() (loopTask) and from HTTP handlers (async_tcp,
+  // WebShadesRest::handleSaveSchedule): without the lock both could write schedules.cfg at once.
   this->lock();
-  // Re-vérifié SOUS verrou plutôt que de faire confiance au test de loop() (fait hors verrou, sur
-  // une valeur pouvant être obsolète) : sans ce garde-fou, un appel explicite (handleSaveSchedule)
-  // et l'appel différé de loop() peuvent tous les deux passer leur propre test avant que l'un des
-  // deux n'ait eu la main, puis s'écrire l'un après l'autre en série une fois le verrou libéré --
-  // toujours sans corruption grâce au verrou, mais avec une écriture flash inutile en double
-  // (constaté en pratique : deux lignes "écriture ... réussie" pour une seule sauvegarde).
+  // Rechecked UNDER the lock: loop() tests isDirty without it, so an explicit commit and the
+  // deferred one could both pass and write the file twice in a row.
   if(!this->isDirty) { this->unlock(); return; }
   if(fsLocked) { this->unlock(); return; }
-  wdtReset(); // Ne pas déclencher le watchdog pendant l'écriture flash.
+  wdtReset();
   ScheduleConfigFile file;
   file.begin();
   bool ok = file.save(this);
@@ -291,8 +277,8 @@ uint8_t ScheduleController::scheduleCount() {
   return count;
 }
 uint8_t ScheduleController::getNextScheduleId() {
-  // Même logique que SomfyShadeController::getNextShadeId : recherche linéaire du premier
-  // slot libre, car la suppression d'une règle au milieu de la liste laisse des trous.
+  // Linear search for the first free id: deletions leave holes. Ids 0 and MAX-1 are never handed
+  // out, like SomfyShadeController::getNextShadeId.
   for(uint8_t i = 1; i < SOMFY_MAX_SCHEDULES - 1; i++) {
     bool id_exists = false;
     for(uint8_t j = 0; j < SOMFY_MAX_SCHEDULES; j++) {
@@ -319,7 +305,7 @@ ScheduleRule *ScheduleController::addSchedule(JsonObject &obj) {
   ScheduleRule *rule = this->addSchedule();
   if(rule) {
     if(rule->fromJSON(obj) != 0) {
-      // JSON invalide (cible inexistante, heure hors bornes...) : on libère le slot réservé.
+      // Invalid JSON (unknown target, time out of range...): free the reserved slot.
       rule->clear();
       this->unlock();
       return nullptr;
@@ -355,10 +341,8 @@ uint8_t ScheduleController::deleteSchedulesForTarget(schedule_target_t targetTyp
     if(rule->getId() == 255) continue;
     if(rule->targetType != targetType || rule->targetId != targetId) continue;
     DBG_PRINTF("Schedule %u: target %u removed, deleting rule\n", rule->getId(), rule->targetId);
-    // clear() AVANT markMqttDirty(), pas l'inverse (c'était le seul site à faire autrement) :
-    // _emitScheduleState(), appelée synchrone depuis markMqttDirty(), a besoin que la règle soit
-    // déjà effacée pour émettre "scheduleRemoved" au lieu de rejouer son dernier état. Sans
-    // conséquence côté MQTT, dont la publication est de toute façon différée à plus tard.
+    // clear() BEFORE markMqttDirty(): its synchronous _emitScheduleState() must see the rule gone
+    // to emit "scheduleRemoved" instead of the last state. MQTT publishing is deferred anyway.
     uint8_t removedId = rule->getId();
     rule->clear();
     this->markMqttDirty(removedId);
@@ -368,7 +352,7 @@ uint8_t ScheduleController::deleteSchedulesForTarget(schedule_target_t targetTyp
   this->unlock();
   return removed;
 }
-// Date locale ISO 8601 avec décalage « +01:00 », format déjà publié sur MQTT. Vide si aucune.
+// Local ISO 8601 date with a "+01:00" offset, the format published on MQTT. Empty if none.
 static void formatIsoLocal(uint32_t epoch, char *buf, size_t len) {
   buf[0] = '\0';
   if(epoch == 0) return;
@@ -387,13 +371,13 @@ static void formatIsoLocal(uint32_t epoch, char *buf, size_t len) {
 void ScheduleController::toJSONSchedule(JsonFormatter &json, ScheduleRule &r) {
   uint8_t h = r.hour, m = r.minute;
   r.toJSON(json);
-  // Même calcul que l'événement scheduleState ; absent quand l'heure solaire est incalculable.
+  // Same as the scheduleState event; absent when the solar time cannot be computed.
   if(r.timeRef == schedule_time_ref_t::CLOCK || this->_getEffectiveTime(&r, h, m)) {
     char eff[6];
     snprintf(eff, sizeof(eff), "%02u:%02u", h, m);
     json.addElem("nextTime", eff);
   }
-  // Toujours présent (vide = pas encore déclenché) : sa présence dit au client que le firmware le fournit.
+  // Always present (empty = not triggered yet): its presence tells the client the firmware has it.
   char last[32];
   formatIsoLocal(r.lastRunEpoch, last, sizeof(last));
   json.addElem("lastRun", last);
@@ -410,19 +394,17 @@ void ScheduleController::toJSONSchedules(JsonFormatter &json) {
   this->unlock();
 }
 void ScheduleController::loop() {
-  // Une résolution à la minute suffit pour une programmation domestique ; on vérifie
-  // toutes les ~30s pour rester réactif sans surcharger la boucle principale à chaque tour.
+  // Rules have minute resolution; checking every 30 s is enough.
   if(millis() - this->lastCheck >= 30000) {
     this->lastCheck = millis();
     this->checkSchedules();
   }
-  // Renvois de fiabilité post-déclenchement (voir checkVerifications) : résolution plus fine
-  // (~5s) que checkSchedules() puisqu'ils sont espacés sur une fenêtre de seulement 2 minutes.
+  // Resends are spread over a 2-minute window, hence the finer 5 s step.
   if(millis() - this->lastVerifyCheck >= 5000) {
     this->lastVerifyCheck = millis();
     this->checkVerifications();
   }
-  // Commit différé (throttle 1s), même pattern que SomfyShadeController::loop().
+  // Deferred commit, throttled to 1 s like SomfyShadeController::loop().
   if(this->isDirty && millis() - this->lastCommit > 1000) this->commit();
   this->_processMqtt();
 }
@@ -444,12 +426,9 @@ void ScheduleController::markMqttDirty(uint8_t id) {
   this->_mqttDirty |= (1UL << (id - 1));
   this->_mqttIndexDirty = true;
   this->unlock();
-  // Émission socket immédiate, hors du mécanisme MQTT (throttlé à 100 ms et no-op si MQTT n'est
-  // pas connecté) : les deux canaux partagent le même déclencheur -- "ce planning vient de
-  // changer" -- mais un client WebSocket seul (l'intégration Home Assistant) n'a que celui-ci.
-  // Appelée par TOUS les sites qui appellent markMqttDirty(), donc à condition qu'ils marquent
-  // dirty APRÈS avoir muté/effacé la règle -- cf. le commentaire sur deleteSchedulesForTarget(),
-  // seul site qui faisait l'inverse.
+  // Immediate socket emit, outside the MQTT path (throttled, no-op when disconnected): a
+  // socket-only client (HA integration) has only this. Callers must mark dirty AFTER changing or
+  // clearing the rule.
   this->_emitScheduleState(id);
 }
 bool ScheduleController::_snapshotRule(uint8_t id, mqtt_rule_t &snap) {
@@ -523,9 +502,8 @@ void ScheduleController::_emitScheduleState(uint8_t id) {
     json->addElem("enabled", snap.enabled);
     json->addElem("targetType", snap.targetType == schedule_target_t::GROUP ? "group" : "shade");
     json->addElem("targetId", snap.targetId);
-    // Absent (plutôt que null/vide) quand le planning est en clock/sunrise/sunset sans horaire
-    // solaire calculable ce jour-là (cf. hasEffective, _getEffectiveTime) : un client qui teste
-    // juste la présence de la clé n'a pas besoin de connaître cette distinction.
+    // Absent (not null/empty) when no solar time can be computed today (hasEffective,
+    // _getEffectiveTime): clients only test whether the key exists.
     if(snap.hasEffective) {
       char eff[6];
       snprintf(eff, sizeof(eff), "%02u:%02u", snap.effHour, snap.effMinute);
@@ -570,12 +548,9 @@ void ScheduleController::_publishRuleDisco(const mqtt_rule_t &snap) {
   snprintf(base, sizeof(base), "%s/schedules/%u", settings.MQTT.rootTopic, snap.id);
   const char *label = snap.name[0] != '\0' ? snap.name : nullptr;
 
-  // Toutes les règles d'une même programmation portent le MÊME nom côté interface (c'est lui qui
-  // titre la fiche, cf. groupKeyOf) : sans discriminant, Home Assistant recevrait trois entités
-  // homonymes par règle et suffixerait leurs entity_id en doublon. Le déclenchement sert donc de
-  // discriminant -- l'heure pour une règle à heure fixe, la PHASE et son décalage pour une règle
-  // solaire. Surtout pas l'heure calculée dans ce dernier cas : elle change tous les jours, et le
-  // nom de l'entité changerait avec elle à chaque republication.
+  // All rules of one schedule share the SAME name in the UI (groupKeyOf), so HA would get
+  // duplicate entity names. The trigger tells them apart: the time for a clock rule, the phase and
+  // offset for a solar rule (never the computed time, which changes daily and would rename it).
   char when[24] = "";
   if(snap.timeRef == schedule_time_ref_t::CLOCK)
     snprintf(when, sizeof(when), " %02u:%02u", snap.hour, snap.minute);
@@ -699,14 +674,10 @@ void ScheduleController::_processMqtt() {
   }
   this->_publishIndex();
 }
-// Recalcule le lever/coucher du jour LOCAL courant (dt), en minutes locales depuis minuit.
-// Le calcul NOAA (SunCalc) prend en entrée la date civile et renvoie des minutes UTC : on utilise
-// délibérément l'année/mois/jour LOCAUX comme date civile d'entrée (convention standard des
-// bibliothèques de lever/coucher embarquées, ex: Dusk2Dawn) -- la déclinaison solaire variant très
-// lentement (~0,4°/jour), le décalage d'un jour calendaire que cela peut introduire près du
-// changement de date UTC est sans effet mesurable sur la précision (cf. étude de faisabilité,
-// écart max observé < 1 min). SunCalc::toEpoch() + localtime_r() appliquent ensuite le fuseau/DST
-// réels (déjà configurés via NTPSettings::apply -> tzset()) pour obtenir l'heure locale exacte.
+// Sunrise/sunset of the LOCAL day dt, in local minutes since midnight. The LOCAL date is passed as
+// the civil date on purpose (as embedded libraries such as Dusk2Dawn do): declination moves ~0.4
+// deg/day, so a one-day shift near the UTC date change is negligible. toEpoch() + localtime_r()
+// then apply the real time zone and DST (set by NTPSettings::apply -> tzset()).
 void ScheduleController::_recomputeSolarTimes(const struct tm &dt) {
   this->_sunriseLocalMin = -1;
   this->_sunsetLocalMin = -1;
@@ -731,9 +702,8 @@ void ScheduleController::_recomputeSolarTimes(const struct tm &dt) {
       settings.geoLat, settings.geoLon);
   }
 }
-// Renvoie false si la règle est solaire mais que l'évènement de référence est indisponible
-// aujourd'hui (position non configurée, ou jour/nuit polaire) : la règle doit alors être ignorée
-// pour cette vérification, plutôt que de déclencher sur une heure par défaut trompeuse.
+// False when the solar event is unavailable today (no location, polar day/night): the rule is
+// then skipped rather than fired at a misleading default time.
 bool ScheduleController::_getEffectiveTime(ScheduleRule *rule, uint8_t &hour, uint8_t &minute) {
   int16_t base = (rule->timeRef == schedule_time_ref_t::SUNRISE) ? this->_sunriseLocalMin : this->_sunsetLocalMin;
   if(base < 0) return false;
@@ -744,35 +714,23 @@ bool ScheduleController::_getEffectiveTime(ScheduleRule *rule, uint8_t &hour, ui
   minute = (uint8_t)(total % 60);
   return true;
 }
-// Déclencher une règle lance une salve RF synchrone (sendCommand -> Transceiver::sendFrame, des
-// centaines de millisecondes, davantage sur un groupe ou avec des répétitions) : tenir le verrou
-// de planification pendant l'émission bloquerait /saveSchedule, /schedules et la phase
-// CTL_SCHEDULES de /controller sur schedule.lock() depuis async_tcp.
-//
-// La boucle ne fait donc qu'ÉLIRE les règles à déclencher, puis relâche le verrou avant
-// d'émettre quoi que ce soit. Ce qui doit impérativement rester sous verrou y reste :
-//   - `lastTriggeredMinuteKey`, qui garantit un seul déclenchement par minute ;
-//   - la planification des renvois (verifyAttemptsLeft, verifyWindowStart, ...), qui écrit dans la
-//     règle et que checkVerifications() lit sous le même verrou.
-// Seule l'émission radio sort. On ne conserve pas de pointeur vers la règle au-delà du verrou :
-// /deleteSchedule pourrait la libérer entre-temps, d'où pending_action_t qui recopie les seuls
-// champs nécessaires (cf. Schedule.h).
+// The loop only SELECTS the rules to fire under the lock, then releases it before any radio
+// action, so /saveSchedule, /schedules and /controller (async_tcp) are not blocked. Kept under the
+// lock: lastTriggeredMinuteKey (one trigger per minute) and resend scheduling (verifyAttemptsLeft,
+// verifyWindowStart...), read by checkVerifications(). No rule pointer outlives the lock:
+// /deleteSchedule may free it, hence pending_action_t copies the needed fields.
 void ScheduleController::checkSchedules() {
   this->lock();
   pending_action_t pending[SOMFY_MAX_SCHEDULES];
   uint8_t pendingCount = 0;
   struct tm dt;
   if(!getLocalTime(&dt, 50)) {
-    // Conditionné à enableDebugLogs comme le reste : une fois le bug NTP/TZ (voir NTPSettings::apply)
-    // corrigé et confirmé, ce message n'a plus vocation à s'afficher en fonctionnement normal.
     DBG_PRINTLN("Schedules: local time unavailable (NTP not yet synced) -- check skipped.");
     this->unlock();
     return;
   }
-  // Recalculé si le jour a changé, MAIS AUSSI si le fuseau ou la position géo ont changé en cours
-  // de journée (réglage modifié dans l'appli sans reboot) : sinon la conversion UTC->local déjà en
-  // cache reste calée sur l'ancienne valeur jusqu'au lendemain (cf. commentaire sur les champs
-  // _solarCache* dans Schedule.h).
+  // Also recomputed when the time zone or location changes during the day (see _solarCache* in
+  // Schedule.h).
   if(this->_solarCacheYday != (int16_t)dt.tm_yday ||
      strncmp(this->_solarCacheTZ, settings.NTP.posixZone, sizeof(this->_solarCacheTZ)) != 0 ||
      this->_solarCacheLat != settings.geoLat || this->_solarCacheLon != settings.geoLon) {
@@ -786,7 +744,7 @@ void ScheduleController::checkSchedules() {
       if(this->schedules[i].timeRef != schedule_time_ref_t::CLOCK) this->markMqttDirty(this->schedules[i].getId());
     }
   }
-  uint8_t todayMask = 1 << dt.tm_wday; // tm_wday standard C : 0=dimanche ... 6=samedi
+  uint8_t todayMask = 1 << dt.tm_wday; // tm_wday: 0=Sunday ... 6=Saturday
   int32_t minuteKey = dt.tm_yday * 1440 + dt.tm_hour * 60 + dt.tm_min;
   uint8_t activeCount = 0;
   for(uint8_t i = 0; i < SOMFY_MAX_SCHEDULES; i++)
@@ -818,8 +776,7 @@ void ScheduleController::checkSchedules() {
     if(rule->lastTriggeredMinuteKey == minuteKey) { DBG_PRINTF("Schedule %u: already triggered this minute\n", rule->getId()); continue; }
     rule->lastTriggeredMinuteKey = minuteKey;
     DBG_PRINTF("Schedule %u (%s): triggering at %02u:%02u\n", rule->getId(), rule->name, effHour, effMinute);
-    // Existence de la cible vérifiée ICI, sous verrou, parce que c'est elle qui conditionne la
-    // planification des renvois -- exactement le rôle du drapeau `fired` d'avant ce correctif.
+    // Target existence is checked HERE, under the lock, because it gates resend scheduling.
     bool targetExists = (rule->targetType == schedule_target_t::SHADE)
       ? (somfy.getShadeById(rule->targetId) != nullptr)
       : (somfy.getGroupById(rule->targetId) != nullptr);
@@ -839,14 +796,13 @@ void ScheduleController::checkSchedules() {
     }
   }
   this->unlock();
-  // --- Hors verrou : c'est ici, et seulement ici, que la radio parle. ---
+  // --- Outside the lock: the only place where the radio is driven. ---
   for(uint8_t i = 0; i < pendingCount; i++) this->executeAction(pending[i]);
 }
-// Émission proprement dite. Les cibles sont RE-RÉSOLUES par identifiant plutôt que par un pointeur
-// capturé sous verrou : entre le relâchement et cet appel, /deleteShade ou /deleteGroup ont pu
-// libérer l'emplacement. Une cible disparue dans cet intervalle est simplement ignorée.
+// Targets are RE-RESOLVED by id, not by a pointer taken under the lock: /deleteShade or
+// /deleteGroup may have freed the slot meanwhile. A vanished target is skipped.
 void ScheduleController::executeAction(const pending_action_t &act) {
-  // Heure non synchronisée (avant NTP) : pas de date plutôt qu'une date en 1970.
+  // Clock not synced yet (before NTP): no date rather than a 1970 one.
   time_t now = time(nullptr);
   uint32_t epoch = now > 1700000000 ? (uint32_t)now : 0;
   this->lock();
@@ -868,7 +824,7 @@ void ScheduleController::executeAction(const pending_action_t &act) {
     }
     else if(isTiltOnly) {
       DBG_PRINTF("Schedule %u: shade %u (%s) tilt only -> target=%d%%\n", act.ruleId, act.targetId, shade->name, act.targetTilt);
-      // Hauteur inchangée (on repasse la position actuelle) : cf. SomfyGroup::moveTiltOnly.
+      // pos -1 keeps the current position (see SomfyGroup::moveTiltOnly).
       radioJobs.shadeTarget(shade->getShadeId(), -1.0f, (float)act.targetTilt);
     }
     else {
@@ -896,12 +852,9 @@ void ScheduleController::executeAction(const pending_action_t &act) {
     }
   }
 }
-// Renvois de fiabilité post-déclenchement : le RTS n'offrant aucune confirmation réelle
-// d'exécution, chaque essai compare la position estimée (dead-reckoning) de l'équipement à la
-// consigne demandée et ne réémet la commande que si elles ne correspondent pas encore --
-// combinant ainsi comparaison d'état et renvoi "à l'aveugle" pour la fiabilité RF. Pour un
-// groupe, ou en mode MY (pas de pourcentage à comparer), il n'existe pas de position unique
-// à comparer : le renvoi reste purement aveugle.
+// Reliability resends: RTS gives no confirmation, so each attempt compares the estimated position
+// with the target and resends only on mismatch. Groups and MY mode (nothing to compare) resend
+// blindly.
 void ScheduleController::checkVerifications() {
   this->lock();
   uint32_t now = millis();
@@ -909,10 +862,10 @@ void ScheduleController::checkVerifications() {
     ScheduleRule *rule = &this->schedules[i];
     if(rule->getId() == 255 || rule->verifyAttemptsLeft == 0) continue;
     if(now - rule->verifyWindowStart >= 120000) {
-      rule->verifyAttemptsLeft = 0; // fenêtre de 2 minutes expirée, on arrête les renvois.
+      rule->verifyAttemptsLeft = 0; // 2-minute window over
       continue;
     }
-    if(now - rule->lastVerifyAt < rule->verifyInterval) continue; // pas encore l'heure du prochain essai.
+    if(now - rule->lastVerifyAt < rule->verifyInterval) continue;
     rule->lastVerifyAt = now;
     rule->verifyAttemptsLeft--;
     bool isMy = (rule->positionMode == schedule_position_mode_t::MY);
@@ -927,7 +880,7 @@ void ScheduleController::checkVerifications() {
       }
       if(isTiltOnly) {
         if(fabs(shade->currentTiltPos - (float)rule->targetTilt) < 1.0f) {
-          rule->verifyAttemptsLeft = 0; // inclinaison estimée déjà conforme, inutile de continuer.
+          rule->verifyAttemptsLeft = 0; // estimated tilt already on target
           continue;
         }
         DBG_PRINTF("Schedule %u: estimated tilt (%.1f%%) != target (%d%%), retrying (tilt only)\n",
@@ -936,7 +889,7 @@ void ScheduleController::checkVerifications() {
         continue;
       }
       if(fabs(shade->currentPos - (float)rule->targetPos) < 1.0f) {
-        rule->verifyAttemptsLeft = 0; // position estimée déjà conforme à la consigne, inutile de continuer.
+        rule->verifyAttemptsLeft = 0; // estimated position already on target
         continue;
       }
       DBG_PRINTF("Schedule %u: estimated position (%.1f%%) != target (%u%%), retrying command\n",

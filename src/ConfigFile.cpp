@@ -9,7 +9,7 @@
 #include "Utils.h"
 #include "ConfigSettings.h"
 
-// 26 = v2.6.2 (25 + couleur d'accentuation), 27 = v3 : les champs propres à la v3 se gardent à 27.
+// 26 = v2.6.2 (25 + accent color), 27 = v3: every v3-only field goes to the 27 block.
 #define SHADE_HDR_VER 27
 #define SHADE_HDR_SIZE 76
 #define SHADE_REC_SIZE 524
@@ -19,23 +19,23 @@
 #define ROOM_REC_SIZE 29
 #define REPEATER_REC_SIZE 77
 #define LISTENER_HDR_VER 1
-#define LISTENER_REC_SIZE 32   // adresse (11) + nom (21)
+#define LISTENER_REC_SIZE 32   // address (11) + name (21)
 #define REPEATER_NAME_HDR_VER 1
-#define REPEATER_NAME_REC_SIZE 32   // adresse (11) + nom (21)
+#define REPEATER_NAME_REC_SIZE 32   // address (11) + name (21)
 #define REMOTE_NAME_HDR_VER 1
-#define REMOTE_NAME_REC_SIZE 32     // adresse (11) + nom (21)
+#define REMOTE_NAME_REC_SIZE 32     // address (11) + name (21)
 
 extern ConfigSettings settings;
 extern ScheduleController schedule;
 
-// Point de montage distinct de celui de LittleFS ("/littlefs") : le VFS refuse deux montages au
-// même chemin. Les chemins passés à open()/exists() restent relatifs ("/shades.cfg").
+// Mount point distinct from LittleFS ("/littlefs"): the VFS refuses two mounts on one path.
+// Paths passed to open()/exists() stay relative ("/shades.cfg").
 static fs::LittleFSFS cfgFS;
 static bool cfgMounted = false;
 
 bool CfgStore::begin() {
-  // formatOnFail : après un flash USB (effacement complet), la partition est vierge et ne se monte
-  // pas -- la formater est alors le seul état attendu, pas une perte.
+  // formatOnFail: after a full USB erase the partition is blank and will not mount; formatting it
+  // is the expected state, not a loss.
   cfgMounted = cfgFS.begin(true, "/cfg", 4, "cfg");
   if(cfgMounted) Serial.printf("Config partition mounted (%u/%u bytes used)\n",
                                (unsigned)cfgFS.usedBytes(), (unsigned)cfgFS.totalBytes());
@@ -44,8 +44,8 @@ bool CfgStore::begin() {
 }
 bool CfgStore::mounted() { return cfgMounted; }
 bool CfgStore::isConfigPath(const char *path) {
-  // Par préfixe : les .bak et .tmp de ConfigFile::end() doivent rester sur le même filesystem que
-  // l'original, rename() ne traverse pas les partitions.
+  // By prefix: the .bak and .tmp files of ConfigFile::end() must stay on the same file system as
+  // the original, rename() does not cross partitions.
   return path && (strncmp(path, "/shades.cfg", 11) == 0 || strncmp(path, "/schedules.cfg", 14) == 0);
 }
 fs::FS &CfgStore::fsFor(const char *path) {
@@ -60,8 +60,8 @@ bool ConfigFile::begin(const char* filename, bool readOnly) {
   fs::FS &fs = CfgStore::fsFor(filename);
   if(readOnly) this->file = fs.open(filename, "r");
   else {
-    // Jamais le fichier lui-même en "w" : une coupure en cours d'écriture laissait un fichier
-    // tronqué que validate() refusait en bloc, et le commit suivant repartait d'un modèle vide.
+    // Never open the file itself with "w": a power cut would leave a truncated file that
+    // validate() rejects, and the next commit would start from an empty model.
     strlcpy(this->path, filename, sizeof(this->path));
     snprintf(this->tmpPath, sizeof(this->tmpPath), "%s.tmp", filename);
     this->file = fs.open(this->tmpPath, "w");
@@ -87,9 +87,8 @@ bool ConfigFile::end() {
     this->path[0] = '\0';
     return false;
   }
-  // Pour shades.cfg et schedules.cfg l'exemplaire précédent devient .bak (renommage = métadonnées
-  // seules) avant que le temporaire prenne la place : entre les deux renommages il existe toujours
-  // un fichier lisible, et le chargeur essaie l'un puis l'autre.
+  // For shades.cfg and schedules.cfg the previous copy becomes .bak (metadata-only rename) before
+  // the temp file takes its place: a readable file always exists, and the loader tries both.
   if(CfgStore::isConfigPath(this->path)) {
     char bak[36];
     snprintf(bak, sizeof(bak), "%s.bak", this->path);
@@ -140,7 +139,6 @@ bool ConfigFile::writeHeader(const config_header_t &hdr) {
 }
 bool ConfigFile::readHeader() {
   if(!this->isOpen()) return false;
-  //if(this->file.position() != 0) this->file.seek(0, SeekSet);
   DBG_PRINTF("Reading header at %u\n", this->file.position());
   this->header.version = this->readUInt8(this->header.version);
   this->header.length = this->readUInt8(0);
@@ -169,37 +167,30 @@ bool ConfigFile::readHeader() {
   DBG_PRINTF("version:%u len:%u roomSize:%u roomRecs:%u shadeSize:%u shadeRecs:%u groupSize:%u groupRecs: %u pos:%d\n", this->header.version, this->header.length, this->header.roomRecordSize, this->header.roomRecords, this->header.shadeRecordSize, this->header.shadeRecords, this->header.groupRecordSize, this->header.groupRecords, this->file.position());
   return true;
 }
-// Le dernier octet du tampon est RÉSERVÉ au terminateur, la boucle ne remplit que len-1
-// octets. Sans ça, un champ d'EXACTEMENT len octets écrase le zéro final laissé par memset(), et
-// `_rtrim()` (Utils.h) fait alors `strlen()` au-delà du tampon puis écrit des '\0' en remontant :
-// débordement en lecture ET en écriture, sur un simple fichier de configuration corrompu ou forgé
-// (/updateShadeConfig, restauration de sauvegarde).
+// The last buffer byte is RESERVED for the terminator; the loop fills only len-1 bytes. Otherwise
+// a field of EXACTLY len bytes overwrites the final zero and `_rtrim()` (Utils.h) reads and writes
+// past the buffer on a corrupt or forged file (/updateShadeConfig, backup restore).
 //
-// ATTENTION : `writeString()` pade CHAQUE champ à EXACTEMENT len-1 octets -- ce n'est pas un cas
-// rare, c'est le cas NOMINAL. Un correctif qui suppose "seul un champ malformé touche cette
-// limite" est FAUX et cause le bug plutôt que de le prévenir : le séparateur reste alors non
-// consommé, tout le reste de l'enregistrement se décale d'un champ, et `shades.cfg` -- pourtant
-// écrit correctement -- se relit comme « Invalid Shade Record Size » (équipements, groupes et
-// pièces perdus au redémarrage).
-//
-// D'où le drainage ci-dessous : tampon plein -> on consomme jusqu'au séparateur inclus. Réaligne
-// le flux ET garde la protection ci-dessus (un champ malformé plus long que le tampon est sauté
-// jusqu'à son séparateur, pas débordé).
+// WARNING: `writeString()` pads EVERY field to EXACTLY len-1 bytes: that is the NOMINAL case, not
+// a malformed one. If the separator is left unread, the rest of the record shifts by one field and
+// a correct shades.cfg reads back as "Invalid Shade Record Size" (devices, groups, rooms lost).
+// Hence the drain below: buffer full -> consume up to and including the separator. A malformed
+// field longer than the buffer is skipped to its separator, not overflowed.
 bool ConfigFile::drainToSeparator(uint8_t quotes) {
   if(!this->file) return false;
   uint8_t extra;
   while(this->file.read(&extra, 1) == 1) {
     if(extra == CFG_TOK_QUOTE) { quotes++; continue; }
     if(extra == CFG_REC_END) return true;
-    // Même règle de fin que skipValue() : `quotes == 0` couvre les champs non guillemetés
-    // (writeString), `quotes >= 2` les champs à longueur variable une fois refermés.
+    // Same end rule as skipValue(): `quotes == 0` for unquoted fields (writeString),
+    // `quotes >= 2` for variable-length fields once closed.
     if(extra == CFG_VALUE_SEP && (quotes >= 2 || quotes == 0)) return true;
   }
-  return false;  // fin de fichier atteinte : plus rien à réaligner
+  return false;  // end of file: nothing left to realign
 }
 bool ConfigFile::readString(char *buff, size_t len) {
   if(!this->file) return false;
-  // len == 0 : sans ce test, `len - 1` ci-dessous déborderait vers SIZE_MAX (len est un size_t).
+  // len == 0 would make `len - 1` wrap to SIZE_MAX (size_t).
   if(len == 0) return false;
   memset(buff, 0x00, len);
   uint16_t i = 0;
@@ -209,16 +200,16 @@ bool ConfigFile::readString(char *buff, size_t len) {
       switch(val) {
         case CFG_REC_END:
         case CFG_VALUE_SEP:
-          // Séparateur atteint avant le plafond : il vient d'être consommé par ce read(), le flux
-          // est donc déjà positionné sur le champ suivant.
+          // Separator reached before the cap: this read() consumed it, the stream is already on
+          // the next field.
           _rtrim(buff);
           return true;
       }
       buff[i++] = val;
       if(i == len - 1) {
         _rtrim(buff);
-        // Tampon plein : le séparateur n'a PAS encore été lu. Le consommer (ainsi que tout
-        // dépassement d'un champ malformé), sans quoi le champ suivant démarrerait dessus.
+        // Buffer full: the separator has NOT been read yet. Consume it (and any overflow of a
+        // malformed field), or the next field would start on it.
         this->drainToSeparator();
         return true;
       }
@@ -250,23 +241,20 @@ bool ConfigFile::skipValue(size_t len) {
     }
     else return false;
   }
-  // Borne épuisée sans avoir atteint le séparateur : sans ce drainage, le champ suivant
-  // démarrerait dessus. Cette fonction saute délibérément des champs, elle doit donc laisser le
-  // flux exactement là où un lecteur l'aurait laissé.
+  // Bound reached before the separator: drain so the stream ends exactly where a reader would
+  // have left it.
   this->drainToSeparator(quotes);
   return true;
 }
-// Même principe que readString() ci-dessus. Ici `j` borne les octets LUS et `i` les octets ÉCRITS
-// (les guillemets sont consommés sans être stockés) : i <= j, c'est donc `i` qu'il faut plafonner.
+// Same principle as readString(). `j` bounds bytes READ and `i` bytes STORED (quotes are consumed,
+// not stored): i <= j, so `i` is the one to cap.
 //
-// readVarString() a DEUX sorties qui peuvent laisser le séparateur non consommé -- le tampon
-// plein (`i == len - 1`) et la borne `j` épuisée -- chacune doit drainer jusqu'au séparateur, sans
-// quoi le champ suivant démarre dessus et tout l'enregistrement se décale.
+// TWO exits can leave the separator unread: buffer full (`i == len - 1`) and bound `j` reached.
+// Both must drain to the separator, or the whole record shifts.
 //
-// Sur disque un champ vaut `"` + valeur + `"` + séparateur : le séparateur tombe à l'octet N+3
-// pour une valeur de N caractères, alors que la boucle n'en lit que `len`. Pour `char
-// hostname[65]`, le flux se décale donc dès 63 caractères sur un champ qui en autorise 64 -- la
-// borne `j` mord à N=63, puis `i == len-1` à N=64. Même seuil pour rootTopic et discoTopic.
+// On disk a field is `"` + value + `"` + separator: for N characters the separator is byte N+3,
+// while the loop reads only `len`. For `char hostname[65]`, `j` hits at N=63 and `i == len-1` at
+// N=64. Same threshold for rootTopic and discoTopic.
 bool ConfigFile::readVarString(char *buff, size_t len) {
   if(!this->file) return false;
   if(len == 0) return false;
@@ -294,7 +282,7 @@ bool ConfigFile::readVarString(char *buff, size_t len) {
       buff[i++] = val;
       if(i == len - 1) {
         _rtrim(buff);
-        // Tampon plein avant le guillemet fermant : réaligner sur le champ suivant.
+        // Buffer full before the closing quote: realign on the next field.
         this->drainToSeparator(quotes);
         return true;
       }
@@ -303,19 +291,18 @@ bool ConfigFile::readVarString(char *buff, size_t len) {
       return false;
   }
   _rtrim(buff);
-  // Borne `j` épuisée sans avoir vu le séparateur : même réalignement.
+  // Bound `j` reached without the separator: same realignment.
   this->drainToSeparator(quotes);
   return true;
 }
 
 bool ConfigFile::writeString(const char *val, size_t len, const char tok) {
   if(!this->isOpen()) return false;
-  // Symétrique du garde-fou de readString() : `slen < len - 1` compare un int à un size_t, donc
-  // len == 0 ferait déborder la borne vers SIZE_MAX et la boucle de padding ci-dessous écrirait
-  // sans fin. Aucun appelant ne passe 0 aujourd'hui ; la boucle ne doit pas en dépendre.
+  // Mirror of the readString() guard: with len == 0 the padding bound would wrap to SIZE_MAX and
+  // the loop below would never end.
   if(len == 0) return false;
   int slen = strlen(val);
-  // Tronqué à la largeur du champ : une valeur plus longue décalerait tout l'enregistrement.
+  // Truncated to the field width: a longer value would shift the whole record.
   if(slen > (int)len - 1) slen = (int)len - 1;
   if(slen > 0)
     if(this->file.write((uint8_t *)val, slen) != slen) { this->failed = true; return false; }
@@ -410,8 +397,8 @@ uint32_t ConfigFile::readUInt32(const uint32_t defVal) {
     return static_cast<uint32_t>(strtoul(buff, nullptr, 10));
   return defVal;
 }
-// Décimal à largeur fixe tel qu'écrit par writeFloat ("%.*f", signe, pas d'exposant) : atof tirait
-// strtod et son analyseur hexadécimal, 7,2 Ko de libc pour ce seul appel.
+// Fixed-width decimal as written by writeFloat ("%.*f", sign, no exponent): atof would pull in
+// strtod and its hex parser, 7.2 KB of libc for this one call.
 static float parseFixedFloat(const char *s) {
   while(*s == ' ') s++;
   bool neg = false;
@@ -445,10 +432,9 @@ bool ConfigFile::readBool(const bool defVal) {
   }
   return defVal;
 }
-// Un champ ajouté après coup en fin d'enregistrement est absent des fichiers écrits avant lui : le
-// lire quand même décalerait toute la suite. Les readXxx() consomment déjà leur séparateur, il
-// suffit donc de relire l'octet qui vient d'être avalé -- si c'est le terminateur, l'enregistrement
-// s'arrête là et les champs suivants gardent leur défaut.
+// A field appended to a record is missing from older files; reading it anyway would shift what
+// follows. readXxx() already consumed its separator, so look at the byte just read: if it is the
+// record terminator, the record ends here and later fields keep their defaults.
 bool ConfigFile::atRecordEnd() {
   uint32_t pos = this->file.position();
   if(pos == 0) return true;
@@ -458,8 +444,8 @@ bool ConfigFile::atRecordEnd() {
   this->file.seek(pos);
   return term == CFG_REC_END;
 }
-// Émetteur unique du garde anti-recul des codes tournants (cf. ConfigFile.h) : reculer un code en
-// restaurant une sauvegarde ancienne rendrait le moteur sourd jusqu'à rattrapage manuel.
+// Single place for the rolling-code no-rollback guard (ConfigFile.h): restoring an old backup must
+// not move a code back, or the motor ignores the remote until it catches up manually.
 uint16_t ShadeConfigFile::reconcileRollingCode(Preferences &pref, const char *prefId, uint16_t fromFile) {
   uint16_t rc = pref.getUShort(prefId, 0);
   uint16_t resolved = max(rc, fromFile);
@@ -505,8 +491,8 @@ bool ShadeConfigFile::save(SomfyShadeController *s) {
   this->writeRemoteNameBlock(s);
   return true;
 }
-// La sauvegarde s'écrit désormais en NDJSON (ConfigFileNdjson.cpp) ; save() -- shades.cfg -- ne
-// bouge pas, et les lecteurs positionnels restent pour restaurer les générations 25 à 27.
+// Backups are NDJSON (ConfigFileNdjson.cpp); shades.cfg (save()) stays positional, and the
+// positional readers remain to restore generations 25 to 27.
 bool ShadeConfigFile::backup(SomfyShadeController *s) {
   return this->backupNdjson(s);
 }
@@ -520,10 +506,8 @@ bool ShadeConfigFile::validate() {
     TRACEF("Invalid Shade Record Size:%u\n", (unsigned)this->header.shadeRecordSize);
     return false;
   }
-  // Ces compteurs sont lus tels quels depuis le fichier (uint8_t, donc jusqu'à 255) puis utilisés
-  // comme borne de boucle pour écrire directement dans s->rooms/shades/groups/repeaters, des
-  // tableaux de taille fixe. Sans ce contrôle, un fichier de restauration forgé avec un nombre
-  // d'enregistrements supérieur à la capacité réelle provoque une écriture hors limites.
+  // These counts come straight from the file (uint8_t, up to 255) and bound loops writing into
+  // the fixed-size s->rooms/shades/groups/repeaters: a forged restore file would write out of bounds.
   if(this->header.roomRecords > SOMFY_MAX_ROOMS) {
     TRACEF("Invalid Room Record Count:%u\n", (unsigned)this->header.roomRecords);
     return false;
@@ -614,7 +598,6 @@ bool ShadeConfigFile::validate() {
   if(this->header.version >= 21) {
     recs = 0;
     while(recs < this->header.repeaterRecords) {
-      //uint32_t pos = this->file.position();
       if(!this->seekChar(CFG_REC_END)) {
         TRACEF("Failed to find the repeater record end %d\n", recs);
       }
@@ -631,8 +614,8 @@ bool ShadeConfigFile::load(SomfyShadeController *s, const char *filename) {
   file.end();
   if(success && s->fixRemoteAddresses()) s->isDirty = true;
   if(success || strcmp(filename, "/shades.cfg") != 0) return success;
-  // Fichier absent ou refusé : l'exemplaire précédent (cf. ConfigFile::end) le remplace, et
-  // isDirty fait réécrire un shades.cfg sain au tour suivant.
+  // Missing or rejected: fall back to the previous copy (ConfigFile::end); isDirty rewrites a
+  // sound shades.cfg on the next pass.
   Serial.println("[CFG] shades.cfg unreadable, falling back to shades.cfg.bak");
   ShadeConfigFile bak;
   success = bak.begin("/shades.cfg.bak", true) && bak.loadFile(s, "/shades.cfg.bak");
@@ -646,8 +629,8 @@ bool ShadeConfigFile::load(SomfyShadeController *s, const char *filename) {
 bool ShadeConfigFile::restore(SomfyShadeController *s, const char *filename, restore_options_t &opts) {
   ShadeConfigFile file;
   if(file.begin(filename, true)) {
-    // Le premier octet discrimine les deux contenus sans ambiguïté : `{` = NDJSON (fmt 1), un
-    // chiffre = positionnel hérité (générations 25 à 27).
+    // The first byte tells the formats apart: `{` = NDJSON (fmt 1), a digit = positional
+    // (generations 25 to 27).
     bool success = file.file.peek() == '{' ? file.restoreNdjson(s, opts)
                                            : file.restoreFile(s, filename, opts);
     file.end();
@@ -682,7 +665,6 @@ bool ShadeConfigFile::restoreFile(SomfyShadeController *s, const char *filename,
       }
     }
     DBG_PRINTLN("Restoring Shades...");
-    // We should be valid so start reading.
     for(uint8_t i = 0; i < this->header.shadeRecords; i++) {
       this->readShadeRecord(&s->shades[i]);
       if(i > 0) DBG_PRINT(",");
@@ -713,11 +695,8 @@ bool ShadeConfigFile::restoreFile(SomfyShadeController *s, const char *filename,
   }
   else {
     DBG_PRINTLN("Shade data ignored");
-    // FF past the shades and groups.
-    // Les PIÈCES sont écrites en premier dans le fichier (cf. save() et l'ordre de lecture de
-    // validate()) : les oublier ici décalait tout ce qui suit -- répéteurs, réglages, réseau et
-    // configuration radio étaient alors relus à la mauvaise position et écrasés par des valeurs
-    // aberrantes, dès qu'on restaurait une sauvegarde en décochant "Équipements".
+    // Skip shades and groups. ROOMS come first in the file (save(), validate()) and must be
+    // skipped too, or repeaters, settings, network and radio are read at the wrong offset.
     uint32_t skip = (uint32_t)this->header.shadeRecords * this->header.shadeRecordSize
                   + (uint32_t)this->header.groupRecords * this->header.groupRecordSize;
     if(this->header.version >= 19) skip += (uint32_t)this->header.roomRecords * this->header.roomRecordSize;
@@ -733,20 +712,19 @@ bool ShadeConfigFile::restoreFile(SomfyShadeController *s, const char *filename,
     }
   }
   else {
-    this->skipRecord("repeteurs", this->header.repeaterRecordSize);
+    this->skipRecord("repeaters", this->header.repeaterRecordSize);
   }
   if(opts.settings) {
-    // First read out the data.
     this->readSettingsRecord();
   }
   else {
-    this->skipRecord("reglages", this->header.settingsRecordSize);
+    this->skipRecord("settings", this->header.settingsRecordSize);
   }
   if(opts.network || opts.mqtt) {
     this->readNetRecord(opts);
   }
   else {
-    this->skipRecord("reseau", this->header.netRecordSize);
+    this->skipRecord("net", this->header.netRecordSize);
   }
   if(opts.shades) s->commit();
   if(opts.transceiver)
@@ -757,13 +735,12 @@ bool ShadeConfigFile::restoreFile(SomfyShadeController *s, const char *filename,
   else {
     this->skipRecord("radio", this->header.transRecordSize);
   }
-  // Le bloc des télécommandes écoutées vient APRÈS celui des plannings : quand ces derniers ne sont
-  // pas restaurés, il faut quand même les enjamber pour l'atteindre.
+  // The listened-remotes block comes AFTER the schedules block: skip schedules to reach it.
   if(opts.shades) this->readScheduleBlock();
   else this->skipScheduleBlock();
   if(opts.listeners) this->readListenerBlock(s, true);
   else this->skipListenerBlock();
-  // Absent d'une sauvegarde plus ancienne : linkRepeater() a déjà vidé les noms des répéteurs relus.
+  // Missing from older backups: linkRepeater() already cleared the names of the repeaters read.
   if(opts.repeaters) this->readRepeaterNameBlock(s);
   if(opts.settings || opts.network) settings.save();
   if(opts.settings) settings.NTP.save();
@@ -815,13 +792,9 @@ bool ShadeConfigFile::readNetRecord(restore_options_t &opts) {
     }
     if(this->header.version >= 22) {
       if(opts.mqtt) {
-        // Le protocole est une CONSTANTE (cf. ConfigSettings.h) : la valeur portée par
-        // la sauvegarde est lue pour ne pas décaler la suite -- l'enregistrement est positionnel --
-        // puis jetée. Une sauvegarde faite sur une version antérieure peut porter "mqtts://".
-        //
-        // Taille écrite en clair, et non plus `sizeof(settings.MQTT.protocol)` : ce champ est
-        // désormais un `const char *`, dont le sizeof vaut 4. Le drainage de readVarString()
-        // rattraperait un plafond trop court, mais autant ne pas tronquer pour rien.
+        // The protocol is a CONSTANT (ConfigSettings.h): the backup value (possibly "mqtts://")
+        // is read to keep the positional record aligned, then dropped. Literal size because
+        // settings.MQTT.protocol is a `const char *` (sizeof = 4).
         char discardedProtocol[16];
         this->readVarString(discardedProtocol, sizeof(discardedProtocol));
         this->readVarString(settings.MQTT.hostname, sizeof(settings.MQTT.hostname));
@@ -831,7 +804,7 @@ bool ShadeConfigFile::readNetRecord(restore_options_t &opts) {
         this->readVarString(settings.MQTT.discoTopic, sizeof(settings.MQTT.discoTopic));
       }
       else {
-        this->skipValue(16); // protocol -- constante, cf. la branche ci-dessus
+        this->skipValue(16); // protocol, a constant (see above)
         this->skipValue(sizeof(settings.MQTT.hostname));
         this->skipValue(6); // Port
         this->skipValue(6); // pubDisco
@@ -878,7 +851,7 @@ bool ShadeConfigFile::readTransRecord(transceiver_config_t &cfg) {
     cfg.RXPin = this->readUInt8(cfg.RXPin);
     cfg.frequency = this->readFloat(cfg.frequency);
     cfg.rxBandwidth = this->readFloat(cfg.rxBandwidth);
-    // Déviation présente en 74 (v24) et 78 (v25, premiers v26) ; absente en 68 et à partir de 79.
+    // Deviation field present at sizes 74 (v24) and 78 (v25, early v26); absent at 68 and from 79.
     if(this->header.transRecordSize >= 74 && this->header.transRecordSize <= 78) this->readFloat(0);
     cfg.txPower = this->readInt8(cfg.txPower);
     if(this->header.transRecordSize >= 79) cfg.rxFrequency = this->readFloat(cfg.frequency);
@@ -899,8 +872,8 @@ bool ShadeConfigFile::readSettingsRecord() {
     this->readVarString(settings.hostname, sizeof(settings.hostname));
     this->readVarString(settings.NTP.ntpServer, sizeof(settings.NTP.ntpServer));
     this->readVarString(settings.NTP.posixZone, sizeof(settings.NTP.posixZone));
-    // Un fichier 25 de v2.5.1 à v2.6.1 porte déjà la couleur : on la reconnaît à son guillemet,
-    // le booléen uPnP qui suit sinon n'en a jamais.
+    // Some version-25 files (v2.5.1 to v2.6.1) already carry the color: it starts with a quote,
+    // which the following uPnP boolean never has.
     if(this->header.version >= 26 ||
        (this->header.version == 25 && this->file.peek() == CFG_TOK_QUOTE)) {
       this->readVarString(settings.accentColor, sizeof(settings.accentColor));
@@ -910,8 +883,7 @@ bool ShadeConfigFile::readSettingsRecord() {
     settings.ssdpBroadcast = this->readBool(false);
     if(this->header.version >= 20) settings.checkForUpdate = this->readBool(true);
     if(this->header.version >= 25) {
-      // shades.cfg garde 1 octet pour la langue (compat binaire) -- converti vers le code ISO
-      // désormais canonique en mémoire (settings.language est une string depuis la Phase 0 i18n).
+      // The file keeps a 1-byte language index; in memory settings.language is the ISO code.
       langIndexToCode(this->readUInt8(0), settings.language, sizeof(settings.language));
     } else {
       strlcpy(settings.language, "en", sizeof(settings.language));
@@ -924,10 +896,9 @@ bool ShadeConfigFile::readSettingsRecord() {
       settings.showRadioActivity = this->readBool(false);
       if(!this->atRecordEnd()) settings.themeMode = this->readUInt8(0);
       if(!this->atRecordEnd()) settings.showMovementIndicator = this->readBool(true);
-      // Témoin LED. Une sauvegarde antérieure à ces champs s'arrête avant : la configuration en
-      // place est alors conservée telle quelle, plutôt que remise à « aucune LED ». Les valeurs lues
-      // passent les mêmes bornes que /setgeneral ; la collision avec une broche radio ou un relais,
-      // elle, est rattrapée au redémarrage qui suit la restauration (StatusLed::_resolve).
+      // Status LED. An older backup stops before these fields and the current setup is kept.
+      // Values get the same bounds as /setgeneral; a clash with a radio or relay pin is caught at
+      // the reboot after the restore (StatusLed::_resolve).
       if(!this->atRecordEnd()) {
         int8_t pin = this->readInt8(-1);
         settings.ledPin = (pin < -1 || pin > 48) ? -1 : pin;
@@ -946,12 +917,12 @@ bool ShadeConfigFile::readSettingsRecord() {
         if(hex) strlcpy(settings.ledColorActivity, color, sizeof(settings.ledColorActivity));
       }
       if(!this->atRecordEnd()) settings.ledRfBlink = this->readBool(false);
-      // Ancien identifiant de pack d'icônes, fonction retirée : lu pour garder l'alignement.
+      // Unused slot (former icon pack id), read to keep the alignment.
       if(!this->atRecordEnd()) { char skip[33]; this->readVarString(skip, sizeof(skip)); }
       if(!this->atRecordEnd()) settings.dashCompact = this->readUInt8(0) & 0x03;
     }
-    // Taille annoncée trop courte de v2.5.1 à v2.6.1 : ne drainer que si la fin de ligne n'est
-    // pas déjà lue, sinon l'enregistrement réseau est avalé et la radio jamais relue.
+    // v2.5.1 to v2.6.1 declare a size that is too short: drain only if the record end was not read
+    // yet, or the network record is swallowed and the radio never read.
     if(!this->atRecordEnd()) {
       DBG_PRINTLN("Reading to end of settings record");
       this->seekChar(CFG_REC_END);
@@ -960,7 +931,7 @@ bool ShadeConfigFile::readSettingsRecord() {
   return true;
 }
 bool ShadeConfigFile::readGroupRecord(SomfyGroup *group) {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // LOCAL instance, see the invariant in ConfigSettings.h
   pref.begin("ShadeCodes");
   uint32_t startPos = this->file.position();
   group->setGroupId(this->readUInt8(255));
@@ -986,9 +957,9 @@ bool ShadeConfigFile::readGroupRecord(SomfyGroup *group) {
   if(this->header.version >= 18) group->flipCommands = this->readBool(false);
   if(this->header.version >= 19) group->roomId = this->readUInt8(0);
   if(this->header.version >= 24) group->lastRollingCode = this->readUInt16(0);
-  // Lu ici, à la place exacte qu'occupe l'écriture : le bloc NVS qui suit ne touche pas au fichier.
+  // Read here, at the exact place it is written: the NVS block below does not touch the file.
   if(this->header.version >= 27) group->ledFeedback = this->readBool(false);
-  // Absent d'un enregistrement plus ancien : vidé, sinon une restauration garderait le choix courant.
+  // Missing from older records: cleared, or a restore would keep the current value.
   if(this->header.version >= 27 && this->header.groupRecordSize >= 239) this->readString(group->remoteModel, sizeof(group->remoteModel));
   else group->remoteModel[0] = '\0';
   if(group->getRemoteAddress() != 0)
@@ -1034,7 +1005,7 @@ static void cfgFavDecode(SomfyShade *shade, const char *in) {
   }
 }
 bool ShadeConfigFile::readShadeRecord(SomfyShade *shade) {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // LOCAL instance, see the invariant in ConfigSettings.h
   pref.begin("ShadeCodes");
   uint32_t startPos = this->file.position();
   shade->setShadeId(this->readUInt8(255));
@@ -1050,14 +1021,13 @@ bool ShadeConfigFile::readShadeRecord(SomfyShade *shade) {
   if(this->header.version > 1) shade->bitLength = this->readUInt8(56);
   shade->upTime = this->readUInt32(shade->upTime);
   shade->downTime = this->readUInt32(shade->downTime);
-  // Slot legacy (< v26) : une seule durée de tilt. Sert de valeur de départ pour les deux sens
-  // tant que les champs v26 (lus plus bas) ne l'ont pas remplacée.
+  // Legacy slot (< v26): a single tilt time, used for both directions until the v26 fields below
+  // replace it.
   uint32_t legacyTiltTime = this->readUInt32(shade->tiltTimeDown);
   shade->tiltTimeUp = legacyTiltTime;
   shade->tiltTimeDown = legacyTiltTime;
   if(this->header.version > 5) shade->stepSize = this->readUInt16(100);
-  // Un enregistrement plus court ne porte pas toutes les places : sans cette remise à zéro,
-  // une restauration garderait celles de l'objet en mémoire.
+  // A shorter record lacks some slots: without this reset a restore would keep the in-memory ones.
   for(uint8_t j = 0; j < SOMFY_MAX_LINKED_REMOTES; j++) shade->linkedRemotes[j] = SomfyLinkedRemote();
   for(uint8_t j = 0; j < SOMFY_LEGACY_LINKED_REMOTES; j++) {
     shade->linkedRemotes[j].setRemoteAddress(this->readUInt32(0));
@@ -1110,7 +1080,7 @@ bool ShadeConfigFile::readShadeRecord(SomfyShade *shade) {
   if(this->header.version >= 19) shade->roomId = this->readUInt8(0);
   if(this->header.version >= 27) {
     shade->ledFeedback = this->readBool(false);
-    // Calibration séparée montée/descente : écrase la valeur unique lue plus haut.
+    // Separate up/down calibration: overrides the single value read above.
     shade->tiltTimeUp = this->readUInt32(shade->tiltTimeUp);
     shade->tiltTimeDown = this->readUInt32(shade->tiltTimeDown);
     shade->tiltFirstOnOpen = this->readBool(shade->tiltFirstOnOpen);
@@ -1120,11 +1090,11 @@ bool ShadeConfigFile::readShadeRecord(SomfyShade *shade) {
     shade->outputMode = static_cast<switch_output_t>(this->readUInt8(static_cast<uint8_t>(switch_output_t::latching)));
     shade->pulseTime = this->readUInt16(shade->pulseTime);
     shade->stateVocab = static_cast<switch_vocab_t>(this->readUInt8(static_cast<uint8_t>(switch_vocab_t::onOff)));
-    // Gardé par la taille et non par la version : un enregistrement de 352 octets s'arrête à
-    // stateVocab, lire un champ de plus mordrait sur l'enregistrement suivant.
+    // Guarded by size, not version: a 352-byte record ends at stateVocab, reading one more field
+    // would bite into the next record.
     if(this->header.shadeRecordSize >= 356) shade->setupSteps = this->readUInt8(0);
-    // Places 8..15, même garde par la taille. Boucle partant de 0 et à accolades : c'est la seule
-    // forme que check_config_layout.py sait déplier.
+    // Slots 8..15, same size guard. Loop from 0 with braces: the only form
+    // check_config_layout.py can unroll.
     if(this->header.shadeRecordSize >= 444) {
       for(uint8_t j = 0; j < SOMFY_EXTRA_LINKED_REMOTES; j++) {
         shade->linkedRemotes[SOMFY_LEGACY_LINKED_REMOTES + j].setRemoteAddress(this->readUInt32(0));
@@ -1173,7 +1143,6 @@ bool ShadeConfigFile::loadFile(SomfyShadeController *s, const char *filename) {
     }
   }
   
-  // We should be valid so start reading.
   for(uint8_t i = 0; i < this->header.shadeRecords; i++) {
     this->readShadeRecord(&s->shades[i]);
   }
@@ -1296,9 +1265,8 @@ bool ShadeConfigFile::writeShadeRecord(SomfyShade *shade) {
   this->writeBool(shade->tiltFirstOnClose);
   this->writeUInt32(shade->slackUp);
   this->writeUInt32(shade->slackDown);
-  // Mode de sortie et vocabulaire d'état des interrupteurs. Rejoignent le bloc 27 existant plutôt
-  // que de créer un palier : rien n'a jamais été distribué en 27 (26 est la v2.6.2) -- il n'y a
-  // donc aucune frontière de compat entre les champs de ce bloc. Le token de fin migre sur le dernier champ écrit.
+  // v3 fields go to the version-27 block rather than a new version: 27 was never released (26 is
+  // v2.6.2), so there is no compat boundary inside it. The record-end token moves to the last field.
   this->writeUInt8(static_cast<uint8_t>(shade->outputMode));
   this->writeUInt16(shade->pulseTime);
   this->writeUInt8(static_cast<uint8_t>(shade->stateVocab));
@@ -1384,7 +1352,7 @@ bool ScheduleConfigFile::loadFile(ScheduleController *s, const char *filename) {
   uint8_t version = this->readUInt8(0);
   uint16_t recSize = this->readUInt16(0);
   uint8_t recCount = this->readUInt8(0);
-  // 60 = taille du premier format (dayMask..enabled) : en dessous, l'en-tête n'est pas le nôtre.
+  // 60 = size of the first format (dayMask..enabled): below that the header is not ours.
   if(version < 1 || recSize < 60) { this->end(); return false; }
   for(uint8_t i = 0; i < recCount && i < SOMFY_MAX_SCHEDULES; i++) {
     this->readScheduleRecord(&s->schedules[i]);
@@ -1435,8 +1403,8 @@ bool ShadeConfigFile::readScheduleBlock() {
   DBG_PRINTF("Restored %u schedule(s)\n", (unsigned)count);
   return true;
 }
-// Même en-tête que le bloc plannings (version, taille, nombre : 14 octets) ; on enjambe ensuite
-// la ligne de chaque planning par son délimiteur, pas par la taille annoncée.
+// Same header as the schedules block (version, size, count: 14 bytes); each schedule line is
+// then skipped by its delimiter, not by the declared size.
 bool ShadeConfigFile::skipScheduleBlock() {
   uint32_t pos = this->file.position();
   if(this->file.size() < pos + 14) return true;
@@ -1452,10 +1420,9 @@ bool ShadeConfigFile::skipScheduleBlock() {
   }
   return true;
 }
-// Bloc autonome ajouté EN FIN de fichier plutôt que deux champs de plus dans l'en-tête : la
-// longueur d'en-tête (SHADE_HDR_SIZE) et le contrôle de position de validate() restent intacts,
-// et un lecteur qui ne connaît pas le bloc s'arrête simplement avant lui. Dans shades.cfg il suit
-// l'enregistrement des répéteurs ; dans un .backup, le bloc plannings.
+// Standalone block at the END of the file rather than header fields: SHADE_HDR_SIZE and the
+// validate() position check stay intact, and a reader unaware of it stops before it. In shades.cfg
+// it follows the repeater record; in a positional backup, the schedules block.
 bool ShadeConfigFile::writeListenerBlock(SomfyShadeController *s) {
   this->writeUInt8(LISTENER_HDR_VER);
   this->writeUInt16(LISTENER_REC_SIZE);
@@ -1468,9 +1435,8 @@ bool ShadeConfigFile::writeListenerBlock(SomfyShadeController *s) {
   }
   return true;
 }
-// `restoring` à faux (chargement de shades.cfg) : le fichier fait foi, un bloc absent donne une
-// liste vide. À vrai (restauration) : une sauvegarde antérieure à la fonction n'a pas de bloc, et
-// la liste de l'appareil est alors conservée plutôt qu'effacée sans raison.
+// `restoring` false (loading shades.cfg): the file wins, a missing block means an empty list.
+// True (restore): an older backup has no block, and the device list is kept.
 bool ShadeConfigFile::readListenerBlock(SomfyShadeController *s, bool restoring) {
   uint32_t pos = this->file.position();
   bool present = false;
@@ -1494,8 +1460,7 @@ bool ShadeConfigFile::readListenerBlock(SomfyShadeController *s, bool restoring)
     Serial.println("[CFG] backup has no listened-remotes block -- device list kept");
     return true;
   }
-  // linkListener() ci-dessous marque la config à réécrire : inutile au simple chargement, où l'on
-  // relit justement ce qui est sur la Flash.
+  // linkListener() marks the config dirty: pointless on a plain load of what is already in flash.
   bool wasDirty = s->isDirty;
   for(uint8_t i = 0; i < SOMFY_MAX_LISTENERS; i++) s->listeners[i] = somfy_listener_t();
   for(uint8_t i = 0; i < count; i++) {
@@ -1504,8 +1469,8 @@ bool ShadeConfigFile::readListenerBlock(SomfyShadeController *s, bool restoring)
     char name[sizeof(somfy_listener_t::name)];
     this->readString(name, sizeof(name));
     if(this->file.position() != startPos + recSize) this->seekChar(CFG_REC_END);
-    // Passe par linkListener() pour que les refus (doublon, répéteur, adresse propre d'un
-    // équipement) s'appliquent aussi à un fichier forgé ou à une sauvegarde d'un autre boîtier.
+    // Through linkListener() so its rejections (duplicate, repeater, a device's own address) also
+    // apply to a forged file or a backup from another device.
     if(address != 0) s->linkListener(address, name);
   }
   s->isDirty = restoring ? true : wasDirty;
@@ -1527,9 +1492,8 @@ bool ShadeConfigFile::skipListenerBlock() {
   }
   return true;
 }
-// Noms des répéteurs : bloc à part, après celui des télécommandes écoutées, plutôt qu'un champ
-// de plus dans l'enregistrement des répéteurs (taille fixe, relu par les versions antérieures).
-// Seuls les répéteurs nommés y figurent ; le nom est rattaché par l'adresse, pas par le rang.
+// Repeater names: separate block after the listened remotes, not a field in the fixed-size
+// repeater record. Only named repeaters are written; names match by address, not by index.
 bool ShadeConfigFile::writeRepeaterNameBlock(SomfyShadeController *s) {
   uint8_t count = 0;
   for(uint8_t i = 0; i < SOMFY_MAX_REPEATERS; i++)
@@ -1544,9 +1508,8 @@ bool ShadeConfigFile::writeRepeaterNameBlock(SomfyShadeController *s) {
   }
   return true;
 }
-// Noms des télécommandes liées : dernier bloc, même forme que celui des répéteurs. Un firmware
-// antérieur s'arrête avant et ne le lit pas. Pas relu par restoreFile() : les sauvegardes
-// positionnelles (générations 25 à 27) n'en ont pas, et un bloc précédent sauté le décalerait.
+// Linked remote names: last block, same shape as the repeater names. Not read by restoreFile():
+// positional backups (generations 25 to 27) lack it, and a skipped earlier block would shift it.
 bool ShadeConfigFile::writeRemoteNameBlock(SomfyShadeController *s) {
   uint8_t count = 0;
   for(uint8_t i = 0; i < SOMFY_MAX_REMOTE_NAMES; i++)
@@ -1608,7 +1571,7 @@ bool ShadeConfigFile::readRepeaterNameBlock(SomfyShadeController *s) {
     if(this->file.position() != startPos + recSize) this->seekChar(CFG_REC_END);
     s->renameRepeater(address, name);
   }
-  // Restauration : opts.repeaters a déjà marqué la config à réécrire ; au chargement, rien à écrire.
+  // On restore, opts.repeaters already marked the config dirty; on load there is nothing to write.
   s->isDirty = wasDirty;
   return true;
 }

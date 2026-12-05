@@ -9,12 +9,9 @@
 #include "Somfy.h"
 #include "../JsonHelpers.h"
 
-// Sérialisation JSON du modèle de domaine (SomfyShade/SomfyRoom/SomfyGroup/SomfyRemote/
-// SomfyLinkedRemote/SomfyShadeController) pour l'API REST et les sockets -- validateJSON/
-// fromJSON pour les requêtes entrantes, toJSON*/toJSONRef pour les réponses. La sérialisation du
-// transceiver radio (Transceiver/transceiver_config_t) reste dans SomfyRadioDriver.cpp : elle est
-// intimement liée à sa configuration matérielle plutôt qu'au modèle de domaine ici.
-// Extrait de Somfy.cpp.
+// JSON serialization of the domain model for the REST API and sockets: validateJSON/fromJSON for
+// requests, toJSON*/toJSONRef for responses. The transceiver's own serialization lives in
+// SomfyRadioDriver.cpp, next to its hardware config.
 
 extern SomfyShadeController somfy;
 extern ConfigSettings settings;
@@ -22,12 +19,12 @@ extern ConfigSettings settings;
 int8_t SomfyShade::validateJSON(JsonObject &obj) {
   int8_t ret = 0;
   shade_types type = this->shadeType;
-  // Unicité de l'ID radio : processFrame() diffuse chaque trame à TOUS les équipements et chacun
-  // agit dès que l'adresse correspond. Un doublon fait répondre les deux à la même commande, et
-  // Toggle/Stop/drycontact2 posent p_target() sans la garde `!internal` -- relais fantôme.
+  // Radio address uniqueness: processFrame() broadcasts each frame to ALL devices and each acts as
+  // soon as the address matches. A duplicate makes both answer the same command, and
+  // Toggle/Stop/drycontact2 set p_target() without the `!internal` guard -- a ghost relay.
   if(obj.containsKey("remoteAddress")) {
     uint32_t addr = obj["remoteAddress"].as<uint32_t>();
-    // 24 bits sur l'air (encodeFrame masque) : 0x1123456 passait l'unicité et émettait 0x123456.
+    // 24 bits on air (encodeFrame masks): 0x1123456 would pass the uniqueness check and send 0x123456.
     if(addr == 0 || addr > 0xFFFFFF) return -15;
     if(somfy.isRemoteAddressInUse(addr, this->getShadeId(), 255)) ret = -14;
   }
@@ -62,8 +59,8 @@ int8_t SomfyShade::validateJSON(JsonObject &obj) {
     }
   }
   {
-    // Le proto EFFECTIF après la requête, clé présente ou non : sans « proto », un /saveShade qui ne
-    // changeait que gpioUp sur un équipement déjà relais appliquait la broche sans aucun contrôle.
+    // The EFFECTIVE proto after the request, key present or not: a /saveShade changing only gpioUp
+    // on a device already in relay mode must still be checked.
     radio_proto proto = obj.containsKey("proto") ? toRadioProto(obj["proto"].as<uint8_t>()) : this->proto;
     if(proto == radio_proto::GP_Relay || proto == radio_proto::GP_Remote) {
       // Check to see if we are using the up and or down
@@ -76,10 +73,9 @@ int8_t SomfyShade::validateJSON(JsonObject &obj) {
         && proto == radio_proto::GP_Remote)) upPin = myPin = 255;
       else if(type == shade_types::drycontact2) myPin = 255;
       if(proto == radio_proto::GP_Relay) myPin = 255;
-      // Validité INTRINSÈQUE de la broche, avant toute question de collision : ce contrôle n'existait
-      // pas. fromJSON() enchaînait directement sur pinMode(gpioUp, OUTPUT) puis digitalWrite() à
-      // chaque tour de loop() -- avec un numéro arbitraire venu du réseau. Les broches 6-11 pilotent
-      // le flash SPI interne : y écrire plante l'appareil immédiatement. Cf. isUsableOutputPin().
+      // INTRINSIC pin validity, before any collision check: fromJSON() leads to pinMode(OUTPUT) and
+      // a digitalWrite() on every loop() pass with a number from the network. Pins 6-11 drive the
+      // internal SPI flash: writing them crashes the device at once. See isUsableOutputPin().
       if((upPin != 255 && !isUsableOutputPin(upPin)) ||
         (downPin != 255 && !isUsableOutputPin(downPin)) ||
         (myPin != 255 && !isUsableOutputPin(myPin)))
@@ -91,9 +87,7 @@ int8_t SomfyShade::validateJSON(JsonObject &obj) {
           ret = -10;
       }
       if(ret == 0 && (settings.connType == conn_types_t::ethernet || settings.connType == conn_types_t::ethernetpref)) {
-        // Les deux dernières lignes testaient le TRANSCEIVER (déjà fait juste au-dessus) au lieu de
-        // l'Ethernet : sur un boîtier BOX-ETH, un relais d'équipement pouvait s'approprier MDC/MDIO/PWR
-        // et couper le réseau sans qu'aucune validation ne s'y oppose.
+        // Otherwise a device relay could take MDC/MDIO/PWR on an Ethernet board and cut the network.
         if((upPin != 255 && settings.Ethernet.usesPin(upPin)) ||
           (downPin != 255 && settings.Ethernet.usesPin(downPin)) ||
           (myPin != 255 && settings.Ethernet.usesPin(myPin)))
@@ -116,9 +110,8 @@ int8_t SomfyShade::validateJSON(JsonObject &obj) {
   return ret;
 }
 int8_t SomfyShade::fromJSON(JsonObject &obj) {
-  // Capturé avant validateJSON() : sa branche shadeType numérique (ci-dessus) mute déjà
-  // this->shadeType comme effet de bord -- lire l'ancienne valeur plus tard serait trop tard pour
-  // la comparaison faite après le bloc shadeType plus bas.
+  // Captured before validateJSON(): its numeric shadeType branch (above) already mutates
+  // this->shadeType as a side effect, too early for the comparison after the shadeType block below.
   shade_types oldType = this->shadeType;
   int8_t err = this->validateJSON(obj);
   if(err == 0) {
@@ -129,14 +122,14 @@ int8_t SomfyShade::fromJSON(JsonObject &obj) {
     if(obj.containsKey("remoteAddress")) this->setRemoteAddress(obj["remoteAddress"]);
     jget(obj, "tiltTimeUp", this->tiltTimeUp);
     jget(obj, "tiltTimeDown", this->tiltTimeDown);
-    // Zone morte de translation (issue #40). Absents d'une requête = inchangés, comme tout le
-    // reste ici : un client qui n'en a pas connaissance ne les remet pas à 0 par omission.
+    // Travel dead zone. Absent from a request = unchanged, like everything here: a client unaware
+    // of them does not reset them to 0 by omission.
     jget(obj, "slackUp", this->slackUp);
     jget(obj, "slackDown", this->slackDown);
     jget(obj, "upMidTime", this->upMidTime);
     jget(obj, "downMidTime", this->downMidTime);
-    // Interrupteurs. Bornés à l'écriture plutôt que fait confiance à l'appelant : ces deux champs
-    // sont exposés en REST et en MQTT, donc atteignables par autre chose que notre interface.
+    // Switches. Clamped on write rather than trusting the caller: these fields are exposed over REST
+    // and MQTT, so reachable by more than our UI.
     if(obj.containsKey("outputMode")) {
       uint8_t v = obj["outputMode"];
       this->outputMode = (v == static_cast<uint8_t>(switch_output_t::pulse)) ? switch_output_t::pulse : switch_output_t::latching;
@@ -153,15 +146,13 @@ int8_t SomfyShade::fromJSON(JsonObject &obj) {
     jget(obj, "tiltFirstOnOpen", this->tiltFirstOnOpen);
     jget(obj, "tiltFirstOnClose", this->tiltFirstOnClose);
     jget(obj, "stepSize", this->stepSize);
-    // Correspondance INVERSÉE jusqu'ici : `hasTilt: true` produisait tilt_types::none. Le sens
-    // attendu est celui qu'écrit SomfyShade::save() (`putBool("hasTilt", tiltType != none)`),
-    // donc true = l'équipement A une inclinaison. Un client REST obtenait exactement le contraire de
-    // ce qu'il demandait. (Le même défaut existe dans SomfyShade::load(), sous #ifdef USE_NVS --
-    // macro définie nulle part dans le projet, donc code mort : laissé tel quel.)
+    // true = the device HAS tilt, the meaning SomfyShade::save() writes
+    // (`putBool("hasTilt", tiltType != none)`). SomfyShade::load() reads it inverted, but it sits under
+    // #ifdef USE_NVS, a macro defined nowhere: dead code, left as is.
     if(obj.containsKey("hasTilt")) this->tiltType = static_cast<bool>(obj["hasTilt"]) ? tilt_types::tiltmotor : tilt_types::none;
-    // Seules valeurs que le codec sait produire (0 = "hériter du transceiver", cf.
-    // SomfyRemote::sendCommand). Toute autre valeur faisait lire `frame[i / 8]` au-delà du
-    // `byte frm[10]` de l'appelant dans Transceiver::sendFrame().
+    // The only values the codec can produce (0 = "inherit from the transceiver", see
+    // SomfyRemote::sendCommand). Any other value would make Transceiver::sendFrame() read
+    // `frame[i / 8]` beyond the caller's `byte frm[10]`.
     if(obj.containsKey("bitLength")) {
       uint8_t bl = obj["bitLength"].as<uint8_t>();
       if(bl == 0 || bl == 56 || bl == 80) this->bitLength = bl;
@@ -205,29 +196,18 @@ int8_t SomfyShade::fromJSON(JsonObject &obj) {
         this->shadeType = toShadeType(obj["shadeType"].as<uint8_t>());
       }
     }
-    // Un changement de type d'équipement change ses capacités (lift/tilt) -- les temps mesurés
-    // pour l'ancien type (via l'assistant de calibration ou saisis à la main) n'ont alors plus de
-    // sens et pourraient produire un comportement incohérent (ex. un ancien temps de tilt réutilisé
-    // sur un type qui n'a plus de tilt) s'ils restaient appliqués tels quels au nouveau type.
-    // Reset systématique dès que le type change effectivement -- y compris si la même requête
-    // transportait aussi d'anciennes valeurs de temps (cf. saveShade() côté client, qui renvoie
-    // toujours upTime/downTime/tiltTimeUp/tiltTimeDown même masqués/inchangés) : un changement de
-    // type volontaire justifie de toute façon une recalibration, donc pas d'exception à faire pour
-    // ce cas plutôt qu'un autre.
-    // Valeurs par défaut (pas 0) : mêmes littéraux que SomfyShade::clear()/les initialiseurs de
-    // membres dans Somfy.h -- 0 casserait le calcul de position (divisions dans SomfyPositioning.cpp/
-    // SomfyDispatch.cpp, gardées par des `if(...Time == 0) return`) et bloquerait la validation du
-    // formulaire d'édition manuel (bornes >= 1 dans saveShade() côté client), qui n'a aucune raison
-    // de refuser un enregistrement sans rapport (ex. renommer l'équipement) simplement parce que son
-    // type a changé plus tôt.
+    // A type change changes the device's capabilities (lift/tilt): times measured for the old type
+    // no longer make sense. Reset whenever the type actually changes, even if the same request also
+    // carries old times (the UI's saveShade() always sends upTime/downTime/tiltTimeUp/tiltTimeDown):
+    // a deliberate type change calls for a recalibration anyway.
+    // Defaults, not 0: same literals as the member initializers in Somfy.h. 0 would break position
+    // computing (guarded by `if(...Time == 0) return`) and fail the UI's edit form bounds (>= 1).
     if(obj.containsKey("shadeType") && this->shadeType != oldType) {
       this->upTime = 10000;
       this->downTime = 10000;
       this->tiltTimeUp = 7000;
       this->tiltTimeDown = 7000;
-      // Zone morte : même raisonnement que les temps ci-dessus -- mesurée sur l'ancien type, elle
-      // n'a plus de sens sur le nouveau. 0 (et non une constante) parce que c'est ici la valeur
-      // neutre, pas un réglage d'usine à retrouver : elle ne casse aucun calcul.
+      // Dead zone: same reasoning. 0 here is the neutral value and breaks no computation.
       this->slackUp = 0;
       this->slackDown = 0;
       this->upMidTime = 0;
@@ -259,10 +239,8 @@ int8_t SomfyShade::fromJSON(JsonObject &obj) {
       JsonArray arr = obj["linkedAddresses"];
       uint8_t i = 0;
       for(uint32_t addr : arr) {
-        // Borne indispensable : sans elle, un tableau JSON plus long que SOMFY_MAX_LINKED_REMOTES
-        // écrit hors de ce tableau de PILE (28 octets) -- adresse de retour comprise. Le corps est
-        // plafonné à 8 Ko et parsé dans un document de 1 Ko, ce qui laisse largement la place à une
-        // soixantaine d'entiers : le débordement était directement atteignable depuis /saveShade.
+        // Required bound: a JSON array longer than SOMFY_MAX_LINKED_REMOTES would write past this
+        // STACK array, return address included. Directly reachable from /saveShade.
         if(i >= SOMFY_MAX_LINKED_REMOTES) break;
         linkedAddresses[i++] = addr;
       }
@@ -271,8 +249,8 @@ int8_t SomfyShade::fromJSON(JsonObject &obj) {
       }
     }
     jget(obj, "flags", this->flags);
-    // Broches AVANT le protocole : setGPIOs() (loopTask) ne doit jamais voir GP avec les broches de
-    // l'ancien occupant de l'emplacement. Validées par validateJSON() ci-dessus.
+    // Pins BEFORE the protocol: setGPIOs() (loopTask) must never see GP with the pins of the slot's
+    // previous occupant. Validated by validateJSON() above.
     radio_proto proto = obj.containsKey("proto") ? toRadioProto(obj["proto"].as<uint8_t>()) : this->proto;
     if(proto == radio_proto::GP_Remote || proto == radio_proto::GP_Relay) {
       jget(obj, "gpioUp", this->gpioUp);
@@ -289,23 +267,18 @@ void SomfyShade::toJSONRef(JsonFormatter &json, bool secrets) {
   json.addElem("shadeId", this->getShadeId());
   json.addElem("roomId", this->roomId);
   json.addElem("name", this->name);
-  // Même masquage que toJSON : ce format allégé sert les `linkedShades` d'un groupe, donc il passe
-  // lui aussi par le document de découverte. L'oublier ici aurait laissé fuir par la bande
-  // exactement ce qu'on retire ailleurs.
+  // Same masking as toJSON: this light format serves a group's `linkedShades`, so it also goes
+  // through the discovery document.
   json.addElem("remoteAddress", secrets ? (uint32_t)this->m_remoteAddress : (uint32_t)0);
   json.addElem("paired", this->paired);
   json.addElem("shadeType", static_cast<uint8_t>(this->shadeType));
   json.addElem("flipCommands", this->flipCommands);
-  // Copier-coller : ce champ renvoyait flipCommands. toJSONRef() alimente /shadeCommand,
-  // /tiltCommand, /repeatCommand, /groupOptions et les fiches d'équipements d'un groupe -- et le
-  // front-end lit data-flipposition pour orienter les icônes.
   json.addElem("flipPosition", this->flipPosition);
   json.addElem("bitLength", this->bitLength);
   json.addElem("proto", static_cast<uint8_t>(this->proto));
   json.addElem("flags", this->flags);
   json.addElem("sunSensor", this->hasSunSensor());
   json.addElem("repeats", this->repeats);
-  //SomfyRemote::toJSON(json);
 }
 
 void SomfyShade::toJSON(JsonFormatter &json) { this->toJSON(json, true); }
@@ -365,11 +338,9 @@ void SomfyShade::toJSON(JsonFormatter &json, bool secrets) {
   json.addElem("simMy", this->simMy());
   json.addElem("lastSentAgo", this->lastSent.ago());
   json.addElem("lastSentCmd", translateSomfyCommand(this->lastSent.cmd));
-  // Chaque télécommande liée porte elle aussi une adresse ET un code tournant (cf.
-  // SomfyRemote::toJSON) : masqué, le tableau reste PRÉSENT mais vide. On ne retire jamais une clé
-  // ni ne change la forme du JSON -- un client tiers qui lit `remoteAddress` ou itère
-  // `linkedRemotes` continue de trouver ce qu'il attend, simplement neutralisé. 0 est d'ailleurs
-  // déjà la sentinelle « pas d'adresse » ailleurs dans ce fichier.
+  // Each linked remote also carries an address AND a rolling code: masked, the array stays PRESENT
+  // but empty. Never remove a key or change the JSON shape: third-party clients reading
+  // `remoteAddress` or iterating `linkedRemotes` still find what they expect, neutralized.
   json.beginArray("linkedRemotes");
   {
     for(uint8_t i = 0; secrets && i < SOMFY_MAX_LINKED_REMOTES; i++) {
@@ -396,8 +367,8 @@ void SomfyRoom::toJSON(JsonFormatter &json) {
 }
 
 int8_t SomfyGroup::validateJSON(JsonObject &obj) {
-  // Même domaine et même code que SomfyShade::validateJSON : un équipement qui partage l'ID d'un
-  // groupe prend chacune de ses commandes, en double s'il en est membre.
+  // Same range and code as SomfyShade::validateJSON: a device sharing a group's address takes each
+  // of its commands, twice if it is a member.
   if(obj.containsKey("remoteAddress")) {
     uint32_t addr = obj["remoteAddress"].as<uint32_t>();
     if(addr == 0 || addr > 0xFFFFFF) return -15;
@@ -411,12 +382,9 @@ int8_t SomfyGroup::fromJSON(JsonObject &obj) {
   jgetStr(obj, "name", this->name, sizeof(this->name));
   jget(obj, "roomId", this->roomId);
   if(obj.containsKey("remoteAddress")) this->setRemoteAddress(obj["remoteAddress"]);
-  // Même validation que SomfyShade::fromJSON plus haut, nécessaire ici aussi : `bitLength` finit en
-  // argument de Transceiver::sendFrame(), dont la boucle d'émission indexe `frame[i/8]` jusqu'à
-  // `bitLength` bits sur un tampon de 10 octets appartenant à l'appelant. Sans elle, une valeur de
-  // 200 acceptée par /saveGroup lirait jusqu'à frm[24] -- au-delà du tableau -- et émettrait ces
-  // octets de pile par radio. 0 reste accepté : c'est la sentinelle « prendre le défaut du
-  // transceiver », gérée par sendCommand() et repeatFrame().
+  // Same check as SomfyShade::fromJSON: `bitLength` ends up in Transceiver::sendFrame(), whose loop
+  // reads `frame[i/8]` up to `bitLength` bits from the caller's 10-byte buffer; 200 would read up to
+  // frm[24] and transmit stack bytes. 0 = "use the transceiver default" (sendCommand, repeatFrame).
   if(obj.containsKey("bitLength")) {
     uint8_t bl = obj["bitLength"].as<uint8_t>();
     if(bl == 0 || bl == 56 || bl == 80) this->bitLength = bl;
@@ -426,29 +394,22 @@ int8_t SomfyGroup::fromJSON(JsonObject &obj) {
   jget(obj, "ledFeedback", this->ledFeedback);
   if(obj.containsKey("remoteModel")) this->setRemoteModel(obj["remoteModel"] | "");
 
-  //if(obj.containsKey("sunSensor")) this->hasSunSensor() = obj["sunSensor"];  This is calculated
+  // sunSensor is not read: a group's flags are computed from its devices.
   if(obj.containsKey("repeats")) this->repeats = max(obj["repeats"].as<uint8_t>(), (uint8_t)1);
   if(obj.containsKey("linkedShades")) {
-    // Ce bloc remplissait un tableau LOCAL qui mourait en fin de portée : la composition d'un
-    // groupe envoyée à /addGroup ou /saveGroup était donc silencieusement ignorée. L'interface ne
-    // s'en apercevait pas (elle passe par /linkToGroup et /unlinkFromGroup), mais tout client REST
-    // croyait avoir configuré un groupe qui restait vide.
-    //
-    // Deux formes acceptées, parce que toJSON() et l'API ne parlent pas le même dialecte : la
-    // sérialisation sortante émet un tableau d'OBJETS (shade->toJSONRef), alors qu'un client qui
-    // écrit à la main envoie naturellement un tableau d'IDS. Un GET suivi d'un PUT du même document
-    // aurait sinon vidé le groupe, chaque objet étant converti en 0.
+    // Two accepted forms: toJSON() emits an array of OBJECTS (shade->toJSONRef), while a hand-written
+    // client sends an array of IDS. Otherwise a GET then PUT of the same document would empty the
+    // group, each object converting to 0. The UI itself uses /linkToGroup and /unlinkFromGroup.
     uint8_t linkedShades[SOMFY_MAX_GROUPED_SHADES];
     memset(linkedShades, 0x00, sizeof(linkedShades));
     JsonArray arr = obj["linkedShades"];
     uint8_t i = 0;
     for(JsonVariant v : arr) {
-      // Même borne que pour linkedAddresses ci-dessus : tableau de pile, débordement direct.
+      // Same bound as linkedAddresses above: stack array, direct overflow.
       if(i >= SOMFY_MAX_GROUPED_SHADES) break;
       uint8_t shadeId = v.is<JsonObject>() ? v["shadeId"].as<uint8_t>() : v.as<uint8_t>();
-      // 0 = sentinelle "emplacement libre" et 255 = "équipement inexistant" : ni l'un ni l'autre n'a sa
-      // place dans la liste. On écarte aussi les ids qui ne correspondent à aucun équipement, sans quoi
-      // sendCommand()/emitState() itéreraient sur des références orphelines.
+      // 0 = "free slot" and 255 = "no device" sentinels do not belong in the list. Ids matching no
+      // device are dropped too, or sendCommand()/emitState() would iterate over orphan references.
       if(shadeId == 0 || shadeId == 255 || !somfy.getShadeById(shadeId)) continue;
       linkedShades[i++] = shadeId;
     }
@@ -457,11 +418,9 @@ int8_t SomfyGroup::fromJSON(JsonObject &obj) {
   return 0;
 }
 void SomfyGroup::toJSON(JsonFormatter &json) { this->toJSON(json, true); }
-// Scalaires du groupe SANS le tableau `linkedShades`. Séparé de toJSON() pour les émetteurs à
-// tampon borné : un groupe plein pèse ~6,9 Ko d'un seul tenant, soit plus du triple de
-// CHUNKED_ITEM_BUF, et se compose donc en-tête d'abord puis un équipement lié par élément
-// (cf. WebChunkedJson.h). toJSON() ci-dessous s'appuie sur la même fonction, pour que les deux
-// chemins ne puissent pas décrire des champs différents.
+// Group scalars WITHOUT the `linkedShades` array, for bounded-buffer emitters: a full group weighs
+// ~6.9 KB in one piece, over three times CHUNKED_ITEM_BUF, so it is sent header first, then one
+// linked device per item (see WebChunkedJson.h). toJSON() uses it too, so both paths stay in sync.
 void SomfyGroup::toJSONHead(JsonFormatter &json, bool secrets) {
   this->updateFlags();
   json.addElem("groupId", this->getGroupId());
@@ -547,9 +506,8 @@ void SomfyShadeController::toJSONRepeaterNames(JsonFormatter &json) {
     if(somfy.repeaters[i] != 0) json.addElem(somfy.repeaterNames[i]);
   }
 }
-// L'adresse d'une télécommande physique ne monte qu'au niveau CONFIG, comme celle des
-// télécommandes liées (cf. SomfyShade::toJSON). `linkedShadeId` nourrit l'avertissement de
-// l'interface : 255 = la télécommande ne commande aucun équipement du boîtier.
+// A physical remote's address is only sent at CONFIG level, like linked remotes' (see
+// SomfyShade::toJSON). `linkedShadeId` feeds the UI warning: 255 = the remote drives no device here.
 void SomfyShadeController::toJSONListener(JsonFormatter &json, somfy_listener_t *l, bool secrets) {
   json.addElem("address", secrets ? (uint32_t)l->address : (uint32_t)0);
   json.addElem("name", l->name);

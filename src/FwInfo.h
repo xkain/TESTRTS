@@ -7,35 +7,34 @@
 #include <atomic>
 #include "web/WResp.h"
 
-// Le boîtier ne télécharge plus rien : le navigateur ou Home Assistant lisent le catalogue des
-// versions sur le site Pages et envoient l'image à /updateFirmware. Il ne reste ici que ce que
-// ces relais doivent savoir du boîtier.
+// The device downloads nothing: the browser or Home Assistant reads the release catalog on the
+// Pages site and sends the image to /updateFirmware. This module only exposes what those relays
+// need to know about the device.
 
-// Verrou d'écriture du filesystem principal (ex git.lockFS) : posé par tout écrivain LittleFS
-// asynchrone -- /restore, /updateShadeConfig, /uploadLang -- et testé par les lecteurs. Cf. le
-// motif « verrouiller puis drainer » de Web::waitForFileReaders().
+// Write lock of the main filesystem: every async LittleFS writer
+// (/restore, /updateShadeConfig, /uploadLang) must set it itself; readers test it. See the
+// "lock then drain" pattern of Web::waitForFileReaders().
 extern std::atomic<bool> fsLocked;
 
 namespace FwInfo {
-  // Jeton de carte des noms d'asset (esp32, esp32wrover, esp32c6, esp32_BOX_eth...) : le relais
-  // s'en sert pour choisir l'image à envoyer.
+  // Board token of the asset names (esp32, esp32wrover, esp32c6, esp32_BOX_eth...): the relay
+  // uses it to pick the image to send.
   void boardToken(char *out, size_t len);
-  // Recopie le jeton dans la NVS (CFG/fwBoard) s'il a changé : le Mode installation, qui ne peut pas
-  // le recalculer (suffixe de boîtier fixé à la compilation), y lit le nom du fichier à proposer.
+  // Copies the token to NVS (CFG/fwBoard) when it changed: install mode cannot recompute it (box
+  // suffix fixed at compile time) and reads the file name to offer from there.
   void rememberBoard();
-  // Rend le Mode installation (partition factory) amorçable s'il est présent et intact. Faux sinon :
-  // le redémarrage tomberait sur une partition vide.
+  // Makes install mode (factory partition) bootable if present and intact. False otherwise: the
+  // reboot would land on an empty partition.
   bool selectInstallMode();
-  // Lit la partition install : image complète valide, et identifiant après FW_INSTALL_TAG. Appelée
-  // au démarrage et après /updateInstall ; toJSON() en publie le résultat.
+  // Reads the install partition: valid complete image, and the id after FW_INSTALL_TAG. Called at
+  // boot and after /updateInstall; toJSON() publishes the result.
   void inspectInstall();
   void toJSON(JsonFormatter &json);
-  // Événement socket fwStatus, à un client (num) ou à tous (255).
+  // fwStatus socket event, to one client (num) or to all (255).
   void emit(uint8_t num = 255);
-  // Retour arrière automatique : un firmware fraîchement installé démarre « à vérifier » et n'est
-  // validé qu'après FW_PROVEN_AFTER_MS de fonctionnement avec un accès possible (réseau ou point
-  // d'accès). Un redémarrage avant -- plantage, boucle de reset -- fait revenir le chargeur sur
-  // l'emplacement précédent. À appeler à chaque tour de loop().
+  // Automatic rollback: a freshly installed firmware boots "pending verify" and is only validated
+  // after FW_PROVEN_AFTER_MS running with access possible (network or AP). A reboot before that
+  // (crash, reset loop) makes the bootloader return to the previous slot. Call on every loop().
   void loopRollback(bool reachable);
 }
 #define FW_PROVEN_AFTER_MS 60000UL

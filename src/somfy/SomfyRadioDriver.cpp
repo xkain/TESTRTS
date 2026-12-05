@@ -7,8 +7,8 @@
 #include <ELECHOUSE_CC1101_SRC_DRV.h>
 #include <SPI.h>
 #include <esp_system.h>
-#include <esp_chip_info.h>   // esp_chip_info() -- n'arrive plus par esp_system.h en IDF 5
-#include <esp_arduino_version.h>   // ESP_ARDUINO_VERSION_MAJOR -- cf. le cas C6 ci-dessous
+#include <esp_chip_info.h>   // esp_chip_info(): not pulled in by esp_system.h on IDF 5
+#include <esp_arduino_version.h>   // ESP_ARDUINO_VERSION_MAJOR, see the C6 case below
 #include "ConfigSettings.h"
 #include "Utils.h"   // isUsableOutputPin()
 #include "Somfy.h"
@@ -17,20 +17,16 @@
 #include "StatusLed.h"
 #include "../JsonHelpers.h"
 
-// Pilote radio CC1101 : files d'attente TX/RX (somfy_tx_queue_t/somfy_rx_queue_t), décodage bas
-// niveau des impulsions dans l'ISR (Transceiver::handleReceive), configuration/application des
-// paramètres radio (transceiver_config_t) et boucle Transceiver::loop() qui pousse les trames
-// reçues vers SomfyShadeController::processFrame(). Extrait de Somfy.cpp : bloc quasi autonome
-// (aucune dépendance vers SomfyShade/SomfyGroup, hormis les appels sortants vers somfy.*), et le
-// seul endroit du projet où le timing microseconde est critique (handleReceive tourne en ISR
-// IRAM_ATTR ; ne pas y ajouter d'appel bloquant ou de digitalWrite hors de sa section dédiée).
+// CC1101 driver: TX/RX queues, pulse decoding in the ISR (Transceiver::handleReceive), radio
+// settings, and Transceiver::loop() feeding SomfyShadeController::processFrame(). The only place
+// where microsecond timing is critical: handleReceive runs as an IRAM_ATTR ISR, and sendFrame()
+// chains calibrated delays; add no blocking call or digitalWrite to either.
 
 extern SomfyShadeController somfy;
 extern SocketEmitter sockEmit;
 extern ConfigSettings settings;
-// Défini (sans static) dans Somfy.cpp, où SomfyRemote::sendCommand() l'utilise comme longueur de
-// trame par défaut quand this->bitLength vaut 0 ; transceiver_config_t::apply() ci-dessous le met
-// à jour à chaque changement de protocole (56/80 bits). État partagé entre les deux fichiers.
+// Defined in Somfy.cpp: default frame length when a remote's bitLength is 0. Updated by
+// transceiver_config_t::apply() on every protocol change (56/80 bits).
 extern uint8_t bit_length;
 
 uint8_t rxmode = 0;  // Indicates whether the radio is in receive mode.  Just to ensure there isn't more than one interrupt hooked.
@@ -69,8 +65,8 @@ static const uint32_t tempo_if_gap = 30415;  // Gap between frames
 static int16_t  bitMin = SYMBOL * TOLERANCE_MIN;
 static somfy_rx_t somfy_rx;
 static somfy_rx_queue_t rx_queue;
-// length et index[] sont lus-modifiés-écrits par l'ISR (handleReceive) ET par loopTask (pop) : sans
-// section critique, length restait > 0 avec tous les index à 255 et pop() rendait un tampon non lu.
+// length and index[] are read-modify-written by the ISR (handleReceive) AND loopTask (pop): without
+// a critical section length can stay > 0 with every index at 255, and pop() returns an unread buffer.
 static portMUX_TYPE g_rxQueueMux = portMUX_INITIALIZER_UNLOCKED;
 static somfy_tx_queue_t tx_queue;
 bool somfy_tx_queue_t::pop(somfy_tx_t *tx) {
@@ -148,12 +144,8 @@ static uint32_t g_lastTxEndUs = 0;
 
 void Transceiver::sendFrame(byte *frame, uint8_t sync, uint8_t bitLength) {
   if(!this->config.enabled) return;
-  // Dernière ligne de défense : la boucle d'émission plus bas indexe `frame[i / 8]`
-  // pour i allant jusqu'à bitLength, or TOUS les appelants passent un `byte frm[10]` -- soit
-  // exactement 80 bits. Une valeur supérieure lit la pile de l'appelant et la diffuse par radio.
-  // Les deux sources de bitLength sont désormais validées en amont (SomfyShade::fromJSON et
-  // SomfyGroup::fromJSON n'acceptent que 0, 56 ou 80), mais ce plafond ne dépend d'aucune d'elles :
-  // il protège aussi tout appelant futur, et le coût est d'une comparaison par trame.
+  // Last line of defence: every caller passes a `byte frm[10]` (80 bits). A larger bitLength would
+  // read the caller's stack and broadcast it over the air. Callers validate it too (0, 56 or 80).
   if(bitLength > 80) bitLength = 80;
   uint32_t pin = 1 << this->config.TXPin;
   if (sync == 2 || sync == 12) {  // Only with the first frame.  Repeats do not get a wakeup pulse.
@@ -161,18 +153,14 @@ void Transceiver::sendFrame(byte *frame, uint8_t sync, uint8_t bitLength) {
     // pulse it only sends an initial pulse.  There is no further delay after this.
 
     // Wake-up pulse
-    //Serial.printf("Sending wakeup pulse: %d\n", sync);
     REG_WRITE(GPIO_OUT_W1TS_REG, pin);
     delayMicroseconds(10920);
-    //delayMicroseconds(9415);
 
     // There is no silence after the wakeup pulse.  I tested this with Telis and no silence
     // was detected.  I suspect that for some battery powered shades the shade would go back
     // to sleep from the time of the initial pulse while the silence was occurring.
     REG_WRITE(GPIO_OUT_W1TC_REG, pin);
     delayMicroseconds(7357);
-    //delayMicroseconds(9565);
-    //delay(80);
   }
   // Depending on the bitness of the protocol we will be sending a different hwsync.
   // 56-bit 2 pulses for the first frame and 7 for the repeats
@@ -185,7 +173,6 @@ void Transceiver::sendFrame(byte *frame, uint8_t sync, uint8_t bitLength) {
   }
   // Software sync
   REG_WRITE(GPIO_OUT_W1TS_REG, pin);
-  //delayMicroseconds(4450); -- Initial timing.
   delayMicroseconds(4850);
   // Start 0
   REG_WRITE(GPIO_OUT_W1TC_REG, pin);
@@ -212,16 +199,13 @@ void Transceiver::sendFrame(byte *frame, uint8_t sync, uint8_t bitLength) {
   // motor that there are no more follow on bits.
   if(last_bit == 0) {
     REG_WRITE(GPIO_OUT_W1TS_REG, pin);
-    //delayMicroseconds(SYMBOL);
   }
 
-  // Inter-frame silence for 56-bit protocols are around 34ms.  However, an 80 bit protocol should
-  // reduce this by the transmission of SYMBOL * 24 or 15,360us
   REG_WRITE(GPIO_OUT_W1TC_REG, pin);
   g_lastTxEndUs = micros();
-  // Below are the original calculations for inter-frame silence.  However, when actually inspecting this from
-  // the remote it appears to be closer to 27500us.  The delayMicoseconds call cannot be called with
-  // values larger than 16383.
+  // Inter-frame silence measured on a real remote is close to 27500 us. delayMicroseconds() cannot
+  // take values above 16383, hence two halves. An 80-bit frame ends with no silence here:
+  // beginTransmit() enforces the floor before the next burst.
   if(bitLength != 80) {
     delayMicroseconds(TX_FRAME_SILENCE_US / 2);
     delayMicroseconds(TX_FRAME_SILENCE_US / 2);
@@ -232,10 +216,8 @@ void RECEIVE_ATTR Transceiver::handleReceive() {
     const unsigned long time = micros();
     const unsigned int duration = time - last_time;
     if (duration < bitMin) {
-        // The incoming bit is < 448us so it is probably a glitch so blow it off.
-        // We need to ignore this bit.
-        // REMOVE THIS AFTER WE DETERMINE THAT THE out-of-bounds stuff isn't a problem.  If there are bits
-        // from the previous frame then we will capture this data here.
+        // Shorter than bitMin (448 us): probably a glitch, ignored for decoding. Still logged in
+        // pulses once a hardware sync has started.
         if(somfy_rx.pulseCount < MAX_TIMINGS && somfy_rx.cpt_synchro_hw > 0) somfy_rx.pulses[somfy_rx.pulseCount++] = duration;
         return;
     }
@@ -249,9 +231,8 @@ void RECEIVE_ATTR Transceiver::handleReceive() {
         }
         else if (duration > tempo_synchro_sw_min && duration < tempo_synchro_sw_max && somfy_rx.cpt_synchro_hw >= 4) {
             // If we have a full hardware sync then we should look for the software sync.  If we have a software sync
-            // bit and enough hardware sync bits then we should start receiving data.  It turns out that a 56 bit packet
-            // with give 4 or 14 bits of hardware sync.  An 80 bit packet gives 12, 13 or 24 bits of hw sync.  Early on
-            // I had some shorter and longer hw syncs but I can no longer repeat this.
+            // bit and enough hardware sync bits then we should start receiving data.  A 56 bit packet
+            // gives 4 or 14 bits of hardware sync.  An 80 bit packet gives 12, 13 or 24 bits of hw sync.
             memset(somfy_rx.payload, 0x00, sizeof(somfy_rx.payload));
             somfy_rx.previous_bit = 0x00;
             somfy_rx.waiting_half_symbol = false;
@@ -263,7 +244,6 @@ void RECEIVE_ATTR Transceiver::handleReceive() {
             else if (somfy_rx.cpt_synchro_hw == 12) somfy_rx.bit_length = 80;
             else if (somfy_rx.cpt_synchro_hw > 17) somfy_rx.bit_length = 80;
             else somfy_rx.bit_length = 56;
-            //somfy_rx.bit_length = 80;
             somfy_rx.status = receiving_data;
         }
         else {
@@ -303,7 +283,6 @@ void RECEIVE_ATTR Transceiver::handleReceive() {
             }
         }
         else {
-            //++somfy_rx.cpt_bits;
             // Start over we are not within our parameters for bit timing.
             memset(&somfy_rx.payload, 0x00, sizeof(somfy_rx.payload));
             somfy_rx.pulseCount = 1;
@@ -320,18 +299,14 @@ void RECEIVE_ATTR Transceiver::handleReceive() {
         break;
     }
     if (somfy_rx.status == receiving_data && somfy_rx.cpt_bits >= somfy_rx.bit_length) {
-        // Since we are operating within the interrupt all data really needs to be static
-        // for the handoff to the frame decoder.  For this reason we are buffering up to
-        // 3 total frames.  Althought it may not matter considering the length of a packet
-        // will likely not push over the loop timing.  For now lets assume that there
-        // may be some pressure on the loop for features.
+        // Inside the interrupt: frames are handed to the decoder through a static queue of
+        // MAX_RX_BUFFER frames, in case the loop falls behind.
         portENTER_CRITICAL_ISR(&g_rxQueueMux);
         if(rx_queue.length >= MAX_RX_BUFFER) {
           // We have overflowed the buffer simply empty the last item
           // in this instance we will simply throw it away.
           uint8_t ndx = rx_queue.index[MAX_RX_BUFFER - 1];
           if(ndx < MAX_RX_BUFFER) rx_queue.items[ndx].pulseCount = 0;
-          //memset(&this->items[ndx], 0x00, sizeof(somfy_rx_t));
           rx_queue.index[MAX_RX_BUFFER - 1] = 255;
           rx_queue.length--;
         }
@@ -429,18 +404,11 @@ void Transceiver::emitFrequencyScan(uint8_t num) {
   json->addElem("RSSI", (int32_t)markRSSI);
   json->endObject();
   sockEmit.endEmit(num);
-  /*
-  char buf[420];
-  snprintf(buf, sizeof(buf), "{\"scanning\":%s,\"testFreq\":%f,\"testRSSI\":%d,\"frequency\":%f,\"RSSI\":%d}", rxmode == 3 ? "true" : "false", currFreq, currRSSI, markFreq, markRSSI);
-  if(num >= 255) sockEmit.sendToClients("frequencyScan", buf);
-  else sockEmit.sendToClient(num, "frequencyScan", buf);
-  */
 }
 bool Transceiver::receive(somfy_rx_t *rx) {
     // Check to see if there is anything in the buffer
     if(rx_queue.length > 0) {
-      //Serial.printf("Processing receive %d\n", rx_queue.length);
-      if(!rx_queue.pop(rx)) return false;   // rx resterait la pile non initialisée de l'appelant
+      if(!rx_queue.pop(rx)) return false;   // rx would be the caller's uninitialised stack
       this->frame.decodeFrame(rx);
       this->emitFrame(&this->frame, rx);
       return this->frame.valid;
@@ -471,44 +439,10 @@ void Transceiver::emitFrame(somfy_frame_t *frame, somfy_rx_t *rx) {
     json->endArray();
     json->endObject();
     sockEmit.endEmitRoom(ROOM_EMIT_FRAME);
-    /*
-    ClientSocketEvent evt("remoteFrame");
-    char buf[30];
-    snprintf(buf, sizeof(buf), "{\"encKey\":%d,", frame->encKey);
-    evt.appendMessage(buf);
-    snprintf(buf, sizeof(buf), "\"address\":%d,", frame->remoteAddress);
-    evt.appendMessage(buf);
-    snprintf(buf, sizeof(buf), "\"rcode\":%d,", frame->rollingCode);
-    evt.appendMessage(buf);
-    snprintf(buf, sizeof(buf), "\"command\":\"%s\",", translateSomfyCommand(frame->cmd));
-    evt.appendMessage(buf);
-    snprintf(buf, sizeof(buf), "\"rssi\":%d,", frame->rssi);
-    evt.appendMessage(buf);
-    snprintf(buf, sizeof(buf), "\"bits\":%d,", rx->bit_length);
-    evt.appendMessage(buf);
-    snprintf(buf, sizeof(buf), "\"proto\":%d,", static_cast<uint8_t>(frame->proto));
-    evt.appendMessage(buf);
-    snprintf(buf, sizeof(buf), "\"valid\":%s,", frame->valid ? "true" : "false");
-    evt.appendMessage(buf);
-    snprintf(buf, sizeof(buf), "\"sync\":%d,\"pulses\":[", frame->hwsync);
-    evt.appendMessage(buf);
-
-    if(rx) {
-      for(uint16_t i = 0; i < rx->pulseCount; i++) {
-        snprintf(buf, sizeof(buf), "%s%d", i != 0 ? "," : "", rx->pulses[i]);
-        evt.appendMessage(buf);
-      }
-    }
-    evt.appendMessage("]}");
-    sockEmit.sendToRoom(ROOM_EMIT_FRAME, &evt);
-    */
   }
 }
 void Transceiver::clearReceived(void) {
-    //packet_received = false;
-    //memset(receive_buffer, 0x00, sizeof(receive_buffer));
     if(this->config.enabled)
-      //attachInterrupt(interruptPin, handleReceive, FALLING);
       attachInterrupt(interruptPin, handleReceive, CHANGE);
 }
 void Transceiver::enableReceive(void) {
@@ -518,9 +452,8 @@ void Transceiver::enableReceive(void) {
       rxmode = 1;
       pinMode(this->config.RXPin, INPUT);
       interruptPin = digitalPinToInterrupt(this->config.RXPin);
-      // Coût nul : MCSM0 recalibre déjà le synthétiseur à chaque passage IDLE->RX/TX.
+      // Free: MCSM0 already recalibrates the synthesizer on every IDLE->RX/TX transition.
       ELECHOUSE_cc1101.SetRx(this->config.rxFrequency);
-      //attachInterrupt(interruptPin, handleReceive, FALLING);
       attachInterrupt(interruptPin, handleReceive, CHANGE);
       DBG_PRINTF("Enabled receive on Pin #%d Timing: %ld\n", this->config.RXPin, millis() - timing);
     }
@@ -565,9 +498,7 @@ bool Transceiver::end() {
     this->disableReceive();
     return true;
 }
-// Recopie un float du JSON en le bornant au domaine accepté par le CC1101 -- valeur hors plage ou
-// non finie => on garde la valeur courante plutôt que d'écrire n'importe quoi dans la radio.
-// Cf. le commentaire de fromJSON ci-dessous pour le pourquoi.
+// Out-of-range or non-finite value: keep the current one (see fromJSON below).
 static void clampRadioFloat(JsonObject& obj, const char *key, float &dest, float lo, float hi) {
   if(!obj.containsKey(key)) return;
   float v = obj[key].as<float>();
@@ -577,20 +508,13 @@ static void clampRadioFloat(JsonObject& obj, const char *key, float &dest, float
   }
   dest = v;
 }
-// Idem pour un numéro de broche, mais le test dépend du RÔLE. Un contrôle unique valait pour les
-// six et refusait des brochages parfaitement corrects :
-//   - TX est bit-bangée par 1 << TXPin dans GPIO_OUT_W1TS_REG (cf. sendFrame) : elle DOIT être une
-//     sortie et tenir dans 0-31, sinon le décalage vise le mauvais bit du mauvais registre ;
-//   - SCK, MOSI et CSN passent par ELECHOUSE_cc1101.setSpiPin() : sorties, sans aucun plafond ;
-//   - MISO et RX ne sont que LUES (setSpiPin pour l'une, pinMode(INPUT)+attachInterrupt pour
-//     l'autre) : les broches input-only 34-39 leur conviennent, et c'est précisément ce que
-//     l'ancien test rejetait.
-// Les exclusions destructrices (flash SPI interne, PSRAM) restent valables pour tous les rôles :
-// elles ne relèvent pas de la responsabilité de l'utilisateur mais du plantage immédiat.
-// UN SEUL point de decision. La fonction renvoyait la phrase anglaise pendant que l'appelant
-// choisissait le code de son cote, sur un test different : quand DEUX raisons s'appliquaient a la
-// fois -- GPIO35 est input-only ET au-dessus de 31 -- les deux ne designaient pas le meme motif.
-// Elle renvoie desormais le CODE, dont la phrase decoule.
+// The pin test depends on the ROLE:
+//   - TX is bit-banged through 1 << TXPin in GPIO_OUT_W1TS_REG (see sendFrame): it MUST be an
+//     output within 0-31, or the shift hits the wrong bit of the wrong register;
+//   - SCK, MOSI and CSN go through ELECHOUSE_cc1101.setSpiPin(): outputs, no upper bound;
+//   - MISO and RX are only READ: input-only pins 34-39 are fine.
+// Destructive pins (internal SPI flash, PSRAM) are refused for every role. Single decision point:
+// the code is returned and the sentence derives from it, so both always name the same reason.
 const char *radioPinFault(int v, radio_pin_role role) {
   switch(role) {
     case radio_pin_role::tx_bitbang:
@@ -620,24 +544,15 @@ static void setRadioPin(JsonObject& obj, const char *key, uint8_t &dest, radio_p
   }
   dest = (uint8_t)v;
 }
-// Aucune de ces valeurs n'était contrôlée : /saveRadio recopiait le JSON tel quel, le persistait en
-// NVS puis l'écrivait dans le CC1101. Trois conséquences, toutes atteignables en une requête :
-//   - un `frequency` non borné débordait _numbuff[25] à la sérialisation suivante (cf. _fmtFloat
-//     dans WResp.cpp) -- et comme la valeur était persistée, l'appareil replantait à chaque
-//     /getRadio, /controller ou /discovery : brique logicielle définitive ;
-//   - des numéros de broche arbitraires partaient dans setSpiPin()/setGDO() : écrire sur le flash
-//     SPI interne (6-11) plante l'appareil sur-le-champ ;
-//   - setMHZ() hors bande ISM 433 est un problème réglementaire, pas seulement technique.
-// Les bornes reprennent celles documentées par la bibliothèque ELECHOUSE (cf. les commentaires des
-// champs dans SomfyRadioDriver.h). Une valeur refusée est journalisée et laisse le réglage courant
-// en place -- fromJSON n'a pas de canal de retour d'erreur, et un refus silencieux vaut mieux
-// qu'une radio inutilisable.
+// Every value is validated: /saveRadio persists it to NVS and writes it to the CC1101. An unbounded
+// float can overflow _numbuff in WResp.cpp on every later serialisation (persistent crash loop), a
+// pin on the internal SPI flash (6-11) crashes at once, and setMHZ() outside the 433 ISM band is a
+// regulatory issue. Bounds are those documented by the ELECHOUSE library. fromJSON has no error
+// channel: a refused value is logged and the current setting kept.
 void transceiver_config_t::fromJSON(JsonObject& obj) {
-    //Serial.print("Deserialize Radio JSON ");
     if(obj.containsKey("type")) {
       uint8_t t = obj["type"].as<uint8_t>();
-      // Seules longueurs de trame que le codec sait produire et décoder (cf. encodeFrame/
-      // sendFrame) : toute autre valeur ferait émettre une trame tronquée ou lire hors bornes.
+      // The only frame lengths the codec can encode and decode (see encodeFrame/sendFrame).
       if(t == 56 || t == 80) this->type = t;
       else Serial.printf("Radio: type=%u invalid (56 or 80 expected), value ignored\n", t);
     }
@@ -648,15 +563,14 @@ void transceiver_config_t::fromJSON(JsonObject& obj) {
     setRadioPin(obj, "SCKPin", this->SCKPin, radio_pin_role::spi_out);
     setRadioPin(obj, "TXPin", this->TXPin, radio_pin_role::tx_bitbang);
     clampRadioFloat(obj, "rxBandwidth", this->rxBandwidth, 58.03f, 812.50f);
-    // Bande ISM 433 MHz uniquement : le matériel sait aussi faire 300-348 et 779-928, mais ce
-    // firmware ne pilote que du RTS/RTW/RTV en 433.
+    // 433 MHz ISM band only: RTS/RTW/RTV all live there.
     clampRadioFloat(obj, "frequency", this->frequency, 433.0f, 434.79f);
     clampRadioFloat(obj, "rxFrequency", this->rxFrequency, 433.0f, 434.79f);
     jget(obj, "enabled", this->enabled);
     if(obj.containsKey("txPower")) {
       int p = obj["txPower"].as<int>();
-      // Table de puissances admises par setPA() ; hors table, la bibliothèque retombe sur un
-      // registre arbitraire.
+      // Values accepted by setPA(); outside this table the library falls back to an arbitrary
+      // register value.
       static const int8_t allowed[] = {-30, -20, -15, -10, -6, 0, 5, 7, 10, 11, 12};
       bool ok = false;
       for(uint8_t i = 0; i < sizeof(allowed); i++) if(allowed[i] == p) { ok = true; break; }
@@ -687,7 +601,7 @@ void transceiver_config_t::toJSON(JsonFormatter &json) {
     json.addElem("radioBoardType", this->radioBoardType);
 }
 void transceiver_config_t::save() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
     pref.begin("CC1101");
     pref.clear();
     pref.putUChar("type", this->type);
@@ -706,48 +620,20 @@ void transceiver_config_t::save() {
     pref.putUShort("txGap", this->txGap);
     pref.putChar("proto", static_cast<uint8_t>(this->proto));
     pref.putUChar("radioBoardType", this->radioBoardType);
-
-
-    /*
-    pref.putBool("internalCCMode", this->internalCCMode);
-    pref.putUChar("modulationMode", this->modulationMode);
-    pref.putUChar("channel", this->channel);
-    pref.putFloat("channelSpacing", this->channelSpacing); // float
-    pref.putFloat("rxBandwidth", this->rxBandwidth); // float
-    pref.putFloat("dataRate", this->dataRate); // float
-    pref.putChar("txPower", this->txPower);
-    pref.putUChar("syncMode", this->syncMode);
-    pref.putUShort("syncWordHigh", this->syncWordHigh);
-    pref.putUShort("syncWordLow", this->syncWordLow);
-    pref.putUChar("addrCheckMode", this->addrCheckMode);
-    pref.putUChar("checkAddr", this->checkAddr);
-    pref.putBool("dataWhitening", this->dataWhitening);
-    pref.putUChar("pktFormat", this->pktFormat);
-    pref.putUChar("pktLengthMode", this->pktLengthMode);
-    pref.putUChar("pktLength", this->pktLength);
-    pref.putBool("useCRC", this->useCRC);
-    pref.putBool("autoFlushCRC", this->autoFlushCRC);
-    pref.putBool("disableDCFilter", this->disableDCFilter);
-    pref.putBool("enableManchester", this->enableManchester);
-    pref.putBool("enableFEC", this->enableFEC);
-    pref.putUChar("minPreambleBytes", this->minPreambleBytes);
-    pref.putUChar("pqtThreshold", this->pqtThreshold);
-    pref.putBool("appendStatus", this->appendStatus);
-    */
     pref.end();
 
     DBG_PRINT("Save Radio Settings ");
     DBG_PRINTF("SCK:%u MISO:%u MOSI:%u CSN:%u RX:%u TX:%u\n", this->SCKPin, this->MISOPin, this->MOSIPin, this->CSNPin, this->RXPin, this->TXPin);
 }
 void transceiver_config_t::removeNVSKey(const char *key) {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
   if(pref.isKey(key)) {
     TRACEF("Removing NVS Key: CC1101.%s\n", key);
     pref.remove(key);
   }
 }
 void transceiver_config_t::load() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
     esp_chip_info_t ci;
     esp_chip_info(&ci);
     switch(ci.model) {
@@ -776,28 +662,16 @@ void transceiver_config_t::load() {
         this->SCKPin = 15;
         this->CSNPin = 14;
         break;
-      // Valeurs calées sur la Waveshare ESP32-C6-Zero (cf. [env:esp32c6] dans platformio.ini), la
-      // carte 8 Mo sur laquelle ce socle est éprouvé. Les défauts du Seeed XIAO ESP32C6 qui
-      // figuraient ici ont été retirés avec le support 4 Mo.
+      // Waveshare ESP32-C6-Zero ([env:esp32c6] in platformio.ini). Pinout taken from the
+      // lenoxys/somfy-thread project, which drives a CC1101 from the same board; setGDO(TXPin,
+      // RXPin) sets GDO0 then GDO2, the same convention (GDO0 = TX, GDO2 = RX).
       //
-      // Brochage repris du projet lenoxys/somfy-thread, qui pilote un CC1101 depuis cette MÊME
-      // carte : valeurs éprouvées sur son banc plutôt que déduites d'une fiche technique. La
-      // correspondance est directe, sans transposition -- ELECHOUSE_cc1101.setGDO(TXPin, RXPin)
-      // pose GDO0 puis GDO2, et leur profil note la même convention (GDO0 = TX, GDO2 = RX).
+      // AVOID on this board: GPIO12/13 (USB D-/D+), GPIO14 (on-board RF antenna switch), GPIO8
+      // (addressable RGB LED), GPIO23 (pad on the back, not wireable), GPIO24-30 (in-package flash
+      // of the C6FH8). GPIO4/5 are MTMS/MTDI (external JTAG), free since the console uses the
+      // internal USB-Serial-JTAG; the C6 strapping pins are 8, 9 and 15.
       //
-      // Ce qu'il faut ÉVITER sur cette carte : GPIO12/13 sont l'USB D-/D+, GPIO14 le commutateur
-      // d'antenne RF embarqué (y câbler la radio, c'est se battre avec la RF du Wi-Fi), GPIO8 la
-      // LED RGB adressable, GPIO23 n'est qu'une pastille au dos qu'on ne peut pas câbler, et
-      // GPIO24 à 30 portent la flash en boîtier du C6FH8.
-      //
-      // GPIO4 et GPIO5 sont retenus alors qu'un commentaire précédent les classait parmi les
-      // broches de strapping : c'était une erreur. Ce sont MTMS/MTDI, les broches du JTAG externe,
-      // libres ici puisque la console passe par l'USB-Serial-JTAG interne. Les broches de strapping
-      // du C6 sont 8, 9 et 15, et aucune des six retenues n'en fait partie.
-      //
-      // Limite assumée : ce switch choisit par MODÈLE DE PUCE, pas par carte. Une autre carte C6
-      // de 8 Mo recevra les mêmes défauts, à corriger depuis l'interface. Même compromis que pour
-      // les variantes ESP32 déjà là.
+      // Chosen by CHIP MODEL, not board: another C6 board gets the same defaults, editable in the UI.
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
       case esp_chip_model_t::CHIP_ESP32C6:
         this->TXPin = 22;   // GDO0
@@ -826,7 +700,7 @@ void transceiver_config_t::load() {
     this->MISOPin = pref.getUChar("MISOPin", this->MISOPin);
     this->CSNPin = pref.getUChar("CSNPin", this->CSNPin);
     this->frequency = pref.getFloat("frequency", this->frequency);  // float
-    // Repli sur frequency : une installation qui ne connaissait qu'un réglage garde exactement son écoute.
+    // Falls back to frequency: a config with a single setting keeps listening exactly where it did.
     this->rxFrequency = pref.getFloat("rxFrequency", this->frequency);  // float
     this->enabled = pref.getBool("enabled", this->enabled);
     this->txPower = pref.getChar("txPower", this->txPower);
@@ -866,10 +740,9 @@ void transceiver_config_t::load() {
     this->removeNVSKey("pqtThreshold");
     this->removeNVSKey("appendStatus");
     pref.end();
-    //this->printBuffer = somfy.transceiver.printBuffer;
 }
 void transceiver_config_t::apply() {
-  Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
     somfy.transceiver.disableReceive();
     bit_length = this->type;
     if(this->enabled) {
@@ -883,10 +756,7 @@ void transceiver_config_t::apply() {
       if(!radioInit) return;
       DBG_PRINT("Applying radio settings ");
       DBG_PRINTF("Setting Data Pins RX:%u TX:%u\n", this->RXPin, this->TXPin);
-      //if(this->TXPin != this->RXPin)
-      //  pinMode(this->TXPin, OUTPUT);
-      //pinMode(this->RXPin, INPUT);
-      // Essentially these call only preform the two functions above.
+      // These calls essentially only set the TX/RX pin modes.
       if(this->TXPin == this->RXPin)
         ELECHOUSE_cc1101.setGDO0(this->TXPin); // This pin may be shared.
       else
@@ -896,7 +766,7 @@ void transceiver_config_t::apply() {
       DBG_PRINTLN("Radio Pins Configured!");
       ELECHOUSE_cc1101.Init();
       ELECHOUSE_cc1101.setCCMode(0);                            // set config for internal transmission mode.
-      ELECHOUSE_cc1101.setMHZ(this->rxFrequency);               // L'état de repos est l'écoute ; beginTransmit() réaccorde sur frequency.
+      ELECHOUSE_cc1101.setMHZ(this->rxFrequency);               // Idle state is listening; beginTransmit() retunes to frequency.
       ELECHOUSE_cc1101.setRxBW(this->rxBandwidth);              // Set the Receive Bandwidth in kHz. Value from 58.03 to 812.50. Default is 812.50 kHz.
       ELECHOUSE_cc1101.setPA(this->txPower);                    // Set TxPower. The following settings are possible depending on the frequency band.  (-30  -20  -15  -10  -6    0    5    7    10   11   12) Default is max!
       ELECHOUSE_cc1101.setModulation(2);                        // Set modulation mode. 0 = 2-FSK, 1 = GFSK, 2 = ASK/OOK, 3 = 4-FSK, 4 = MSK.
@@ -906,7 +776,7 @@ void transceiver_config_t::apply() {
                                                                 // 1 = Synchronous serial mode, Data in on GDO0 and data out on either of the GDOx pins.
                                                                 // 2 = Random TX mode; sends random data using PN9 generator. Used for test. Works as normal mode, setting 0 (00), in RX.
                                                                 // 3 = Asynchronous serial mode, Data in on GDO0 and data out on either of the GDOx pins.
-      ELECHOUSE_cc1101.setDcFilterOff(0);                       // Disable digital DC blocking filter before demodulator. Only for data rates â‰¤ 250 kBaud The recommended IF frequency changes when the DC blocking is disabled.
+      ELECHOUSE_cc1101.setDcFilterOff(0);                       // Disable digital DC blocking filter before demodulator. Only for data rates <= 250 kBaud The recommended IF frequency changes when the DC blocking is disabled.
                                                                 // 1 = Disable (current optimized).
                                                                 // 0 = Enable (better sensitivity).
       ELECHOUSE_cc1101.setCrc(0);                               // 1 = CRC calculation in TX and CRC check in RX enabled. 0 = CRC disabled for TX and RX.
@@ -946,28 +816,6 @@ void transceiver_config_t::apply() {
       somfy.transceiver.disableReceive();
       this->radioInit = false;
     }
-    /*
-    ELECHOUSE_cc1101.setChannel(this->channel);               // Set the Channelnumber from 0 to 255. Default is cahnnel 0.
-    ELECHOUSE_cc1101.setChsp(this->channelSpacing);           // The channel spacing is multiplied by the channel number CHAN and added to the base frequency in kHz. Value from 25.39 to 405.45. Default is 199.95 kHz.
-    ELECHOUSE_cc1101.setDRate(this->dataRate);                // Set the Data Rate in kBaud. Value from 0.02 to 1621.83. Default is 99.97 kBaud!
-    ELECHOUSE_cc1101.setSyncMode(this->syncMode);             // Combined sync-word qualifier mode. 0 = No preamble/sync. 1 = 16 sync word bits detected. 2 = 16/16 sync word bits detected. 3 = 30/32 sync word bits detected. 4 = No preamble/sync, carrier-sense above threshold. 5 = 15/16 + carrier-sense above threshold. 6 = 16/16 + carrier-sense above threshold. 7 = 30/32 + carrier-sense above threshold.
-    ELECHOUSE_cc1101.setSyncWord(this->syncWordHigh, this->syncWordLow); // Set sync word. Must be the same for the transmitter and receiver. (Syncword high, Syncword low)
-    ELECHOUSE_cc1101.setAdrChk(this->addrCheckMode);          // Controls address check configuration of received packages. 0 = No address check. 1 = Address check, no broadcast. 2 = Address check and 0 (0x00) broadcast. 3 = Address check and 0 (0x00) and 255 (0xFF) broadcast.
-    ELECHOUSE_cc1101.setAddr(this->checkAddr);                // Address used for packet filtration. Optional broadcast addresses are 0 (0x00) and 255 (0xFF).
-    ELECHOUSE_cc1101.setWhiteData(this->dataWhitening);       // Turn data whitening on / off. 0 = Whitening off. 1 = Whitening on.
-    ELECHOUSE_cc1101.setPktFormat(this->pktFormat);           // Format of RX and TX data. 0 = Normal mode, use FIFOs for RX and TX. 1 = Synchronous serial mode, Data in on GDO0 and data out on either of the GDOx pins. 2 = Random TX mode; sends random data using PN9 generator. Used for test. Works as normal mode, setting 0 (00), in RX. 3 = Asynchronous serial mode, Data in on GDO0 and data out on either of the GDOx pins.
-    ELECHOUSE_cc1101.setLengthConfig(this->pktLengthMode);    // 0 = Fixed packet length mode. 1 = Variable packet length mode. 2 = Infinite packet length mode. 3 = Reserved
-    ELECHOUSE_cc1101.setPacketLength(this->pktLength);        // Indicates the packet length when fixed packet length mode is enabled. If variable packet length mode is used, this value indicates the maximum packet length allowed.
-    ELECHOUSE_cc1101.setCrc(this->useCRC);                    // 1 = CRC calculation in TX and CRC check in RX enabled. 0 = CRC disabled for TX and RX.
-    ELECHOUSE_cc1101.setCRC_AF(this->autoFlushCRC);           // Enable automatic flush of RX FIFO when CRC is not OK. This requires that only one packet is in the RXIFIFO and that packet length is limited to the RX FIFO size.
-    ELECHOUSE_cc1101.setDcFilterOff(this->disableDCFilter);   // Disable digital DC blocking filter before demodulator. Only for data rates â‰¤ 250 kBaud The recommended IF frequency changes when the DC blocking is disabled. 1 = Disable (current optimized). 0 = Enable (better sensitivity).
-    ELECHOUSE_cc1101.setManchester(this->enableManchester);   // Enables Manchester encoding/decoding. 0 = Disable. 1 = Enable.
-    ELECHOUSE_cc1101.setFEC(this->enableFEC);                 // Enable Forward Error Correction (FEC) with interleaving for packet payload (Only supported for fixed packet length mode. 0 = Disable. 1 = Enable.
-    ELECHOUSE_cc1101.setPRE(this->minPreambleBytes);          // Sets the minimum number of preamble bytes to be transmitted. Values: 0 : 2, 1 : 3, 2 : 4, 3 : 6, 4 : 8, 5 : 12, 6 : 16, 7 : 24
-    ELECHOUSE_cc1101.setPQT(this->pqtThreshold);              // Preamble quality estimator threshold. The preamble quality estimator increases an internal counter by one each time a bit is received that is different from the previous bit, and decreases the counter by 8 each time a bit is received that is the same as the last bit. A threshold of 4âˆ™PQT for this counter is used to gate sync word detection. When PQT=0 a sync word is always accepted.
-    ELECHOUSE_cc1101.setAppendStatus(this->appendStatus);     // When enabled, two status bytes will be appended to the payload of the packet. The status bytes contain RSSI and LQI values, as well as CRC OK.
-    */
-    //somfy.transceiver.printBuffer = this->printBuffer;
 }
 bool Transceiver::begin() {
     this->config.load();
@@ -977,10 +825,9 @@ bool Transceiver::begin() {
 }
 void Transceiver::loop() {
   somfy_rx_t rx;
-  // Demandes de scan différées par les handlers web : exécutées ICI, donc sur la tâche
-  // principale, la seule qui doive toucher le CC1101 et ses interruptions. `exchange` rend la
-  // valeur ET remet la sentinelle en une opération : une seconde demande arrivant d'async_tcp
-  // pendant ce tour ne peut pas être perdue silencieusement, elle sera vue au tour suivant.
+  // Requests deferred by web handlers run HERE, on the main task, the only one that may touch the
+  // CC1101 and its interrupts. `exchange` reads and clears in one step, so a request arriving from
+  // async_tcp during this round is seen on the next one, never lost.
   if(this->applyRequested.exchange(false)) this->config.apply();
   const uint8_t demande = this->scanRequest.exchange(SCAN_REQ_NONE);
   if(demande == SCAN_REQ_BEGIN) this->beginFrequencyScan();
@@ -992,9 +839,8 @@ void Transceiver::loop() {
       this->processFrequencyScan(false);
   }
   else if (this->receive(&rx)) {
-    // Ici et pas dans handleReceive() : celui-ci est une ISR en IRAM_ATTR, où un digitalWrite sur
-    // une broche arbitraire n'a rien à faire. À ce point la trame est décodée et validée, et nous
-    // sommes revenus dans la boucle principale.
+    // Here, not in handleReceive(): that is an IRAM_ATTR ISR, no place for a digitalWrite on an
+    // arbitrary pin.
     if(settings.ledRfBlink) statusLed.blink();
     emitRadioActivity();
     for(uint8_t i = 0; i < SOMFY_MAX_REPEATERS; i++) {
@@ -1025,63 +871,37 @@ void Transceiver::loop() {
       }
       this->sendFrame(tx.payload, tx.hwsync, tx.bit_length);
       tx_queue.delay_time = millis() + TX_QUEUE_DELAY;
-
-      /*
-      while(tx_queue.length > 0 && tx_queue.pop(&tx)) {
-        Serial.printf("Sending frame %d - %d-BIT [", tx.hwsync, tx.bit_length);
-        for(uint8_t j = 0; j < 10; j++) {
-          Serial.print(tx.payload[j]);
-          if(j < 9) Serial.print(", ");
-        }
-        Serial.println("]");
-        this->sendFrame(tx.payload, tx.hwsync, tx.bit_length);
-      }
-      */
       this->endTransmit();
     }
   }
 }
 somfy_frame_t& Transceiver::lastFrame() { return this->frame; }
-// Verrou ÉTROIT de la radio : une salve n'est pas émise depuis une seule tâche.
-// SomfyShadeController::sendFrame() est appelée depuis async_tcp
-// (/shadeCommand, /groupCommand, MQTT via les handlers web) tandis que Transceiver::loop() et le
-// planificateur émettent depuis loopTask -- deux cœurs en parallélisme réel. beginTransmit() coupe
-// la réception et endTransmit() la rétablit, mais cette séquence n'est PAS un verrou : deux
-// commandes simultanées (Home Assistant + navigateur, ou une règle planifiée pendant une commande
-// web) pouvaient entrelacer leurs begin/end et laisser le CC1101 dans un état incohérent.
+// NARROW radio lock: bursts are sent from several tasks. SomfyShadeController::sendFrame() runs on
+// async_tcp (/shadeCommand, /groupCommand, MQTT) while Transceiver::loop() and the scheduler
+// transmit from loopTask, on the other core. Without it, two begin/endTransmit pairs can interleave
+// and leave the CC1101 in an inconsistent state.
 //
-// Pourquoi un verrou et NON un différé vers loopTask, contrairement au scan de fréquence : ici la
-// réponse HTTP part APRÈS l'émission, donc un succès affiché signifie que la trame est partie.
-// Différer inverserait cette garantie, retombant dans le travers « succès annoncé sans rien
-// faire ». Un verrou sérialise sans rien changer à la sémantique : la commande attend son tour,
-// émet, puis répond.
+// A lock, NOT a deferral to loopTask: the HTTP reply leaves AFTER the frame, so a success means
+// the frame was sent.
 //
-// RÉCURSIF, comme g_mqttMutex et g_sockMutex : les trois sites begin/end sont appariés sans retour
-// anticipé (vérifié), mais un mutex simple transformerait une imbrication introduite plus tard en
-// blocage définitif de l'appareil, là où un récursif la laisse passer.
+// RECURSIVE like g_mqttMutex and g_sockMutex, so a future nested begin/end cannot deadlock.
+// portMAX_DELAY: the wait is bounded by one burst (17 to 320 ms); on a timeout the only choices
+// would be sending unlocked or dropping the command silently.
 //
-// portMAX_DELAY assumé : l'attente est bornée par la durée d'une salve (mesurée 17 à 320 ms selon
-// les répétitions). Un délai borné obligerait à choisir, à l'expiration, entre émettre sans le
-// verrou -- retour au défaut qu'on corrige -- et abandonner la commande en silence, pire encore.
+// Taken/given UNCONDITIONALLY, outside `if(config.enabled)`: the flag can change in between
+// (concurrent /saveRadio).
 //
-// Pris/rendu INCONDITIONNELLEMENT, hors du `if(config.enabled)` : ce drapeau peut changer entre
-// les deux (un /saveRadio concurrent applique la configuration), et la prise doit rester appariée
-// quoi qu'il arrive.
-//
-// ORDRE DES VERROUS : celui-ci est pris AVANT emitRadioActivity(), qui prend g_sockMutex -- donc
-// radio puis socket. Aucun chemin inverse n'existe (le traitement des messages WebSocket ne
-// commande pas la radio, vérifié), l'ordre est donc cohérent et sans interblocage.
+// LOCK ORDER: radio, then socket (emitRadioActivity() takes g_sockMutex). WebSocket message
+// handling never drives the radio, so there is no reverse path.
 static SemaphoreHandle_t g_radioMutex = xSemaphoreCreateRecursiveMutex();
 
 void Transceiver::beginTransmit() {
     xSemaphoreTakeRecursive(g_radioMutex, portMAX_DELAY);
-    // Une salve 80 bits ne se termine par aucun silence : sans ce plancher, la suivante lui serait
-    // collée.
+    // An 80-bit burst ends with no silence: without this floor the next one would follow at once.
     const uint32_t quiet = micros() - g_lastTxEndUs;
     if(quiet < TX_FRAME_SILENCE_US) delay((TX_FRAME_SILENCE_US - quiet) / 1000 + 1);
-    // Point de passage unique d'une SALVE (les répétitions bouclent ensuite sur sendFrame), et
-    // surtout situé hors de la section à timing critique : sendFrame() enchaîne des
-    // delayMicroseconds calibrés, y insérer un digitalWrite fausserait la trame.
+    // Once per BURST and outside the timing-critical section: a digitalWrite inside sendFrame()
+    // would distort the frame.
     if(settings.ledRfBlink) statusLed.blink();
     emitRadioActivity();
     if(this->config.enabled) {
@@ -1095,7 +915,6 @@ bool Transceiver::rxBusy() { return somfy_rx.cpt_synchro_hw > 0; }
 void Transceiver::endTransmit() {
     if(this->config.enabled) {
       ELECHOUSE_cc1101.setSidle();
-      //delay(100);
       this->enableReceive();
     }
     xSemaphoreGiveRecursive(g_radioMutex);

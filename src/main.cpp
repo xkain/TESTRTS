@@ -6,7 +6,7 @@
 #include <WiFi.h>
 #include <LittleFS.h>
 #include <esp_task_wdt.h>
-#include <esp_arduino_version.h>   // ESP_ARDUINO_VERSION_MAJOR, cf. l'armement du watchdog
+#include <esp_arduino_version.h>   // ESP_ARDUINO_VERSION_MAJOR, see the watchdog setup
 #include "ConfigSettings.h"
 #include "ConfigFile.h"
 #include "NetManager.h"
@@ -42,19 +42,18 @@ void setup() {
   SysDiag::begin();
   SysDiag::readCrash();
 
-  // Arme la détection des coupures d'alim successives (et la LED si LED_PIN != -1). Ne bloque pas :
-  // le montage du filesystem et le chargement des réglages ci-dessous se font PENDANT la fenêtre de
-  // détection, de sorte qu'un démarrage nominal n'en paie pas le coût en plus.
+  // Arms the detection of successive power cuts (and the LED if one is configured). Does not block:
+  // the filesystem mount and settings load below run DURING the detection window.
   recovery.beginDetection();
 
   Serial.println("Mounting File System...");
-  // formatOnFail : spiffs ne porte que des fichiers régénérables, et le Mode installation l'efface en
-  // bloc (Langues, Tout effacer).
+  // formatOnFail: spiffs only holds regenerable files, and Install mode wipes it whole (Languages,
+  // Erase all).
   if (LittleFS.begin(true)) {
     Serial.println("File system mounted successfully");
   } else {
-    // Même le formatage a échoué : le Mode installation sait effacer la partition (Langues), et
-    // sans lui l'appareil démarre quand même, l'interface étant dans l'application.
+    // Even formatting failed: Install mode can erase the partition (Languages), and without it the
+    // device still boots, the UI being in the app image.
     Serial.println("Error mounting file system");
     if(FwInfo::selectInstallMode()) ESP.restart();
   }
@@ -73,33 +72,28 @@ void setup() {
   Serial.println();
   webServer.startup();
   webServer.begin();
-  // Routes seulement : les sockets d'écoute s'ouvrent plus tard, cf. NetManager::loop().
+  // Routes only: the listening sockets open later, see NetManager::loop().
   net.setup();
   somfy.begin();
   schedule.begin();
-  // Après somfy.begin() : la broche du témoin est refusée si elle est déjà prise par la radio ou
-  // par un relais de volet, ce qui suppose que leur configuration soit chargée.
+  // After somfy.begin(): the LED pin is refused if the radio or a device relay already uses it,
+  // which requires their configuration to be loaded.
   statusLed.begin();
 
-  // Le watchdog de tâche est DÉJÀ initialisé par le démarrage de l'IDF (CONFIG_ESP_TASK_WDT=y,
-  // délai 5 s) : ce qui suit ne fait que relever ce délai à WDT_TIMEOUT_SEC.
+  // The task watchdog is ALREADY initialized by the IDF startup (CONFIG_ESP_TASK_WDT=y, 5 s):
+  // the code below only raises the timeout to WDT_TIMEOUT_SEC.
   //
-  // Les deux formes ci-dessous ne sont pas interchangeables, et ce n'est pas qu'une question de
-  // signature. En 2.x, esp_task_wdt_init(délai, panique) appelée sur un watchdog déjà initialisé
-  // se contente de mettre à jour le délai et le mode panique, SANS toucher aux tâches inactives
-  // déjà surveillées (comportement documenté dans esp_task_wdt.h d'IDF 4.4). En 3.x, la même
-  // fonction prend une structure et renvoie ESP_ERR_INVALID_STATE si le watchdog tourne déjà :
-  // c'est esp_task_wdt_reconfigure() qu'il faut, et elle RÉAPPLIQUE idle_core_mask. D'où le bit 0
-  // plutôt que 0 : le sdkconfig livré surveille la tâche inactive du coeur 0
-  // (CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU0=y, CPU1 non), et passer un masque nul la
-  // désabonnerait en silence -- on perdrait la détection des famines de coeur 0 en croyant ne
-  // faire qu'un portage d'API.
+  // The two forms are not interchangeable. In 2.x, esp_task_wdt_init(timeout, panic) on an
+  // initialized watchdog only updates timeout and panic mode, WITHOUT touching the idle tasks
+  // already watched (IDF 4.4 esp_task_wdt.h). In 3.x it takes a struct and returns
+  // ESP_ERR_INVALID_STATE if the watchdog runs: esp_task_wdt_reconfigure() is needed, and it
+  // REAPPLIES idle_core_mask. Hence bit 0 rather than 0: the shipped sdkconfig watches the core 0
+  // idle task (CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU0=y, CPU1 not), and a zero mask would
+  // silently unsubscribe it, losing core 0 starvation detection.
   //
-  // Seul [env:esp32c6] compile la branche 3.x ; les huit environnements espressif32 prennent
-  // l'autre. L'affectation champ par champ évite de dépendre de l'ordre de déclaration de la
-  // structure. Ce qu'un compile ne dit pas et qui reste à confirmer sur matériel : que
-  // reconfigure() renvoie ESP_OK à cet instant du démarrage, et que la surveillance de la tâche
-  // inactive se comporte comme en 2.x.
+  // Only [env:esp32c6] builds the 3.x branch. Field-by-field assignment avoids depending on the
+  // struct declaration order. Still to confirm on hardware: that reconfigure() returns ESP_OK at
+  // this point of the boot, and that idle task watching behaves as in 2.x.
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
   esp_task_wdt_config_t wdtConfig = {};
   wdtConfig.timeout_ms = WDT_TIMEOUT_SEC * 1000;
@@ -109,21 +103,21 @@ void setup() {
 #else
   esp_task_wdt_init(WDT_TIMEOUT_SEC, true); // enable panic so ESP32 restarts
 #endif
-  esp_task_wdt_add(NULL);      // add current thread to WDT watch
+  esp_task_wdt_add(NULL);
 }
 
-// Un redémarrage VOLONTAIRE n'est pas une coupure d'alimentation : la fenêtre est refermée avant
-// de partir, sinon le compteur de cycles resterait incrémenté (cf. closeDetection()).
+// A DELIBERATE restart is not a power cut: the window is closed first, otherwise the cycle
+// counter would stay incremented (see closeDetection()).
 static void rebootNow() {
   recovery.closeDetection();
   if(rebootDelay.wipe) {
-    // Aucun commit : il réécrirait ce qu'on efface. fsLocked écarte les envois de fichiers.
+    // No commit: it would rewrite what is being erased. fsLocked keeps file uploads out.
     fsLocked = true;
     net.end();
     recovery.factoryReset(rebootDelay.wipe == 1);
   }
   else {
-    // Les commits sont différés sur loopTask : ce qui est encore en attente part avant de couper.
+    // Commits are deferred on loopTask: flush what is still pending before restarting.
     if(somfy.isDirty) somfy.commit();
     schedule.commit();
     net.end();
@@ -132,11 +126,9 @@ static void rebootNow() {
 }
 
 void loop() {
-  // Fenêtre de détection des coupures d'alimentation : elle tourne ICI, en parallèle du reste du
-  // démarrage plutôt que derrière une attente bloquante, pour la même durée exactement. No-op dès
-  // qu'elle est refermée, c'est-à-dire au bout de BOOT_TIMEOUT et pour tout le reste de la vie de
-  // l'appareil. En tête de boucle, avant le chemin de redémarrage ci-dessous : le témoin doit être
-  // entretenu à cadence régulière.
+  // Power-cut detection window: runs HERE, alongside the rest of the boot instead of behind a
+  // blocking wait. No-op once closed (after BOOT_TIMEOUT). At the top of the loop, before the
+  // restart path below: the indicator must be serviced at a steady rate.
   recovery.loopDetection();
 
   if (rebootDelay.reboot && (int32_t)(millis() - rebootDelay.rebootTime) >= 0) {
@@ -150,8 +142,8 @@ void loop() {
   }
   uint32_t timing = millis();
 
-  // En tête de boucle et sans condition : c'est cette extinction différée qui rend blink() non
-  // bloquant pour ses appelants, dont l'émission RF au timing critique.
+  // At the top of the loop and unconditional: this deferred switch-off is what makes blink()
+  // non-blocking for its callers, including timing-critical RF transmission.
   statusLed.loop();
 
   net.loop();
@@ -169,8 +161,8 @@ void loop() {
 
   timing = millis();
   wdtReset();
-  // Fonctionne indépendamment de la connectivité réseau : ne dépend que de l'horloge
-  // locale (déjà synchronisée par NTP puis conservée par la RTC entre deux synchros).
+  // Independent of network connectivity: depends only on the local clock (synced by NTP, then
+  // kept by the RTC between syncs).
   schedule.loop();
 
   if (millis() - timing > 100) {
@@ -183,20 +175,14 @@ void loop() {
   FwInfo::loopRollback(net.connected() || net.softAPOpened);
 
   if (net.connected() || net.softAPOpened) {
-    // Recensement des connexions. Placé AVANT le dump de référence ci-dessous, pour que la première
-    // ligne [CONN] du journal date d'avant lui : c'est elle qui atteste que la référence a bien été
-    // prise à zéro client, condition de validité de tout le protocole de mesure par paliers.
+    // Connection census. BEFORE the baseline dump below, so the first [CONN] log line predates it
+    // and proves the baseline was taken with zero clients.
     DiagConn::loop();
     wdtReset();
-    // Dump de RÉFÉRENCE du tas, une seule fois par démarrage. Pris ici, et pas au moment du GOT_IP :
-    // d'une part setConnected() s'exécute sur la tâche d'évènements
-    // Arduino/WiFi (mauvais endroit pour une sortie série de ~140 lignes), d'autre part le délai
-    // laisse SSDP, mDNS et MQTT terminer leurs propres allocations de démarrage -- sans quoi la
-    // référence contiendrait des trous qui se rempliraient juste après, brouillant le diff.
-    // Le point de mesure visé est celui où ESP.getMaxAllocHeap() vaut encore ~98 Ko sur une région
-    // de 113 840, c'est-à-dire AVANT la première connexion TLS et, idéalement, avant tout
-    // chargement de page : pour un diff propre, garder le navigateur fermé pendant ces 3 secondes.
-    // Sans effet hors `enableDebugLogs` (testé dans dumpHeapBlocks).
+    // Heap BASELINE dump, once per boot. Taken here rather than at GOT_IP: setConnected() runs on
+    // the Arduino/WiFi event task (wrong place for ~140 serial lines), and the delay lets SSDP, mDNS
+    // and MQTT finish their startup allocations, which would otherwise blur the diff. Ideally before
+    // any page load. No effect without `enableDebugLogs` (checked in dumpHeapBlocks).
     static uint32_t heapBaselineSince = 0;
     static bool heapBaselineDone = false;
     if (!heapBaselineDone && net.connected()) {
@@ -211,10 +197,8 @@ void loop() {
       DBG_PRINTF("Timing WebServer: %ldms\n", millis() - timing);
     }
 
-    // Pas de sockEmit.loop() ici : net.loop() ci-dessus l'appelle déjà, à
-    // chaque itération et sans condition (cf. fin de NetManager::loop()). Le second appel était un
-    // doublon pur -- sans conséquence fonctionnelle, mais il faisait passer deux fois par la section
-    // critique du verrou socket par tour de boucle.
+    // No sockEmit.loop() here: net.loop() above already calls it on every pass (end of
+    // NetManager::loop()).
     wdtReset();
     timing = millis();
   }

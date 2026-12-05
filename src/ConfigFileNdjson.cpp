@@ -10,18 +10,15 @@
 #include "web/WResp.h"
 #include "JsonHelpers.h"
 
-// Sauvegarde au format NDJSON (fmt 1) : un objet JSON par ligne, clés de l'API HTTP, clé absente =
-// valeur en place conservée. Spécification : audit/FORMAT-SAUVEGARDE-2026-11-09.md. Le contrat de
-// champs est partagé avec le convertisseur en ligne (online/js/convertisseur.js) : toute clé
-// ajoutée ici doit l'être là-bas.
+// NDJSON backup (fmt 1): one JSON object per line, HTTP API keys, missing key = current value
+// kept. The field contract is shared with the online converter (online/js/convertisseur.js): any
+// key added here must be added there.
 //
-// `shades.cfg` n'est PAS concerné : il reste positionnel (ConfigFile.cpp). Seule la sauvegarde
-// `/controller.backup` passe par ce fichier -- écriture via backupNdjson(), lecture via
-// restoreNdjson(), toutes deux discriminées du format hérité par le premier octet (`{` contre un
-// chiffre) dans ShadeConfigFile::backup()/restore().
+// Only `/controller.backup` uses this file; `shades.cfg` stays positional (ConfigFile.cpp).
+// ShadeConfigFile::restore() tells the formats apart by the first byte (`{` vs a digit).
 //
-// Contrainte de pile (spec §5) : la restauration tourne sur async_tcp (~1,9 Ko libres sous TLS).
-// Tampon de ligne et document JSON vont donc sur le TAS, une seule fois, libérés en fin de course.
+// Stack: restore runs on async_tcp (~1.9 KB free under TLS), so the line buffer and the JSON
+// document live on the HEAP, allocated once and freed at the end.
 
 #define NDJSON_LINE_BUF 2048
 #define NDJSON_DOC_SIZE 3072
@@ -29,10 +26,10 @@
 extern ConfigSettings settings;
 extern ScheduleController schedule;
 
-/* ------------------------------------------------------------------ Écriture */
+/* ------------------------------------------------------------------ Writing */
 
-// Termine la ligne courante du formatter et la dépose dans le fichier. Une ligne qui a débordé le
-// tampon serait du JSON invalide : elle est abandonnée et signalée, le reste du fichier est sain.
+// A line that overflowed the buffer would be invalid JSON: it is dropped and reported, the rest
+// of the file stays sound.
 bool ShadeConfigFile::writeNdjsonLine(JsonFormatter &fmt, char *buff, const char *what) {
   fmt.endObject();
   if(fmt.overflowed()) {
@@ -110,8 +107,7 @@ bool ShadeConfigFile::backupNdjson(SomfyShadeController *s) {
   fmt.addElem("ethMDIOPin", settings.Ethernet.MDIOPin);
   ok &= this->writeNdjsonLine(fmt, buff, "net");
 
-  // Identifiants et mot de passe du courtier exclus, comme toujours (spec §4) : seule la partie
-  // non secrète de la configuration MQTT part dans la sauvegarde.
+  // Broker username and password are never backed up.
   open();
   fmt.addElem("rec", "mqtt");
   fmt.addElem("enabled", settings.MQTT.enabled);
@@ -173,8 +169,8 @@ bool ShadeConfigFile::backupNdjson(SomfyShadeController *s) {
     fmt.addElem("tiltTimeDown", (uint32_t)shade->tiltTimeDown);
     fmt.addElem("stepSize", (uint32_t)shade->stepSize);
     fmt.addElem("flags", shade->flags);
-    // Positions BRUTES, sans transformPosition() : la sauvegarde décrit l'état interne, pas la vue
-    // de l'interface -- flipPosition est déjà dans la ligne, l'appliquer ici le doublerait.
+    // RAW positions, no transformPosition(): flipPosition is already in the line, applying it here
+    // would flip twice.
     fmt.addElem("myPos", shade->myPos);
     fmt.addElem("myTiltPos", shade->myTiltPos);
     fmt.addElem("currentPos", shade->currentPos);
@@ -300,14 +296,13 @@ bool ShadeConfigFile::backupNdjson(SomfyShadeController *s) {
   return ok;
 }
 
-/* ------------------------------------------------------------------ Lecture */
+/* ------------------------------------------------------------------ Reading */
 
-// Les lignes shade/group/room/schedule posent leurs champs DIRECTEMENT, comme les lecteurs
-// positionnels : les fromJSON(JsonObject&) du modèle sont le dialecte de l'API (validation croisée
-// contre le modèle vivant, remise à zéro des temps sur changement de type, clés linkedAddresses/
-// hasTilt) -- une restauration doit reproduire l'état sauvegardé, pas négocier avec l'état courant.
-// Les lignes settings/net/mqtt/radio réutilisent en revanche les fromJSON des réglages, dont les
-// clés et les bornes sont exactement celles du contrat.
+// shade/group/room/schedule lines set fields DIRECTLY, like the positional readers: the model's
+// fromJSON(JsonObject&) speaks the API dialect (cross-checks against the live model, resets times
+// on a type change, linkedAddresses/hasTilt keys), while a restore must reproduce the saved state.
+// settings/net/mqtt/radio lines reuse the settings' fromJSON, whose keys and bounds match the
+// contract.
 
 static void ndjsonApplyShade(JsonObject &obj, SomfyShade *shade) {
   uint8_t shadeId = obj["shadeId"] | (uint8_t)255;
@@ -318,8 +313,8 @@ static void ndjsonApplyShade(JsonObject &obj, SomfyShade *shade) {
   if(obj.containsKey("tiltType")) shade->tiltType = toTiltType(obj["tiltType"].as<uint8_t>());
   if(obj.containsKey("proto")) shade->proto = toRadioProto(obj["proto"].as<uint8_t>());
   if(obj.containsKey("bitLength")) {
-    // Le fichier est désormais du texte éditable : mêmes seules valeurs que l'API (0 = hériter du
-    // transceiver), toute autre ferait lire sendFrame() hors de son tampon de trame.
+    // The file is editable text: same values as the API only (0 = inherit from the transceiver),
+    // any other would make sendFrame() read past its frame buffer.
     uint8_t bl = obj["bitLength"].as<uint8_t>();
     if(bl == 0 || bl == 56 || bl == 80) shade->bitLength = bl;
   }
@@ -329,11 +324,10 @@ static void ndjsonApplyShade(JsonObject &obj, SomfyShade *shade) {
   jget(obj, "tiltTimeDown", shade->tiltTimeDown);
   jget(obj, "stepSize", shade->stepSize);
   jget(obj, "flags", shade->flags);
-  // Positions calculées en LOCALES et posées tout en bas de cette fonction : le modèle s'écrit
-  // sans verrou depuis async_tcp pendant que loopTask le lit et le recale (checkMovement). Écrire
-  // currentPos ici puis target bien plus bas -- avec le reconcile NVS, des millisecondes, entre
-  // les deux -- laissait loopTask recaler la position sur l'ANCIENNE cible de l'emplacement :
-  // constaté sur banc, positions perdues sur la moitié du parc à chaque restauration.
+  // Positions computed in LOCALS and stored at the very end: async_tcp writes the model without
+  // a lock while loopTask reads and adjusts it (checkMovement). Writing currentPos here and target
+  // much later (the NVS reconcile takes milliseconds) lets loopTask snap the position to the
+  // slot's OLD target.
   float myPos = obj.containsKey("myPos") ? obj["myPos"].as<float>() : shade->myPos;
   float myTiltPos = obj.containsKey("myTiltPos") ? obj["myTiltPos"].as<float>() : shade->myTiltPos;
   float curPos = obj.containsKey("currentPos") ? obj["currentPos"].as<float>() : shade->currentPos;
@@ -376,22 +370,21 @@ static void ndjsonApplyShade(JsonObject &obj, SomfyShade *shade) {
     uint8_t j = 0;
     for(JsonVariant v : arr) {
       if(j >= SOMFY_MAX_LINKED_REMOTES) break;
-      // Nombre nu (contrat de la sauvegarde) ou objet {remoteAddress} (dialecte de l'API) : les
-      // deux formes se rencontrent dans des fichiers retouchés à la main.
+      // Bare number (backup contract) or {remoteAddress} object (API dialect): hand-edited files
+      // contain both.
       uint32_t addr = v.is<JsonObject>() ? v["remoteAddress"].as<uint32_t>() : v.as<uint32_t>();
       if(addr != 0) shade->linkedRemotes[j++].setRemoteAddress(addr);
     }
   }
   jget(obj, "lastRollingCode", shade->lastRollingCode);
   if(shade->getRemoteAddress() != 0) {
-    Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+    Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
     pref.begin("ShadeCodes");
     shade->lastRollingCode = ShadeConfigFile::reconcileRollingCode(pref, shade->getRemotePrefId(), shade->lastRollingCode);
     pref.end();
   }
-  // Mêmes normalisations que le lecteur positionnel (cohérence tilt/type, bornes), sur les
-  // locales ; puis l'écriture dans le modèle, cible AVANT position : si loopTask recale entre les
-  // deux, il recale sur la cible restaurée, pas sur un reliquat.
+  // Same normalisation as the positional reader (tilt/type consistency, bounds), then the model
+  // write, target BEFORE position: if loopTask adjusts in between, it uses the restored target.
   if(myPos > 100 || myPos < 0) myPos = -1;
   if(myTiltPos > 100 || myTiltPos < 0) myTiltPos = -1;
   curPos = cfgClampPos(curPos);
@@ -409,8 +402,7 @@ static void ndjsonApplyShade(JsonObject &obj, SomfyShade *shade) {
   shade->target = floor(curPos);
   shade->currentPos = curPos;
   shade->applyGpioModes();
-  // Identifiant en DERNIER : loopTask ignore un emplacement à 255 et ne voit jamais l'équipement à
-  // moitié rempli (positions, broches, protocole), 30 fois d'affilée pendant une restauration.
+  // Id LAST: loopTask skips a slot at 255, so it never sees a half-filled device.
   shade->setShadeId(shadeId);
 }
 
@@ -442,7 +434,7 @@ static void ndjsonApplyGroup(JsonObject &obj, SomfyGroup *group) {
   }
   jget(obj, "lastRollingCode", group->lastRollingCode);
   if(group->getRemoteAddress() != 0) {
-    Preferences pref;  // instance LOCALE -- cf. l'invariant en tete de ConfigSettings.h
+    Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
     pref.begin("ShadeCodes");
     group->lastRollingCode = ShadeConfigFile::reconcileRollingCode(pref, group->getRemotePrefId(), group->lastRollingCode);
     pref.end();
@@ -456,8 +448,8 @@ static void ndjsonApplySchedule(JsonObject &obj, ScheduleRule *rule) {
   jget(obj, "dayMask", rule->dayMask);
   jget(obj, "hour", rule->hour);
   jget(obj, "minute", rule->minute);
-  // Valeurs NUMÉRIQUES, comme le bloc positionnel : ScheduleRule::fromJSON parle le dialecte de
-  // l'API ("shade"/"group", "my"/"tiltonly"), pas celui de la sauvegarde.
+  // NUMERIC values, like the positional block: ScheduleRule::fromJSON speaks the API dialect
+  // ("shade"/"group", "my"/"tiltonly"), not the backup's.
   if(obj.containsKey("targetType")) rule->targetType = static_cast<schedule_target_t>(obj["targetType"].as<uint8_t>());
   jget(obj, "targetId", rule->targetId);
   jget(obj, "targetPos", rule->targetPos);
@@ -471,8 +463,8 @@ static void ndjsonApplySchedule(JsonObject &obj, ScheduleRule *rule) {
 }
 
 static void ndjsonApplySettings(JsonObject &obj) {
-  // Mêmes bornes que le lecteur positionnel : ces quatre champs n'ont pas de validation dans
-  // ConfigSettings::fromJSON (elle vit dans /setgeneral, en amont), et le fichier est éditable.
+  // Same bounds as the positional reader: ConfigSettings::fromJSON does not validate these (that
+  // happens upstream in /setgeneral), and the file is editable.
   if(obj.containsKey("ledPin")) {
     int8_t pin = obj["ledPin"].as<int8_t>();
     if(pin < -1 || pin > 48) obj["ledPin"] = -1;
@@ -498,9 +490,8 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
   char metaServerId[10] = "";
   uint8_t roomIdx = 0, shadeIdx = 0, groupIdx = 0, schedIdx = 0;
 
-  // Le fichier fait foi pour les collections optionnelles : une sauvegarde NDJSON décrit l'état
-  // complet, l'absence de lignes signifie « aucun », pas « inconnu » comme dans les générations
-  // positionnelles antérieures aux blocs correspondants.
+  // The file is authoritative for optional collections: an NDJSON backup describes the full
+  // state, so no lines means "none", not "unknown".
   if(opts.repeaters) {
     memset(s->repeaters, 0x00, sizeof(uint32_t) * SOMFY_MAX_REPEATERS);
     memset(s->repeaterNames, 0x00, sizeof(s->repeaterNames));
@@ -522,26 +513,26 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
     line[n] = '\0';
     if(n == 0) continue;
     if(n == NDJSON_LINE_BUF - 1) {
-      // Ligne plus longue que le tampon : tronquée elle serait du JSON invalide, on la jette
-      // entière et on se recale sur la fin de ligne. Le reste du fichier est intact.
+      // Longer than the buffer: truncated it would be invalid JSON, so drop it and resync on the
+      // end of line.
       Serial.println("[CFG] NDJSON line longer than the buffer -- skipped");
       this->seekChar(CFG_REC_END);
       continue;
     }
     DeserializationError err = deserializeJson(*doc, line, n);
     if(err) {
-      if(!metaSeen) { failed = true; break; }   // première ligne illisible = fichier refusé
+      if(!metaSeen) { failed = true; break; }   // unreadable first line = file refused
       Serial.printf("[CFG] unreadable NDJSON line (%s) -- skipped\n", err.c_str());
       continue;
     }
     JsonObject obj = doc->as<JsonObject>();
     const char *rec = obj["rec"] | "";
     if(!metaSeen) {
-      // Seul contrôle dur du format : la première ligne est un meta lisible (spec §3).
+      // The only hard format check: the first line is a readable meta record.
       if(strcmp(rec, "meta") != 0) { failed = true; break; }
       strlcpy(metaServerId, obj["serverId"] | "", sizeof(metaServerId));
       metaSeen = true;
-      // Les écoutes, relues après les équipements, se contrôlent contre le seul contenu restauré.
+      // Listeners, read after the devices, are checked against the restored content only.
       if(opts.shades) {
         for(uint8_t i = 0; i < SOMFY_MAX_SHADES; i++) s->shades[i].clear();
         for(uint8_t i = 0; i < SOMFY_MAX_GROUPS; i++) s->groups[i].clear();
@@ -555,8 +546,8 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
       if(opts.network) {
         if(obj.containsKey("connType") && obj["connType"].as<uint8_t>() <= static_cast<uint8_t>(conn_types_t::ap)) settings.connType = static_cast<conn_types_t>(obj["connType"].as<uint8_t>());
         settings.IP.fromJSON(obj);
-        // Même règle que le lecteur positionnel : la configuration Ethernet ne se restaure que sur
-        // l'appareil d'origine -- des broches PHY d'une autre carte rendraient le réseau muet.
+        // As in the positional reader: Ethernet settings are only restored on the original
+        // device -- another board's PHY pins would kill the network.
         if(strncmp(settings.serverId, metaServerId, sizeof(settings.serverId)) == 0) {
           jget(obj, "ethBoardType", settings.Ethernet.boardType);
           jget(obj, "ethPhyType", settings.Ethernet.phyType);
@@ -628,7 +619,7 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
         schedule.unlock();
       }
     }
-    // Clé `rec` inconnue : ignorée sans bruit, c'est la règle qui remplace les gardes de version.
+    // Unknown `rec`: silently ignored, this rule replaces version checks.
   }
 
   if(failed) {
@@ -638,7 +629,7 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
     return false;
   }
 
-  // Les emplacements au-delà du contenu du fichier sont vidés, comme dans restoreFile().
+  // Slots beyond the file content are cleared, as in restoreFile().
   if(opts.shades) {
     while(roomIdx < SOMFY_MAX_ROOMS) s->rooms[roomIdx++].clear();
     while(shadeIdx < SOMFY_MAX_SHADES) s->shades[shadeIdx++].clear();

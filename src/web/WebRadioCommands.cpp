@@ -50,7 +50,7 @@ namespace WebRadioCommands {
           if(!jget(obj, "shadeId", shadeId))
            {
             webServer.sendError(request, 500, "No shade id was supplied.");
-            return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+            return;
           }
           if (obj.containsKey("command")) {
               const char *scmd = obj["command"] | "";
@@ -65,11 +65,10 @@ namespace WebRadioCommands {
       }
       else {
         webServer.sendError(request, 500, "No shade object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
       SomfyShade* shade = somfy.getShadeById(shadeId);
       if (shade) {
-        // Send the command to the shade.
         bool queued = target <= 100
             ? radioJobs.shadeTarget(shadeId, shade->transformPosition(target))
             : radioJobs.shadeCommand(shadeId, command, repeat > 0 ? repeat : RADIO_REPEAT_DEFAULT, stepSize);
@@ -80,8 +79,8 @@ namespace WebRadioCommands {
         JsonAsyncResponse resp;
         resp.beginResponse(request);
         resp.beginObject();
-        // Route au niveau `false`, secrets au niveau CONFIG, comme /shades : en mode « config seule »
-        // la réponse sortait l'adresse et le code tournant sans clé (idem les 8 routes qui suivent).
+        // Route at level `false`, secrets only at CONFIG level, like /shades: otherwise "config only"
+        // mode would leak the address and rolling code without a key (same in the routes below).
         shade->toJSONRef(resp, webServer.checkAuth(request, true));
         resp.endObject();
         resp.endResponse();
@@ -136,7 +135,6 @@ namespace WebRadioCommands {
         }
         if(shade->shadeType == shade_types::garage1 && command == somfy_commands::Prog) command = somfy_commands::Toggle;
         if(!shade->isLastCommand(command)) {
-          // We are going to send this as a new command.
           shade->sendCommand(command, repeat >= 0 ? repeat : shade->repeats, stepSize);
         }
         else {
@@ -156,7 +154,6 @@ namespace WebRadioCommands {
           return;
         }
         if(!group->isLastCommand(command)) {
-          // We are going to send this as a new command.
           group->sendCommand(command, repeat >= 0 ? repeat : group->repeats, stepSize);
         }
         else
@@ -218,11 +215,10 @@ namespace WebRadioCommands {
       }
       else {
         webServer.sendError(request, 500, "No group object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
       SomfyGroup * group = somfy.getGroupById(groupId);
       if (group) {
-        // Send the command to the group.
         bool queued = target <= 100
             ? radioJobs.groupTarget(groupId, (float)target, -1.0f)
             : radioJobs.groupCommand(groupId, command, repeat >= 0 ? repeat : RADIO_REPEAT_DEFAULT, stepSize);
@@ -294,7 +290,7 @@ namespace WebRadioCommands {
           if(!jget(obj, "shadeId", shadeId))
            {
             webServer.sendError(request, 500, "No shade id was supplied.");
-            return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+            return;
           }
           if (obj.containsKey("command")) {
             const char *scmd = obj["command"] | "";
@@ -307,11 +303,10 @@ namespace WebRadioCommands {
       }
       else {
         webServer.sendError(request, 500, "No shade object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
       SomfyShade* shade = somfy.getShadeById(shadeId);
       if (shade) {
-        // Send the command to the shade.
         bool queued = target <= 100
             ? radioJobs.shadeTiltTarget(shadeId, shade->transformPosition(target))
             : radioJobs.shadeTilt(shadeId, command);
@@ -475,11 +470,8 @@ namespace WebRadioCommands {
           JsonObject obj = doc.as<JsonObject>();
           if(!jget(obj, "shadeId", shadeId))
            {
-            // `return` indispensable ici : sans lui, l'exécution continuerait jusqu'à la recherche
-            // de l'équipement plus bas, qui émettrait une SECONDE réponse -- et c'est la dernière
-            // qui gagne (AsyncWebServerRequest::send() supprime la réponse déjà posée). Le client
-            // recevrait donc « Shade with the specified id not found. » au lieu du vrai motif,
-            // « No shade id was supplied. ».
+            // A second send() replaces the response already set (the last one wins): every error
+            // must return.
             webServer.sendError(request, 500, "No shade id was supplied.");
             return;
           }
@@ -489,26 +481,15 @@ namespace WebRadioCommands {
         }
       }
       else {
-        // Même correctif que ci-dessus : la réponse était écrasée par celle de la recherche d'équipement.
         webServer.sendError(request, 500, "No shade object supplied.");
         return;
       }
       SomfyShade* shade = somfy.getShadeById(shadeId);
       if (shade) {
-        // `myTiltPos` est la seule valeur qui exprime « garde l'inclinaison favorite actuelle » --
-        // un repli sur `myPos` (position favorite de HAUTEUR) alimenterait une INCLINAISON : un
-        // /setMyPosition sans champ `tilt` mémoriserait la hauteur favorite comme inclinaison
-        // favorite.
-        // (Les deux champs sont des float ; la troncature vers int8_t est celle qui existait déjà,
-        // et -1.0f -> -1 conserve bien la sémantique « non défini ».)
+        // Falls back to myTiltPos, never myPos: a /setMyPosition without `tilt` would otherwise
+        // store the favorite height as the favorite tilt. -1 keeps the "not set" meaning.
         if(tilt < 0) tilt = shade->myTiltPos;
         if(shade->tiltType == tilt_types::none) tilt = -1;
-        // Accolades ajoutées, et le cas « position absente ou hors bornes » n'est plus silencieux.
-        // Sans accolades, seul l'appel à setMyPosition() était gardé -- l'indentation laissait
-        // croire que toute la construction de réponse l'était aussi. Le comportement qui en
-        // résultait était trompeur : un appel sans `pos` n'enregistrait RIEN et répondait quand
-        // même 200 avec l'état de l'équipement, donc comme un succès. On refuse désormais explicitement.
-        // L'interface n'est pas concernée, elle envoie toujours les trois champs (cf. 70-somfy.js).
         if(pos < 0 || pos > 100) {
           webServer.sendError(request, 500, "A position between 0 and 100 is required.");
           return;
@@ -517,8 +498,8 @@ namespace WebRadioCommands {
           webServer.sendError(request, 500, "This shade type does not support a my position.");
           return;
         }
-        // learn : le moteur a déjà sa position My et l'équipement y est arrêté -- on l'enregistre
-        // sans rien émettre (cf. SomfyShade::learnMyPosition).
+        // learn: the motor already has its My position and the device is stopped there; it is
+        // stored without transmitting (see SomfyShade::learnMyPosition).
         if(learn) {
           if(!shade->learnMyPosition(shade->transformPosition(pos), tilt >= 0 ? shade->transformPosition(tilt) : -1)) {
             webServer.sendError(request, 500, "The my position can only be learned on an idle shade without simulated my.");
@@ -530,9 +511,8 @@ namespace WebRadioCommands {
           JsonAsyncResponse resp;
           resp.beginResponse(request);
           resp.beginObject();
-          // toJSON() (et non toJSONRef(), qui omet myPos/myTiltPos) : les autres routes de
-          // commande de mouvement du fichier renvoient déjà l'état complet, et le client a besoin
-          // de myPos/myTiltPos à jour pour rafraîchir son affichage sans attendre une diffusion WS.
+          // toJSON(), not toJSONRef() which omits myPos/myTiltPos: the client needs them to refresh
+          // without waiting for a socket broadcast.
           shade->toJSON(resp);
           resp.endObject();
           resp.endResponse();
@@ -589,7 +569,6 @@ namespace WebRadioCommands {
       uint8_t groupId = 255;
       uint16_t rollingCode = 0;
       if (asyncHasBody(request)) {
-        // Its coming in the body.
         StaticJsonDocument<129> doc;
         DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
         if (err) {
@@ -607,7 +586,7 @@ namespace WebRadioCommands {
         shadeId = atoi(request->arg("shadeId").c_str());
         rollingCode = atoi(request->arg("rollingCode").c_str());
       }
-      // Un groupe émet aussi avec son propre compteur (NVS « ShadeCodes », clé de son adresse).
+      // A group also transmits with its own counter (NVS "ShadeCodes", keyed by its address).
       if (groupId != 255) {
         SomfyGroup* group = somfy.getGroupById(groupId);
         if (!group) {
@@ -638,10 +617,8 @@ namespace WebRadioCommands {
         resp.endResponse();
       }
     }
-    // Ces routes sont enregistrées en AsyncHttp::ANY, donc un GET, DELETE, PATCH ou HEAD
-    // entrerait ici sans satisfaire aucune condition, et la fonction retournerait SANS qu'aucune
-    // réponse ne soit posée. Sous ESPAsyncWebServer la requête n'est alors jamais close : le
-    // client attend son propre délai d'expiration, connexion tenue pendant tout ce temps.
+    // Registered as AsyncHttp::ANY: without a response here, ESPAsyncWebServer never closes the
+    // request and the client waits for its own timeout.
     else webServer.rejectMethod(request);
   }
 
@@ -691,7 +668,6 @@ namespace WebRadioCommands {
     if (method == AsyncHttp::PUT || method == AsyncHttp::POST) {
       uint8_t shadeId = 255;
       if (asyncHasBody(request)) {
-        // Its coming in the body.
         DynamicJsonDocument doc(512);
         DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
         if (err) {
@@ -725,16 +701,12 @@ namespace WebRadioCommands {
         resp.endResponse();
       }
     }
-    // Ces routes sont enregistrées en AsyncHttp::ANY, donc un GET, DELETE, PATCH ou HEAD
-    // entrerait ici sans satisfaire aucune condition, et la fonction retournerait SANS qu'aucune
-    // réponse ne soit posée. Sous ESPAsyncWebServer la requête n'est alors jamais close : le
-    // client attend son propre délai d'expiration, connexion tenue pendant tout ce temps.
     else webServer.rejectMethod(request);
   }
 
   static bool readListenerBody(AsyncWebServerRequest *request, uint32_t &address, char *name, size_t nameLen);
-  // Objet et non plus tableau d'adresses : les noms suivent au même rang. Seule l'interface lit
-  // ces réponses ; /controller garde son tableau `repeaters` de nombres.
+  // Names follow at the same index as addresses. Only the UI reads these responses; /controller
+  // keeps its `repeaters` array of numbers.
   static void sendRepeaters(AsyncWebServerRequest *request) {
     JsonAsyncResponse resp;
     resp.beginResponse(request);
@@ -763,16 +735,12 @@ namespace WebRadioCommands {
       else if(!somfy.linkRepeater(address))
         request->send(500, _encoding_json, "{\"status\":\"DATA\",\"desc\":\"Data Error.\", \"code\":-18}");
       else {
-        // linkRepeater() sert aussi au chargement de shades.cfg et ne marque donc rien à écrire.
+        // linkRepeater() is also used when loading shades.cfg, so it does not mark anything dirty.
         somfy.isDirty = true;
         if(name[0]) somfy.renameRepeater(address, name);
         sendRepeaters(request);
       }
     }
-    // Ces routes sont enregistrées en AsyncHttp::ANY, donc un GET, DELETE, PATCH ou HEAD
-    // entrerait ici sans satisfaire aucune condition, et la fonction retournerait SANS qu'aucune
-    // réponse ne soit posée. Sous ESPAsyncWebServer la requête n'est alors jamais close : le
-    // client attend son propre délai d'expiration, connexion tenue pendant tout ce temps.
     else webServer.rejectMethod(request);
   }
   static void handleRenameRepeater(AsyncWebServerRequest *request) {
@@ -789,7 +757,7 @@ namespace WebRadioCommands {
     }
     else webServer.rejectMethod(request);
   }
-  // Nom d'une télécommande liée, rattaché à son adresse ; un nom vide l'efface.
+  // Name of a linked remote, keyed by its address; an empty name clears it.
   static void handleRenameRemote(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
@@ -826,9 +794,9 @@ namespace WebRadioCommands {
     else webServer.rejectMethod(request);
   }
 
-  // --- Télécommandes écoutées ---
-  // Même corps pour les trois routes : `address` (ou `remoteAddress`, comme les répéteurs) et
-  // `name`. Faux, réponse déjà posée, si le corps est illisible ou l'adresse absente.
+  // --- Listened remotes ---
+  // Same body for the three routes: `address` (or `remoteAddress`, like repeaters) and `name`.
+  // False, response already sent, if the body is unreadable or the address missing.
   static bool readListenerBody(AsyncWebServerRequest *request, uint32_t &address, char *name, size_t nameLen) {
     address = 0;
     name[0] = '\0';
@@ -854,8 +822,8 @@ namespace WebRadioCommands {
     }
     return true;
   }
-  // Réponse commune : la liste complète, comme /linkRepeater. Ces routes exigent le niveau CONFIG,
-  // l'adresse peut donc y figurer en clair.
+  // Common response: the full list, like /linkRepeater. These routes require CONFIG level, so the
+  // address may be sent in clear.
   static void sendListeners(AsyncWebServerRequest *request) {
     JsonAsyncResponse resp;
     resp.beginResponse(request);
@@ -874,7 +842,7 @@ namespace WebRadioCommands {
       if(!readListenerBody(request, address, name, sizeof(name))) return;
       int8_t code = somfy.linkListener(address, name);
       if(code != 0) {
-        // Même forme que les erreurs de données de /addShade, pour que le code atteigne le client.
+        // Same shape as the /addShade data errors, so the code reaches the client.
         char buf[80];
         snprintf(buf, sizeof(buf), "{\"status\":\"DATA\",\"desc\":\"Data Error.\", \"code\":%d}", code);
         request->send(500, _encoding_json, buf);
@@ -910,8 +878,7 @@ namespace WebRadioCommands {
       uint32_t address;
       char name[sizeof(somfy_listener_t::name)];
       if(!readListenerBody(request, address, name, sizeof(name))) return;
-      // Retrait d'une adresse absente : réponse normale, comme /unlinkRepeater. Le but -- qu'elle
-      // ne soit plus écoutée -- est atteint.
+      // Removing an absent address answers normally, like /unlinkRepeater: it is not listened to.
       somfy.unlinkListener(address);
       somfy.publishListeners();
       sendListeners(request);
@@ -924,7 +891,7 @@ namespace WebRadioCommands {
     if(!webServer.isAuthenticated(request, true)) return;
     WebRequestMethodComposite method = request->method();
     if (method == AsyncHttp::PUT || method == AsyncHttp::POST) {
-      // We are updating an existing shade by adding a linked remote.
+      // We are updating an existing shade by removing a linked remote.
       if (asyncHasBody(request)) {
         DynamicJsonDocument doc(512);
         DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
@@ -942,7 +909,7 @@ namespace WebRadioCommands {
               }
               else {
                 webServer.sendError(request, 400, "Remote address not provided.");
-                return;   // sans lui, la fiche partait en 200 juste derrière et remplaçait le refus
+                return;
               }
               JsonAsyncResponse resp;
               resp.beginResponse(request);
@@ -953,18 +920,18 @@ namespace WebRadioCommands {
             }
             else {
               webServer.sendError(request, 500, "Shade Id not found.");
-              return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+              return;
             }
           }
           else {
             webServer.sendError(request, 500, "No shade id was supplied.");
-            return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+            return;
           }
         }
       }
       else {
         webServer.sendError(request, 500, "No remote object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
     }
   }
@@ -996,7 +963,7 @@ namespace WebRadioCommands {
                 ? shade->linkRemote(obj["remoteAddress"], obj["rollingCode"])
                 : shade->linkRemote(obj["remoteAddress"]);
               if (code != 0) {
-                // Répondre 200 avec la fiche inchangée faisait afficher « liée » à l'assistant.
+                // A 200 with the unchanged shade would make the wizard show "linked".
                 char buf[80];
                 snprintf(buf, sizeof(buf), "{\"status\":\"DATA\",\"desc\":\"Data Error.\", \"code\":%d}", code);
                 request->send(500, _encoding_json, buf);
@@ -1011,27 +978,25 @@ namespace WebRadioCommands {
             }
             else {
               webServer.sendError(request, 500, "Shade Id not found.");
-              return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+              return;
             }
           }
           else {
             webServer.sendError(request, 500, "No shade id was supplied.");
-            return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+            return;
           }
         }
       }
       else {
         webServer.sendError(request, 500, "No remote object supplied.");
-        return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+        return;
       }
     }
   }
 
-  // VALIDATION AVANT APPLICATION. transceiver_config_t::fromJSON refuse une broche en silence --
-  // il n'a aucun canal de retour d'erreur -- et /saveRadio repondait quand meme 200 : l'interface
-  // continuait d'afficher une broche que la carte n'avait jamais prise, jusqu'au rechargement de
-  // page. On tranche donc ici, la ou l'on peut encore repondre, et rien n'est applique tant que les
-  // six broches ne tiennent pas.
+  // Validate before applying: transceiver_config_t::fromJSON rejects a pin silently (no error
+  // channel), so the check is done here where we can still answer, and nothing is applied unless
+  // all six pins are valid.
   static bool validateRadioPins(JsonObject& obj, String &err) {
     if(!obj.containsKey("config")) return true;
     JsonObject cfg = obj["config"];
@@ -1045,14 +1010,14 @@ namespace WebRadioCommands {
       {"RXPin",   "RX",   cur.RXPin,   radio_pin_role::spi_in},
       {"TXPin",   "TX",   cur.TXPin,   radio_pin_role::tx_bitbang}
     };
-    // Une cle absente laisse la valeur courante : on valide l'etat RESULTANT, pas le seul delta.
+    // A missing key keeps the current value: validate the RESULTING state, not the delta.
     int val[6];
     for(uint8_t i = 0; i < 6; i++)
       val[i] = cfg.containsKey(slots[i].key) ? cfg[slots[i].key].as<int>() : (int)slots[i].current;
 
-    // `extra` porte les champs propres au cas (line2, owner, ownerKey) ; `desc` reste l'anglais du
-    // firmware, qui sert de repli tant que la cle ERR_<code> n'existe pas cote dictionnaire et de
-    // message lisible pour un client tiers. Le code, lui, est ce que l'interface traduit.
+    // `extra` carries the case fields (line2, owner, ownerKey). `desc` stays in English: fallback
+    // while no ERR_<code> key exists in the locale, and readable text for third-party clients. The
+    // UI translates `code`.
     auto fail = [&err](const char *code, int pin, const char *line, const String &extra, const String &desc) {
       err = String("{\"status\":\"ERROR\",\"code\":\"") + code + "\",\"pin\":" + pin +
             ",\"line\":\"" + line + "\"" + extra + ",\"desc\":\"" + desc + "\"}";
@@ -1065,8 +1030,8 @@ namespace WebRadioCommands {
       return fail(code, val[i], slots[i].label, "",
                   String("GPIO") + val[i] + " (" + slots[i].label + ") is " + radioPinFaultText(code) + ".");
     }
-    // TX et RX peuvent partager une broche -- GDO0 commun, cf. setGDO0() dans SomfyRadioDriver.
-    // Toute autre paire identique est une erreur de saisie.
+    // TX and RX may share a pin (common GDO0, see setGDO0() in SomfyRadioDriver). Any other
+    // identical pair is an input error.
     for(uint8_t i = 0; i < 6; i++) {
       for(uint8_t j = i + 1; j < 6; j++) {
         if(val[i] != val[j]) continue;
@@ -1078,19 +1043,16 @@ namespace WebRadioCommands {
                     String("GPIO") + val[i] + " is assigned to both " + slots[i].label + " and " + slots[j].label + ".");
       }
     }
-    // Occupation par un AUTRE organe. La radio est exclue de la recherche : on est precisement en
-    // train de la reaffecter, elle se detecterait comme sa propre occupante.
+    // Pin used by ANOTHER function. The radio is excluded from the search: it is being reassigned
+    // and would find itself as the owner.
     for(uint8_t i = 0; i < 6; i++) {
       const char *owner = nullptr;
-      // Un équipement porte un NOM saisi par l'utilisateur : il part tel quel dans `owner`, echappe,
-      // et l'interface l'interpole. L'Ethernet et le temoin sont des concepts : ils passent par
-      // ownerKey, que l'interface traduit.
+      // A device has a user-entered NAME: sent escaped as-is in `owner`, the UI interpolates it.
+      // Ethernet and the status LED are concepts: they go through ownerKey, which the UI translates.
       if(somfyPinInUse((int8_t)val[i], &owner, false))
         return fail("RADIO_PIN_IN_USE", val[i], slots[i].label,
                     String(",\"owner\":\"") + jsonEscape(owner ? owner : "another device") + "\"",
-                    // desc aussi : c'est un champ du MEME corps JSON. N'echapper que `owner`
-                    // laissait le nom brut ici et cassait le corps tout autant -- constate sur
-                    // materiel avec un equipement nomme Porte "sud".
+                    // desc is in the SAME JSON body: the name must be escaped here too.
                     String("GPIO") + val[i] + " (" + slots[i].label + ") is already used by "
                       + jsonEscape(owner ? owner : "another device") + ".");
       if((settings.connType == conn_types_t::ethernet || settings.connType == conn_types_t::ethernetpref)
@@ -1182,11 +1144,6 @@ namespace WebRadioCommands {
         webServer.sendError(request, 500, "No address or rolling code provided");
     }
     else {
-      // Branche nécessaire : la route est enregistrée en AsyncHttp::ANY, donc un DELETE, PATCH ou
-      // HEAD entrerait ici et en ressortirait SANS qu'aucune réponse ne soit posée. Sous
-      // ESPAsyncWebServer, une requête sans réponse n'est pas close : le client attend son propre
-      // délai d'expiration, connexion tenue pendant tout ce temps. Toutes les autres routes du
-      // fichier ferment déjà ce cas.
       webServer.rejectMethod(request);
     }
   }
@@ -1194,9 +1151,8 @@ namespace WebRadioCommands {
   static void handleBeginFrequencyScan(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
-    // Différé vers la tâche principale (cf. SomfyRadioDriver.h) : appeler
-    // beginFrequencyScan() ici l'exécuterait sur async_tcp, en parallèle réel de
-    // processFrequencyScan() sur loopTask -- deux cœurs sur la même puce radio.
+    // Deferred to loopTask (see SomfyRadioDriver.h): calling beginFrequencyScan() here would run it
+    // on async_tcp, truly in parallel with processFrequencyScan() on loopTask, on the same radio.
     somfy.transceiver.requestFrequencyScan(true);
     JsonAsyncResponse resp;
     resp.beginResponse(request);
@@ -1209,7 +1165,7 @@ namespace WebRadioCommands {
   static void handleEndFrequencyScan(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
-    somfy.transceiver.requestFrequencyScan(false); // différé, cf. handleBeginFrequencyScan
+    somfy.transceiver.requestFrequencyScan(false); // deferred, see handleBeginFrequencyScan
     JsonAsyncResponse resp;
     resp.beginResponse(request);
     resp.beginObject();

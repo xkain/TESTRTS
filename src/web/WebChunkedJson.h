@@ -7,33 +7,24 @@
 #include <Arduino.h>
 #include "WResp.h"
 
-// Ossature d'émission JSON en réponse chunked. Une réponse construite via JsonAsyncResponse est
-// intégralement bufferisée dans un String contigu, avec une réservation initiale de 16384 octets :
-// cette grosse réservation transitoire fragmente le tas (les petites allocations permanentes
-// faites pendant qu'elle est tenue se posent au-delà, et restent échouées une fois la réservation
-// libérée), et au-delà d'elle String::concat() réalloue en exact-fit à chaque écriture -- une
-// configuration bien remplie (32 équipements, ~55 Ko) dépasse le plus gros bloc contigu
-// disponible.
+// Chunked JSON response emitter. A JsonAsyncResponse buffers the whole response in one contiguous
+// String: a large transient reservation fragments the heap (permanent allocations made meanwhile
+// land beyond it), and past it String::concat() reallocates exact-fit on every write; a full
+// configuration (32 devices, ~55 KB) exceeds the largest free contiguous block.
 //
-// AsyncChunkedResponse est en mode TIRAGE : la bibliothèque réclame les octets suivants par un
-// callback (buffer, maxLen, index). On produit alors UN élément à la fois dans le tampon
-// ci-dessous, recopié vers le buffer de la bibliothèque au fil des appels -- avec report (`sent`)
-// quand l'élément ne tient pas dans la place restante. Le pic mémoire devient la taille d'un seul
-// élément, constante, au lieu de celle de la réponse entière. Repli HTTP/1.0 assuré par la
-// bibliothèque elle-même.
+// AsyncChunkedResponse PULLS: the library asks for the next bytes through a callback (buffer,
+// maxLen, index). One item at a time is produced in the buffer below and copied out across calls,
+// with carry-over (`sent`) when it does not fit. Peak memory is one item, not the whole response.
+// The library handles the HTTP/1.0 fallback itself.
 
-// Dimensionné sur le plus gros élément sérialisable de l'application : un équipement complet via
-// SomfyShade::toJSON (~1,3 Ko). 2048 laisse ~55 % de marge. Un dépassement n'est pas silencieux --
-// cf. la valeur de retour d'endItem().
+// Sized for the largest serializable item: a full device via SomfyShade::toJSON (~1.3 KB).
+// Overflow is not silent, see endItem()'s return value.
 //
-// ATTENTION -- un GROUPE n'est pas un « élément » au sens de ce tampon : SomfyGroup::toJSON imbrique
-// jusqu'à SOMFY_MAX_GROUPED_SHADES références d'équipement (~205 octets chacune), soit ~6,9 Ko au
-// pire, plus du triple de ce tampon. Un groupe de 9 équipements liés suffisait déjà à dépasser, et
-// la réponse partait tronquée. Les groupes se composent donc en PLUSIEURS éléments -- en-tête via
-// SomfyGroup::toJSONHead(), puis une référence d'équipement par élément -- cf. CTL_GROUPS et
-// DISC_GROUPS (WebSystem.cpp). Toute nouvelle structure imbriquant une collection relève du même
-// découpage : agrandir ce tampon reviendrait à reprendre le coin d'allocation contigu que la
-// réponse chunked existe précisément pour supprimer.
+// WARNING: a GROUP is not one item: SomfyGroup::toJSON nests up to SOMFY_MAX_GROUPED_SHADES device
+// references (~205 bytes each), ~6.9 KB worst case. Groups are therefore emitted as SEVERAL items:
+// header via SomfyGroup::toJSONHead(), then one device reference per item (CTL_GROUPS and
+// DISC_GROUPS in WebSystem.cpp). Any new structure nesting a collection must be split the same
+// way: growing this buffer would bring back the contiguous allocation chunking exists to remove.
 #define CHUNKED_ITEM_BUF 2048
 
 class ChunkedJsonEmitter {
@@ -41,14 +32,14 @@ class ChunkedJsonEmitter {
     size_t _commaOffset = 0;
   public:
     char item[CHUNKED_ITEM_BUF];
-    size_t len = 0;    // octets utiles dans item
-    size_t sent = 0;   // octets déjà recopiés vers la bibliothèque
+    size_t len = 0;    // bytes used in item
+    size_t sent = 0;   // bytes already copied to the library
     JsonFormatter json;
 
-    // Reste-t-il du report à écouler avant de produire l'élément suivant ?
+    // Is there carry-over left to drain before producing the next item?
     bool pending() const { return this->sent < this->len; }
 
-    // Recopie ce qui tient dans le buffer de la bibliothèque et renvoie le nombre d'octets écrits.
+    // Copies what fits into the library buffer and returns the number of bytes written.
     size_t flush(uint8_t *buf, size_t maxLen) {
       size_t n = this->len - this->sent;
       if(n > maxLen) n = maxLen;
@@ -57,20 +48,19 @@ class ChunkedJsonEmitter {
       return n;
     }
 
-    // Abandonne l'élément composé sans rien émettre. Sûr jusqu'au retour vers la boucle d'appel :
-    // la recopie vers la bibliothèque ne lit l'élément qu'ensuite (cf. pending()/flush()).
+    // Drops the composed item without sending it. Safe until control returns to the pull loop:
+    // the copy to the library reads the item only afterwards (pending()/flush()).
     void discardItem() { this->len = 0; this->sent = 0; }
 
-    // Texte structurel brut (ouverture/fermeture de tableau, accolade finale...).
+    // Raw structural text (array open/close, final brace...).
     void emitRaw(const char *text) {
       size_t n = strlcpy(this->item, text, sizeof(this->item));
       this->len = (n < sizeof(this->item)) ? n : sizeof(this->item) - 1;
       this->sent = 0;
     }
 
-    // Prépare la composition d'un élément. `prependComma` gère la virgule de séparation : chaque
-    // élément étant composé par un JsonFormatter fraîchement initialisé (donc persuadé d'être en
-    // début de document), la ponctuation entre éléments ne peut pas venir du formateur lui-même.
+    // Starts composing an item. Each item uses a freshly initialized JsonFormatter that believes it
+    // is at document start, so the separating comma must be added here (`prependComma`).
     JsonFormatter *beginItem(bool prependComma) {
       this->_commaOffset = 0;
       if(prependComma) {
@@ -81,30 +71,19 @@ class ChunkedJsonEmitter {
       return &this->json;
     }
 
-    // Ajoute du texte brut à la SUITE de l'élément composé par le formateur, avant endItem() :
-    // ponctuation structurelle que JsonFormatter ne sait pas produire parce qu'elle laisse une
-    // structure OUVERTE d'un élément sur l'autre -- l'ouverture d'un tableau dont les éléments
-    // seront émis un par un (cf. GRP_HEAD). Un dépassement n'a pas besoin d'être signalé ici :
-    // strlcpy borne l'écriture, et la longueur qui en résulte sature le tampon, ce que endItem()
-    // détecte juste après.
+    // Appends raw text AFTER the formatter's item, before endItem(): punctuation the formatter
+    // cannot produce because it leaves a structure OPEN across items (opening an array whose
+    // elements are emitted one by one, see GRP_HEAD). Overflow is caught by endItem().
     void appendRaw(const char *text) {
       size_t cur = strlen(this->item);
       strlcpy(this->item + cur, text, sizeof(this->item) - cur);
     }
 
-    // Clôt l'élément composé. Renvoie false si le tampon a été saturé : JsonFormatter::_safecat()
-    // tronque SILENCIEUSEMENT en cas de dépassement, ce qui produirait un JSON invalide livré tel
-    // quel au navigateur -- l'appelant doit donc traiter ce cas plutôt que de l'ignorer.
-    //
-    // Le verdict vient du FORMATEUR, et surtout pas de la longueur obtenue seule : _safecat()
-    // n'écrit RIEN du fragment qui ne tient pas (il rend la main en levant son drapeau), il ne
-    // remplit donc jamais le tampon jusqu'au dernier octet. La longueur s'arrête au dernier
-    // fragment qui tenait, franchement sous la capacité -- 1806 octets sur 2048 pour le groupe qui
-    // a motivé ce découpage, 506 sur 512 à l'épreuve du filet. Le test de longueur seul ne se
-    // déclenchait donc que par accident, quand un fragment tombait pile sur la dernière place : il
-    // a laissé partir des éléments tronqués sur /controller, /discovery et /shades.
-    // Il reste néanmoins nécessaire À CÔTÉ du drapeau : appendRaw() écrit par strlcpy, hors du
-    // formateur, et peut saturer le tampon sans que celui-ci en sache rien.
+    // Closes the composed item. Returns false if the buffer overflowed: JsonFormatter::_safecat()
+    // truncates SILENTLY, which would ship invalid JSON, so the caller must handle it.
+    // The verdict comes from the formatter flag, not the length alone: _safecat() writes nothing of
+    // a fragment that does not fit, so the buffer is never filled to the last byte. The length test
+    // is still needed BESIDE the flag: appendRaw() writes with strlcpy, outside the formatter.
     bool endItem() {
       this->len = this->_commaOffset + strlen(this->item + this->_commaOffset);
       this->sent = 0;

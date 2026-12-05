@@ -28,12 +28,11 @@ extern NetManager net;
 extern ScheduleController schedule;
 extern rebootDelay_t rebootDelay;
 
-// Protège mqttClient / g_content / le tampon statique de makeTopic() contre les accès concurrents :
-// les handlers Web appellent mqtt.publish() (via shade->emitCommand()) depuis async_tcp pendant que
-// net.loop() -> mqtt.loop() continue sur la tâche principale. Récursif car connect()/publishDisco()
-// et les surcharges numériques de publish() s'appellent entre elles depuis la MÊME tâche.
-// Contrairement à SocketEmitter (verrou tenu à travers l'appelant), chaque méthode ici est autonome :
-// un RAII (MqttLockGuard) suffit, retours anticipés compris.
+// Guards mqttClient / g_content / the static buffer of makeTopic(): web handlers call
+// mqtt.publish() (via shade->emitCommand()) from async_tcp while net.loop() -> mqtt.loop() runs on
+// the main task. Recursive because connect()/publishDisco() and the numeric publish() overloads
+// call each other from the SAME task. Unlike SocketEmitter (lock held across the caller), each
+// method here is self-contained: an RAII guard (MqttLockGuard) is enough, early returns included.
 static SemaphoreHandle_t g_mqttMutex = xSemaphoreCreateRecursiveMutex();
 struct MqttLockGuard {
   MqttLockGuard() { xSemaphoreTakeRecursive(g_mqttMutex, portMAX_DELAY); }
@@ -42,12 +41,10 @@ struct MqttLockGuard {
 
 const char* MQTTClass::makeTopic(const char* topic) {
   static char top[128];
-  // Le repli d'origine, quand le topic racine était vide, publiait ET S'ABONNAIT à la racine du
-  // courtier : `shades/+/target/set` devenait alors un topic global, que n'importe quel autre
-  // client du courtier pouvait écrire pour piloter les équipements -- l'inverse exact de ce à quoi
-  // sert ce champ. MQTTSettings garantit désormais un topic racine non vide (contrôlé à la
-  // saisie, comblé à l'enregistrement comme au chargement) ; ce comblement-ci n'est qu'une
-  // ceinture de sécurité pour un chemin d'écriture qui aurait été oublié.
+  // An empty root topic would publish AND SUBSCRIBE at the broker root: `shades/+/target/set`
+  // would become a global topic any other broker client could write to drive the devices.
+  // MQTTSettings guarantees a non-empty root topic (checked on input, filled on save and load);
+  // this is only a safety net for a forgotten write path.
   if(settings.MQTT.rootTopic[0] == '\0') settings.MQTT.ensureRootTopic();
   snprintf(top, sizeof(top), "%s/%s", settings.MQTT.rootTopic, topic);
   return top;
@@ -83,11 +80,9 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
 
   if(!topic || !payload) return;
   uint16_t len = strlen(topic);
-  // Sans ce contrôle, un topic vide donne `ndx = (uint16_t)(0 - 1)` = 65535 et la remontée
-  // ci-dessous part lire 64 Ko en aval du tampon du courtier avant de retomber sur un '/'.
-  // Une trame PUBLISH sans nom de topic est invalide au sens du protocole, mais elle arrive
-  // jusqu'ici telle quelle : c'est le courtier (ou ce qui se fait passer pour lui) qui la
-  // fournit, pas nous.
+  // Without this check an empty topic gives `ndx = (uint16_t)(0 - 1)` = 65535 and the scan below
+  // reads 64 KB past the broker buffer. A PUBLISH without a topic name is invalid MQTT, but the
+  // broker (or whatever impersonates it) can still send one.
   if(len == 0) return;
   uint16_t ndx = len - 1;
   uint8_t slashes = 0;
@@ -111,31 +106,29 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
   size_t vlen = (length < sizeof(value) - 1) ? length : sizeof(value) - 1;
   memcpy(value, payload, vlen);
   value[vlen] = '\0';
-  // atoi() rend 0 sur tout ce qu'il ne sait pas lire, sans le dire. Publier "ON", "open" ou une
-  // charge utile vide sur `shades/N/target/set` faisait donc partir l'équipement à la position 0
-  // -- grand ouvert -- au lieu d'être ignoré : le pire comportement possible pour une commande
-  // mal formée. strtol() plus contrôle que TOUTE la chaîne a été consommée (espaces de fin
-  // tolérés, certains clients MQTT en ajoutent) : ce qui n'est pas un entier n'est plus une
-  // commande.
+  // Not atoi(): it silently returns 0 on anything it cannot parse, so "ON", "open" or an empty
+  // payload on `shades/N/target/set` would send the device to position 0 (fully open). strtol()
+  // plus a check that the WHOLE string was consumed (trailing whitespace tolerated, some MQTT
+  // clients add it): anything that is not an integer is ignored.
   char *endp = nullptr;
   long lval = strtol(value, &endp, 10);
   while(*endp == ' ' || *endp == '\t' || *endp == '\r' || *endp == '\n') endp++;
   if(endp == value || *endp != '\0') return;
-  // Les bornes par commande sont posées plus bas ; ce premier écrêtage évite seulement qu'un
-  // entier hors plage int déborde à la conversion.
+  // Per-command bounds are applied below; this clamp only keeps an out-of-range value from
+  // overflowing the int conversion.
   int val = (int)constrain(lval, -1000L, 1000L);
 
   if(strcmp(entityType, "shades") == 0) {
     SomfyShade* shade = somfy.getShadeById(atoi(entityId));
     if (shade) {
-      // Écrêtage explicite de chaque commande : la valeur vient du réseau, et les setters en
-      // aval supposent tous une plage déjà validée.
+      // Explicit clamp per command: the value comes from the network and the downstream setters
+      // all assume a validated range.
       if(strcmp(command, "target") == 0) radioJobs.shadeTarget(shade->getShadeId(), shade->transformPosition(constrain(val, 0, 100)));
       else if(strcmp(command, "tiltTarget") == 0) radioJobs.shadeTiltTarget(shade->getShadeId(), constrain(val, 0, 100));
       else if(strcmp(command, "direction") == 0) {
         radioJobs.shadeCommand(shade->getShadeId(), val < 0 ? somfy_commands::Up : val > 0 ? somfy_commands::Down : somfy_commands::My);
       }
-      // -1 est la valeur conventionnelle "pas de position My definie", d'ou la borne basse.
+      // -1 is the conventional "no My position set" value, hence the lower bound.
       else if(strcmp(command, "mypos") == 0) shade->setMyPosition(constrain(val, -1, 100));
       else if(strcmp(command, "myTiltPos") == 0) shade->setMyPosition(shade->myPos, constrain(val, -1, 100));
       else if(strcmp(command, "sunFlag") == 0) radioJobs.shadeCommand(shade->getShadeId(), val > 0 ? somfy_commands::SunFlag : somfy_commands::Flag);
@@ -157,11 +150,10 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
       if(strcmp(command, "direction") == 0) {
         radioJobs.groupCommand(group->getGroupId(), val < 0 ? somfy_commands::Up : val > 0 ? somfy_commands::Down : somfy_commands::My);
       }
-      // `Flag` fait p_sunFlag(false) et `SunFlag` fait p_sunFlag(true) (cf. SomfyDispatch.cpp), et
-      // l'appareil PUBLIE `sunFlag: 1` quand le drapeau est actif (cf. SomfyExpose.cpp) : publier 1
-      // sur groups/<id>/sunFlag/set doit donc envoyer SunFlag, pas Flag -- sinon le suivi soleil se
-      // désactive, et une domotique qui relit 1 puis le réécrit à l'identique inverse l'état du groupe.
       else if(strcmp(command, "target") == 0) radioJobs.groupTarget(group->getGroupId(), (float)constrain(val, 0, 100), -1.0f);
+      // `Flag` does p_sunFlag(false) and `SunFlag` does p_sunFlag(true) (SomfyDispatch.cpp), and the
+      // device PUBLISHES `sunFlag: 1` when the flag is set (SomfyExpose.cpp): 1 must send SunFlag,
+      // otherwise a controller writing back the value it read would toggle the group state.
       else if(strcmp(command, "sunFlag") == 0) radioJobs.groupCommand(group->getGroupId(), val > 0 ? somfy_commands::SunFlag : somfy_commands::Flag);
       else if(strcmp(command, "sunny") == 0) radioJobs.groupSensor(group->getGroupId(), -1, constrain(val, 0, 1), group->repeats);
       else if(strcmp(command, "windy") == 0) radioJobs.groupSensor(group->getGroupId(), constrain(val, 0, 1), -1, group->repeats);
@@ -202,9 +194,8 @@ bool MQTTClass::connect() {
   if(mqttClient.connected()) return true;
   if(!settings.MQTT.enabled || this->suspended || ((int32_t)(millis() - this->lastConnect) < 10000)) return false;
 
-  // Identifiant client de l'utilisateur s'il en a saisi un (certains courtiers indexent leurs
-  // ACL dessus), sinon repli sur une valeur dérivée du MAC : unique par appareil, donc deux
-  // boîtiers sur le même courtier ne se déconnectent jamais l'un l'autre.
+  // The user's client id if set (some brokers key their ACLs on it), else one derived from the MAC:
+  // unique per device, so two devices on the same broker never kick each other off.
   if(settings.MQTT.clientId[0] != '\0')
     strlcpy(this->clientId, settings.MQTT.clientId, sizeof(this->clientId));
   else {
@@ -213,24 +204,16 @@ bool MQTTClass::connect() {
   }
 
   mqttClient.setServer(settings.MQTT.hostname, settings.MQTT.port);
-  // MQTT_SOCKET_TIMEOUT vaut 15 SECONDES par
-  // défaut dans PubSubClient (cf. PubSubClient.h) -- très exactement le seuil de panique
-  // d'esp_task_wdt_init(). Or mqttClient.connect() ci-dessous ET mqttClient.loop() (appelé depuis
-  // MQTTClass::loop(), donc depuis NetManager::loop(), donc sur la tâche principale) attendent leurs
-  // octets à hauteur de ce plafond, sans que rien ne nourrisse le chien de garde pendant l'attente
-  // : un courtier qui cesse de répondre en plein échange fait donc redémarrer l'appareil. Le reset
-  // posé AVANT l'appel dans MQTTClass::loop() ne protège de rien, l'attente ayant lieu après.
-  // 2 s : très au-dessus d'un aller-retour courtier normal (quelques ms sur un réseau local), et
-  // assez bas pour qu'un courtier muet soit abandonné bien avant le watchdog. Posé ici plutôt que
-  // dans begin() pour être réappliqué à chaque reconnexion, quel que soit le chemin emprunté.
+  // PubSubClient's default MQTT_SOCKET_TIMEOUT is 15 SECONDS -- exactly the task watchdog panic
+  // threshold (WDT_TIMEOUT_SEC). mqttClient.connect() below AND mqttClient.loop() (main task, via
+  // NetManager::loop()) wait up to that limit without feeding the watchdog, so a broker that stops
+  // answering mid-exchange would reboot the device. 2 s is far above a normal LAN round trip and
+  // well below the watchdog. Set here rather than in begin() so every reconnection reapplies it.
   mqttClient.setSocketTimeout(2);
-  // Horodatage posé AVANT la tentative, et non plus seulement en cas de succès. Avec l'ancien
-  // ordre, `lastConnect` restait à 0 tant qu'aucune connexion n'avait jamais abouti : la garde des
-  // 10 s ci-dessus ne bloquait donc rien et loop() relançait un connect() à CHAQUE tour de la
-  // boucle principale, chacun coûtant jusqu'à setSocketTimeout(2) plus la résolution DNS. Courtier
-  // éteint = tâche principale bloquée l'essentiel du temps, donc RF, planification et suivi de
-  // position d'autant retardés -- exactement le motif "réseau bloquant sur loopTask" déjà corrigé
-  // ailleurs, manqué sur ce site.
+  // Set BEFORE the attempt, not only on success: otherwise `lastConnect` stays 0 until a first
+  // success, the 10 s guard above blocks nothing, and loop() retries connect() on EVERY pass
+  // (up to the 2 s socket timeout plus DNS each), blocking RF, scheduling and position tracking
+  // on loopTask while the broker is down.
   this->lastConnect = millis();
   if(mqttClient.connect(this->clientId, settings.MQTT.username, settings.MQTT.password, makeTopic("status"), 0, true, "offline")) {
     this->publish("status", "online", true);
@@ -264,25 +247,17 @@ bool MQTTClass::connect() {
     this->subscribe("home/+/direction/set");
 
     mqttClient.setCallback(MQTTClass::receive);
-    // Une reconnexion réussie doit réarmer le diagnostic ci-dessous, sans quoi un courtier qui
-    // retombe plus tard sur la MÊME erreur resterait silencieux.
+    // A successful connection re-arms the diagnostic below, otherwise a later failure with the
+    // SAME error would stay silent.
     this->lastConnState = MQTT_CONNECTED;
     return true;
   }
-  // Échec DIAGNOSTIQUÉ : un simple `return false` laisserait l'utilisateur avec l'erreur socket du
-  // coeur ESP32 ("connect(): socket error on fd 51, errno: 104"), qui ne dit ni l'hôte visé, ni le
-  // port, ni le motif MQTT -- impossible de distinguer un courtier injoignable d'identifiants
-  // refusés sans instrumenter le firmware.
-  //
-  // mqttClient.state() porte précisément cette information (cf. PubSubClient.h) : -2 = la connexion
-  // TCP elle-même a échoué (mauvais hôte/port, courtier éteint, pare-feu, ou listener TLS répondant
-  // à un client en clair -- ce firmware ne fait QUE du MQTT non chiffré), -4 = le courtier
-  // a accepté la connexion mais n'a pas répondu à temps, 4 = identifiants refusés, 5 = non
-  // autorisé.
-  //
-  // Émis une seule fois par MOTIF, pas à chaque tentative : la boucle réessaie toutes les 10 s,
-  // et répéter la même ligne indéfiniment noierait le journal série -- c'est justement ce qui rend
-  // l'erreur socket du coeur difficile à exploiter.
+  // DIAGNOSED failure: the core's own socket error ("connect(): socket error on fd 51, errno: 104")
+  // names neither host, port nor MQTT reason. mqttClient.state() (PubSubClient.h): -2 = TCP connect
+  // failed (wrong host/port, broker down, firewall, or a TLS listener -- this firmware only speaks
+  // plain MQTT), -4 = broker accepted but did not answer in time, 4 = bad credentials, 5 = not
+  // authorized.
+  // Logged once per REASON, not on every attempt (one every 10 s), so the serial log is not flooded.
   int st = mqttClient.state();
   if(st != this->lastConnState) {
     this->lastConnState = st;
@@ -365,16 +340,8 @@ bool MQTTClass::publishBuffer(const char *topic, uint8_t *data, uint16_t len, bo
   return mqttClient.endPublish();
 }
 
-// Les fiches de découverte sont ABSOLUES : elles vivent sous le préfixe de Home Assistant
-// (`homeassistant/...`), pas sous le topic racine de cet appareil. Elles passaient pourtant par
-// makeTopic() comme tout le reste, et partaient donc sur `<racine>/homeassistant/cover/N/config`
-// -- un endroit où Home Assistant ne regarde jamais.
-//
-// Le défaut était latent tant que le topic racine pouvait rester vide : makeTopic() rendait alors
-// le topic nu, et la fiche atterrissait au bon endroit par accident. Depuis que MQTTSettings
-// garantit un topic racine non vide, il n'y a plus d'accident heureux : la découverte était cassée
-// pour tout le monde. C'est le prix caché d'un correctif de sécurité, et il ne s'est vu que sur un
-// relevé du courtier.
+// Discovery configs are ABSOLUTE: they live under the Home Assistant prefix (`homeassistant/...`),
+// not under this device's root topic, so they must not go through makeTopic().
 void MQTTClass::discoDevice(JsonObject &obj) {
   char buf[128];
   JsonObject dobj = obj.createNestedObject("device");
@@ -393,17 +360,16 @@ void MQTTClass::discoDevice(JsonObject &obj) {
 bool MQTTClass::publishDisco(const char *topic, JsonObject &obj, bool retain) {
   MqttLockGuard lock;
   size_t n = serializeJson(obj, g_content, sizeof(g_content));
-  // Tronquée, la fiche serait un JSON invalide chez le courtier : mieux vaut ne rien publier.
+  // Truncated, the config would be invalid JSON at the broker: publish nothing instead.
   if(n >= sizeof(g_content) - 1) {
     Serial.printf("[MQTT] discovery config %s too large (%u bytes), not published\n", topic, (unsigned)n);
     return false;
   }
   bool ok = this->publishBuffer(topic, (uint8_t *)g_content, n, retain, true);
-  // Purge de l'ancienne forme préfixée du MÊME topic. unpublishDisco() ne couvre que les fiches
-  // qu'on efface -- l'autre famille, un volet supprimé -- jamais celle qu'on vient de publier :
-  // la fiche héritée de la famille courante resterait donc chez le courtier pour toujours, et
-  // Home Assistant verrait la même entité deux fois si son préfixe de découverte venait à changer.
-  // Un message vide sur un topic sans rétention ne coûte rien chez le courtier.
+  // Purge the old root-prefixed form of the SAME topic. unpublishDisco() only covers configs being
+  // removed, never the one just published, so the prefixed copy would stay at the broker forever
+  // and Home Assistant would see the entity twice if its discovery prefix changed. An empty message
+  // on a topic with nothing retained costs nothing at the broker.
   if(mqttClient.connected()) mqttClient.publish(makeTopic(topic), (const uint8_t *)"", 0, true);
   return ok;
 }
@@ -412,9 +378,8 @@ bool MQTTClass::unpublishDisco(const char *topic) {
   if(!mqttClient.connected()) return false;
   wdtReset();
   bool ok = mqttClient.publish(topic, (const uint8_t *)"", 0, true);
-  // Et l'ancienne forme préfixée, que les installations mises à jour portent encore : le firmware
-  // ne publiera plus jamais là, donc plus rien ne l'effacerait. Un message vide sur un topic sans
-  // rétention ne coûte rien -- même raisonnement que l'alias `SunSensor` de SomfyExpose.cpp.
+  // Also the old root-prefixed form, which updated installs may still carry: nothing else would
+  // ever clear it. Same reasoning as the `SunSensor` alias in SomfyExpose.cpp.
   mqttClient.publish(makeTopic(topic), (const uint8_t *)"", 0, true);
   return ok;
 }

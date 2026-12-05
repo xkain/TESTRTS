@@ -6,9 +6,9 @@
 #define webi18n_h
 #include <ESPAsyncWebServer.h>
 
-// Langues (i18n) : /lang, /langDefault, /setLang, /setPendingLang, /setOnboardingDone,
-// /getInstalledLangs, /getAvailableLangs, /downloadLang, /deleteLang, /uploadLang.
-// Uniquement enregistrées sur le serveur principal (port 80) -- pas de mirroring sur apiServer.
+// Languages (i18n): /lang, /langDefault, /setLang, /setPendingLang, /setOnboardingDone,
+// /getInstalledLangs, /getAvailableLangs, /deleteLang, /uploadLang.
+// Registered on the main server (port 80) only, not mirrored on apiServer.
 namespace WebI18n {
   void registerRoutes(AsyncWebServer &server);
   void activateFlashLang();

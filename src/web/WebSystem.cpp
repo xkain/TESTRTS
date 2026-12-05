@@ -6,13 +6,13 @@
 #include <esp_ota_ops.h>
 #include <esp_image_format.h>
 #if __has_include(<spi_flash_mmap.h>)
-#include <spi_flash_mmap.h>   // SPI_FLASH_SEC_SIZE sous IDF 5 (C6) ; IDF 4 le donne déjà
+#include <spi_flash_mmap.h>   // SPI_FLASH_SEC_SIZE on IDF 5 (C6); IDF 4 already has it
 #endif
 #include "mbedtls/sha256.h"
 #include "mbedtls/version.h"
-#include <memory>            // std::make_shared -- état de la réponse chunked de /controller
+#include <memory>            // std::make_shared
 #include <esp_task_wdt.h>
-#include <esp_heap_caps.h>   // heap_caps_get_largest_free_block() -- cf. handleDiscovery()
+#include <esp_heap_caps.h>   // heap_caps_get_largest_free_block()
 #include "ConfigSettings.h"
 #include "ConfigFile.h"
 #include "Utils.h"
@@ -42,55 +42,47 @@ extern NetManager net;
 extern ScheduleController schedule;
 
 namespace WebSystem {
-  // Sous-phases d'un groupe en cours d'émission. Un groupe ne tient PAS dans un élément (cf.
-  // WebChunkedJson.h) : son en-tête, chacun de ses équipements liés et sa fermeture sont autant
-  // d'éléments distincts. Partagé par /controller et /discovery, qui émettent les groupes à
-  // l'identique.
+  // Sub-phases of a group being emitted. A group does NOT fit in one item (WebChunkedJson.h): its
+  // header, each linked device and its closing are separate items. Shared by /controller and
+  // /discovery.
   enum grp_sub_t : uint8_t {
-    GRP_HEAD = 0,   // "{" + scalaires du groupe + ,"linkedShades":[
-    GRP_SHADES,     // une référence d'équipement par élément
+    GRP_HEAD = 0,   // "{" + group scalars + ,"linkedShades":[
+    GRP_SHADES,     // one device reference per item
     GRP_CLOSE       // "]}"
   };
 
-  // Fermeture d'abandon de loin la plus fréquente (cf. le champ abortTail) : le tableau de la
-  // section en cours, puis la racine.
+  // Most common abort closing (see abortTail): the current section's array, then the root.
   static const char ABORT_IN_ARRAY[] = "],\"truncated\":true}";
 
-  // --- Sérialisation chunked de /controller ---
-  // Cf. WebChunkedJson.h pour le pourquoi (coin de 16 Ko + plafond de configuration). L'ordre des
-  // phases ci-dessous reproduit EXACTEMENT celui de l'ancienne version bufferisée -- toute
-  // divergence produirait un JSON structurellement différent, que le front-end consommerait sans
-  // rien signaler.
+  // --- Chunked /controller serialization (see WebChunkedJson.h) ---
+  // The phase order defines the JSON key order the front end consumes.
   enum ctl_phase_t : uint8_t {
-    CTL_HEAD = 0,     // "{" + scalaires + "transceiver"
-    CTL_VERSION,      // ,"version":{...}   -- séparé de CTL_HEAD pour ne pas cumuler deux objets
-                      // imbriqués dans le même tampon d'élément
+    CTL_HEAD = 0,     // "{" + scalars + "transceiver"
+    CTL_VERSION,      // ,"version":{...}   -- split from CTL_HEAD so two nested objects do not
+                      // share one item buffer
     CTL_ROOMS, CTL_SHADES, CTL_GROUPS, CTL_REPEATERS, CTL_SCHEDULES,
-    CTL_LISTENERS,    // ajout v3, en dernier : clé nouvelle, rien d'existant ne bouge
-    CTL_REPEATER_NAMES, // ajout v3, même rang que `repeaters` (même instantané reps[])
+    CTL_LISTENERS,
+    CTL_REPEATER_NAMES, // same indexes as `repeaters` (same reps[] snapshot)
     CTL_EPILOGUE,     // "}"
     CTL_DONE
   };
 
-  // Instantané des index valides, pris une fois pour toutes à l'ouverture de la réponse. La réponse
-  // chunked s'étale désormais sur plusieurs cycles d'ACK (dizaines de ms), là où le handler
-  // bufferisé produisait un instantané atomique : sans cette photo, un équipement ajouté ou supprimé en
-  // cours d'émission pourrait apparaître deux fois ou manquer. ~103 octets, et ça règle du même
-  // coup la granularité du verrou de ScheduleController, qu'on ne peut plus tenir sur toute la
-  // durée d'un transfert réseau.
+  // Snapshot of valid indexes, taken once when the response opens. The chunked response spans
+  // several ACK cycles (tens of ms): without it a device added or removed meanwhile could appear
+  // twice or be missing. It also lets the ScheduleController lock be taken per item instead of for
+  // a whole network transfer.
   struct ControllerChunkState {
     ChunkedJsonEmitter em;
     uint8_t phase = CTL_HEAD;
     uint8_t idx = 0;
     bool openEmitted = false;
     bool firstItem = true;
-    // Cf. ShadesChunkState : figé à la réception, la réponse chunked survivant à `request`.
+    // Frozen at reception: the chunked response outlives `request` (see ShadesChunkState).
     bool secrets = true;
-    // Fermeture à poser si l'élément en cours de composition doit être ABANDONNÉ pour dépassement
-    // de tampon : chaque case qui compose un élément y dépose ce qui resterait ouvert sans lui.
-    // Cf. le contrôle de troncature en bas de controllerProduceNext().
+    // Closing to emit if the item being composed is DROPPED on overflow: each case composing an item
+    // stores what would remain open without it (see the end of controllerProduceNext()).
     const char *abortTail = "}";
-    // Position dans le groupe courant, cf. grp_sub_t.
+    // Position in the current group, see grp_sub_t.
     uint8_t gsub = GRP_HEAD;
     uint8_t gshade = 0;
     bool gfirstShade = true;
@@ -102,8 +94,8 @@ namespace WebSystem {
     uint8_t lsts[SOMFY_MAX_LISTENERS];    uint8_t nLsts = 0;
   };
 
-  // Fabrique l'ouverture, un élément, ou la fermeture d'une section. Renvoie false quand tout a été
-  // produit. Une seule émission par appel : c'est ce qui borne le pic mémoire à un élément.
+  // Produces a section opening, one item, or a section closing; false when everything is produced.
+  // One emission per call is what bounds peak memory to one item.
   static bool controllerProduceNext(ControllerChunkState *st) {
     switch(st->phase) {
       case CTL_HEAD: {
@@ -121,7 +113,7 @@ namespace WebSystem {
         j->beginObject("transceiver");
         somfy.transceiver.toJSON(*j);
         j->endObject();
-        // Élément abandonné = pas même l'accolade racine d'émise.
+        // Dropped item = not even the root brace was emitted.
         st->abortTail = "{\"truncated\":true}";
         st->phase = CTL_VERSION;
         break;
@@ -131,7 +123,7 @@ namespace WebSystem {
         j->beginObject("version");
         FwInfo::toJSON(*j);
         j->endObject();
-        // Racine ouverte et déjà pourvue d'au moins un champ.
+        // Root open and already holding at least one field.
         st->abortTail = ",\"truncated\":true}";
         st->phase = CTL_ROOMS;
         break;
@@ -164,12 +156,10 @@ namespace WebSystem {
         st->em.emitRaw("]");
         st->phase = CTL_GROUPS; st->openEmitted = false; st->firstItem = true; st->idx = 0;
         return true;
-      // Seule section dont un élément du modèle ne tient PAS dans le tampon : un groupe plein
-      // imbrique jusqu'à SOMFY_MAX_GROUPED_SHADES références d'équipement (~6,9 Ko, cf.
-      // WebChunkedJson.h). Il est donc émis en plusieurs éléments -- en-tête, puis un équipement
-      // lié par élément, puis fermeture -- ce qui ramène le pic à la taille d'une référence.
-      // L'ordre des champs reste celui de SomfyGroup::toJSON : `linkedShades` vient en dernier,
-      // l'en-tête peut donc laisser le tableau ouvert d'un élément sur l'autre.
+      // Only section whose model element does NOT fit the buffer (~6.9 KB full group, see
+      // WebChunkedJson.h): emitted as header, one linked device per item, then closing.
+      // Field order stays SomfyGroup::toJSON's: `linkedShades` comes last, so the header can leave
+      // the array open across items.
       case CTL_GROUPS: {
         if(!st->openEmitted) { st->em.emitRaw(",\"groups\":["); st->openEmitted = true; return true; }
         if(st->idx >= st->nGroups) {
@@ -182,11 +172,11 @@ namespace WebSystem {
           JsonFormatter *j = st->em.beginItem(!st->firstItem);
           j->beginObject();
           group.toJSONHead(*j, st->secrets);
-          // Ni endObject() ni endArray() ici : l'objet du groupe ET son tableau d'équipements liés
-          // restent ouverts jusqu'à GRP_CLOSE.
+          // No endObject()/endArray(): the group object AND its linked devices array stay open
+          // until GRP_CLOSE.
           st->em.appendRaw(",\"linkedShades\":[");
-          // En-tête abandonné : ni l'objet du groupe ni son tableau n'existent, seul `groups` est
-          // ouvert -- et ce malgré le passage en GRP_SHADES juste en dessous.
+          // Dropped header: neither the group object nor its array exist, only `groups` is open,
+          // despite the switch to GRP_SHADES below.
           st->abortTail = ABORT_IN_ARRAY;
           st->gsub = GRP_SHADES; st->gshade = 0; st->gfirstShade = true;
           break;
@@ -196,10 +186,9 @@ namespace WebSystem {
           st->idx++; st->firstItem = false; st->gsub = GRP_HEAD;
           return true;
         }
-        // GRP_SHADES : un emplacement par appel. Un emplacement vide ou un identifiant orphelin
-        // n'émet rien et rend la main -- le `return true` (et non `break`) est indispensable, le
-        // contrôle de troncature commun en bas de fonction recopierait sinon l'élément précédent
-        // une seconde fois. Même filtre de sentinelle que SomfyGroup::toJSON.
+        // GRP_SHADES: one slot per call. An empty slot or orphan id emits nothing and must
+        // `return true` (not `break`), otherwise the truncation check at the end would resend the
+        // previous item. Same sentinel filter as SomfyGroup::toJSON.
         if(st->gshade >= SOMFY_MAX_GROUPED_SHADES) { st->gsub = GRP_CLOSE; return true; }
         uint8_t shadeId = group.linkedShades[st->gshade++];
         SomfyShade *shade = (shadeId > 0 && shadeId < 255) ? somfy.getShadeById(shadeId) : nullptr;
@@ -209,14 +198,14 @@ namespace WebSystem {
         shade->toJSONRef(*js, st->secrets);
         js->endObject();
         st->gfirstShade = false;
-        // `linkedShades` + l'objet du groupe + `groups`.
+        // `linkedShades` + the group object + `groups`.
         st->abortTail = "]}],\"truncated\":true}";
         break;
       }
       case CTL_REPEATERS:
         if(!st->openEmitted) { st->em.emitRaw(",\"repeaters\":["); st->openEmitted = true; return true; }
         if(st->idx < st->nReps) {
-          // Éléments scalaires, pas des objets : cf. SomfyShadeController::toJSONRepeaters.
+          // Scalar items, not objects: see SomfyShadeController::toJSONRepeaters.
           JsonFormatter *j = st->em.beginItem(!st->firstItem);
           j->addElem((uint32_t)somfy.repeaters[st->reps[st->idx]]);
           st->idx++; st->firstItem = false;
@@ -231,10 +220,9 @@ namespace WebSystem {
         if(st->idx < st->nScheds) {
           JsonFormatter *j = st->em.beginItem(!st->firstItem);
           j->beginObject();
-          // Verrou pris par ÉLÉMENT et non sur toute la collection (contrairement à
-          // ScheduleController::toJSONSchedules) : le tenir d'un bout à l'autre reviendrait à le
-          // garder pendant tout un transfert réseau, gelant les routes de planification.
-          // L'instantané d'index rend ce découpage sûr -- les emplacements sont fixes.
+          // Lock taken per ITEM, not for the whole collection (unlike
+          // ScheduleController::toJSONSchedules): holding it across a network transfer would freeze
+          // the schedule routes. Safe thanks to the index snapshot, slots are fixed.
           schedule.lock();
           schedule.schedules[st->scheds[st->idx]].toJSON(*j);
           schedule.unlock();
@@ -249,8 +237,8 @@ namespace WebSystem {
       case CTL_LISTENERS:
         if(!st->openEmitted) { st->em.emitRaw(",\"listeners\":["); st->openEmitted = true; return true; }
         if(st->idx < st->nLsts) {
-          // Retrait survenu depuis l'instantané (compressListeners décale la liste) : on saute
-          // l'emplacement vidé plutôt que d'émettre une entrée sans adresse.
+          // Removed since the snapshot (compressListeners shifts the list): skip the emptied slot
+          // rather than emit an entry without an address.
           if(somfy.listeners[st->lsts[st->idx]].address == 0) { st->idx++; return true; }
           JsonFormatter *j = st->em.beginItem(!st->firstItem);
           j->beginObject();
@@ -282,13 +270,10 @@ namespace WebSystem {
       default:
         return false;
     }
-    // Chemins passés par beginItem()/composition : contrôler la troncature silencieuse.
-    // L'élément tronqué n'est PAS expédié. Il n'a encore rien de recopié vers la bibliothèque --
-    // beginItem() a remis `sent` à 0 et la recopie n'a lieu qu'après le retour de cette fonction --
-    // on peut donc l'écraser par la fermeture de tout ce qui reste ouvert (cf. abortTail), plus un
-    // drapeau `truncated`. Le corps livré reste ainsi du JSON ANALYSABLE, porteur d'un aveu
-    // explicite : expédier la troncature telle quelle valait un 200 dont le navigateur ne tirait
-    // qu'un `null` muet, et le bandeau de chargement tournait indéfiniment.
+    // Paths through beginItem(): check for silent truncation. A truncated item is NOT sent: nothing
+    // of it has been copied to the library yet (copy happens after this returns), so it is replaced
+    // by the closing of everything still open (abortTail) plus a `truncated` flag. The body stays
+    // PARSABLE JSON; sending the truncation as is gave the browser a bare `null`.
     if(!st->em.endItem()) {
       Serial.printf("[CHUNKED] /controller: item truncated in phase %u (%u-byte buffer exceeded), response cut short\n",
         (unsigned)st->phase, (unsigned)CHUNKED_ITEM_BUF);
@@ -304,16 +289,12 @@ namespace WebSystem {
     WebRequestMethodComposite method = request->method();
     settings.printAvailHeap();
     if (method == AsyncHttp::POST || method == AsyncHttp::GET) {
-      // Réponse chunked plutôt que bufferisée : cf. WebChunkedJson.h. Une version bufferisée
-      // réserverait 16384 octets contigus d'un coup -- coin de fragmentation, et plafond de
-      // configuration au-delà duquel cette route ne pourrait plus répondre.
       if(webServer.refuseIfLowMemory(request)) return;
       auto st = std::make_shared<ControllerChunkState>();
-      // Adresse de télécommande et code tournant au niveau CONFIG seulement (cf. /shades).
-      // L'accès à la route ne change pas ; seuls les secrets montent.
+      // Remote address and rolling code only at CONFIG level (as /shades). Route access is
+      // unchanged; only the secrets require the higher level.
       st->secrets = webServer.checkAuth(request, true);
-      // Instantané des index valides (cf. ControllerChunkState). Mêmes filtres de sentinelle que
-      // les toJSON*() d'origine, pour produire exactement le même ensemble d'éléments.
+      // Index snapshot (see ControllerChunkState), same sentinel filters as the toJSON*() methods.
       for(uint8_t i = 0; i < SOMFY_MAX_ROOMS; i++)
         if(somfy.rooms[i].roomId != 0) st->rooms[st->nRooms++] = i;
       for(uint8_t i = 0; i < SOMFY_MAX_SHADES; i++)
@@ -329,8 +310,8 @@ namespace WebSystem {
         if(schedule.schedules[i].getId() != 255) st->scheds[st->nScheds++] = i;
       schedule.unlock();
 
-      // L'état est capturé par shared_ptr : il vit exactement aussi longtemps que le std::function
-      // du filler, donc que la réponse, et se libère tout seul à sa destruction.
+      // State captured by shared_ptr: lives exactly as long as the filler std::function, i.e. the
+      // response.
       request->send(request->beginChunkedResponse(_encoding_json,
         [st](uint8_t *buffer, size_t maxLen, size_t index) -> size_t {
           size_t written = 0;
@@ -339,36 +320,26 @@ namespace WebSystem {
               written += st->em.flush(buffer + written, maxLen - written);
               continue;
             }
-            // Plus rien à produire : un retour à 0 signale la fin de la réponse à la bibliothèque.
+            // Nothing left: returning 0 tells the library the response is over.
             if(!controllerProduceNext(st.get())) {
-              // Relevé de pile ICI et non dans le handler : depuis le passage en chunked, la
-              // sérialisation ne s'exécute plus dans handleController() mais dans ce callback,
-              // appelé par la bibliothèque au fil des ACK -- toujours sur async_tcp, mais bien plus
-              // profond dans sa pile d'appels. Mesurer côté handler ne verrait plus que l'amorce.
+              // Stack check HERE, not in the handler: serialization runs in this callback, called
+              // by the library on ACKs (still async_tcp, but much deeper in its call stack).
               ConfigSettings::reportAsyncTcpStackLow("/controller (chunked serialization)");
               break;
             }
           }
           return written;
         }));
-      // Le relevé de pile de cette route a migré dans le callback de sérialisation ci-dessus : à ce
-      // point-ci, seule l'amorce de la réponse a été exécutée.
     }
     else {
       request->send(404, _encoding_text, _response_404);
-      return;   // Sans ce return, le flux reprenait apres le bloc et posait une SECONDE reponse
+      return;
     }
   }
 
-  // --- Sérialisation chunked de /discovery ---
-  // Même motif que /controller ci-dessus, pour la même raison : une réservation de 16 Ko contigus
-  // prise puis rendue pour quelques Ko de données réellement ajoutées fragmente le tas en échouant
-  // au passage les petites allocations permanentes.
-  // L'état est volontairement distinct de ControllerChunkState (quelques lignes d'instantané
-  // dupliquées) plutôt que factorisé : /controller est déjà validé sur matériel, on ne le
-  // retouche pas pour un gain de forme.
+  // --- Chunked /discovery serialization, same pattern as /controller ---
   enum disc_phase_t : uint8_t {
-    DISC_HEAD = 0,   // "{" + scalaires + "memory"
+    DISC_HEAD = 0,   // "{" + scalars + "memory"
     DISC_ROOMS, DISC_SHADES, DISC_GROUPS,
     DISC_EPILOGUE, DISC_DONE
   };
@@ -378,9 +349,9 @@ namespace WebSystem {
     uint8_t idx = 0;
     bool openEmitted = false;
     bool firstItem = true;
-    // Capturé à la réception de la requête : net.connType peut changer d'ici la sérialisation.
+    // Captured at reception: net.connType may change before serialization.
     char connType[10] = "Unknown";
-    // Cf. ControllerChunkState.
+    // See ControllerChunkState.
     const char *abortTail = "}";
     uint8_t gsub = GRP_HEAD;
     uint8_t gshade = 0;
@@ -401,8 +372,8 @@ namespace WebSystem {
         j->addElem("hostname", settings.hostname);
         j->addElem("authType", static_cast<uint8_t>(settings.Security.type));
         j->addElem("permissions", settings.Security.permissions);
-        // Un firmware plus ancien ignore `target` sur /groupCommand et envoie My : le client doit
-        // vérifier ce drapeau avant de s'en servir.
+        // An older firmware ignores `target` on /groupCommand and sends My: clients must check this
+        // flag before using it.
         j->addElem("groupTarget", true);
         j->addElem("homeCommand", true);
         j->addElem("homeName", settings.homeName);
@@ -410,18 +381,16 @@ namespace WebSystem {
         j->addElem("connType", st->connType);
         j->addElem("checkForUpdate", settings.checkForUpdate);
         j->beginObject("memory");
-        // Relevés pris au moment de la SÉRIALISATION et non plus de la réception de la requête.
-        // Plus représentatif qu'avant : la réponse elle-même ne mobilise plus que ~2 Ko au lieu de
-        // 16, les chiffres ne sont donc plus faussés par le coût de leur propre transport.
+        // Sampled at SERIALIZATION time, not at request reception.
         j->addElem("max", ESP.getMaxAllocHeap());
         j->addElem("free", ESP.getFreeHeap());
         j->addElem("min", ESP.getMinFreeHeap());
         j->addElem("total", ESP.getHeapSize());
-        // Même champ que l'évènement socket memStatus (cf. NetManager::emitHeap) : les deux surfaces
-        // exposant la mémoire décrivent ainsi le même état, fragmentation comprise.
+        // Same field as the memStatus socket event (NetManager::emitHeap), so both surfaces report
+        // the same state, fragmentation included.
         j->addElem("largest", (uint32_t)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
         j->endObject();
-        // Cf. CTL_HEAD : l'accolade racine part avec l'élément.
+        // See CTL_HEAD: the root brace goes with the item.
         st->abortTail = "{\"truncated\":true}";
         st->phase = DISC_ROOMS;
         break;
@@ -445,10 +414,9 @@ namespace WebSystem {
         if(st->idx < st->nShades) {
           JsonFormatter *j = st->em.beginItem(!st->firstItem);
           j->beginObject();
-          // `secrets = false` : `remoteAddress` et `lastRollingCode` sortent à 0 et `linkedRemotes`
-          // vide (les clés restent présentes, cf. SomfySerialize.cpp). C'est ce couple qui permet de
-          // forger une trame RTS valide et de piloter les équipements en contournant le PIN ; un
-          // document de DÉCOUVERTE n'en a aucun besoin -- un vrai client repasse par /shades.
+          // `secrets = false`: `remoteAddress` and `lastRollingCode` go out as 0 and `linkedRemotes`
+          // empty (keys stay, see SomfySerialize.cpp). That pair is enough to forge a valid RTS
+          // frame and bypass the PIN; a discovery document does not need it, clients use /shades.
           somfy.shades[st->shades[st->idx]].toJSON(*j, false);
           j->endObject();
           st->idx++; st->firstItem = false;
@@ -458,7 +426,7 @@ namespace WebSystem {
         st->em.emitRaw("]");
         st->phase = DISC_GROUPS; st->openEmitted = false; st->firstItem = true; st->idx = 0;
         return true;
-      // Découpé en sous-éléments pour la même raison que CTL_GROUPS -- s'y reporter.
+      // Split into sub-items like CTL_GROUPS.
       case DISC_GROUPS: {
         if(!st->openEmitted) { st->em.emitRaw(",\"groups\":["); st->openEmitted = true; return true; }
         if(st->idx >= st->nGroups) {
@@ -470,9 +438,9 @@ namespace WebSystem {
         if(st->gsub == GRP_HEAD) {
           JsonFormatter *j = st->em.beginItem(!st->firstItem);
           j->beginObject();
-          group.toJSONHead(*j, false); // idem, cf. DISC_SHADES ci-dessus
+          group.toJSONHead(*j, false); // see DISC_SHADES above
           st->em.appendRaw(",\"linkedShades\":[");
-          st->abortTail = ABORT_IN_ARRAY; // cf. CTL_GROUPS
+          st->abortTail = ABORT_IN_ARRAY; // see CTL_GROUPS
           st->gsub = GRP_SHADES; st->gshade = 0; st->gfirstShade = true;
           break;
         }
@@ -500,7 +468,7 @@ namespace WebSystem {
       default:
         return false;
     }
-    // Même filet que controllerProduceNext() -- s'y reporter pour le pourquoi.
+    // Same safety net as controllerProduceNext().
     if(!st->em.endItem()) {
       Serial.printf("[CHUNKED] /discovery: item truncated in phase %u (%u-byte buffer exceeded), response cut short\n",
         (unsigned)st->phase, (unsigned)CHUNKED_ITEM_BUF);
@@ -512,18 +480,9 @@ namespace WebSystem {
 
   void handleDiscovery(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
-    // Cette route était le SEUL handler de ce module sans contrôle d'authentification, alors
-    // qu'elle sert la configuration complète : chaque équipement passait par SomfyShade::toJSON(), qui
-    // inclut `remoteAddress` ET `lastRollingCode` -- exactement le couple nécessaire pour forger
-    // une trame RTS valide et piloter les équipements par radio, en contournant intégralement le
-    // PIN/mot de passe. cfg=false : même niveau que /controller et /shades, qui exposent déjà les
-    // mêmes champs -- l'objectif est de fermer le contournement, pas de durcir au-delà du reste de
-    // l'API (le mode "config seule" continue donc de servir la découverte sans clé, comme /shades).
-    //
-    // Le couple adresse/code tournant est retiré de la charge utile via `toJSON(*j, false)` plus
-    // bas. Ce masquage compte d'autant plus que le mode « config seule » sert cette route SANS clé
-    // : l'authentification seule ne protège donc rien dans ce mode, alors que le masquage, lui,
-    // vaut quel que soit le mode.
+    // Serves the full configuration, so it needs auth: cfg=false, same level as /controller and
+    // /shades. Config-only mode still serves it without a key, which is why the address/rolling
+    // code pair is also masked (`toJSON(*j, false)` below) whatever the mode.
     if(!webServer.isAuthenticated(request, false)) return;
     WebRequestMethodComposite method = request->method();
     if (method == AsyncHttp::POST || method == AsyncHttp::GET) {
@@ -532,8 +491,7 @@ namespace WebSystem {
       auto st = std::make_shared<DiscoveryChunkState>();
       if(net.connType == conn_types_t::ethernet) strcpy(st->connType, "Ethernet");
       else if(net.connType == conn_types_t::wifi) strcpy(st->connType, "Wifi");
-      // Mêmes filtres de sentinelle que les toJSON*() d'origine (cf. ControllerChunkState pour le
-      // pourquoi de l'instantané).
+      // Same sentinel filters as the toJSON*() methods (see ControllerChunkState for the snapshot).
       for(uint8_t i = 0; i < SOMFY_MAX_ROOMS; i++)
         if(somfy.rooms[i].roomId != 0) st->rooms[st->nRooms++] = i;
       for(uint8_t i = 0; i < SOMFY_MAX_SHADES; i++)
@@ -556,19 +514,16 @@ namespace WebSystem {
           }
           return written;
         }));
-      // Contrairement à WebServer::client().stop(), request->client()->stop() ne doit PAS être
-      // appelé ici : request->send() ne fait que mettre la réponse en file d'attente d'émission
-      // asynchrone -- fermer la connexion immédiatement risquerait de tronquer la réponse avant
-      // qu'AsyncTCP n'ait fini de l'écrire. La gestion de la connexion est laissée à AsyncTCP.
+      // Do NOT call request->client()->stop(): send() only queues the response, closing now could
+      // truncate it before AsyncTCP has written it.
       net.needsBroadcast = true;
     }
     else
       request->send(500, _encoding_text, "Invalid http method");
   }
 
-  // Le File reste ouvert pendant tout le transfert : un second /backup qui réécrirait
-  // /controller.backup sous ce lecteur lui livrerait un mélange des deux fichiers. Compté pour le
-  // refuser le temps du téléchargement.
+  // The File stays open for the whole transfer: a second /backup rewriting /controller.backup under
+  // this reader would serve a mix of both files. Counted to refuse it during the download.
   static std::atomic<uint8_t> g_backupReaders{0};
   class BackupFileResponse : public AsyncFileResponse {
     public:
@@ -583,8 +538,8 @@ namespace WebSystem {
     if(request->hasArg("attach")) attach = toBoolean(request->arg("attach").c_str(), attach);
 
     DBG_PRINTLN(F("Backup..."));
-    // Écrivain LittleFS sur async_tcp : il pose le verrou lui-même, et renonce si un transfert ou
-    // un autre écrivain est en cours plutôt que de servir un fichier mêlé.
+    // LittleFS writer on async_tcp: takes the lock itself, and gives up if a download or another
+    // writer is in progress rather than serve a mixed file.
     if(g_backupReaders > 0 || !fsLockTake()) {
       webServer.sendError(request, 503, "Filesystem busy, please retry.");
       return;
@@ -666,9 +621,9 @@ namespace WebSystem {
     }
   }
 
-  // Le firmware ne s'écrit jamais lui-même : une image s'installe depuis le Mode installation
-  // (partition factory), qui la reçoit sur son propre /updateFirmware. Refus si ce mode est absent
-  // ou abîmé, sinon le redémarrage tomberait sur une partition vide.
+  // The firmware never writes itself: an image is installed from install mode (factory partition),
+  // which receives it on its own /updateFirmware. Refused if that mode is missing or damaged,
+  // otherwise the reboot would land on an empty partition.
   void handleRebootInstall(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
@@ -682,10 +637,10 @@ namespace WebSystem {
     request->send(200, "application/json", "{\"status\":\"OK\",\"desc\":\"Rebooting into install mode\"}");
   }
 
-  // Remplacement du Mode installation par le firmware principal, qui tourne pendant l'écriture : une
-  // coupure n'abîme que la partition install, et l'envoi se recommence. L'image doit porter un
-  // identifiant de Mode installation ET le marqueur de cette table, sans quoi un firmware principal
-  // ou un Mode installation d'une autre génération prendrait la place.
+  // Replaces install mode from the main firmware, which keeps running during the write: a power cut
+  // only damages the install partition and the upload can be retried. The image must carry an
+  // install mode id AND this table's marker, otherwise a main firmware or an install mode of
+  // another generation would take its place.
   #if MBEDTLS_VERSION_MAJOR >= 3
     #define IN_SHA_STARTS mbedtls_sha256_starts
     #define IN_SHA_UPDATE mbedtls_sha256_update
@@ -695,9 +650,8 @@ namespace WebSystem {
     #define IN_SHA_UPDATE mbedtls_sha256_update_ret
     #define IN_SHA_FINISH mbedtls_sha256_finish_ret
   #endif
-  // `hex` caractères hexadécimaux exigés après le motif : le firmware principal contient le préfixe
-  // FW_INSTALL_TAG nu (il s'en sert pour chercher), seul un Mode installation le fait suivre de son
-  // identifiant.
+  // `hex` hex characters required after the pattern: the main firmware contains the bare
+  // FW_INSTALL_TAG prefix (it searches for it), only an install mode follows it with its id.
   struct InScan {
     const char *pat; size_t len; size_t hex; size_t matched = 0, tail = 0; bool found = false;
     InScan(const char *p, size_t l, size_t h = 0) : pat(p), len(l), hex(h) {}
@@ -741,13 +695,13 @@ namespace WebSystem {
       st = new (mem) InstallUpload();
       request->_tempObject = st;
       if(!webServer.checkAuth(request, true)) { st->error = "auth"; return; }
-      // Le redémarrage qui suit tomberait avant la validation à 60 s d'un firmware fraîchement
-      // installé, et le chargeur repartirait sur le Mode installation : un firmware qui reçoit un
-      // envoi authentifié a fait ses preuves.
+      // The following reboot could come before the 60 s validation of a freshly installed firmware,
+      // and the bootloader would fall back to install mode: a firmware receiving an authenticated
+      // upload has proven itself.
       esp_ota_mark_app_valid_cancel_rollback();
       st->part = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_FACTORY, nullptr);
       if(!st->part) { st->error = "no install partition"; return; }
-      // Refus AVANT tout effacement : un firmware principal n'y tient pas, et la partition reste intacte.
+      // Refused BEFORE any erase: a main firmware does not fit, and the partition stays intact.
       if(request->contentLength() > st->part->size) { st->error = "size"; return; }
       uint16_t chipId = len >= 16 ? (data[12] | ((uint16_t)data[13] << 8)) : 0xFFFF;
       uint32_t declared = len >= 16 ? 1UL << (20 + (data[3] >> 4)) : 0;
@@ -760,7 +714,7 @@ namespace WebSystem {
       }
       somfy.transceiver.end();
       mqtt.end();
-      // Radio et MQTT ne reviennent qu'au redémarrage, y compris si le client lâche en route.
+      // Radio and MQTT only come back on reboot, including when the client drops mid-upload.
       request->onDisconnect([]() {
         rebootDelay.rebootTime = millis() + 500;
         rebootDelay.reboot = true;
@@ -794,7 +748,7 @@ namespace WebSystem {
         esp_image_metadata_t meta;
         if(esp_image_verify(ESP_IMAGE_VERIFY_SILENT, &pos, &meta) != ESP_OK) st->error = "verify";
       }
-      // Une image refusée ne doit pas rester démarrable, même complète : on efface son en-tête.
+      // A rejected image must not stay bootable, even if complete: erase its header.
       if(st->error) esp_partition_erase_range(st->part, 0, SPI_FLASH_SEC_SIZE);
       FwInfo::inspectInstall();
     }
@@ -814,15 +768,15 @@ namespace WebSystem {
       webServer.sendError(request, 400, desc);
     }
     else request->send(200, "application/json", "{\"status\":\"SUCCESS\",\"desc\":\"Install mode updated\"}");
-    // Radio et MQTT ont été coupés dès le premier paquet : on repart proprement, comme après une
-    // mise à jour. Un refus avant toute écriture ne coupe rien et ne redémarre pas.
+    // Radio and MQTT were stopped on the first packet: restart cleanly, as after an update. A
+    // refusal before any write stops nothing and does not reboot.
     if(touched || (err == nullptr)) {
       rebootDelay.rebootTime = millis() + 500;
       rebootDelay.reboot = true;
     }
   }
 
-  // Le mot de confirmation est exigé : un appel sans corps (script, intégration) n'efface rien.
+  // The confirmation word is required: a call without a body (script, integration) erases nothing.
   void handleFactoryReset(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
@@ -840,17 +794,12 @@ namespace WebSystem {
     request->send(200, "application/json", "{\"status\":\"OK\"}");
   }
 
-  // /restore est le SEUL des 4 flux d'upload de ce module dont le handler principal lit
-  // effectivement un flag de succès (les 3 autres s'appuient sur Update.hasError() ou renvoient
-  // un message fixe) -- state->success est donc alloué via request->_tempObject (libéré
-  // automatiquement par le destructeur d'AsyncWebServerRequest) au lieu d'un flag global partagé,
-  // pour ne pas faire interférer deux requêtes /restore concurrentes sur le même booléen.
-  // `rejected` : même rôle que dans WebI18n::handleUploadLang -- posé si GitOTA détenait déjà le
-  // filesystem au démarrage de l'upload, auquel cas aucun octet n'est écrit et handleRestore()
-  // retombe sur "Upload failed".
-  // `writeFailed` : le résultat de CHAQUE écriture LittleFS doit être retenu -- une écriture courte
-  // ou refusée (partition pleine, secteur défaillant, handle perdu) tronquerait sinon le fichier
-  // sans que rien ne le remarque, `success` passant quand même à true au dernier paquet.
+  // Upload state in request->_tempObject (freed by ~AsyncWebServerRequest), not a global flag, so
+  // two concurrent uploads do not share one boolean.
+  // `rejected`: set when the filesystem was busy or auth failed at upload start; nothing is written
+  // and the handler falls back to "Upload failed".
+  // `writeFailed`: EVERY LittleFS write result must be kept, otherwise a short or refused write
+  // (full partition, bad sector, lost handle) would truncate the file unnoticed.
   struct UploadState { bool success = false; bool rejected = false; bool writeFailed = false; };
 
 
@@ -862,8 +811,7 @@ namespace WebSystem {
       webServer.sendError(request, 500, "Upload failed");
       return;
     }
-    // Options validées AVANT de répondre : la réponse partait d'abord, et un JSON invalide en
-    // produisait une seconde qui remplaçait la première en sautant la restauration.
+    // Options validated BEFORE responding: an invalid JSON must not produce a second response.
     restore_options_t opts;
     if(request->hasArg("data")) {
       if(settings.enableDebugLogs) Serial.println(request->arg("data"));
@@ -885,8 +833,8 @@ namespace WebSystem {
       webServer.sendError(request, 503, "A restore is already in progress.");
       return;
     }
-    // La restauration réécrit tout le modèle : elle s'exécute sur loopTask (SomfyShadeController::loop),
-    // qui commit puis redémarre.
+    // Restore rewrites the whole model: it runs on loopTask (SomfyShadeController::loop), which
+    // commits then reboots.
     somfy.requestRestore(opts);
     request->send(200, _encoding_json, "{\"status\":\"Success\",\"desc\":\"Restoring Shade settings\"}");
   }
@@ -895,39 +843,25 @@ namespace WebSystem {
     wdtReset();
     if (index == 0) {
       UploadState *state = (UploadState *)malloc(sizeof(UploadState));
-      // Test de nullité indispensable : cette allocation intervient précisément quand le tas est
-      // sous pression (upload en cours). Sans lui, un échec se traduirait par un déréférencement
-      // nul immédiat -- un reboot au lieu d'un "Upload failed" propre.
+      // This allocation happens while the heap is under pressure (upload in progress): a null
+      // dereference would reboot instead of a clean "Upload failed".
       if(!state) return;
       state->success = false;
       state->writeFailed = false;
-      // Refus AVANT toute écriture. Ce callback s'exécute pendant l'analyse de la requête, donc
-      // AVANT le handler et son isAuthenticated() : sans ce test, un POST non authentifié posait
-      // fsLocked (gelant planification et registre Somfy le temps du transfert) et déversait
-      // tout son corps dans /shades.tmp avant d'être refusé. checkAuth() plutôt
-      // qu'isAuthenticated() parce qu'on ne peut pas répondre ici, au milieu de la réception ;
-      // `rejected` fait retomber le handler sur son échec normal, aucun octet écrit.
+      // Refused BEFORE any write. This callback runs while the request is parsed, BEFORE the
+      // handler's isAuthenticated(): otherwise an unauthenticated POST would set fsLocked and write
+      // its whole body to /shades.tmp. checkAuth() because no response can be sent mid-reception;
+      // `rejected` makes the handler fail normally, nothing written.
       state->rejected = fsLocked || !webServer.checkAuth(request, true);
       request->_tempObject = state;
       if(state->rejected) return;
-      // Section critique FS : ce handler écrit LittleFS par chunks depuis la tâche async_tcp,
-      // exactement comme WebI18n::handleUploadLangBody -- une écriture concurrente depuis la tâche
-      // principale (planification, registre Somfy) déclenche l'assert interne "lfs_mlist_isopen"
-      // (fatal). fsLocked est le mécanisme déjà utilisé partout ailleurs pour signaler "FS occupé"
-      // (cf. Schedule.cpp, SomfyRegistry.cpp) -- réutilisé plutôt que d'introduire un 2e verrou.
-      // Relâché au chunk final ; onDisconnect() est le filet de sécurité si la connexion tombe en
-      // cours de transfert, sans quoi un upload interrompu laisserait le verrou tenu jusqu'au
-      // reboot, gelant plannings et registre.
-      // fsUploadLockAcquire()/fsUploadLockRelease() plutôt que fsLocked écrit directement (cf. le
-      // commentaire détaillé dans WebCommon.h) : le rappel de déconnexion ci-dessous ne se
-      // déclenche qu'à la fermeture de la CONNEXION, potentiellement bien après la fin de cet
-      // upload -- il ne doit donc jamais relâcher un verrou repris entre-temps par une autre
-      // opération.
-      // Acquisition VÉRIFIÉE : entre le test de fsLocked ci-dessus et cette ligne, la tâche
-      // principale a pu poser le verrou (téléchargement de langue, OTA). Écrire quand même
-      // ferait cohabiter deux écrivains LittleFS -- le scénario "lfs_mlist_isopen" que ce verrou
-      // existe précisément pour empêcher. On retombe alors sur le refus normal, aucun octet écrit.
-      // L'acquisition ouvre aussi le fichier : plus d'open/append/close par paquet reçu.
+      // Chunked LittleFS writer on async_tcp: a concurrent write from loopTask (scheduling, Somfy
+      // registry) trips the fatal "lfs_mlist_isopen" assert, so it must take fsLocked itself.
+      // Released on the final chunk; onDisconnect() is the safety net for a dropped transfer.
+      // fsUploadLockAcquire()/fsUploadLockRelease() rather than writing fsLocked (see WebCommon.h):
+      // onDisconnect fires on CONNECTION close, possibly long after this upload.
+      // The acquisition is CHECKED: loopTask may have taken the lock since the fsLocked test above.
+      // It also opens the file once.
       if(!fsUploadLockAcquire("/shades.tmp")) { state->rejected = true; return; }
       request->onDisconnect([]() { fsUploadLockRelease(); });
       DBG_PRINTF("Restore: %s\n", filename.c_str());
@@ -938,37 +872,27 @@ namespace WebSystem {
     if (final) {
       state->success = !state->writeFailed;
       fsUploadLockRelease();
-      // Relevé de pile async_tcp : chemin d'upload (parseur multipart + écriture LittleFS par
-      // chunks, entièrement sur async_tcp). Cf. CONFIG_ASYNC_TCP_STACK_SIZE dans platformio.ini.
+      // async_tcp stack check on the upload path (multipart parser + chunked LittleFS writes).
+      // See CONFIG_ASYNC_TCP_STACK_SIZE in platformio.ini.
       ConfigSettings::reportAsyncTcpStackLow("upload /restore");
     }
   }
 
-  // Cette route rend un verdict réel (elle regarde `state->success`), sur le modèle de
-  // handleRestore() ci-dessus -- ne pas revenir à un simple 200 inconditionnel.
-  //
-  // Pas de test `fsLocked` ici : ce handler s'exécute APRÈS la réception complète du corps, donc
-  // après le seul moment où ce refus aurait un sens -- couvert par handleUpdateShadeConfigBody(),
-  // qui le teste avant d'écrire le premier octet.
+  // No `fsLocked` test here: this handler runs AFTER the whole body was received;
+  // handleUpdateShadeConfigBody() tests it before writing the first byte.
   static void handleUpdateShadeConfig(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
     UploadState *state = (UploadState *)request->_tempObject;
     if(!state || !state->success) {
-      // Pas de LittleFS.remove("/shades.tmp") ici, contrairement à ce que fait /uploadLang avec SON
-      // temporaire : ce chemin-ci est partagé (il est aussi celui de /restore, et il est servi tel
-      // quel par la route /shades.tmp). Le supprimer depuis un upload en échec détruirait le
-      // travail d'une autre opération. Le prochain upload
-      // le tronque de toute façon en l'ouvrant en "w".
+      // No LittleFS.remove("/shades.tmp") here, unlike /uploadLang with its temp file: this path
+      // is shared (/restore uses it, and the /shades.tmp route serves it). Removing it on a failed
+      // upload could destroy another operation's work; the next upload truncates it anyway ("w").
       webServer.sendError(request, 500, "Upload failed");
       return;
     }
-    // Chargement déplacé ICI depuis le callback de corps : c'est le seul endroit d'où l'on puisse
-    // encore répondre. Tant qu'il vivait dans le callback, son booléen de retour était jeté et un
-    // fichier illisible passait pour un succès. L'ordre reste celui que documentait déjà le
-    // callback -- verrou relâché au chunk final, PUIS relecture, le filesystem devant être libre.
-    // Relu par loop() (SomfyShadeController::loop) et non ici : le modèle ne se réécrit que sur
-    // loopTask. Le verdict sur le fichier part donc sur la série, plus dans cette réponse.
+    // Read back by SomfyShadeController::loop(), not here: the model is only rewritten on
+    // loopTask. The verdict on the file therefore goes to the serial log, not this response.
     somfy.requestLoadShadesFile();
     request->send(200, _encoding_json, "{\"status\":\"Success\",\"desc\":\"Shade configuration queued\"}");
   }
@@ -980,52 +904,33 @@ namespace WebSystem {
       if(!state) return;
       state->success = false;
       state->writeFailed = false;
-      // Refus AVANT toute écriture. Ce callback s'exécute pendant l'analyse de la requête, donc
-      // AVANT le handler et son isAuthenticated() : sans ce test, un POST non authentifié posait
-      // fsLocked (gelant planification et registre Somfy le temps du transfert) et déversait
-      // tout son corps dans /shades.tmp avant d'être refusé. checkAuth() plutôt
-      // qu'isAuthenticated() parce qu'on ne peut pas répondre ici, au milieu de la réception ;
-      // `rejected` fait retomber le handler sur son échec normal, aucun octet écrit.
+      // Refused BEFORE any write. This callback runs while the request is parsed, BEFORE the
+      // handler's isAuthenticated(): otherwise an unauthenticated POST would set fsLocked and write
+      // its whole body to /shades.tmp. checkAuth() because no response can be sent mid-reception;
+      // `rejected` makes the handler fail normally, nothing written.
       state->rejected = fsLocked || !webServer.checkAuth(request, true);
       request->_tempObject = state;
       if(state->rejected) return;
-      // Même section critique FS que handleRestoreBody() ci-dessus : second écrivain LittleFS par
-      // chunks sur la tâche async_tcp, protégé par le même verrou. Relâché au chunk final, donc
-      // avant que handleUpdateShadeConfig() ne relise le fichier -- cette relecture doit trouver le
-      // filesystem libre.
-      // fsUploadLockAcquire()/fsUploadLockRelease() plutôt que fsLocked écrit directement (cf. le
-      // commentaire détaillé dans WebCommon.h) : le rappel de déconnexion ci-dessous ne se
-      // déclenche qu'à la fermeture de la CONNEXION, potentiellement bien après la fin de cet
-      // upload -- il ne doit donc jamais relâcher un verrou repris entre-temps par une autre
-      // opération.
-      // Acquisition VÉRIFIÉE : entre le test de fsLocked ci-dessus et cette ligne, la tâche
-      // principale a pu poser le verrou (téléchargement de langue, OTA). Écrire quand même
-      // ferait cohabiter deux écrivains LittleFS -- le scénario "lfs_mlist_isopen" que ce verrou
-      // existe précisément pour empêcher. On retombe alors sur le refus normal, aucun octet écrit.
-      // L'acquisition ouvre aussi le fichier : plus d'open/append/close par paquet reçu.
+      // Same FS critical section as handleRestoreBody(). Released on the final chunk, so before
+      // the file is read back, which needs the filesystem free.
       if(!fsUploadLockAcquire("/shades.tmp")) { state->rejected = true; return; }
       request->onDisconnect([]() { fsUploadLockRelease(); });
       DBG_PRINTF("Update: shades.cfg\n");
     }
     UploadState *state = (UploadState *)request->_tempObject;
     if(!state || state->rejected) return;
-    // Ces octets s'écrivent dans un FICHIER (/shades.tmp) : cette route ne flashe rien.
+    // These bytes go to a FILE (/shades.tmp): this route flashes nothing.
     if(!fsUploadWrite(data, len)) state->writeFailed = true;
     if (final) {
       state->success = !state->writeFailed;
       fsUploadLockRelease();
-      // somfy.loadShadesFile() n'est plus appelé ici mais dans handleUpdateShadeConfig() : son
-      // résultat était perdu, et c'est le handler -- pas ce callback -- qui peut répondre.
     }
   }
 
   void registerRoutes(AsyncWebServer &server) {
-    // SSDP.schema(Print&) écrit directement dans le flux fourni -- AsyncClient (request->client())
-    // n'hérite pas de Print comme WiFiClient, contrairement à AsyncResponseStream qui, lui,
-    // l'implémente : on redirige donc vers un flux de réponse Async plutôt que vers le client TCP
-    // brut, sans toucher à SSDPClass::schema() elle-même.
+    // SSDP.schema(Print&) needs a Print: AsyncClient is not one, AsyncResponseStream is.
     server.on("/upnp.xml", AsyncHttp::ANY, [](AsyncWebServerRequest *request) {
-      // Même frontière que /loginContext : version, hôte et série ne sortent sans clé que pour SSDP.
+      // Same boundary as /loginContext: version, host and serial go out without a key only for SSDP.
       if(!settings.ssdpBroadcast) { request->send(404, _encoding_text, _response_404); return; }
       AsyncResponseStream *stream = request->beginResponseStream("text/xml");
       SSDP.schema(*stream);
@@ -1033,9 +938,8 @@ namespace WebSystem {
     });
     server.on("/controller", AsyncHttp::ANY, handleController);
     server.on("/backup", AsyncHttp::ANY, [](AsyncWebServerRequest *request) { handleBackup(request, true); });
-    // Les callbacks d'upload sont enveloppés dans une lambda plutôt que passés tels quels : leur
-    // signature (AsyncWebServerRequest*, const String&, size_t, uint8_t*, size_t, bool) ne
-    // correspond pas exactement au std::function attendu par on() sans cette conversion explicite.
+    // Upload callbacks wrapped in a lambda: their signature does not match the std::function on()
+    // expects without this explicit conversion.
     server.on("/restore", AsyncHttp::POST, handleRestore,
       [](AsyncWebServerRequest *request, const String &filename, size_t index, uint8_t *data, size_t len, bool final) { handleRestoreBody(request, filename, index, data, len, final); });
     server.on("/rebootInstall", AsyncHttp::ANY, handleRebootInstall);

@@ -6,9 +6,9 @@
 #define webnetwork_h
 #include <ESPAsyncWebServer.h>
 
-// Réseau / WiFi / Ethernet / MQTT / réglages généraux : /scanaps, /setgeneral, /setNetwork,
-// /setIP, /connectwifi, /modulesettings, /networksettings, /connectmqtt, /mqttsettings.
-// Uniquement enregistrées sur le serveur principal (port 80) -- pas de mirroring sur apiServer.
+// Network / Wi-Fi / Ethernet / MQTT / general settings: /scanaps, /setgeneral, /setNetwork,
+// /testLed, /setIP, /connectwifi, /modulesettings, /networksettings, /connectmqtt, /mqttsettings.
+// Registered on the main server (port 80) only, not mirrored on apiServer.
 namespace WebNetwork {
   void registerRoutes(AsyncWebServer &server);
 }

@@ -11,11 +11,9 @@ extern ConfigSettings settings;
 
 StatusLed statusLed;
 
-// Convertit un "#rrggbb" en composantes ramenées à l'échelle du témoin. Le facteur est LINÉAIRE
-// (x * LED_ADDRESSABLE_LEVEL / 255) : la teinte est conservée, l'intensité relative aussi -- un
-// rouge sombre reste sombre -- et la pleine échelle, qui éblouit de près, reste hors d'atteinte.
-// Une chaîne invalide donne du noir plutôt qu'une couleur de repli : le neutre, et non une surprise
-// lumineuse pour une valeur qu'on n'a pas su lire.
+// Linear scaling (x * LED_ADDRESSABLE_LEVEL / 255) keeps hue and relative intensity while full
+// brightness, dazzling up close, stays out of reach. An invalid string gives black, not a fallback
+// colour.
 static void parseLedColor(const char *hex, uint8_t out[3]) {
   out[0] = out[1] = out[2] = 0;
   if(!hex) return;
@@ -33,13 +31,11 @@ static void parseLedColor(const char *hex, uint8_t out[3]) {
 
 void StatusLed::_resolve() {
   #if LED_PROFILE_FIXED
-  // Boîtiers : le câblage fait autorité, les réglages sont ignorés (et masqués dans l'interface).
-  // Leur LED est une simple sortie à niveau -- aucun boîtier n'embarque de LED adressable.
+  // Fixed boards: the wiring wins, settings are ignored (and hidden in the UI). Their LED is a
+  // plain level output; none has an addressable LED.
   this->_pin = LED_PROFILE_PIN;
   this->_activeLow = LED_PROFILE_ACTIVE_LOW;
   this->_addressable = false;
-  // Posées quand même, bien qu'aucun chemin ne les lise sans LED adressable : un membre laissé
-  // dans un état qui dépend de la branche prise est une invitation au prochain bug.
   this->_colorActivity[0] = this->_colorActivity[1] = this->_colorActivity[2] = LED_ADDRESSABLE_LEVEL;
   this->_colorOrder = LED_PIXEL_ORDER_GRB;
   #else
@@ -48,9 +44,8 @@ void StatusLed::_resolve() {
   this->_addressable = settings.ledAddressable;
   parseLedColor(settings.ledColorActivity, this->_colorActivity);
   this->_colorOrder = settings.ledColorOrder;
-  // Filet en plus du refus à l'enregistrement (WebNetwork::handleSetGeneral) : une valeur peut
-  // précéder cette validation, venir d'une sauvegarde restaurée, ou entrer en collision avec une
-  // broche radio reconfigurée depuis. Piloter une sortie de la radio la casserait silencieusement.
+  // Safety net beyond the check in WebNetwork::handleSetGeneral: the value may come from a
+  // restored backup or clash with a radio pin changed later. Driving a radio pin breaks it silently.
   const char *owner = nullptr;
   if(somfyPinInUse(this->_pin, &owner)) {
     Serial.printf("Status LED disabled: GPIO%d already used by %s\n", this->_pin, owner ? owner : "?");
@@ -61,11 +56,9 @@ void StatusLed::_resolve() {
 void StatusLed::_write(bool on) {
   if(this->_pin < 0) return;
   if(this->_addressable) {
-    // Éteint au repos, couleur d'activité réglable sur un éclat. L'écriture passe par
-    // ledPixelWrite (Recovery.h), qui absorbe l'écart de nom entre les deux cores du projet.
-    //
-    // L'ordre des octets cesse d'être sans objet dès qu'on sort du blanc, d'où _colorOrder : rien
-    // dans le protocole du pixel ne dit son câblage, il faut qu'on nous le donne (cf. ledPixelWrite).
+    // ledPixelWrite (Recovery.h) hides the API name difference between the project's two cores.
+    // Byte order matters for any non-white colour and the pixel protocol cannot report it, hence
+    // _colorOrder.
     static const uint8_t off[3] = {0, 0, 0};
     const uint8_t *c = on ? this->_colorActivity : off;
     ledPixelWrite((uint8_t)this->_pin, c[0], c[1], c[2], this->_colorOrder);
@@ -76,11 +69,10 @@ void StatusLed::_write(bool on) {
 void StatusLed::begin() {
   this->_resolve();
   if(this->_pin < 0) return;
-  // Une LED adressable n'est pas une sortie à niveau : l'écriture du pixel prend elle-même la main
-  // sur la broche via le périphérique RMT, un pinMode(OUTPUT) préalable n'aurait aucun objet.
+  // An addressable LED is driven through RMT, which claims the pin itself.
   if(!this->_addressable) pinMode(this->_pin, OUTPUT);
-  // Rien n'est écrit pendant la fenêtre de détection : Recovery y pilote la même broche, et poser
-  // l'état de repos ici la lui arracherait. loop() le posera à la fermeture de la fenêtre.
+  // Nothing is written during the detection window: Recovery drives the same pin. loop() writes
+  // the idle state when the window closes.
   if(!recovery.isDetecting()) {
     this->_idleAsserted = true;
     this->_write(false);
@@ -89,15 +81,13 @@ void StatusLed::begin() {
     this->_addressable ? "addressable" : (this->_activeLow ? "active low" : "active high"));
 }
 void StatusLed::reconfigure() {
-  // L'ancienne polarité et l'ancien type sont capturés AVANT _resolve(), qui les écrase : relâcher
-  // la broche demande de savoir comment elle était pilotée, pas comment la nouvelle le sera.
+  // Captured before _resolve() overwrites them: releasing the old pin needs its old drive mode.
   int8_t oldPin = this->_pin;
   bool oldActiveLow = this->_activeLow;
   bool oldAddressable = this->_addressable;
   this->_resolve();
-  // La broche OU son type a changé : on rend l'ancienne à un état neutre, sinon elle resterait
-  // figée au dernier niveau écrit -- ce qui, sur une sortie pilotant autre chose, ne serait pas
-  // anodin, et sur une LED adressable laisserait le témoin allumé pour de bon.
+  // Pin or type changed: return the old pin to a neutral state, otherwise it keeps its last level
+  // (and an addressable LED would stay lit).
   if(oldPin >= 0 && (oldPin != this->_pin || oldAddressable != this->_addressable)) {
     if(oldAddressable) ledPixelWrite((uint8_t)oldPin, 0, 0, 0);
     else digitalWrite(oldPin, oldActiveLow ? HIGH : LOW);
@@ -107,8 +97,7 @@ void StatusLed::reconfigure() {
   this->_offAt = 0;
   if(this->_pin >= 0) {
     if(!this->_addressable) pinMode(this->_pin, OUTPUT);
-    // Un changement de réglage arrive par l'interface, donc bien après la fenêtre de détection :
-    // l'état de repos est posé séance tenante, sur la nouvelle broche comme avec le nouveau type.
+    // Settings changes come from the UI, long after the detection window: write idle now.
     this->_idleAsserted = true;
     this->_write(false);
   }
@@ -162,9 +151,7 @@ void StatusLed::_testLoop() {
 void StatusLed::blink() {
   if(this->_pin < 0 || this->_testing || this->_tPending) return;
   uint32_t now = millis();
-  // Anti-saturation : la demande est ignorée, pas mise en file. Une LED est un signe de vie, pas un
-  // canal d'information -- accumuler les éclats en retard ferait clignoter le témoin longtemps après
-  // la fin de l'activité.
+  // Dropped, not queued: queued flashes would keep blinking long after the activity ended.
   if(this->_on && (uint32_t)(now - this->_lastBlink) < LED_BLINK_MIN_INTERVAL) return;
   this->_lastBlink = now;
   this->_offAt = now + LED_BLINK_MS;
@@ -174,9 +161,8 @@ void StatusLed::loop() {
   this->_testLoop();
   if(this->_testing) return;
   if(this->_pin < 0) return;
-  // Reprise du témoin au terme de la fenêtre de détection. Recovery le laisse déjà ÉTEINT en
-  // refermant ; l'écriture explicite rend la passation indépendante de ce détail. Une seule
-  // écriture, pas une par tour de boucle : sur un pixel chacune est une trame RMT.
+  // Take the LED back when the detection window closes. Recovery already leaves it off; the
+  // explicit write removes that dependency. Written once: on a pixel each write is an RMT frame.
   if(!this->_idleAsserted && !recovery.isDetecting()) {
     this->_idleAsserted = true;
     if(!this->_on) this->_write(false);
