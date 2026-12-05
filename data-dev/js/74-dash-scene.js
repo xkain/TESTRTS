@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-// Illustrations des tuiles du tableau de bord, dessinées à la taille réelle de la tuile : cadres,
-// montants, piliers, barreaux et rayures gardent une largeur fixe, seules les surfaces s'allongent.
+// Dashboard tile illustrations, drawn at the tile's real size: frames, posts, pillars, bars and
+// stripes keep a fixed width, only the surfaces stretch.
 const dashScene = {
     kind(type) {
         if (type === 0) return 'roller';
@@ -19,8 +19,8 @@ const dashScene = {
         return k === 'drapery' || k === 'awning' ? ' is-drape' : '';
     },
     tileArt() { return '<svg class="cover-fx" aria-hidden="true"></svg>'; },
-    // o : { a: état animé de coverCtl (dpos…), ball, slats, want, full }. full = grande commande de la
-    // fiche : la couverture court sur toute la hauteur pour que le glisser tombe juste.
+    // o: { a: animated coverCtl state (dpos…), ball, slats, want, full }. full = large control of the
+    // device sheet: the cover spans the full height so that dragging lands right.
     paint(sh, W, H, o) {
         const k = this.kind(sh.shadeType), u = Math.min(1, H / 124);
         const c = { sh, W, H, u, o, p: o.a.dpos, Hc: o.full ? H : H - 7 * u, id: this._n = (this._n || 0) + 1 };
@@ -112,8 +112,8 @@ const dashScene = {
         return s + pil(0) + pil(W - PIL) + R(PIL, gy0 - 3 * u, POST, gy1 - gy0 + 3 * u, 'var(--dt-stile)', ' rx="1"') + R(W - L, gy0 - 3 * u, POST, gy1 - gy0 + 3 * u, 'var(--dt-stile)', ' rx="1"')
             + R(PIL, top, 5 * u, gy1 - top, 'url(#dt-rt)') + R(W - PIL - 5 * u, top, 5 * u, gy1 - top, 'url(#dt-lt)');
     },
-    // Interrupteur : plaque murale de taille fixe. 1 bouton = basculeur dont la moitié appuyée se
-    // creuse ; 2 boutons = poussoirs I / O, celui de l'état enfoncé. Marche = témoin et halo d'accent.
+    // Switch: fixed-size wall plate. 1 button = rocker whose pressed half is hollowed; 2 buttons =
+    // I / O push buttons, the one matching the state pressed in. On = indicator and accent halo.
     sw(c) {
         const { sh, W, H, u, p } = c, R = this.R, on = p >= 50, f = n => +n.toFixed(1);
         const S = Math.round(Math.min(H - 22 * u, 96 * u)), px = Math.round((W - S) / 2), py = Math.round((H - S) / 2) + 1, r = 9 * u, I = 11 * u;

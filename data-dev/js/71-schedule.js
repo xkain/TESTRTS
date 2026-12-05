@@ -3,14 +3,10 @@
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 
 // =========================================================================
-// SECTION : PROGRAMMATION HORAIRE (SCHEDULES)
+// SCHEDULES
 // =========================================================================
-// Extrait de la classe Somfy (70-somfy.js, trop volumineuse) : ces méthodes sont greffées sur
-// Somfy.prototype après coup. La recherche de méthode sur un prototype est dynamique -- elle
-// n'est pas figée à l'instanciation -- donc l'ordre de chargement entre ce fichier et
-// `var somfy = new Somfy()` (fin de 70-somfy.js) n'a aucune importance. Tous les appels existants
-// (somfy.openEditScheduleGroup(...), ROUTE_EDITORS dans 20-shell.js, les onclick inline...)
-// continuent de fonctionner sans changement : c'est la même instance, le même prototype.
+// These methods are copied onto Somfy.prototype at the end of this file. Prototype lookup is
+// dynamic, so the load order against `var somfy = new Somfy()` (70-somfy.js) does not matter.
 class _SomfySchedule {
     updateScheduleList(cb) {
         getJSONSync('/schedules', (err, schedules) => {
@@ -22,17 +18,8 @@ class _SomfySchedule {
             if (typeof cb === 'function') cb();
         });
     }
-    // Rendu des programmations rattachées à un équipement/groupe précis, sous forme de cartes pleine
-    // largeur (une par ligne), dans le bloc "Options" de son formulaire d'édition (voir
-    // openAddScheduleInline/openEditScheduleGroupInline). Cliquer la carte ouvre l'édition complète ;
-    // l'icône poubelle supprime la fiche entière (confirmation via deleteScheduleGroup).
-    // Activé/désactivé (dimming de la carte) reste piloté depuis l'édition (switch de l'overlay) --
-    // pas d'action rapide sur la carte elle-même.
-    // Trie une liste de plannings par heure EFFECTIVE (minutes locales depuis minuit, décalage
-    // solaire déjà appliqué), pas sur hour/minute bruts : une règle solaire n'a pas d'heure fixe
-    // pertinente dans ces deux champs (reliquat non utilisé côté firmware, cf.
-    // Schedule.cpp::checkSchedules) -- trier dessus mélangeait l'ordre affiché. Partagé par
-    // renderScheduleBadges (bloc Options d'un équipement/groupe) et setScheduleList (page Plannings).
+    // Rules with the same target and days form one schedule: the grouping is derived, nothing
+    // extra is stored. Changing target or days therefore moves a rule to another group.
     groupKeyOf(sc) {
         if (!sc) return '';
         return `${sc.targetType === 'group' ? 'g' : 's'}${sc.targetId}-${sc.dayMask || 0}`;
@@ -77,9 +64,8 @@ class _SomfySchedule {
         const hasGeo = typeof geo.geoLat === 'number' && geo.geoLat >= -90 && geo.geoLat <= 90;
         return hasGeo ? computeSunUtcMinutes(geo.geoLat, geo.geoLon, new Date()) : null;
     }
-    // null = heure indéterminable AUJOURD'HUI : règle solaire alors que la position n'est pas
-    // configurée, ou jour/nuit polaire. Le firmware ignore la règle dans ce cas (cf.
-    // ScheduleController::_getEffectiveTime), l'interface la range donc en fin de liste.
+    // null = no time TODAY: sun rule without a configured location, or polar day/night. The
+    // firmware skips the rule then (ScheduleController::_getEffectiveTime); the UI sorts it last.
     _effectiveMinutesOf(sc, sunTimes) {
         if (sc.timeRef === 'sunrise' || sc.timeRef === 'sunset') {
             const baseUtc = sunTimes ? (sc.timeRef === 'sunrise' ? sunTimes.sunriseUtcMinutes : sunTimes.sunsetUtcMinutes) : null;
@@ -88,24 +74,21 @@ class _SomfySchedule {
         }
         return sc.hour * 60 + sc.minute;
     }
+    // Sorts by EFFECTIVE time (local minutes, sun offset applied), not raw hour/minute: for a sun
+    // rule those two fields are unused by the firmware (Schedule.cpp::checkSchedules).
     _sortSchedulesByEffectiveTime(list) {
         const sunTimes = this._sunTimesToday();
         const withEffective = list.map(sc => ({ sc, effectiveMinutes: this._effectiveMinutesOf(sc, sunTimes) }));
         withEffective.sort((a, b) => (a.effectiveMinutes ?? 9999) - (b.effectiveMinutes ?? 9999));
         return withEffective;
     }
-    // Icône d'en-tête de la carte : celle du TYPE de la cible, comme les cartes équipement et
-    // groupe des autres écrans (cf. shadeTypes[].indic) -- une programmation se reconnaît ainsi au
-    // même coup d'oeil que l'équipement qu'elle pilote.
+    // Same icon as the target's type (shadeTypes[].indic), as on the device and group cards.
     _scheduleTargetIcon(group) {
         if (group.targetType === 'group') return '#svg-group';
         const shade = (this.shades || []).find(s => s.shadeId === group.targetId);
         const st = shade ? this.shadeTypes.find(x => x.type === shade.shadeType) : null;
         return `#${st ? st.indic : 'svg-indicShutter'}`;
     }
-    // Référence de déclenchement d'un créneau, en clair : "Heure fixe", ou l'icône lever/coucher
-    // suivie de la phase et du décalage. Partagé par la ligne d'en-tête et les lignes de créneaux
-    // supplémentaires d'une même fiche.
     _scheduleTriggerInfoHtml(sc) {
         if (sc.timeRef !== 'sunrise' && sc.timeRef !== 'sunset') return tr('SCHEDULE_TIME_REF_CLOCK');
         const isRise = sc.timeRef === 'sunrise';
@@ -115,9 +98,8 @@ class _SomfySchedule {
         const iconHref = isRise ? '#indic-sun' : '#svg-night';
         return `<svg class="schedule-trigger-icon"><use href="${iconHref}"></use></svg>${phaseLabel}${offsetSuffix}`;
     }
-    // Texte d'action affiché pour un planning (badge de carte, résumé au survol de l'icône
-    // horloge...), partagé avec _buildScheduleTooltipHtml. Mêmes seuils Ouvrir/Fermer que les boutons de choix d'action de
-    // ScheduleOverlay (cf. setPosChoice) : les deux doivent nommer une position à l'identique.
+    // Same Open/Close thresholds as setPosChoice in ScheduleHourOverlay: both must name a position
+    // the same way.
     _scheduleActionText(sc) {
         if (sc.positionMode === 'my') return 'MY';
         if (sc.positionMode === 'tiltonly') return `${sc.targetTilt}%`;
@@ -125,8 +107,6 @@ class _SomfySchedule {
         if (sc.targetPos === 100) return tr('BT_CLOSE');
         return `${sc.targetPos}%`;
     }
-    // Résumé compact des plannings d'un équipement/groupe (carte dépliée du dashboard) : heure,
-    // jours, position -- même tri/mêmes libellés que les fiches, mais en lecture seule.
     _buildScheduleTooltipHtml(targetType, targetId) {
         const titleHtml = `<div class="schedule-popover-title">${tr('SUBTAB_SCHEDULES')}</div>`;
         const list = (this.schedules || []).filter(sc => sc.targetType === targetType && sc.targetId === targetId);
@@ -147,20 +127,15 @@ class _SomfySchedule {
         }).join('');
         return `${titleHtml}${rowsHtml}`;
     }
-    // Icône lever/coucher (#indic-sun/#svg-night) pour un planning déclenché au soleil -- imbriquée
-    // dans .schedule-popover-time et positionnée en absolu (cf. CSS) plutôt qu'en enfant flex du
-    // rang, pour ne jamais décaler le bloc des jours à droite qu'elle soit présente ou non. Vide
-    // pour un déclenchement à heure fixe.
+    // Nested in .schedule-popover-time and absolutely positioned (CSS) rather than a flex child,
+    // so the days column never shifts whether the icon is there or not.
     _scheduleTriggerBadgeHtml(sc) {
         if (sc.timeRef !== 'sunrise' && sc.timeRef !== 'sunset') return '';
         const iconHref = sc.timeRef === 'sunrise' ? '#indic-sun' : '#svg-night';
         return `<svg class="schedule-popover-trigger-icon"><use href="${iconHref}"></use></svg>`;
     }
-    // Rafraîchit les cartes dépliées du dashboard (équipements/groupes) sans reconstruire les
-    // cartes. Appelé après tout (re)chargement des plannings (setScheduleList) ou des cartes
-    // elles-mêmes (setShadesList/setGroupsList) : l'ordre entre ces chargements n'est pas garanti
-    // au démarrage (cf. loadSomfy), donc chacun se resynchronise indépendamment plutôt que de
-    // supposer que this.schedules est déjà peuplé.
+    // Called after loading schedules (setScheduleList) and cards (setShadesList/setGroupsList):
+    // their order is not guaranteed at startup (loadSomfy), so each one resyncs on its own.
     _syncScheduleIndicators() {
         if (typeof this.refreshCardSheet === 'function') {
             this.refreshCardSheet('shade');
@@ -171,9 +146,7 @@ class _SomfySchedule {
         const container = get(containerId);
         if (!container) return;
 
-        // Quota GLOBAL (SOMFY_MAX_SCHEDULES côté firmware, partagé par tous les équipements/groupes,
-        // pas un quota par cible) : mis à jour à chaque rendu de ce bloc, y compris si CETTE
-        // cible précise n'a elle-même aucun planning.
+        // GLOBAL quota (firmware SOMFY_MAX_SCHEDULES, shared by all targets, not per target).
         const quotaSpan = get(containerId === 'divShadeScheduleBadges' ? 'spanScheduleSlotsShade' : 'spanScheduleSlotsGroup');
         if (quotaSpan) {
             const max = this.maxSchedules || 30;
@@ -182,14 +155,10 @@ class _SomfySchedule {
         }
 
         const list = (this.schedules || []).filter(sc => sc.targetType === targetType && sc.targetId === targetId);
-        // Fiches équipement et groupe : tuiles de la page Plannings, la tuile d'ajout en premier.
         const max = this.maxSchedules || 30, left = Math.max(0, max - (this.schedules || []).length);
         container.innerHTML = `<button type="button" class="cfg-tile cfg-tile-add" onclick="somfy.openAddScheduleInline('${targetType}', ${targetId});"${left ? '' : ' disabled'}><svg><use href="#svg-add"></use></svg><span>${tr('SCHEDULE_ADD')}</span><small id="${targetType === 'group' ? 'spanScheduleSlotsGroup' : 'spanScheduleSlotsShade'}">${tr('SCHEDULE_SLOTS_REMAINING').replace('{n}', left)}</small></button>`
             + this._groupSchedules(list).map(g => this.scheduleTileHtml(g, 'openEditScheduleGroupInline')).join('');
     }
-    // Après un ajout/édition/suppression de planning, remet à jour les badges du formulaire
-    // équipement/Groupe actuellement ouvert (le cas échéant), qu'il s'agisse de l'ouverture normale
-    // (liste des plannings) ou du flux à la volée depuis ce même formulaire.
     refreshOpenTargetScheduleBadges() {
         const shadeForm = get('somfyShade');
         if (shadeForm && shadeForm.style.display !== 'none') {
@@ -219,7 +188,6 @@ class _SomfySchedule {
         const shd = (this.shades || []).find(x => x.shadeId === sc.targetId);
         return shd ? shd.name : `${tr('SUBTAB_DEVICES')} #${sc.targetId}`;
     }
-    // Page Plannings globale : rendue par le moteur des pages-listes (renderCfgPage, 70-somfy.js).
     setScheduleList(schedules) {
         this.schedules = schedules || [];
         this.renderCfgPage('schedule');
@@ -278,41 +246,28 @@ class _SomfySchedule {
 
         if (selectedType && typeof selectedId !== 'undefined') sel.value = `${selectedType}:${selectedId}`;
     }
-    // Une programmation ne peut pas exister sans cible : tant qu'aucun équipement NI groupe n'a été
-    // créé, le sélecteur de cible serait vide et l'enregistrement échouerait au dernier moment sur
-    // ERR_SCHEDULE_NO_TARGET, après un formulaire entièrement rempli pour rien. On répond donc au
-    // clic sur "Ajouter une programmation" par une explication, sans ouvrir l'overlay. Les groupes
-    // comptent au même titre que les équipements (un groupe sans membre reste une cible valide côté
-    // firmware). Bouton laissé actif exprès : désactivé, il n'expliquerait rien.
+    // Without any device or group the save would only fail at the end (ERR_SCHEDULE_NO_TARGET), so
+    // the add button explains instead of opening the editor; it stays enabled on purpose. An empty
+    // group is still a valid target for the firmware.
     hasScheduleTarget() {
         return (this.shades || []).length > 0 || (this.groups || []).length > 0;
     }
-    // Ouverture "normale" depuis la page générale des Plannings : la cible reste librement
-    // sélectionnable (aucun formulaire équipement/Groupe parent n'impose de contexte).
+    // From the Schedules page: the target stays selectable.
     openEditScheduleGroup(key) {
         confirmDiscardChanges(() => this._openEditScheduleGroup(key, undefined, false));
     }
-    // Ajout de planning à la volée depuis l'édition d'un équipement/groupe (bouton + à côté du bloc
-    // Pièce) : contourne volontairement confirmDiscardChanges, le formulaire d'origine reste ouvert
-    // derrière et ses modifications ne doivent pas être remises en cause. La programmation est
-    // pré-ciblée sur cet équipement/groupe (sélecteur de cible verrouillé, cf. ScheduleOverlay) ;
-    // contrairement à la pièce, il n'existe pas de champ planning dans le formulaire équipement/groupe
-    // à resélectionner après création (relation 1-N).
+    // From a device/group form: skips confirmDiscardChanges on purpose, the parent form stays open
+    // behind with its pending changes. The target is locked to that device/group.
     openAddScheduleInline(targetType, targetId) {
         if (isNaN(targetId)) return;
         this._openEditScheduleGroup(undefined, { targetType, targetId }, true);
     }
-    // Édition d'une fiche depuis le bloc Options (équipement/groupe potentiellement modifié) :
-    // même logique que openAddScheduleInline (cible verrouillée, isDirty du parent préservé).
+    // Same as openAddScheduleInline: locked target, parent isDirty kept.
     openEditScheduleGroupInline(key) {
         this._openEditScheduleGroup(key, undefined, true);
     }
-    // `key` est une clé de groupe (cf. groupKeyOf), pas un identifiant de règle : c'est elle qui
-    // sert aussi de segment d'URL adressable (#schedules/s3-127).
-    //
-    // Plus aucun appel à /schedule?scheduleId= ici : /schedules renvoie déjà exactement le même
-    // objet pour chaque règle (toJSONSchedules et handleSchedule partagent ScheduleRule::toJSON),
-    // donc tout ce qu'il faut est déjà dans this.schedules.
+    // `key` is a group key (groupKeyOf), not a rule id; it is also the URL segment
+    // (#schedules/s3-127).
     _openEditScheduleGroup(key, presetTarget, lockedTarget, opts) {
         const isNew = typeof key === 'undefined';
 
@@ -321,8 +276,8 @@ class _SomfySchedule {
             return ui.infoMessage('SCHEDULE_NO_TARGET_TITLE', 'SCHEDULE_NO_TARGET_MSG');
         }
 
-        // this.maxSchedules vient de /controller (cf. loadSomfy) -- 30 en repli si ce chargement
-        // n'a pas encore résolu, pour matcher SOMFY_MAX_SCHEDULES - 2 par défaut sans bloquer l'UI.
+        // this.maxSchedules comes from /controller (loadSomfy); 30 until it resolves, matching the
+        // default SOMFY_MAX_SCHEDULES - 2.
         if (isNew && this.schedules && this.schedules.length >= (this.maxSchedules || 30)) {
             routeSetEditor('divSomfySchedules', null, { replace: true });
             return ui.errorMessage(get('divSomfySettings'), tr('ERR_SCHEDULE_LIMIT_REACHED'));
@@ -346,14 +301,12 @@ class _SomfySchedule {
         }
         this.ScheduleOverlay(group, lockedTarget);
     }
-    // Détermine si un shadeType donné supporte la position "My" (voir noMyShadeTypes).
     shadeTypeSupportsMy(shadeType) {
         return !this.noMyShadeTypes.includes(shadeType);
     }
 
-    // Copie de travail d'un créneau : l'overlay reconstruit le panneau à chaque changement
-    // d'onglet, donc aucune valeur ne peut vivre uniquement dans le DOM. `id` absent = créneau
-    // qui n'existe pas encore côté firmware.
+    // Working copy of a time slot: no value may live only in the DOM. No `id` = not yet in the
+    // firmware.
     _defaultScheduleStep() {
         return {
             id: undefined, hour: 9, minute: 0, timeRef: 'clock', sunOffset: 0,
@@ -374,10 +327,7 @@ class _SomfySchedule {
             enabled: (typeof sc.enabled === 'undefined') ? true : makeBool(sc.enabled)
         };
     }
-    // Libellé en toutes lettres de l'action d'un horaire, tel qu'il s'affiche sur sa carte dans
-    // l'éditeur de programmation. Plus bavard que _scheduleActionText (badge compact des listes) :
-    // ici la place ne manque pas et c'est la seule description de l'horaire sous les yeux de
-    // l'utilisateur.
+    // Longer than _scheduleActionText (compact list badge): used in the editor rows.
     _scheduleActionMain(step) {
         if (step.positionMode === 'my') return tr('SCHEDULE_POS_MY');
         if (step.positionMode === 'tiltonly') return `${tr('SCHEDULE_POS_TILT_ONLY')} ${step.targetTilt} %`;
@@ -385,14 +335,9 @@ class _SomfySchedule {
         if (step.targetPos === 100) return tr('BT_CLOSE');
         return `${step.targetPos} %`;
     }
-    // Inclinaison demandée EN PLUS d'une position (store vénitien, BSO) : un complément, pas une
-    // action à part -- d'où un fragment séparé, que la fiche peut renvoyer à la ligne sur mobile
-    // sans couper le libellé principal. Vide en mode MY ou Inclinaison seule, où elle n'a pas de
-    // sens ou est déjà dans le libellé.
-    //
-    // `short` sert aux fiches des listes : "Position d'inclinaison cible" est le libellé du
-    // réglage, juste devant son slider dans l'éditeur, mais il occupe à lui seul une ligne entière
-    // d'une carte sur mobile.
+    // Tilt requested IN ADDITION to a position, kept as a separate fragment so it can wrap on
+    // mobile. Empty for MY and tilt-only, where it is meaningless or already in the label.
+    // `short` is for list tiles, where the full setting label takes a whole line on mobile.
     _scheduleTiltSuffix(step, short) {
         if (step.positionMode !== 'position' || !(step.targetTilt >= 0)) return '';
         if (short) return tr('SCHEDULE_TILT_SHORT').replace('{tilt}', step.targetTilt);
@@ -409,9 +354,7 @@ class _SomfySchedule {
         if (step.targetPos === 100) return '#svg-down';
         return '#svg-target';
     }
-    // Phrase qui décrit l'horaire en clair sous son libellé : c'est elle qui rend la carte lisible
-    // sans avoir à décoder un pourcentage. Sans sujet -- la cible est déjà nommée en haut de
-    // l'éditeur, la répéter sur chaque carte n'apprenait rien et allongeait la ligne.
+    // No subject in the sentence: the target is already named at the top of the editor.
     _scheduleHourSummary(step, timeMain) {
         let key = 'SCHEDULE_HOUR_SUMMARY_POS';
         if (step.positionMode === 'my') key = 'SCHEDULE_HOUR_SUMMARY_MY';
@@ -423,14 +366,12 @@ class _SomfySchedule {
             .replace('{tilt}', step.targetTilt)
             .replace('{time}', timeMain);
     }
-    // Une carte par horaire dans l'éditeur de programmation. Le clic ouvre sa modale de réglage,
-    // la poubelle le retire du modèle (rien n'est envoyé au firmware avant l'enregistrement de la
-    // programmation elle-même).
+    // The trash button only removes the slot from the model: nothing is sent before the schedule
+    // itself is saved.
     _scheduleHourRowHtml(step, index, effectiveMinutes) {
         const timeMain = effectiveMinutes === null ? '--:--' : formatMinutesOfDay(effectiveMinutes).main;
         const isSolar = (step.timeRef === 'sunrise' || step.timeRef === 'sunset');
-        // La référence solaire vit dans son propre span : c'est lui qui passe à la ligne sur un
-        // écran étroit, plutôt que de laisser la phrase et le décalage se couper n'importe où.
+        // The sun reference has its own span so it wraps as a whole on narrow screens.
         const summary = `<span>${this._scheduleHourSummary(step, timeMain)}</span>`;
         const detail = isSolar
             ? `${summary}<span class="schedule-hour-trigger">· ${this._scheduleTriggerInfoHtml(step)}</span>`
@@ -443,9 +384,7 @@ class _SomfySchedule {
         <button type="button" class="sw-hr-del" data-delete="1" aria-label="${escAttr(tr('BT_DELETE'))}"><svg><use href="#svg-trash"></use></svg></button>
         </div>`;
     }
-    // Éditeur d'une programmation : nom, cible, jours, et la LISTE de ses horaires. Chaque horaire
-    // se règle dans sa propre modale (cf. ScheduleHourOverlay) -- l'écran reste donc le même qu'il y
-    // ait un horaire ou six, sans mode à choisir ni bascule à comprendre.
+    // Each time slot is edited in its own panel (ScheduleHourOverlay).
     ScheduleOverlay(group, lockedTarget) {
         if (get('divEditScheduleOverlay')) return;
 
@@ -454,11 +393,9 @@ class _SomfySchedule {
         const descKey = isEdit ? 'SCHEDULE_EDIT_DESC' : 'SCHEDULE_CREATE_DESC';
         const buttonText = isEdit ? tr('BT_SAVE') : tr('BT_CREATE');
 
-        // Modèle d'édition : détaché de this.schedules, c'est lui qui fait foi jusqu'à
-        // l'enregistrement. `removed` retient les règles à supprimer côté firmware pour que
-        // saveSchedule() puisse produire son diff sans relire l'état d'origine. Une NOUVELLE
-        // programmation démarre sans aucun horaire : mieux vaut une liste vide qu'un horaire
-        // pré-rempli que l'utilisateur enregistrerait sans l'avoir regardé.
+        // Detached from this.schedules; it is the reference until saved. `removed` keeps the rule
+        // ids to delete so saveSchedule() can build its diff. A NEW schedule starts with no slot,
+        // rather than a prefilled one the user might save without looking at it.
         const model = {
             key: group.key,
             name: group.name || '',
@@ -474,18 +411,13 @@ class _SomfySchedule {
         div.id = 'divEditScheduleOverlay';
         div.className = 'modal-overlay genmod-overlay';
         div.setAttribute('data-groupkey', group.key || '');
-        // Toujours renseignés, y compris en mode "cible libre" (ce sont eux qui font foi tant que
-        // l'utilisateur n'a pas changé la sélection) : sert de repli dans saveSchedule() quand le
-        // sélecteur est verrouillé/absent, et c'est là que ScheduleHourOverlay lit la cible pour
-        // savoir quelles actions proposer.
+        // Always set, even with a free target: saveSchedule() falls back on them when there is no
+        // selector, and ScheduleHourOverlay reads the target here to pick the actions it offers.
         div.setAttribute('data-targettype', model.targetType);
         div.setAttribute('data-targetid', model.targetId);
 
         const dayBtn = (bit, key) => `<button type="button" class="schedule-day-btn" data-bit="${bit}" aria-label="${escAttr(tr(key))}" onclick="this.classList.toggle('active'); this.dispatchEvent(new Event('change', {bubbles:true}));">${tr(key).charAt(0)}</button>`;
 
-        // Sélecteur de cible libre (page générale des Plannings) vs. bloc verrouillé (ouvert depuis
-        // l'édition d'un équipement/Groupe précis : la cible est déjà imposée par le formulaire parent).
-        // Cible imposée quand l'éditeur s'ouvre depuis la fiche d'un équipement ou d'un groupe.
         const targetBlock = lockedTarget
             ? `<div class="gen-field"><span class="gen-field-label">${tr('SCHEDULE_TARGET')}</span><div class="gen-input-box schedule-target-locked"><span class="gen-input">${escHtml(this.scheduleTargetName(model))}</span></div></div>`
             : `<div class="gen-field"><label class="gen-field-label" for="selScheduleTarget">${tr('SCHEDULE_TARGET')}</label><div class="gen-input-box dirty-target"><select id="selScheduleTarget" class="gen-input"></select></div></div>`;
@@ -536,18 +468,15 @@ class _SomfySchedule {
 
         const listEl = div.querySelector('#divScheduleHourList');
         const dirtyFlag = div.querySelector('#fldScheduleStepsDirty');
-        // Ajouter, régler ou retirer un horaire ne touche aucun champ suivi par watchDirty (tout se
-        // passe dans le modèle et dans une modale qui disparaît) : ce témoin caché, lui, vit dans la
-        // coque et se nettoie normalement avec clearDirty.
+        // Slot changes touch no field watched by watchDirty (they live in the model and a panel
+        // that closes): this hidden marker lives in the shell and is cleared by clearDirty.
         const markStepsDirty = () => dirtyFlag.classList.add('is-dirty');
 
         const headerState = div.querySelector('.overlayHeader-state');
         const syncEnabledBadge = () => {
             headerState.style.display = (model.steps.length > 0 && model.steps.some(step => step.enabled)) ? 'none' : '';
         };
-        // Interrupteur maître, à droite du titre du bloc : il REFLÈTE l'état des horaires (allumé
-        // dès qu'un seul est actif) et, actionné, l'impose à tous. Sans horaire il n'a rien à
-        // commander, donc il se grise.
+        // Master switch: REFLECTS the slots (on if any is enabled) and, when toggled, sets them all.
         const hoursSwitch = div.querySelector('#cbScheduleHoursEnabled');
         const syncHoursSwitch = () => {
             hoursSwitch.disabled = model.steps.length === 0;
@@ -559,8 +488,7 @@ class _SomfySchedule {
             markStepsDirty();
             renderHours();
         });
-        // Tri par heure EFFECTIVE du jour, comme les listes : un horaire solaire se range à la place
-        // qu'il occupera aujourd'hui.
+        // Sorted by today's EFFECTIVE time, like the lists.
         const renderHours = () => {
             const sunTimes = this._sunTimesToday();
             const ordered = model.steps
@@ -593,8 +521,7 @@ class _SomfySchedule {
 
         watchDirty(div);
 
-        // Raccourci "Tous les jours" : bascule les 7 jours ensemble (tout cocher / tout décocher
-        // selon l'état actuel), en redéclenchant un `change` par bouton pour le suivi isDirty.
+        // One `change` per button, for isDirty tracking.
         div.querySelector('#btnScheduleAllDays').onclick = () => {
             const dayBtns = div.querySelectorAll('.schedule-day-btn');
             const allActive = Array.from(dayBtns).every(b => b.classList.contains('active'));
@@ -607,11 +534,8 @@ class _SomfySchedule {
         div.querySelector('#btnScheduleGoBack').onclick = () => requestCloseOverlay(div);
         div.querySelector('#btnSaveSchedule').onclick = () => this.saveSchedule(div);
     }
-    // Réglage d'UN horaire, par-dessus l'éditeur de programmation. N'écrit que dans le modèle en
-    // mémoire (this._editScheduleModel) : le firmware n'est touché qu'à l'enregistrement de la
-    // programmation. D'où le bouton "Confirmer" plutôt qu'"Enregistrer" -- deux "Enregistrer"
-    // empilés laisseraient croire que l'horaire est déjà parti dans la box.
-    // `index` absent = nouvel horaire.
+    // Writes only to this._editScheduleModel: the firmware is touched when the schedule is saved,
+    // hence "Confirm" rather than a second "Save". No `index` = new slot.
     ScheduleHourOverlay(index, lockedTarget, onDone) {
         if (get('divEditScheduleHourOverlay')) return;
         const model = this._editScheduleModel;
@@ -624,8 +548,8 @@ class _SomfySchedule {
         const targetType = parent ? parent.getAttribute('data-targettype') : model.targetType;
         const targetId = parent ? parseInt(parent.getAttribute('data-targetid'), 10) : model.targetId;
 
-        // geoLat=99 = position non configurée côté firmware (cf. ConfigSettings.h) ; general._geoSettings
-        // est peuplé par general.loadGeneral() au démarrage de l'appli (cf. class General).
+        // geoLat=99 = location not configured (ConfigSettings.h); general._geoSettings is filled by
+        // general.loadGeneral() at startup.
         const geo = (typeof general !== 'undefined' && general._geoSettings) || {};
         const hasGeo = typeof geo.geoLat === 'number' && geo.geoLat >= -90 && geo.geoLat <= 90;
         const sunTimes = hasGeo ? computeSunUtcMinutes(geo.geoLat, geo.geoLon, new Date()) : null;
@@ -802,16 +726,12 @@ class _SomfySchedule {
         div.querySelector('#cbScheduleEnabled').checked = step.enabled;
         div.querySelector('#selScheduleRetries').value = step.retries;
 
-        // Trois modes d'action côté firmware, mutuellement exclusifs : Position (& Tilt le cas
-        // échéant), Tilt seul (ajuste uniquement l'inclinaison, hauteur inchangée -- utile pour un
-        // store vénitien/BSO qu'on veut juste réorienter en cours de journée) et MY (vraie commande
-        // RTS "My", reste à jour si l'utilisateur redéfinit sa position favorite plus tard). "Tilt
-        // seul" et le slider Tilt en mode Position ne sont proposés que si la cible gère réellement
-        // l'inclinaison (cf. updateModeAvailability).
+        // Three exclusive firmware modes: position (plus tilt if any), tilt only (height unchanged)
+        // and MY (real RTS My command, follows later changes of the favourite position). Tilt only
+        // and the tilt slider are offered only when the target supports tilt.
         let targetSupportsTilt = false;
-        // CÔTÉ INTERFACE, le mode "position" se décline en trois choix distincts pour l'utilisateur
-        // (Ouvrir = 0 %, Fermer = 100 %, Personnalisée = slider) : posChoice porte ce niveau de
-        // détail, #fldSchedulePositionMode reste la valeur envoyée au firmware.
+        // In the UI the "position" mode splits into open (0 %), close (100 %) and custom (slider):
+        // posChoice carries that, #fldSchedulePositionMode is what the firmware gets.
         let posChoice = 'open';
         const isPositionChoice = c => c === 'open' || c === 'close' || c === 'custom';
         const posChoiceButtons = {
@@ -819,9 +739,7 @@ class _SomfySchedule {
             tiltonly: '#btnSchedulePosTiltOnly', my: '#btnSchedulePosMy'
         };
         const updateSliderVisibility = () => {
-            // Le slider de position n'a de sens qu'en "Personnalisée" : Ouvrir/Fermer fixent déjà
-            // 0/100 %. Le slider Tilt, lui, reste pertinent pour TOUT choix de position sur une
-            // cible inclinable.
+            // The tilt slider stays relevant for EVERY position choice on a tilting target.
             div.querySelector('#divScheduleSliderGroup').style.display = (posChoice === 'custom') ? '' : 'none';
             div.querySelector('#divScheduleTiltSliderGroup').style.display =
                 (posChoice === 'tiltonly' || (isPositionChoice(posChoice) && targetSupportsTilt)) ? '' : 'none';
@@ -847,8 +765,7 @@ class _SomfySchedule {
             Object.entries(posChoiceButtons).forEach(([key, sel]) => {
                 div.querySelector(sel).classList.toggle('active', key === choice);
             });
-            // Ouvrir/Fermer : le slider (masqué) reste la source de vérité de targetPos, on
-            // l'aligne donc sur le choix. Convention de l'appli : 0 % = ouvert, 100 % = fermé.
+            // The hidden slider stays the source of targetPos. 0 % = open, 100 % = closed.
             if (choice === 'open' || choice === 'close') {
                 const slider = div.querySelector('#slidScheduleTargetPos');
                 slider.value = (choice === 'open') ? 0 : 100;
@@ -859,8 +776,7 @@ class _SomfySchedule {
             updateIncompatibilityNote();
             if (markDirty) hidden.dispatchEvent(new Event('change', { bubbles: true }));
         };
-        // Reconstitution du choix affiché depuis les données enregistrées : le firmware ne stocke
-        // que positionMode + targetPos, "Ouvrir"/"Fermer"/"Personnalisée" s'en déduisent.
+        // The firmware only stores positionMode + targetPos; open/close/custom are derived.
         setPosChoice(
             step.positionMode === 'my' ? 'my'
                 : step.positionMode === 'tiltonly' ? 'tiltonly'
@@ -868,16 +784,15 @@ class _SomfySchedule {
                         : (step.targetPos ? 'custom' : 'open'),
             false);
 
-        // Cas particulier tilt_types::tiltonly (BSO à lames seules) : SomfyShade::moveToTarget
-        // force alors pos = 100 et pilote UNIQUEMENT par l'inclinaison, la hauteur demandée n'est
-        // jamais transmise -- on ne laisse donc que "Inclinaison seule" (et MY).
+        // tilt_types::tiltonly: SomfyShade::moveToTarget forces pos = 100 and drives tilt ONLY, the
+        // requested height is never sent, so only tilt-only (and MY) are offered.
         const TILT_TYPE_TILTONLY = 3;
         const positionBtns = ['open', 'close', 'custom'].map(k => div.querySelector(posChoiceButtons[k]));
         let supportsMy = true;
         let targetIsTiltOnly = false;
-        // Contacts secs : pas de pourcentage à viser, seulement un état. Un GROUPE n'est pas
-        // concerné même s'il n'a que des membres contact sec -- SomfyGroup::moveToTarget délègue à
-        // chaque membre, dont le garde ramène la consigne à son état binaire.
+        // Dry contacts have a state, not a percentage. Not applied to a GROUP even with only dry
+        // contact members: SomfyGroup::moveToTarget delegates to each member, whose guard maps the
+        // target to its binary state.
         let dryContact1 = false, dryContact2 = false;
         if (targetType === 'group') {
             const grp = (this.groups || []).find(g => g.groupId === targetId);
@@ -891,7 +806,7 @@ class _SomfySchedule {
                 const full = (this.shades || []).find(s => s.shadeId === ls.shadeId);
                 return !full || !(full.tiltType > 0);
             });
-            // Un groupe n'est "inclinaison seule" que si TOUS ses membres le sont.
+            // A group is tilt-only only if ALL its members are.
             targetIsTiltOnly = linked.length > 0 && linked.every(ls => {
                 const full = (this.shades || []).find(s => s.shadeId === ls.shadeId);
                 return full && full.tiltType === TILT_TYPE_TILTONLY;
@@ -899,9 +814,8 @@ class _SomfySchedule {
         } else {
             let shadeType, tiltType;
             if (lockedTarget) {
-                // Ouvert depuis editShade : ce formulaire est forcément affiché derrière ces deux
-                // overlays. On lit ses valeurs EN DIRECT plutôt que le cache somfy.shades, qui ne
-                // sera à jour qu'après un "Enregistrer" explicite.
+                // Opened from the device form, which is shown behind: read its LIVE values, not
+                // somfy.shades, which is only updated after an explicit save.
                 const typeEl = get('selShadeType');
                 if (typeEl) {
                     shadeType = parseInt(typeEl.value, 10);
@@ -923,17 +837,12 @@ class _SomfySchedule {
         }
         const myBtn = div.querySelector('#btnSchedulePosMy');
         const tiltOnlyBtn = div.querySelector('#btnSchedulePosTiltOnly');
-        // Contact sec 1 bouton : une impulsion, rien d'autre -- un seul choix, à l'image de
-        // l'équipement. C'est le mode `my` qui le porte : ScheduleController appelle alors
-        // sendCommand(My), que SomfyDispatch fait basculer. Un mode `position` passerait par
-        // moveToTarget, dont le garde contact sec n'émet précisément rien quand l'état demandé est
-        // déjà le bon -- correct pour une consigne d'état, mais ce n'est pas ce qu'on veut dire
-        // ici. On réétiquette le bouton MY plutôt que d'en ajouter un sixième : il porte déjà la
-        // bonne écriture, et supportsMy vaut faux pour ce type (aucune position favorite) sans que
-        // cela retire le sens de la commande.
-        // Contact sec 2 boutons : deux ordres distincts, donc Ouvrir/Fermer réétiquetés en
-        // Arrêt/Marche -- les valeurs sont déjà les bonnes, 0 % ouvre le relais et 100 % le ferme.
-        // Dans les deux cas, ni Personnalisée ni curseur : un relais ne connaît pas les 60 %.
+        // 1-button dry contact: a single pulse, carried by the `my` mode (ScheduleController sends
+        // My, which SomfyDispatch toggles). A `position` mode would go through moveToTarget, whose
+        // dry contact guard sends nothing when the state already matches. The MY button is
+        // relabelled and forced visible, although supportsMy is false for this type.
+        // 2-button dry contact: open/close relabelled off/on (0 % opens the relay, 100 % closes it).
+        // Neither gets custom or the slider.
         const relabel = (btn, cle, icone) => {
             const span = btn.querySelector('span'), use = btn.querySelector('use');
             if (span) { span.setAttribute('tr', cle); span.innerText = tr(cle); }
@@ -962,13 +871,10 @@ class _SomfySchedule {
             || (targetIsTiltOnly && isPositionChoice(posChoice))
             || (dryContact1 && posChoice !== 'my')
             || (dryContact2 && (posChoice === 'my' || posChoice === 'custom'));
-        // La cible ne supporte pas le choix enregistré : repli sur le seul dont elle est certainement
-        // capable.
+        // The target cannot do the saved choice: fall back to one it surely supports.
         if (choiceUnavailable) setPosChoice(dryContact1 ? 'my' : targetIsTiltOnly ? 'tiltonly' : 'open', false);
         else { updateSliderVisibility(); updateIncompatibilityNote(); }
 
-        // Les cinq boutons passent par le même point d'entrée : un clic = un choix, jamais deux
-        // allumés à la fois.
         Object.entries(posChoiceButtons).forEach(([choice, sel]) => {
             div.querySelector(sel).onclick = () => setPosChoice(choice, true);
         });
@@ -983,9 +889,8 @@ class _SomfySchedule {
             step.sunOffset = offsetToggle.checked ? (parseInt(offsetNumber.value, 10) || 0) : 0;
             step.positionMode = div.querySelector('#fldSchedulePositionMode').value || 'position';
             step.targetPos = parseInt(div.querySelector('#slidScheduleTargetPos').value, 10) || 0;
-            // -1 = non applicable (cf. Schedule.h) : cible sans tilt, ou slider masqué (mode MY, où
-            // la commande gère sa propre inclinaison mémorisée) -- on ne retient une valeur que si
-            // le slider Tilt était réellement visible.
+            // -1 = not applicable (Schedule.h): only keep a value when the tilt slider is visible
+            // (in MY mode the command uses its own stored tilt).
             const tiltGroup = div.querySelector('#divScheduleTiltSliderGroup');
             step.targetTilt = (tiltGroup && tiltGroup.style.display !== 'none')
                 ? parseInt(div.querySelector('#slidScheduleTargetTilt').value, 10)
@@ -997,9 +902,8 @@ class _SomfySchedule {
         div.querySelector('#btnScheduleHourCancel').onclick = () => requestCloseOverlay(div);
         div.querySelector('#btnScheduleHourConfirm').onclick = () => {
             readHour();
-            // Deux horaires au même déclenchement sont deux ordres contradictoires à la même minute :
-            // le firmware les exécuterait tous les deux et le dernier gagnerait. Le contrôle vit ici,
-            // là où la saisie vient d'être faite, plutôt qu'au moment d'enregistrer la programmation.
+            // Two slots with the same trigger would both run and the last would win (also checked
+            // in saveSchedule()).
             const timeKeyOf = (s) => s.timeRef === 'clock' ? `c${s.hour}:${s.minute}` : `${s.timeRef}${s.sunOffset}`;
             const clash = model.steps.some((other, i) => i !== index && timeKeyOf(other) === timeKeyOf(step));
             if (clash) {
@@ -1013,11 +917,9 @@ class _SomfySchedule {
             if (typeof onDone === 'function') onDone();
         };
     }
-    // Enregistre la FICHE entière : le firmware ne connaît que des règles ponctuelles, donc un
-    // enregistrement se traduit par un diff -- suppressions retenues pendant l'édition, créations
-    // pour les créneaux sans identifiant, mises à jour pour les autres. Le nom, les jours et la
-    // cible sont communs et donc réécrits sur chaque règle de la fiche (cf. groupKeyOf : ce sont
-    // eux qui portent l'appartenance au groupe).
+    // The firmware only knows single rules, so saving is a diff: deletions kept during editing,
+    // adds for slots without id, updates for the others. Name, days and target are rewritten on
+    // every rule (they carry the group membership, see groupKeyOf).
     saveSchedule(overlayEl) {
         if (!overlayEl) overlayEl = get('divEditScheduleOverlay');
         if (!overlayEl) return;
@@ -1030,8 +932,7 @@ class _SomfySchedule {
             dayMask |= parseInt(btn.getAttribute('data-bit'), 10);
         });
 
-        // Cible verrouillée (ouvert depuis un équipement/Groupe) : pas de sélecteur, on retombe sur les
-        // data-attributes posés à la construction de l'overlay (cf. ScheduleOverlay).
+        // Locked target: no selector, use the data attributes set by ScheduleOverlay.
         const targetSel = overlayEl.querySelector('#selScheduleTarget');
         let targetType, targetId;
         if (targetSel) {
@@ -1055,11 +956,9 @@ class _SomfySchedule {
         model.targetType = targetType;
         model.targetId = targetId;
 
-        // Deux créneaux réglés sur le même déclenchement sont deux ordres contradictoires à la même
-        // minute : le firmware les exécuterait tous les deux (chaque règle a son propre
-        // lastTriggeredMinuteKey), dans l'ordre des emplacements, et le dernier gagnerait. La
-        // comparaison porte sur la DÉFINITION, pas sur l'heure effective du jour : 18:03 en heure
-        // fixe et "coucher - 2 h" tombent au même moment aujourd'hui seulement.
+        // Same trigger twice: the firmware would run both (each rule has its own
+        // lastTriggeredMinuteKey) and the last would win. Compares the DEFINITION, not today's
+        // effective time: 18:03 and "sunset - 2 h" only coincide today.
         const timeKeyOf = (step) => step.timeRef === 'clock'
             ? `c${step.hour}:${step.minute}`
             : `${step.timeRef}${step.sunOffset}`;
@@ -1076,10 +975,8 @@ class _SomfySchedule {
             return ui.errorMessage(tr('ERR_SCHEDULE_HOUR_DUPLICATE').replace('{time}', label));
         }
 
-        // Le quota se compte en CRÉNEAUX : une fiche à deux créneaux occupe deux des emplacements
-        // du firmware. Les règles de la fiche en cours sont retirées du total avant d'y ajouter ce
-        // que l'enregistrement va poser, sinon agrandir une fiche existante paraîtrait toujours
-        // dépasser.
+        // The quota counts SLOTS. The current schedule's rules are subtracted first, or growing an
+        // existing schedule would always look over the limit.
         const groupRuleCount = model.key
             ? (this.schedules || []).filter(sc => this.groupKeyOf(sc) === model.key).length
             : 0;
@@ -1101,8 +998,7 @@ class _SomfySchedule {
             timeRef: step.timeRef,
             sunOffset: step.sunOffset
         });
-        // Une règle inchangée n'est pas réécrite : chaque /saveSchedule commit schedules.cfg, et
-        // rien ne justifie d'user la flash pour les créneaux auxquels l'utilisateur n'a pas touché.
+        // Unchanged rules are not rewritten: each /saveSchedule commits schedules.cfg to flash.
         const unchanged = (step, body) => {
             const cur = (this.schedules || []).find(x => x.id === step.id);
             if (!cur) return false;
@@ -1131,8 +1027,7 @@ class _SomfySchedule {
         }
         const run = () => this._putSequence(ops, (err) => {
             if (err) {
-                // Arrêt en cours de route : une partie des règles est passée, l'autre non. On
-                // recharge avant de signaler, pour que l'écran montre l'état réel du firmware.
+                // Stopped halfway: reload so the screen shows the real firmware state.
                 this.updateScheduleList(() => this.refreshOpenTargetScheduleBadges());
                 return ui.serviceError(err);
             }
@@ -1142,10 +1037,8 @@ class _SomfySchedule {
             closeOverlay(overlayEl);
         });
 
-        // Changer la cible ou les jours déplace la fiche vers une autre clé (cf. groupKeyOf) : si
-        // cette clé est déjà occupée, les deux fiches n'en feront plus qu'une au prochain
-        // chargement. C'est inévitable avec une clé dérivée, mais ça ne doit pas se produire dans
-        // le dos de l'utilisateur.
+        // A new target or days moves the schedule to another key (groupKeyOf): if that key is taken
+        // both schedules merge on the next load, so ask first.
         const newKey = this.groupKeyOf({ targetType: model.targetType, targetId: model.targetId, dayMask: model.dayMask });
         const existing = (newKey !== model.key) ? this.getScheduleGroup(newKey) : null;
         if (!existing) return run();
@@ -1154,11 +1047,9 @@ class _SomfySchedule {
                 .replace('{target}', this.scheduleTargetName(model))
                 .replace('{n}', existing.steps.length + model.steps.length)}</p>` }).then(ok => { if (ok) run(); });
     }
-    // Enchaîne des requêtes PUT une par une, en s'arrêtant à la première erreur (plannings, fenêtre
-    // pièce) : chaque appel écrit un fichier de config, les lancer en parallèle l'exposerait à des
-    // écritures concurrentes. `done` reçoit
-    // l'erreur éventuelle, à charge de l'appelant de recharger la liste dans tous les cas : après
-    // un arrêt en cours de route, l'écran ne reflète plus l'état réel du firmware.
+    // One PUT at a time, stopping at the first error: each call writes a config file, parallel
+    // calls would race. The caller must reload in every case, since a halfway stop leaves the
+    // screen out of sync with the firmware.
     _putSequence(ops, done) {
         const next = (i) => {
             if (i >= ops.length) return done(null);
@@ -1174,10 +1065,7 @@ class _SomfySchedule {
             .map(({ effectiveMinutes }) => formatMinutesOfDay(effectiveMinutes).main)
             .join(' · ');
     }
-    // Interrupteur de la fiche, à côté de la poubelle. Contrairement à l'éditeur, il n'y a pas de
-    // bouton "Enregistrer" derrière : la bascule part immédiatement dans le firmware, une requête
-    // par horaire à changer. Pas de confirmation -- un second clic remet tout en place, ce que la
-    // poubelle voisine, elle, ne permet pas.
+    // Applied immediately, one request per slot to change. No confirmation: a second click undoes it.
     toggleScheduleGroup(key, enabled) {
         const group = this.getScheduleGroup(key);
         if (!group) return;

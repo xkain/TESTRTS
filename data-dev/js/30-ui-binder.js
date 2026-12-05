@@ -124,11 +124,7 @@ class UIBinder {
                             tval = tval.fmt(fld.getAttribute('data-fmtmask'), fld.getAttribute('data-fmtempty') || '');
                         break;
                         case 'duration':
-                            // ui.formatDuration n'existe pas (jamais implémenté) -- inatteignable de
-                            // toute façon, aucun data-fmttype="duration" en usage dans le HTML actuel.
-                            // $this (reliquat jQuery, inexistant dans ce code vanilla JS) corrigé en
-                            // fld pour rester cohérent avec les autres cas si ce chemin est un jour
-                            // activé, mais formatDuration reste à écrire avant de l'utiliser.
+                            // ui.formatDuration does not exist: write it before using data-fmttype="duration".
                             tval = ui.formatDuration(tval, fld.getAttribute('data-fmtmask'));
                             break;
                     }
@@ -230,9 +226,6 @@ class UIBinder {
             case 'number':
                 return this.parseNumber(val);
             case 'date':
-                // Date.parseISO n'a jamais existé (ni natif, ni défini ici) -- new Date() suffit,
-                // le constructeur natif parse déjà l'ISO 8601. Inatteignable de toute façon, aucun
-                // data-datatype="date" en usage dans le HTML actuel.
                 if (typeof val === 'string') return new Date(val);
                 else if (typeof val === 'number') return new Date(val);
                 else if (typeof val.getMonth === 'function') return val;
@@ -262,9 +255,9 @@ class UIBinder {
                 return val;
         }
     }
-    // Attente longue, qui couvre l'écran. msgKey : ce qui est en cours, sous l'indicateur ; il peut
-    // changer en route (ui.setWaitMessage). opts.steps : [[clé, 'done' | 'cur' | 'todo'], ...],
-    // les étapes d'une opération qui coupe l'interface ; opts.note : une consigne sous les étapes.
+    // Long wait covering the screen. msgKey: what is in progress, under the spinner; it can change
+    // later (ui.setWaitMessage). opts.steps: [[key, 'done' | 'cur' | 'todo'], ...] for an operation
+    // that cuts the interface off; opts.note: an instruction under the steps.
     waitMessage(el, msgKey, opts = {}) {
         let div = document.createElement('div');
         const steps = (opts.steps || []).map(([k, st]) => `<li class="is-${st}">${tr(k)}</li>`).join('');
@@ -278,28 +271,27 @@ class UIBinder {
         div.classList.add('wait-overlay');
         if (typeof el === 'undefined') el = get('divContainer');
         el.appendChild(div);
-        // Transition d'entrée -- cf. .overlay-entered dans overlays.css et le même appel dans
-        // shOverlay() (20-shell.js) pour l'explication du offsetWidth (force le reflow avant
-        // d'ajouter la classe, un seul requestAnimationFrame ne suffisant pas de façon fiable).
+        // Force a reflow before adding .overlay-entered, or the entry transition may not run
+        // (a single requestAnimationFrame is not reliable). Same as shOverlay() in 20-shell.js.
         void div.offsetWidth;
         div.classList.add('overlay-entered');
         this.setWaitMessage(div, msgKey);
         return div;
     }
-    // Sans clé, le libellé est simplement masqué : le spinner seul reste valable pour les attentes
-    // trop brèves ou trop génériques pour mériter un texte.
+    // Without a key the label is hidden: the spinner alone suits waits too short or too generic
+    // for a text.
     setWaitMessage(overlay, msgKey) {
         if (!overlay) return;
         const txt = overlay.querySelector('.wait-overlay-text');
         if (!txt) return;
         txt.textContent = msgKey ? tr(msgKey) : '';
         txt.style.display = msgKey ? '' : 'none';
-        // Sans texte, une simple pastille ; avec, une vraie fenêtre (feuille du bas sur mobile).
+        // No text: a small pill; with text: a real window (bottom sheet on mobile).
         overlay.classList.toggle('has-text', !!msgKey);
     }
-    // Attente courte, dans le bouton qui l'a déclenchée : il garde sa largeur, sa couleur et son
-    // libellé, et affiche un indicateur. aria-disabled et non disabled, que base.css grise en
-    // !important ; les clics, clavier compris, sont arrêtés dans 10-core-utils.js.
+    // Short wait inside the button that started it: it keeps its width, colour and label. aria-disabled
+    // rather than disabled, which base.css greys out with !important; clicks, keyboard included, are
+    // stopped in 10-core-utils.js.
     busy(btn) {
         if (!btn || btn.classList.contains('is-busy')) return () => {};
         btn.style.minWidth = btn.offsetWidth + 'px';
@@ -313,13 +305,13 @@ class UIBinder {
             btn.style.minWidth = '';
         };
     }
-    // Texte d'une erreur de requête dans la langue de l'interface (HTML : ce qui vient d'une saisie,
-    // owner par exemple, est échappé ici). Sert au bandeau et aux fenêtres à onConfirm.
+    // Request error text in the interface language, as HTML: user input (owner, for instance) is
+    // escaped here. Used by the banner and by onConfirm dialogs.
     errorText(err) {
         if (err && (err.noResponse || err instanceof TypeError)) return '';
         let msg = '';
         if (typeof err === 'string' && err.startsWith('{')) {
-            // Un corps coupé en route n'est pas du JSON : le texte brut vaut mieux qu'une exception ici.
+            // A truncated body is not JSON: show the raw text rather than throw.
             let e = null;
             try { e = JSON.parse(err); } catch (ex) { e = null; }
             msg = (e && typeof e.desc === 'string') ? e.desc : err;
@@ -344,22 +336,15 @@ class UIBinder {
                 }
             }
         }
-        // Erreur applicative du boitier : elle porte un CODE stable et des champs structures (pin,
-        // line, line2, owner/ownerKey), ce qui permet de la rendre dans la langue de l'interface au
-        // lieu de l'anglais fige du firmware. trOr() conserve ce desc anglais tant que la cle
-        // ERR_<code> n'existe pas au dictionnaire : aucune regression possible, et le mecanisme vaut
-        // pour TOUS les codes de l'API -- pas seulement ceux de la radio.
-        // Le test porte sur une chaine : err.code numerique appartient a la table d'erreurs interne
-        // traitee juste au-dessus, ce sont deux choses differentes.
+        // Firmware errors carry a stable string code and fields (pin, line, line2, owner/ownerKey):
+        // translated through ERR_<code>, falling back to the firmware's English desc when the key is
+        // missing. A numeric err.code is the internal error table handled above, not this.
         if (err && typeof err === 'object' && typeof err.code === 'string') {
             const proprio = typeof err.owner === 'string' ? err.owner
                           : (err.ownerKey ? tr(err.ownerKey) : '');
             const modele = trOr('ERR_' + err.code, null);
-            // msg part dans un innerHTML et `owner` est un nom saisi par l'utilisateur : on echappe,
-            // ici comme sur le repli anglais, qui transporte ce meme nom.
-            // Substitution GLOBALE : String.replace(chaine) ne remplace que la premiere occurrence,
-            // et rien n'interdit a une traduction de reprendre un jeton -- {line} dans une tournure
-            // qui le repete, par exemple.
+            // msg goes into innerHTML and owner is user input: escape it, in the English fallback too.
+            // Global regex: a translation may repeat a token.
             const champs = {
                 pin: escHtml(String(err.pin ?? '')),
                 line: escHtml(String(err.line ?? '')),
@@ -371,7 +356,7 @@ class UIBinder {
                 : escHtml(msg);
         }
 
-        // Libellé HTTP générique en anglais (Unauthorized, Not Found…) : le titre traduit le dit déjà.
+        // Generic English HTTP status text (Unauthorized, Not Found...): the translated title already says it.
         if (err && typeof err === 'object' && err.code === undefined && msg === httpStatusText[err.htmlError]) msg = '';
         return msg;
     }
@@ -393,15 +378,15 @@ class UIBinder {
         const kind = this._errorKind(err);
         return this.banner({
             id: 'service',
-            // Réponse illisible ou refus : l'appareil répond, c'est un avertissement, pas une panne.
+            // Unreadable or refused: the device answers, so a warning rather than a failure.
             level: kind === 'unreadable' || kind === 'refused' ? 'warn' : 'danger',
             title: this.errorTitle(err),
             text: this.errorText(err),
             details: [o.service, kind === 'none' ? '' : o.htmlError].filter(Boolean).join(' · ')
         });
     }
-    // Bandeau en haut, au-dessus des fenêtres : erreurs de requête et connexion perdue. Un bandeau
-    // à id remplace le précédent du même id ; first le place en tête. title, details : texte ; text : HTML.
+    // Top banner, above windows: request errors and lost connection. A banner with an id replaces the
+    // previous one with that id; first puts it on top. title, details: text; text: HTML.
     banner(o) {
         let stack = get('divBannerStack');
         if (!stack) {
@@ -445,10 +430,10 @@ class UIBinder {
     closeBanner(id) {
         document.querySelector(`#divBannerStack [data-banner-id="${id}"]`)?.remove();
     }
-    // Fenêtre de message unique : confirmation, erreur, information. La Promise rend
-    // { button, checked } dès le clic, la fenêtre s'efface ensuite ; croix, Échap ou
-    // fermeture par clearErrors() valent 'cancel'. title et libellés : texte. desc, cons, html :
-    // HTML, l'appelant échappe ce qui vient d'une saisie.
+    // Single message window: confirmation, error, information. The Promise resolves to
+    // { button, checked } on click, then the window fades out; close button, Escape or
+    // clearErrors() give 'cancel'. title and labels: text. desc, cons, html: HTML, the caller
+    // escapes user input.
     dialog(o) {
         const lvl = o.level || 'info';
         const id = `msgTitle${this._msgN = (this._msgN || 0) + 1}`;
@@ -484,7 +469,7 @@ class UIBinder {
             if (b.short) btn.lastChild.textContent = b.short;
             foot.appendChild(btn);
         });
-        // Engagement : seul 'cancel' reste actif tant que la case n'est pas cochée.
+        // Only 'cancel' stays enabled until the box is checked.
         const gate = () => foot.querySelectorAll('button:not([data-id="cancel"])').forEach(b => { b.disabled = !check.checked; });
         if (check && o.check.required) { check.onchange = gate; gate(); }
 
@@ -508,8 +493,8 @@ class UIBinder {
             foot.onclick = async (e) => {
                 const btn = e.target.closest('button');
                 if (!btn || btn.disabled || btn.classList.contains('is-busy')) return;
-                // onConfirm asynchrone : la fenêtre reste ouverte, bouton occupé, et affiche
-                // l'erreur sur place si l'appareil refuse, au lieu d'en ouvrir une seconde.
+                // Async onConfirm: the window stays open with a busy button and shows a refusal
+                // in place instead of opening a second window.
                 if (btn.dataset.id !== 'cancel' && typeof o.onConfirm === 'function') {
                     const others = [...foot.querySelectorAll('button')].filter(b => b !== btn);
                     const err = win.querySelector('.msg-error');
@@ -532,7 +517,7 @@ class UIBinder {
                 closeOverlay(div);
             };
             shOverlay(div);
-            // Une action qui détruit ne doit pas partir sur un Entrée réflexe.
+            // A destructive action must not fire on a reflex Enter.
             const focus = lvl === 'danger' ? foot.querySelector('[data-id="cancel"]') : foot.lastElementChild;
             if (focus) focus.focus();
         });
@@ -552,9 +537,8 @@ class UIBinder {
         }));
     }
 
-    // Erreur de saisie sous le champ (gabarit .gen-field) : l'onglet qui le contient s'affiche, le
-    // champ prend le focus, et le message part dès que la valeur change. Hors gabarit, la fenêtre.
-    // html : l'appelant échappe ce qui vient d'une saisie.
+    // Input error under a .gen-field: shows its tab, focuses the field, and clears on the next
+    // change. Outside .gen-field, falls back to a window. html: the caller escapes user input.
     fieldError(field, html) {
         const el = typeof field === 'string' ? get(field) : field;
         const wrap = el && el.closest('.gen-field');
@@ -611,17 +595,16 @@ class UIBinder {
     }
 
 
-    // Ne ferme QUE les fenêtres d'alerte (.msg-alert : ui.dialog() et ses appelants) : la même classe les exclut de la fermeture au clic
-    // extérieur (20-shell.js). Tout div.modal-overlay refermerait aussi un formulaire ouvert
-    // derrière une simple erreur de validation, avec perte de la saisie en cours.
+    // Closes only alert windows (.msg-alert, from ui.dialog()): closing every div.modal-overlay
+    // would also close a form open behind a validation error and lose its input.
     clearErrors() {
         document.querySelectorAll('div.modal-overlay:not(.overlay-exit)').forEach((el) => {
             if (el.querySelector('.msg-alert')) closeOverlay(el);
         });
     }
-    // Message bref, en bas : une seule pile (suggestions de langue comprises), posée au-dessus
-    // de la barre d'enregistrement ou de l'ancien pied s'ils sont à l'écran. title : texte,
-    // detail : HTML. Un message à id ne s'affiche qu'une fois ; duration 0 = jusqu'à close().
+    // Short message at the bottom: one stack (language suggestions included), above the save bar
+    // or the footer when on screen. title: text, detail: HTML. A toast with an id shows only once;
+    // duration 0 = until close().
     toast(o) {
         if (typeof o === 'string') o = { title: o };
         let stack = get('divToastStack');
@@ -674,7 +657,7 @@ class UIBinder {
         el.classList.add('is-shown');
         return t;
     }
-    // Rappelée par la barre d'enregistrement quand elle monte ou descend : la pile la suit.
+    // Called by the save bar when it slides in or out so the stack follows it.
     placeToasts() {
         const stack = get('divToastStack');
         if (!stack) return;
@@ -687,11 +670,6 @@ class UIBinder {
         const el = document.querySelector(`#divToastStack [data-toast-id="${id}"]:not(.is-leaving)`);
         return el ? el._toast : null;
     }
-    /**Dirige l'attention de l'utilisateur sur un élément spécifique
-     * @param {string|HTMLElement} target - ID de l'élément ou l'élément lui-même
-     * @param {boolean} activate - Activer ou désactiver l'animation
-     * @param {string} color - Couleur spécifique (ex: 'red', '#FFA500')
-     */
     setFocus(target, activate = true, color = null) {
         let el = (typeof target === 'string') ? document.getElementById(target) : target;
         if (!el) return;
@@ -728,11 +706,8 @@ class UIBinder {
         }
         setTimeout(() => {
             if (el.value.length > 1) el.value = el.value.slice(-1);
-            // Écran de saisie du PIN : même règle qu'à la définition du code (cf.
-            // General.renderSecurityTile), pour la raison supplémentaire qu'une lettre comptait ici
-            // comme un chiffre saisi -- quatre frappes suffisaient donc à déclencher la tentative
-            // de connexion, forcément refusée, et à faire monter le repli exponentiel de
-            // handleLogin (WebAuth.cpp) sur une simple faute de frappe.
+            // Digits only: a letter would count toward the 4 digits, trigger a refused login and
+            // raise the exponential backoff of handleLogin (WebAuth.cpp).
             if (!/^[0-9]$/.test(el.value)) el.value = "";
             if (el.value !== "" && index < digits.length - 1) {
                 digits[index + 1].focus();
@@ -752,16 +727,8 @@ class UIBinder {
     }
     isConfigOpen() { return window.getComputedStyle(get('divConfigPnl')).display !== 'none'; }
 
-    // Point d'entrée générique "ouvrir la config" (bouton engrenage) : conserve le comportement
-    // historique d'atterrir sur Système par défaut. Toute la logique d'ouverture (auth, socket
-    // join, bascule DOM, hash) vit désormais dans activateGrpid(), point d'entrée unique du routeur.
     setConfigPanel() { activateGrpid('divSystemSettings'); }
     showRadioConfig() { activateGrpid('divTransceiverSettings'); }
-    // Carte d'accueil "Système" (index.html). Manquait alors que ses trois voisines visaient des
-    // méthodes réelles : le clic levait un TypeError et ne faisait rien. Même destination que
-    // setConfigPanel() ci-dessus, gardée comme point d'entrée du bouton engrenage -- deux noms
-    // parce que les deux appelants sont distincts, et que le nom showXxxConfig est celui qu'attend
-    // la série des cartes d'accueil.
     showSystemConfig() { this.setConfigPanel(); }
     showNetworkConfig() { activateGrpid('divNetworkSettings'); }
     showShadeConfig() {
@@ -770,12 +737,8 @@ class UIBinder {
     }
 }
 var ui = new UIBinder();
-// Bascule entre le tableau de bord habituel et l'assistant de premier démarrage (Onboarding
-// Wizard) -- appelé partout où le code affichait auparavant divAuthenticated directement
-// (Security.init()/login()/cancelLogin()), pour ne pas dupliquer la condition à 3 endroits.
-// L'assistant ne s'affiche automatiquement qu'en mode AP et tant qu'il n'est pas terminé/ignoré
-// (window.__onboardingDone, cf. loadContext()) -- une relance manuelle (onboarding.relaunch())
-// l'ouvre directement sans passer par ici, donc sans dépendre du mode AP.
+// The setup wizard opens by itself only in AP mode and until it is finished or skipped
+// (window.__onboardingDone). onboarding.relaunch() opens it directly, without this check.
 function showAuthenticatedShellOrWizard() {
     if (isApMode && !window.__onboardingDone) {
         get('divAuthenticated').style.display = 'none';
@@ -788,25 +751,10 @@ function showAuthenticatedShellOrWizard() {
         get('divAuthenticated').style.display = '';
     }
 }
-// Neutralise (ou rétablit) la navigation pendant que l'assistant occupe l'écran. Point unique :
-// l'assistant s'ouvre aussi bien automatiquement (ci-dessus) que manuellement
-// (onboarding.relaunch()), et l'oubli d'un des deux équipements dans l'un des cas est exactement ce qui
-// laissait un trou.
-//
-// La topbar/sidebar sont hors de #divContainer (chrome partagé, toujours dans le DOM) -- la topbar
-// reste visible et sans élément focalisable (logo, badge Hotspot/LAN, uptime), la sidebar reste
-// affichée mais body.onboarding-active la floute et la rend non cliquable (main.css).
-//
-// inert EN PLUS de la classe : filter/pointer-events n'arrêtent que la souris, pas le clavier.
-// Ce que ça rattrape exactement, mesuré plutôt que supposé : les entrées de navigation sont des
-// <a> SANS href, donc déjà hors de l'ordre de tabulation -- la sidebar n'expose en réalité qu'un
-// <button>, #btnReboot ("Redémarrer", toujours visible). Peu de surface, mais la pire possible : une
-// tabulation puis Entrée redémarrait l'ESP32 en plein assistant.
-// Et le garde-fou d'activateGrpid() ne couvrait pas ce cas, même en mode automatique : il filtre la
-// NAVIGATION, pas une action directe comme un redémarrage.
-// inert retire l'élément et toute sa descendance de l'ordre de tabulation, de la cible des
-// pointeurs et de l'arbre d'accessibilité, en une propriété -- et sur un navigateur trop ancien
-// pour le connaître, on retombe simplement sur le comportement d'avant, pas pire.
+// Locks navigation while the wizard fills the screen; used by both the automatic and the manual
+// (onboarding.relaunch()) opening. body.onboarding-active blurs the sidebar (main.css), but
+// pointer-events only stop the mouse: inert also takes #btnReboot out of the tab order, which
+// activateGrpid()'s guard does not cover since it filters navigation, not actions.
 function setOnboardingLock(active) {
     document.body.classList.toggle('onboarding-active', active);
     const sidebar = document.querySelector('.sidebar');

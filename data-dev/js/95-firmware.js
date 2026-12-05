@@ -6,20 +6,18 @@ class Firmware {
     initialized = false;
     init() {
         this.initialized = true;
-        // Rotation du téléphone ou redimensionnement de la fenêtre : la largeur disponible change,
-        // donc la taille calculée par fitFileName() ne vaut plus. Écouteur posé une fois pour
-        // toutes plutôt qu'à l'ouverture de l'overlay -- il n'a pas de cible à traiter en dehors
-        // de sa durée de vie, et il n'y a ainsi rien à retirer quand l'overlay est détruit.
+        // Registered once rather than per overlay: fitFileName() is a no-op when no overlay is open,
+        // so there is nothing to remove when it is destroyed.
         window.addEventListener('resize', () => this.fitFileName());
         const page = get('divFirmware');
         this._tabs = bindGenTabs({ tabs: 'fwTabs', panels: 'fwPanels', pager: 'fwPager', prev: 'btnFwPrev', next: 'btnFwNext', route: 'divFirmware', onShow: () => { this.pollLog(); this.loadCrash(); } });
         setInterval(() => this.pollLog(), 2000);
-        // Rien à enregistrer sur cette page : chaque réglage part tout de suite (setOption), il ne
-        // doit donc pas marquer la page « modifiée » auprès de watchDirty (#divSystemSettings).
+        // Every setting here is applied at once (setOption): it must not mark the page dirty for
+        // watchDirty on the #divSystemSettings ancestor.
         page.addEventListener('change', (e) => e.stopPropagation());
     }
-    // Réglage appliqué à la volée : seul ce champ est envoyé (la route lit les clés présentes),
-    // jamais le formulaire Général qui peut contenir des saisies non enregistrées.
+    // Sends only this field (the route reads the keys present), never the General form, which may
+    // hold unsaved input.
     setOption(key, el) {
         const val = el.checked;
         putJSONSync('/setgeneral', { [key]: val }, (err) => {
@@ -144,8 +142,8 @@ class Firmware {
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
-    // Un build de développement porte le sha après la version (v3.0.0-6e58fe6, cf. build.yaml) ;
-    // un build local garde FW_VERSION nu et passe donc pour stable.
+    // A dev build carries the sha after the version (v3.0.0-6e58fe6, see build.yaml); a local
+    // build keeps the bare FW_VERSION and therefore shows as stable.
     renderVersion(name) {
         if (!name) return;
         const dev = /^v?\d+\.\d+\.\d+-/.test(name);
@@ -211,19 +209,11 @@ class Firmware {
             };
             xhr.onabort = (evt) => {
                 if (typeof overlay !== 'undefined') overlay.remove();
-                // `status` (sans préfixe) n'existe pas ici : c'est une variable locale à
-                // xhr.onload (une fonction différente), pas une variable de la portée englobante
-                // -- la référencer levait un ReferenceError et laissait la Promise ni résolue ni
-                // rejetée (firmware.backup() restait bloquée indéfiniment sur un abandon réel).
                 reject({ htmlError: xhr.status || 500, service: 'GET /backup' });
             };
             xhr.open('GET', baseUrl.length > 0 ? `${baseUrl}/backup` : '/backup', true);
-            // /backup est une route de CONFIGURATION (isAuthenticated(request, true)) : sans cet
-            // en-tête, elle répond 401 dès qu'un PIN ou un mot de passe est configuré. C'était le
-            // seul XHR du projet à ne pas le poser -- invisible tant que la sécurité restait sur
-            // None (checkAuth laisse alors tout passer), mais bloquant sur le chemin d'installation
-            // OTA, qui commence par `await firmware.backup()` : la promesse était rejetée et la
-            // mise à jour s'interrompait avant d'avoir commencé.
+            // /backup is a configuration route: without this header it answers 401 as soon as a
+            // PIN or password is set, which also blocks the OTA path (it starts with backup()).
             xhr.setRequestHeader('apikey', (typeof security !== 'undefined' ? security.apiKey : '') || '');
             xhr.send();
         });
@@ -231,7 +221,7 @@ class Firmware {
 
     restore(o = {}) {
         this._rstMigrate = !!o.migrate;
-        // skin sans data-obj connu : peau du hero à la teinte neutre de la page Maintenance.
+        // A skin with no known data-obj: the hero takes the neutral tint of the Maintenance page.
         const div = this.createFileUploader('/restore', {
             titleKey: 'RESTORE_TITLE', descKey: 'RESTORE_DESC', icon: 'svg-restore', skin: 'fw',
             stateKey: tr('RESTORE_STATE_FILE'), stateValue: '—',
@@ -246,8 +236,8 @@ class Firmware {
         btn.disabled = true;
         shOverlay(div);
     }
-    // Le fichier est lu ici, avant tout envoi : une sauvegarde v3 (NDJSON) dit d'où elle vient et ce
-    // qu'elle contient. L'ancien format n'est pas décodé : seul son numéro de génération est lu.
+    // The file is read before anything is sent: a v3 backup (NDJSON) tells where it comes from and
+    // what it holds. The old format is not decoded, only its generation number is read.
     readBackup(file) {
         const r = new FileReader();
         r.onload = () => this.renderRestore(file, String(r.result));
@@ -298,8 +288,8 @@ class Firmware {
                 otherBoard && [tr('RESTORE_RADIO_BOARD').replace('%s', h(tr(meta.profile))), 'is-warn'],
                 old && parseInt(txt) < 25 && [tr('RESTORE_OLD_RADIO'), 'is-warn']]]
         ];
-        // Migration (assistant de mise en service) : tout sauf le réseau, que l'assistant configure
-        // juste après -- le connType d'un autre matériel piégerait l'appareil.
+        // Migration (setup wizard): everything but the network, which the wizard configures right
+        // after; the connType of other hardware could lock the device out.
         const on = b => b === 'shades' || (this._rstMigrate && b !== 'network');
         const seg = (b, c) => `<span class="gen-seg gen-seg-bool"><input type="checkbox" ${b ? `data-bind="${b}"` : 'disabled'}${c ? ' checked' : ''}><span class="gen-seg-yes">${tr('BT_YES')}</span><span class="gen-seg-no">${tr('BT_NO')}</span></span>`;
         const chip = (t, c = '') => `<span class="rst-chip ${c}">${t}</span>`;
@@ -322,7 +312,7 @@ class Firmware {
         w.querySelector('#uploadState .genmod-state-val').innerHTML = old ? tr('RESTORE_OLD_FORMAT') : `${h(s.hostname)}${date ? `<small>${date}</small>` : ''}`;
         this.syncRestore(w);
     }
-    // Les plannings n'ont pas d'option propre côté firmware (opts.shades) : leur Oui/Non suit.
+    // Schedules have no option of their own in the firmware (they follow opts.shades): their Yes/No mirrors it.
     syncRestore(w) {
         const ins = [...w.querySelectorAll('#jsUniRestore input[data-bind]')], n = ins.filter(c => c.checked).length;
         w.querySelector('.rst-dep input').checked = ins[0].checked;
@@ -332,9 +322,9 @@ class Firmware {
         btn.textContent = n ? `${tr('BT_RESTORE')} (${n})` : tr('BT_RESTORE');
         this.restoreDupes(w);
     }
-    // ID en double dans l'état qui suivra la restauration : chaque catégorie vient du fichier (Oui) ou
-    // reste celle de l'appareil (Non). L'ordre rejoue le firmware : répéteurs et écoutes gardés, répéteurs
-    // relus, équipements puis groupes (le premier garde son ID), écoutes relues en dernier.
+    // Duplicate ids in the state after the restore: each category comes from the file (Yes) or stays
+    // the device's (No). The order replays the firmware: kept repeaters and listeners, file repeaters,
+    // devices then groups (the first one keeps its id), file listeners last.
     restoreDupes(w) {
         w.querySelectorAll('.rst-dup').forEach(e => e.remove());
         const f = this._rstFile, on = b => !!w.querySelector(`#jsUniRestore input[data-bind="${b}"]`)?.checked;
@@ -358,36 +348,23 @@ class Firmware {
     }
 
 
-    // Nom de l'asset de release attendu par CET appareil, décomposé en trois morceaux pour
-    // l'affichage : ce qui précède, ce qui l'identifie, ce qui suit.
-    // Le morceau qui identifie le matériel n'est plus RECONSTITUÉ ici : il vient du firmware, seul
-    // endroit où la convention de nommage est définie (FwInfo::boardToken). Ce bloc en
-    // tenait auparavant un miroir -- une table `boards` de correspondance puce -> suffixe -- et ce
-    // miroir avait divergé : le C6 n'y figurait pas, si bien qu'un C6 se voyait annoncer
-    // "..._ota_esp32.bin", une image Xtensa qui n'y démarrerait jamais. Ne pas réintroduire
-    // cette table : la variante d'image (cf. FW_ASSET_VARIANT) s'y perdrait de la même façon.
+    // Release asset name expected by this device, split for display. The hardware part comes from
+    // the firmware (FwInfo::boardToken), the only place the naming rule lives: do not rebuild a
+    // chip -> suffix table here, it would drift (C6, FW_ASSET_VARIANT).
     assetNameParts() {
         const cont = get('divContainer');
         const profile = (cont.getAttribute('data-hardwareprofile') || '').toUpperCase();
-        // Le profil ne compose plus aucun nom (le jeton du firmware porte déjà le suffixe de
-        // boîtier) : il ne sert qu'à `box`, qui choisit un paragraphe d'aide.
+        // The profile is not part of the name (the firmware token already holds the box suffix):
+        // it only picks a help paragraph.
         const box = profile === 'BOX-ETH' || profile === 'BOX-WIFI';
         return { middle: '_ota_', device: cont.getAttribute('data-assetdevice') || '', box: box };
     }
 
-    // Le nom du fichier attendu, surligné sur la partie qui identifie le matériel. Ce bloc n'est
-    // PAS une étape : c'est un fait sur l'appareil, au même titre que la version installée, d'où
-    // sa place dans #divInstText au-dessus du filet qui ouvre la procédure. Il y gagne aussi
-    // toute la largeur de la fenêtre -- dans une étape, le rail des numéros lui en retirait 60px,
-    // de quoi replier le nom sur deux lignes sur un téléphone.
     fileIdCard() {
         const p = this.assetNameParts();
         const device = p.device ? `<span class="fw-you">${p.device}</span>` : '';
-        // Le tooltip est COMPOSÉ, pas choisi : data-tooltip-tr accepte plusieurs clés et les
-        // assemble en paragraphes (cf. showAppTooltip(), 20-shell.js). Chaque paragraphe n'est
-        // donc présent que s'il a quelque chose à dire à CE lecteur -- l'avertissement sur les
-        // boîtiers n'apparaît que sur un boîtier, et le paragraphe du surlignage laisse la place
-        // à son contraire quand il n'y a rien à surligner.
+        // data-tooltip-tr takes several keys and joins them as paragraphs (showAppTooltip(),
+        // 20-shell.js): only the paragraphs relevant to this device are listed.
         const tips = ['FIRMWARE_MA_FILE_TOOLTIP_VERSION'];
         tips.push(p.device ? 'FIRMWARE_MA_FILE_TOOLTIP_GREEN' : 'FIRMWARE_MA_FILE_TOOLTIP_ANYBOARD');
         tips.push('FIRMWARE_MA_FILE_TOOLTIP_KIND_FW', 'FIRMWARE_MA_FILE_TOOLTIP_KIND_INSTALL');
@@ -405,29 +382,22 @@ class Firmware {
         </div>`;
     }
 
-    // Le nom doit tenir sur UNE ligne : replié sur deux, il cesse de se lire comme un nom de
-    // fichier et le repère visuel du surlignage se disloque. Mieux vaut donc un texte plus petit
-    // qu'un texte replié. Aucune règle CSS ne peut le garantir : la largeur dépend du modèle de
-    // puce, qui varie d'un appareil à l'autre (42 caractères sur un ESP32-C3, 49 sur un boîtier
-    // BOX-wifi), et la chasse réelle dépend de la fonte à chasse fixe que le système fournit.
-    // On mesure donc une fois l'overlay posé, puis on réduit d'exactement ce qu'il faut.
-    // Le plancher de 8px n'est là que par prudence : au pire nom connu il couvre les écrans
-    // jusqu'à environ 250px de large, très en deçà de tout matériel réel.
+    // The file name must stay on one line, so it is shrunk rather than wrapped. CSS cannot do it:
+    // the length depends on the chip (42 to 49 characters) and on the system monospace font, so it
+    // is measured once the overlay is in the document. The 8px floor is only a safety net.
     fitFileName(root) {
         const el = (root || document).querySelector('.fw-id-name');
         if (!el) return;
         el.style.fontSize = '';
-        // Quand le nom tient déjà, scrollWidth vaut EXACTEMENT clientWidth : le test doit donc
-        // porter sur l'égalité stricte, sans marge, sinon toute taille est rabotée d'un cran pour
-        // rien. La marge d'un pixel n'intervient qu'au calcul, où elle absorbe l'arrondi entier
-        // de scrollWidth et les sous-pixels de la mise en page.
+        // When the name fits, scrollWidth equals clientWidth exactly: test without a margin. The
+        // 1px margin belongs to the computation only (integer rounding of scrollWidth, subpixels).
         const avail = el.clientWidth, natural = el.scrollWidth;
         if (avail <= 0 || natural <= avail) return;
         const base = parseFloat(getComputedStyle(el).fontSize) || 13;
         el.style.fontSize = Math.max(8, Math.floor(base * (avail - 1) / natural * 10) / 10) + 'px';
     }
 
-    // Ligne de sauvegarde : pied de la fenêtre GitHub, 3e étape du téléversement, remise à zéro.
+    // Backup row: GitHub window footer, upload step 3, factory reset.
     backupRow(descKey) {
         return `<button type="button" id="btnBackupCfg" class="genmod-backup backup-row" onclick="firmware.backup()">
         <span class="genmod-backup-ico"><svg><use href="#svg-save"></use></svg></span>
@@ -473,8 +443,8 @@ class Firmware {
             });
         });
     }
-    // Fenêtre de tâche (GitHub, téléversement, restauration) : la coque genmod- de la page
-    // migrée, mais plein écran sur mobile comme l'ancien .inst-overlay (genmod-task, overlays.css).
+    // Task window (GitHub, upload, restore): the genmod- shell, full screen on mobile
+    // (genmod-task, overlays.css).
     taskWindow(id, o, extraClass = '') {
         const div = document.createElement('div');
         div.id = id;
@@ -497,7 +467,7 @@ class Firmware {
         ${fileDropZone('fileName', pickKey, 'span-selected-file')}`;
         const inProgress = (titleKey, msgKey) => `
         <p id="divUploadInProgressNotice" class="gen-tile-desc is-warning" style="display:none"><b>${tr(titleKey)}</b><br>${tr(msgKey)}</p>`;
-        // no-feedback : pas d'enfoncement ni de flash sur les boutons pendant ce flux sensible.
+        // no-feedback: no press or flash effect on the buttons during this sensitive flow.
         const div = this.taskWindow('divUploadFile', Object.assign({
             id: 'upload', footId: 'uploadFoot',
             bodyHtml: `
@@ -525,10 +495,8 @@ class Firmware {
         return div;
     }
     procMemoryStatus(mem) {
-        // Le firmware envoie des OCTETS (ESP.getFreeHeap() et compagnie, cf. NetManager::emitHeap).
-        // La conversion se fait ici plutôt que de corriger les étiquettes, parce que des
-        // kilo-octets sont ce qu'on veut lire sur cette carte -- les octets exacts restent
-        // disponibles sur /discovery pour un diagnostic fin.
+        // The firmware sends bytes (NetManager::emitHeap); shown here in KB. Exact bytes remain
+        // available on /discovery.
         const ko = (v) => (typeof v === 'number' ? (v / 1024).fmt('#,##0.0') : '--');
         const set = (id, v) => { const sp = get(id); if (sp) sp.textContent = v; };
         set('spanFreeMemory', ko(mem.free));
@@ -543,15 +511,14 @@ class Firmware {
     }
 
 
-    // fwStatus (FwInfo::toJSON côté firmware) : version installée, jeton de carte, génération de la
-    // table de partitions et réglage checkForUpdate. Le boîtier ne connaît plus la dernière version
-    // publiée -- c'est ce navigateur qui la découvre dans le catalogue (refreshUpdateBadge).
-    // Émis à chaque connexion socket : c'est donc aussi lui qui signale le retour de l'appareil
-    // après une installation (finishInstall).
+    // fwStatus (FwInfo::toJSON): installed version, board token, partition table generation and
+    // checkForUpdate. The device does not know the latest release: the browser finds it in the
+    // catalog (refreshUpdateBadge). Sent on every socket connection, so it also signals the
+    // device's return after an install (finishInstall).
     procFwStatus(info) {
         this.fwInfo = info;
         this.renderInstallSpace(info.install);
-        // Retour depuis le Mode installation après un envoi réussi (cf. home('?installed') de sa page).
+        // Back from Install mode after a successful upload (home('?installed') on its page).
         if (!this._installedSeen) {
             this._installedSeen = true;
             if (new URLSearchParams(location.search).has('installed')) {
@@ -581,8 +548,8 @@ class Firmware {
         document.querySelectorAll('.fw-rescue-ver').forEach(e => { e.textContent = ver; });
         get('btnInstallRepair').hidden = !!ins.valid;
     }
-    // Sans Mode installation, les 3 coupures ne mènent nulle part : l'image de la version en place,
-    // sinon de la dernière stable du catalogue.
+    // Without Install mode, the 3 power cuts lead nowhere: reinstall the image of the running
+    // version, else of the latest stable in the catalog.
     async repairInstallMode() {
         const wait = ui.waitMessage(get('divContainer'), 'WAIT_MSG_LOADING');
         try {
@@ -599,8 +566,8 @@ class Firmware {
         finally { wait.remove(); }
     }
 
-    // Badge « mise à jour disponible » : version stable la plus haute du catalogue pour CETTE carte
-    // et CETTE table de partitions, comparée à la version installée.
+    // "Update available" badge: highest catalog release for this board and this partition table,
+    // compared with the installed version.
     async refreshUpdateBadge(force) {
         const info = this.fwInfo || {};
         const blk = get('divFwUpd');
@@ -630,11 +597,11 @@ class Firmware {
         this.setUpdateState('new', latest);
         if (force || document.body.classList.contains('onboarding-active')) return;
         let seen = null;
-        try { seen = localStorage.getItem('fwUpdSeen'); } catch (e) { /* stockage refusé */ }
+        try { seen = localStorage.getItem('fwUpdSeen'); } catch (e) { /* storage denied */ }
         if (seen === name) return;
         const done = t => {
             t.close();
-            try { localStorage.setItem('fwUpdSeen', name); } catch (e) { /* stockage refusé */ }
+            try { localStorage.setItem('fwUpdSeen', name); } catch (e) { /* storage denied */ }
         };
         ui.toast({
             id: 'fwUpd', level: 'info', icon: 'svg-download', title: msg,
@@ -671,8 +638,8 @@ class Firmware {
         const r = await this.getReleaseInfo(this._latestTag);
         this.notesModal(this._latestTag, r?.info?.body ? this.parseMarkdown(r.info.body) : `<p>${tr('ERR_GIT_NOTE')}</p>`);
     }
-    // Lecture : panneau latéral comme la fiche d'un équipement, feuille du bas sur mobile.
-    // ui.infoMessage() ne convient pas : c'est une alerte critique, exclue de la fermeture au clic.
+    // Side panel (bottom sheet on mobile). Not ui.infoMessage(): that is a critical alert, which
+    // does not close on an outside click.
     notesModal(tag, html) {
         const url = `https://github.com/xkain/TESTRTS/releases/tag/${encodeURIComponent(tag)}`;
         const div = document.createElement('div');
@@ -689,7 +656,6 @@ class Firmware {
         openSidePanel(div);
     }
 
-    // Barre de progression de l'écran d'installation (cf. renderGitInstallProgress).
     setInstallBar(id, pct) {
         const p = get(id);
         if (!p) return;
@@ -704,10 +670,9 @@ class Firmware {
         status.hidden = false;
         textEl.textContent = text;
     }
-    // Étape de l'écran d'installation : le stepper, et sous lui UNE barre qui mesure l'étape en
-    // cours, remise à zéro à chaque changement. À l'étape 3 il n'y a plus rien à mesurer -- on
-    // attend que l'appareil revienne, puis le renvoi des langues -- et la barre cède la place au
-    // rouage de divGitPostStatus.
+    // One bar measures the current step and is reset on each change. Step 3 has nothing to
+    // measure (waiting for the device, then the language packs): the divGitPostStatus spinner
+    // replaces the bar.
     setInstallPhase(div, step, label) {
         div.querySelectorAll('.git-istep').forEach(el => {
             const n = parseInt(el.dataset.istep, 10);
@@ -727,18 +692,14 @@ class Firmware {
         else this.setInstallStatus(label);
     }
 
-    // Extrait juste le premier nombre après le 'v' (ex: "v2.5.2" -> 2, "v3.0.0" -> 3, "3.1.2" -> 3)
     getMainVersion(verStr) {
         if (!verStr) return 0;
         const match = verStr.match(/[vV]?(\d+)/);
         return match ? parseInt(match[1], 10) : 0;
     }
 
-    // Écran de progression de installGitRelease.
-    // Trois étapes en rail, comme le téléversement : 1 = téléchargement depuis Pages, 2 = envoi à
-    // /updateFirmware, 3 = redémarrage puis renvoi des packs de langue. Une seule barre, celle de
-    // l'étape en cours. Même fenêtre que la sélection de version, sauf sur mobile : genmod-task
-    // retiré, elle devient la feuille montante des fenêtres au lieu du plein écran.
+    // Steps: 1 = download from Pages, 2 = send to /updateFirmware, 3 = reboot then language packs.
+    // Removing genmod-task turns the full-screen mobile window into a bottom sheet.
     renderGitInstallProgress(div, verName) {
         div.classList.remove('genmod-task');
         if (div.getAttribute('data-mode') !== 'dev') div.removeAttribute('data-mode');
@@ -761,33 +722,24 @@ class Firmware {
         })}</div>`;
         div.querySelector('.genmod-head-title').textContent = tr('GIT_INSTALL_HEAD').replace('%1', verName);
         div.querySelector('#gitInstFoot').innerHTML = `<button type="button" class="gen-btn gen-btn-primary" id="btnGitInstBusy" disabled><span class="wiz-spin" aria-hidden="true"></span><span>${tr('GIT_INSTALL_BUSY')}</span></button>`;
-        // Pas de fermeture ici : l'installation ne peut pas être interrompue, et une croix laisserait
-        // croire le contraire. Le verrou 'hard' posé par installGitRelease() garde aussi le fond.
+        // No close button: the install cannot be interrupted. The 'hard' lock set by
+        // installGitRelease() also guards the backdrop.
         div.querySelectorAll('.genmod-close').forEach(b => { b.disabled = true; });
         this.setInstallPhase(div, 1, tr('GIT_RELEASE_PHASE_DOWNLOAD').replace('%1', verName));
     }
 
-    // Porte d'entrée de btnUpdate (cf. updateGithub()) : renderGitInstallProgress() ne pose plus
-    // aucun moyen de fermer l'écran de progression une fois affiché (ni [close], ni bouton
-    // Annuler -- cf. ses commentaires) puisque le flash, une fois lancé côté
-    // ESP32, ne peut de toute façon plus être interrompu (aucune route /cancelInstallGit). La
-    // confirmation doit donc se faire ICI, avant, pendant qu'il est encore temps de reculer.
+    // The progress screen cannot be closed and the flash cannot be cancelled on the device: this
+    // confirmation is the last point where the user can back out.
     async confirmInstallGitRelease(div) {
-        // Même comparaison que gitReleaseSelected() (data-installed, puis data-vernum de l'option
-        // sélectionnée vs data-currentvernum posé sur le conteneur) -- recalculée ici plutôt que mémorisée :
-        // l'utilisateur peut changer la version sélectionnée entre le rendu du bouton et ce clic.
-        // Trois cas ici contre deux pour le libellé du bouton, qui reste "Mettre à jour" sur une
-        // version antérieure faute de place pour un troisième texte : c'est donc cette fenêtre
-        // qui dit qu'on redescend, et elle est le dernier point où l'on peut encore reculer.
+        // Recomputed rather than stored: the selection may change between rendering and this click.
+        // The button label has only two cases (update, reinstall); the downgrade is said here.
         const sel = div.querySelector('#selVersion');
         const opt = sel && sel.selectedIndex !== -1 ? sel.options[sel.selectedIndex] : null;
         const vernum = opt ? Number(opt.getAttribute('data-vernum')) : 0;
         const currentVerNum = Number(div.getAttribute('data-currentvernum'));
-        // Les trois clés restent des littéraux passés à tr(), et non une variable : c'est à cette
-        // condition que check_i18n.py les voit et refuse le build si l'une manque aux locales
-        // (son motif ne capture que tr('CLE'), cf. TR_LITERAL). Un tr(key) bien plus compact
-        // passerait le contrôle sans être vu, et la fenêtre afficherait le nom de la clé.
-        // La version de dev (data-vernum -1) n'a pas de numéro comparable : ni réinstallation ni retour arrière.
+        // Keep the keys as literals in tr('...'): check_i18n.py only sees those (TR_LITERAL), a
+        // tr(variable) would escape the missing-key check.
+        // The dev build (data-vernum -1) has no comparable number: neither reinstall nor downgrade.
         const isDevBuild = opt && opt.getAttribute('data-devbuild') === 'true';
         const reinstall = !isDevBuild && (!opt || opt.getAttribute('data-installed') === 'true');
         const downgrade = !isDevBuild && !reinstall && vernum < currentVerNum;
@@ -812,8 +764,8 @@ class Firmware {
             try { await firmware.backup(); }
             catch (err) { return ui.serviceError(div, err); }
         }
-        // Verrou 'hard' jusqu'au retour de l'appareil (finishInstall) : une fois l'image envoyée,
-        // fermer cet écran ne l'arrêterait pas, ça priverait seulement l'utilisateur du résultat.
+        // 'hard' lock until the device returns (finishInstall): closing would not stop the install,
+        // it would only hide the result.
         setOverlayLock(div, 'hard', {
             titleKey: 'PROMPT_UPDATE_IN_PROGRESS_TITLE',
             msgKey: 'PROMPT_UPDATE_IN_PROGRESS_MSG',
@@ -828,8 +780,8 @@ class Firmware {
                 pct => this.setInstallBar('progInstall', pct));
             this._pendingInstall.sent = true;
             this.setInstallPhase(div, 3, tr('GIT_RELEASE_PHASE_REBOOT'));
-            // La suite arrive avec le fwStatus de la reconnexion socket (finishInstall). Filet si
-            // l'appareil ne revient jamais : sans lui, le verrou 'hard' piégerait l'interface.
+            // The rest comes with the fwStatus of the socket reconnection (finishInstall). Safety net
+            // if the device never returns: otherwise the 'hard' lock would trap the UI.
             this._installTimer = setTimeout(() => this.failInstall(div, tr('ERR_UNSPECIFIED')), 180000);
         }
         catch (err) {
@@ -843,9 +795,8 @@ class Firmware {
         closeOverlay(div);
         ui.errorMessage(msg);
     }
-    // Retour de l'appareil après l'envoi : la version qu'il annonce dit si l'image a pris. Sinon,
-    // c'est qu'il a refusé l'image ou que le chargeur est revenu à l'emplacement précédent (retour
-    // arrière, cf. FwInfo::loopRollback).
+    // The version the device reports tells whether the image took. Otherwise it refused the image
+    // or the bootloader rolled back to the previous slot (FwInfo::loopRollback).
     async finishInstall(div, info) {
         const pending = this._pendingInstall;
         clearTimeout(this._installTimer);
@@ -853,8 +804,8 @@ class Firmware {
         const ok = pending.tag === 'dev' || got === pending.tag || `v${got}` === pending.tag;
         if (!ok) return this.failInstall(div, `${tr('ERR_UNSPECIFIED')} (${got})`);
         this._pendingInstall = null;
-        // Le pack de la langue active date de l'ancienne version : on le renvoie, pris au tag du
-        // NOUVEAU firmware (cf. fetchGithubRawContent). La langue d'usine arrive avec l'image.
+        // The active language pack belongs to the old version: resend it from the new firmware's
+        // tag (fetchGithubRawContent). The factory language ships with the image.
         window.__fwVersionTag = got;
         const codes = [window.__activeLangCode].filter(c => c && c !== window.__defaultLangCode);
         let langFailed = false;
@@ -863,8 +814,8 @@ class Firmware {
             try { await relayLangViaBrowser(codes[i]); }
             catch (e) { langFailed = true; logger.error('Language pack refresh failed for ' + codes[i] + ':', e); }
         }
-        // Le Mode installation n'est pas dans l'image du firmware : il suit à part quand le catalogue
-        // en annonce un autre que celui en place. Un échec le laisse tel quel, il fonctionne encore.
+        // Install mode is not in the firmware image: it is updated separately when the catalog
+        // lists another one. A failure leaves the current one, which still works.
         let installFailed = false;
         const inst = pending.install;
         if (inst && info.install?.id !== inst.id) {
@@ -872,7 +823,7 @@ class Firmware {
             try { await this.updateInstallMode(inst); }
             catch (e) { installFailed = true; logger.error('Install mode update failed:', e); }
         }
-        // Au-delà de la dernière étape : les trois puces passent à « terminé ».
+        // Past the last step: all three steps show as done.
         this.setInstallPhase(div, 4, '');
         clearOverlayLock(div);
         closeOverlay(div);
@@ -885,7 +836,7 @@ class Firmware {
         setTimeout(() => general.reload(), 3000);
     }
 
-    // --- Catalogue Pages (cf. OTA_CATALOG_URL) ---
+    // --- Pages catalog (OTA_CATALOG_URL) ---
     verNum(v) {
         const m = /^(alpha|beta|rc)\.?(\d*)$/.exec(v?.suffix || '');
         return (v?.major || 0) * 1e10 + (v?.minor || 0) * 1e7 + (v?.build || 0) * 1e4
@@ -893,7 +844,7 @@ class Firmware {
     }
     isPreRelease(v) { return /^(alpha|beta|rc)\b/.test(v?.suffix || ''); }
     async loadCatalog() {
-        // Gardé cinq minutes : le badge et l'écran de sélection le relisent sans refaire la requête.
+        // Cached five minutes: the badge and the version picker reuse it.
         if (this._catalog && Date.now() - this._catalogAt < 300000) return this._catalog;
         const resp = await fetch(OTA_CATALOG_URL, { cache: 'no-cache' });
         if (!resp.ok) throw new Error('catalog HTTP ' + resp.status);
@@ -901,16 +852,14 @@ class Firmware {
         this._catalogAt = Date.now();
         return this._catalog;
     }
-    // Jeton de carte du firmware (esp32, esp32c6, esp32_BOX_eth...) vers la clé du catalogue,
-    // identique à celle de l'installateur web (box_eth, box_wifi).
+    // Firmware board token (esp32, esp32c6, esp32_BOX_eth...) to the catalog key, the same as the
+    // web installer's (box_eth, box_wifi).
     boardKey() {
         const t = this.fwInfo?.board || '';
         return t.includes('_BOX_') ? 'box_' + t.split('_BOX_')[1] : t;
     }
-    // Même forme que l'ancienne réponse du boîtier (/getReleases), pour que l'écran de sélection n'ait pas à
-    // changer : `asset` n'est renseigné que si une image existe pour cette carte ET cette table de
-    // partitions -- une image bâtie pour une autre table serait de toute façon refusée par le
-    // marqueur de /updateFirmware.
+    // `asset` is set only if an image exists for this board and this partition table: an image
+    // built for another table would be refused by the /updateFirmware marker anyway.
     async loadReleases(includeDev) {
         const cat = await this.loadCatalog();
         const board = this.boardKey();
@@ -940,8 +889,8 @@ class Firmware {
             .then(rel => { overlay.remove(); cb(null, rel); })
             .catch(err => { overlay.remove(); cb({ desc: `${tr('ERR_GIT_NOTE')} (${err.message})` }, null); });
     }
-    // Téléchargement de l'image depuis Pages, avec progression. Pas de contrôle d'empreinte ici :
-    // crypto.subtle n'existe pas sur une page servie en http:// -- c'est l'appareil qui la vérifie.
+    // No hash check here: crypto.subtle does not exist on a page served over http://; the device
+    // verifies it.
     async downloadImage(asset, onPct) {
         const resp = await fetch(new URL(asset.path, OTA_CATALOG_URL), { cache: 'no-cache' });
         if (!resp.ok || !resp.body) throw new Error('download HTTP ' + resp.status);
@@ -959,8 +908,8 @@ class Firmware {
         if (asset.size && loaded !== asset.size) throw new Error(`download size ${loaded}/${asset.size}`);
         return new Blob(chunks, { type: 'application/octet-stream' });
     }
-    // Envoi à /updateFirmware. XMLHttpRequest plutôt que fetch : seul lui expose la progression de
-    // l'envoi. L'empreinte part en en-tête (FW_DIGEST_HEADER côté firmware).
+    // XMLHttpRequest rather than fetch: only it reports upload progress. The hash goes in the
+    // X-Firmware-SHA256 header, checked by the firmware.
     sendImage(blob, sha256, onPct, route = '/updateFirmware') {
         const fd = new FormData();
         fd.append('update', blob, 'firmware.bin');
@@ -972,7 +921,7 @@ class Firmware {
             xhr.upload.onprogress = e => { if (e.lengthComputable) onPct(Math.round((e.loaded / e.total) * 100)); };
             xhr.onload = () => {
                 let body = {};
-                try { body = JSON.parse(xhr.responseText); } catch (e) { /* corps non JSON */ }
+                try { body = JSON.parse(xhr.responseText); } catch (e) { /* non-JSON body */ }
                 if (xhr.status === 200) return resolve(body);
                 reject(new Error(body.desc || ('HTTP ' + xhr.status)));
             };
@@ -980,9 +929,8 @@ class Firmware {
             xhr.send(fd);
         });
     }
-    // Le firmware redémarre après /updateInstall dès qu'il a commencé à écrire (radio et MQTT
-    // coupés), refus compris : on attend son retour, sinon le rechargement de la page qui suit
-    // tomberait pendant le redémarrage.
+    // The firmware reboots after /updateInstall as soon as it started writing (radio and MQTT
+    // stopped), refusal included: wait for it, or the page reload that follows would hit the reboot.
     async updateInstallMode(inst) {
         const bin = await this.downloadImage(inst, () => {});
         if (typeof socket !== 'undefined') socket.close(3000, 'install');
@@ -995,20 +943,20 @@ class Firmware {
             await new Promise(r => setTimeout(r, 1500));
             let up = false;
             try { up = (await fetch(baseUrl + '/loginContext', { cache: 'no-store', signal: AbortSignal.timeout(1500) })).ok; }
-            catch (e) { /* en redémarrage */ }
+            catch (e) { /* rebooting */ }
             if (!up) down = true;
             else if (down || Date.now() - start > 6000) break;
         }
         if (err) throw err;
     }
-    // Le firmware ne s'écrit pas lui-même : il redémarre sur le Mode installation, qui répond sur la
-    // même adresse et reconnaît le même jeton (même secret, même formule que /login).
+    // The firmware does not write itself: it reboots into Install mode, which answers on the same
+    // address and accepts the same token (same secret, same formula as /login).
     async rebootToInstall() {
         if (typeof socket !== 'undefined') socket.close(3000, 'install');
         const resp = await fetch(baseUrl + '/rebootInstall', { method: 'POST', headers: { apikey: security.apiKey || '' } });
         if (resp.ok) return;
         let body = {};
-        try { body = await resp.json(); } catch (e) { /* corps non JSON */ }
+        try { body = await resp.json(); } catch (e) { /* non-JSON body */ }
         throw new Error(trOr('ERR_' + body.code, body.desc || ('HTTP ' + resp.status)));
     }
     async waitInstallMode(timeoutMs = 90000) {
@@ -1019,12 +967,12 @@ class Firmware {
                 const resp = await fetch(baseUrl + '/install', { cache: 'no-store' });
                 if (resp.ok && (await resp.json()).install) return;
             }
-            catch (e) { /* encore en redémarrage */ }
+            catch (e) { /* still rebooting */ }
         }
         throw new Error(tr('ERR_INSTALL_MODE_TIMEOUT'));
     }
-    // Après un échec, le Mode installation ne renvoie sur le firmware installé que si son image est
-    // restée intacte ; sinon il reste en place et la page suivante pourra réessayer.
+    // After a failure, Install mode boots back to the firmware only if its image is intact;
+    // otherwise it stays and the next page can retry.
     leaveInstallMode() {
         return fetch(baseUrl + '/bootApp', { method: 'POST', headers: { apikey: security.apiKey || '' } }).catch(() => {});
     }
@@ -1050,13 +998,13 @@ class Firmware {
         }
     }
 
-    // Menu du header de divGitInstall. Le mode n'est jamais mémorisé : chaque ouverture repart en
-    // Production, l'accès à la version de dev reste un geste volontaire.
+    // The mode is never remembered: each opening starts in Production, the dev build stays a
+    // deliberate choice.
     setGitMode(el, mode) {
         const div = el.closest('#divGitInstall');
         if (!div || !div.setGitMode) return;
-        // Le bouton radio reste sur le mode réel tant que applyMode() ne l'a pas changé : un refus
-        // de la confirmation Développeur ne doit pas laisser « Développeur » coché.
+        // The radio stays on the real mode until applyMode() changes it: declining the Developer
+        // confirmation must not leave Developer checked.
         const cur = div.getAttribute('data-mode');
         this.showGitMode(div, cur);
         if (cur === mode) return;
@@ -1090,9 +1038,8 @@ class Firmware {
             const currentVerNum = this.verNum(rel.appVersion);
 
 
-            // --- FILTRAGE DES OPTIONS DU SÉLECTEUR ---
-            // La version de dev (r.main, case réservée côté firmware) n'est servie qu'avec ?dev=1 et
-            // passe en tête : sans numéro dans son tag, elle tomberait sous le plancher de majeure.
+            // The dev build (r.main) goes first: with no number in its tag it would fall below the
+            // major-version floor.
             const isCompatible = r => !!r.asset;
             const buildOpts = rel => {
             const devBuild = rel.releases.find(r => r.main && isCompatible(r));
@@ -1100,17 +1047,12 @@ class Firmware {
                 const name = r.name.toLowerCase();
                 if (r.main || name === 'main' || name === 'master' || !isCompatible(r)) return '';
 
-                // Seul plancher : la majeure. Une v2 ne s'installe pas par OTA depuis une v3 (table
-                // de partitions différente, cf. le blocage isBlocked plus haut), l'afficher ne
-                // ferait que proposer une impasse. À l'intérieur de la v3, TOUTES les versions
-                // rapportées par /getReleases sont proposées, y compris antérieures à celle
-                // installée : revenir en arrière dans la même majeure est un besoin légitime, et
-                // c'est le plafond GIT_MAX_RELEASES (GitOTA.h) qui borne la liste, pas la version
-                // courante.
+                // Only floor: the major. A v2 cannot be installed by OTA from a v3 (different
+                // partition table). Older v3 releases stay listed: rolling back is legitimate.
                 const targetMajor = this.getMainVersion(r.version.name);
                 if (targetMajor < 3) return '';
 
-                // Nom et version viennent du JSON GitHub : distant, donc échappés comme le reste.
+                // Name and version come from the remote catalog: escaped.
                 const installed = r.version.name.replace(/^v/i, '') === rel.appVersion.name;
                 return `<option value="${escAttr(r.version.name)}" data-prerelease="${r.preRelease}" data-installed="${installed}" data-vernum="${this.verNum(r.version)}">${escHtml(r.name)}${r.preRelease ? ' - Pre' : ''}</option>`;
             }).join('');
@@ -1133,8 +1075,8 @@ class Firmware {
                 sectionKey: 'FIRMWARE_OTA_SECTION', hintKey: 'FIRMWARE_MT_SAVE_BACKUP',
                 bodyHtml: `
                 <div class="icon-pack-label"><span id="gitCount"></span>
-                ${/* Page des releases comme valeur de départ, jamais "#" (résolu contre la page
-                     courante) : updateNotes() l'affine sur la version choisie. */ ''}
+                ${/* Releases page as the initial href, never "#" (resolved against the current
+                     page): updateNotes() narrows it to the selected version. */ ''}
                 <a id="lnkGithubRelease" href="https://github.com/xkain/TESTRTS/releases" target="_blank" class="link genmod-link">${tr('FIRMWARE_OTA_NOTE_GITHUB')}<svg class="svgInTextSmall"><use href="#svg-linkOut"></use></svg></a></div>
                 <select id="selVersion" data-bind="version" hidden>${optsHtml}</select>
                 <div class="icon-pack-grid" id="gitVersions"></div>
@@ -1166,11 +1108,8 @@ class Firmware {
 
             const updateNotes = async () => {
                 const nDiv = div.querySelector('#notesPreview'), lnk = div.querySelector('#lnkGithubRelease');
-                // Sélecteur vide (aucune release compatible) : sel.value est "" et
-                // getReleaseInfo("") construirait .../releases/tags/ (404 GitHub garanti).
-                // On affiche le message d'échec plutôt que de sortir sèchement : le bloc #notesPreview
-                // est né avec le rouage d'attente dans son HTML, un `return` nu le laissait tourner
-                // indéfiniment. Le lien, lui, reste sur la page des releases du dépôt.
+                // Empty picker (no compatible release): show the error, since #notesPreview starts
+                // with a spinner that a bare return would leave spinning forever.
                 if (!nDiv) return;
                 if (!sel || !sel.value) {
                     nDiv.innerHTML = `
@@ -1183,9 +1122,8 @@ class Firmware {
 
                 nDiv.innerHTML = '<div class="wifiConnectScan"><svg class="wait-spinner" viewBox="25 25 50 50"><circle class="wait-spinner-track" cx="50" cy="50" r="20" fill="none" stroke-width="3"/><circle class="wait-spinner-arc" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10"/></svg></div>';
 
-                // Lien posé AVANT l'appel réseau, sur la version sélectionnée : s'il échoue, le lien
-                // reste exact et cliquable, ce qui est précisément ce que propose le message d'erreur
-                // ci-dessous (FIRMWARE_OTA_NOTE_UPDATE, « Cliquer directement sur le lien ci-dessus »).
+                // Link set before the fetch: if it fails, the link stays right, which is what the
+                // FIRMWARE_OTA_NOTE_UPDATE error message tells the user to click.
                 if (lnk) lnk.href = `https://github.com/xkain/TESTRTS/releases/tag/${encodeURIComponent(sel.value)}`;
 
                 try {
@@ -1211,7 +1149,7 @@ class Firmware {
                 sel.value = t.dataset.ver;
                 sel.dispatchEvent(new Event('change'));
             });
-            // Mobile : les notes se lisent en grand dans une modale ; ailleurs elles ont la place.
+            // Mobile: the notes open in a panel; elsewhere they have room.
             div.querySelector('.genmod-notes-wrap').addEventListener('click', () => {
                 if (!window.matchMedia('(max-width: 767px)').matches) return;
                 this.notesModal(sel.value, div.querySelector('#notesPreview').innerHTML);
@@ -1237,8 +1175,8 @@ class Firmware {
             if (all.appVersion?.suffix) applyMode('dev', all);
         });
     }
-    // Les versions en tuiles (gabarit icon-pack-*) ; le <select> caché reste la source
-    // de vérité pour gitReleaseSelected(), confirmInstallGitRelease() et ui.fromElement().
+    // Versions as tiles; the hidden <select> stays the source of truth for gitReleaseSelected(),
+    // confirmInstallGitRelease() and ui.fromElement().
     renderGitTiles(div) {
         const sel = div.querySelector('#selVersion');
         const opts = [...sel.options];
@@ -1272,11 +1210,8 @@ class Firmware {
 
         if (btnUpdate) {
             btnUpdate.disabled = false;
-            // Version sélectionnée = version déjà installée (cf. verNum >= currentVerNum dans
-            // updateGithub, qui garde volontairement l'entrée courante dans le sélecteur pour
-            // permettre une réinstallation) : le libellé "Mettre à jour" serait trompeur, on
-            // bascule sur "Réinstaller". Comparaison sur le nom exact (data-installed) : deux
-            // pré-releases d'une même version ont le même major/minor/build.
+            // Compared on the exact name (data-installed): two pre-releases of one version share
+            // major/minor/build.
             const isReinstall = opt.getAttribute('data-installed') === 'true';
             btnUpdate.textContent = tr(isReinstall ? 'BT_REINSTALL' : 'BT_UPDATE');
         }
@@ -1288,13 +1223,11 @@ class Firmware {
             } else {
                 divPre.style.display = 'none';
             }
-            // Le bandeau visible tient lieu de séparateur : le filet qui le suit ferait doublon
-            // (cf. #divGitInstall.has-prerelease .hrModal, overlays.css).
             div.classList.toggle('has-prerelease', isPre);
         }
     }
-    // Notes de version publiées avec le catalogue (notes/<tag>.md) : même origine que lui, donc
-    // aucune limite de débit de l'API GitHub, et la version de dev a les siennes.
+    // Release notes published with the catalog (notes/<tag>.md): same origin, so no GitHub API
+    // rate limit, and the dev build has its own.
     async getReleaseInfo(tag, silent = false) {
         let overlay = null;
         if (!silent) overlay = ui.waitMessage(document.getElementById('divContainer'));
@@ -1373,8 +1306,8 @@ class Firmware {
         ctx.parse();
         return ctx.html;
     }
-    // Envoi manuel d'un firmware. L'interface est compilée dedans : plus d'image de filesystem à
-    // envoyer à part, ni de /updateApplication.
+    // Manual firmware upload. The UI is built into the firmware: there is no separate filesystem
+    // image to send.
     updateManual() {
         const div = this.createFileUploader('/updateFirmware', {
             titleKey: 'FIRMWARE_MA_UPDATE_TITLE', descKey: 'FIRMWARE_MA_FIRMWARE_DESC', icon: 'svg-upload', skin: 'fw',
@@ -1382,8 +1315,7 @@ class Firmware {
             sectionKey: 'FW_UPDATE_FILE', hintKey: 'FIRMWARE_MA_HINT'
         });
         shOverlay(div);
-        // Après shOverlay() : la mesure demande que le bloc soit dans le document et sa largeur
-        // arrêtée.
+        // After shOverlay(): measuring needs the block in the document with its final width.
         this.fitFileName(div);
     }
     async uploadFile(service, el, data) {
@@ -1400,10 +1332,10 @@ class Firmware {
             : 'ERR_NO_FILE_FIRMWARE_SELECTED';
         }
         else {
-            // Extrait uniquement le nom du fichier (supprime le C:\fakepath\)
+            // Strips the browser's C:\fakepath\ prefix.
             const cleanFileName = filename.split(/(\\|\/)/).pop();
 
-            // --- INTERCEPTION SPÉCIFIQUE DES ANCIENNES VERSIONS V2 (SomfyController) ---
+            // v2 files (name containing SomfyController) are refused with a dedicated message.
             if (cleanFileName.includes('SomfyController')) {
                 const isOldFS = cleanFileName.includes('littlefs');
                 const fileTypeKey = isOldFS ? 'ERR_FIRMWARE_TYPE_LITTLEFS' : 'IS_FIRMWARE';
@@ -1412,13 +1344,12 @@ class Firmware {
                 .replace('%file%', cleanFileName)
                 .replace('%type%', tr(fileTypeKey));
             }
-            // --- VALIDATIONS STRICTES V3 + ---
             else if (service === '/updateFirmware' && (!cleanFileName.startsWith('ESPSomfyRTS_') || cleanFileName.includes('_filesystem') || !cleanFileName.endsWith('.bin'))) {
                 err = 'ERR_INVALID_FILE_FIRMWARE';
             }
             else if (service === '/restore') {
-                // 64 Ko : une configuration saturée dépasse 40 Ko en NDJSON, l'ancien plafond de 32 Ko
-                // refusait la propre sauvegarde de l'appareil. Le firmware écrit par morceaux, sans limite.
+                // 64 KB: a full configuration exceeds 40 KB in NDJSON. The firmware writes in chunks,
+                // with no limit of its own.
                 if (file.size > 65536) {
                     const msg = tr('ERR_BACKUP_TOO_LARGE').replace('%s', file.size.fmt("#,##0"));
                     ui.errorMessage(title, msg);
@@ -1435,39 +1366,31 @@ class Firmware {
             return;
         }
 
-        // Les validations ci-dessus ne portent que sur le NOM du fichier : renommer un binaire
-        // v2.x.x au format v3 suffisait à les franchir, et l'appareil flashait une image bâtie
-        // pour une autre table de partition -- récupération par USB obligatoire. On regarde donc
-        // le contenu. Le contrôle qui fait foi reste celui de /updateFirmware côté
-        // firmware, celui-ci n'évite qu'un téléversement inutile de plus d'un mégaoctet.
+        // The checks above only look at the file name; a renamed v2 binary would pass them. The
+        // content is checked here to save a useless upload; /updateFirmware has the final word.
         if (service === '/updateFirmware') {
             const text = await this.imageText(file);
             if (text !== null && window.__fwImageMarker && text.indexOf(window.__fwImageMarker) < 0) {
                 ui.errorMessage(title, tr('ERR_GIT_PARTITION_BLOCKED'));
                 return;
             }
-            // Envoyé au Mode installation, ce fichier écraserait le firmware avant d'y être reconnu :
-            // il part au firmware principal, qui ne touche que la partition du Mode installation.
+            // Sent to Install mode, this file would overwrite the firmware before being recognised:
+            // it goes to the main firmware, which only writes the Install mode partition.
             if (text !== null && /ESPSomfyRTS-INSTALL\/[0-9a-f]{12}/.test(text)) service = '/updateInstall';
         }
 
-        // Même porte de confirmation que btnUpdate/confirmInstallGitRelease() (divGitInstall) :
-        // au-delà de ce point, le transfert devient irréversible (verrou 'hard' posé par
-        // _startUpload() ci-dessous, aucune route /cancelXxx côté firmware) -- donc, comme pour
-        // l'install GitHub, c'est ICI, avant de lancer quoi que ce soit, que la confirmation doit
-        // avoir lieu, pas après.
+        // Confirm before anything starts: past this point the transfer cannot be cancelled
+        // ('hard' lock in _startUpload(), no cancel route in the firmware).
         this.confirmUploadFile(service, el, data, file);
     }
-    // Binaire lu en texte pour y chercher les marqueurs. 'latin1' fait correspondre chaque octet à
-    // une unité de code, ce qui permet un indexOf() natif plutôt qu'un balayage octet par octet en
-    // JS sur plus d'un mégaoctet.
+    // 'latin1' maps each byte to one code unit, so the markers can be found with a native indexOf()
+    // instead of a JS byte scan over more than a megabyte.
     async imageText(file) {
         try {
             return new TextDecoder('latin1').decode(new Uint8Array(await file.arrayBuffer()));
         }
         catch (err) {
-            // Fichier illisible (permissions, fichier remplacé entre-temps) : on ne bloque pas sur
-            // un doute, le firmware refusera de son côté s'il y a lieu.
+            // Unreadable file: do not block on a doubt, the firmware refuses it if needed.
             logger.warn('Firmware image check skipped:', err);
             return null;
         }
@@ -1493,8 +1416,6 @@ class Firmware {
         if (service === '/restore') formData.append('data', JSON.stringify(data));
 
         ['btnBackupCfg', 'btnUploadFile'].forEach(id => { let b = el.querySelector('#' + id); if (b) b.style.display = 'none'; });
-        // field n'est plus dans la portée ici (déclaré localement dans uploadFile(), la validation
-        // -- qui précède désormais la confirmation, cf. confirmUploadFile() -- appelante) : redérivé.
         let field = el.querySelector('input[type="file"]');
         field.disabled = true;
         let steps = el.querySelector('.vertical-steps-container');
@@ -1507,19 +1428,14 @@ class Firmware {
         inProgressNotice = el.querySelector('#divUploadInProgressNotice');
         progWrap.style.display = '';
 
-        // "Annuler" ne fait en réalité rien une fois le transfert lancé (cf. le verrou 'hard'
-        // ci-dessous, qui bloque déjà toute fermeture réelle) -- le masquer plutôt que de laisser
-        // un bouton trompeur. Idem pour la ligne de sauvegarde config, qui n'a plus lieu d'être une
-        // fois le transfert en cours : les deux sont remplacés par le même avertissement que celui
-        // du verrou (ne pas fermer la page ni débrancher l'appareil).
+        // Cancel could not close anything under the 'hard' lock below: hide it, and the backup
+        // row, in favour of the do-not-unplug notice.
         if (backupRow) backupRow.style.display = 'none';
         btnCancel.style.display = 'none';
         if (inProgressNotice) inProgressNotice.style.display = '';
 
-        // Une fois l'envoi démarré, le fichier est en cours d'injection/traitement côté ESP32
-        // (restauration de config ou écriture flash) : fermer l'overlay ne l'arrête pas
-        // proprement et priverait l'utilisateur de tout retour. Verrou 'hard' jusqu'à la réponse
-        // du serveur (xhr.onload/onerror ci-dessous, qui le retire).
+        // Closing would not stop the device's processing, only hide the result: 'hard' lock until
+        // xhr.onload/onerror.
         setOverlayLock(el, 'hard', {
             titleKey: service === '/restore' ? 'PROMPT_RESTORE_IN_PROGRESS_TITLE' : 'PROMPT_UPDATE_IN_PROGRESS_TITLE',
             msgKey: service === '/restore' ? 'PROMPT_RESTORE_IN_PROGRESS_MSG' : 'PROMPT_UPDATE_IN_PROGRESS_MSG',
@@ -1527,10 +1443,7 @@ class Firmware {
 
         let xhr = new XMLHttpRequest();
         xhr.open('POST', baseUrl ? `${baseUrl}${service}` : service, true);
-        // Même omission que dans backup() ci-dessus, et sur les quatre routes les plus sensibles du
-        // firmware : /restore, /updateFirmware et /updateShadeConfig exigent
-        // toutes une clé de configuration. Sans elle, tout téléversement depuis le navigateur
-        // échouait dès qu'une sécurité était active.
+        // These routes require a configuration key once security is enabled.
         xhr.setRequestHeader('apikey', (typeof security !== 'undefined' ? security.apiKey : '') || '');
 
         xhr.upload.onprogress = (evt) => {
@@ -1541,26 +1454,15 @@ class Firmware {
 
         xhr.onload = async () => {
             clearOverlayLock(el);
-            // xhr.onerror ne couvre QUE les échecs réseau (DNS/connexion refusée...), jamais une
-            // réponse HTTP d'erreur : un /restore ou /updateFirmware refusé
-            // côté serveur (fichier invalide, place insuffisante...) répond bien 500 avec un corps
-            // JSON {status,desc} (cf. WebSystem.cpp), mais atterrit ici, dans onload, pas onerror.
-            // Sans ce contrôle, un échec serveur était traité exactement comme un succès -- au
-            // pire silencieusement ignoré (mise à jour firmware/littlefs, l'appareil redémarre de
-            // toute façon), au mieux carrément trompeur pour /restore : somfy.init() était rappelé
-            // et la modale se refermait comme si la restauration avait réellement eu lieu, alors
-            // que rien n'avait été restauré et qu'aucun redémarrage n'était même programmé côté
-            // firmware dans ce cas (cf. handleRestore, branche else).
+            // A refusal by the device (invalid file, no room...) arrives here as a 500 with a JSON
+            // {status,desc} body, not in onerror, which only covers network failures.
             if (xhr.status !== 200) {
                 if (service === '/updateFirmware') this.leaveInstallMode();
-                // Échec confirmé : l'avertissement "ne pas débrancher" n'a plus lieu d'être, et
-                // l'utilisateur doit pouvoir refermer l'overlay normalement (btnCancel masqué au
-                // lancement du transfert, cf. plus haut).
                 if (inProgressNotice) inProgressNotice.style.display = 'none';
                 btnCancel.style.display = '';
                 btnCancel.innerText = tr('BT_CLOSE');
                 let desc = '';
-                try { desc = JSON.parse(xhr.responseText).desc || ''; } catch (e) { /* corps non JSON */ }
+                try { desc = JSON.parse(xhr.responseText).desc || ''; } catch (e) { /* non-JSON body */ }
                 ui.serviceError(el, { htmlError: xhr.status, service: `POST ${service}`, desc: desc || xhr.statusText || httpStatusText[xhr.status || 500] });
                 return;
             }
@@ -1569,13 +1471,9 @@ class Firmware {
                 closeOverlay(get('divUploadFile'));
             }
             else {
-                // /updateFirmware : le serveur a répondu 200 et redémarre
-                // ~500 ms plus tard (rebootDelay, WebSystem.cpp). L'overlay se ferme tout de suite
-                // et laisse place à un message d'attente qui dit que l'installation a réussi. La
-                // classe socket-wait en fait LE message de la coupure qui suit : socket.onclose
-                // n'en empile pas un second "Connexion à l'appareil…", et socket.onopen le retire
-                // au retour de l'appareil, ou recharge la page (reloadApp, posé ici pour les deux
-                // services comme sur le chemin GitHub).
+                // The device reboots ~500 ms after the 200 (rebootDelay). socket-wait makes this the
+                // only message of the disconnection: socket.onclose adds no second one, and
+                // socket.onopen removes it or reloads the page (reloadApp).
                 general.reloadApp = true;
                 closeOverlay(get('divUploadFile'));
                 document.querySelectorAll('.socket-wait').forEach(w => w.remove());
@@ -1588,17 +1486,13 @@ class Firmware {
         xhr.onerror = () => {
             clearOverlayLock(el);
             if (service === '/updateFirmware') this.leaveInstallMode();
-            // Échec réseau : même rétablissement qu'en cas d'échec HTTP ci-dessus (xhr.onload),
-            // voir le commentaire associé.
             if (inProgressNotice) inProgressNotice.style.display = 'none';
             btnCancel.style.display = '';
             btnCancel.innerText = tr('BT_CLOSE');
             ui.serviceError(el, 'Upload Failed');
         };
-        // Ne tente plus d'annuler (xhr.abort()) : le verrou 'hard' posé ci-dessus bloque déjà la
-        // fermeture pendant l'envoi, donc ce bouton ne peut de toute façon plus fermer l'overlay
-        // tant que la requête est en vol -- requestCloseOverlay() se contente d'un retour visuel
-        // (flashOverlayLocked) et referme normalement une fois le verrou levé (onload/onerror).
+        // No xhr.abort(): under the 'hard' lock, requestCloseOverlay() only flashes the overlay, and
+        // closes it normally once the lock is lifted.
         btnCancel.onclick = () => requestCloseOverlay(el);
         if (service === '/updateFirmware') {
             const label = progWrap.querySelector('.progress-bar-label');

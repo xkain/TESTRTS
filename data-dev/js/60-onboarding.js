@@ -1,26 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-// Assistant de première connexion, dans la coque wiz- des autres assistants (overlays.css) :
-// colonne des étapes à gauche, contenu à droite, pied Retour / Ignorer / action principale.
-// Trois étapes : le mode de connexion, les réglages de ce mode (avec le nom d'hôte), puis où
-// retrouver l'appareil. Le boîtier BOX-WIFI saute la première, il n'a pas d'Ethernet.
-// Ce n'est pas un .modal-overlay : un clic dehors ou clearOverlays() le fermeraient, et laisseraient
-// l'utilisateur devant un écran vide (#divAuthenticated est masqué tant qu'il est ouvert).
+// First-connection wizard. BOX-WIFI skips the mode step: it has no Ethernet.
+// Not a .modal-overlay: an outside click or clearOverlays() would close it and leave a blank
+// screen (#divAuthenticated is hidden while it is open).
 class Onboarding {
     _step = 'mode';
-    // 'wifi' (connType 1) | 'eth' (connType 2) | 'both' (connType 3, Ethernet + repli Wi-Fi).
+    // 'wifi' (connType 1) | 'eth' (connType 2) | 'both' (connType 3, Ethernet + Wi-Fi fallback).
     _mode = 'wifi';
-    // Survit à une réouverture : le <select> est reconstruit à chaque rendu de l'étape.
+    // Survives a reopen: the <select> is rebuilt on every render of the step.
     _ethBoardType = null;
-    // Panneau où revenir en quittant ; null = tableau de bord (vrai premier démarrage).
+    // Panel to return to on exit; null = dashboard (real first boot).
     _returnGrpid = null;
-    // 5 clics sur le titre de l'étape 1 rendent « Ethernet seul » au boîtier BOX : dépannage,
-    // remis à false à chaque ouverture.
+    // 5 clicks on the step 1 title give BOX boards the Ethernet-only mode back (troubleshooting);
+    // reset on every open.
     _ethModeRevealed = false;
-    // null tant qu'on ne sait pas si le firmware connaît déjà l'assistant comme terminé.
+    // null until we know whether the firmware already has the wizard marked as done.
     _donePersisted = null;
-    // Liste des réseaux proches (WifiNear, 50-wifi.js), recréée à chaque ouverture.
+    // Nearby networks list (WifiNear, 50-wifi.js), recreated on every open.
     _near = null;
     _ssid = '';
     _pass = '';
@@ -57,7 +54,7 @@ class Onboarding {
     _isModeChoiceUseful() {
         return (window.__hardwareProfile || '') !== 'BOX-WIFI';
     }
-    // Un boîtier BOX n'a rien à régler côté Ethernet : « Ethernet seul » mènerait à une étape vide.
+    // BOX boards have nothing to set for Ethernet: Ethernet-only would lead to an empty step.
     _boxAuto() {
         return (window.__hardwareProfile || '').startsWith('BOX') && !this._ethModeRevealed;
     }
@@ -65,9 +62,8 @@ class Onboarding {
         if (!this._isModeChoiceUseful()) return ['wifi'];
         return this._boxAuto() ? ['wifi', 'both'] : ['wifi', 'eth', 'both'];
     }
-    // Wifi.saveNetwork() lit l'attribut de #divContainer, pas window.__hardwareProfile, pour
-    // sauter le récapitulatif des broches du BOX-ETH ; la page Système qui le pose n'est jamais
-    // atteinte pendant l'assistant.
+    // Wifi.saveNetwork() reads the #divContainer attribute, not window.__hardwareProfile, to skip
+    // the BOX-ETH pin summary; the General settings load that sets it never runs during the wizard.
     _applyHardwareProfile() {
         const container = get('divContainer');
         if (container) container.setAttribute('data-hardwareprofile', window.__hardwareProfile || '');
@@ -80,8 +76,8 @@ class Onboarding {
     $(sel) { return document.querySelector(`#divOnboardingWizard ${sel}`); }
 
     _render() {
-        // #divETHSettings (broches, data-bind lus par saveNetwork()) peut se trouver dans la tuile
-        // Ethernet : réécrire le contenu sans l'avoir rendu à la page Réseau le supprimerait.
+        // #divETHSettings (pins, data-bind read by saveNetwork()) may sit in the Ethernet tile:
+        // rewriting the content before handing it back to the Network page would delete it.
         this._hostEthSettings(false);
         this._renderSide();
         this._renderMain();
@@ -121,7 +117,7 @@ class Onboarding {
         if (this._step === 'net') this._mountNet();
     }
 
-    // ---------- Étape 1 : le mode de connexion ----------
+    // ---------- Step 1: connection mode ----------
     _modeHtml() {
         const cards = {
             wifi: ['svg-wifi', tr('CONNEXION_WIFI'), tr('FIRST_CONNECT_MODE_WIFI_DESC'), tr('FIRST_CONNECT_MODE_TAG')],
@@ -141,9 +137,8 @@ class Onboarding {
         this._mode = mode;
         this._goTo('net');
     }
-    // Entrée de restauration, sur le premier écran rencontré : « mode », ou « net » quand le choix
-    // du mode est sauté (BOX-WIFI). Ouvre la fenêtre de restauration de l'onglet Appareil,
-    // préréglée migration : tout sauf le réseau, que l'assistant configure juste après.
+    // Restore link, on the first screen shown ('mode', or 'net' on BOX-WIFI). Migration preset:
+    // everything except the network, which the wizard sets right after.
     _restoreHtml() {
         return `<p class="onb-restore">${tr('WELCOME_REPLACE')} <a href="#" onclick="onboarding.openRestore(); return false;">${tr('WELCOME_RESTORE_LINK')}</a></p>`;
     }
@@ -153,13 +148,12 @@ class Onboarding {
         this._render();
     }
 
-    // ---------- Étape 2 : les réglages du mode ----------
+    // ---------- Step 2: settings for the mode ----------
     _netHtml() {
         const m = this._mode, usesEth = m !== 'wifi', usesWifi = m !== 'eth', box = this._boxAuto();
         const title = tr(m === 'eth' ? 'FIRST_CONNECT_NET_TITLE_ETH' : m === 'both' ? 'FIRST_CONNECT_NET_TITLE_BOTH' : 'FIRST_CONNECT_NET_TITLE_WIFI');
         const lead = tr(m === 'wifi' ? 'FIRST_CONNECT_NET_LEAD_WIFI' : box ? 'FIRST_CONNECT_ETH_BOX_DESC'
             : m === 'eth' ? 'FIRST_CONNECT_ETH_SECTION_DESC' : 'FIRST_CONNECT_NET_LEAD_BOTH');
-        // Tuiles numérotées dans l'ordre où on les remplit : le nombre dépend du mode.
         let n = 0;
         const h = (key) => `<h3 class="onb-tile-h"><span class="wiz-sec-n">${++n}</span>${tr(key)}</h3>`;
         const eth = !usesEth ? '' : `<div class="gen-tile">${h(box ? 'FIRST_CONNECT_T_ETH_BOX' : 'FIRST_CONNECT_T_ETH_BOARD')}
@@ -191,15 +185,14 @@ class Onboarding {
             this._hostEthSettings(true);
         }
         if (this._mode !== 'eth') {
-            // Ici on cherche tout de suite : l'assistant ne sert qu'en point d'accès ou sur demande.
+            // Scan right away: the wizard only runs in AP mode or on request.
             if (this._near.nets === undefined) this._near.scan();
             else this._near.render();
         }
     }
-    // Le mode retenu est recopié sur les VRAIS champs de la page Réseau, hors écran, d'où
-    // Wifi.saveNetwork() déduit le connType. Réaffirmé à chaque délégation : Wifi.loadNetwork()
-    // peut réécrire #cbHardwired après le rendu (socket.onopen), et un Wi-Fi enregistré partait
-    // alors en connType 2 sur un appareil déjà réglé en Ethernet.
+    // Copies the mode onto the real (off-screen) Network page fields, from which Wifi.saveNetwork()
+    // derives connType. Re-applied each time: Wifi.loadNetwork() may rewrite #cbHardwired after the
+    // render (socket.onopen), and a Wi-Fi save would then go out as connType 2.
     _syncRealNetFields() {
         const cbHardwired = get('cbHardwired');
         if (!cbHardwired) return;
@@ -212,16 +205,15 @@ class Onboarding {
     _populateEthBoardTypes() {
         const sel = get('onbEthBoard');
         if (!sel) return;
-        // La valeur 0 de l'appareil (« Configuration manuelle ») est aussi le défaut d'usine du
-        // matériel générique : la retenir ouvrirait l'assistant sur les broches. On part alors de
-        // WT32-ETH01, la plus courante.
+        // Device value 0 (manual configuration) is also the factory default of generic hardware:
+        // keeping it would open the wizard on the pin fields. Start from WT32-ETH01 instead.
         const realSel = get('selETHBoardType');
         const deviceType = realSel ? parseInt(realSel.value, 10) : NaN;
         const preselect = (this._ethBoardType !== null) ? this._ethBoardType : ((deviceType > 0) ? deviceType : 1);
         wifi.loadETHDropdown(sel, wifi.ethBoardTypes, preselect);
         this.onEthBoardTypeChanged(sel);
     }
-    // Le vrai select remplit les broches et affiche #divETHSettings en « Configuration manuelle ».
+    // The real select fills the pins and shows #divETHSettings for manual configuration.
     onEthBoardTypeChanged(sel) {
         this._ethBoardType = parseInt(sel.value, 10);
         const realSel = get('selETHBoardType');
@@ -230,8 +222,8 @@ class Onboarding {
             wifi.onETHBoardTypeChanged(realSel);
         }
     }
-    // On DÉPLACE le bloc de broches de la page Réseau plutôt que de le copier : c'est lui qui
-    // porte les data-bind, et saveNetwork() le relit à part quand il n'est plus dans #divNetAdapter.
+    // MOVES the Network page pin block instead of copying it: it carries the data-bind, and
+    // saveNetwork() reads it separately when it is no longer inside #divNetAdapter.
     _hostEthSettings(usesEth) {
         const settings = get('divETHSettings');
         if (!settings) return;
@@ -244,7 +236,7 @@ class Onboarding {
             this._ethSettingsHome.appendChild(settings);
         }
     }
-    // Réseau choisi : le nom se remplit et la main passe au mot de passe ; vide = réseau caché.
+    // Empty name = hidden network: focus stays on the SSID field.
     _pickNet(name) {
         const ssid = get('onbSsid');
         if (!ssid) return;
@@ -252,7 +244,7 @@ class Onboarding {
         this.onSsid(name);
         (name ? get('onbPass') : ssid).focus();
     }
-    // Les identifiants vont aussitôt dans les vrais champs, que saveNetwork() relit.
+    // Credentials go straight into the real fields, which saveNetwork() reads.
     onSsid(v) {
         this._ssid = v.trim();
         const real = get('fldSsid');
@@ -280,15 +272,15 @@ class Onboarding {
     _hostUrl() {
         return `http://${(this._host || 'espsomfyrts').toLowerCase()}.local`;
     }
-    // Le scan ne dit pas si un réseau est protégé : un mot de passe vide reste permis (réseau
-    // ouvert, ou mot de passe déjà enregistré et inchangé), seule une longueur WPA impossible bloque.
+    // The scan does not say whether a network is secured: an empty password is allowed (open
+    // network, or stored password unchanged); only an impossible WPA length blocks.
     _netHint() {
         if (this._mode !== 'eth') {
             if (!this._ssid) return tr(this._mode === 'both' ? 'FIRST_CONNECT_HINT_FALLBACK' : 'FIRST_CONNECT_HINT_WIFI');
             if (this._pass.length > 0 && this._pass.length < 8) return tr('FIRST_CONNECT_HINT_PASS');
         }
         if (!this._host || !/^[a-zA-Z0-9-]+$/.test(this._host)) return tr('ERR_HOSTNAME_CHARS');
-        // char hostname[32] côté firmware : au-delà de 31, le nom serait coupé en silence.
+        // Firmware stores char hostname[32]: anything longer would be silently truncated.
         if (this._host.length > 31) return tr('ERR_HOSTNAME_LENGTH');
         return '';
     }
@@ -297,8 +289,8 @@ class Onboarding {
         this._busy = true;
         this._renderFoot();
         this._syncRealNetFields();
-        // Le nom d'hôte part dans le même /setNetwork que le réseau ; saveNetwork() ouvre encore le
-        // récapitulatif des broches sur carte générique avant d'envoyer.
+        // The hostname goes in the same /setNetwork call; saveNetwork() may still open the pin
+        // summary on generic boards before sending.
         wifi.saveNetwork({
             hostname: this._host !== (window.__currentHostname || '') ? this._host : undefined,
             onSent: () => this._goTo('done'),
@@ -306,13 +298,12 @@ class Onboarding {
         });
     }
 
-    // ---------- Étape 3 : où retrouver l'appareil ----------
+    // ---------- Step 3: where to find the device ----------
     _doneHtml() {
-        const target = this._mode === 'eth' ? tr('FIRST_CONNECT_DONE_CABLE') : `« ${escHtml(this._ssid)} »`;
+        const target = this._mode === 'eth' ? tr('FIRST_CONNECT_DONE_CABLE') : tr('QUOTED_NAME').replace('{NAME}', escHtml(this._ssid));
         const url = this._hostUrl();
         let n = 0;
         const h = (key) => `<h3 class="onb-tile-h"><span class="wiz-sec-n">${++n}</span>${tr(key)}</h3>`;
-        // Le lien ne répond qu'une fois revenu sur son réseau : c'est ce que dit la tuile.
         return `${this._head(tr('FIRST_CONNECT_DONE_TITLE').replace('{target}', target))}
             <p class="wiz-ok"><svg><use href="#svg-check"></use></svg>${tr('FIRST_CONNECT_DONE_OK')}</p>
             <div class="wiz-grid onb-done">
@@ -340,16 +331,14 @@ class Onboarding {
             foot.innerHTML = `${back}${this._busy ? '' : quit}<span class="wiz-foot-gap"></span><span class="wiz-foot-hint">${escHtml(hint)}</span>
             ${btn(' gen-btn-primary' + (this._busy ? ' wiz-busy' : ''), `onclick="onboarding.save()"${off && !this._busy ? ' disabled' : ''}${this._busy ? ' aria-disabled="true"' : ''}`, label)}`;
         } else {
-            // En point d'accès il n'y a plus rien à faire ici : l'appareil quitte ce réseau. Relancé
-            // depuis la page Réseau, on peut revenir à l'interface.
+            // In AP mode there is nothing left to do here: the device is leaving this network.
             foot.innerHTML = isApMode ? '' : `<span class="wiz-foot-gap"></span>${btn(' gen-btn-primary', 'onclick="onboarding.skip()"', tr('BT_CLOSE'))}`;
         }
     }
 
-    // Persiste « assistant terminé ». window.__onboardingDone passe à true tout de suite : c'est
-    // lui que lisent activateGrpid(), checkEmptyState() et showAuthenticatedShellOrWizard(). L'état
-    // de référence est lu au premier appel seulement, avant cette affectation optimiste ; le succès
-    // n'est retenu qu'à la réponse, pour qu'un appel suivant réessaie après un échec.
+    // window.__onboardingDone is set at once because the shell reads it right away. The reference
+    // state is read on the first call only, before that optimistic write; success is recorded only
+    // on the response, so a later call retries after a failure.
     markDone(retries = 0) {
         if (this._donePersisted === null) this._donePersisted = !!window.__onboardingDone;
         if (this._donePersisted) return Promise.resolve();
@@ -361,9 +350,8 @@ class Onboarding {
             return new Promise(res => setTimeout(res, 1500)).then(() => this.markDone(retries - 1));
         });
     }
-    // L'interface bascule tout de suite, sans attendre /setOnboardingDone : un rejet laissait
-    // l'utilisateur enfermé dans l'assistant. Un échec ne coûte qu'une réapparition au prochain
-    // chargement.
+    // Switches the UI without waiting for /setOnboardingDone, so a rejection cannot lock the user
+    // in the wizard; a failure only means it shows again on the next load.
     skip() {
         this._hostEthSettings(false);
         const persisted = this.markDone(3);
@@ -374,13 +362,13 @@ class Onboarding {
             ui.serviceError(err);
         });
     }
-    // Relance depuis la page Réseau : l'assistant écrit dans ses vrais champs et déplace
-    // #divETHSettings, d'où la confirmation d'abandon d'une saisie en cours.
+    // The wizard writes into the Network page fields and moves #divETHSettings, hence the discard
+    // confirmation.
     relaunch() {
         confirmDiscardChanges(() => this._openManually());
     }
     _openManually() {
-        // Capturé AVANT open(), qui remet _returnGrpid au tableau de bord.
+        // Captured BEFORE open(), which resets _returnGrpid.
         const from = ROUTE_SLUG_TO_GRPID[location.hash.slice(1)] || null;
         const auth = get('divAuthenticated');
         if (auth) auth.style.display = 'none';

@@ -34,20 +34,16 @@ async function initSockets() {
     connecting = true;
     if (tConnect) clearTimeout(tConnect);
     tConnect = null;
-    // Une attente déjà posée (redémarrage, fin de mise à jour) garde son texte et ses étapes
-    // jusqu'au retour de l'appareil ; connexion perdue après chargement : le bandeau suffit.
+    // A wait already shown (restart, end of update) keeps its text and steps until the device is
+    // back; a connection lost after load only gets the banner.
     if (!document.querySelector('.socket-wait') && !document.body.classList.contains('is-offline'))
         ui.waitMessage(get('divContainer'), 'WAIT_MSG_CONNECTING').classList.add('socket-wait');
     let host = isDevHost ? hst : window.location.hostname;
     try {
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         const port = window.location.protocol === 'https:' ? '' : ':8080';
-        // Clé de session passée dans l'URL de la poignée de main : le serveur l'exige désormais
-        // (cf. socketHandshakeAuthorized() dans Sockets.cpp) parce que la socket diffuse l'état
-        // complet des équipements, adresse de télécommande comprise. L'API WebSocket du navigateur
-        // n'accepte aucun en-tête personnalisé, l'URL est donc le seul véhicule possible.
-        // Chaîne vide tant qu'aucune connexion n'est requise (sécurité None ou "config seule") :
-        // le serveur laisse alors passer, exactement comme /shades.
+        // The browser WebSocket API cannot set headers: the session key goes in the handshake URL,
+        // checked by sockHandshakeAuthorized() (Sockets.cpp). Empty when no login is required.
         const key = (typeof security !== 'undefined' && security.apiKey) ? security.apiKey : '';
         const query = key ? `?apikey=${encodeURIComponent(key)}` : '';
         const ws = socket = new WebSocket(`${protocol}//${host}${port}/${query}`);
@@ -123,7 +119,7 @@ async function initSockets() {
             }
         };
         socket.onopen = (evt) => {
-            // Socket remplacée entre-temps : la fermer, sinon chaque reconnexion en garde une de plus.
+            // Socket replaced meanwhile: close it, or each reconnection leaves one more open.
             if (ws !== socket) { ws.close(); return; }
             if (tConnect) clearTimeout(tConnect);
             tConnect = null;
@@ -158,9 +154,8 @@ async function initSockets() {
             else {
                 (async () => {
                     ui.clearErrors();
-                    // Le serveur protège désormais les réglages réseau/MQTT/config par une authentification :
-                    // on ne précharge que ce que la politique de sécurité autorise à cet instant, pour éviter
-                    // des erreurs 401 visibles avant une éventuelle connexion.
+                    // Only preload what the security policy allows right now, to avoid visible 401s
+                    // before login.
                     const configOnly = (security.permissions & 0x01) === 0x01;
                     const dashboardAccessible = security.type === 0 || security.authenticated || configOnly;
                     const configAccessible = security.type === 0 || security.authenticated;
@@ -181,7 +176,7 @@ async function initSockets() {
             if (ws !== socket) return;
             wifi.procWifiStrength({ ssid: '', channel: -1, strength: -100 });
             wifi.procEthernet({ connected: false, speed: 0, fullduplex: false });
-            // Page déjà chargée et coupure non voulue (3000 = redémarrage demandé) : bandeau.
+            // Page already loaded and unwanted drop (3000 = requested restart): banner.
             const lost = connects > 0 && evt.code !== 3000;
             if (!lost && document.getElementsByClassName('socket-wait').length === 0)
                 ui.waitMessage(get('divContainer'), 'WAIT_MSG_CONNECTING').classList.add('socket-wait');
@@ -206,10 +201,8 @@ async function initSockets() {
                         logger.debug(`Initial socket did not connect try again (server was busy and timed out ${connectFailed} times)`);
                         tConnect = setTimeout(async () => { await reopenSocket(); }, timeout);
                         if (connectFailed === 5) {
-                            // Ce message n'est affiché que si le pool est RÉELLEMENT plein (relu à
-                            // CET instant, pas repris du /loginContext du démarrage qui n'aurait
-                            // plus de sens ici) : un diagnostic faux enverrait fermer des onglets
-                            // qui n'existent pas.
+                            // Shown only if the pool is full NOW (fresh /loginContext): a wrong
+                            // diagnosis would send the user closing tabs that do not exist.
                             fetch(`${baseUrl}/loginContext`)
                                 .then(r => r.ok ? r.json() : null)
                                 .then(ctx => {
@@ -220,7 +213,7 @@ async function initSockets() {
                                         'Too many clients connected. A maximum of {MAX} clients may be connected at any one time. Close some connections to the ESP Somfy RTS device to proceed.')
                                         .replace('{MAX}', max) });
                                 })
-                                .catch(() => { /* appareil injoignable : surtout ne rien affirmer */ });
+                                .catch(() => { /* device unreachable: claim nothing */ });
                         }
                     }
                     else {
@@ -253,14 +246,8 @@ function shOverlay(div, onClose) {
     }
 
     get('divContainer').appendChild(div);
-    // Déclenche la transition d'entrée (.overlay-entered, cf. overlays.css) -- PAS dans le même
-    // tick que l'insertion, sinon le navigateur peut fusionner l'état initial (opacity:0...) et
-    // l'état final dans le même recalcul de style et sauter la transition (l'élément ne serait
-    // jamais peint dans son état de départ). Un seul requestAnimationFrame ne suffit pas à
-    // garantir cette peinture intermédiaire (le callback peut s'exécuter avant que le navigateur
-    // n'ait effectivement appliqué le style de départ). La lecture de offsetWidth force un reflow
-    // synchrone qui garantit que le style de départ est bien calculé/peint AVANT l'ajout de la
-    // classe, de façon déterministe.
+    // Forced reflow so the start style is computed before .overlay-entered, otherwise the browser
+    // may merge both states and skip the transition (a single requestAnimationFrame is not enough).
     void div.offsetWidth;
     div.classList.add('overlay-entered');
 }
@@ -273,7 +260,6 @@ const closeOverlay = (div, callback) => {
     setTimeout(() => {
         div.remove();
 
-        // Modale encore active, en excluant celle qui finit de s'animer.
         const remainingModal = document.querySelector('.modal-overlay:not(.overlay-exit)');
 
         if (!remainingModal) {
@@ -284,14 +270,8 @@ const closeOverlay = (div, callback) => {
         if (typeof callback === 'function') callback();
     }, 300);
 };
-// Fermeture au clic sur le fond (façon Facebook) : un clic qui n'atterrit PAS dans la vraie zone
-// de contenu (.message-content pour .modal-overlay, .instructions-content pour .inst-overlay)
-// ferme l'overlay -- même logique de sortie que le bouton Annuler/[close]/glisser-pour-fermer
-// ci-dessus, donc même passage par requestCloseOverlay() (confirmation si modifications en cours
-// OU action bloquante en vol -- cf. section VERROUILLAGE plus bas) si nécessaire.
-// Exclusions volontaires : les alertes critiques (confirmation/erreur/info -- ui.dialog() et
-// ses appelants) ne doivent jamais se fermer par accident au clic extérieur ; elles se reconnaissent à la classe .msg-alert, posée par ces
-// fonctions dans 30-ui-binder.js.
+// A click on the backdrop closes the overlay through requestCloseOverlay(). Dialogs from
+// ui.dialog() (.msg-alert) never close this way.
 document.addEventListener('click', (e) => {
     const overlay = e.target.closest('.modal-overlay, .inst-overlay');
     if (!overlay) return;
@@ -303,22 +283,14 @@ document.addEventListener('click', (e) => {
 function clearOverlays() {
     const selectors = ['.inst-overlay', '.modal-overlay', '.instructions', '#divGitInstall'];
     selectors.forEach(s => document.querySelectorAll(s).forEach(el => {
-        // Un overlay verrouillé en dur (MAJ OTA, restauration de fichier...) survit à un
-        // nettoyage global de navigation (changement d'onglet/panneau, cf. activateGrpid) -- le
-        // supprimer silencieusement ici serait exactement le problème qu'on cherche à éviter par
-        // ailleurs (l'action continue en arrière-plan sans plus aucun retour visuel).
+        // A hard-locked overlay (OTA, restore) survives navigation: removing it would leave the
+        // action running with no feedback.
         if (el.dataset.lockMode === 'hard') return;
         el.remove();
     }));
     document.body.classList.remove('modal-open');
 }
 
-// Pilote le remplissage visuel (.slider-progress) des sliders ".md3-range-input" -- le
-// <input type="range"> natif est invisible (opacity:0 en CSS) et ne sert plus qu'à
-// l'interaction, tout le rendu passe par ce div normal (aucune dépendance à un
-// pseudo-élément spécifique à un moteur, donc rendu garanti identique partout).
-// À appeler sur chaque 'input' (glisser) ET après toute affectation programmatique de
-// la valeur (cf. ui.setValue() case 'range').
 const FIELD_PEN_TYPES = ['text', 'number', 'email', 'url', 'search', 'int'];
 function decorateFieldPens(root) {
     if (!root || !root.querySelectorAll) return;
@@ -340,6 +312,8 @@ function watchFieldPens() {
 }
 if (document.body) watchFieldPens(); else document.addEventListener('DOMContentLoaded', watchFieldPens);
 
+// The native range input is invisible (opacity:0): .slider-progress draws the fill. Call on every
+// 'input' AND after any programmatic value change.
 function syncSliderProgress(el) {
     const progress = el.previousElementSibling;
     if (!progress || !progress.classList.contains('slider-progress')) return;
@@ -349,26 +323,14 @@ function syncSliderProgress(el) {
     const pct = max > min ? ((parseFloat(el.value) - min) / (max - min)) * 100 : 0;
     const clampedPct = Math.min(100, Math.max(0, pct));
 
-    // Met à jour le width et la variable CSS pour la compensation exacte
     progress.style.width = `${clampedPct}%`;
     progress.style.setProperty('--pct', clampedPct);
 
-    // Bulle de valeur (sliders data-bubble="true" uniquement) : sans effet hors d'un geste en
-    // cours, cf. updateSliderBubble() plus bas.
     updateSliderBubble(el);
 }
 
-// Marque un slider comme "en cours de manipulation" par l'utilisateur (doigt/souris sur le
-// curseur), pour que les rafraîchissements poussés par le firmware ne lui arrachent pas le curseur
-// des doigts en plein geste -- cf. procShadeState() dans 70-somfy.js, qui consulte dataset.dragging.
-//
-// Ce drapeau NE DOIT PAS être déduit de document.activeElement : un <input type=range> reste
-// l'élément actif bien après le relâchement (jusqu'au clic/Tab suivant), donc le gel se prolongeait
-// indéfiniment et bloquait toute mise à jour ultérieure -- dont l'incrémentation en direct pendant
-// le mouvement réel de l'équipement.
-// `fromKeyboard` distingue la voie clavier (onkeydown) de la voie pointeur (onpointerdown) : elles
-// n'ont pas le même rythme, et la bulle de valeur ne se referme donc pas de la même façon (cf.
-// sliderDragEnd).
+// dataset.dragging keeps pushed state updates from moving the thumb mid-gesture. Do not derive it
+// from document.activeElement: a range input stays focused long after release.
 function sliderDragStart(el, fromKeyboard) {
     el.dataset.dragging = 'true';
     showSliderBubble(el, fromKeyboard);
@@ -376,9 +338,7 @@ function sliderDragStart(el, fromKeyboard) {
 function sliderDragEnd(el) {
     el.dataset.dragging = 'false';
     if (_sliderBubbleOwner !== el) return;
-    // Au clavier, chaque appui sur une flèche produit un keydown/keyup complet : masquer
-    // immédiatement ferait clignoter la bulle touche par touche. Le délai est annulé par l'appui
-    // suivant (showSliderBubble), et la bulle garde entre-temps la dernière valeur demandée.
+    // Each arrow key is a full keydown/keyup: hiding at once would make the bubble flicker.
     if (_sliderBubbleKeyboard) {
         if (_sliderBubbleHideTimer) clearTimeout(_sliderBubbleHideTimer);
         _sliderBubbleHideTimer = setTimeout(hideSliderBubble, 600);
@@ -387,13 +347,8 @@ function sliderDragEnd(el) {
     hideSliderBubble();
 }
 
-// Filet de sécurité INDISPENSABLE : un <input type=range> ne reçoit PAS l'évènement 'pointerup'
-// lorsque le geste se termine en dehors de ses limites (vérifié : seul window le voit, l'input ne
-// reçoit que pointerdown + input). Or relâcher hors du slider est le cas NOMINAL, pas le cas
-// tordu -- pour viser 100% on glisse naturellement au-delà du bord droit. Un handler onpointerup
-// posé sur l'élément seul laissait donc dataset.dragging bloqué à 'true' une fois sur deux, d'où
-// un comportement en apparence aléatoire (tantôt animé, tantôt figé). On écoute donc la fin de
-// geste au niveau window, en phase de capture, et on relâche TOUS les sliders encore marqués.
+// A range input gets no pointerup when released outside its bounds (the usual case when aiming at
+// 100 %): only window sees it.
 ['pointerup', 'pointercancel'].forEach(evt => {
     window.addEventListener(evt, () => {
         document.querySelectorAll('[data-dragging="true"]').forEach(el => sliderDragEnd(el));
@@ -401,21 +356,11 @@ function sliderDragEnd(el) {
 });
 
 // =========================================================================
-// SECTION : BULLE DE VALEUR DES SLIDERS
+// SECTION: SLIDER VALUE BUBBLE
 // =========================================================================
-// Tant qu'il déplace le curseur, l'utilisateur a le doigt (ou le pointeur) DESSUS et ne voit donc
-// aucun chiffre : il vise à l'aveugle et ne découvre la valeur qu'après le relâchement, une fois la
-// commande déjà partie. Cette bulle affiche le pourcentage visé juste au-dessus du curseur, pendant
-// tout le geste.
-//
-// UN SEUL élément partagé, ajouté au <body> et positionné en JS (position:fixed) -- exactement le
-// patron de .app-tooltip-portal plus bas, et pour la même raison, ici cumulée
-// trois fois : .slider-wrapper, .carousel-viewport ET .somfyShadeCtl sont tous en overflow:hidden,
-// une bulle enfant du slider y serait rognée bien avant d'atteindre le bord de la carte.
-//
-// N'apparaît QUE sur les sliders portant data-bubble="true" : ceux du positionneur MY et des
-// plannings affichent déjà leur pourcentage à côté d'eux (.positioner-val, spanScheduleTargetPos),
-// la bulle y ferait doublon.
+// Shows the target percentage above the thumb during the gesture, on sliders with
+// data-bubble="true" only. One shared position:fixed element on <body>, like
+// .app-tooltip-portal: the slider's ancestors clip their overflow.
 let _sliderBubbleOwner = null;
 let _sliderBubbleKeyboard = false;
 let _sliderBubbleHideTimer = null;
@@ -434,13 +379,9 @@ function getSliderBubbleEl() {
     return el;
 }
 
-// Abscisse du curseur VISIBLE, déduite de la valeur et non du rectangle de .slider-progress : ce
-// div porte une transition de largeur (0.1s, cf. base.css), le lire ferait traîner la bulle derrière
-// le doigt. On reproduit donc sa géométrie, qui diffère selon la variante :
-//  - slider standard : trait blanc de 4px collé au bord droit du remplissage, précédé de 3px de
-//    padding et 3px de marge -- son centre tombe 8px avant ce bord ;
-//  - .tilt-slider : pilule de 14px centrée PILE sur ce bord droit, lui-même borné à 7px de chaque
-//    extrémité (min-width/max-width).
+// Computed from the value, not from .slider-progress, whose width transition (base.css) would make
+// the bubble lag. Mirrors the CSS geometry: standard thumb centre 8px before the fill edge;
+// .tilt-slider 14px pill centred on the edge, clamped 7px from each end.
 function sliderThumbCenterX(el, rect, isTilt) {
     const min = parseFloat(el.min) || 0;
     const max = parseFloat(el.max) || 100;
@@ -458,14 +399,11 @@ function positionSliderBubble(el) {
     const margin = 8;
     const x = sliderThumbCenterX(el, rect, wrapper.classList.contains('tilt-slider'));
 
-    // La pastille est centrée sur le curseur (translateX(-50%)) : une carte collée au bord de
-    // l'écran la ferait donc sortir d'une demi-largeur, d'où le bornage à la fenêtre.
+    // Centred with translateX(-50%): clamp to the window.
     const half = _sliderBubbleW / 2;
     const left = Math.min(Math.max(x, margin + half), Math.max(margin + half, window.innerWidth - margin - half));
     bubble.style.left = `${Math.round(left)}px`;
 
-    // Au-dessus du slider par défaut ; bascule en dessous s'il n'y a pas la place en haut de
-    // fenêtre (même logique que showAppTooltip).
     let top = rect.top - _sliderBubbleH - 8;
     if (top < margin) top = rect.bottom + 8;
     bubble.style.top = `${Math.round(top)}px`;
@@ -479,22 +417,17 @@ function showSliderBubble(el, fromKeyboard) {
     _sliderBubbleKeyboard = !!fromKeyboard;
     bubble.textContent = `${el.value} %`;
     bubble.classList.add('open');
-    // Mesure à l'ouverture SEULEMENT : la position est ensuite recalculée à chaque 'input' (jusqu'à
-    // ~60 fois par seconde) et y relire offsetWidth/offsetHeight forcerait un calcul de mise en page
-    // à chaque trame. La largeur ne dépend que du nombre de chiffres, on ne la reprend donc que
-    // lorsqu'il change (cf. updateSliderBubble).
+    // Measured here only: reading offsetWidth on every 'input' would force a layout per frame. The
+    // width is measured again only when the digit count changes.
     _sliderBubbleW = bubble.offsetWidth;
     _sliderBubbleH = bubble.offsetHeight;
     _sliderBubbleLen = bubble.textContent.length;
     positionSliderBubble(el);
 }
 
-// Appelée par syncSliderProgress(), donc à chaque 'input' du geste -- mais aussi à chaque
-// affectation programmatique de la valeur (procShadeState, ui.setValue...), d'où le garde-fou.
+// Also reached by programmatic value changes: only follow an ongoing gesture, or the bubble would
+// jump back to the old value when the thumb is reset on release.
 function updateSliderBubble(el) {
-    // dataset.dragging repasse à 'false' AVANT que commitSliderTarget() ne replace le curseur sur
-    // la position réelle (cf. 70-somfy.js) : sans cette condition, une bulle encore affichée
-    // afficherait brusquement l'ancienne valeur au relâchement, soit l'inverse exact de son but.
     if (_sliderBubbleOwner !== el || el.dataset.dragging !== 'true') return;
     const bubble = getSliderBubbleEl();
     const txt = `${el.value} %`;
@@ -515,10 +448,8 @@ function hideSliderBubble() {
     _sliderBubbleOwner = null;
 }
 
-// Une bulle en position:fixed ne suit pas son slider si la page bouge sous elle -- ce qui arrive
-// bel et bien en tactile, où un geste à dominante verticale démarré sur le slider fait défiler le
-// dashboard. Capture, pour attraper aussi les conteneurs défilants intermédiaires ; sans bulle
-// ouverte, le rappel ne fait rien.
+// On touch, a mostly vertical gesture started on a slider scrolls the page. Capture catches nested
+// scrolling containers too.
 ['scroll', 'resize'].forEach(evt => {
     window.addEventListener(evt, () => {
         if (_sliderBubbleOwner) positionSliderBubble(_sliderBubbleOwner);
@@ -526,18 +457,15 @@ function hideSliderBubble() {
 });
 
 // =========================================================================
-// SECTION : PROTECTION CONTRE LA PERTE DE MODIFICATIONS NON ENREGISTRÉES
+// SECTION: UNSAVED CHANGES GUARD
 // =========================================================================
-// Plusieurs conteneurs peuvent être suivis en parallèle : au chargement, Général/Réseau/MQTT/Radio
-// se peuplent quasiment en même temps (chacun appelle watchDirty() dans son propre callback), donc
-// un unique conteneur "actif" écraserait les précédents avant même que l'utilisateur ne touche à
-// rien. isDirty reste un drapeau global unique (recalculé), mais l'écoute est additive par conteneur.
+// Several containers are watched at once: pages fill in at about the same time on load, so a
+// single "active" container would be overwritten. isDirty stays one global flag.
 let isDirty = false;
 const _dirtyWatchContainers = new Set();
 
-// N'ajoute/enlève JAMAIS de classe sur un parent : seul l'élément modifié reçoit .is-dirty. La mise
-// en évidence d'un conteneur englobant est entièrement déléguée au CSS (voir base.css, règle
-// .dirty-target:has(.is-dirty)) -- à placer manuellement dans le HTML sur les blocs voulus.
+// Only the edited field gets .is-dirty; enclosing blocks are highlighted by CSS
+// (.dirty-target:has(.is-dirty), base.css).
 function _markDirty(evt) {
     const el = evt.target;
     if (!el || !el.classList) return;
@@ -548,15 +476,8 @@ function _recomputeIsDirty() {
     isDirty = !!document.querySelector('.is-dirty');
 }
 
-/**
- * Attache une écoute déléguée sur `container` : toute saisie/changement utilisateur sur un champ
- * (input/select/textarea, y compris les cases à cocher et sliders) à l'intérieur marque l'état
- * "modifié" et ajoute .is-dirty sur ce champ précis. À appeler UNE FOIS le formulaire rempli avec
- * ses valeurs actuelles (ui.toElement...), pour ne pas marquer "modifié" le simple remplissage
- * programmatique. Un même conteneur peut être réutilisé d'une ouverture à l'autre (même div pour
- * chaque équipement édité) : on repart alors d'un état visuel propre, sans dupliquer l'écoute.
- * @param {Element} container
- */
+// Call AFTER the form is filled, so programmatic filling is not marked dirty. Calling it again on
+// the same container resets its state without adding listeners.
 function watchDirty(container) {
     if (!container) return;
     if (!_dirtyWatchContainers.has(container)) {
@@ -568,20 +489,16 @@ function watchDirty(container) {
     _recomputeIsDirty();
     _notifyDirtyCount();
 }
-// Le compteur de la page Général lit les .is-dirty : il doit suivre tout nettoyage, y compris
-// "Quitter sans enregistrer" depuis une autre page.
+// Page counters read .is-dirty: they must follow every clean-up, including "leave without saving"
+// from another page.
 function _notifyDirtyCount() {
     if (typeof general !== 'undefined' && general.initialized) general.updateDirtyCount();
     if (typeof wifi !== 'undefined' && wifi.initialized) wifi.updateDirtyCount();
     if (typeof mqtt !== 'undefined' && mqtt.initialized) mqtt.updateDirtyCount();
     if (typeof somfy !== 'undefined' && somfy._radioSaveBar) somfy.updateRadioDirty();
 }
-// À appeler après une sauvegarde réussie ou un clic explicite sur Annuler/Fermer (Quitter sans
-// enregistrer inclus). Sans argument : remet à zéro l'état visuel ET l'alerte pour TOUS les
-// conteneurs suivis. Avec un `container` : ne nettoie que celui-ci puis recalcule isDirty/l'alerte
-// -- indispensable quand un formulaire peut s'ouvrir par-dessus un autre encore non enregistré
-// (ex: création de pièce à la volée depuis l'édition d'un équipement/groupe) : sauvegarder/annuler la
-// pièce ne doit pas effacer les modifications en attente du formulaire parent resté ouvert derrière.
+// With a `container`, only that one is cleared: a form opened on top of another (a room created
+// from an equipment sheet) must not discard the pending changes of the form behind it.
 function clearDirty(container) {
     if (container) {
         container.querySelectorAll('.is-dirty').forEach(el => el.classList.remove('is-dirty'));
@@ -596,36 +513,19 @@ function clearDirty(container) {
     _notifyDirtyCount();
 }
 
-/**
- * Si isDirty, affiche une modale de confirmation ("Modifications non enregistrées") avant
- * d'exécuter onLeave ; sinon exécute onLeave immédiatement. onLeave n'est appelé que si
- * l'utilisateur choisit "Quitter sans enregistrer" (isDirty est alors réinitialisé avant).
- * onStay (optionnel) s'exécute si l'utilisateur choisit "Annuler" (reste sur la page) -- dans ce
- * cas l'alerte visuelle (niveau 2, orange) N'EST PAS retirée : elle doit rester affichée tant que
- * les modifications ne sont ni enregistrées ni abandonnées.
- * @param {Function} onLeave
- * @param {Function} [onStay]
- * @param {Object} [options]
- * @param {boolean} [options.force] - Affiche l'avertissement même si isDirty est false. Réservé
- *   aux verrous d'action en cours (cf. overlayLockGuard), où il n'y a aucun champ de formulaire
- *   à suivre via watchDirty().
- * @param {string} [options.titleKey] - Clé de traduction du titre (défaut : PROMPT_UNSAVED_TITLE).
- * @param {string} [options.msgKey] - Clé de traduction du message (défaut : PROMPT_UNSAVED_MSG).
- * @param {string} [options.icon] - Icône de la fenêtre (défaut : celle de son niveau).
- */
+// options.force: warn even with nothing dirty (action locks, see overlayLockGuard).
+// options.scope: only fields inside this element count. On "stay", the dirty-alerted highlight is
+// kept until the changes are saved or dropped.
 function confirmDiscardChanges(onLeave, onStay, options) {
     const opts = options || {};
     const scope = opts.scope || null;
     const scopeDirty = scope ? !!scope.querySelector('.is-dirty') : isDirty;
     if (!scopeDirty && !opts.force) { onLeave(); return; }
-    // Passage au niveau 2 (avertissement) : la simple tentative de sortie escalade la mise en
-    // évidence, même si l'utilisateur annule ensuite -- il doit repérer immédiatement les champs
-    // à traiter s'il retente de quitter. Sans objet pour un avertissement "force" hors formulaire.
+    // Any attempt to leave escalates the highlight, even if the user then stays.
     if (scopeDirty) document.body.classList.add('dirty-alerted');
     const titleKey = opts.titleKey || 'PROMPT_UNSAVED_TITLE';
     const msgKey = opts.msgKey || 'PROMPT_UNSAVED_MSG';
-    // Rester est le choix sûr, donc le bouton principal. Quand la sortie interrompt une action
-    // en cours (force), quitter passe en rouge.
+    // Staying is the safe choice, hence the primary button.
     ui.dialog({
         level: opts.force ? 'danger' : 'warn',
         icon: opts.icon,
@@ -644,10 +544,10 @@ function confirmDiscardChanges(onLeave, onStay, options) {
 }
 
 // =========================================================================
-// SECTION : BARRE D'ENREGISTREMENT
+// SECTION: SAVE BAR
 // =========================================================================
-// N'existe à l'écran que tant qu'une valeur diffère de la valeur enregistrée. La page lui passe la
-// liste des différences { label, from, to, secret } : elle seule sait lire et comparer ses champs.
+// The page passes the list of differences { label, from, to, secret }: only it can read and
+// compare its fields.
 class SaveBar {
     constructor(host, { onSave, onRevert }) {
         this.diffs = [];
@@ -683,7 +583,7 @@ class SaveBar {
         if (el.classList.contains('shown') !== n > 0) setTimeout(() => ui.placeToasts(), 350);
         el.classList.toggle('shown', n > 0);
         el.inert = n === 0;
-        // Vidée, la barre garde son dernier texte le temps de redescendre.
+        // Emptied, the bar keeps its last text while it slides out.
         if (n === 0) return;
         el.classList.toggle('many', n > 2);
         el.querySelector('.save-bar-badge').textContent = n;
@@ -696,7 +596,7 @@ class SaveBar {
         el.querySelector('.save-bar-save-btn span').textContent = tr('BT_SAVE');
     }
     showList() {
-        // Libellés et valeurs viennent des champs saisis : échappés avant d'entrer dans la liste.
+        // Labels and values come from user input: escaped.
         ui.dialog({
             level: 'warn',
             icon: 'svg-save',
@@ -716,24 +616,13 @@ class SaveBar {
 }
 
 // =========================================================================
-// SECTION : VERROUILLAGE D'OVERLAY PENDANT UNE ACTION EN COURS
+// SECTION: OVERLAY LOCK DURING A RUNNING ACTION
 // =========================================================================
-// S'applique à toute action longue déclenchée DEPUIS un overlay
-// (recherche de télécommande, MAJ OTA, scan fréquence/Wi-Fi, upload/restauration de fichier,
-// téléchargement de pack de langue...) : la fonctionnalité pose/retire elle-même le verrou via
-// setOverlayLock()/clearOverlayLock() au moment où l'action démarre/se termine, et les TROIS
-// chemins de fermeture déclenchés par l'utilisateur (fond cliquable, [close], glisser mobile) --
-// ainsi que tout bouton Annuler/Fermer dédié réécrit pour appeler requestCloseOverlay() -- passent
-// désormais tous par ce même point d'entrée unique.
-//
-// Deux niveaux :
-//  - 'confirm' : fermeture autorisée mais seulement après confirmation explicite (réutilise
-//    confirmDiscardChanges() avec force) -- l'action est alors arrêtée proprement via
-//    le callback onConfirm fourni à setOverlayLock(), avant la fermeture réelle.
-//  - 'hard' : fermeture totalement bloquée tant que le verrou est posé (juste un retour visuel de
-//    secousse, cf. flashOverlayLocked) -- réservé aux opérations qui continuent de toute façon
-//    côté matériel/serveur une fois lancées (flash OTA, écriture d'un fichier de restauration...),
-//    où laisser croire à l'utilisateur qu'il a annulé serait trompeur et sans retour possible.
+// The feature sets and clears the lock itself; every user close path goes through
+// requestCloseOverlay().
+//  - 'confirm': closing asks first, then stops the action through opts.onConfirm.
+//  - 'hard': closing is refused, for actions that go on device-side anyway (OTA flash, restore):
+//    letting the user believe they cancelled would be misleading.
 function setOverlayLock(div, mode, opts = {}) {
     if (!div) return;
     genModalBusy(div, true);
@@ -759,9 +648,8 @@ function overlayLockGuard(overlay) {
         msgKey: overlay.dataset.lockMsgKey,
     };
 }
-// Retour visuel bref quand une fermeture est refusée en dur : une tentative silencieusement
-// ignorée laisserait penser à un bug/gel de l'interface plutôt qu'à un blocage volontaire. La
-// secousse seule ne dit pas POURQUOI -- toujours accompagnée de l'explication ci-dessous.
+// A silently ignored close would look like a frozen UI; the shake alone does not say why, hence
+// the message.
 function flashOverlayLocked(overlay) {
     const target = overlay.querySelector('.message-content, .instructions-content') || overlay;
     target.classList.remove('overlay-locked-shake');
@@ -769,29 +657,19 @@ function flashOverlayLocked(overlay) {
     target.classList.add('overlay-locked-shake');
     showLockedInfo(overlay);
 }
-// Explication affichée en plus de la secousse, via ui.infoMessage() (30-ui-binder.js) plutôt qu'un
-// toast : les messages de verrouillage (ex: PROMPT_UPDATE_IN_PROGRESS_MSG -- "patientez, ne fermez
-// pas cette fenêtre, n'éteignez pas l'appareil") sont trop longs pour la pastille compacte d'un
-// message bref (ui.toast). ui.infoMessage() gère
-// l'anti-empilement si l'utilisateur martèle le clic.
+// ui.infoMessage() rather than a toast: lock messages are too long for one, and it does not stack
+// on repeated clicks.
 function showLockedInfo(overlay) {
     if (typeof ui === 'undefined' || typeof ui.infoMessage !== 'function') return;
     const titleKey = overlay.dataset.lockTitleKey || 'PROMPT_ACTION_IN_PROGRESS_TITLE';
     const msgKey = overlay.dataset.lockMsgKey || 'PROMPT_ACTION_IN_PROGRESS_MSG';
     ui.infoMessage(titleKey, msgKey);
 }
-// Repère si un verrou 'hard' est posé quelque part dans le DOM -- utilisé par le garde-fou
-// beforeunload ci-dessous : F5 et fermeture d'onglet échappent à confirmDiscardChanges().
 function anyHardLockPending() {
     return !!document.querySelector('[data-lock-mode="hard"]');
 }
 
-// Point d'entrée UNIQUE pour toute tentative de fermeture déclenchée par l'utilisateur (fond
-// cliquable, [close], glisser mobile, boutons Annuler/Fermer dédiés) : applique le verrou d'action
-// en cours, pour ne plus dépendre de chaque bouton pour
-// appliquer la bonne règle -- cf. shOverlay()/listener de clic ci-dessus.
-// @param {Element} overlay
-// @param {Function} [onClose] - transmis tel quel à closeOverlay() (callback post-fermeture).
+// Single entry point for every user-triggered close (backdrop, [close], Cancel/Close buttons).
 function requestCloseOverlay(overlay, onClose) {
     if (!overlay) return;
     const lock = overlayLockGuard(overlay);
@@ -802,18 +680,9 @@ function requestCloseOverlay(overlay, onClose) {
     }, null, Object.assign({}, lock || {}, { scope: overlay }));
 }
 
-// Avertissement natif du navigateur (texte non personnalisable, imposé par tous les navigateurs
-// modernes depuis des années pour éviter les abus) -- déclenché sur F5, fermeture d'onglet/
-// fenêtre, ou navigation vers une autre URL, exactement les sorties que confirmDiscardChanges()
-// ne peut pas intercepter puisqu'il ne s'exécute qu'en JS dans la page. Couvre les formulaires en
-// cours (isDirty) et les verrous 'hard'
-// (anyHardLockPending -- MAJ OTA, restauration de fichier... qu'un F5 accidentel ne doit pas
-// laisser continuer en arrière-plan sans que l'utilisateur en soit averti).
-// Rechargement décidé par l'APPLICATION elle-même (changement de langue, cf.
-// General.onLanguageChanged) : à distinguer d'un F5 ou d'une fermeture d'onglet. Ce garde-fou
-// n'existe que pour rattraper une navigation ACCIDENTELLE -- l'opposer à un rechargement que le code
-// vient de déclencher lui-même n'a aucun sens, et le navigateur répond alors à
-// window.location.reload() par une boîte de confirmation qui suspend tout.
+// beforeunload covers what confirmDiscardChanges() cannot see (F5, tab close, URL change) for
+// dirty forms and 'hard' locks. A reload started by the app itself must bypass it, or the browser
+// would block window.location.reload() behind its own prompt.
 window.appInitiatedReload = function() {
     window.__appReloading = true;
     window.location.reload(true);
@@ -826,22 +695,14 @@ window.addEventListener('beforeunload', (e) => {
 });
 
 // =========================================================================
-// SECTION : ROUTEUR DE NAVIGATION (deep-linking par hash d'URL)
+// SECTION: NAVIGATION ROUTER (URL hash deep links)
 // =========================================================================
-// Table de routage centrale : un seul point de vérité pour la correspondance entre les
-// panneaux (data-grpid du DOM) et les slugs d'URL adressables (#dashboard, #shades...).
-// Seule une "feuille" (panneau réellement affiché) possède un slug ; une section de premier
-// niveau (System/Network/Somfy/Radio) résout automatiquement vers son sous-onglet par défaut.
-//
-// Le sous-onglet par défaut n'est PAS codé en dur : il est résolu dynamiquement (voir
-// _resolveDefaultChild ci-dessous) comme le premier <span data-grpid> réellement présent dans le
-// .subtab-container de la section, pour que la navigation suive toujours l'ordre visuel du HTML
-// -- y compris après une réorganisation manuelle des onglets, sans synchronisation JS à refaire.
+// Only a leaf panel has a slug; a top-level section resolves to the first span[data-grpid] of its
+// .subtab-container, so the default follows the HTML order.
 const ROUTE_TOP_LEVEL_IDS = new Set(['divSystemSettings', 'divNetworkSettings', 'divIntegrationSettings', 'divSomfySettings', 'divRadioSettings']);
 function _resolveDefaultChild(grpid) {
     if (!ROUTE_TOP_LEVEL_IDS.has(grpid)) return grpid;
-    // Le .subtab-container n'est affiché nulle part : il ne sert plus que de source pour l'ordre
-    // des sous-onglets et pour leurs libellés (fil d'Ariane).
+    // .subtab-container is never shown: it only provides the order and labels of sub-tabs.
     const subtabContainer = get('subtabContainer-' + grpid);
     const firstSpan = subtabContainer ? subtabContainer.querySelector('span[data-grpid]') : null;
     return firstSpan ? firstSpan.getAttribute('data-grpid') : grpid;
@@ -921,21 +782,15 @@ function _parseRoute(hash) {
     const param = parts[0] || '', tab = tabOf(parts[1]);
     if (!param) return { grpid: grpid, editor: null, tab: '' };
     if (param === 'new') return { grpid: grpid, editor: 'new', tab: tab };
-    // Les plannings sont adressés par CLÉ DE GROUPE (cible + jours, cf. somfy.groupKeyOf) et non
-    // par identifiant de règle : s3-127, g2-62. Les autres éditeurs restent numériques, et la clé
-    // n'est acceptée que là où elle a un sens -- ailleurs elle ouvrirait un éditeur sur un
-    // identifiant qui n'existe pas.
+    // Schedules are addressed by group key (target + days, somfy.groupKeyOf), e.g. s3-127, g2-62;
+    // other editors take numeric ids only.
     if (grpid === 'divSomfySchedules' && /^[sg]\d+-\d+$/.test(param)) return { grpid: grpid, editor: param, tab: '' };
     const editor = /^\d+$/.test(param) ? parseInt(param, 10) : null;
     return { grpid: grpid, editor: editor, tab: editor == null ? '' : tab };
 }
-// N'importe quel appelant (sidebar, onglets mobiles, boutons du dashboard, retour F5/historique)
-// passe par isApplyingHash pour éviter qu'un hashchange déclenché par nous-mêmes ne relance une
-// seconde fois la même navigation.
+// Set before the app changes location.hash, so its own hashchange does not navigate twice.
 let isApplyingHash = false;
-// Slug réellement affiché à l'écran en ce moment (mis à jour uniquement quand activateGrpid va
-// au bout de sa bascule DOM) : sert de point de "retour" quand on doit annuler visuellement une
-// navigation par bouton Précédent/Suivant bloquée par des modifications non enregistrées.
+// Slug actually shown: restored when a Back/Forward navigation is held by unsaved changes.
 let currentSlug = 'dashboard';
 let currentLeafId = null;
 let currentEditor = null;
@@ -955,9 +810,7 @@ function routeSyncTab(leafId, isEditor) {
     history.replaceState(null, '', location.pathname + location.search + '#' + slug);
 }
 
-// Fil d'Ariane (desktop) : lit les libellés déjà traduits depuis la sidebar (section) et le
-// .subtab-container (feuille) plutôt que de dupliquer une table de traduction -- reste donc
-// automatiquement à jour avec la langue active et un éventuel renommage des onglets.
+// Desktop breadcrumb: labels are read from the already translated sidebar and .subtab-container.
 function _setBreadcrumbLink(el, targetGrpid) {
     if (!el) return;
     if (targetGrpid) {
@@ -990,8 +843,7 @@ function _updateBreadcrumb(topId, leafId, detailLabel = null) {
         _setBreadcrumbLink(activeEl, null);
         return;
     }
-    // Le fil suit la barre latérale : la section (Habitation, Domotique, Système) ou, pour les
-    // sous-pages de Radio, la page qui les porte.
+    // Parent = the sidebar section, or for Radio sub-pages the page that holds them.
     const parentId = BREADCRUMB_PARENT[leafId] || null;
     const isSection = !!parentId && parentId.startsWith('sec-');
     const navLabel = (id) => document.querySelector(`.sidebar-nav :is(.sub-nav-item[data-grpid="${id}"] > span, .nav-dash[data-grpid="${id}"] > b)`)?.textContent.trim() || '';
@@ -1006,18 +858,17 @@ function _updateBreadcrumb(topId, leafId, detailLabel = null) {
     _setBreadcrumbLink(parentEl, parentId && !isSection ? parentId : (!parentId && inEditor ? leafId : null));
     _setBreadcrumbLink(activeEl, (inEditor && activeEl.textContent) ? leafId : null);
 }
-// Navigation mobile : deux destinations (Tableau de bord, Menu), un titre et un retour.
-// La pile ne retient que les pas faits DANS l'appli ; vide (lien direct, F5), le retour remonte
-// au parent logique au lieu de quitter la page par history.back().
+// Mobile navigation. The stack only holds steps made inside the app; when empty (direct link, F5),
+// Back goes to the logical parent instead of leaving the page with history.back().
 const mobileNav = {
     stack: [],
     pushing: false,
     tab: 'divHomePnl',
     state: { topId: 'divHomePnl', leafId: 'divHomePnl', editor: false },
     tabOf(topId) { return topId === 'divHomePnl' ? 'divHomePnl' : 'divSettingsPnl'; },
-    // Appelé avant chaque location.hash posé par l'appli : mémorise d'où l'on part.
+    // Called before each location.hash set by the app.
     willPush(fromSlug) { if (!this.pushing && fromSlug) this.stack.push(fromSlug); },
-    // hashchange venu du navigateur : si c'est un retour d'un cran, la pile suit.
+    // hashchange from the browser: a one-step Back pops the stack.
     onBrowserNav(slug) { if (this.stack[this.stack.length - 1] === slug) this.stack.pop(); },
     parentOf() {
         const { leafId, editor } = this.state;
@@ -1059,7 +910,6 @@ const mobileNav = {
                 || document.querySelector(`.set-tile[data-grpid="${leafId}"] b`)?.textContent.trim() || '';
             const ROOT_TITLES = { divHomePnl: 'TAB_DASHBOARD', divSettingsPnl: 'MENU_TITLE' };
             title.textContent = root ? tr(ROOT_TITLES[this.tab]) : (detailLabel || leafLabel);
-            // La marque vit dans l'onglet du navigateur, plus dans l'en-tête.
             document.title = (title.textContent ? title.textContent + ' · ' : '') + 'ESPSomfy-RTS';
         }
     },
@@ -1067,7 +917,6 @@ const mobileNav = {
         document.querySelectorAll('#mobileNav [data-tab-root]').forEach(b =>
             b.addEventListener('click', () => this.goTab(b.getAttribute('data-tab-root'))));
     },
-    // Tuiles des listes du Menu : « n/MAX », relu à chaque ouverture du Menu.
     syncMenu() {
         if (typeof somfy === 'undefined') return;
         document.querySelectorAll('#divSettingsPnl [data-cap]').forEach(el => {
@@ -1076,7 +925,7 @@ const mobileNav = {
         });
     },
     addMenu() {
-        // La tuile ajoute, le crayon ouvre la liste : deux boutons frères, pas imbriqués.
+        // Tile adds, pen opens the list: sibling buttons, not nested.
         const KINDS = [
             ['shade', 'svg-indicShutter', 'SUBTAB_DEVICES', 'BT_ADD_DEVICE', 'divSomfyMotors'],
             ['group', 'svg-group', 'SUBTAB_GROUPS', 'BT_ADD_GROUP', 'divSomfyGroups'],
@@ -1105,7 +954,6 @@ const mobileNav = {
         shOverlay(div);
     },
 };
-// Parent affiché dans le fil d'Ariane et entrée de la barre latérale qui porte une page.
 const BREADCRUMB_PARENT = {
     divSomfyMotors: 'divSomfyRooms', divSomfyGroups: 'divSomfyRooms',
     divHomeAssistant: 'sec-domotique', divMQTT: 'sec-domotique', divListener: 'sec-domotique',
@@ -1182,32 +1030,21 @@ function routeSetEditor(leafId, editorId, opts) {
     _updateBreadcrumb(ROUTE_LEAF_PARENT[leafId] || leafId, leafId, label);
 }
 
-/**
- * Point d'entrée UNIQUE de la navigation : résout n'importe quel data-grpid (section de premier
- * niveau ou feuille) vers le panneau réellement à afficher, applique tous les effets de bord
- * (auth, socket join/leave, fermeture des formulaires d'édition équipement/groupe...), synchronise
- * la sidebar/les onglets/les sous-onglets, puis reflète le résultat dans le hash de l'URL.
- * @param {string} grpid - data-grpid ciblé (section ou feuille)
- * @param {{updateHash?: boolean}} opts - updateHash=false quand l'appel provient déjà du hash
- *        (hashchange ou restauration au chargement), pour ne pas re-déclencher le routeur.
- * @returns {string} le slug résolu (utile pour la restauration initiale via replaceState)
- */
+// Single navigation entry point. opts.updateHash=false when the call already comes from the hash
+// (hashchange, restore on load). Returns the resolved slug.
 function activateGrpid(grpid, opts) {
     isRouting = true;
     try { return _activateGrpid(grpid, opts || {}); }
     finally { isRouting = false; }
 }
 function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '', replace = false } = {}) {
-    // Le Wizard reste seul maître de l'affichage tant qu'il n'est pas terminé/ignoré (mode AP) :
-    // aucune navigation ne doit pouvoir le faire disparaître derrière le tableau de bord -- ni la
-    // restauration de route au chargement (init(), qui appelle toujours activateGrpid une fois,
-    // hash ou pas), ni un hashchange, ni un lien resté cliquable quelque part. onboarding.relaunch()
-    // ne passe pas par ici et n'est donc pas concerné.
+    // In AP mode the setup wizard owns the screen until done or skipped: no navigation (route
+    // restore in init(), hashchange, stray link) may hide it.
     if (isApMode && !window.__onboardingDone) return 'dashboard';
     if (!grpid || !get(grpid)) grpid = 'divHomePnl';
     let leafId = _resolveDefaultChild(grpid);
-    // Les pages Équipements et Groupes ne portent plus que les fiches : sans fiche, Habitation, filtrée
-    // sur leur nature. L'adresse est remplacée, sinon Précédent y ramènerait aussitôt.
+    // Equipment and Groups pages only hold sheets: without one, Habitation filtered on that kind.
+    // The URL is replaced, or Back would bounce straight here.
     if ((leafId === 'divSomfyMotors' || leafId === 'divSomfyGroups') && editor == null && typeof habitation !== 'undefined') {
         habitation.arrive(leafId);
         grpid = leafId = 'divSomfyRooms';
@@ -1217,8 +1054,7 @@ function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '', rep
     const isDashboard = (topId === 'divHomePnl');
     let activeEditor = null;
 
-    // Garde d'authentification, appliquée avant toute bascule DOM : un lien profond (#schedules)
-    // doit demander un login au lieu de l'exposer silencieusement.
+    // Before any DOM switch: a deep link must ask for login, not expose the page.
     if (!isDashboard && typeof security !== 'undefined' && !security.authenticated && security.type !== 0) {
         get('divContainer').addEventListener('afterlogin', () => {
             if (security.authenticated) activateGrpid(grpid, { updateHash, editor, tab });
@@ -1233,23 +1069,16 @@ function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '', rep
         if (typeof security !== 'undefined' && security.type !== 0 && !security.authenticated) {
             const configOnly = (security.permissions & 0x01) === 0x01;
             if (!configOnly) {
-                // Sécurité complète : le dashboard exige aussi une authentification.
                 security.authUser();
                 return 'dashboard';
             }
-            // Sécurité "config only" : le dashboard reste public, on referme l'écran de login s'il est affiché.
+            // "Config only" security: the dashboard stays public.
             get('divUnauthenticated').style.display = 'none';
             get('divAuthenticated').style.display = '';
         }
         const divCfg = get('divConfigPnl'), header = get('appHeader');
-        // Pas de "divHome.style.display = ''" forcé ici : tant que les
-        // données n'ont pas encore été chargées (somfy.dataLoaded), on ne sait pas encore s'il
-        // faut afficher le dashboard (avec ou sans la colonne Équipements/Groupes) ou divGetStarted
-        // -- forcer divHomePnl visible ici l'exposait, vide, pendant la fenêtre de chargement,
-        // avant que checkEmptyState() ci-dessous ne le recache pour laisser place à divGetStarted.
-        // checkEmptyState() est seul responsable de l'affichage de divHomePnl (cf. son
-        // "divHomePnl.style.display = ..." ci-dessous), qu'il tourne tout de suite (données déjà
-        // chargées) ou plus tard, une fois somfy.dataLoaded passé à true.
+        // divHomePnl is not shown here: only checkEmptyState() decides between it and divGetStarted,
+        // once somfy.dataLoaded is known.
         if (header) header.style.display = '';
         if (divCfg) divCfg.style.display = 'none';
         somfy.checkEmptyState();
@@ -1258,9 +1087,6 @@ function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '', rep
         somfy.showEditShade(false);
         somfy.showEditGroup(false);
 
-        // Sidebar : le dashboard est une section de premier niveau à part (pas un vrai
-        // data-grpid de .submenu), mais elle doit quand même recevoir .active comme les
-        // autres -- sinon aucune entrée de la sidebar n'apparaît sélectionnée sur le dashboard.
         document.querySelectorAll('.nav-item[data-grpid], .nav-dash[data-grpid]').forEach(i => i.classList.toggle('active', i.getAttribute('data-grpid') === 'divHomePnl'));
         document.querySelectorAll('.nav-section[data-section]').forEach(s => s.classList.remove('active'));
         document.querySelectorAll('.sub-nav-item[data-grpid]').forEach(i => i.classList.remove('active'));
@@ -1295,7 +1121,6 @@ function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '', rep
         }
         if (topId === 'divNetworkSettings' && typeof wifi !== 'undefined') wifi.loadNetwork();
 
-        // Sections de premier niveau : sidebar (.nav-item + son .submenu), puis leurs panneaux.
         document.querySelectorAll('.nav-item[data-grpid], .nav-dash[data-grpid]').forEach(i => i.classList.toggle('active', i.getAttribute('data-grpid') === (SIDEBAR_OWNER[leafId] || leafId)));
         const section = BREADCRUMB_PARENT[SIDEBAR_OWNER[leafId] || leafId] || '';
         document.querySelectorAll('.nav-section[data-section]').forEach(s => s.classList.toggle('active', s.getAttribute('data-section') === section));
@@ -1306,7 +1131,6 @@ function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '', rep
         get('divSettingsPnl').style.display = (topId === 'divSettingsPnl') ? '' : 'none';
         if (topId === 'divSettingsPnl') mobileNav.syncMenu();
 
-        // Sous-onglet actif : sidebar (.sub-nav-item), puis les panneaux listés par .subtab-container.
         document.querySelectorAll('.sub-nav-item[data-grpid]').forEach(i => i.classList.toggle('active', i.getAttribute('data-grpid') === (SIDEBAR_OWNER[leafId] || leafId)));
         document.querySelectorAll('.subtab-container > span[data-grpid]').forEach(t => {
             const id = t.getAttribute('data-grpid');
@@ -1325,9 +1149,8 @@ function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '', rep
     }
 
     if (typeof somfy !== 'undefined') {
-        // Rechargement depuis le boitier a chaque entree sur la page radio : sans lui, une
-        // edition abandonnee survivait a la sortie et l'ecran affirmait une valeur que la carte
-        // n'executait pas (cf. refreshRadio dans 70-somfy.js).
+        // Reloaded from the device on each visit: an abandoned edit would otherwise survive and
+        // show a value the board does not run.
         if (leafId === 'divTransceiverSettings') somfy.refreshRadio();
         somfy.syncFrameLogVisible();
         if (leafId === 'divScanFrequency') somfy.scanEnter();
@@ -1351,7 +1174,7 @@ function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '', rep
 
 function bindNavigation() {
     mobileNav.bind();
-    // Hero avec un bloc Détails : sur mobile, un menu ⋮ (Détails, Aide) remplace le « ? » et le bloc.
+    // Hero with a Details block: on mobile a menu (Details, Help) replaces the help button and block.
     const more = `<div class="hero-more overlayHeader-dropdown-container" onclick="event.stopPropagation();"><button type="button" class="gen-hero-help" aria-haspopup="menu" tr="OPTION" title="" onclick="somfy.toggleTileMenu(this);"><svg><use href="#svg-menuVertical"></use></svg></button>
         <div class="overlayHeader-dropdown-menu" role="menu"><div class="dropdown-item" role="menuitem" onclick="openHeroDetails(this);"><svg><use href="#svg-info"></use></svg><span tr="DETAILS"></span></div>
         <div class="dropdown-item" role="menuitem" onclick="this.parentElement.classList.remove('show'); openPageHelp();"><svg><use href="#svg-navHelp"></use></svg><span tr="HELP_THIS_PAGE"></span></div></div></div>`;
@@ -1380,16 +1203,11 @@ function bindNavigation() {
         });
     }
     window.addEventListener('hashchange', () => {
-        // Le hashchange qu'on vient de déclencher nous-même (dans activateGrpid, ou le
-        // rétablissement au chargement) ne doit pas relancer une seconde navigation ; celui
-        // provoqué par le bouton Précédent/Suivant ou une saisie manuelle de l'URL, si.
         if (isApplyingHash) { isApplyingHash = false; return; }
         const target = _parseRoute(location.hash);
         mobileNav.onBrowserNav(location.hash.slice(1));
         if (isDirty) {
-            // Un hashchange déjà survenu (Précédent/Suivant) ne peut pas être annulé : on
-            // rétablit immédiatement l'URL affichée avant de demander confirmation ; si
-            // l'utilisateur choisit de quitter sans enregistrer, on réapplique la cible voulue.
+            // A hashchange cannot be cancelled: restore the URL first, then ask.
             isApplyingHash = true;
             location.hash = currentSlug;
             confirmDiscardChanges(() => activateGrpid(target.grpid, { editor: target.editor, tab: target.tab }));
@@ -1397,8 +1215,6 @@ function bindNavigation() {
         }
         activateGrpid(target.grpid, { updateHash: false, editor: target.editor, tab: target.tab });
     });
-    // Fermeture d'onglet/fenêtre ou rechargement (F5) : déjà couvert par le listener 'beforeunload'
-    // au niveau module (voir plus haut), qui couvre aussi les verrous 'hard', pas seulement isDirty.
 }
 function stepDeviceGpio(pinKey, direction, prefix, boardSelectId, isManualCallback, pinMaps) {
     const selBoard = get(boardSelectId);
@@ -1440,12 +1256,8 @@ function stepDeviceGpio(pinKey, direction, prefix, boardSelectId, isManualCallba
     return newValue;
 }
 
-// --- Champs de secret (mot de passe/PIN) : le serveur ne renvoie jamais la valeur réelle, juste
-// un booléen "défini/pas défini". Ces helpers affichent un masque factice (des puces) quand un
-// secret existe déjà, le font disparaître dès que l'utilisateur interagit avec le champ pour
-// saisir une nouvelle valeur, et permettent de distinguer "toujours factice" (= non modifié) de
-// "réellement saisi" au moment de la sauvegarde — sans jamais confondre les puces factices avec
-// une vraie valeur à envoyer au serveur.
+// --- Secret fields (password/PIN): the server only says whether a secret is set. A dummy mask is
+// shown then, cleared on interaction; a field still masked means "unchanged" and sends ''.
 const SECRET_DUMMY_CHAR = '•';
 const SECRET_DUMMY_TEXT = SECRET_DUMMY_CHAR.repeat(10);
 
@@ -1470,16 +1282,13 @@ function initSecretField(input, hasValue) {
     input.addEventListener('focus', reveal);
     input.addEventListener('input', reveal);
     input.addEventListener('blur', () => {
-        // L'utilisateur a révélé le champ (masque effacé) mais l'a quitté sans rien saisir :
-        // on remet le masque factice plutôt que de laisser un champ vide trompeur.
+        // Left empty after clearing the mask: put the mask back rather than a misleading blank.
         if (input.dataset.hadValue === 'true' && input.dataset.secretDummy === 'false' && input.value === '') {
             showDummy();
         }
     });
 }
-// Ramène un champ secret à l'état "aucun secret enregistré" : plus de masque factice, et hadValue
-// à false pour que le retour au masque sur blur (cf. initSecretField) ne le ressuscite pas.
-// Utilisé à l'ouverture d'un formulaire, pour repartir d'un champ réellement vierge.
+// hadValue=false too, so the mask does not come back on blur.
 function clearSecretField(input) {
     if (!input) return;
     const eye = input.parentElement ? input.parentElement.querySelector('.password-eye') : null;
@@ -1488,8 +1297,7 @@ function clearSecretField(input) {
     input.dataset.hadValue = 'false';
     if (eye) eye.style.display = '';
 }
-// initSecretField() pose ses écouteurs : une seule fois par champ, puis on ne fait que remettre
-// le masque ou vider.
+// initSecretField() adds listeners: once per field only.
 function resetSecretField(input, hasValue) {
     if (!input) return;
     if (input.dataset.secretInit !== 'true') {
@@ -1506,8 +1314,6 @@ function resetSecretField(input, hasValue) {
         if (eye) eye.style.display = 'none';
     }
 }
-// Valeur réelle d'un champ secret : chaîne vide tant que le masque factice n'a pas été effacé,
-// même si l'utilisateur n'a jamais cliqué dedans (ex: sauvegarde sans avoir touché au champ).
 function secretValue(input) {
     if (!input) return '';
     return input.dataset.secretDummy === 'true' ? '' : input.value;
@@ -1520,22 +1326,17 @@ function initSecretPinGroup(inputs, hasValue) {
     };
     const reveal = () => {
         if (list[0].dataset.secretDummy === 'true') {
-            // On efface les 4 cases ensemble (un PIN se ressaisit en entier), sans voler le focus
-            // à la case que l'utilisateur vient de cliquer.
+            // All boxes cleared together (a PIN is typed again in full), focus left where it is.
             list.forEach(inp => { inp.value = ''; inp.dataset.secretDummy = 'false'; });
         }
     };
     list.forEach(inp => {
         inp.value = hasValue ? SECRET_DUMMY_CHAR : '';
         inp.dataset.secretDummy = hasValue ? 'true' : 'false';
-        // Porté par le DOM plutôt que par la fermeture, comme hadValue dans initSecretField :
-        // le retour automatique au masque ci-dessous se relit ainsi sur le même support que
-        // secretDummy, sans état parallèle invisible depuis le DOM.
         inp.dataset.hadValue = hasValue ? 'true' : 'false';
         inp.addEventListener('focus', reveal);
         inp.addEventListener('blur', () => {
-            // On laisse le temps au focus de se poser sur la case suivante/précédente du même
-            // groupe (tabulation interne) avant de juger que l'utilisateur a quitté le PIN entier.
+            // Let focus land on the next box of the group before deciding the PIN was left.
             setTimeout(() => {
                 const stillInGroup = list.includes(document.activeElement);
                 const allEmpty = list.every(i => i.value === '');
@@ -1552,9 +1353,9 @@ function secretPinValue(inputs) {
     return list.map(inp => inp.value || '').join('');
 }
 
-// --- Sections d'une page migrée (classes gen-, main.css) ----------------------------------
-// Sous 768 px les titres de section se collent sous la navigation : le filet ne se pose que sur
-// le titre effectivement collé, d'où le calcul au défilement.
+// --- gen- page sections (main.css) ----------------------------------------------------------
+// Below 768 px section titles stick under the header: the rule line goes only on the one actually
+// stuck, hence the scroll computation.
 function bindGenSections(page) {
     const mq = window.matchMedia('(max-width: 767px)');
     let raf = 0;
@@ -1576,13 +1377,11 @@ function bindGenSections(page) {
     return sections;
 }
 
-// --- Onglets d'une page migrée (Général, Appareil, Connexion) -----------------------------
-// Mobile : l'onglet précédent/suivant n'apparaît en pied de page que si l'onglet affiché dépasse de l'écran.
-// Mobile : tous les onglets s'écrivent sur une ligne qui défile, au-dessus d'une barre segmentée
-// qui reste seule collée sous l'en-tête pendant le défilement (.is-min). Les onglets masqués
-// sortent de la barre.
+// --- gen- page tabs ---------------------------------------------------------------------------
+// Mobile: previous/next tab in the footer only when the tab is taller than the screen. Tabs sit on
+// one scrolling line above a segmented bar, which alone stays stuck while scrolling (.is-min).
 function genTabsVisible(strip) {
-    // Affichage réel : un onglet peut sortir par son attribut ou une classe (type de connexion).
+    // Computed display: a tab can be hidden by its attribute or by a class.
     return [...strip.querySelectorAll('.gen-tab')].filter(t => !t.hidden && getComputedStyle(t).display !== 'none');
 }
 function genTabsEdges(strip, names) {
@@ -1630,9 +1429,7 @@ function genTabsSync(strip) {
     }
     bar.innerHTML = tabs.map((t, i) => `<i data-i="${i}" class="${i === cur ? 'on' : ''}"></i>`).join('');
 }
-// Repli de la bande d'onglets dès qu'elle se colle sous l'en-tête (mobile ; ailleurs sans effet).
-// Calcul direct à chaque évènement : une ou deux bandes visibles au plus, et requestAnimationFrame
-// est suspendu dans un onglet en arrière-plan.
+// Computed on each event, not in requestAnimationFrame, which is paused in a background tab.
 window.addEventListener('scroll', () => {
     document.querySelectorAll('.gen-tabs').forEach(st => {
         if (!st.offsetParent) return;
@@ -1642,7 +1439,6 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 function bindGenTabs(ids) {
     const strip = get(ids.tabs), panels = get(ids.panels), pager = get(ids.pager);
-    // Un onglet masqué (page Connexion : selon le type choisi) sort de la navigation.
     const tabs = () => Array.from(strip.querySelectorAll('.gen-tab')).filter(t => !t.hidden);
     let current = 0;
     const update = () => {
@@ -1661,13 +1457,12 @@ function bindGenTabs(ids) {
     const show = (i) => {
         if (!tabs().some(t => parseInt(t.dataset.tab, 10) === i)) return false;
         current = i;
-        // Tous les onglets, masqués compris : un onglet masqué resté « selected » reparaîtrait
-        // sélectionné à côté du vrai (page Connexion, type choisi après coup).
+        // Hidden tabs included: one left "selected" would show up selected next to the real one.
         strip.querySelectorAll('.gen-tab').forEach(t => {
             const on = parseInt(t.dataset.tab, 10) === i;
             t.classList.toggle('selected', on);
             t.setAttribute('aria-selected', on ? 'true' : 'false');
-            // Bande défilante : on ne bouge qu'elle, jamais la page.
+            // Scroll the strip only, never the page.
             if (on && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = t.offsetLeft - strip.offsetLeft - (strip.clientWidth - t.offsetWidth) / 2;
         });
         panels.querySelectorAll(':scope > [data-tab]').forEach(p => { p.hidden = parseInt(p.dataset.tab, 10) !== i; });
@@ -1686,7 +1481,6 @@ function bindGenTabs(ids) {
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     }));
-    // La hauteur de l'onglet change au chargement, à l'affichage de la page, à la rotation.
     if (window.ResizeObserver) new ResizeObserver(update).observe(panels);
     window.addEventListener('resize', update);
     const select = (slug) => {
@@ -1708,8 +1502,7 @@ function genTabSlug(stripId, i) {
     return get(stripId)?.querySelector(`.gen-tab[data-tab="${i}"]`)?.dataset.slug || '';
 }
 
-// Grille gen- dont le JS masque des tuiles : nth-of-type (main.css) les compte quand même. On pose
-// .gen-span sur la dernière tuile visible quand leur nombre est impair, à la place de cette règle.
+// nth-of-type (main.css) also counts tiles hidden by JS: .gen-span replaces that rule here.
 function genGridSpan(grid) {
     grid.classList.add('js-span');
     const tiles = [...grid.children].filter(e => e.tagName === 'DIV');
@@ -1718,11 +1511,6 @@ function genGridSpan(grid) {
     if (vis.length % 2) vis[vis.length - 1].classList.add('gen-span');
 }
 
-// --- Coque des fenêtres de la page Général (classes genmod-, overlays.css) ---------------
-// Deux colonnes : à gauche ce que fait l'appareil (icône, titre, état courant), à droite ce
-// qu'on lui demande. Partagée par les fenêtres de la page : un seul gabarit en mémoire plutôt
-// que des chaînes jumelles.
-// `id` sert de préfixe aux parties que le JS réécrit ensuite : <id>State, <id>Chips, <id>Hint.
 function pinSafetyBlock(id) {
     return `<div class="pin-safety">
     <div class="genmod-note is-danger"><svg><use href="#svg-warning"></use></svg><div><b>${tr('PIN_SAFETY_TITLE')}</b><span>${tr('PIN_SAFETY_DESC')}</span></div></div>
@@ -1735,6 +1523,7 @@ function genModalState(keyLabel, value, note = '') {
     return `<span class="genmod-state-key">${keyLabel}</span>
     <span class="genmod-state-val">${value}${note ? `<small>${note}</small>` : ''}</span>`;
 }
+// genmod- window shell (overlays.css). `o.id` prefixes the parts rewritten later: <id>State, <id>Hint.
 function genModalShell(o) {
     const close = () => `<button type="button" class="genmod-close" data-genmod-close
     aria-label="${tr('BT_CLOSE')}"><svg><use href="#svg-closeOverlay"></use></svg></button>`;
@@ -1745,8 +1534,8 @@ function genModalShell(o) {
     <h2 class="genmod-side-title">${tr(o.titleKey)}</h2>
     <p class="genmod-side-desc">${tr(o.descKey)}</p>
     </div>
-    ${/* Placée ici et pas en fin de section : en tablette la grille l'attend en 3e colonne
-         de la 1re rangée, et l'état qui suit s'étale sur toute la largeur. */ ''}
+    ${/* Here and not at the end of the section: on tablet the grid expects it in column 3 of
+         row 1, and the state below spans the full width. */ ''}
     ${close()}
     <div class="genmod-state" id="${o.id}State">${genModalState(o.stateKey, o.stateValue, o.stateNote)}</div>
     ${o.sideExtra || ''}
@@ -1760,21 +1549,17 @@ function genModalShell(o) {
     </div>
     </div>`;
 }
-// Verrou en vol : la croix et les moyens d'import cessent de répondre. Appelée par
-// setOverlayLock / clearOverlayLock, donc tout chemin qui pose ou lève un verrou est couvert
-// sans avoir à y penser. Sans effet hors des fenêtres genmod-.
-// En-tête d'un Panneau (overlays.css) : pastille ronde des pages, titre et
-// description, croix grise. title/desc sont du HTML : échapper ce qui vient de l'utilisateur.
-// o : icon | media, obj, tone ('bad'…), title, desc, id (du titre), close, center (mobile), lead (avant la pastille).
+// Panel header (overlays.css). title/desc are HTML: escape user values.
+// o: icon | media, obj, tone ('bad'...), title, desc, id (of the title), close, center (mobile),
+// lead (before the badge).
 function panelHead(o) {
     const media = o.media === false ? '' : `<span class="hero-media${o.tone ? ' is-' + o.tone : ''}"${o.obj ? ` data-obj="${o.obj}"` : ''}>${o.media || `<svg><use href="#${o.icon}"></use></svg>`}</span>`;
     return `<div class="side-panel-head${o.center ? ' is-center' : o.media === false || o.tools || o.lead ? '' : ' is-row'}">${o.lead || ''}${media}
     <div class="side-panel-texts"><h2${o.id ? ` id="${o.id}"` : ''}>${o.title}</h2>${o.desc ? `<p class="side-panel-desc">${o.desc}</p>` : ''}</div>
     ${o.tools || ''}${o.close ? `<button type="button" class="genmod-close" close data-close aria-label="${escAttr(tr('BT_CLOSE'))}"><svg><use href="#svg-closeOverlay"></use></svg></button>` : ''}</div>`;
 }
-// Panneau hébergé par openSidePanel : fermé par la croix ou tout [data-close], un clic sur le
-// fond et Échap. « Détails » d'un hero : copie du bloc replié, ids retirés (la page garde les
-// siens, mis à jour en direct) ; un bouton du panneau le referme avant d'agir.
+// Copy of the hero's folded block, ids removed (the page keeps its live ones); any button in the
+// panel closes it before acting.
 function openHeroDetails(item) {
     const h = item.closest('.hero'), body = h.querySelector('.hero-fold-body').cloneNode(true);
     item.parentElement.classList.remove('show');
@@ -1805,6 +1590,7 @@ function openSidePanel(div) {
     div.classList.add('open');
     return close;
 }
+// Called by setOverlayLock/clearOverlayLock: close and import controls stop responding.
 function genModalBusy(div, busy) {
     if (!div || !div.querySelector('.genmod-window')) return;
     div.querySelectorAll('.genmod-close').forEach(b => { b.disabled = !!busy; });
@@ -1850,18 +1636,12 @@ document.addEventListener('click', () => {
     document.querySelectorAll('.overlayHeader-dropdown-menu.show').forEach(menu => menu.classList.remove('show'));
 });
 
-// Tooltip d'aide générique (icônes ?), unifié sur le design du tooltip uptime (.app-tooltip, cf.
-// main.css). UN SEUL élément partagé,
-// ajouté au <body> et positionné en JS en position:fixed -- les conteneurs qui hébergent ces
-// icônes (overlays scrollables type UploadFile-content, cartes overflow:hidden...) rogneraient
-// sinon la bulle dès qu'elle dépasse, ce qu'un simple survol CSS ancré comme .uptime-tooltip ne
-// permet pas d'éviter partout.
-//
-// Contrat des déclencheurs (délégation sur [data-tooltip-text] / [data-tooltip-tr]) :
-//   - data-tooltip-text="<html>"      contenu déjà résolu (ex: composé dynamiquement en JS)
-//   - data-tooltip-tr="CLE1,CLE2"     une ou plusieurs clés tr(), jointes par un saut de ligne
-//   - data-tooltip-title="<texte>"    titre déjà résolu (optionnel)
-//   - data-tooltip-title-tr="CLE"     clé tr() pour le titre (optionnel)
+// Help tooltip: one shared position:fixed element on <body>, since the containers of the icons
+// clip their overflow. Triggers:
+//   - data-tooltip-text="<html>"      already resolved content
+//   - data-tooltip-tr="KEY1,KEY2"     tr() keys, joined by a blank line
+//   - data-tooltip-title / data-tooltip-title-tr   optional title
+//   - data-tooltip-href / data-tooltip-href-tr / data-tooltip-href-label   optional link
 let appTooltipHideTimer = null;
 let appTooltipTrigger = null;
 function getAppTooltipEl() {
@@ -1871,7 +1651,7 @@ function getAppTooltipEl() {
         pop.id = 'appTooltipPortal';
         pop.className = 'app-tooltip app-tooltip-portal';
         pop.innerHTML = '<div class="app-tooltip-title"></div><div class="app-tooltip-body"></div>';
-        // Passer du déclencheur à la bulle (petit espace entre les deux) ne doit pas la refermer.
+        // Moving from the trigger to the bubble must not close it.
         pop.addEventListener('mouseenter', () => {
             if (appTooltipHideTimer) { clearTimeout(appTooltipHideTimer); appTooltipHideTimer = null; }
         });
@@ -1908,7 +1688,6 @@ function showAppTooltip(triggerEl) {
     pop.classList.add('open');
     appTooltipTrigger = triggerEl;
 
-    // Positionné sous l'icône par défaut ; bascule au-dessus si pas de place en bas de fenêtre.
     const rect = triggerEl.getBoundingClientRect();
     const popRect = pop.getBoundingClientRect();
     const margin = 8;
@@ -1937,13 +1716,9 @@ function bindAppTooltips() {
         if (!el || el.contains(e.relatedTarget)) return;
         appTooltipHideTimer = setTimeout(hideAppTooltip, 150);
     });
-    // Phase bulle -- volontairement PAS de phase de
-    // capture ici : un stopPropagation posé en capture au niveau document interceptait TOUT clic
-    // de la page avant même qu'il n'atteigne sa cible, y compris ceux visant la fermeture au clic
-    // extérieur des overlays (.inst-overlay/.modal-overlay, cf. shOverlay/closeOverlay plus haut),
-    // provoquant leur fermeture/réouverture intempestive. Le seul cas d'icône imbriquée dans un
-    // élément cliquable (bouton "Signaler un bug" en page Firmware) est géré localement par un
-    // stopPropagation posé DIRECTEMENT sur ce déclencheur (cf. index.html), pas ici.
+    // Bubble phase on purpose: in capture phase, a stopPropagation here would swallow the
+    // backdrop clicks that close overlays. A trigger nested in a clickable element stops
+    // propagation on itself (index.html).
     document.addEventListener('click', (e) => {
         const el = e.target.closest('[data-tooltip-text], [data-tooltip-tr]');
         if (!el) {
@@ -1954,7 +1729,7 @@ function bindAppTooltips() {
         else showAppTooltip(el);
     });
 }
-// trOr : ce bandeau peut s'afficher pendant un git.lockFS, quand /lang ne répond plus (cf. trOr).
+// trOr: this banner can show during git.lockFS, when /lang does not answer.
 let tLostCount = null;
 function showSocketLost(ms) {
     clearInterval(tLostCount);
@@ -1997,19 +1772,14 @@ async function init() {
 
     bindNavigation();
     bindAppTooltips();
-    // Restaure la route depuis le hash de l'URL au chargement (deep-link direct ou F5) ; par
-    // défaut le Dashboard si absent/inconnu. replaceState (réécriture manuelle ci-dessous) pour
-    // ne pas ajouter une entrée d'historique superflue au tout premier chargement.
+    // replaceState: no extra history entry on first load.
     const initialRoute = _parseRoute(location.hash);
     const resolvedSlug = activateGrpid(initialRoute.grpid, { updateHash: false, editor: initialRoute.editor, tab: initialRoute.tab });
     if (location.hash.slice(1) !== resolvedSlug) {
         history.replaceState(null, '', location.pathname + location.search + '#' + resolvedSlug);
     }
 
-    // En sécurité complète, le préchargement initial (socket.onopen) saute général/somfy/réseau/MQTT
-    // tant que l'utilisateur n'est pas authentifié (le serveur les protège désormais). On les
-    // recharge donc dès qu'une connexion réussit, sinon le dashboard et les réglages resteraient
-    // vides après un login sans rechargement de page.
+    // socket.onopen skips protected data before login: load it once a login succeeds.
     get('divContainer').addEventListener('afterlogin', (evt) => {
         if (!evt.detail || !evt.detail.authenticated || !sockIsOpen) return;
         (async () => {

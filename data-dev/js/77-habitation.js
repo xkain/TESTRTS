@@ -2,10 +2,10 @@
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 // =====================================================================
-// SECTION : HABITATION (pièces, groupes et équipements sur une seule page)
+// SECTION: HOME (rooms, groups and devices on a single page)
 // =====================================================================
-// Occupe #divRoomListContainer. Les fiches restent dans les pages Équipements et Groupes, qui ne
-// sont plus dans la navigation : #shades et #groups sans fiche ramènent ici (cf. _activateGrpid).
+// Fills #divRoomListContainer. The sheets stay in the Devices and Groups pages, which are not in
+// the navigation: #shades and #groups without a sheet lead back here (see _activateGrpid).
 const habitation = {
     q: '', todo: false, empty: false, kind: 'all', open: {}, keepKind: false, arrived: false,
 
@@ -19,14 +19,14 @@ const habitation = {
             if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); e.target.click(); }
         });
     },
-    // Arrivée par #shades / #groups : la liste à plat de cette nature, sauf au retour d'une fiche
-    // ouverte d'ici, où l'on retrouve le filtre qu'on avait.
+    // Arriving through #shades / #groups: the flat list of that kind, except when coming back from a
+    // sheet opened from here, where the previous filter is restored.
     arrive(grpid) {
         if (!this.keepKind) this.kind = grpid === 'divSomfyGroups' ? 'group' : 'shade';
         this.keepKind = false;
         this.arrived = true;
     },
-    // Filtre lu dans l'adresse (#home/devices), sauf juste après arrive(), qui l'a déjà posé.
+    // Filter read from the URL (#home/devices), except right after arrive(), which already set it.
     select(slug) {
         if (this.arrived) this.arrived = false;
         else this.kind = { rooms: 'room', groups: 'group', devices: 'shade' }[slug] || 'all';
@@ -41,8 +41,8 @@ const habitation = {
         const todo = (s) => typeof shadeSetup !== 'undefined' && shadeSetup.missingSteps(s) > 0;
         const buckets = rooms.map(r => ({ kind: 'room', id: r.roomId, name: r.name, groups: groups.filter(g => g.roomId === r.roomId).sort(ord), shades: shades.filter(s => s.roomId === r.roomId).sort(ord) }));
         const og = groups.filter(g => !known(g.roomId)).sort(ord), os = shades.filter(s => !known(s.roomId)).sort(ord);
-        // Groupes sans pièce : souvent des commandes de toute la maison, en tête. Équipements sans
-        // pièce : à ranger, en fin.
+        // Groups without a room: often whole-house controls, first. Devices without a room: to be
+        // sorted, last.
         if (og.length) buckets.unshift({ kind: 'house', id: 'house', name: tr('DASH_HOUSE_ALL'), groups: og, shades: [] });
         if (os.length) buckets.push({ kind: 'loose', id: 'loose', name: tr('HAB_LOOSE'), groups: [], shades: os });
         const free = { shade: Math.max(0, somfy.maxShades - 2 - shades.length), group: Math.max(0, somfy.maxGroups - 2 - groups.length), room: Math.max(0, somfy.maxRooms - 2 - rooms.length) };
@@ -85,7 +85,7 @@ const habitation = {
             const [cat, icon, key] = { room: ['piece', 'svg-navRoom', 'BT_ADD_ROOM'], group: ['groupe', 'svg-group', 'BT_ADD_GROUP'], shade: ['equipement', 'svg-indicShutter', 'BT_ADD_DEVICE'] }[kind];
             return `<div class="hab-adds-btn" role="button" tabindex="0" data-new="${kind}" style="--c: var(--cat-${cat})"${m.free[kind] ? '' : ' aria-disabled="true"'}><svg><use href="#${icon}"></use></svg><span>${tr(key)}</span></div>`;
         };
-        // Filtre de nature : l'équivalent des anciennes pages dédiées, à plat et de A à Z.
+        // Kind filter: a flat A-to-Z list of that kind.
         if (this.kind !== 'all') {
             const az = (a, b) => (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base', numeric: true });
             let rows = '';
@@ -121,20 +121,20 @@ const habitation = {
             + (this.kind === 'all' && m.rooms.length ? `<span role="button" tabindex="0" class="hab-link" data-unfold="${anyOpen ? 0 : 1}">${tr(anyOpen ? 'HAB_FOLD_ALL' : 'HAB_UNFOLD_ALL')}</span>` : '');
     },
 
-    // ---------- Lignes ----------
+    // ---------- Rows ----------
     node(kind, id, name, icon, meta, opts = {}) {
         return `<div class="hab-node${meta ? '' : ' is-single'}" role="button" tabindex="0" data-kind="${kind}" data-open="${kind}:${id}"${opts.attr || ''}>
             <span class="hab-node-icon"${opts.cat ? ` style="--c: var(--cat-${opts.cat})"` : ''}><svg><use href="#${icon}"></use></svg>${opts.dot ? '<i class="hab-dot"></i>' : ''}</span>
             <span class="hab-node-text"><b>${escHtml(name)}</b>${meta ? `<small${opts.pills ? ' class="is-pills"' : ''}>${meta}</small>` : ''}</span>
             <svg class="hab-node-go"><use href="#svg-arrowRight"></use></svg></div>`;
     },
-    // La pièce n'est dite que là où aucune section ne la dit (sec = -1 : liste à plat).
+    // The room is shown only where no section already says it (sec = -1: flat list).
     shadeRow(s, sec, m) {
         const todo = m.todo(s);
         const where = sec === s.roomId ? '' : this.roomName(s.roomId) ? escHtml(this.roomName(s.roomId)) : sec === -1 ? tr('HAB_LOOSE_ONE') : '';
         return this.node('shade', s.shadeId, s.name, this.icon(s), [where, todo ? `<em class="hab-todo">${tr('LIST_FILTER_TODO')}</em>` : ''].filter(Boolean).join(' · '), { dot: todo });
     },
-    // Un groupe nomme ce qu'il commande, en pastilles : toucher l'une montre l'équipement.
+    // A group names what it controls, as pills: tapping one reveals the device.
     groupRow(g, sec) {
         const ms = this.members(g);
         const where = sec === -1 ? `<span class="hab-gp-text">${escHtml(this.roomName(g.roomId) || tr('DASH_HOUSE_ALL'))} ·</span>` : '';
@@ -225,8 +225,8 @@ const habitation = {
         const fold = t.closest('[data-fold]');
         if (fold) { const id = fold.dataset.fold; this.open[id] = !(this.open[id] === true); return this.render(); }
     },
-    // Montrer un équipement depuis la pastille d'un groupe : déplier sa pièce, l'amener à l'écran et le
-    // faire clignoter ; s'il a fallu défiler, une pastille flottante ramène au groupe.
+    // Reveal a device from a group's pill: unfold its room, scroll it into view and make it blink;
+    // if scrolling was needed, a floating pill leads back to the group.
     findShade(sid, gid) {
         const s = (somfy.shades || []).find(x => x.shadeId === sid);
         if (!s) return;

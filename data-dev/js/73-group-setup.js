@@ -15,10 +15,10 @@ class GroupSetup {
         if (typeof cb === 'function') cb();
     }
 
-    // ---------- Assistant de création : 4 étapes dans la coque wiz- (overlays.css) ----------
-    // Nom et pièce → équipements → liaison un par un → options. Le groupe est créé en quittant
-    // l'étape 2 : la liaison a besoin de son adresse. Les étapes de liaison réutilisent
-    // openMemory / holdStart / confirmLink du mode « une tâche » (fiche du groupe).
+    // ---------- Creation wizard: 4 steps in the wiz- shell (overlays.css) ----------
+    // Name and room → devices → linking one by one → options. The group is created when leaving
+    // step 2: linking needs its address. The linking steps reuse openMemory / holdStart /
+    // confirmLink from the single-task mode (group sheet).
     open(opts = {}) {
         if (somfy.groups?.length >= 14) return ui.errorMessage(get('divSomfySettings'), tr('ERR_GROUP_LIMIT_REACHED'));
         getJSONSync('/getNextGroup', (err, next) => {
@@ -48,7 +48,7 @@ class GroupSetup {
         div.onclick = (e) => { if (e.target.closest('[data-wiz-close]')) this.close(); };
         shOverlay(div);
     }
-    // keepMain : appelé pendant la frappe du nom, on ne redessine que la colonne et le pied.
+    // keepMain: called while the name is being typed, only the column and the footer are redrawn.
     renderWiz(keepMain) {
         if (this.w.mode) return this.renderLink();
         const c = this.c, s = this.s, step = this.w.step, name = c.name.trim();
@@ -65,7 +65,7 @@ class GroupSetup {
         this.$('.wiz-steps').innerHTML = bar.steps;
         this.$('.wiz-pbar').innerHTML = bar.bar;
         this.$('.wiz-now').textContent = bar.now;
-        // Guidé / expert : sur la liaison seulement, menu ⋮ au coin de la colonne (à gauche de la croix).
+        // Guided / expert: on linking only, ⋮ menu in the column corner (left of the close button).
         const expert = pairMode.expert();
         this.$('.wiz-side-head .pair-mode-menu')?.remove();
         this.$('.pair-mode-badge')?.remove();
@@ -75,7 +75,7 @@ class GroupSetup {
         }
         this.$('.wiz-sum-text b').textContent = name || tr('GSETUP_W_NEW');
         this.$('.wiz-sum-text span').textContent = tr('GSETUP_W_COUNT').replace('{N}', n);
-        // Le rang de l'étape est dans la colonne : le surtitre ne porte que ce qu'elle ne dit pas.
+        // The step number is in the column: the kicker only carries what the column does not say.
         const head = (title, extra = '') => `<div class="wiz-head">${extra ? `<div class="wiz-kick">${extra}</div>` : ''}<h2 class="wiz-h">${title}</h2></div>`;
         const main = keepMain ? document.createElement('section') : this.$('.wiz-main');
         let ok = true, hint = '';
@@ -117,9 +117,8 @@ class GroupSetup {
             }).join('')}</div>`;
             if (T) {
                 const nm = escHtml(T.name), memOk = T.sub === 'grp' || T.sub === 'grpq';
-                // Oui / Non neutres : aucun des deux ne doit paraître déjà choisi.
                 const memBody = this.memBody(T, nm, 'GSETUP_MEM_DESC'), grpBody = this.pairBody(T, nm, false, memOk);
-                // Expert : les boutons de la v2 pour l'équipement courant ; le dernier le lie et passe au suivant.
+                // Expert: plain buttons for the current device; the last one links it and moves to the next.
                 const xBody = `<div class="gen-tile"><div class="pair-mode-col">
                     <button type="button" class="gen-btn" onclick="groupSetup.xMem()">${tr('GSETUP_MEM_BTN')}</button>
                     <button type="button" class="gen-btn" onmousedown="groupSetup.holdStart(event)" ontouchstart="event.preventDefault(); groupSetup.holdStart()" onmouseup="groupSetup.holdEnd(event)" ontouchend="groupSetup.holdEnd()">${tr('PAIR_X_GRP_PROG')}</button>
@@ -137,8 +136,8 @@ class GroupSetup {
         } else {
             const all = links.every(T => T.state === 'done'), gname = escHtml(s.group.name);
             const seg = (k, opts) => `<span class="gen-seg">${opts.map(([v, l]) => `<button type="button" class="wiz-opt${s[k] === v ? ' on' : ''}" aria-pressed="${s[k] === v}" onclick="groupSetup.opt('${k}','${v}')">${tr(l)}</button>`).join('')}</span>`;
-            // Normale = 1 répétition (valeur d'usine), Renforcée = 3 ; le nombre exact reste à portée,
-            // replié, pour qui sait ce qu'il veut. Dans le doute, on conseille de ne rien toucher.
+            // Normal = 1 repeat (factory value), Reinforced = 3; the exact count stays within reach, folded,
+            // for those who know what they want. When in doubt, the advice is to leave it alone.
             const reach = `<span class="gen-seg"><button type="button" class="wiz-opt${s.rep <= 1 ? ' on' : ''}" aria-pressed="${s.rep <= 1}" onclick="groupSetup.setRep(1)">${tr('SETUP_REACH_NORMAL')}</button><button type="button" class="wiz-opt${s.rep > 1 ? ' on' : ''}" aria-pressed="${s.rep > 1}" onclick="groupSetup.setRep(3)">${tr('SETUP_REACH_STRONG')}</button></span>
                 <p class="gen-tile-desc">${tr('SETUP_REACH_HINT')}</p>
                 <details class="wiz-adv"${s.rep === 1 || s.rep === 3 ? '' : ' open'}><summary>${tr('SETUP_REACH_CUSTOM')}</summary>
@@ -156,7 +155,7 @@ class GroupSetup {
         const created = !!s;
         if (!keepMain) wizScrollTop(this.w, main, `${step}:${s ? s.cur : ''}`);
         const btn = (cls, attrs, key) => `<button type="button" class="gen-btn${cls}" ${attrs}>${tr(key)}</button>`;
-        // Retour à gauche ; à droite, la sortie juste avant l'action principale, là où on la cherche.
+        // Back on the left; on the right, the exit just before the main action, where users look for it.
         this.$('.wiz-foot').innerHTML = `${step === 1 ? btn('', 'onclick="groupSetup.wizStep(0)"', 'BT_GO_BACK') : ''}
             <span class="wiz-foot-gap"></span><span class="wiz-foot-hint">${escHtml(hint)}</span>
             ${step === 2 && s.tasks[s.cur] ? btn(' wiz-skip', 'onclick="groupSetup.skip()"', 'SETUP_SKIP') : ''}
@@ -214,7 +213,7 @@ class GroupSetup {
         });
     }
 
-    // Oui / Non neutres : aucun des deux ne doit paraître déjà choisi.
+    // Neutral Yes / No: neither must look already chosen.
     memBody(T, nm, descKey) {
         if (T.sub === 'memwait') return `<p class="gen-tile-desc">${tr(descKey)}</p><div class="gen-btn-row"><button type="button" class="gen-btn gen-btn-primary wiz-busy" aria-disabled="true"><span class="wiz-spin"></span>${tr('GSETUP_MEM_SENDING')}</button></div>`;
         if (T.sub === 'mem') return `<p class="gen-tile-desc">${tr(descKey)}</p><div class="gen-btn-row"><button type="button" class="gen-btn gen-btn-primary" onclick="groupSetup.openMemory()">${tr('GSETUP_MEM_BTN')}</button></div>`;
@@ -222,7 +221,7 @@ class GroupSetup {
         if (T.sub === 'memno') return `<p class="wiz-warn">${this.t('GSETUP_MEM_NO', { name: nm })}</p><div class="gen-btn-row"><button type="button" class="gen-btn" onclick="groupSetup.sub('mem')">${tr('BT_RETRY')}</button><button type="button" class="gen-btn" onclick="groupSetup.sub('grp')">${tr('GSETUP_MEM_OTHER')}</button></div>`;
         return `<p class="wiz-ok"><svg><use href="#svg-check"></use></svg>${tr('GSETUP_MEM_OK')}</p>`;
     }
-    // Appairage : appui long maintenu ; retrait : un appui court suffit.
+    // Pairing: long press held; removal: a short press is enough.
     pairBody(T, nm, un, memOk) {
         if (T.state === 'done') return `<p class="wiz-ok"><svg><use href="#svg-check"></use></svg>${this.t(un ? 'GSETUP_L_UNDONE' : 'GSETUP_L_DONE', { name: nm })}</p>`;
         if (T.sub === 'grpq') return `<p class="wiz-q">${this.t('GSETUP_GRP_Q', { name: nm })}</p><div class="gen-btn-row"><button type="button" class="gen-btn" onclick="groupSetup.sub('grp')">${tr('SETUP_RETRY_NO')}</button><button type="button" class="gen-btn" onclick="groupSetup.confirmLink()">${tr(un ? 'GSETUP_UNGRP_YES' : 'GSETUP_GRP_YES')}</button></div>`;
@@ -230,7 +229,7 @@ class GroupSetup {
         return `<p class="gen-tile-desc">${tr('GSETUP_GRP_DESC')}</p><div class="gen-btn-row"><button type="button" id="btnGsetupHold" class="gen-btn gen-btn-primary"${memOk ? '' : ' disabled'} onmousedown="groupSetup.holdStart(event)" ontouchstart="event.preventDefault(); groupSetup.holdStart()" onmouseup="groupSetup.holdEnd(event)" ontouchend="groupSetup.holdEnd()">${tr('GSETUP_GRP_BTN')}</button></div>`;
     }
 
-    // ---------- Associer / retirer depuis la fiche du groupe : même coque, 3 ou 2 étapes ----------
+    // ---------- Link / unlink from the group sheet: same shell, 3 or 2 steps ----------
     startLink(mode, group, tasks) {
         this.c = null;
         this.s = { group, tasks, cur: 0, changed: false, onDone: () => somfy.openEditGroup(group.groupId) };
@@ -309,8 +308,8 @@ class GroupSetup {
             ${btn(' wiz-quit', 'data-wiz-close', 'BT_CANCEL')}
             ${btn(' gen-btn-primary', `onclick="groupSetup.linkNext()"${ok ? '' : ' disabled'}`, last ? 'SETUP_FINISH' : 'BT_CONTINUE')}`;
     }
-    // Mode expert : les boutons de la v2, sans question. Seul le second va-et-vient renseigne
-    // sur le moteur, d'où un bouton qui l'enregistre plutôt qu'un « réussi ».
+    // Expert mode: plain buttons, no question. Only the second jog tells anything about the motor,
+    // hence a button that records it rather than a "succeeded".
     renderLinkExpert() {
         const w = this.w, s = this.s, un = w.mode === 'unlink';
         if (!un && w.pick === null) w.pick = this.avail[0].shadeId;
@@ -341,7 +340,7 @@ class GroupSetup {
     }
     xMem() {
         const sh = this.xShade();
-        // 40 répétitions : 5 à 8 s sans réponse, on l'affiche tout de suite pour ne pas reprendre l'appui.
+        // 40 repeats: 5 to 8 s without feedback, so show it at once to avoid a second press.
         this.xStatus(tr('GSETUP_MEM_SENDING'), true);
         putJSONSync('/shadeCommand', { shadeId: sh.shadeId, command: 'prog', repeat: 40 }, (err) => {
             if (err) { this.xStatus(''); return ui.serviceError(err); }
@@ -382,7 +381,7 @@ class GroupSetup {
     sub(v) { this.s.tasks[this.s.cur].sub = v; this.renderWiz(); }
     task() { return this.s.tasks[this.s.cur]; }
 
-    // L'appui long dure 2 à 4 s avant la réponse : on l'affiche tout de suite, sinon on reclique.
+    // The long press lasts 2 to 4 s before the response: show it at once, otherwise users click again.
     openMemory() {
         this.sub('memwait');
         putJSONSync('/shadeCommand', { shadeId: this.task().shadeId, command: 'prog', repeat: 40 }, (err) => {
@@ -421,7 +420,7 @@ class GroupSetup {
     done(note) { const T = this.task(); T.state = 'done'; T.note = note; this.s.cur++; this.renderWiz(); }
     skip() { this.task().state = 'skipped'; this.s.cur++; this.renderWiz(); }
     closeDone() { if (this.div) closeOverlay(this.div); }
-    // Fiche groupe : tuiles des pages-listes, la tuile d'ajout en premier.
+    // Group sheet: list-page tiles, the add tile first.
     renderMembers(group) {
         const list = get('divGroupMembers');
         if (!list) return;

@@ -6,7 +6,7 @@ class Wifi {
     ethBoardTypes = [];
     ethClockModes = [];
     ethPhyTypes = [];
-    // Sur le point d'accès, aucun type de connexion n'est présélectionné : l'utilisateur choisit.
+    // On the access point (or with no valid saved connType) no connection type is preselected.
     _pending = false;
 
     init() {
@@ -49,12 +49,11 @@ class Wifi {
         }
         this.loadETHDropdown(get('selETHAddress'), addr);
 
-        // Cinq clics sur le nom affiché en tête révèlent la carte Ethernet sur BOX-ETH (cf. main.css).
-        // Même classe `show-expert-gpio` que les broches de la radio ; l'onglet Ethernet en dépend,
-        // d'où le nouveau rendu.
+        // Five clicks on the hero name reveal the Ethernet board on BOX-ETH (main.css). Same
+        // `show-expert-gpio` class as the radio pins; the Ethernet tab depends on it, hence the re-render.
         initMultiClickToggle('#netHeroName', () => {
             document.body.classList.add('show-expert-gpio');
-            ui.toast("Mode avancé débloqué.");
+            ui.toast(tr('MSG_ADVANCED_UNLOCKED'));
             this.useEthernetClicked();
         }, 5);
 
@@ -142,16 +141,12 @@ class Wifi {
             inputEl.type = 'number';
             inputEl.value = 0;
             inputEl.dispatchEvent(new Event('change', { bubbles: true }));
-            this.togglePowerIcon(false); // Mode numérique -> Icône ON
+            this.togglePowerIcon(false);
             return;
         }
 
-        // pinMaps (par variante de puce -- S2/S3/C3 ont un nombre de GPIO différent de l'ESP32
-        // d'origine) est une donnée de la classe Somfy (cf. 70-somfy.js), jamais dupliquée ici :
-        // `this.pinMaps` sur `wifi` n'a jamais existé, ce qui retombait silencieusement sur le
-        // repli { maxPins: 39 } pour TOUTE puce -- trop restrictif sur S2/S3 (46/48 broches
-        // réelles, le +/- refusait d'aller au-delà de 39) et trop permissif sur C3 (21 broches
-        // réelles, le +/- laissait monter jusqu'à 39, vers des GPIO qui n'existent pas).
+        // pinMaps (GPIO count per chip variant) belongs to Somfy (70-somfy.js); do not duplicate it
+        // here: a missing table silently falls back to 39 pins for every chip.
         const newValue = stepDeviceGpio(pinKey, direction, 'ETH', 'selETHBoardType', val => val === 0, (typeof somfy !== 'undefined' && somfy.pinMaps) || [{ name: '', maxPins: 39 }]);
 
         if (newValue === undefined) return;
@@ -181,10 +176,10 @@ class Wifi {
         inputPwr.dispatchEvent(new Event('change', { bubbles: true }));
         inputPwr.type = 'text';
         inputPwr.value = 'None';
-        this.togglePowerIcon(true); // Mode None -> Icône OFF
+        this.togglePowerIcon(true);
     }
     // =====================================================================
-    // SECTION : PAGE CONNEXION (onglets suivant le type, résumé, barre d'enregistrement)
+    // NETWORK PAGE (tabs by connection type, summary, save bar)
     // =====================================================================
     _bindNetPage() {
         const page = get('divNetAdapter');
@@ -195,10 +190,10 @@ class Wifi {
             const row = e.target.closest('.net-sum-row');
             if (row) this._goTab(parseInt(row.dataset.tab, 10));
         });
-        // Différé d'un tour : _markDirty (watchDirty) passe après cet écouteur.
+        // Deferred one tick: _markDirty (watchDirty) runs after this listener.
         ['input', 'change'].forEach(evt => page.addEventListener(evt, () => setTimeout(() => this.updateDirtyCount(), 0)));
         this._saveBar = new SaveBar(page, { onSave: () => this.savePage(), onRevert: () => this.revertPage() });
-        // Un réseau choisi remplit le nom et passe la main au mot de passe ; « réseau caché » vide le nom.
+        // Empty name = hidden network: focus stays on the SSID field.
         this._near = new WifiNear('netNear', {
             picked: () => (get('fldSsid').value || '').trim(),
             onPick: (name) => {
@@ -222,7 +217,7 @@ class Wifi {
             this.updateDirtyCount();
         });
     }
-    // Remet à l'écran l'état enregistré : au chargement, après un enregistrement et sur « Annuler ».
+    // Shows the saved state: on load, after a save and on Cancel.
     _applySettings() {
         const s = this._settings, pnl = get('divNetAdapter');
         const ct = parseInt(s.connType, 10);
@@ -240,7 +235,7 @@ class Wifi {
             this.togglePowerIcon(isNone);
         }
         this._ipData = s.ip || { dhcp: true, ip: '', subnet: '', gateway: '', dns1: '', dns2: '' };
-        // Le serveur ne renvoie jamais les secrets, seulement s'ils sont définis.
+        // The server never returns secrets, only whether they are set.
         this._hasApPassword = !!(s.wifi && s.wifi.hasApPassword);
         this._hasPassphrase = !!(s.wifi && s.wifi.hasPassphrase);
         resetSecretField(get('fldPassphrase'), this._hasPassphrase);
@@ -255,13 +250,10 @@ class Wifi {
         this.useEthernetClicked();
         this._renderHero();
     }
-    // Pose le type de connexion sur l'en-tête : libellé du badge Wi-Fi/AP, badge allumé parmi
-    // WIFI/LAN/POE, et indicateur réseau mobile. Séparé de updateStatusBadge() parce que ce dernier
-    // ne s'alimente que de /networksettings, route protégée par l'authentification : sous PIN,
-    // l'en-tête -- qui reste affiché, il vit hors de #divAuthenticated -- n'allumait aucun badge
-    // tant que l'utilisateur n'était pas connecté. Security.loadContext() appelle donc ceci avec
-    // ctx.netType, que /loginContext sert publiquement (cf. WebAuth::handleLoginContext).
-    // type attendu : "hotspot" | "wifi" | "lan" | "poe".
+    // Kept apart from updateStatusBadge(), which needs the authenticated /networksettings: the
+    // header stays visible behind the PIN, so Security.loadContext() calls this with ctx.netType
+    // from the public /loginContext (WebAuth::handleLoginContext).
+    // type: "hotspot" | "wifi" | "lan" | "poe".
     applyNetType(type) {
         const isAP = type === 'hotspot';
         const wifiBadge = document.getElementById('wifiBadge');
@@ -270,14 +262,12 @@ class Wifi {
             wifiBadge.setAttribute('data-conn', isAP ? 'hotspot' : 'wifi');
             wifiBadge.setAttribute('title', tr(isAP ? 'TOPBAR_TOOLTIP_AP' : 'TOPBAR_TOOLTIP_WIFI'));
         }
-        // Le MODE actif ne change qu'ici ; l'ÉTAT du lien, lui, arrive par les évènements socket
-        // (cf. updateMobileNetStatus).
+        // The active MODE only changes here; the link STATE comes from socket events.
         this._netType = type;
         this.updateMobileNetStatus();
     }
-    // Recalcule le MODE actif depuis les réglages (connType + profil Ethernet) une fois
-    // /networksettings lisible. Même règle de départage lan/poe que WebAuth::handleLoginContext,
-    // pour que les deux sources désignent le même badge et qu'il ne saute pas à la connexion.
+    // Same lan/poe rule as WebAuth::handleLoginContext, so both sources pick the same badge and
+    // it does not jump at login.
     updateStatusBadge(settings) {
         let activeType = "wifi";
 
@@ -297,10 +287,8 @@ class Wifi {
         }
         this.applyNetType(activeType);
     }
-    // Indicateur réseau de l'en-tête mobile. Deux sources distinctes, volontairement : le mode
-    // détermine l'icône, l'état du lien détermine la couleur de la pastille. Les deux
-    // procWifiStrength()/procEthernet() sont aussi ce que socket.onclose force à "déconnecté", donc
-    // une perte de connexion allume le rouge sans traitement supplémentaire.
+    // The mode sets the icon, the link state sets the dot colour. socket.onclose forces
+    // procWifiStrength()/procEthernet() to "disconnected", so a lost connection turns it red.
     updateMobileNetStatus() {
         if (typeof somfy !== 'undefined') somfy.updateWelcomeSteps();
         const use = get('mobileNetIcon'), dot = get('mobileNetDot'), wrap = get('mobileNetStatus');
@@ -311,8 +299,7 @@ class Wifi {
             opt.classList.toggle('active', opt.getAttribute('data-conn') === live);
         });
         const ICONS = { hotspot: '#svg-hotspot', wifi: '#svg-wifi', lan: '#svg-ethernet', poe: '#svg-ethernet0' };
-        // Le hotspot est monté par l'appareil lui-même : il n'y a pas de lien distant à perdre,
-        // donc jamais d'état "déconnecté" à signaler pour ce mode.
+        // The device hosts the hotspot itself: there is no remote link to lose.
         const up = (live === 'hotspot') ? true
                  : (live === 'wifi') ? !!this._wifiLinkUp
                  : !!this._ethLinkUp;
@@ -330,9 +317,8 @@ class Wifi {
             wrap.setAttribute('title', `${label} — ${tr(up ? 'NET_STATUS_UP' : 'NET_STATUS_DOWN')}`);
         }
     }
-    // Micro-bandeau sous l'en-tête mobile : rien quand tout va bien. Une liaison perdue avec le
-    // téléphone a déjà son écran (« Connexion à l'appareil… ») ; on ne signale ici que ce qui
-    // reste joignable mais fragile. -80 dBm : en dessous, les trames radio relayées se perdent.
+    // Only what is still reachable but fragile: a lost link already has its own screen.
+    // Below -80 dBm relayed radio frames get lost.
     netBannerState(type) {
         const s = this._settings || {}, saved = (s.wifi && s.wifi.ssid) || '';
         if (type === 'hotspot') return saved
@@ -353,7 +339,7 @@ class Wifi {
     }
     updateNetBanner(type) {
         const st = this.netBannerState(type);
-        // Carte d'état et tuile Réseau du Menu : même calcul que le micro-bandeau.
+        // State card and menu Network tile use the same computation as the banner.
         const label = this.netLabel(type);
         const card = get('setStateTile');
         if (card) {
@@ -382,8 +368,6 @@ class Wifi {
         b.querySelector('.net-banner-icon use').setAttribute('href', '#svg-' + st.icon);
         b.querySelector('.net-banner-text').textContent = st.text;
     }
-    // Fiche d'état (tuile d'état de Réglages) : ce que l'en-tête ne montre plus. Tout est déjà
-    // dans la page ; l'adresse est celle par laquelle le téléphone joint l'appareil.
     _onWifi(type) {
         return this._wifiLinkUp && type !== 'hotspot' && type !== 'poe' && this.netLabel(type) !== tr('CONNEXION_ETHERNET');
     }
@@ -418,7 +402,7 @@ class Wifi {
     onBannerClick() {
         if (this._bannerGo) confirmDiscardChanges(() => activateGrpid('divNetAdapter'));
     }
-    // mode : 1 Wi-Fi, 2 Ethernet, 3 Ethernet + Wi-Fi de secours (= connType).
+    // mode: 1 Wi-Fi, 2 Ethernet, 3 Ethernet + Wi-Fi fallback (= connType).
     pickConnType(mode) {
         this._pending = false;
         get('cbHardwired').checked = mode >= 2;
@@ -434,14 +418,12 @@ class Wifi {
         const ct = parseInt(this._settings && this._settings.connType, 10);
         return ct >= 1 && ct <= 3 ? ct : 0;
     }
-    // Sur un boîtier, la carte Ethernet est figée : sans le mode avancé, l'onglet n'aurait rien
-    // à montrer.
+    // On a BOX the Ethernet board is fixed: without the advanced mode the tab has nothing to show.
     _ethEditable() {
         const profile = (get('divContainer') && get('divContainer').getAttribute('data-hardwareprofile')) || '';
         return !profile.startsWith('BOX') || document.body.classList.contains('show-expert-gpio');
     }
-    // Onglets et tuiles suivent le type choisi, avant même l'enregistrement. L'assistant de première
-    // connexion l'appelle aussi, après avoir posé les vraies cases.
+    // Also called by the first-connection wizard after it sets the real checkboxes.
     useEthernetClicked() {
         const m = this._mode(), usesWifi = m === 1 || m === 3, usesEth = m >= 2 && this._ethEditable();
         const active = this.isHotspot ? 0 : this._savedMode();
@@ -484,7 +466,7 @@ class Wifi {
         det.hidden = !det.hidden;
         this._renderEth();
     }
-    // Libellés venus des listes de cartes et de puces : aucune saisie libre.
+    // Board and chip labels come from fixed lists: no free input, so no escaping.
     _ethDetailHtml() {
         const text = (id) => { const s = get(id); return s.options[s.selectedIndex] ? s.options[s.selectedIndex].text : '--'; };
         const pwr = get('inputETHPWRPin').value;
@@ -531,7 +513,6 @@ class Wifi {
         get('netApWarning').textContent = tr(on ? 'AP_MODAL_WARNING' : 'AP_MODAL_OPEN_WARNING');
         this._renderSummary();
     }
-    // Ce qui partirait à l'enregistrement, sans attendre : une ligne manquante passe en orange.
     _renderSummary() {
         const box = get('netSummary');
         if (!box || !this._settings) return;
@@ -553,7 +534,7 @@ class Wifi {
         const protect = get('cbNetApProtect').checked;
         add('AP_FALLBACK_TITLE', tr(protect ? 'AP_PROTECTED' : 'IS_OPEN'), 3,
             protect && !this._hasApPassword && secretValue(get('fldAPPassword')).length < 8);
-        // SSID et adresses viennent de champs libres : textContent, jamais innerHTML.
+        // SSID and addresses come from free input: textContent, never innerHTML.
         box.replaceChildren(...rows.map(r => {
             const b = document.createElement('button');
             b.type = 'button';
@@ -572,7 +553,7 @@ class Wifi {
         this._tabs.show(i);
         window.scrollTo({ top: 0, behavior: reduce });
     }
-    // Chaque réglage modifié, avec son groupe : chacun part par sa propre route.
+    // Each group is saved through its own route.
     _netFields() {
         const s = this._settings || {}, w = s.wifi || {}, e = s.ethernet || {}, ip = s.ip || {};
         const yesNo = (v) => tr(v ? 'BT_YES' : 'BT_NO');
@@ -592,7 +573,7 @@ class Wifi {
             field('conn', 'CONNEXION_ROAMING', get('cbRoaming'), !!w.roaming, get('cbRoaming').checked, yesNo),
             field('conn', 'SETTINGS_BOARD_TYPE', get('selETHBoardType'), String(e.boardType ?? 0), board, selText('selETHBoardType'))
         ];
-        // Une carte connue fixe d'elle-même puce et broches : seule la carte compte alors.
+        // A known board fixes chip and pins itself: only the board counts then.
         if (board === '0') list.push(
             field('conn', 'ETH_SETTINGS_PHY_TYPE', get('selETHPhyType'), String(e.phyType ?? 0), get('selETHPhyType').value, selText('selETHPhyType')),
             field('conn', 'ETH_SETTINGS_PHY_ADDRESS', get('selETHAddress'), String(e.phyAddress ?? 0), get('selETHAddress').value, selText('selETHAddress')),
@@ -609,7 +590,7 @@ class Wifi {
         if (protect) list.push(field('ap', 'SECURITY_PASSWORD', get('fldAPPassword'), '', secretValue(get('fldAPPassword')), undefined, true));
         return list.filter(f => String(f.saved) !== String(f.now));
     }
-    // Page cachée : rien à compter, et l'assistant de première connexion écrit dans ces champs.
+    // Hidden page: nothing to count, and the first-connection wizard writes into these fields.
     updateDirtyCount() {
         if (!this._saveBar || !this._settings || !get('divNetAdapter').offsetParent) return;
         get('divNetAdapter').querySelectorAll('.is-dirty').forEach(el => el.classList.remove('is-dirty'));
@@ -625,20 +606,20 @@ class Wifi {
         this._applySettings();
         this.updateDirtyCount();
     }
-    // Quatre routes : le nom d'hôte, le mot de passe du point d'accès et l'adresse IP s'appliquent
-    // sans redémarrage, la connexion en dernier, puisqu'elle peut couper la session.
+    // Hostname, AP password and IP apply without a reboot; the connection goes last since it may
+    // cut the session.
     savePage() {
         const diffs = this._netFields(), has = (g) => diffs.some(f => f.group === g);
         const m = this._mode();
         if ((m === 1 || m === 3) && !get('fldSsid').value.trim()) return ui.fieldError('fldSsid', tr('ERR_WIFI_SSID_INVALID'));
         const protect = get('cbNetApProtect').checked, apPwd = secretValue(get('fldAPPassword'));
         if (has('ap') && protect) {
-            // 63 : limite du protocole WPA2, pas du tampon firmware.
+            // 63 is the WPA2 limit, not the firmware buffer size.
             if ((apPwd.length === 0 && !this._hasApPassword) || (apPwd.length > 0 && apPwd.length < 8))
                 return ui.fieldError('fldAPPassword', tr('ERR_AP_PASSWORD_INVALID_DESC'));
             if (apPwd.length > 63) return ui.fieldError('fldAPPassword', tr('ERR_AP_PASSWORD_MAX_LENGTH_63'));
         }
-        // Le firmware garde 31 caractères (char hostname[32]) et coupe le reste sans prévenir.
+        // Firmware keeps 31 chars (char hostname[32]) and silently truncates the rest.
         const host = get('fldHostname').value.trim();
         if (has('host')) {
             const why = !host ? 'ERR_INVALID_HOSTNAME' : !/^[a-zA-Z0-9-]+$/.test(host) ? 'ERR_HOSTNAME_CHARS' : host.length > 31 ? 'ERR_HOSTNAME_LENGTH' : '';
@@ -649,13 +630,12 @@ class Wifi {
         if (has('ip') && !this._validateIp(ip)) return;
 
         const put = (url, body) => new Promise((resolve, reject) => putJSONSync(url, body, (err) => err ? reject(err) : resolve()));
-        // Nom d'hôte en premier : la connexion, enregistrée en dernier, peut redémarrer l'appareil.
         let chain = Promise.resolve();
         if (has('host')) chain = chain
             .then(() => put('/setNetwork', { hostname: host }))
             .then(() => this._hostnameSaved(host));
         if (has('ap')) chain = chain
-            // Champ vide = « inchangé » côté firmware : pour ouvrir le point d'accès, apPasswordClear.
+            // An empty field means "unchanged" to the firmware: apPasswordClear opens the AP.
             .then(() => put('/setNetwork', { wifi: protect ? { apPassword: apPwd } : { apPasswordClear: true } }))
             .then(() => {
                 this._hasApPassword = protect && (apPwd.length > 0 || this._hasApPassword);
@@ -689,7 +669,7 @@ class Wifi {
         if (obj.dns2 && !valid(obj.dns2)) { ui.fieldError('fldDNS2', tr('ERR_DNS2_INVALID')); return false; }
         return true;
     }
-    // Tête de page : ce que fait l'appareil maintenant, pas ce qui est réglé.
+    // Hero shows what the device does now, not what is configured.
     _renderHero() {
         const hero = get('netHero');
         if (!hero) return;
@@ -711,7 +691,6 @@ class Wifi {
             qKey = lvl >= 2 ? 'CONNEXION_SIGNAL_GOOD' : lvl === 1 ? 'CONNEXION_SIGNAL_MEDIUM' : 'CONNEXION_SIGNAL_BAD';
             qCls = lvl >= 2 ? '' : lvl === 1 ? 'is-medium' : 'is-bad';
         }
-        // Le halo prend la couleur du signal et n'allume que les arcs atteints.
         const lvl = this._wifiLinkUp ? this.calcWaveStrength(this._wifiRssi) : -1;
         get('netHeroWave').querySelectorAll('use').forEach((u, i) => u.classList.toggle('on', i <= lvl));
         get('netHeroHalo').className = 'hero-media ' + (ap ? 'is-ap' : qCls);
@@ -719,7 +698,7 @@ class Wifi {
         q.hidden = !qKey;
         q.className = 'hero-sub net-hero-quality ' + qCls;
         q.textContent = qKey ? tr(qKey) : '';
-        // En DHCP, NetManager recopie l'adresse obtenue dans les réglages : ip.ip est l'adresse réelle.
+        // With DHCP, NetManager copies the obtained address into the settings: ip.ip is the real one.
         const host = window.location.hostname;
         const known = this._ipData && this._ipData.ip && this._ipData.ip !== '0.0.0.0' ? this._ipData.ip : '';
         const ipNow = known || (/^\d+\.\d+\.\d+\.\d+$/.test(host) ? host : '--');
@@ -732,7 +711,7 @@ class Wifi {
         get('netHeroSum').textContent = [get('spanCurrentIP').textContent, get('netHeroAddr').textContent, eth ? '' : `${tr('CHANNEL')} ${this._wifiChannel}`,
             kind === 'wifi' && this._wifiLinkUp ? `${this._wifiRssi} ${tr('UNIT_DBM')}` : ''].filter(Boolean).join(' · ');
     }
-    // Un réseau par nom, au signal le plus fort, du plus fort au plus faible.
+    // One entry per name, keeping the strongest signal; sorted strongest first.
     groupAPs(aps) {
         let nets = [];
         if (aps && aps.accessPoints) {
@@ -751,16 +730,14 @@ class Wifi {
         nets.sort((a, b) => b.strength - a.strength);
         return nets;
     }
-    // Étape FINALE d'enregistrement, commune aux deux modes de connexion. Sans pendingObj, elle
-    // conclut le parcours Wi-Fi et rappelle saveNetwork() (qui relira les champs à ce moment-là) ;
-    // avec un pendingObj, elle conclut le parcours Ethernet et envoie directement cet objet déjà
-    // constitué par saveNetwork() -- ce qui évite de rouvrir ce panneau en boucle. Même panneau
-    // latéral que ethernetConfirmationOverlay(), qui la précède, sans la teinte d'alerte.
+    // Final save step for both connection modes. Without pendingObj it calls saveNetwork() again
+    // (which re-reads the fields); with it, it sends the object saveNetwork() already built, which
+    // avoids reopening this panel in a loop.
     networkConfirmationOverlay(hostname, pendingObj) {
         if (get('divNetworkConfirmationOverlay')) return;
         const host = hostname || 'espsomfyrts';
         const ext = `<svg><use href="#svg-linkOut"></use></svg>`;
-        // Les étapes « quitter le Wi-Fi ESPSomfyRTS » ne valent que si la page vient du point d'accès.
+        // The "leave the ESPSomfyRTS Wi-Fi" steps only apply when the page is served by the AP.
         const steps = this.isHotspot ? `<div class="side-panel-sec"><h3>${tr('SAVEWIFI_STEP')}</h3><ol class="side-panel-steps">
             <li><i>1</i><span>${tr('SAVEWIFI_STEP_0')}</span></li><li><i>2</i><span>${tr('SAVEWIFI_STEP_1')}</span></li><li><i>3</i><span>${tr('SAVEWIFI_STEP_2')}</span></li></ol></div>` : '';
         const div = document.createElement('div');
@@ -804,9 +781,8 @@ class Wifi {
         document.addEventListener('keydown', onKey);
         div.onclick = (e) => { if (e.target === div || e.target.closest('[data-close]')) close(); };
 
-        // Les adresses annoncées suivent le nom saisi, toujours en minuscules : mDNS y est
-        // insensible et afficher « Salon.local » laisserait croire que la casse compte.
-        // textContent/href en propriété, jamais innerHTML : la valeur vient d'un champ libre.
+        // Always lowercase: mDNS is case-insensitive and "Salon.local" would suggest case matters.
+        // textContent/href properties, never innerHTML: the value comes from free input.
         const hostFld = q('#txtConfirmHostname');
         const syncHostLinks = () => {
             const h = ((hostFld.value || '').trim() || 'espsomfyrts').toLowerCase();
@@ -828,19 +804,17 @@ class Wifi {
         };
 
         q('#btnConfirmNetSave').onclick = () => {
-            // Même validation que General.setGeneral(), mais bloquante ici : c'est la dernière
-            // occasion de corriger le nom d'hôte avant que l'appareil ne change de réseau.
+            // Blocking here: last chance to fix the hostname before the device changes network.
             const hostVal = (hostFld.value || '').trim();
             if (!hostVal || !/^[a-zA-Z0-9-]+$/.test(hostVal) || hostVal.length > 31) {
                 ui.fieldError(hostFld, tr('ERR_HOSTNAME_CHARS'));
                 return;
             }
-            // La fenêtre ne se ferme pas : l'appareil enregistre puis change de réseau, la page va
-            // perdre la connexion. Un échec d'envoi la rend de nouveau modifiable.
+            // The panel stays open: the device saves then changes network, so the page will lose
+            // the connection. A send failure makes it editable again.
             busy(true);
             const onFail = () => busy(false);
-            // Le nom d'hôte voyage dans le même /setNetwork : le firmware l'enregistre avant de
-            // programmer un éventuel redémarrage.
+            // Same /setNetwork call: the firmware saves the hostname before scheduling any reboot.
             const hostname = hostVal !== (window.__currentHostname || '') ? hostVal : undefined;
             if (pendingObj) {
                 if (hostname) pendingObj.hostname = hostname;
@@ -860,18 +834,16 @@ class Wifi {
         if (sig > -60) wave = 3;
         return wave;
     }
-    // opts : { hostname, onSent, onFail }. hostname part dans le même /setNetwork. Avec onSent
-    // (assistant de première connexion), la fenêtre de confirmation n'est pas ouverte : le nom
-    // d'hôte y est déjà saisi.
+    // opts: { hostname, onSent, onFail }. With onSent (first-connection wizard) the confirmation
+    // panel is not opened: the hostname was already entered there.
     saveNetwork(opts = null) {
         let pnl = get('divNetAdapter'), obj = ui.fromElement(pnl);
 
         if (!obj.ethernet) obj.ethernet = {};
 
-        // Pendant l'onboarding, #divETHSettings est déplacé dans le panneau (cf.
-        // Onboarding._hostEthSettings()) et sort donc de #divNetAdapter : ui.fromElement()
-        // ci-dessus ne voit plus ses data-bind. On relit ce bloc à part et on fusionne, sans quoi
-        // toutes les broches GPIO saisies manuellement seraient perdues à l'enregistrement.
+        // During onboarding #divETHSettings is moved out of #divNetAdapter
+        // (Onboarding._hostEthSettings()), so ui.fromElement() above misses its data-bind: read it
+        // separately and merge, or manually entered pins would be lost.
         const ethPnl = get('divETHSettings');
         if (ethPnl && !pnl.contains(ethPnl)) {
             const extra = ui.fromElement(ethPnl);
@@ -882,7 +854,7 @@ class Wifi {
         if (cbHardwired) {
             obj.ethernet.hardwired = cbHardwired.checked;
         }
-        // Masque factice = inchangé : le firmware garde la phrase de passe sur une chaîne vide.
+        // Dummy mask = unchanged: the firmware keeps the passphrase on an empty string.
         if (obj.wifi) obj.wifi.passphrase = secretValue(get('fldPassphrase'));
         delete obj.ip;
         if (opts && opts.hostname) obj.hostname = opts.hostname;
@@ -895,11 +867,8 @@ class Wifi {
 
         obj.connType = eth.hardwired ? (eth.wirelessFallback ? 3 : 2) : 1;
 
-        // Ethernet : parcours en DEUX temps. D'abord un récapitulatif matériel dédié
-        // (ethernetConfirmationOverlay) pour relire les broches GPIO, puis seulement la modale
-        // finale d'enregistrement commune au Wi-Fi (nom d'hôte + adresses d'accès). Le boîtier
-        // BOX-ETH court-circuite le récapitulatif : câblage fixe et validé, il n'y a rien à
-        // relire -- il rejoint donc directement la modale finale.
+        // Ethernet: pin summary first (ethernetConfirmationOverlay), then the final panel shared
+        // with Wi-Fi. BOX-ETH skips the summary: its wiring is fixed.
         if (obj.connType >= 2) {
             const container = get('divContainer');
             const isBOXEth = container && container.getAttribute('data-hardwareprofile') === 'BOX-ETH';
@@ -913,7 +882,6 @@ class Wifi {
         }
         this.sendNetworkSettings(obj, opts);
     }
-    // Nom d'hôte accepté par le firmware : la page, le reste de l'interface et Général le reprennent.
     _hostnameSaved(host) {
         if (this._settings) this._settings.hostname = host;
         window.__currentHostname = host;
@@ -922,10 +890,7 @@ class Wifi {
     _currentHostname() {
         return window.__currentHostname || (window.settings && window.settings.hostname) || 'espsomfyrts';
     }
-    // Étape intermédiaire du parcours Ethernet : récapitulatif en lecture seule de la
-    // configuration matérielle retenue, dans un panneau latéral teinté rouge (confirmation
-    // critique). "Continuer" enchaîne sur la modale finale d'enregistrement
-    // (networkConfirmationOverlay) ; toute autre sortie rend la main à l'appelant (onCancel).
+    // Without onConfirm, "Continue" chains to networkConfirmationOverlay; any other exit calls onCancel.
     ethernetConfirmationOverlay(obj, onConfirm = null, onCancel = null) {
         if (get('divEthernetConfirmationOverlay')) return;
         const div = document.createElement('div');
@@ -985,11 +950,8 @@ class Wifi {
         ${line('ETH_SETTINGS_MDIO_PIN', gpio(eth.MDIOPin ?? 0))}</div>`;
     }
     sendNetworkSettings(obj, opts = null) {
-        // Enregistrer le réseau est l'action qui conclut RÉELLEMENT l'assistant de premier
-        // démarrage : l'utilisateur valide par « Enregistrer et connecter », puis attend la
-        // bascule du hotspot vers le réseau local -- il ne repasse
-        // jamais par "Ignorer", seule autre sortie de l'assistant, donc onboarding.skip() n'est
-        // pas appelé. Tout ce qui doit être appliqué en fin d'assistant doit donc l'être ici aussi.
+        // Saving the network is what actually ends the first-boot wizard: onboarding.skip() is
+        // never called on this path, so anything due at the end of the wizard must happen here too.
         const isOnboarding = isApMode && !window.__onboardingDone;
         const doSend = () => {
             putJSONSync('/setNetwork', obj, (err, response) => {
@@ -1006,18 +968,13 @@ class Wifi {
                 this._rebaseline(obj);
             });
         };
-        // Enregistrer un Wi-Fi depuis l'assistant de premier démarrage (mode AP) coupe le hotspot
-        // pour rejoindre ce réseau -- l'utilisateur perdrait l'accès à toute étape restante du
-        // wizard (Nom d'hôte/Sécurité/Terminer), qui n'existeront plus une fois basculé sur le
-        // réseau local. On valide donc l'onboarding AVANT d'envoyer les paramètres réseau
-        // (attendu, pour garantir l'ordre malgré deux requêtes distinctes) : l'appareil retrouve
-        // directement le tableau de bord normal une fois reconnecté, plutôt que de rester en
-        // attente d'une étape désormais inaccessible.
+        // In AP mode the network save drops the hotspot, so the onboarding flag is persisted
+        // BEFORE (awaited, to keep the order of the two requests): once reconnected the device
+        // opens the normal dashboard instead of a wizard that can no longer be reached.
         const go = () => {
             if (!isOnboarding) return doSend();
-            // Sans réessai (markDone(0), le défaut) : la sauvegarde réseau enchaîne juste derrière
-            // et ne peut pas s'offrir plusieurs secondes d'attente. En cas d'échec on envoie quand
-            // même -- perdre le drapeau ne coûte qu'une réapparition de l'assistant.
+            // No retry: the network save cannot wait several seconds. Send anyway on failure;
+            // losing the flag only means the wizard shows again.
             onboarding.markDone()
             .then(doSend)
             .catch(err => {
@@ -1028,7 +985,7 @@ class Wifi {
         go();
     }
 
-    // Pas de relecture du serveur : l'appareil peut redémarrer dans la seconde.
+    // No server reload: the device may reboot within a second.
     _rebaseline(obj) {
         if (!this._settings) return;
         const s = this._settings, w = obj.wifi || {};
@@ -1044,7 +1001,7 @@ class Wifi {
         this._wifiSsid = ssid || '';
         this._wifiRssi = parseInt(strength.strength);
         this._wifiChannel = parseInt(strength.channel);
-        // -100 dBm est la valeur que socket.onclose injecte pour signifier "plus de lien".
+        // -100 dBm is what socket.onclose injects to mean "no link".
         this._wifiLinkUp = !isNaN(this._wifiRssi) && this._wifiRssi < 0 && this._wifiRssi > -100;
         this.updateMobileNetStatus();
         this._renderHero();
@@ -1060,10 +1017,10 @@ class Wifi {
 }
 var wifi = new Wifi();
 
-// Liste des réseaux proches, la même dans l'assistant de première connexion et dans l'onglet Wi-Fi.
-// nets : undefined = pas encore cherché, null = recherche en cours, [] = rien trouvé.
-// /scanaps est bloquant côté appareil (~3 s, HTTP gelé), et coupe la station si le point d'accès
-// est ouvert : on ne le lance donc jamais tout seul depuis la page Connexion.
+// Nearby networks, shared by the first-connection wizard and the Wi-Fi tab.
+// nets: undefined = not scanned yet, null = scanning, [] = nothing found.
+// /scanaps blocks the device (~3 s, HTTP frozen) and drops the station when the AP is open:
+// never start it automatically from the Network page.
 class WifiNear {
     constructor(boxId, { picked, onPick }) {
         this.boxId = boxId;

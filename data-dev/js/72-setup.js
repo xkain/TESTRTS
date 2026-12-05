@@ -3,27 +3,27 @@
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 
 // =========================================================================
-// SECTION : CRÉATION ET MISE EN SERVICE D'UN ÉQUIPEMENT
+// SECTION: DEVICE CREATION AND COMMISSIONING
 // =========================================================================
-// Un seul assistant en deux phases : créer (type, télécommande d'origine, nom et pièce), puis mettre
-// en service (appairage, sens, temps de course...). Chaque tâche est enregistrée dès qu'elle est
-// finie, avec son bit dans setupSteps : quitter en route ne perd rien.
+// One wizard in two phases: create (type, original remote, name and room), then commission
+// (pairing, direction, travel times...). Each task is saved as soon as it is finished, with its
+// bit in setupSteps: quitting midway loses nothing.
 const SETUP_BIT = { pair: 1, dir: 2, cal: 4, tilt: 8, order: 16, opts: 32 };
 const SETUP_INIT = { pair: 'pret', unpair: 'pret', remote: 'listen', dir: 'test', cal: 'intro', tilt: 'tup', order: 'open', opts: 'q' };
 const SETUP_MIN_MS = 500, SETUP_MAX_MS = 180000, SETUP_LISTEN_MS = 30000;
-// Tabliers enroulés (store, store banne, volet roulant) : seuls à proposer la mi-course.
+// Rolled types (roller shade, awning, roller shutter): the only ones offering the mid-travel point.
 const SETUP_CURVE_TYPES = [0, 3, 4];
-// Tassement des lames en fin de course basse : volet roulant seulement.
+// Slat compaction at the bottom end of travel: roller shutters only.
 const SETUP_SLACK_TYPES = [4];
-// Temps de réaction retiré du clic « Il s'est arrêté » de l'apprentissage My.
+// Reaction time subtracted from the "It stopped" click when learning My.
 const SETUP_REACT_MS = 300;
 
-// Appairage d'un équipement et liaison d'un groupe : guidé (étapes) ou expert (les boutons seuls,
-// comme la v2). Le choix est retenu par navigateur et se change par le menu ⋮ du titre, dans les
-// deux sens : l'ancien mode expert, sans chemin de retour, enfermait l'utilisateur.
+// Pairing a device and linking a group: guided (steps) or expert (buttons only). The choice is
+// kept per browser and switched both ways from the title's ⋮ menu: an expert mode with no way
+// back would trap the user.
 const pairMode = {
     expert() { try { return localStorage.getItem('pairMode') === 'expert'; } catch (e) { return false; } },
-    set(on) { try { localStorage.setItem('pairMode', on ? 'expert' : 'guided'); } catch (e) { /* stockage refusé : le choix vaut pour la page */ } },
+    set(on) { try { localStorage.setItem('pairMode', on ? 'expert' : 'guided'); } catch (e) { /* storage refused: the choice lasts for this page only */ } },
     menu(fn) {
         const x = this.expert(), item = (on, k, d) => `<div class="dropdown-item pair-mode-item" role="menuitemradio" aria-checked="${on === x}" onclick="this.parentElement.classList.remove('show'); ${fn}(${on})">
             <span class="pair-mode-check">${on === x ? '<svg><use href="#svg-check"></use></svg>' : ''}</span><span><b>${tr(k)}</b><small>${tr(d)}</small></span></div>`;
@@ -34,15 +34,15 @@ const pairMode = {
     badge() { return `<span class="pair-mode-badge">${tr('PAIR_MODE_EXPERT')}</span>`; }
 };
 
-// Bandeau d'étapes de la coque wiz-, partagé avec « Créer un groupe ». items : { title, desc,
-// state ('on', 'done', 'skipped' ou ''), phase (titre posé avant l'étape), pick (code onclick) }.
-// prev / next servent au mobile, qui n'affiche que la précédente, la courante et la suivante ;
-// la barre segmentée (bar) y garde la vue d'ensemble, et now (« Étape 2 sur 5 · Appairage ») l'étape courante.
-// Croix des assistants : enfant direct de .wiz-window, hors de la colonne en peau de hero (dont
-// les jetons la rendraient invisible sur le corps clair, où elle se pose sur PC).
+// Wizard close button: a direct child of .wiz-window, outside the hero-skinned column, whose
+// tokens would make it invisible on the light body where it sits on desktop.
 function wizCloseHtml(attr = 'data-wiz-close') {
     return `<button type="button" class="wiz-close" ${attr} aria-label="${escAttr(tr('BT_CLOSE'))}"><svg><use href="#svg-closeOverlay"></use></svg></button>`;
 }
+// Step rail of the wiz- shell, shared with "Create a group". items: { title, desc,
+// state ('on', 'done', 'skipped' or ''), phase (heading placed before the step), pick (onclick code) }.
+// prev / next serve mobile, which shows only the previous, current and next steps; the segmented
+// bar keeps the overview there, and now ("Step 2 of 5 · Pairing") names the current step.
 function wizStepsHtml(items) {
     const cur = items.findIndex(x => x.state === 'on');
     const steps = items.map((x, i) => `${x.phase ? `<li class="wiz-phase${i ? '' : ' first'}" aria-hidden="true">${escHtml(x.phase)}</li>` : ''}<li class="wiz-step${x.state ? ' ' + x.state : ''}${i === cur - 1 ? ' prev' : i === cur + 1 ? ' next' : ''}${x.pick ? ' pick' : ''}"${x.pick ? ` onclick="${x.pick}"` : ''}${x.state === 'on' ? ' aria-current="step"' : ''}>
@@ -52,8 +52,8 @@ function wizStepsHtml(items) {
     return { steps, now, bar: items.map((x, i) => `<i class="${x.state || ''}${x.phase && i ? ' cut' : ''}"></i>`).join('') };
 }
 
-// Nouvelle étape (key change) : le contenu repart du haut. Un simple redessin de la même étape
-// (réponse cochée, chrono) garde la position.
+// A new step (key change) starts from the top; a redraw of the same step (checked answer,
+// timer) keeps the scroll position.
 function wizScrollTop(w, main, key) {
     if (!w || !main || w.lastKey === key) return;
     w.lastKey = key;
@@ -65,7 +65,7 @@ class ShadeSetup {
         { id: 'shutter', label: 'DEVICE_SHUTTER', type: () => 4 },
         { id: 'roller', label: 'DEVICE_ROLLER', type: () => 0 },
         { id: 'blind', label: 'DEVICE_BLIND', type: () => 1,
-          // Pas de valeur par défaut : un mauvais type d'orientation fausse tout l'étalonnage.
+          // No default: a wrong tilt type skews the whole calibration.
           axes: [{ q: 'SETUP_Q_SLATS', def: null, opts: [
               ['2', 'CAL_BLIND_OPT_INTEGRATED', 'CAL_BLIND_OPT_INTEGRATED_DESC'],
               ['1', 'CAL_BLIND_OPT_TILTMOTOR', 'CAL_BLIND_OPT_TILTMOTOR_DESC'],
@@ -101,7 +101,7 @@ class ShadeSetup {
         return s;
     }
     fmt(ms) { return (ms / 1000).toFixed(1) + ' s'; }
-    // Vocabulaire du mouvement : un volet monte, un rideau s'ouvre, un store banne se replie.
+    // Movement wording: a shutter rises, a curtain opens, an awning retracts.
     words(shadeType) {
         let w;
         if (shadeType === 3) w = { up: 'SETUP_DO_RETRACT', down: 'SETUP_DO_DEPLOY', upN: 'SETUP_N_RETRACT', downN: 'SETUP_N_DEPLOY', theUp: 'SETUP_THE_RETRACT', theDown: 'SETUP_THE_DEPLOY', open: 'SETUP_ST_RETRACTED', closed: 'SETUP_ST_DEPLOYED', upOk: 'SETUP_OK_RETRACTED' };
@@ -111,11 +111,11 @@ class ShadeSetup {
         return w;
     }
 
-    // ---------- Ce que demande un type : sert au parcours ET au badge de la carte ----------
+    // ---------- What a type requires: used by the flow AND by the card badge ----------
     tasksFor(shade) {
         const st = somfy.shadeTypes.find(x => x.type === shade.shadeType) || {};
         const tt = st.tilt ? (shade.tiltType || 0) : 0;
-        // GPIO (relais, télécommande filaire) : pas de radio, donc rien à appairer.
+        // GPIO (relay, wired remote): no radio, so nothing to pair.
         const ids = shade.proto >= 8 ? ['dir'] : ['pair', 'dir'];
         if (st.lift && tt !== 3) ids.push('cal');
         if (tt > 0) ids.push('tilt');
@@ -125,15 +125,15 @@ class ShadeSetup {
     }
     missingSteps(shade) {
         const steps = shade.setupSteps || 0;
-        // Créé avant ce champ, ou par le formulaire complet, puis appairé : rien à réclamer.
+        // Created before this field existed, or through the full form, and paired: nothing to ask for.
         if (!steps && shade.paired) return 0;
         return this.tasksFor(shade).filter(id => !(steps & SETUP_BIT[id])).length;
     }
 
-    // ---------- Deux fenêtres ----------
-    // L'assistant (création, puis toute la mise en service, ou sa reprise depuis la liste) vit dans
-    // la coque wiz- de « Créer un groupe » ; une tâche lancée seule depuis la fiche, dans le gabarit
-    // des fenêtres (genModalShell), comme la fenêtre pièce.
+    // ---------- Two windows ----------
+    // The wizard (creation, then the whole commissioning, or resuming it from the list) lives in the
+    // wiz- shell of "Create a group"; a single task launched from the device sheet uses the window
+    // template (genModalShell), like the room window.
     mountTask() {
         get('divShadeSetup')?.remove();
         this.w = null;
@@ -170,7 +170,7 @@ class ShadeSetup {
     $(sel) { return this.div ? this.div.querySelector(sel) : null; }
     box() { return this.$('.wiz-window') || this.$('.genmod-window'); }
     close() { if (this.div) requestCloseOverlay(this.div, this.w ? undefined : () => this.onClose()); }
-    // Un chrono en cours veut dire un moteur peut-être en mouvement : on l'arrête avant de partir.
+    // A running timer means the motor may be moving: stop it before leaving.
     onClose() {
         this.stopListen();
         this.frames(false);
@@ -183,7 +183,7 @@ class ShadeSetup {
         if (typeof cb === 'function') cb();
     }
 
-    // ================= CRÉATION : type, télécommande, nom et pièce =================
+    // ================= CREATION: type, remote, name and room =================
     open(opts = {}) {
         if (somfy.shades?.length >= 30) return ui.errorMessage(get('divSomfySettings'), tr('ERR_DEVICE_LIMIT_REACHED'));
         getJSONSync('/getNextShade', (err, next) => {
@@ -196,10 +196,10 @@ class ShadeSetup {
             this.renderWiz();
         });
     }
-    // ---------- Copie d'un équipement existant ----------
-    // Mêmes réglages que le modèle, créé d'un coup puis ouvert dans sa fiche. Pas de My (position
-    // propre à chaque fenêtre), ni nom, pièce, ID radio ou télécommandes. Les GPIO d'un relais ne
-    // se copient pas non plus : deux équipements ne commandent pas la même broche.
+    // ---------- Copy of an existing device ----------
+    // Same settings as the model, created at once then opened in its sheet. No My (position specific
+    // to each window), name, room, radio ID or remotes. A relay's GPIOs are not copied either: two
+    // devices must not drive the same pin.
     copyHtml() {
         const list = (somfy.shades || []).slice().sort((a, b) => b.shadeId - a.shadeId);
         if (!list.length) return '';
@@ -229,8 +229,8 @@ class ShadeSetup {
              'tiltFirstOnOpen', 'tiltFirstOnClose', 'stepSize', 'sunSensor', 'repeats', 'ledFeedback', 'stateVocab', 'outputMode', 'pulseTime']
                 .forEach(k => { if (m[k] !== undefined) obj[k] = m[k]; });
             obj.proto = m.proto < 8 ? m.proto : c.proto;
-            // Seules les tâches de réglage passent : l'appairage est à refaire, les options aussi pour le My.
-            // Modèle d'avant setupSteps et appairé : tout y est réputé fait.
+            // Only the adjustment tasks carry over: pairing must be redone, and options too because of My.
+            // A paired model older than setupSteps: everything counts as done.
             const copied = SETUP_BIT.dir | SETUP_BIT.cal | SETUP_BIT.tilt | SETUP_BIT.order;
             const steps = (!m.setupSteps && m.paired) ? this.tasksFor(m).reduce((a, k) => a | SETUP_BIT[k], 0) : (m.setupSteps || 0);
             obj.setupSteps = steps & copied;
@@ -270,7 +270,7 @@ class ShadeSetup {
     }
     setName(v) { this.c.name = v; this.c.nameTouched = v.trim() !== ''; this.renderWiz(true); }
     setAdv(k, v) { this.c[k] = parseInt(v, 10); this.c.detected = false; this.renderWiz(); }
-    // Ce que demandera la mise en service, d'après le type choisi : la colonne le montre dès l'étape 1.
+    // What commissioning will ask for the chosen type: the column shows it from step 1.
     previewShade() {
         const c = this.c, fam = c && c.fam;
         if (!fam) return { shadeType: 4 };
@@ -302,7 +302,7 @@ class ShadeSetup {
         remotePicker.cards(box, t);
     }
     noRemote() { this.stopListen(); this.c.remote = 'none'; this.renderWiz(); }
-    // Appelé par Somfy.procRemoteFrame pour chaque trame décodée.
+    // Called by somfy.procRemoteFrame for every decoded frame.
     onFrame(frame) {
         const s = this.s;
         if (s && s.single && s.tasks[s.cur] && s.tasks[s.cur].id === 'remote') return this.remoteFrame(frame);
@@ -329,9 +329,9 @@ class ShadeSetup {
             if (err) return ui.serviceError(err);
             if (c.rc) remotePacks.assign([{ type: 'shade', id: shade.shadeId }], c.rc).catch(e => ui.serviceError(e && e.htmlError ? e : { desc: tr(e && e.status === 413 ? 'ERR_RC_TOO_LARGE' : 'ERR_RC_INSTALL') }));
             const link = c.frame && c.keep ? c.frame : null;
-            // L'équipement existe désormais : la suite de l'assistant est sa mise en service.
+            // The device now exists: the rest of the wizard is its commissioning.
             const go = () => {
-                // Expert : la fiche porte déjà les réglages en saisie directe ; l'appairage s'ouvre par-dessus.
+                // Expert: the sheet already holds the settings as direct inputs; pairing opens on top.
                 if (pairMode.expert()) {
                     closeOverlay(this.div);
                     somfy.updateShadeList();
@@ -347,7 +347,7 @@ class ShadeSetup {
         });
     }
 
-    // ---------- Rendu de l'assistant (coque wiz-) ----------
+    // ---------- Wizard rendering (wiz- shell) ----------
     wizNext() {
         const s = this.s;
         if (!s) return this.create();
@@ -358,7 +358,7 @@ class ShadeSetup {
         const toggle = somfy.toggleShadeTypes.includes(shade.shadeType) || somfy.dryContactShadeTypes.includes(shade.shadeType);
         return tr({ pair: 'SETUP_W_D_PAIR', dir: toggle ? 'SETUP_W_D_TEST' : 'SETUP_W_D_DIR', cal: 'SETUP_W_D_CAL', tilt: 'SETUP_W_D_TILT', order: 'SETUP_W_D_ORDER', opts: 'SETUP_W_D_OPTS' }[id]);
     }
-    // keepMain : pendant la frappe du nom, seuls la colonne et le pied sont redessinés.
+    // keepMain: while the name is being typed, only the column and the footer are redrawn.
     renderWiz(keepMain) {
         const w = this.w, c = this.c, s = this.s, created = !!s;
         if (!w || !this.div) return;
@@ -368,7 +368,7 @@ class ShadeSetup {
         const roomId = created ? s.shade.roomId : c.roomId;
         const room = roomId ? ((_rooms.find(r => r.roomId === roomId) || {}).name || '') : '';
         const items = [];
-        // La création tient sur une page : une seule étape, puis celles de la mise en service.
+        // Creation fits on one page: a single step, then the commissioning ones.
         if (!w.resume) items.push({ title: tr('SETUP_W_CREATE_BTN'), desc: name || (fam ? tr(fam.label) : tr('SETUP_W_TYPE_DESC')), state: created ? 'done' : 'on' });
         const shade = created ? s.shade : this.previewShade();
         const tasks = created ? s.tasks : this.tasksFor(shade).map(id => ({ id, state: null }));
@@ -379,7 +379,7 @@ class ShadeSetup {
                 state: on ? 'on' : T.state === 'done' ? 'done' : T.state || '', pick: created && !on && (T.state || k < s.cur) ? `shadeSetup.reopen(${k})` : '' });
         });
         const bar = wizStepsHtml(items), ol = this.$('.wiz-steps');
-        // Expert : pas de mise en service par étapes à annoncer, la fiche s'ouvre après la création.
+        // Expert: no step-by-step commissioning to announce, the sheet opens after creation.
         ol.hidden = this.$('.wiz-pbar').hidden = !created && pairMode.expert();
         ol.innerHTML = bar.steps;
         ol.classList.toggle('many', items.length > 4);
@@ -390,7 +390,7 @@ class ShadeSetup {
         this.$('.wiz-sum-text span').textContent = fam ? tr(fam.label) + (room ? ' · ' + room : '') : tr('SETUP_W_TYPE_DESC');
 
         const T = created ? s.tasks[s.cur] : null;
-        // Guidé / expert : à la création et à l'appairage, menu ⋮ au coin de la colonne (à gauche de la croix).
+        // Guided / expert: during creation and pairing, ⋮ menu in the column corner (left of the close button).
         const pm = !created || T.id === 'pair', expert = pm && pairMode.expert();
         this.$('.wiz-side-head .pair-mode-menu')?.remove();
         this.$('.pair-mode-badge')?.remove();
@@ -446,8 +446,8 @@ class ShadeSetup {
                   <button type="button" class="gen-btn wiz-add-room" onclick="somfy.openAddRoomInline('ssetup')"><svg><use href="#svg-add"></use></svg><span>${tr('BT_ADD_ROOM')}</span></button></div>
                 </div>
                 <p class="wiz-info">${tr('SETUP_W_CREATE_NOTE')}</p>`;
-            // Télécommande et nom restent grisés tant que le type n'est pas complet : le nom proposé
-            // et la liste de la mise en service en dépendent.
+            // Remote and name stay greyed out until the type is complete: the suggested name and the
+            // commissioning list depend on it.
             html = `${head(tr('SETUP_W_CREATE_H'))}${sec(1, tr('SETUP_TYPE_Q'), typeSec)}${sec(2, tr('SETUP_W_REMOTE_H'), remSec, off)}${sec(3, tr('SETUP_W_NAME_H'), nameSec, off)}`;
             ok = typeOk && c.remote !== 'listen' && !!name && c.name.length <= 20;
             hint = !sel ? tr('SETUP_W_HINT_TYPE') : !typeOk ? tr('SETUP_W_HINT_AXES') : c.remote === 'listen' ? tr('SETUP_W_HINT_LISTEN') : !name ? tr('GSETUP_W_HINT_NAME') : '';
@@ -473,7 +473,7 @@ class ShadeSetup {
                 hint = ok ? '' : tr({ pair: 'SETUP_W_HINT_PAIR', dir: 'SETUP_W_HINT_DIR', cal: 'SETUP_W_HINT_CAL' }[T.id] || 'SETUP_W_HINT_STEP');
             }
         }
-        // Expert : la page de création sans ses textes d'aide (cf. .wiz-x, overlays.css).
+        // Expert: the creation page without its help texts (see .wiz-x, overlays.css).
         this.$('.wiz-main').classList.toggle('wiz-x', !created && pairMode.expert());
         if (!keepMain) {
             this.$('.wiz-main').innerHTML = html;
@@ -484,14 +484,14 @@ class ShadeSetup {
             this.paintRc();
         }
         const btn = (cls, attrs, key) => `<button type="button" class="gen-btn${cls}" ${attrs}>${tr(key)}</button>`;
-        // Retour : la sous-étape précédente, sinon l'étape précédente de la mise en service.
+        // Back: the previous sub-step, otherwise the previous commissioning step.
         const back = created && ((s.hist[s.cur] || []).length || s.cur > 0) ? 'onclick="shadeSetup.prev()"' : '';
-        // Mobile : à la création, le pied devient le message flottant de la barre d'enregistrement.
+        // Mobile: during creation, the footer becomes the floating message of the save bar.
         const foot = this.$('.wiz-foot');
         foot.classList.toggle('wiz-float', !created);
         this.$('.wiz-main').classList.toggle('wiz-main-float', !created);
         if (!created && !hint) hint = [name, fam ? tr(fam.label) : '', room].filter(Boolean).join(' · ');
-        // Retour à gauche ; à droite, la sortie juste avant l'action principale, comme « Créer un groupe ».
+        // Back on the left; on the right, the exit just before the main action, as in "Create a group".
         foot.innerHTML = `${back ? btn('', back, 'BT_GO_BACK') : ''}
             <span class="wiz-foot-gap"></span><span class="wiz-foot-hint">${escHtml(hint)}</span>
             ${created && T.id !== 'opts' && T.state !== 'done' ? btn(' wiz-skip', 'onclick="shadeSetup.skip()"', 'SETUP_SKIP') : ''}
@@ -499,8 +499,8 @@ class ShadeSetup {
             ${btn(' gen-btn-primary', `onclick="shadeSetup.wizNext()"${ok ? '' : ' disabled'}`, primary)}`;
         if (!keepMain) this.bindProg();
     }
-    // Appairage en deux tuiles, comme la liaison d'un groupe : la mémoire ouverte avec la
-    // télécommande d'origine, puis PROG depuis l'appareil (grisé tant que la première n'est pas faite).
+    // Pairing in two tiles, like linking a group: memory opened with the original remote, then PROG
+    // from the device (disabled until the first one is done).
     wizPair(T) {
         const s = this.s, g = s.byNotice, memOk = T.sub !== 'pret', okSvg = '<svg><use href="#svg-check"></use></svg>';
         const mem = memOk ? `<p class="wiz-ok">${okSvg}${tr('GSETUP_MEM_OK')}</p>`
@@ -515,14 +515,14 @@ class ShadeSetup {
             <p class="gen-tile-desc">${tr(g ? 'SETUP_PAIR_2MIN_NOTICE' : 'SETUP_PAIR_2MIN')}</p>${mem}</div>
             <div class="gen-tile"><h3 class="gen-tile-title">${tr('SETUP_W_PROG_TITLE')}</h3><p class="gen-tile-desc">${tr(g ? 'SETUP_PAIR_PROG_NOTICE' : 'SETUP_PAIR_PROG')}</p>${prog}</div>`;
     }
-    // Fin de parcours : un message bref, la carte de la liste dit ce qui reste à faire.
+    // End of the flow: a short message; the list card tells what is left to do.
     finishWiz() {
         const s = this.s, todo = s.tasks.some(T => T.state !== 'done');
         ui.toast(this.t(todo ? 'SETUP_CREATED' : 'SETUP_READY', { name: s.shade.name }));
         closeOverlay(this.div);
     }
 
-    // ================= ÉTAPE 2 : MISE EN SERVICE =================
+    // ================= STEP 2: COMMISSIONING =================
     resume(shadeId, again, onDone) {
         getJSONSync(`/shade?shadeId=${shadeId}`, (err, shade) => {
             if (err) return ui.serviceError(err);
@@ -531,13 +531,13 @@ class ShadeSetup {
             this.startSetup(shade, false, null, onDone, again);
         });
     }
-    // Une tâche seule, hors parcours (fiche de l'équipement, désappairage). Les autres bits de
-    // setupSteps sont repris tels quels : la tâche ne réécrit que le sien.
+    // A single task outside the flow (device sheet, unpairing). The other setupSteps bits are kept
+    // as is: the task only rewrites its own.
     runTask(shadeId, taskId, onDone) {
         getJSONSync(`/shade?shadeId=${shadeId}`, (err, shade) => {
             if (err) return ui.serviceError(err);
             this.mountTask();
-            // « Régler la position favorite » : la seule question My de la tâche Options.
+            // "Set the favourite position": the only My question of the Options task.
             this.startSetup(shade, false, taskId === 'my' ? 'opts' : taskId, onDone);
             if (taskId === 'my' && this.s) { this.s.myOnly = true; this.render(); }
         });
@@ -566,7 +566,7 @@ class ShadeSetup {
             if (only === 'pair' && shade.paired) T.state = 'done';
             s.editing = T.state === 'done';
             this.prefill(shade);
-            // Création ou modification : une tâche déjà faite s'ouvre sur ce qui est réglé.
+            // A task already done opens on its current settings.
             if (T.state === 'done' && ['pair', 'dir', 'cal', 'tilt', 'order'].includes(only)) T.sub = 'view';
         }
         if (all) {
@@ -588,8 +588,8 @@ class ShadeSetup {
         s.t0 = Date.now();
         s.timer = setInterval(() => { const e = this.$('#setupChrono'); if (e) e.textContent = this.fmt(Date.now() - s.t0); }, 100);
     }
-    // Reprend ce qui est déjà enregistré, pour l'afficher et le modifier. Les temps ne sont repris
-    // que si leur tâche est faite : sinon ce sont les valeurs par défaut, pas des mesures.
+    // Loads what is already saved, to show and edit it. Times are loaded only if their task is done:
+    // otherwise they are defaults, not measurements.
     prefill(shade) {
         const s = this.s;
         this.prefillMarks(shade);
@@ -599,7 +599,7 @@ class ShadeSetup {
         else if (s.supportsMy && (s.tasks.find(T => T.id === 'opts') || {}).state === 'done') Object.assign(s, { my: 'non', myMode: 'none' });
         if (s.st.sun) s.sun = shade.sunSensor ? 'oui' : 'non';
     }
-    // Repères des tâches faites, repris de l'équipement : seulement ceux qui ne sont pas déjà en mémoire.
+    // Marks of the done tasks, taken from the device: only those not already in memory.
     prefillMarks(shade) {
         const s = this.s, done = id => (s.tasks.find(T => T.id === id) || {}).state === 'done';
         if (done('cal') && !s.marks.up) {
@@ -613,7 +613,7 @@ class ShadeSetup {
         }
         if (done('tilt') && !s.marks.tup) Object.assign(s.marks, { tup: { inter: null, final: shade.tiltTimeUp }, tdown: { inter: null, final: shade.tiltTimeDown } });
     }
-    // Désappairer depuis la vue de l'appairage : même fenêtre, l'autre tâche.
+    // Unpair from the pairing view: same window, the other task.
     switchTask(id) {
         const s = this.s;
         let k = s.tasks.findIndex(T => T.id === id);
@@ -622,7 +622,7 @@ class ShadeSetup {
         s.sent = false;
         this.render();
     }
-    // Nouvelle mesure : les repères repris de l'enregistré ne doivent pas passer pour des mesures.
+    // New measurement: marks loaded from the saved values must not pass for measurements.
     remeasure() {
         const s = this.s, cal = s.tasks[s.cur].id === 'cal';
         (cal ? ['up', 'down', 'dzup', 'dzdown'] : ['tup', 'tdown']).forEach(k => delete s.marks[k]);
@@ -640,12 +640,12 @@ class ShadeSetup {
         });
     }
     mask() { return this.s.tasks.reduce((m, T) => T.state === 'done' ? m | SETUP_BIT[T.id] : m, 0); }
-    // Clôt la tâche courante : ses réglages et son bit partent dans la même requête.
+    // Closes the current task: its settings and its bit go in the same request.
     complete(fields, note) {
         const s = this.s, T = s.tasks[s.cur];
         T.state = 'done';
         T.note = note;
-        // Tâche seule : la fenêtre se ferme et rafraîchit la liste, donc pas avant l'enregistrement.
+        // Single task: the window closes and refreshes the list, so not before the save.
         this.save(Object.assign({}, fields, { setupSteps: this.mask() }), () => { if (s.single) this.nextTask(); });
         if (!s.single) this.nextTask();
     }
@@ -654,8 +654,8 @@ class ShadeSetup {
         if (this.w) this.w.justCreated = false;
         s.sent = false;
         s.err = '';
-        // Tâche seule : un détour (temps de course réclamés par les options) ramène à la tâche
-        // demandée, qui une fois finie ou passée ferme la fenêtre.
+        // Single task: a detour (travel times required by the options) returns to the requested task,
+        // which closes the window once done or skipped.
         if (s.single) {
             if (s.cur !== s.home && s.tasks[s.home].state !== 'done') { s.cur = s.home; return this.render(); }
             const cb = s.onDone;
@@ -679,7 +679,7 @@ class ShadeSetup {
         T.sub = sub;
         this.render();
     }
-    // Retour : la sous-étape précédente de la tâche, sinon la tâche précédente rouverte au début.
+    // Back: the previous sub-step of the task, otherwise the previous task reopened from the start.
     prev() {
         const s = this.s, h = s.hist[s.cur];
         this.stopTimer();
@@ -697,7 +697,7 @@ class ShadeSetup {
         if (this.w) this.w.justCreated = false;
         const T = s.tasks[k];
         T.sub = SETUP_INIT[T.id];
-        // Revenir en arrière dans l'assistant : une tâche faite s'ouvre sur ce qui est réglé.
+        // Going back in the wizard: a done task opens on its current settings.
         if (this.w && T.state === 'done' && (['dir', 'cal', 'tilt', 'order'].includes(T.id) || (s.all && T.id === 'pair'))) {
             this.prefillMarks(s.shade);
             T.sub = 'view';
@@ -721,15 +721,15 @@ class ShadeSetup {
     }
     title(T) { return this.titleFor(this.s.shade, T.id); }
 
-    // ---------- Zone « Mise en service » de la fiche : les mêmes tâches, une par une ----------
-    // Une tâche faite affiche ce qu'elle a réglé : la coche verte dit déjà « fait ».
+    // ---------- "Commissioning" area of the device sheet: the same tasks, one by one ----------
+    // A done task shows what it set: the green check already says "done".
     valueFor(shade, id) {
         const f = ms => this.fmt(ms || 0);
         const dz = ms => ms ? ' · ' + this.t('SETUP_S_DEADZONE', { t: f(ms) }) : '';
         const toggle = somfy.toggleShadeTypes.includes(shade.shadeType) || somfy.dryContactShadeTypes.includes(shade.shadeType);
         const first = v => tr(v ? 'SETUP_S_SLATS_FIRST' : 'SETUP_S_TRAVEL_FIRST');
         switch (id) {
-            // Le désappairage ne se trouve que derrière cette ligne : on le dit.
+            // Unpairing is only reachable behind this row: say so.
             case 'pair': return `${tr('SETUP_S_PAIRED')}<span class="setup-hint"> · ${tr('SETUP_S_PAIRED_HINT')}</span>`;
             case 'dir': return tr(toggle ? 'SETUP_S_RESPONDS' : shade.flipCommands ? 'SETUP_V_DIR_FLIPPED' : 'SETUP_V_DIR_NORMAL');
             case 'cal': return `${f(shade.upTime)}${dz(shade.slackUp)} / ${f(shade.downTime)}${dz(shade.slackDown)}${shade.upMidTime || shade.downMidTime ? ' · ' + tr('SETUP_S_MIDCURVE') : ''}`;
@@ -761,7 +761,7 @@ class ShadeSetup {
         get('shdSetupTitle').textContent = `${tr('SETUP_RESUME_TITLE')} · ${doneN}/${ids.length}`;
         get('shdSetupMeter').style.width = `${Math.round(doneN / ids.length * 100)}%`;
         list.innerHTML = ids.map((id, i) => {
-            // Équipement d'avant setupSteps : rien ne dit ce qui a été fait, on n'affiche pas d'état.
+            // Device older than setupSteps: nothing tells what was done, so no state is shown.
             const done = id === 'pair' ? !!shade.paired : !!(steps & SETUP_BIT[id]);
             const status = legacy && id !== 'pair' ? '' : done ? this.valueFor(shade, id) : tr('SETUP_S_TODO');
             const state = done && status ? ' is-done' : status ? ' is-todo' : '';
@@ -776,8 +776,8 @@ class ShadeSetup {
         wiz.onclick = () => this.fromEdit(shade.shadeId);
         this.renderRemoteTiles(shade);
     }
-    // Onglet Télécommandes de la fiche : tuile d'ajout puis une tuile par télécommande, comme les
-    // membres de la fiche groupe.
+    // Remotes tab of the device sheet: an add tile, then one tile per remote, like the members of
+    // the group sheet.
     renderRemoteTiles(shade) {
         const box = get('divShadeRemotes');
         if (!box) return;
@@ -793,15 +793,15 @@ class ShadeSetup {
             <div class="cfg-tile-foot">${somfy.remoteSignalHtml(r.lastRssi, r.remoteAddress)}<span class="cfg-tile-id">${tr('CODE')} ${r.lastRollingCode}</span></div>
             </div>`).join('') + '</div>';
     }
-    // La fiche est suivie par watchDirty : l'interrupteur s'applique tout de suite, il arrête
-    // input/change pour ne pas passer pour une modification à enregistrer.
+    // The sheet is tracked by watchDirty: the switch applies immediately and stops input/change so
+    // it does not count as a change to save.
     repeatRowHtml(address, on, full) {
         return `<div class="ed-rep-row${on ? ' is-on' : ''}"><b>${tr('DEVICE_REMOTE_REPEAT')}</b>
             <span class="gen-seg gen-seg-bool"><input type="checkbox"${on ? ' checked' : ''}${full && !on ? ' disabled' : ''} aria-label="${escAttr(tr('DEVICE_REMOTE_REPEAT'))}" oninput="event.stopPropagation();" onchange="event.stopPropagation(); shadeSetup.toggleRepeat(this, ${Number(address)});"><span class="gen-seg-yes">${tr('BT_YES')}</span><span class="gen-seg-no">${tr('BT_NO')}</span></span>
             <small>${tr(on ? 'DEVICE_REMOTE_REPEAT_ON' : 'DEVICE_REMOTE_REPEAT_OFF')}</small></div>`;
     }
-    // Même champ que les tuiles du Répéteur (rx-name), mais la fiche est suivie par watchDirty :
-    // le nom s'enregistre seul et ne doit pas compter comme une modification de la fiche.
+    // Same field as the Repeater tiles (rx-name), but the sheet is tracked by watchDirty: the name
+    // saves itself and must not count as a sheet change.
     remoteNameHtml(r, placeholder) {
         return `<div class="gen-input-box rx-name">
             <input class="gen-input" type="text" maxlength="20" value="${escAttr(r.name || '')}" placeholder="${escAttr(placeholder)}" aria-label="${escAttr(tr('NAME'))}" data-address="${Number(r.remoteAddress)}" oninput="event.stopPropagation();" onchange="event.stopPropagation(); shadeSetup.renameRemote(this);" onkeydown="if (event.key === 'Enter') this.blur();">
@@ -814,7 +814,7 @@ class ShadeSetup {
         if (name === old) return;
         putJSON('/renameRemote', { address: addr, name: name }, (err, data) => {
             if (err) { ui.serviceError(err); fld.value = old; return; }
-            // Une même télécommande peut être liée à plusieurs équipements : un seul nom pour tous.
+            // A remote can be linked to several devices: one name for all of them.
             [this.editShade, ...(somfy.shades || [])].forEach(sh => (sh && sh.linkedRemotes || [])
                 .forEach(x => { if (Number(x.remoteAddress) === addr) x.name = data.name; }));
             fld.value = data.name;
@@ -856,8 +856,8 @@ class ShadeSetup {
         const s = Math.max(0, Math.round((Date.now() - t) / 1000));
         if (s < 10) return tr('SHADE_ACT_NOW');
         if (s < 60) return this.t('SHADE_ACT_AGO_S', { n: s });
-        // Les littéraux restent visibles pour check_i18n.py (cf. TR_LITERAL), d'où le ternaire plutôt
-        // qu'un suffixe _ONE concaténé.
+        // The literals stay visible to check_i18n.py (see TR_LITERAL), hence the ternary rather than a
+        // concatenated _ONE suffix.
         const n = s < 3600 ? Math.floor(s / 60) : s < 86400 ? Math.floor(s / 3600) : Math.floor(s / 86400);
         if (s < 3600) return n === 1 ? tr('SHADE_ACT_AGO_MIN_ONE') : this.t('SHADE_ACT_AGO_MIN', { n });
         if (s < 86400) return n === 1 ? tr('SHADE_ACT_AGO_H_ONE') : this.t('SHADE_ACT_AGO_H', { n });
@@ -897,19 +897,19 @@ class ShadeSetup {
         const toggle = somfy.toggleShadeTypes.includes(shade.shadeType) || somfy.dryContactShadeTypes.includes(shade.shadeType);
         p.textContent = tr(this.missingSteps(shade) ? 'SETUP_TIP_RESUME' : toggle ? 'SETUP_TIP_REACH' : 'SETUP_TIP_DIR');
     }
-    // Appelé à chaque changement de la liste des télécommandes (liaison, suppression) : la ligne de
-    // la fiche et, si elle est ouverte, la fenêtre de liaison suivent.
+    // Called on every change of the remote list (link, removal): the sheet row and, if open, the
+    // link window follow.
     renderRemotes(shade) {
         if (get('divShadeSetupTasks') && parseInt(get('spanShadeId')?.innerText, 10) === shade.shadeId) this.renderEditPanel(shade);
         const s = this.s;
         if (s && s.single && s.tasks[s.cur]?.id === 'remote' && s.shade.shadeId === shade.shadeId) { s.shade = shade; this.render(); }
     }
-    // La fiche est rechargée après la tâche, qui a enregistré ses champs elle-même.
+    // The sheet is reloaded after the task, which saved its own fields.
     fromEdit(shadeId, taskId) {
         const back = () => somfy._openEditShade(shadeId);
         const run = () => taskId ? this.runTask(shadeId, taskId, back) : this.resume(shadeId, true, back);
-        // Fiche modifiée (type changé, par exemple) : enregistrée d'abord, pour que la tâche parte du
-        // bon type et qu'un enregistrement ultérieur n'écrase pas ce qu'elle aura mesuré.
+        // Sheet modified (type changed, for example): save it first, so the task starts from the right
+        // type and a later save does not overwrite what it measured.
         if (isDirty) return somfy.saveShade(() => { somfy._openEditShade(shadeId); run(); });
         run();
     }
@@ -918,13 +918,13 @@ class ShadeSetup {
         if (T.state === 'skipped') return tr('SETUP_S_SKIPPED');
         return k === this.s.cur ? tr('SETUP_S_CURRENT') : '';
     }
-    // Hors assistant, il ne reste que la tâche seule ouverte depuis la fiche.
+    // Outside the wizard, only the single task opened from the sheet remains.
     render() {
         if (this.w) return this.renderWiz();
         this.renderTask();
     }
-    // PROG se maintient enfoncé (mêmes répétitions que l'assistant d'appairage) : la question
-    // n'apparaît qu'au premier appui, sans re-rendu qui ôterait le bouton sous le doigt.
+    // PROG is held down (same repeats as the pairing wizard): the question appears on the first
+    // press, without a re-render that would remove the button under the finger.
     bindProg() {
         const btn = this.$('#btnSetupProg');
         if (!btn) return;
@@ -954,7 +954,7 @@ class ShadeSetup {
         return '';
     }
     renderTask() {
-        // myOnly ne vaut que sur la tâche Options : « Mesurer les temps » y mène à la tâche Temps de course.
+        // myOnly applies only to the Options task: "Measure the times" leads from there to the Travel time task.
         const s = this.s, T = s.tasks[s.cur], remote = T.id === 'remote', id = s.myOnly && T.id === 'opts' ? 'my' : T.id;
         const ico = { pair: 'svg-pair', unpair: 'svg-unlink', remote: 'svg-remote', dir: 'svg-commandInverse', cal: 'svg-horloge', tilt: 'svg-tiltTime', order: 'svg-repeat', opts: 'svg-tabSettings', my: 'svg-favori' }[id];
         if (ico) this.$('.genmod-side-icon use').setAttribute('href', `#${ico}`);
@@ -981,7 +981,7 @@ class ShadeSetup {
         this.$('#taskWinFoot').innerHTML = back + `<button type="button" class="gen-btn" data-genmod-close>${tr('BT_CLOSE')}</button>` + (v.primary || '');
         this.bindProg();
     }
-    // Les autres tâches gardent le contenu de l'assistant (restylé par :is(.wiz-main, .genmod-body)).
+    // The other tasks keep the wizard content (restyled by :is(.wiz-main, .genmod-body)).
     twTask(T, id) {
         const s = this.s;
         if (id === 'my') return { head: tr('SETMYPOS_TITLE'), body: `<div class="wiz-body">${this.bodyOpts(true)}</div>` };
@@ -996,7 +996,7 @@ class ShadeSetup {
         return `<div class="tw-step${state ? ` is-${state}` : ''}"><span class="tw-step-n">${state === 'done' ? '<svg><use href="#svg-check"></use></svg>' : n}</span>
         <div class="tw-step-t"><b>${title}</b><span>${text}</span></div></div>`;
     }
-    // Désappairer suit le même geste : mémoire ouverte avec une télécommande appairée, puis PROG.
+    // Unpairing uses the same gesture: memory opened with a paired remote, then PROG.
     twPair(T, un) {
         if (pairMode.expert()) return { head: tr('PAIR_MODE_EXPERT'), body: `<div class="pair-mode-col">
             <button type="button" id="btnSetupProg" class="gen-btn">${tr('BT_PROG')}</button>
@@ -1025,7 +1025,7 @@ class ShadeSetup {
             this.complete({}, tr('SETUP_S_PAIRED'));
         });
     }
-    // ---------- Lier une télécommande physique (pas de bit : facultatif, et répétable) ----------
+    // ---------- Link a physical remote (no bit: optional and repeatable) ----------
     remotesFull(shade) { return (shade.linkedRemotes || []).length >= (somfy.maxLinkedRemotes || 15); }
     remoteListen(silent) {
         const s = this.s;
@@ -1036,8 +1036,8 @@ class ShadeSetup {
         s.rtimer = setTimeout(() => { s.rtimer = null; s.rstate = 'timeout'; this.render(); }, SETUP_LISTEN_MS);
         if (!silent) this.render();
     }
-    // Une télécommande maintenue enfoncée répète sa trame : rbusy écarte les suivantes tant que la
-    // première liaison est en vol.
+    // A remote held down repeats its frame: rbusy drops the following ones while the first link
+    // request is in flight.
     remoteFrame(frame) {
         const s = this.s;
         if (s.rstate !== 'listen' || s.rbusy || frame.valid === false || !this.div) return;
@@ -1051,7 +1051,7 @@ class ShadeSetup {
             s.rbusy = false;
             if (err && err.code === -19) { s.rstate = 'full'; return this.render(); }
             if (err) { ui.serviceError(err); return this.remoteListen(); }
-            // Le RSSI de la trame qui a servi à lier vaut mieux qu'un badge vide jusqu'au prochain appui.
+            // The RSSI of the frame used for linking beats an empty badge until the next press.
             const linked = (data.linkedRemotes || []).find(r => Number(r.remoteAddress) === Number(frame.address));
             if (linked && (typeof linked.lastRssi !== 'number' || linked.lastRssi <= -128)) linked.lastRssi = frame.rssi;
             s.shade = data;
@@ -1112,7 +1112,7 @@ class ShadeSetup {
             ${s.sent ? `<p class="setup-p sub">${tr('SETUP_WHAT_DID')}</p>
             <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.go('rien')">${tr('SETUP_NOTHING')}</button><button class="btn" type="button" line onclick="shadeSetup.flipDir()">${tr('SETUP_REVERSE')}</button><button type="button" class="btn-success" onclick="shadeSetup.dirDone()">${testOk}</button></div>` : ''}`;
     }
-    // Enregistré tout de suite : le test suivant doit déjà partir dans le bon sens.
+    // Saved immediately: the next test must already run in the right direction.
     flipDir() {
         const s = this.s;
         s.flip = !s.flip;
@@ -1125,9 +1125,9 @@ class ShadeSetup {
         this.complete(s.isToggle ? {} : { flipCommands: s.flip }, tr(s.isToggle ? 'SETUP_S_RESPONDS' : s.flip ? 'SETUP_V_DIR_FLIPPED' : 'SETUP_V_DIR_NORMAL'));
     }
 
-    // ---------- Temps de course, avec temps mort mesuré seulement si l'utilisateur en a un ----------
-    // Repères rangés par sous-étape : up/down = course simple (un clic), dzup/dzdown = nouvelle
-    // mesure en deux temps. La seconde, si elle existe, remplace la première pour ce sens.
+    // ---------- Travel time, with a dead zone measured only if the user has one ----------
+    // Marks stored per sub-step: up/down = simple travel (one click), dzup/dzdown = new two-step
+    // measurement. The second one, if present, replaces the first for that direction.
     dirOf(sub) { return /up$/.test(sub) ? 'up' : 'down'; }
     slackOf(sub) {
         const k = this.s.marks[sub];
@@ -1135,7 +1135,7 @@ class ShadeSetup {
         return this.dirOf(sub) === 'up' ? k.inter : k.final - k.inter;
     }
     best(d) { return this.s.marks['dz' + d] ? 'dz' + d : d; }
-    // Temps mort >= 0 et course utile >= SETUP_MIN_MS.
+    // Dead zone >= 0 and useful travel >= SETUP_MIN_MS.
     clampMark(sub, which, val) {
         if (sub[0] === 'm') { const [lo, hi] = this.midBounds(sub); return Math.max(lo + 100, Math.min(hi - 100, val)); }
         const k = this.s.marks[sub], slackFirst = this.dirOf(sub) === 'up';
@@ -1176,7 +1176,7 @@ class ShadeSetup {
         if (T.sub === 'manual') {
             const v = (d, f) => { if (f === 'slack') { const x = this.slackOf('dz' + d); return x ? x / 1000 : ''; } const k = M[f === 'mid' ? 'm' + d : d]; return k ? k.final / 1000 : ''; };
             const field = (id, label, val) => this.timeField(id, label, val);
-            // Rangée en <div> : un <label> ferait basculer le Oui/Non au clic sur le texte.
+            // Row in a <div>: a <label> would toggle the Yes/No when the text is clicked.
             const opt = (key, lbl, desc) => `<div class="gen-row"><span class="gen-row-text"><b>${tr(lbl)}</b><span>${tr(desc)}</span></span>
                 <span class="gen-seg gen-seg-bool"><input type="checkbox" aria-label="${escAttr(tr(lbl))}"${s[key] ? ' checked' : ''} onchange="shadeSetup.manToggle('${key}', this.checked)"><span class="gen-seg-yes">${tr('BT_YES')}</span><span class="gen-seg-no">${tr('BT_NO')}</span></span></div>`;
             return `
@@ -1251,7 +1251,7 @@ class ShadeSetup {
     inter() { this.s.inter = Date.now() - this.s.t0; this.render(); }
     stopMotor() { if (this.s.tasks[this.s.cur].id === 'tilt') this.sendTilt('My'); else this.sendCmd('My'); }
     cancel() { this.stopTimer(); this.stopMotor(); this.s.err = tr('CAL_MEASURE_CANCELLED'); this.render(); }
-    // L'équipement roule peut-être : on l'arrête avant d'ouvrir la saisie des temps.
+    // The device may be moving: stop it before opening the time inputs.
     runToManual() { this.stopTimer(); this.stopMotor(); this.go(this.s.tasks[this.s.cur].id === 'tilt' ? 'tmanual' : 'manual'); }
     stop() {
         const s = this.s, sub = s.tasks[s.cur].sub, el = Date.now() - s.t0;
@@ -1276,19 +1276,19 @@ class ShadeSetup {
         if (sub === 'tdown') return this.finishTilt();
         this.go({ up: 'down', down: 'dzq', dzup: 'dzdown', mup: 'mdown', tup: 'tdown' }[sub]);
     }
-    // « Pas de temps mort dans ce sens » : la mesure simple de ce sens reste valable.
+    // "No dead zone in this direction": the simple measurement for that direction stays valid.
     noDz() {
         const sub = this.s.tasks[this.s.cur].sub;
         delete this.s.marks[sub];
         if (sub === 'dzup') this.go('dzdown');
         else this.afterDz();
     }
-    // ---------- Réglage fin : passage à mi-course (vitesse variable d'un tablier enroulé) ----------
+    // ---------- Fine tuning: mid-travel point (variable speed of a rolled type) ----------
     curveOk() { return SETUP_CURVE_TYPES.includes(this.s.shade.shadeType); }
-    // Un tassement déjà enregistré reste visible sur tout type : on doit pouvoir le retirer.
+    // A slack already saved stays visible on any type: it must remain removable.
     slackOk() { const sh = this.s.shade; return SETUP_SLACK_TYPES.includes(sh.shadeType) || !!(sh.slackUp || sh.slackDown); }
     afterDz() { if (this.curveOk()) this.go('midq'); else this.finishCal(); }
-    // Fenêtre où la mi-course a un sens, en ms depuis le départ du moteur : la course utile.
+    // Range where the mid-travel point makes sense, in ms from motor start: the useful travel.
     midBounds(sub) {
         const d = this.dirOf(sub), b = this.best(d), k = this.s.marks[b];
         if (!k) return [0, SETUP_MAX_MS];
@@ -1303,7 +1303,7 @@ class ShadeSetup {
     }
     midStart() { delete this.s.marks.mup; delete this.s.marks.mdown; this.go('mup'); }
     midClear() { delete this.s.marks.mup; delete this.s.marks.mdown; this.s.midManual = false; this.finishCal(); }
-    // Le moteur n'est pas arrêté : l'équipement finit sa course en butée, position connue.
+    // The motor is not stopped: the device finishes its travel at the end stop, a known position.
     midMark() {
         const s = this.s, sub = s.tasks[s.cur].sub, el = Date.now() - s.t0, [lo, hi] = this.midBounds(sub);
         this.stopTimer();
@@ -1336,7 +1336,7 @@ class ShadeSetup {
         const part = (b) => this.fmt(M[b].final) + (this.slackOf(b) ? ' · ' + this.t('SETUP_S_DEADZONE', { t: this.fmt(this.slackOf(b)) }) : '');
         this.complete(fields, `${part(bu)} / ${part(bd)}${fields.upMidTime || fields.downMidTime ? ' · ' + tr('SETUP_S_MIDCURVE') : ''}`);
     }
-    // Une case cochée redessine la saisie : ce qui est déjà tapé est repris tel quel.
+    // A checked box redraws the inputs: what is already typed is kept as is.
     manToggle(key, on) {
         const ids = ['#setupUpT', '#setupDownT', '#setupDzUp', '#setupDzDown', '#setupMidUp', '#setupMidDown'], keep = {};
         ids.forEach(id => { const e = this.$(id); if (e) keep[id] = e.value; });
@@ -1353,7 +1353,7 @@ class ShadeSetup {
         if (u - su < SETUP_MIN_MS || d - sd < SETUP_MIN_MS) { err.textContent = tr('ERR_DEADZONE_TOO_LONG'); return; }
         const mid = s.midManual && this.curveOk(), mu = mid ? num('#setupMidUp') : 0, md = mid ? num('#setupMidDown') : 0;
         if (isNaN(mu) || isNaN(md) || (mu && !(mu > su && mu < u)) || (md && !(md > 0 && md < d - sd))) { err.textContent = tr('ERR_MIDCOURSE_INVALID'); return; }
-        // Grandeurs dérivées saisies directement : on reconstruit des repères équivalents.
+        // Derived values entered directly: rebuild equivalent marks.
         s.marks = { up: { inter: null, final: u }, down: { inter: null, final: d } };
         if (su) s.marks.dzup = { inter: su, final: u };
         if (sd) s.marks.dzdown = { inter: d - sd, final: d };
@@ -1362,7 +1362,7 @@ class ShadeSetup {
         this.finishCal();
     }
 
-    // ---------- Lames ----------
+    // ---------- Slats ----------
     bodyTilt(T) {
         const s = this.s, M = s.marks, up = T.sub === 'tup', k = M[T.sub], run = !!s.timer, integ = s.tt === 2;
         const instr = tr(up ? (integ ? 'CAL_TILT_UP_INSTRUCTION_INTEGRATED' : 'CAL_TILT_UP_INSTRUCTION') : (integ ? 'CAL_TILT_DOWN_INSTRUCTION_INTEGRATED' : 'CAL_TILT_DOWN_INSTRUCTION'));
@@ -1423,18 +1423,18 @@ class ShadeSetup {
         this.complete({ tiltFirstOnOpen: s.orderOpen, tiltFirstOnClose: s.orderClose }, `${word(s.orderOpen)} / ${word(s.orderClose)}`);
     }
 
-    // ---------- Options : position My et capteur soleil ----------
+    // ---------- Options: My position and sun sensor ----------
     timesOk() { return !!(this.s.shade.setupSteps & SETUP_BIT.cal) || this.s.tasks.some(T => T.id === 'cal' && T.state === 'done'); }
     optsReady() {
         const s = this.s, timesOk = this.timesOk();
         const myReady = !s.supportsMy || s.my === 'oui' || (s.my === 'non' && (s.myMode === 'none' || s.myStep === 'learned' || (!!s.myMode && !timesOk)));
         return { my: myReady, sun: !s.st.sun || !!s.sun, all: myReady && (!s.st.sun || !!s.sun) };
     }
-    // wiz : dans l'assistant, chaque question devient une tuile et « Terminer » est au pied.
+    // wiz: in the wizard, each question becomes a tile and "Finish" is in the footer.
     bodyOpts(wiz) {
         const s = this.s, W = s.W;
         const chip = (key, val, lbl) => `<div class="setup-chip${s[key] === val ? ' sel' : ''}" onclick="shadeSetup.opt('${key}','${val}')">${lbl}</div>`;
-        // Pas de temps de course, pas de conversion « arrêt au bout de 4 s » -> pourcentage.
+        // No travel times, no conversion of "stopped after 4 s" into a percentage.
         const useful = (s.shade.downTime || 0) - (s.shade.slackDown || 0);
         const timesOk = this.timesOk();
         const calIdx = s.tasks.findIndex(T => T.id === 'cal');
@@ -1493,7 +1493,7 @@ class ShadeSetup {
             }
         }
         const rd = this.optsReady(), myReady = rd.my, sunReady = rd.sun;
-        // Le rappel reste sous la question tant qu'elle bloque « Valider » : sur mobile, le bouton est loin.
+        // The reminder stays under the question while it blocks "Validate": on mobile the button is far away.
         const req = `<div class="setup-warn">${tr('SETUP_ANSWER_REQUIRED')}</div>`;
         let h = '';
         if (s.supportsMy) h += `<div class="setup-optq"><div class="setup-q2">${tr('SETUP_MY_Q')}</div>
@@ -1513,7 +1513,7 @@ class ShadeSetup {
         h += `<div class="setup-optq"><div class="setup-q2">${tr('SETUP_REACH_Q')}</div>
             <p class="setup-p sub">${tr('SETUP_REACH_DESC')}</p>
             ${(() => {
-                // Équipement : le nombre exact (1 à 20) plutôt que Normale/Renforcée.
+                // Device: the exact count (1 to 20) rather than Normal/Reinforced.
                 const opts = Array.from({ length: 20 }, (_, i) => i + 1).map(v => `<option value="${v}"${s.rep === v ? ' selected' : ''}>${tr(`OPT_${v}TIME`)}</option>`).join('');
                 const sel = `<select class="${wiz ? 'gen-input' : 'inputAndSelect'}" aria-label="${escAttr(tr('REPEAT_COMMANDS'))}" onchange="shadeSetup.setRep(parseInt(this.value, 10))">${opts}</select>`;
                 return wiz ? `<div class="gen-input-box">${sel}</div>` : sel;
@@ -1537,8 +1537,8 @@ class ShadeSetup {
         this.startTimer();
         this.render();
     }
-    // Départ en butée ouverte : la fraction de course UTILE parcourue jusqu'à l'arrêt donne myPos
-    // (le temps mort de descente est en fin de course, il ne joue pas ici).
+    // Starting from the open end stop: the fraction of USEFUL travel covered until the stop gives
+    // myPos (the down dead zone is at the end of travel, it plays no part here).
     myStop() {
         const s = this.s, raw = Date.now() - s.t0, el = Math.max(0, raw - SETUP_REACT_MS);
         const useful = s.shade.downTime - (s.shade.slackDown || 0);
@@ -1555,7 +1555,7 @@ class ShadeSetup {
     myTiltInput(v) { this.s.myTilt = parseInt(v, 10); const e = this.$('#setupMyTiltT'); if (e) e.textContent = v + ' %'; }
     myTargetInput(v) { this.s.myTarget = parseInt(v, 10); const e = this.$('#setupMyT'); if (e) e.textContent = v + ' %'; }
     myDone(pos) { this.s.myPos = pos; this.s.myStep = 'learned'; this.s.changed = true; this.render(); }
-    // Moteur qui a déjà sa position My : enregistrée sans rien émettre (cf. learnMyPosition).
+    // Motor that already has its My position: saved without transmitting anything (see learnMyPosition).
     myLearn() {
         const s = this.s;
         putJSON('/setMyPosition', { shadeId: this.shadeId, pos: s.myPos, tilt: this.myHasTilt() ? s.myTilt : -1, learn: true }, (err) => {
@@ -1563,7 +1563,7 @@ class ShadeSetup {
             this.myDone(s.myPos);
         });
     }
-    // Pas de position My sur le moteur : l'équipement s'y rend, puis un appui long l'y enregistre.
+    // No My position on the motor: the device goes there, then a long press stores it.
     myProg() {
         const s = this.s;
         putJSON('/setMyPosition', { shadeId: this.shadeId, pos: s.myTarget, tilt: this.myHasTilt() ? s.myTilt : -1 }, (err) => {
@@ -1572,7 +1572,7 @@ class ShadeSetup {
             this.render();
         });
     }
-    // simMy d'abord : setMyPosition n'enregistre alors qu'un pourcentage, sans rien envoyer au moteur.
+    // simMy first: setMyPosition then only stores a percentage, without sending anything to the motor.
     mySim() {
         const s = this.s;
         this.save({ simMy: true }, () => putJSON('/setMyPosition', { shadeId: this.shadeId, pos: s.myTarget, tilt: this.myHasTilt() ? s.myTilt : -1 }, (err) => {

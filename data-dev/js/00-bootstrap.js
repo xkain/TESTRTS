@@ -9,37 +9,26 @@ var hst = '192.168.1.42';
 
 var _rooms = [];
 let LANG = {};
-// Dictionnaire de secours : la langue embarquée au build, utilisée clé par clé quand la langue
-// active (pack téléchargé, potentiellement plus ancien) ne connaît pas encore une clé.
+// Language built into the firmware, used key by key when the active language (a downloaded pack,
+// possibly older) does not have a key yet.
 let LANG_FALLBACK = {};
-// Mode dev : sert data-dev/ via file:// ou un serveur local (localhost/127.0.0.1) pour développer
-// sans reflasher, en pointant les appels API/WebSocket vers le vrai device défini par `hst`.
+// Dev mode: data-dev/ served from file:// or a local server, with API and WebSocket calls sent
+// to the real device at `hst`.
 const isDevHost = window.location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(window.location.hostname);
 var baseUrl = isDevHost ? `http://${hst}` : '';
-// Catalogue des versions publié sur le site Pages par tools/pages/mirror_releases.py. Le boîtier
-// ne télécharge plus rien : c'est le navigateur qui lit ce catalogue, récupère l'image de la carte
-// (Pages sert Access-Control-Allow-Origin: *, contrairement aux assets de release GitHub) et
-// l'envoie à /updateFirmware. Les chemins du catalogue sont relatifs à cette URL.
+// Published on Pages by tools/pages/mirror_ota.py. The browser downloads the image and posts it to
+// /updateFirmware: Pages sends Access-Control-Allow-Origin: *, GitHub release assets do not.
+// Paths in the catalogue are relative to this URL.
 const OTA_CATALOG_URL = 'https://xkain.github.io/TESTRTS/ota/index.json';
 const GITHUB_RAW_ROOT = 'https://raw.githubusercontent.com/xkain/TESTRTS/';
-// Page externe (HTTPS, GitHub Pages) pour la détection de position géo : navigator.geolocation
-// exige un "contexte sécurisé" (HTTPS ou localhost) -- indisponible ici puisque l'ESP32 sert
-// l'interface en HTTP simple sur son réseau local. La page externe, elle, tourne en HTTPS et peut
-// donc utiliser la géolocalisation native du navigateur ; elle renvoie ensuite lat/lon en
-// paramètres d'URL (cf. plus bas). Offre aussi une recherche de ville en repli.
-// Source : online/geolocalisation/index.html du dépôt, publié par GitHub Pages. Renommer ce
-// dossier impose de mettre à jour cette constante.
+// navigator.geolocation needs a secure context, and the device serves plain HTTP: location is
+// detected on this HTTPS page (online/geolocalisation/, renaming that folder breaks this URL).
 const GEO_HELPER_URL = 'https://xkain.github.io/TESTRTS/geolocalisation/';
 const GEO_HELPER_ORIGIN = new URL(GEO_HELPER_URL).origin;
 const DOC_BASE_URL = 'https://xkain.github.io/TESTRTS/guide/v3/';
-// Capturé au tout premier chargement de script, avant même que le DOM/general.init() n'existent :
-// si l'utilisateur revient depuis GEO_HELPER_URL avec ?lat=..&lon=.., on le garde de côté pour
-// pré-remplir la position de la page Général dès que ses réglages seront chargés (cf. loadGeneral).
-// L'URL est nettoyée immédiatement (historique réécrit) pour qu'un simple rechargement de page
-// ne la réapplique pas indéfiniment.
-// Ce repli par URL ne sert plus qu'aux cas où postMessage est indisponible (cf. écouteur 'message'
-// ci-dessous, chemin normal depuis un onglet ouvert par btnGeoExternal) : popup bloquée, page
-// ouverte à la main/mise en favori, ou navigateur qui referme window.opener au clic sur un lien.
+// Fallback for when postMessage cannot be used (popup blocked, page opened by hand, opener
+// dropped): ?lat=&lon= is kept for general.loadGeneral() and removed from the URL at once so a
+// reload does not apply it again.
 let _pendingGeoFromUrl = null;
 (function() {
     const params = new URLSearchParams(window.location.search);
@@ -54,14 +43,9 @@ let _pendingGeoFromUrl = null;
     const qs = params.toString();
     history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
 })();
-// Chemin normal de retour depuis GEO_HELPER_URL : l'onglet externe nous poste directement les
-// coordonnées puis se referme (cf. sendToESP() dans online/js/geo.js), au lieu de naviguer et de
-// laisser un onglet ESP dupliqué. Origine vérifiée pour n'accepter que notre propre page GitHub
-// Pages. Les champs de la page Général sont remplis comme une saisie, à enregistrer ensuite.
-// L'accusé de réception ('espsomfy-geo-ack') est ce qui permet à l'onglet externe de savoir qu'il
-// peut se refermer en toute sécurité (cf. sendToESP()) : online/ et le firmware se déploient
-// indépendamment, sans lui un firmware pas encore à jour laisserait l'onglet se refermer sans
-// avoir rien transmis.
+// The geo page posts the coordinates and closes itself only after 'espsomfy-geo-ack' (sendToESP()
+// in online/js/geo.js): online/ and the firmware ship separately, so an older firmware that ignores
+// the message must not let the tab close with nothing sent. The fields are filled, not saved.
 window.addEventListener('message', (event) => {
     if (event.origin !== GEO_HELPER_ORIGIN) return;
     const d = event.data;
@@ -72,19 +56,13 @@ window.addEventListener('message', (event) => {
     general.applyGeoPrefill({ lat, lon });
     event.source?.postMessage({ source: 'espsomfy-geo-ack' }, event.origin);
 });
-// Manifeste de découverte des langues (Phase 3 i18n) : fichier statique maintenu indépendamment
-// des releases firmware (raw.githubusercontent.com autorise le CORS en lecture), qui donne les
-// noms lisibles/natifs de toute langue du projet -- y compris celles absentes de la traduction
-// actuellement chargée (tr() retomberait sinon sur la clé brute GENERAL_OPT_XX). Volontairement
-// lu sur `main` (pas figé par tag) : c'est un catalogue de découverte, pensé pour évoluer
-// indépendamment des releases firmware -- contrairement au CONTENU d'une langue (cf.
-// fetchGithubRawContent), qui lui doit rester verrouillé sur le tag exact du firmware.
+// Native names of every project language, including ones the loaded translation lacks. Read from
+// `main` on purpose: unlike language content (fetchGithubRawContent), it is not pinned to the
+// firmware tag.
 const LANG_MANIFEST_URL = GITHUB_RAW_ROOT + 'main/locales/manifest.json';
-// Même plafond que MAX_INSTALLED_LANGS (WebI18n.cpp), langue d'usine comprise.
+// Same cap as MAX_INSTALLED_LANGS (WebI18n.cpp), factory language included.
 const LANG_MAX_INSTALLED = 3;
-// Phase 4 i18n : en mode AP/hotspot (premier démarrage sans WiFi configuré), l'ESP32 sert la
-// page depuis l'IP par défaut de son propre point d'accès -- même heuristique que wifi.isHotspot
-// côté socket (50-wifi.js).
+// Default IP of the device's own access point (first boot, no Wi-Fi configured).
 const isApMode = window.location.hostname === '192.168.4.1';
 var waitLoad;
 var waitLoadTimer;

@@ -6,12 +6,9 @@ class General {
     appVersion = 'v3.0.0';
     reloadApp = false;
     _currentSecurityType = 0;
-    // Codes de langue pour lesquels le relais navigateur a échoué au stade github-fetch-failed
-    // (aucune route Internet réelle depuis cet appareil) -- renderLangCatalog() y substitue
-    // l'import manuel de fichier à la ligne du catalogue habituelle, tant que la modale reste
-    // ouverte (réinitialisé à chaque nouvelle ouverture, cf. openLangManager()).
+    // Languages whose browser relay failed with github-fetch-failed (no Internet from this
+    // browser): renderLangCatalog() offers a manual file import instead. Reset by openLangManager().
     _manualImportPending = new Set();
-    // Écoute déléguée (haptique) posée une seule fois par applyFeedbackPrefs() -- cf. plus bas.
     _feedbackListenersBound = false;
     init() {
         if (this.initialized) return;
@@ -37,7 +34,7 @@ class General {
         this.initialized = true;
     }
     // =====================================================================
-    // SECTION : PAGE GÉNÉRAL (onglets, colonne d'identité, compteur de modifications)
+    // SECTION: GENERAL PAGE (tabs, identity column, change counter)
     // =====================================================================
     _bindGeneralPage() {
         const page = get('divSystemOptions');
@@ -56,18 +53,18 @@ class General {
             input.dispatchEvent(new Event('change', { bubbles: true }));
         });
         get('selTimeZone').addEventListener('change', () => this._renderHero());
-        // Après _markDirty (écouteur posé par watchDirty sur l'ancêtre #divSystemSettings, donc
-        // appelé APRÈS celui-ci) : différé d'un tour pour compter le champ qui vient d'être marqué.
+        // Deferred: watchDirty's listener sits on the ancestor #divSystemSettings and runs after
+        // this one, so the field just marked is only counted on the next tick.
         ['input', 'change'].forEach(evt => page.addEventListener(evt, () => setTimeout(() => this.updateDirtyCount(), 0)));
         this._bindGeo();
         this._saveBar = new SaveBar(page, { onSave: () => this.setGeneral(), onRevert: () => this.revertGeneral() });
-        // Page Sécurité : sa propre barre, comme les autres pages ; Annuler redessine depuis l'état enregistré.
+        // The Security page has its own save bar; Revert redraws from the saved state.
         const sec = get('divSecurity');
         ['input', 'change'].forEach(evt => sec.addEventListener(evt, () => setTimeout(() => this.updateSecurityDirty(), 0)));
         this._secBar = new SaveBar(sec, { onSave: () => this.saveSecurity(), onRevert: () => this.renderSecurityTile() });
         this.renderSecurityTile();
     }
-    // Différences entre la saisie et l'état enregistré ; les secrets ne s'affichent jamais en clair.
+    // Differences between input and saved state; secrets are never shown in clear.
     updateSecurityDirty() {
         if (!this._secBar) return;
         const sec = get('divSecurity');
@@ -93,10 +90,8 @@ class General {
     showGeneralTab(i) {
         this._tabs.show(i);
     }
-    // La protection de l'interface s'enregistre à part (bouton de sa tuile, cf. saveSecurity) :
-    // elle n'entre pas dans la barre d'enregistrement.
-    // Chaque réglage compare sa valeur à l'écran à celle enregistrée : le thème, la couleur et la
-    // position ont leur propre référence, les retours visuels vivent dans le navigateur.
+    // Security is saved separately (saveSecurity) and is not part of this list. Theme, colour and
+    // position have their own saved reference; feedback prefs live in the browser.
     _generalFields() {
         const s = this._lastSettings || {};
         const page = get('divSystemOptions');
@@ -125,8 +120,8 @@ class General {
             field('FEEDBACK_HAPTIC_TOGGLE', [get('cbFeedbackHaptic')], !!fb.haptic, get('cbFeedbackHaptic').checked, yesNo)
         ];
     }
-    // Un champ remis à sa valeur enregistrée perd aussi .is-dirty : le garde de sortie
-    // (confirmDiscardChanges) et la barre doivent dire la même chose.
+    // A field set back to its saved value loses .is-dirty too, so the leave guard
+    // (confirmDiscardChanges) and the save bar agree.
     updateDirtyCount() {
         if (!this._saveBar) return;
         const diffs = [];
@@ -155,8 +150,8 @@ class General {
         this._clearPageDirty();
         this._renderHero();
     }
-    // « Quitter sans enregistrer » rend les valeurs enregistrées : la barre compare des valeurs,
-    // elle réapparaîtrait sinon au retour sur la page.
+    // "Leave without saving" restores the saved values: the bar compares values and would
+    // otherwise reappear when coming back to the page.
     discardChanges(scope) {
         if (!scope || scope.contains(get('divSystemOptions'))) this.revertGeneral();
         else this.revertClientPreviews(scope);
@@ -167,7 +162,7 @@ class General {
     }
     _renderHero() {
         const set = (id, v) => { const el = get(id); if (el) el.textContent = v; };
-        // Le nom d'hôte se règle dans Réseau › Connexion : ici on montre la valeur enregistrée.
+        // The hostname is set in Network > Connection: show the saved value.
         const host = (this._lastSettings && this._lastSettings.hostname) || window.__currentHostname || '';
         set('genHeroHost', host);
         set('genHeroUrl', host ? `http://${host.toLowerCase()}.local` : '');
@@ -230,15 +225,12 @@ class General {
         this._renderHero();
     }
     // =====================================================================
-    // SECTION : RETOURS TACTILE & VISUEL (tuile #genFeedbackTile de la page Général)
+    // SECTION: HAPTIC & VISUAL FEEDBACK (#genFeedbackTile on the General page)
     // =====================================================================
-    // Préférence 100% client, jamais synchronisée au firmware -- même patron
-    // que cardUIPrefs() (70-somfy.js) : un unique blob JSON en
-    // localStorage. Le thème et la couleur d'accent, eux, sont bien persistés
-    // côté boîtier (themeMode/accentColor, cf. ConfigSettings.h) ; localStorage
-    // n'en est que le cache d'amorce, relu avant le premier pixel.
-    // Le STOCKAGE est donc local, mais la SAISIE suit le bouton Enregistrer de
-    // la page, comme les réglages serveur (cf. setGeneral()).
+    // Browser-only preference, never sent to the firmware: one JSON blob in localStorage, like
+    // cardUIPrefs() (70-somfy.js). Theme and accent colour are stored on the device
+    // (themeMode/accentColor); localStorage only caches them for the first paint.
+    // Stored locally, but applied by the page's Save button like server settings (setGeneral()).
     static FEEDBACK_PREFS_DEFAULT = { haptic: true, visualCommands: true, visualUI: true, visualForms: true, style: 'scale', styleCommands: 'scale' };
     getFeedbackPrefs() {
         let saved = {};
@@ -250,8 +242,7 @@ class General {
         localStorage.setItem('feedbackPrefs', JSON.stringify(merged));
         this.applyFeedbackPrefs();
     }
-    // Pose les attributs data-feedback-* sur <html> : c'est tout ce dont le CSS a besoin (voir
-    // base.css, section "RETOURS TACTILE & VISUEL") -- aucune classe à toucher élément par élément.
+    // The data-feedback-* attributes on <html> are all the CSS needs (base.css).
     applyFeedbackPrefs() {
         const p = this.getFeedbackPrefs();
         const root = document.documentElement;
@@ -262,14 +253,9 @@ class General {
         root.setAttribute('data-feedback-style-commands', p.styleCommands === 'flash' ? 'flash' : 'scale');
         this._bindFeedbackListeners();
     }
-    // Le vibreur ne peut pas être piloté en CSS : une seule écoute déléguée globale, posée une
-    // fois pour toutes (pas un vibrate() semé dans chaque handler de clic, qui finirait par
-    // dériver au fil des ajouts de composants) :
-    // - Commandes/Navigation/Cartes/fermeture : impulsion à l'appui (pointerdown) sur tout élément
-    //   portant déjà l'un des sélecteurs de retour visuel existants.
-    // - Formulaires (.dirty-target) : impulsion à la PRISE de focus d'un champ (focusin), jamais à
-    //   chaque frappe -- focusin ne se redéclenche qu'au changement de focus, contrairement à
-    //   input/change utilisés par watchDirty() plus haut pour un tout autre besoin.
+    // Vibration cannot be done in CSS: one global delegated listener, bound once, rather than a
+    // vibrate() in every click handler. Buttons pulse on pointerdown; form fields (.dirty-target)
+    // on focusin, never on each keystroke.
     _bindFeedbackListeners() {
         if (this._feedbackListenersBound) return;
         this._feedbackListenersBound = true;
@@ -286,8 +272,8 @@ class General {
             if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && el.closest('.dirty-target')) vibrate();
         });
     }
-    // navigator.vibrate existe comme fonction sur la plupart des navigateurs desktop (Chrome/Firefox),
-    // même sans moteur de vibration : il faut croiser avec un écran tactile pour savoir s'il agit.
+    // navigator.vibrate exists on most desktop browsers even without a vibration motor: require
+    // a touch screen too.
     _hapticSupported() {
         const hasTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
         return !!navigator.vibrate && hasTouch;
@@ -312,7 +298,7 @@ class General {
     _readFeedback() {
         const radio = (name) => get('genFeedbackTile').querySelector(`input[name="${name}"]:checked`)?.value || 'scale';
         const cmd = radio('genFbCommands'), ui = radio('genFbUi');
-        // « Aucun » coupe l'effet mais garde le style choisi avant, pour le retrouver en le rallumant.
+        // "None" turns the effect off but keeps the previous style for when it is turned back on.
         const prev = this.getFeedbackPrefs();
         return {
             haptic: get('cbFeedbackHaptic').checked,
@@ -438,8 +424,8 @@ class General {
         "Pacific/Norfolk|<+11>-11<+12>,M10.1.0,M4.1.0/3"
     ];
     loadGeneral() {
-        // divSystemSettings englobe les deux sous-onglets (Général + Appareil) : checkForUpdate et
-        // enableDebugLogs vivent dans Appareil, qui les enregistre à part (firmware.setOption).
+        // divSystemSettings holds both General and Device: checkForUpdate and enableDebugLogs
+        // live in Device, which saves them separately (firmware.setOption).
         const pnl = get('divSystemSettings');
 
         getJSONSync('/modulesettings', (err, settings) => {
@@ -454,15 +440,11 @@ class General {
             get('spanHwVersion').innerText = settings.chipModel.length > 0 ? '-' + settings.chipModel : '';
             get('divContainer').setAttribute('data-chipmodel', settings.chipModel);
 
-            // initPins() APRÈS data-chipmodel : loadPins() lit cet attribut pour choisir la table
-            // de broches (pinMaps). Appelé avant, il ne trouvait rien et retombait sur la table
-            // générique ESP32, qui exclut GPIO 6/7/8/9 (flash SPI du 32 classique) et 3 (UART0).
-            // Un brochage légitime posé sur ces broches -- cas du XIAO-C3 -- n'avait alors aucune
-            // <option> correspondante : le select retombait sur sa première entrée (GPIO-02) et
-            // l'écran affichait 2 à la place de la vraie valeur (issue #42 du dépôt officiel).
+            // initPins() after data-chipmodel: loadPins() reads it to pick the pin table (pinMaps).
+            // The generic ESP32 table excludes GPIO 3 and 6-9, so a valid C3 pin would show as GPIO 2.
             if (typeof somfy !== 'undefined') somfy.initPins();
-            // Jeton matériel du nom d'asset, calculé par le firmware (FwInfo::boardToken)
-            // et non plus déduit ici du modèle de puce -- cf. assetNameParts() dans 95-firmware.js.
+            // Board token of the release asset name, computed by the firmware (FwInfo::boardToken);
+            // see assetNameParts() in 95-firmware.js.
             get('divContainer').setAttribute('data-assetdevice', settings.assetDevice || '');
 
             if (settings.hardwareProfile) {
@@ -471,32 +453,26 @@ class General {
             }
             this.setAppVersion();
 
-            // La LED vit désormais dans sa propre modale (general.LedOverlay()), hors de
-            // #divSystemSettings : on garde juste l'état à jour pour peupler la modale à
-            // l'ouverture et pour rafraîchir le badge de la tuile.
+            // The LED window (LedOverlay()) is outside #divSystemSettings: keep its state for the
+            // window and the tile badge.
             this._ledSettings = { ledPin: settings.ledPin, ledActiveLow: settings.ledActiveLow, ledAddressable: settings.ledAddressable,
                                   ledColorActivity: settings.ledColorActivity, ledColorOrder: settings.ledColorOrder, ledRfBlink: settings.ledRfBlink };
             window.__ledPin = typeof settings.ledPin === 'number' ? settings.ledPin : -1;
             this.updateLedBadge();
 
-            // Position géo (lever/coucher du soleil, cf. Plannings) : geoLat=99 est la sentinelle
-            // "non configuré" côté firmware (cf. ConfigSettings.h) -- hors de la plage valide -90..90.
+            // Position for sunrise/sunset schedules: geoLat=99 is the firmware's "not set" value.
             this._geoSettings = { geoLat: settings.geoLat, geoLon: settings.geoLon };
             this._renderGeo();
             this._renderFeedback();
             this._lastSettings = settings;
 
-            // Personnalisation dashboard/header (onglet Affichage de somfy.openDashOrder()) : synchronisée
-            // côté firmware, comme le thème et la couleur d'accent ci-dessus (seuls les retours
-            // haptiques restent 100% client), pour survivre à un changement de navigateur ou
-            // d'appareil.
+            // Dashboard prefs (somfy.openDashOrder()) are stored on the device so they follow the
+            // user across browsers.
             this._dashboardPrefs = {
                 headerMobileDisplay: typeof settings.headerMobileDisplay === 'number' ? settings.headerMobileDisplay : 0,
                 reverseDashboardColumns: !!settings.reverseDashboardColumns,
                 showRadioActivity: !!settings.showRadioActivity,
-                // Activé par défaut côté firmware : une valeur absente (réponse d'un boîtier plus
-                // ancien) doit donc valoir true, pas false -- d'où le test sur !== false plutôt
-                // qu'une double négation.
+                // On by default in the firmware: a missing value means true.
                 showMovementIndicator: settings.showMovementIndicator !== false,
                 dashCompact: (parseInt(settings.dashCompact, 10) || 0) & 3,
                 dashLayout: (parseInt(settings.dashLayout, 10) || 0) & 1,
@@ -514,9 +490,8 @@ class General {
             this._dashHideS = (settings.dashHideS || 0) >>> 0;
             this._dashHideG = (settings.dashHideG || 0) >>> 0;
             if (typeof somfy !== 'undefined') somfy.applyDashHidden();
-            // L'onglet mobile de départ (celui « En premier ») ne s'applique qu'UNE SEULE fois, au tout premier rendu :
-            // le rejouer à chaque loadGeneral() (ex. après Enregistrer dans somfy.openDashOrder())
-            // arracherait l'utilisateur de l'onglet où il se trouve déjà.
+            // The starting mobile tab applies once only: replaying it on every loadGeneral() would
+            // pull the user away from the tab they are on.
             if (!this._startTabApplied) {
                 this._startTabApplied = true;
                 if (typeof somfy !== 'undefined' && typeof somfy.switchMobileTab === 'function') {
@@ -527,7 +502,7 @@ class General {
             this._generalReady = false;
             loadLang(() => {
                 ui.toElement(pnl, { general: settings });
-                // uPnP vit dans Connexion › Avancé, hors de #divSystemSettings : toElement ne l'atteint pas.
+                // uPnP lives in Connection > Advanced, outside #divSystemSettings.
                 get('cbSsdpBroadcast').checked = !!settings.ssdpBroadcast;
 
                 this.populateLangSelect(settings.language);
@@ -550,9 +525,8 @@ class General {
             this.revertClientPreviews();
 
             watchDirty(pnl);
-            // Retour depuis la page externe de détection de position (cf. GEO_HELPER_URL) : les
-            // champs sont pré-remplis APRÈS watchDirty, pour compter comme une modification à
-            // enregistrer -- jamais d'enregistrement automatique sans le geste de l'utilisateur.
+            // Back from the external position page (GEO_HELPER_URL): prefill after watchDirty so it
+            // counts as an unsaved change; never save without the user.
             if (_pendingGeoFromUrl) {
                 const prefill = _pendingGeoFromUrl;
                 _pendingGeoFromUrl = null;
@@ -562,7 +536,6 @@ class General {
         });
     }
 
-    // L'interface est compilée dans le firmware : plus de version d'application distincte à afficher.
     setAppVersion() { const el = get('spanAppVersion'); if (el) el.innerText = this.appVersion; }
     setTimeZones() {
         const dd = get('selTimeZone');
@@ -613,9 +586,8 @@ class General {
         }
         else if (typeof done === 'function') done(new Error('invalid'));
     }
-    // Reflète l'état courant sur la tuile de la page Général, sans ouvrir la modale : le nom de
-    // carte physique pour les boîtiers (câblage figé, donc toujours "actif"), le GPIO ou
-    // "Désactivé" pour les cartes génériques.
+    // Tile badge: the board name for boxes (fixed wiring, always on), the GPIO or "Disabled" for
+    // generic boards.
     updateLedBadge() {
         const badge = get('badgeLedState');
         if (!badge) return;
@@ -633,8 +605,8 @@ class General {
             badge.classList.add('state-disabled');
         }
     }
-    // geoLat=99 (hors -90..90) est la sentinelle "non configuré" côté firmware, cf. ConfigSettings.h :
-    // elle s'affiche en champs vides, et deux champs vidés la renvoient.
+    // geoLat=99 (outside -90..90) means "not set" in the firmware (ConfigSettings.h): shown as
+    // empty fields, and two empty fields send it back.
     _renderGeo() {
         const s = this._geoSettings || { geoLat: 99, geoLon: 0 };
         const isSet = s.geoLat >= -90 && s.geoLat <= 90;
@@ -649,8 +621,7 @@ class General {
         if (isNaN(lon) || lon < -180 || lon > 180) { ui.fieldError('inputGeoLon', tr('ERR_GEO_LON_INVALID')); return null; }
         return { geoLat: lat, geoLon: lon };
     }
-    // Remplit la tuile comme une saisie (événements compris) : la valeur reçue compte comme une
-    // modification non enregistrée, l'utilisateur vérifie puis enregistre lui-même.
+    // Fills the fields like typing (events included): the user checks, then saves.
     applyGeoPrefill(pos) {
         if (currentLeafId !== 'divSystemOptions') activateGrpid('divSystemOptions');
         this.showGeneralTab(0);
@@ -661,8 +632,7 @@ class General {
         });
     }
     _bindGeo() {
-        // Reconnaît une paire "lat, lon" collée en bloc (ex: copiée depuis Google Maps :
-        // "43.4, -0.57") pour remplir les deux champs au lieu d'écraser un seul d'entre eux.
+        // A pasted "lat, lon" pair (e.g. "43.4, -0.57" from a map) fills both fields.
         const GEO_PASTE_RE = /^(-?\d+(?:[.,]\d+)?)[\s,;]+(-?\d+(?:[.,]\d+)?)$/;
         const smartPaste = (e) => {
             const raw = ((e.clipboardData || window.clipboardData)?.getData('text') || '').trim();
@@ -676,8 +646,8 @@ class General {
         get('inputGeoLat').addEventListener('paste', smartPaste);
         get('inputGeoLon').addEventListener('paste', smartPaste);
 
-        // navigator.geolocation exige un contexte sécurisé : sur l'appareil, servi en HTTP simple,
-        // la détection échouerait toujours en silence -- le bouton n'existe qu'en HTTPS/localhost.
+        // navigator.geolocation needs a secure context: over the device's plain HTTP it always
+        // fails, so the button only exists on HTTPS/localhost.
         const detect = get('btnGeoDetect');
         if (!window.isSecureContext) detect.remove();
         else detect.addEventListener('click', () => {
@@ -689,42 +659,35 @@ class General {
             );
         });
         get('btnGeoExternal').onclick = () => {
-            // `return` : l'origine de CET appareil, pour que la page externe sache où renvoyer les
-            // coordonnées. `lang` : la langue choisie ici, plutôt que celle du navigateur.
+            // `return`: this device's origin, where the external page sends the coordinates back.
+            // `lang`: the language chosen here rather than the browser's.
             const params = new URLSearchParams({ return: window.location.origin });
             const lang = localStorage.getItem('selectedLang');
             if (lang) params.set('lang', lang);
-            // PAS de 'noopener' : le popup a besoin de window.opener pour nous renvoyer les
-            // coordonnées par postMessage puis se refermer (cf. sendToESP() dans online/js/geo.js).
+            // No 'noopener': the popup needs window.opener to postMessage the coordinates back
+            // (sendToESP() in online/js/geo.js).
             window.open(`${GEO_HELPER_URL}?${params.toString()}`, '_blank');
         };
     }
     // =====================================================================
-    // SECTION : PERSONNALISATION DASHBOARD/HEADER (onglet Affichage de somfy.openDashOrder())
+    // SECTION: DASHBOARD PREFERENCES (somfy.openDashOrder())
     // =====================================================================
-    // Pose les attributs/classes que le CSS et le reste du JS consomment -- même patron que
-    // applyFeedbackPrefs() plus haut, mais pour des réglages serveur au lieu de localStorage.
-    // Idempotente et sans effet de bord sur l'onglet mobile courant : appelable à tout moment
-    // (chargement initial ET après Enregistrer dans la modale), contrairement au choix de l'onglet
-    // mobile de départ qui, lui, ne doit avoir lieu qu'une fois (cf. loadGeneral()).
+    // Idempotent and does not touch the current mobile tab: safe on load and after Save.
     applyDashboardPrefs(p) {
         const root = document.documentElement;
         root.setAttribute('data-header-mobile-display', String(p.headerMobileDisplay));
         root.setAttribute('data-show-radio-activity', p.showRadioActivity ? 'on' : 'off');
-        // Le CSS lit :not([data-show-movement="off"]) et non ="on" : tant que /general n'a pas
-        // répondu, l'attribut est absent et les cartes affichent leur témoin, ce qui est le
-        // défaut. L'inverse aurait fait apparaître le halo après coup sur un équipement déjà en
-        // mouvement au chargement de la page.
+        // CSS tests :not([data-show-movement="off"]): before this runs the attribute is absent and
+        // the default (indicator shown) applies, so a moving equipment does not light up late.
         root.setAttribute('data-show-movement', p.showMovementIndicator ? 'on' : 'off');
-        // Posée sur #divHomePnl (ancêtre commun à .mobile-tabs ET .dashboard-split-container),
-        // pas sur #dashboardContainer directement : un seul toggle pilote l'inversion desktop
-        // (colonnes) ET son pendant mobile (ordre des onglets Groupes/Équipements), cf. overlays.css.
+        // On #divHomePnl, the common ancestor of .mobile-tabs and .dashboard-split-container: one
+        // class reverses both the desktop columns and the mobile tab order (overlays.css).
         const homePnl = get('divHomePnl');
         if (homePnl) {
             homePnl.classList.toggle('reverse-columns', !!p.reverseDashboardColumns);
             homePnl.classList.toggle('dash-side', p.dashLayout === 1);
             homePnl.classList.toggle('dash-mlist', p.dashMobile === 1);
-            // dashCompact : bit 0 = groupes sur une ligne, bit 1 = équipements sans scène.
+            // dashCompact: bit 0 = groups on one line, bit 1 = equipment without scene.
             homePnl.classList.toggle('dash-compact-groups', !!(p.dashCompact & 1));
             const wasCompact = homePnl.classList.contains('dash-compact-shades');
             homePnl.classList.toggle('dash-compact-shades', !!(p.dashCompact & 2));
@@ -746,11 +709,6 @@ class General {
         if (sky) document.documentElement.setAttribute('data-sky', sky);
         else document.documentElement.removeAttribute('data-sky');
     }
-    // Réglage serveur (NVS + /setgeneral), contrairement aux retours d'appui ci-dessus qui restent
-    // 100% client -- mais même déroulé de saisie dans les deux cas : sauvegarde par bouton
-    // "Appliquer" unique, comme LedOverlay(), plutôt qu'application immédiate par
-    // champ. Ici s'ajoute une raison propre au réseau : une coupure en cours de modification ne
-    // doit pas laisser un sous-ensemble de champs appliqué silencieusement.
     _dashPrefs() {
         return this._dashboardPrefs || { headerMobileDisplay: 0, reverseDashboardColumns: false, showRadioActivity: false, showMovementIndicator: true, dashCompact: 0, dashLayout: 0, dashMobile: 0, dashSky: 1 };
     }
@@ -821,7 +779,7 @@ class General {
     }
     dashPrefsPayload(div) {
         return {
-            // L'en-tête mobile n'affiche plus réseau ni durée : la valeur stockée est renvoyée telle quelle.
+            // No longer edited in the UI: send the stored value back unchanged.
             headerMobileDisplay: this._dashPrefs().headerMobileDisplay,
             reverseDashboardColumns: div.querySelector('input[name="dashFirst"]:checked')?.value === 'devices',
             dashLayout: (parseInt(div.querySelector('input[name="dashLayout"]:checked')?.value, 10) || 0) | (div.querySelector('input[name="dashMobile"]:checked')?.value === '1' ? 2 : 0) | (div.querySelector('#cbDashSky').checked ? 4 : 0),
@@ -836,24 +794,21 @@ class General {
         this.applyDashboardPrefs(this._dashboardPrefs);
         this._homeName = payload.homeName;
         if (typeof somfy !== 'undefined') somfy.applyHomeName();
-        // Contrairement au chargement (loadGeneral(), une seule fois), ici l'utilisateur vient de
-        // choisir la colonne « En premier » : montrer tout de suite l'onglet correspondant.
+        // Unlike loadGeneral(), the user just chose which column comes first: show that tab now.
         if (typeof somfy !== 'undefined' && typeof somfy.switchMobileTab === 'function') {
             somfy.switchMobileTab(payload.reverseDashboardColumns ? 'devices' : 'groups');
         }
         ui.toast(tr('MSG_SAVE_SUCCESS'));
     }
-    // Nom commercial de la carte, distinct du libellé de hardwareProfile (qui décrit l'ÉDITION du
-    // boîtier, ex. "BOX Édition Ethernet & Wi-Fi") -- ce sont des noms propres, non traduits, comme
-    // le reste des libellés de modèle de carte (cf. radioBoardTypes).
+    // Board product name, not the hardwareProfile label (which names the box edition); proper
+    // names, not translated, like radioBoardTypes.
     _ledBoardLabel(profile) {
         if (profile === 'BOX-ETH') return 'WT32-ETH01';
         if (profile === 'BOX-WIFI') return 'ESP32-D1 mini';
         return tr(profile);
     }
-    // Broches déjà réservées par la radio, seules connaissables de façon synchrone côté navigateur
-    // (somfy.shades n'a pas d'index par GPIO). Sert au retour immédiat dans la modale ; le serveur
-    // reste la validation qui fait foi (il connaît aussi les relais d'équipements).
+    // Radio pins only, for immediate feedback: the server is the real check (it also knows the
+    // equipment relays).
     _getRadioPins() {
         const pk = ['SCKPin', 'CSNPin', 'MOSIPin', 'MISOPin', 'TXPin', 'RXPin'];
         const bv = parseInt(get('selRadioBoardType')?.value, 10);
@@ -872,8 +827,7 @@ class General {
         }
         return null;
     }
-    // Signale l'erreur AU-DESSUS du sélecteur plutôt que dans une boîte de dialogue : celle-ci
-    // recouvrait la modale, donc masquait le champ fautif et son animation de secousse.
+    // Error shown above the selector, not in a dialog that would hide the field and its shake.
     _setLedPinError(msgKey, params) {
         const el = get('ledPinError');
         if (!el) return;
@@ -884,13 +838,10 @@ class General {
         el.style.display = '';
     }
 
-    // Secousse + bordure rouge sur le conteneur entier (select/input + boutons +/-). Déclenchée
-    // uniquement au clic sur Appliquer : pendant la saisie, l'utilisateur traverse forcément des
-    // valeurs invalides (passer de 2 à 5 croise 3 et 4) et l'interrompre à chaque pas serait hostile.
+    // Only on Apply: while typing, the user goes through invalid values (2 to 5 crosses 3 and 4).
     _shakeLedPinInput() {
         const container = get('divLedPinCustom');
-        // Rien à secouer en mode préréglage : le champ manuel existe mais son bloc est masqué, et
-        // agiter un élément invisible ne ferait qu'ajouter un mouvement inexplicable à l'écran.
+        // Hidden in preset mode: nothing to shake.
         if (!container || !container.offsetParent) return;
         container.classList.remove('input-error');
         void container.offsetWidth;
@@ -904,22 +855,18 @@ class General {
         if (get('divLedOverlay')) return;
         const profile = get('divContainer').getAttribute('data-hardwareprofile') || '';
         const isGeneric = !profile || profile === 'GENERIC';
-        // Mêmes défauts que ConfigSettings.h, pour que la modale ouverte avant toute réponse du
-        // firmware montre l'état réel d'une carte neuve et pas une couleur inventée.
+        // Same defaults as ConfigSettings.h, for a window opened before the firmware answers.
         const s = this._ledSettings || { ledPin: -1, ledActiveLow: false, ledAddressable: false,
                                          ledColorActivity: '#ffffff', ledColorOrder: 0, ledRfBlink: false };
 
-        // NONE (-1) et PICK (0) sont deux états distincts : "pas de LED" contre "activée mais pas
-        // encore attribuée". Le 0 est une valeur fantôme, jamais enregistrée telle quelle.
+        // NONE (-1) = no LED; PICK (0) = enabled but no pin chosen yet, never saved as is.
         const NONE = -1, PICK = 0, MANUAL = 255;
         const chip = (typeof somfy !== 'undefined' && somfy.chipFamily) ? somfy.chipFamily() : 'esp32';
         const ledOpts = ((typeof somfy !== 'undefined' && somfy.ledBoardTypes) || [])
             .filter(b => !b.chips || b.chips.includes(chip));
-        // « Manuel » n'est pas persisté : il se déduit de l'absence d'un préréglage qui reproduise
-        // EXACTEMENT la configuration -- broche, type, puis polarité (LED simple) ou ordre des
-        // couleurs (adressable). Pas de repli sur la seule broche : deux cartes partagent le GPIO21
-        // (XIAO ESP32-S3 en LED simple, ESP32-S3 Zero en RGB), et un réglage manuel rouvert sous
-        // le nom d'un préréglage serait réécrit avec ses valeurs au prochain enregistrement.
+        // "Manual" is not stored: it means no preset matches exactly (pin, type, then polarity or
+        // colour order). Matching on the pin alone fails: XIAO ESP32-S3 (plain) and ESP32-S3 Zero
+        // (RGB) both use GPIO21, and the next save would overwrite a manual setup.
         const preset = ledOpts.find(b => b.pin === s.ledPin && !!b.addressable === !!s.ledAddressable
                                          && (b.addressable ? (b.order || 0) === (s.ledColorOrder || 0)
                                                            : b.activeLow === !!s.ledActiveLow));
@@ -927,8 +874,7 @@ class General {
         if (preset) presetVal = String(preset.val);
         else if (s.ledPin > 0) presetVal = String(MANUAL);
         const enabled = s.ledPin >= 0;
-        // Broche proposée en mode manuel quand rien n'est configuré : la 4 est libre par défaut sur
-        // tous les profils de puce connus et n'est pas une broche de strapping.
+        // Default manual pin: 4 is free on every known chip profile and is not a strapping pin.
         this._lastValidLedPin = (presetVal === String(MANUAL)) ? s.ledPin : 4;
 
         const seg = (id, on, yesKey = 'BT_YES', noKey = 'BT_NO') => `
@@ -948,7 +894,6 @@ class General {
 
         const div = document.createElement('div');
         div.id = 'divLedOverlay';
-        // genmod-overlay : la fenêtre se cadre sur la page, comme celles de Général (overlays.css).
         div.className = 'modal-overlay genmod-overlay';
         div.innerHTML = `
         <div class="message-content genmod-window" id="divLedPopupContent">
@@ -1014,7 +959,7 @@ class General {
             </span>
             <code id="ledColorHex">${color}</code>
             </label>`)}
-            ${/* Les vrais noms plutôt que Oui/Non ; RGB = case cochée, GRB affiché en premier (CSS). */ ''}
+            ${/* Real names rather than Yes/No; RGB = checked, GRB shown first (CSS). */ ''}
             ${row('rowLedColorOrder', 'LED_MODAL_COLOR_ORDER', 'LED_MODAL_COLOR_ORDER_DESC', `
             <span class="gen-seg gen-seg-bool led-order">
             <input id="cbLedColorOrder" type="checkbox" ${s.ledColorOrder ? 'checked' : ''}>
@@ -1071,33 +1016,20 @@ class General {
             const cm = (get('divContainer').getAttribute('data-chipmodel') || '').toLowerCase();
             const pm = (typeof somfy !== 'undefined' && somfy.pinMaps.find(x => x.name === cm)) || { maxPins: 39 };
 
-            // Avertissement de strapping affiché en continu (il informe, il ne bloque pas), au
-            // contraire des erreurs de plage/conflit réservées au clic sur Appliquer.
+            // The strapping warning shows live (it does not block); range and conflict errors wait for Apply.
             const updateWarn = () => {
                 const v = parseInt(inputPin.value, 10);
-                // MTDI n'est la broche 12 que sur l'ESP32 d'origine ; les S2/S3/C3 ont un autre brochage.
+                // MTDI is GPIO 12 only on the original ESP32.
                 const risky = v === 12 && (cm === '' || cm === 'esp32');
                 warn12.textContent = risky ? tr('LED_MODAL_PIN_WARN_12') : '';
                 warn12.style.display = risky ? '' : 'none';
             };
             updateWarn();
 
-            // Deux règles se superposent ici.
-            //
-            // (1) Un préréglage de carte connue DÉCRIT le câblage : le type de LED, la polarité et
-            // l'ordre des couleurs en découlent, syncPreset() les pose, et les afficher ne ferait
-            // qu'inviter l'utilisateur à contredire sa propre carte. Seul le mode Manuel les expose,
-            // puisque là personne d'autre ne les connaît.
-            //
-            // (2) Polarité et ordre des couleurs s'excluent, parce que le type les départage : une
-            // LED adressable n'a pas de polarité, une sortie à niveau n'a pas d'ordre de couleurs.
-            //
-            // La pastille échappe aux deux règles : une couleur n'est pas du câblage mais
-            // une préférence, elle reste donc offerte dès que la LED est adressable, préréglage ou
-            // non. Tout est MASQUÉ plutôt que grisé -- il n'y a rien à lire dans un réglage qui ne
-            // s'applique pas.
-            // Aperçu de la colonne de gauche : la couleur d'activité pour une LED adressable, le vert
-            // d'état pour une LED simple, éteint quand le témoin est désactivé.
+            // A preset describes the wiring (type, polarity, colour order, set by syncPreset()):
+            // only Manual shows them. Polarity applies to a plain LED, colour order to an
+            // addressable one. The colour is a preference, offered whenever the LED is addressable.
+            // Rows that do not apply are hidden, not greyed out.
             const syncPreview = () => {
                 const p = get('ledPreview');
                 p.style.setProperty('--lc', !swEnabled.checked ? 'var(--sunken)'
@@ -1112,16 +1044,14 @@ class General {
                 vis('rowLedActiveLow', manuel && !addr);
                 vis('rowLedColorOrder', manuel && addr);
                 vis('rowLedColorActivity', addr);
-                // Plus rien à régler (préréglage d'une LED simple) : le bloc entier disparaît avec
-                // ses lignes, sinon il ne resterait que son titre.
+                // Hide the whole section when all its rows are hidden, or only its title would remain.
                 const sect = get('ledTypeSwitch').closest('.genmod-sect');
                 sect.style.display = ['ledTypeSwitch', 'rowLedActiveLow', 'rowLedColorActivity', 'rowLedColorOrder']
                     .some(id => get(id).style.display !== 'none') ? '' : 'none';
             };
             syncAddressable();
 
-            // La pastille ne se repeint pas toute seule : sa teinte vient d'une propriété posée en
-            // ligne (cf. .led-swatch, main.css), l'<input type="color"> ne fait que porter la valeur.
+            // The swatch colour is an inline custom property (.led-swatch, main.css), not the input's value.
             const bindSwatch = (fldId, swId) => {
                 const fld = get(fldId);
                 const sw = get(swId);
@@ -1138,27 +1068,16 @@ class General {
             const syncPreset = () => {
                 const val = parseInt(presetSel.value, 10);
                 manualBlock.style.display = (val === MANUAL) ? 'contents' : 'none';
-                // Le switch et le sélecteur décrivent la même chose : "aucune broche" ne peut pas
-                // coexister avec un témoin activé, dans un sens comme dans l'autre.
                 swEnabled.checked = (val !== NONE);
-                // Les présets correspondent au câblage réel des cartes : aligner la polarité ET le
-                // type évite le piège d'une LED qui s'allume à l'envers, ou qui ne s'allume pas du
-                // tout parce qu'on la pilote comme une sortie alors que c'est un pixel.
                 const board = ledOpts.find(b => b.val === val);
                 if (board && typeof board.activeLow === 'boolean') get('cbLedActiveLow').checked = board.activeLow;
-                // `typeof` serait faux ici : un préréglage NON adressable ne porte pas le champ du
-                // tout, et il doit quand même remettre la case à zéro -- sinon un passage d'une
-                // carte adressable à une autre laisserait le type collé sur l'ancienne valeur.
-                // Les deux radios sont posées explicitement : contrairement à une case à cocher,
-                // décocher l'une ne coche pas l'autre, et un groupe sans aucun radio actif laisserait
-                // la pastille du contrôle segmenté nulle part.
+                // No typeof test: a plain preset has no `addressable` field and must still reset it.
+                // Both radios are set: unchecking one does not check the other.
                 if (board && !board.placeholder && val !== MANUAL) {
                     get('rbLedRgb').checked = !!board.addressable;
                     get('rbLedPlain').checked = !board.addressable;
                 }
-                // Même règle que la case ci-dessus, et pour la même raison : un préréglage qui ne
-                // déclare pas d'ordre revient au GRB standard, au lieu de garder celui de la carte
-                // précédente -- qui ferait sortir les couleurs fausses sur la nouvelle.
+                // Same: a preset without `order` goes back to standard GRB.
                 if (board && !board.placeholder && val !== MANUAL) get('cbLedColorOrder').checked = (board.order || 0) === 1;
                 syncAddressable();
                 if (val === MANUAL) updateWarn();
@@ -1200,16 +1119,13 @@ class General {
                 if (!swEnabled.checked) {
                     presetSel.value = String(NONE);
                 } else if (parseInt(presetSel.value, 10) === NONE) {
-                    // Activé sans broche connue : on s'arrête sur la valeur fantôme, qui demande un
-                    // choix explicite au lieu d'attribuer un GPIO arbitraire dans le dos de l'utilisateur.
+                    // Enabled without a pin: stop on PICK, which asks for a choice, rather than pick a GPIO.
                     presetSel.value = String(PICK);
                 }
                 syncPreset();
                 markDirty();
             });
 
-            // Navigation libre : on met juste à jour l'avertissement de strapping et on efface
-            // l'erreur précédente, sans rien valider ni bloquer.
             const onManualEdit = () => { updateWarn(); this._setLedPinError(null); markDirty(); };
             inputPin.addEventListener('input', onManualEdit);
             get('btnLedPinMinus').addEventListener('click', () => {
@@ -1221,9 +1137,7 @@ class General {
                 onManualEdit();
             });
 
-            // Branché ICI et non plus bas avec les autres cases : syncAddressable() n'existe que
-            // dans cette portée, et le contrôle lui-même n'est rendu que sur un profil générique --
-            // un boîtier force ledAddressable à false côté firmware, son câblage faisant autorité.
+            // Generic boards only: a box forces ledAddressable to false in the firmware.
             ['rbLedPlain', 'rbLedRgb'].forEach(id =>
                 get(id).addEventListener('change', () => { syncAddressable(); markDirty(); }));
             get('cbLedColorOrder').addEventListener('change', markDirty);
@@ -1247,8 +1161,6 @@ class General {
             const board = ((typeof somfy !== 'undefined' && somfy.ledBoardTypes) || []).find(b => b.val === presetVal);
             let pin = board?.pin ?? presetVal;
 
-            // Toute la validation est ici, et nulle part ailleurs : c'est le seul moment où
-            // l'utilisateur affirme que sa saisie est terminée.
             if (presetVal === PICK) {
                 this._setLedPinError('ERR_LED_PIN_UNSET');
                 return;
@@ -1262,10 +1174,8 @@ class General {
                     return;
                 }
             }
-            // Conflit vérifié pour TOUTE broche retenue, préréglages compris : un préréglage peut
-            // tomber sur une broche que la radio occupe déjà sur cette carte-ci (WT32-ETH01 propose
-            // la 5, qui est le CSN par défaut). Sans ce contrôle, seul le serveur refusait -- au
-            // prix d'un aller-retour, et pour un message désignant un champ non affiché.
+            // Presets too: a preset pin may already be used by the radio (WT32-ETH01 offers 5, the
+            // default CSN).
             if (pin >= 0) {
                 const owner = this._ledPinConflict(pin);
                 if (owner) {
@@ -1275,8 +1185,7 @@ class General {
                 }
             }
             if (presetVal === MANUAL) {
-                // Le switch ne bloque pas la saisie -- comme sur la page Radio -- seulement
-                // l'enregistrement, avec un message qui dit explicitement pourquoi.
+                // Like the Radio page, the safety switch blocks saving, not typing.
                 if (!get('cbLedManualSafety')?.checked) {
                     this._setLedPinError('ERR_PIN_SAFETY_REQUIRED');
                     return;
@@ -1287,22 +1196,16 @@ class General {
             payload.ledPin = pin;
             payload.ledActiveLow = !!get('cbLedActiveLow').checked;
             payload.ledAddressable = !!get('rbLedRgb').checked;
-            // Postée même quand la rangée est masquée (LED non adressable) : le champ garde
-            // alors sa valeur, au lieu de se faire écraser par un défaut au prochain basculement.
-            // /setgeneral refuse tout ce qui n'est pas #rrggbb, d'où la normalisation en minuscules
-            // -- <input type="color"> renvoie déjà cette forme, mais rien ne l'impose.
+            // Sent even when the row is hidden, so the value survives a type switch. /setgeneral only
+            // accepts #rrggbb.
             payload.ledColorActivity = String(get('fldLedColorActivity').value || '#ffffff').toLowerCase();
-            // 0 = GRB (WS2812B standard), 1 = RGB. Le champ reste un entier côté firmware, ouvert
-            // à d'autres ordres si une carte en impose un ; l'interface ne propose que les deux cas
-            // réellement rencontrés.
+            // 0 = GRB (standard WS2812B), 1 = RGB. An integer in the firmware, open to other orders.
             payload.ledColorOrder = get('cbLedColorOrder').checked ? 1 : 0;
         }
 
         putJSONSync('/setgeneral', payload, (err, response) => {
             if (err) {
-                // Filet de sécurité en plus de la vérification locale : la radio a pu être
-                // reconfigurée pendant que la modale était ouverte. Le message nomme le
-                // périphérique propriétaire, la seule information réellement actionnable.
+                // The radio may have been reconfigured while the window was open.
                 if (err.code === 'LED_PIN_IN_USE') {
                     this._setLedPinError('ERR_LED_PIN_IN_USE_SHORT', { pin: err.pin, owner: err.owner || '?' });
                     this._shakeLedPinInput();
@@ -1333,8 +1236,7 @@ class General {
     }
     setSecurityConfig(security) {
         this._currentSecurityType = security.type;
-        // Le serveur ne renvoie plus jamais le PIN/mot de passe réel, seulement s'il est défini :
-        // les champs de saisie démarrent donc toujours vides, jamais pré-remplis avec le secret.
+        // The server only says whether a PIN/password is set, never its value.
         this._hasPin = !!security.hasPin;
         this._hasPassword = !!security.hasPassword;
         this._securityData = {
@@ -1348,7 +1250,7 @@ class General {
     }
     async rebootDevice() {
         if (!await ui.confirm({ icon: 'svg-reboot', title: tr('PROMPT_REBOOT_CONFIRM_TITLE'), desc: `<p>${tr('PROMPT_REBOOT_CONFIRM_SUB')}</p>`, confirm: tr('BT_REBOOT') })) return;
-        // socket-wait : c'est cette attente que socket.onopen retire au retour de l'appareil.
+        // socket-wait: socket.onopen removes this overlay when the device is back.
         ui.waitMessage(get('divContainer'), 'WAIT_MSG_REBOOTING', {
             steps: [['WAIT_STEP_REBOOT', 'cur'], ['WAIT_STEP_RECONNECT', 'todo']]
         }).classList.add('socket-wait');
@@ -1358,21 +1260,17 @@ class General {
         });
     }
 
-    // Affiche la langue active dans le bouton de réglages (#currentLangDisplay). Le libellé vient du
-    // nom natif porté par le manifeste (cf. langLabel()) et non d'une clé de traduction : une langue
-    // téléchargeable n'a aucune raison d'avoir une entrée dédiée dans chacune des autres.
-    // Le CHOIX d'une langue, lui, se fait dans la modale du gestionnaire (openLangManager()).
+    // The label is the manifest's native name (langLabel()), not a locale key: a downloadable
+    // language has no entry in the other languages.
     populateLangSelect(currentLang) {
         document.documentElement.lang = currentLang;
 
         const langDisplay = get('currentLangDisplay');
         if (!langDisplay) return;
 
-        // Affiche immédiatement ce que le cache du manifeste permet (ou le code en majuscules).
         langDisplay.textContent = langLabel(currentLang);
         this._renderHero();
 
-        // Si le manifeste est disponible, remplace par le nom natif (ex: "Français", "Deutsch").
         loadLangManifest()
         .then(manifest => {
             if (manifest && manifest.langs && manifest.langs[currentLang]?.native) {
@@ -1385,16 +1283,8 @@ class General {
         });
     }
 
-    // Change la langue active sur l'ESP32 et recharge la page. Retourne la Promise : un import
-    // manuel affiche un ui.waitMessage() AVANT d'appeler cette méthode
-    // (handleGlobalLangUpload/handleManualLangImport), qui compte entièrement sur
-    // window.location.reload() pour le faire disparaître en détruisant toute la page -- sans AUCUN
-    // filet si le rechargement ne se produit pas, l'indicateur resterait affiché indéfiniment. Que
-    // ce soit un beforeunload silencieusement bloquant (verrou 'hard' resté posé ailleurs dans le
-    // DOM, cf. anyHardLockPending() dans 20-shell.js) ou un fetch() qui ne se règle jamais, retourner
-    // la Promise permet à CHAQUE appelant de garantir le nettoyage de son propre indicateur via
-    // .catch()/.finally(), au lieu de dépendre aveuglément d'un rechargement qui peut ne jamais
-    // arriver.
+    // Returns the Promise: callers that show a ui.waitMessage() rely on the reload to remove it,
+    // and must clean it up themselves if the reload never happens.
     onLanguageChanged(lang, reload = true) {
         const btn = get('btnOpenLangManager');
         if (btn) btn.disabled = true;
@@ -1407,19 +1297,12 @@ class General {
                 if (btn) btn.disabled = false;
                 return;
             }
-            // Filet de sécurité : si le rechargement est bloqué (beforeunload, cf. commentaire
-            // ci-dessus) window.location.reload() ne fait rien de visible et l'exécution continue
-            // normalement ICI -- sans ce délai, rien ne le détecterait jamais. S'il aboutit
-            // normalement en revanche, toute cette page (et son minuteur) est détruite bien avant
-            // qu'il n'ait une chance de se déclencher : ce rejet ne surviendrait alors jamais.
+            // A blocked reload does nothing visible: this timer is the only way to notice. A
+            // successful reload destroys the page and the timer with it.
             return new Promise((resolve, reject) => {
-                setTimeout(() => reject(new Error('reload-blocked: le rechargement de page n\'a pas eu lieu (fermeture bloquée ?)')), 5000);
-                // appInitiatedReload() et non window.location.reload() : neutralise le garde-fou
-                // beforeunload, qui n'a de sens que face à une navigation accidentelle (cf.
-                // 20-shell.js). Sans cela, un verrou 'hard' resté posé -- typiquement l'overlay
-                // d'installation OTA d'un appareil qui a redémarré en cours de route, cf.
-                // Firmware.procFwStatus -- faisait afficher une confirmation de sortie et ce
-                // rechargement n'aboutissait jamais.
+                setTimeout(() => reject(new Error('reload-blocked: the page did not reload (unload blocked?)')), 5000);
+                // appInitiatedReload() skips the beforeunload guard (20-shell.js), which a leftover
+                // 'hard' lock (e.g. the OTA overlay, Firmware.procFwStatus) would otherwise trigger.
                 appInitiatedReload();
             });
         })
@@ -1429,11 +1312,8 @@ class General {
             throw err;
         });
     }
-    // --- Catalogue des langues : téléchargement à la demande depuis GitHub, suppression d'une
-    // langue installée, avec progression via les évènements socket
-    // langDownloadProgress/langDownloadComplete (cf. procLangDownloadProgress/Complete).
-    // Tuiles icon-pack-* (partagées avec les versions du firmware) : toucher une tuile la
-    // sélectionne, seul le pied de la modale agit sur la langue choisie. ---
+    // Language catalogue: download from GitHub through the browser, delete an installed language.
+    // Clicking a tile only selects it; the window footer acts on the selected language.
     openLangManager() {
         if (get('divLangManagerOverlay')) return;
         this._manualImportPending.clear();
@@ -1442,7 +1322,6 @@ class General {
 
         const div = document.createElement('div');
         div.id = 'divLangManagerOverlay';
-        // genmod-overlay : ancre la fenêtre sous la barre du haut, sur la page (overlays.css).
         div.className = 'modal-overlay genmod-overlay';
         div.innerHTML = `
         <div class="message-content genmod-window">
@@ -1482,7 +1361,6 @@ class General {
         const file = input.files && input.files[0];
         if (!file) return;
 
-        // Extrait le code du nom de fichier (ex: "es.json" -> "es", "es.json.gz" -> "es").
         const fileName = file.name.toLowerCase();
         const codeMatch = fileName.match(/([a-z]{2})\.json(?:\.gz)?$/);
         const code = codeMatch ? codeMatch[1] : null;
@@ -1493,14 +1371,9 @@ class General {
             return;
         }
 
-        // L'import (importLangFileManually) puis la bascule de langue qui suit (onLanguageChanged)
-        // se terminent par un rechargement complet de la page, plusieurs secondes plus tard --
-        // sans indicateur, la modale ne montrerait rien pendant ce temps (même mécanisme que
-        // TOAST_LANG_DOWNLOADING_RELOAD dans _relayLangFromToast()).
+        // Import then language switch end with a full reload several seconds later.
         const overlay = ui.waitMessage(get('divLangManagerOverlay') || get('divContainer'), 'WAIT_MSG_LANG_IMPORT');
 
-        // L'upload est en vol : bloque la fermeture accidentelle du catalogue tant qu'il n'a pas
-        // abouti (succès ou échec) -- cf. setOverlayLock() dans 20-shell.js.
         setOverlayLock(get('divLangManagerOverlay'), 'confirm', {
             titleKey: 'PROMPT_LANG_ACTION_TITLE',
             msgKey: 'PROMPT_LANG_ACTION_MSG',
@@ -1510,9 +1383,7 @@ class General {
         .then(() => {
             clearOverlayLock(get('divLangManagerOverlay'));
             input.value = '';
-            // `return` (absent jusqu'ici) : sans lui, un échec APRÈS ce point (ex: rechargement
-            // bloqué, cf. onLanguageChanged()) n'était jamais rattrapé par le .catch() ci-dessous --
-            // l'indicateur d'attente (`overlay`) restait alors affiché indéfiniment, jamais retiré.
+            // Returned so a blocked reload reaches the .catch() below and removes the overlay.
             return this.onLanguageChanged(code);
         })
         .catch(err => {
@@ -1524,10 +1395,8 @@ class General {
         });
     }
 
-    // Le catalogue croise l'état local de l'appareil et le manifeste distant : loadLangManifest()
-    // tombe sur GitHub dès que le manifeste embarqué manque, et cet aller-retour peut prendre
-    // plusieurs secondes. Sans indicateur, la modale restait vide et paraissait figée -- d'où
-    // l'attente explicite, annoncée comme une récupération d'informations distantes.
+    // loadLangManifest() falls back to GitHub when the embedded manifest is missing, which can
+    // take seconds: hence the wait indicator.
     loadLangCatalog() {
         const panel = get('langCatalog');
         if (!panel) return;
@@ -1543,7 +1412,7 @@ class General {
         })
         .finally(() => { if (overlay) overlay.remove(); });
     }
-    // Sans argument, redessine la grille depuis le dernier catalogue reçu (changement de sélection).
+    // Without arguments, redraws from the last catalogue received (selection change).
     renderLangCatalog(list, manifest) {
         const grid = get('langCatalog');
         if (!grid) return;
@@ -1554,8 +1423,6 @@ class General {
         if (!this._langCatalog) return;
         ({ list, manifest } = this._langCatalog);
 
-        // La source de vérité est l'attribut lang de la balise <html> ---
-        // window.__defaultLangCode est là en ultime sécurité (probablement injecté par le serveur)
         const activeLang = document.documentElement.lang || window.__defaultLangCode || 'en';
         const installed = list.filter(e => e.installed).length;
         const full = installed >= LANG_MAX_INSTALLED;
@@ -1568,9 +1435,6 @@ class General {
         notice.style.display = full ? '' : 'none';
 
         grid.innerHTML = list.map(entry => {
-            // Le nom natif du manifeste prime sur GENERAL_OPT_<CODE> : il reste correct
-            // même pour une langue absente de la traduction actuellement chargée (tr() retomberait
-            // sinon sur la clé brute).
             const manifestInfo = manifest && manifest.langs ? manifest.langs[entry.code] : null;
             const label = (manifestInfo && manifestInfo.native) || langLabel(entry.code);
             const english = manifestInfo && manifestInfo.name && manifestInfo.name !== label ? manifestInfo.name : '';
@@ -1581,8 +1445,8 @@ class General {
             else if (entry.installed) badge = `<span class="lang-catalog-badge">${tr('INSTALLED')}</span>`;
             else if (isPending) badge = `<span class="lang-catalog-badge">${tr('LANG_PENDING_BADGE')}</span>`;
 
-            // Boîtier plein : une langue en ligne ne peut plus être choisie, sauf celle déjà mise
-            // en attente (il faut pouvoir l'annuler).
+            // Device full: an online language can no longer be chosen, except the pending one
+            // (it must stay cancellable).
             const off = !entry.installed && !isPending && (full || !entry.downloadable);
             const cls = (entry.installed ? '' : ' is-remote') + (off ? ' is-disabled' : '') + (entry.code === sel ? ' selected' : '');
             return `<div class="icon-pack-tile${cls}" data-lang="${entry.code}" onclick="general.selectLang('${entry.code}')">
@@ -1596,25 +1460,21 @@ class General {
                 <span class="icon-pack-tag">${badge}</span></div>`;
         }).join('');
 
-        // Sous la grille : ce qu'il faut savoir de la langue choisie quand elle ne peut pas
-        // simplement être téléchargée (mise en attente, ou import manuel faute d'Internet).
+        // Under the grid: pending language, or manual import when there is no Internet.
         const entry = list.find(e => e.code === sel);
         const manifestInfo = manifest && manifest.langs ? manifest.langs[sel] : null;
         let info = '';
         if (window.__pendingLangCode === sel && !entry.installed) {
-            // Persiste côté firmware (settings.pendingLang) -- reste affiché tel quel après
-            // rechargement de page, tant que un navigateur ne l'a pas relayée (checkPendingLangApplied)
-            // ou que l'utilisateur n'a pas annulé.
+            // Stored by the firmware (settings.pendingLang): survives reloads until a browser relays
+            // it (checkPendingLangApplied) or the user cancels.
             info = `
             <div class="lang-catalog-manual-import">
                 <p class="lang-catalog-manual-import-info">${tr('MSG_LANG_PENDING_INFO')}</p>
                 <button class="btn" type="button" pop line onclick="general.cancelPendingLang('${sel}')">${tr('BT_CANCEL_PENDING')}</button>
             </div>`;
         }
-        // Le relais navigateur a confirmé qu'aucune route Internet n'existe depuis cet
-        // appareil (github-fetch-failed, cf. relayLangDownload) -- on remplace le bouton
-        // de téléchargement par le choix entre import manuel et mise en attente, plutôt
-        // qu'un message d'erreur.
+        // github-fetch-failed (relayLangDownload): offer manual import or "apply later" instead
+        // of an error.
         else if (this._manualImportPending.has(sel)) {
             const rawUrl = manifestInfo && manifestInfo.path ? `${GITHUB_RAW_ROOT}main/${manifestInfo.path}` : '';
             info = `
@@ -1629,8 +1489,7 @@ class General {
         }
         get('langSelInfo').innerHTML = info;
 
-        // Colonne de gauche : la langue active tant qu'on n'a rien choisi d'autre, sinon la
-        // langue sur laquelle porte le pied -- l'utilisateur doit pouvoir lire les deux.
+        // Left column: the active language, or the selected one the footer acts on.
         const stateEl = get('langState');
         if (stateEl) {
             stateEl.innerHTML = sel === activeLang
@@ -1638,14 +1497,11 @@ class General {
                 : genModalState(tr('LANG_MODAL_STATE_PICKED'), langLabel(sel), sel);
         }
 
-        // Pied : les actions possibles sur la langue choisie. Plus de « Fermer » : la croix
-        // de l'en-tête le remplace.
         let actions = '';
         if (sel !== activeLang && !info) {
             if (entry.installed) {
-                // La langue embarquée d'usine pour cet environnement (window.__defaultLangCode --
-                // fr sur BOX, en sinon) reste le filet de sécurité universel côté backend
-                // (handleLang) -- jamais supprimable.
+                // The factory language (fr on BOX, en otherwise) is the firmware's fallback
+                // (handleLang): never deletable.
                 if (sel !== window.__defaultLangCode) {
                     actions += `<button type="button" class="gen-btn genmod-btn-danger" onclick="general.deleteLang('${sel}')">${tr('LANG_MODAL_DELETE_LANG')}</button>`;
                 }
@@ -1656,7 +1512,7 @@ class General {
         }
         get('langFoot').innerHTML = actions;
     }
-    // Ignorée pendant un téléchargement : redessiner la grille effacerait sa barre de progression.
+    // Ignored during a download: redrawing would wipe the progress bar.
     selectLang(code) {
         if (this._langBusy) return;
         this._langSel = code;
@@ -1667,29 +1523,24 @@ class General {
     }
     downloadLang(code) {
         this.showLangProgress(code);
-        // Le boîtier ne télécharge plus rien lui-même (plus de client TLS) : c'est toujours le
-        // navigateur qui relaie le pack, en mode AP comme sur le réseau local.
+        // The device has no TLS client: the browser always relays the pack.
         this.relayLangDownload(code);
     }
-    // Relais navigateur : best-effort, jamais bloquant -- si le navigateur n'a pas de
-    // connectivité propre (PC sans 4G) ou si CompressionStream n'est pas supporté, on retombe
-    // proprement sur un message plutôt que de laisser l'utilisateur face à une erreur opaque.
+    // Best effort: without Internet in the browser or without CompressionStream, fall back to a
+    // message or the manual import.
     relayLangDownload(code) {
         setOverlayLock(get('divLangManagerOverlay'), 'confirm', {
             titleKey: 'PROMPT_LANG_ACTION_TITLE',
             msgKey: 'PROMPT_LANG_ACTION_MSG',
         });
-        // `return` : _relayLangFromToast() a besoin de savoir quand la chaîne est retombée pour
-        // retirer son toast. L'appelant du catalogue (ligne ~1586) ignore la valeur, sans effet.
+        // Returned for _relayLangFromToast(), which removes its toast when the chain settles.
         return relayLangViaBrowser(code)
         .then(() => { clearOverlayLock(get('divLangManagerOverlay')); return this.onLanguageChanged(code); })
         .catch(err => {
             clearOverlayLock(get('divLangManagerOverlay'));
             logger.error('Browser relay failed for language ' + code + ':', err);
-            // github-fetch-failed = raw.githubusercontent.com confirmé injoignable depuis cet
-            // appareil (pas juste un souci passager) : pas de message d'erreur ici, on bascule
-            // directement vers le fallback d'import manuel (100% fiable, sans dépendance réseau)
-            // plutôt que de laisser l'utilisateur face à une impasse.
+            // github-fetch-failed: raw.githubusercontent.com unreachable from this browser; switch
+            // to the manual import instead of an error.
             if (err.code === 'lang-limit') {
                 ui.serviceError({ desc: err.message, service: '/uploadLang' });
                 this.loadLangCatalog();
@@ -1698,11 +1549,8 @@ class General {
             if (err.message.startsWith('github-fetch-failed')) {
                 this._manualImportPending.add(code);
                 this._langSel = code;
-                // Depuis un toast (_relayLangFromToast), la modale du catalogue
-                // n'est pas forcément ouverte -- l'ouvrir pour que l'utilisateur voie le bloc
-                // d'import qui vient d'être activé (openLangManager() réinitialise
-                // _manualImportPending et recharge déjà le catalogue, donc on préserve/relance
-                // séparément selon le cas pour éviter un double chargement).
+                // From a toast the catalogue may be closed: open it. openLangManager() clears
+                // _manualImportPending and loads the catalogue, hence the two branches.
                 if (get('divLangManagerOverlay')) {
                     this.loadLangCatalog();
                 } else {
@@ -1713,9 +1561,8 @@ class General {
                 }
                 return;
             }
-            // Le détail technique (err.message) est volontairement ajouté au message générique --
-            // c'est le seul moyen de distinguer à distance "pas d'accès Internet sur cet appareil"
-            // d'un vrai échec côté ESP32 sans avoir accès à la console du navigateur du client.
+            // err.message is appended on purpose: it tells "no Internet" from a device failure
+            // without the client's console.
             ui.serviceError({ desc: `${tr('MSG_LANG_RELAY_UNAVAILABLE')} (${err.message})`, service: '/uploadLang' });
             this.loadLangCatalog();
         });
@@ -1723,8 +1570,7 @@ class General {
     handleManualLangImport(code, input) {
         const file = input.files && input.files[0];
         if (!file) return;
-        // Même remarque que handleGlobalLangUpload() : l'import puis onLanguageChanged()
-        // terminent par un rechargement de page plusieurs secondes plus tard.
+        // As in handleGlobalLangUpload(): the reload comes seconds later.
         const overlay = ui.waitMessage(get('divLangManagerOverlay') || get('divContainer'), 'WAIT_MSG_LANG_IMPORT');
         setOverlayLock(get('divLangManagerOverlay'), 'confirm', {
             titleKey: 'PROMPT_LANG_ACTION_TITLE',
@@ -1734,8 +1580,7 @@ class General {
         .then(() => {
             clearOverlayLock(get('divLangManagerOverlay'));
             this._manualImportPending.delete(code);
-            // Même correctif que handleGlobalLangUpload() : sans ce `return`, un rechargement
-            // bloqué laissait cet indicateur d'attente affiché indéfiniment.
+            // Returned so a blocked reload reaches the .catch() below.
             return this.onLanguageChanged(code);
         })
         .catch(err => {
@@ -1745,11 +1590,8 @@ class General {
             ui.serviceError({ desc: err.message, service: '/uploadLang' });
         });
     }
-    // Mise en attente (globale AP -- catalogue + wizard) : n'essaie aucun téléchargement, se
-    // contente d'enregistrer le choix côté firmware. Le premier navigateur connecté hors mode AP se charge de
-    // la résolution dès qu'une vraie connexion Internet est disponible, y compris si personne
-    // n'a de navigateur ouvert à ce moment-là -- cf. localStorage 'pendingLangWatch' pour le toast
-    // de confirmation au prochain chargement (checkPendingLangApplied()).
+    // Only records the choice on the firmware; the first browser connected outside AP mode
+    // downloads it. 'pendingLangWatch' drives the confirmation toast (checkPendingLangApplied()).
     setPendingLang(code) {
         deviceFetch('/setPendingLang?code=' + code, { method: 'POST' })
         .then(resp => {
@@ -1784,16 +1626,14 @@ class General {
         deviceFetch('/deleteLang?code=' + code, { method: 'POST' })
         .then(resp => {
             if (resp.status !== 'ok') return ui.serviceError(resp);
-            // La tuile supprimée resterait choisie, en langue à télécharger : on revient à l'active.
+            // The deleted tile would stay selected as a language to download: go back to the active one.
             this._langSel = null;
             this.loadLangCatalog();
         })
         .catch(err => logger.error('Failed to delete language:', err));
     }
-    // Affiche la barre de progression d'une tuile du catalogue et vide le pied, au
-    // déclenchement du téléchargement. La sélection reste figée jusqu'au prochain rendu du
-    // catalogue (cf. selectLang). La colonne de gauche dit ce qui est en train de se passer,
-    // et la croix cesse de répondre : c'est le verrou posé par relayLangDownload, rendu visible.
+    // Selection stays frozen until the next catalogue render (selectLang). The close button stops
+    // responding because of relayLangDownload's lock; the left column says why.
     showLangProgress(code) {
         const prog = get(`langProgress_${code}`);
         if (!prog) return;
@@ -1804,8 +1644,6 @@ class General {
         if (stateEl) stateEl.innerHTML = genModalState(tr('LANG_MODAL_STATE_DOWNLOAD'), langLabel(code), code);
         if (hintEl) hintEl.textContent = tr('LANG_MODAL_HINT_BUSY');
     }
-    // Fin du téléchargement, abouti ou non : le verrou lève lui-même l'état occupé, il ne
-    // reste que la phrase du pied à remettre.
     clearLangProgress() {
         const hintEl = get('langHint');
         if (hintEl) hintEl.textContent = tr('LANG_MODAL_HINT');
@@ -1821,26 +1659,20 @@ class General {
         if (value) value.textContent = `${pct}%`;
     }
     procLangDownloadComplete(msg) {
-        // no-op si le catalogue n'est pas ouvert (déclenché depuis un toast, cf. _relayLangFromToast).
+        // No-op when the catalogue is closed (started from a toast).
         clearOverlayLock(get('divLangManagerOverlay'));
         this.clearLangProgress();
         ['langPrompt', 'langMissing'].forEach(id => ui.findToast(id)?.close());
         if (msg.success) {
-            // Bascule vers la langue fraîchement téléchargée puis recharge, comme un changement manuel réussi.
             this.onLanguageChanged(msg.code).catch(err => ui.serviceError({ desc: err.message, service: '/setLang' }));
         } else {
-            // msg.err porte désormais la raison de l'échec (cf. emitLangDownloadComplete) : -47
-            // signifie que le filesystem n'a plus la place, seul cas où réessayer ne sert à rien
-            // et où le message doit dire quoi faire. Les autres échecs -- code HTTP, transfert
-            // interrompu, gzip invalide -- restent sur le message générique, faute d'une clé de
-            // traduction dédiée.
+            // msg.err -47 = file system full; other failures get the generic message.
             const e = errors.find(x => x.code === msg.err);
             ui.serviceError({ desc: e ? e.desc : `${msg.code}: download failed`, service: '/downloadLang' });
             this.loadLangCatalog();
         }
     }
-    // --- Suggestion discrète de langue navigateur, déclenchée par
-    // checkBrowserLangSuggestion() -- un message bref qui reste, pas une fenêtre bloquante. ---
+    // Called by checkBrowserLangSuggestion(): a persistent toast, not a blocking window.
     showBrowserLangPrompt(code, info) {
         ui.toast({ id: 'langPrompt', level: 'info', duration: 0, title: tr('TOAST_LANG_MSG').replace('{LANG}', info.native), actions: [
             { label: tr('BT_INSTALL_LANG'), onClick: () => this._relayLangFromToast('langPrompt', code) },
@@ -1848,31 +1680,25 @@ class General {
             { label: tr('BT_DONT_ASK_AGAIN'), onClick: t => { localStorage.setItem('langPromptDismissed_' + code, '1'); t.close(); } }
         ] });
     }
-    // Le message n'est pas retiré mais devient l'indicateur de progression : le téléchargement
-    // prend quelques secondes et finit par un rechargement complet de la page
-    // (langDownloadComplete -> onLanguageChanged), qui sans ce repère semblerait inexpliqué.
+    // The toast becomes the progress indicator: the download takes seconds and ends with a full
+    // reload that would otherwise look unexplained.
     _relayLangFromToast(id, code) {
         ui.findToast(id)?.update({ title: tr('TOAST_LANG_DOWNLOADING_RELOAD'), actions: [], busy: true });
-        // Le succès recharge la page ; en cas d'échec relayLangDownload affiche l'erreur ou ouvre
-        // l'import manuel, et le message n'a plus lieu d'être.
+        // Success reloads the page; on failure relayLangDownload shows the error or the manual import.
         const done = () => ui.findToast(id)?.close();
         const chain = this.relayLangDownload(code);
         if (chain && typeof chain.then === 'function') chain.then(done, done);
         else done();
     }
-    // --- Langue active absente du filesystem, déclenché par checkActiveLangAvailability() --
-    // typiquement après une mise à jour firmware qui a réécrit toute la partition LittleFS sans
-    // restaurer les langues téléchargées à la demande. Pas de "ne plus demander" ici : c'est un
-    // vrai problème fonctionnel (l'utilisateur voit l'anglais sans explication), pas une simple
-    // suggestion. ---
+    // Active language missing from the file system (e.g. after a LittleFS flash), from
+    // checkActiveLangAvailability(). No "don't ask again": the UI falls back to English unexplained.
     showLangMissingPrompt(code) {
         ui.toast({ id: 'langMissing', level: 'warn', duration: 0, title: tr('TOAST_LANG_MISSING_MSG').replace('{LANG}', code.toUpperCase()), actions: [
             { label: tr('BT_INSTALL_LANG'), onClick: () => this._relayLangFromToast('langMissing', code) },
             { label: tr('BT_REMIND_LATER'), onClick: t => t.close() }
         ] });
     }
-    // Confirmation "one-shot" (cf. checkPendingLangApplied()) qu'une langue mise en attente en
-    // mode AP vient d'être téléchargée et appliquée automatiquement.
+    // One-shot (checkPendingLangApplied()): a language pending from AP mode has been applied.
     showLangAppliedToast(code) {
         ui.toast({ id: 'langApplied', title: tr('TOAST_LANG_PENDING_APPLIED').replace('{LANG}', langLabel(code)) });
     }
@@ -1887,14 +1713,12 @@ class General {
     _securityLabel(type) {
         return tr(['IS_DISABLED', 'SECURITY_PIN_CODE', 'SECURITY_PASSWORD'][type] || 'IS_DISABLED');
     }
-    // La tuile est reconstruite à partir du seul état enregistré (_securityData/_hasPin/_hasPassword,
-    // alimentés par setSecurityConfig depuis le serveur) : une saisie abandonnée ne survit pas à
-    // un nouvel enregistrement ni à un rechargement. Les champs secrets sont réinitialisés à chaque
-    // rendu, la confirmation comprise : le gestionnaire de mots de passe du navigateur peut repeupler
-    // un champ juste après l'insertion (d'où aussi les attributs autocomplete).
     openApSettings() {
         location.hash = _routeSlug('divNetAdapter', null, genTabSlug('netTabs', 3));
     }
+    // Rebuilt from the saved state only (setSecurityConfig). Secret fields, confirmation included,
+    // are reset on each render: the browser's password manager may refill a field right after
+    // insertion (hence the autocomplete attributes).
     renderSecurityTile() {
         const tile = get('genSecTile'), body = get('genSecBody'), scope = get('secScopeBody');
         if (!tile || !body || !scope) return;
@@ -1954,8 +1778,8 @@ class General {
         initSecretPinGroup(body.querySelectorAll('#divPopupPin .pin-digit'), this._hasPin);
         initSecretField(body.querySelector('#fldPassword'), this._hasPassword);
         initSecretField(body.querySelector('#fldRenterPassword'), false);
-        // Le masque factice dit seulement "un secret existe" : à l'écran, rien ne le distinguait
-        // d'une saisie qu'on aurait conservée. Ce libellé lève l'ambiguïté.
+        // The placeholder mask only means "a secret exists"; this hint says so, since it looks
+        // like kept input.
         const setHint = (id, key, show) => {
             const el = body.querySelector(id);
             el.textContent = tr(key);
@@ -1964,14 +1788,12 @@ class General {
         setHint('#secPasswordHint', 'SECURITY_PASSWORD_STORED', this._hasPassword);
         setHint('#secPinHint', 'SECURITY_PIN_STORED', this._hasPin);
 
-        // Le choix du mode pilote la description ET les champs : rien à saisir en mode Désactivé,
-        // le pavé PIN en mode Code PIN, le couple identifiant/mot de passe en mode Mot de passe.
         const SEC_DESC = { 0: 'SECURITY_INACTIVE_DESC', 1: 'SECURITY_PIN_CODE_DESC', 2: 'SECURITY_PASSWORD_DESC' };
         const applyType = () => {
             const val = parseInt(body.querySelector('input[name="secTypeGroup"]:checked')?.value || '0', 10);
             body.querySelector('#divPopupPin').hidden = val !== 1;
             body.querySelector('#divPopupPassword').hidden = val !== 2;
-            // Sans protection, la portée n'a pas d'objet : la ligne reste visible mais inerte.
+            // No protection: the scope row stays visible but disabled.
             scope.querySelector('#cbSecureConfigOnly').disabled = val === 0;
             get('secScopeTile').classList.toggle('is-off', val === 0);
             const desc = body.querySelector('#secTypeDesc');
@@ -1987,9 +1809,8 @@ class General {
         const pinInputs = body.querySelectorAll('.pin-digit');
         pinInputs.forEach((input, index) => {
             input.addEventListener('input', (e) => {
-                // Le PIN est numérique de bout en bout (char[5] comparé tel quel, cf. WebAuth.cpp) :
-                // on filtre à la frappe, le contrôle de saveSecurity reste pour le collage et
-                // l'autoremplissage.
+                // Digits only (char[5] compared as is, WebAuth.cpp); saveSecurity checks again for
+                // paste and autofill.
                 e.target.value = (e.target.value || '').replace(/\D/g, '');
                 if (e.target.value.length === 1 && index < pinInputs.length - 1) pinInputs[index + 1].focus();
             });
@@ -2001,7 +1822,7 @@ class General {
         this._renderSecurityHero();
         this.updateSecurityDirty();
     }
-    // Héros de la page Sécurité : l'état ENREGISTRÉ sur l'appareil, jamais la saisie en cours.
+    // Security hero: the state saved on the device, never the current input.
     _renderSecurityHero() {
         const type = this._currentSecurityType || 0;
         const cfgOnly = !!(this._securityData && this._securityData.permissions && this._securityData.permissions.configOnly);
@@ -2019,7 +1840,6 @@ class General {
         set('secHeroSum', type ? `${mode} · ${scope}` : mode);
     }
     saveSecurity() {
-        // Les deux tuiles (mode, portée) : le mode et ses secrets d'un côté, la case de portée de l'autre.
         const popupContent = get('divSecurity');
         let s;
         let finalType = 0;
@@ -2033,34 +1853,23 @@ class General {
             pinInputs = popupContent.querySelectorAll('#divPopupPin .pin-digit');
             pwdInput = popupContent.querySelector('#fldPassword');
             repeatInput = popupContent.querySelector('#fldRenterPassword');
-            // Les 3 radios portent le mode voulu, "Désactivé" (valeur 0) compris :
-            // c'est donc lui qui fait foi, sans drapeau d'activation séparé à tenir à jour.
             const checkedRadio = popupContent.querySelector('input[name="secTypeGroup"]:checked');
             finalType = checkedRadio ? parseInt(checkedRadio.value, 10) : this._currentSecurityType;
         } else {
             s = this._securityData || { username: '', permissions: { configOnly: false } };
             finalType = this._currentSecurityType;
         }
-        // Le serveur ne renvoie jamais le PIN/mot de passe existant : un champ encore masqué par le
-        // faux affichage (jamais ouvert/modifié) veut dire "non modifié", pas "à effacer".
+        // A field still showing the placeholder mask means "unchanged", not "clear it".
         const pin = secretPinValue(pinInputs);
         const pinTouched = pin.length > 0;
         const password = pwdInput ? secretValue(pwdInput) : '';
         const repeatPassword = repeatInput ? secretValue(repeatInput) : '';
         const passwordTouched = !!password || !!repeatPassword;
 
-        // Un seul mode de sécurité peut être actif : les secrets des modes NON retenus sont
-        // supprimés par ce même enregistrement. Passer au code PIN efface donc le mot de passe,
-        // et désactiver la sécurité efface les deux -- ce que le panneau montre devient ce que
-        // l'appareil contient, sans état dormant invisible (jusqu'ici, un mot de passe survivait
-        // à la désactivation de la sécurité sans que rien ne le signale nulle part).
-        // Corollaire : le garde-fou firmware (refus d'effacer le secret dont dépend le mode
-        // demandé) devient structurellement inatteignable depuis l'interface, puisqu'on n'efface
-        // jamais que les autres.
+        // Saving clears the secrets of the modes not chosen, so no hidden secret stays dormant.
+        // The firmware's refusal to clear the secret the chosen mode needs is thus never hit from here.
         const clearPassword = finalType !== 2 && this._hasPassword;
         const clearPin = finalType !== 1 && this._hasPin;
-        // Prévenir AVANT d'enregistrer, et seulement quand il y a réellement quelque chose à
-        // perdre : c'est le seul moment où l'utilisateur peut encore revenir en arrière.
         const cons = (clearPassword || clearPin) ? [tr('PROMPT_SECURITY_CLEAR_SECRET_DESC')] : [];
 
         let ask;
@@ -2069,9 +1878,7 @@ class General {
         }
         else if (finalType === 1) {
             if (pinTouched) {
-                // Quatre CHIFFRES : le filtre de frappe (cf. renderSecurityTile) écarte déjà les
-                // lettres case par case, mais un collage ou un autoremplissage peut peupler les
-                // champs sans passer par lui.
+                // Paste or autofill can bypass the keystroke filter of renderSecurityTile.
                 if (!/^[0-9]{4}$/.test(pin)) return this.secError('ERR_PIN_INVALID', 'ERR_PIN_INVALID_DESC');
             } else if (!this._hasPin) {
                 return this.secError('ERR_PIN_INVALID', 'ERR_PIN_INVALID_DESC');
@@ -2081,18 +1888,10 @@ class General {
         }
         else if (finalType === 2) {
             if (!s.username) return this.secError('ERR_USERNAME_MISSING', 'ERR_USERNAME_MISSING_DESC');
-            // Pas de maxlength sur ces trois champs, délibérément : il bornait la saisie en silence.
-            // Quelqu'un qui compose un mot de passe de 40 caractères en obtenait 32 sans le savoir
-            // et repartait convaincu d'avoir défini un secret plus fort qu'il ne l'est. Un refus
-            // explicite au moment d'enregistrer dit la contrainte et laisse corriger, là où la
-            // troncature muette ne disait rien. Même choix que le formulaire MQTT (cf. 90-mqtt.js).
-            // Ne rend pas le contrôle firmware superflu : /saveSecurity refuse aussi au-delà de 32
-            // (WebAuth.cpp), seule protection valable pour les clients hors interface.
+            // No maxlength on purpose: it truncated silently. Refuse explicitly instead, as in
+            // 90-mqtt.js; /saveSecurity also refuses over 32 (WebAuth.cpp).
             if (s.username.length > 32) return this.secError('ERR_USERNAME_INVALID', 'ERR_USERNAME_MAX_LENGTH_32');
             if (passwordTouched) {
-                // passwordTouched vaut vrai dès que l'un des DEUX champs est rempli : on distingue
-                // donc le mot de passe absent, la confirmation absente et la vraie divergence,
-                // plutôt que de renvoyer "les mots de passe ne correspondent pas" dans les trois cas.
                 if (!password) return this.secError('ERR_PASSWORD_MISSING', 'ERR_PASSWORD_MISSING_DESC');
                 if (password.length > 32) return this.secError('ERR_PASSWORD_INVALID', 'ERR_PASSWORD_MAX_LENGTH_32');
                 if (!repeatPassword) return this.secError('ERR_PASSWORD_CONFIRM_MISSING', 'ERR_PASSWORD_CONFIRM_MISSING_DESC');
@@ -2109,12 +1908,10 @@ class General {
             username: s.username || '',
             password: passwordTouched ? password : '',
             pin: pinTouched ? pin : '',
-            // Sentinelles dédiées : une chaîne vide veut dire "inchangé" côté firmware
-            // (parseSecretString), elle ne peut donc pas exprimer une suppression.
+            // An empty string means "unchanged" in the firmware (parseSecretString), so clearing
+            // needs its own flag.
             clearPassword: clearPassword,
             clearPin: clearPin,
-            // Seule "permissions" est lue côté firmware (cf. SecuritySettings::fromJSON) : "perm"
-            // était un doublon jamais consommé par le serveur.
             permissions: (s.permissions && s.permissions.configOnly) ? 0x01 : 0x00
         };
 
@@ -2130,25 +1927,17 @@ class General {
             this.onSecurityTypeChanged();
         };
 
-        // Un refus de l'appareil s'affiche dans la fenêtre, qui reste ouverte avec la saisie.
         ui.confirm(Object.assign(ask, { cons, onConfirm: () => new Promise((res, rej) => putJSONSync('/saveSecurity', data, (e, resp) => {
                 if (e) return rej(e);
                 res();
-                // Le serveur recalcule un apikey sur les NOUVEAUX réglages et le renvoie ici
-                // (cf. Web::handleSaveSecurity). Sans le mémoriser, activer la sécurité depuis une
-                // session jusque-là non protégée laissait security.apiKey vide : tous les appels
-                // suivants (rechargement socket, redémarrage...) repartaient sans clé et
-                // échouaient en 401, alors que l'utilisateur venait juste de configurer l'accès.
+                // The server computes an apiKey from the new settings (handleSaveSecurity): keep it,
+                // or every later call fails with 401.
                 if (resp && resp.apiKey) security.apiKey = resp.apiKey;
                 security.type = finalType;
                 security.permissions = data.permissions;
                 security.authenticated = (finalType !== 0);
-                // Persiste (ou purge) la cle pour la duree de l'onglet, comme le fait un login
-                // normal -- cf. SECURITY_SESSION_KEY dans 35-security.js. Sans cette ligne,
-                // activer la securite depuis une session non protegee fonctionnait jusqu'au
-                // premier rechargement de page, ou la cle toute neuve etait perdue et le PIN
-                // redemande immediatement apres l'avoir defini. La desactiver (finalType === 0)
-                // doit au contraire effacer le stockage : plus aucune session n'a de sens.
+                // Store the key for the tab like a login (SECURITY_SESSION_KEY), or clear it when
+                // security is turned off.
                 if (finalType === 0) { security.apiKey = ''; security._clearSessionKey(); }
                 else security._persistSessionKey();
                 const cont = get('divContainer');

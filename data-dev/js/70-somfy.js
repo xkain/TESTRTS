@@ -3,16 +3,12 @@
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 class Somfy {
     // =========================================================================
-    // SECTION : CŒUR / RADIO / TRANSCEIVER / DIAGNOSTICS RF
+    // SECTION: CORE / RADIO / TRANSCEIVER / RF DIAGNOSTICS
     // =========================================================================
     initialized = false;
-    // Passe à true une fois la toute première réponse de /controller traitée (loadSomfy()) --
-    // tant que c'est faux, checkEmptyState() ne touche à aucun affichage (cf. son garde-fou en
-    // tête de fonction). Corrige le flash "divGetStarted/divXxxEmptyState" au chargement/F5 :
-    // avant ce correctif, checkEmptyState() tournait en synchrone dès activateGrpid() (donc
-    // avant même que le socket ne soit ouvert et que /controller ait répondu), voyait 0
-    // room/shade/group et affichait l'état vide/l'écran de bienvenue, pour le remplacer par le
-    // vrai contenu une fois les données arrivées quelques centaines de ms à ~1s plus tard.
+    // Set once the first /controller response is handled (loadSomfy()). Until then
+    // checkEmptyState() leaves the display alone, so the empty state does not flash
+    // on page load before the data arrives.
     dataLoaded = false;
     frames = [];
     frameLimit = 300;
@@ -28,17 +24,11 @@ class Somfy {
     frameRateTimer = null;
     _scanRunning = false;
     _scanStopping = false;
-    // Puissances d'émission du CC1101, en dBm. Le curseur #slidTxPower ne transporte PAS ces
-    // valeurs mais leur INDICE (min=0 max=10, cf. index.html) : la table n'est donc pas un simple
-    // encadrement min/max comme pour fréquence, bande passante et déviation, et une valeur
-    // intermédiaire (3 dBm par exemple) n'est pas représentable. Source unique : elle était
-    // recopiée dans updateRadioGraph() et txPowerChanged(), et txPowerInputChanged() en aurait
-    // fait une troisième.
+    // CC1101 output powers in dBm. #slidTxPower carries the INDEX into this table (0-10),
+    // not the value, so an intermediate dBm (3 for instance) cannot be represented.
     txPowerLevels = [-30, -20, -15, -10, -6, 0, 5, 7, 10, 11, 12];
-    // indic : pictogramme simplifié (sprite <symbol id="svg-indic*">, cf. index.html) utilisé dans
-    // le badge d'icône compact des cartes de la liste équipements (setShadesList) -- distinct de `ico`
-    // (icône détaillée, réutilisée telle quelle par la carte dashboard/somfyShadeCtl). Les variantes
-    // gauche/centre/droite d'une même famille (Drapery, Gate) partagent un seul indicateur.
+    // indic: simplified pictogram (svg-indic* symbols, index.html) for the compact icon badge of
+    // the equipment list cards. Left/center/right variants of a family share one indicator.
     shadeTypes = [
         { type: 0, name: 'Roller Shade', indic: 'svg-indicRoller', lift: true, sun: true, fcmd: true, fpos: true },
         { type: 1, name: 'Blind', indic: 'svg-indicblind', lift: true, tilt: true, sun: true, fcmd: true, fpos: true },
@@ -58,41 +48,24 @@ class Somfy {
         { type: 15, name: 'Gate (1-button center)', indic: 'svg-indicGate', lift: true, fcmd: true, fpos: true },
         { type: 16, name: 'Gate (1-button right)', indic: 'svg-indicGate', lift: true, fcmd: true, fpos: true },
     ];
-    // shadeType n'ayant aucune notion de position "My" mémorisée : les 1-bouton (garage/portail, cf.
-    // SomfyShade::isToggle() côté firmware, qui traite tout mouvement comme un simple bascule) ainsi
-    // que les Dry Contact (relais tout-ou-rien, aucune notion de position du tout). Utilisé par
-    // ScheduleOverlay pour masquer le bouton "MY" quand il n'aurait aucun sens pour la cible choisie.
+    // Types with no stored My position: 1-button garage/gate (SomfyShade::isToggle() in the
+    // firmware) and dry contacts. Used to hide the MY button of schedules.
     noMyShadeTypes = [5, 9, 10, 14, 15, 16];
-    // shadeType pilotés par un UNIQUE bouton bascule : les 1-bouton de SomfyShade::isToggle(), plus
-    // le contact sec 1-bouton que SomfyDispatch traite exactement comme eux (case My, branche
-    // `shadeType == drycontact`). À ne pas confondre avec noMyShadeTypes ci-dessus : le contact sec
-    // 2-boutons n'a pas non plus de position My, mais il se commande par deux ordres DISTINCTS --
-    // Up ferme le relais, Down l'ouvre -- et My lui est un non-événement explicite côté firmware
-    // (`if(shadeType == drycontact2) return;`). Lui servir une bascule revient à ne rien lui servir.
+    // Types driven by a single toggle button: the isToggle() 1-button types plus the 1-button dry
+    // contact, which SomfyDispatch treats the same way. The 2-button dry contact has no My either but
+    // takes two distinct orders (Up closes the relay, Down opens it): a toggle would do nothing.
     toggleShadeTypes = [5, 9, 14, 15, 16];
-    // Les deux contacts secs. Le firmware les traite ensemble partout où il les distingue du reste
-    // (SomfyDispatch : Prog/MyUp/MyDown/MyUpDown/UpDown/Sensor sortent avant d'agir ; SomfyGpio :
-    // le relais suit `currentPos == 100` au lieu d'une direction) -- d'où une liste à eux, que ni
-    // noMyShadeTypes ni toggleShadeTypes ne recouvre.
+    // The two dry contacts, handled together wherever the firmware singles them out (SomfyDispatch
+    // drops Prog/MyUp/MyDown/MyUpDown/UpDown/Sensor; SomfyGpio drives the relay from `currentPos == 100`).
     dryContactShadeTypes = [9, 10];
-    // Les types dont la position FERMÉE est 0 et non 100. Le store banne est le seul : il est ouvert
-    // quand il est déplié, c'est-à-dire en butée basse. Ce n'est pas une interprétation -- le
-    // firmware le déclare déjà noir sur blanc à Home Assistant, et uniquement pour ce type :
-    // `case shade_types::awning: position_open = 100, position_closed = 0` là où tous les autres
-    // (roller, curtain, garage, shutter, gate) déclarent l'inverse (SomfyExpose.cpp). Toute liste
-    // ajoutée ici doit l'être AUSSI là-bas, sinon le tableau de bord et Home Assistant diraient le
-    // contraire l'un de l'autre sur le même équipement.
+    // Types whose CLOSED position is 0, not 100: only the awning, open when deployed. SomfyExpose.cpp
+    // declares the same to Home Assistant (position_open = 100, position_closed = 0 for awnings only):
+    // keep both lists in sync or the dashboard and HA contradict each other.
     awningShadeTypes = [3];
-    // Jeton du requestAnimationFrame qui coalesce les rafraîchissements du récapitulatif de colonne
-    // (cf. queueColumnSummary).
+    // requestAnimationFrame token that coalesces column summary refreshes (queueColumnSummary).
     _summaryRaf = null;
-    // Couples de mots annonçant l'état d'un interrupteur, indexés par switch_vocab_t (Somfy.h).
-    // Un relais pilote des choses qui ne se racontent pas pareil : une lampe est allumée, un
-    // portail ouvert, une pompe en marche. L'ordre [allumé, éteint] suit celui de l'énuméré
-    // firmware, et l'index vient tel quel de la configuration de l'équipement.
-    // Note : en anglais et en espagnol, les deux premiers couples se traduisent à l'identique
-    // (« On / Off », « Encendido / Apagado ») -- ces langues ne les distinguent pas, ce n'est pas
-    // une erreur de traduction.
+    // Word pairs for a switch state, indexed by switch_vocab_t (Somfy.h), order [on, off] as in the
+    // firmware enum. In en and es the first two pairs translate the same: not a translation error.
     stateVocabKeys = [
         ['IS_ON', 'IS_OFF'],
         ['IS_LIT', 'IS_UNLIT'],
@@ -109,17 +82,14 @@ class Somfy {
         { val: 6, label: 'ESP-PoE-32', showGPIO: false, chips: ['esp32'], pins: { SCKPin: 14, CSNPin: 5, MOSIPin: 13, MISOPin: 32, TXPin: 4, RXPin: 35 } },
         { val: 7, label: 'ESP32-S3 Mini', showGPIO: false, chips: ['s3'], pins: { SCKPin: 7, CSNPin: 6, MOSIPin: 9, MISOPin: 8, TXPin: 3, RXPin: 4 } },
         { val: 8, label: 'XIAO-ESP32-C3', showGPIO: false, chips: ['c3'], pins: { SCKPin: 8, CSNPin: 6, MOSIPin: 10, MISOPin: 9, TXPin: 3, RXPin: 4 } },
-        // Waveshare ESP32-C6-Zero, la carte 8 Mo du socle C6. Brochage repris de
-        // lenoxys/somfy-thread, qui pilote un CC1101 depuis cette même carte -- valeurs éprouvées
-        // sur son banc. À éviter ici : 12/13 (USB D-/D+), 14 (commutateur d'antenne RF embarqué),
-        // 8 (LED RGB adressable), 23 (pastille au dos, non câblable) et 24-30 (flash en boîtier du
-        // C6FH8). GPIO4/5 sont les broches du JTAG externe, libres car la console passe par
-        // l'USB-Serial-JTAG interne. Doit rester jumeau du défaut de SomfyRadioDriver.cpp.
+        // Waveshare ESP32-C6-Zero (8 MB C6 board). Pinout from lenoxys/somfy-thread, which drives a CC1101
+        // from this board. Avoid 12/13 (USB), 14 (RF antenna switch), 8 (RGB LED), 23 (back pad) and 24-30
+        // (in-package flash). GPIO4/5 (external JTAG) are free: the console uses the internal USB-Serial-JTAG.
+        // Must match the default in SomfyRadioDriver.cpp.
         { val: 9, label: 'ESP32-C6-Zero', showGPIO: false, chips: ['c6'], pins: { SCKPin: 19, CSNPin: 21, MOSIPin: 4, MISOPin: 20, TXPin: 22, RXPin: 5 } },
-        // Waveshare ESP32-S3 Zero : même brochage que l'ESP32-S3 Mini, les six broches sortant sur ses
-        // connecteurs latéraux (GPIO1 à 13), contrairement au défaut S3 dont 14/15 n'y sont pas.
-        // À éviter ici : 0 (BOOT), 19/20 (USB D-/D+), 21 (LED RGB adressable) et 26 à 37 (flash et
-        // PSRAM du S3FH4R2). Éprouvé sur la carte le 27/10/2026.
+        // Waveshare ESP32-S3 Zero: same pinout as the S3 Mini, all six pins on its side headers (GPIO1-13),
+        // unlike the S3 default where 14/15 are not. Avoid 0 (BOOT), 19/20 (USB), 21 (RGB LED) and 26-37
+        // (flash and PSRAM). Tested on the board.
         { val: 10, label: 'ESP32-S3 Zero', showGPIO: false, chips: ['s3'], pins: { SCKPin: 7, CSNPin: 6, MOSIPin: 9, MISOPin: 8, TXPin: 3, RXPin: 4 } },
         { val: 11, label: 'XIAO-ESP32-C6', showGPIO: false, chips: ['c6'], pins: { SCKPin: 19, CSNPin: 21, MOSIPin: 18, MISOPin: 20, TXPin: 1, RXPin: 2 } },
         { val: 255, label: 'MANUAL_SETTINGS', showGPIO: true }
@@ -130,24 +100,19 @@ class Somfy {
         { val: 1, label: 'WT32-ETH01', pin: 5, activeLow: true, chips: ['esp32'] },
         { val: 2, label: 'ESP32-D1 mini', pin: 2, activeLow: false, chips: ['esp32'] },
         { val: 3, label: 'XIAO ESP32-S3', pin: 21, activeLow: true, chips: ['s3'] },
-        // Waveshare ESP32-C6-Zero : sa seule LED utilisateur est une WS2812 ADRESSABLE sur GPIO8,
-        // pas une sortie à niveau -- d'où `addressable` et l'absence d'`activeLow`, qui n'aurait
-        // aucun sens ici (un pixel n'a pas de polarité). GPIO8 est une broche de strapping du C6,
-        // mais la LED y est câblée en dur et n'est pilotée qu'après le démarrage : sans effet.
-        // `order: 1` = RGB et non le GRB du WS2812B standard. MESURÉ sur la carte le 06/10/2026 :
-        // un orange demandé en sortait vert, ce que la permutation des deux premiers octets prédit
-        // exactement. Rien dans le protocole du pixel ne révèle son câblage, c'est donc au
-        // préréglage de le porter, au même titre que la broche.
+        // Waveshare ESP32-C6-Zero: its only user LED is an addressable WS2812 on GPIO8, hence `addressable`
+        // and no `activeLow`. GPIO8 is a strapping pin but the LED is only driven after boot. `order: 1` = RGB,
+        // not the usual GRB: measured on the board (orange came out green). The pixel protocol cannot reveal
+        // its wiring, so the preset must carry it.
         { val: 4, label: 'ESP32-C6-Zero', pin: 8, addressable: true, order: 1, chips: ['c6'] },
         { val: 6, label: 'XIAO ESP32-C6', pin: 15, activeLow: true, chips: ['c6'] },
-        // Waveshare ESP32-S3 Zero : WS2812 adressable sur GPIO21, la même broche que la LED simple
-        // du XIAO ESP32-S3 -- c'est le type qui les départage à la relecture. Ordre GRB standard,
-        // contrairement à la C6-Zero : éprouvé sur la carte le 27/10/2026.
+        // Waveshare ESP32-S3 Zero: addressable WS2812 on GPIO21, same pin as the XIAO ESP32-S3 plain LED;
+        // the type tells them apart on reload. Standard GRB order, unlike the C6-Zero.
         { val: 5, label: 'ESP32-S3 Zero', pin: 21, addressable: true, chips: ['s3'] },
         { val: 255, label: 'MANUAL_SETTINGS' }
     ];
-    // Écoute déléguée : les flèches du carrousel sont reconstruites à chaque setShadesList(), une
-    // liaison par élément dériverait. Classe plutôt que :active, dont la durée est celle du clic.
+    // Delegated listener: the carousel arrows are rebuilt by every setShadesList(), per-element binding
+    // would pile up. A class rather than :active, which only lasts as long as the click.
     bindCarouselNavFeedback() {
         document.addEventListener('pointerdown', (e) => {
             const btn = e.target.closest('.btn-nav');
@@ -165,12 +130,9 @@ class Somfy {
         this.initialized = true;
     }
     initPins() {
-        // Mise en place à faire UNE SEULE fois par chargement de page : écouteurs, listes
-        // d'<option> et valeurs de remplissage ci-dessous. loadGeneral() rappelle initPins() à
-        // chaque réouverture du socket ; sans cette garde, chaque reconnexion rempilait un
-        // écouteur 'change' et surtout rejouait le ui.toElement de valeurs par défaut plus bas,
-        // écrasant le brochage réel déjà affiché par loadSomfy(). Distincte de this.initialized,
-        // qui garde init() : les deux ne couvrent pas le même périmètre.
+        // One-time setup per page load. loadGeneral() calls initPins() on every socket reopen: without this
+        // guard each reconnect added a 'change' listener and replayed the defaults below, overwriting the
+        // pinout loaded by loadSomfy(). Separate from this.initialized, which guards init().
         if (this.pinsInitialized) return;
         this.pinsInitialized = true;
 
@@ -214,10 +176,9 @@ class Somfy {
                 return;
             }
 
-            // AJUSTEMENT DYNAMIQUE DU NOM POUR L'OPTION PAR DÉFAUT
             let labelKey = t.label;
             if (t.val === 0 && labelKey === 'DEFAULT') {
-                labelKey = `BOARD_DEFAULT_${cm.toUpperCase()}`; // Génère BOARD_DEFAULT_ESP32, BOARD_DEFAULT_S3, etc.
+                labelKey = `BOARD_DEFAULT_${cm.toUpperCase()}`;
             }
 
             const labelText = tr(labelKey);
@@ -242,9 +203,8 @@ class Somfy {
 
         if (target) {
             const labels = ['SCK:', 'CSN:', 'MOSI:', 'MISO:', 'TX:', 'RX:'];
-            // Le "?" a quitte ce resume pour le bloc du selecteur (cf. index.html) : place ici il
-            // disparaissait avec le resume des qu'on passait en "Definir manuellement", c'est-a-dire
-            // exactement quand l'aide sert le plus.
+            // The help '?' sits in the selector block (index.html): here it would vanish with the summary in
+            // manual mode, exactly when help is needed most.
             let html = `<div class="gpioRadio-container">`;
 
             pk.forEach((k, i) => {
@@ -265,11 +225,8 @@ class Somfy {
             const selP = get(`selTrans${k}`), inpP = get(`inputTrans${k}`);
             if (selP) selP.style.display = target ? 'inline-block' : 'none';
             if (inpP) {
-                // Le champ manuel PART de ce qui est affiche -- donc du brochage de la carte qu'on
-                // vient de quitter, que la boucle precedente a laisse dans selP puisqu'elle ne
-                // s'execute pas quand target est null.
-                // parseInt teste par isNaN et non par sa veracite : GPIO 0 est une broche valide,
-                // qu'un `|| def[k]` remplacerait silencieusement par la valeur par defaut.
+                // The manual field starts from what is displayed, i.e. the pinout of the board just left (the loop
+                // above does not run when target is null). isNaN rather than `|| def[k]`: GPIO 0 is a valid pin.
                 if (isM) {
                     const courant = parseInt(selP ? selP.value : inpP.value, 10);
                     inpP.value = isNaN(courant) ? def[k] : courant;
@@ -289,7 +246,7 @@ class Somfy {
         const manual = parseInt(sel.value, 10) === 255;
         tile.hidden = !manual;
         const cb = get('cbManualSafety'), ap = this._radioApplied;
-        // Même règle que saveRadio() : un câblage manuel déjà en service n'a plus à être confirmé.
+        // Same rule as saveRadio(): a manual wiring already in service needs no confirmation.
         const trusted = !!ap?.enabled && ap.radioBoardType === 255;
         get('rdcSafetyNote').hidden = !manual || trusted || !!cb?.checked;
         genGridSpan(tile.parentElement);
@@ -305,31 +262,20 @@ class Somfy {
                 txtStatus.textContent = tr('RADIO_SAVE_REQUIRED');
             }
         }
-        // Le statut suit le choix affiché, la pastille ce que le boîtier exécute réellement.
+        // The status follows the displayed choice, the dot what the device actually runs.
         get('rdcHalo').classList.toggle('is-off', !isActuallyEnabled);
         this.updateRadioDirty();
     }
 
     async loadSomfy() {
         getJSONSync('/controller', (err, somfy) => {
-            // Marqué avant le traitement (succès ou erreur) : autorise checkEmptyState() à
-            // afficher enfin un état définitif -- y compris en cas d'erreur réseau, pour ne pas
-            // laisser le tableau de bord bloqué indéfiniment dans son état "chargement" (colonnes
-            // vides sans message) faute de réponse. Cf. this.dataLoaded.
+            // Set before handling success or error, so checkEmptyState() can show a final state even on
+            // a network error instead of leaving the dashboard empty forever.
             this.dataLoaded = true;
-            // `truncated` : aveu explicite du firmware, posé quand un élément a dépassé son tampon
-            // de sérialisation (cf. le filet de controllerProduceNext, WebSystem.cpp). Le document
-            // est alors du JSON valide mais AMPUTÉ -- il lui manque des sections entières. Le
-            // traiter comme un chargement réussi peuplerait l'interface d'un état partiel passé
-            // pour complet, avec le risque qu'un enregistrement ultérieur le recopie en
-            // configuration. On le traite donc comme une erreur de service.
-            //
-            // Code PROPRE, distinct du RESP_MALFORMED des helpers XHR : les deux situations ne
-            // disent pas la même chose -- là, un corps qu'on n'arrive pas à lire (réseau,
-            // mandataire, firmware qui émet n'importe quoi) ; ici, le boîtier qui avoue ne pas
-            // avoir pu tout sérialiser, avec une ligne série précise à la clé. Partager le code
-            // les rendait indiscernables à l'écran, serviceError() préférant le libellé traduit
-            // au `desc` dès que la clé ERR_<code> existe au dictionnaire.
+            // `truncated`: the firmware reports that an item overflowed its serialization buffer
+            // (controllerProduceNext, WebSystem.cpp). The JSON is valid but whole sections are missing; loading it
+            // would show a partial state that a later save could write back. Treated as a service error, with its
+            // own code: RESP_MALFORMED means an unreadable body, and serviceError() shows the ERR_<code> label.
             if (!err && somfy && somfy.truncated) {
                 err = { htmlError: 200, service: 'GET /controller', code: 'RESP_TRUNCATED',
                         desc: 'The device could not serialize its full configuration.' };
@@ -352,12 +298,8 @@ class Somfy {
                 this.maxGroups = somfy.maxGroups;
                 ['shade', 'group', 'room'].forEach(k => this.renderCfgPage(k));
 
-                // Persisté (contrairement à maxRooms/Shades/Groups ci-dessus, seulement utilisés
-                // ponctuellement pour ces spans) : consommé plus tard par _openEditScheduleGroup() et
-                // renderScheduleBadges() pour le quota de plannings restants, potentiellement bien
-                // après la résolution de ce callback -- lu depuis /controller plutôt que recopié en
-                // dur côté JS, pour ne pas dériver silencieusement si SOMFY_MAX_SCHEDULES change côté
-                // firmware.
+                // Read later for the remaining schedule quota (_openEditScheduleGroup(), renderScheduleBadges()).
+                // Taken from /controller so it follows SOMFY_MAX_SCHEDULES in the firmware.
                 this.maxSchedules = somfy.maxSchedules - 2;
 
                 ui.toElement(get('divTransceiverSettings'), somfy);
@@ -367,8 +309,7 @@ class Somfy {
                 }
 
                 this.watchRadioEdits();
-                // Premiere reference de ce que la carte execute : /controller vient de la donner,
-                // inutile de redemander a /getRadio dans la foulee.
+                // First reference of what the board runs: /controller just gave it, no need to ask /getRadio.
                 if (somfy.transceiver && somfy.transceiver.config)
                     this._radioApplied = Object.assign({}, somfy.transceiver.config);
                 this.openTxManualIfCustom();
@@ -383,11 +324,9 @@ class Somfy {
                     this.onRadioBoardTypeChanged(selBoard);
                 }
 
-                // --- NOUVELLE LOGIQUE INITIALISATION DU SWITCH RADIO (CHECKBOX) ---
                 const cbEnableRadio = get('cbEnableRadio');
                 const row = get('divRadioEnableColor');
 
-                // On initialise l'état de la checkbox suivant la configuration reçue
                 const isConfigEnabled = !!(somfy.transceiver && somfy.transceiver.config && somfy.transceiver.config.enabled);
                 if (cbEnableRadio) {
                     cbEnableRadio.checked = isConfigEnabled;
@@ -402,9 +341,7 @@ class Somfy {
                 this.updateWelcomeSteps();
                 this.setVRRadioState(isConfigEnabled && !!isRadioInit);
 
-                // Met à jour l'affichage du texte d'état
                 this.setRadioEnabled(isConfigEnabled);
-                // -------------------------------------------------------------------
                 watchDirty(get('divTransceiverSettings'));
 
                 this.setRoomsList(somfy.rooms);
@@ -423,9 +360,8 @@ class Somfy {
         });
     }
     stepGpio(pinKey, direction) {
-        // Les boutons +/- ne vivent que dans #divShowGpio, visible uniquement en mode manuel -- ou
-        // #divGPIOSummary est justement masque. Le rafraichissement du resume qui suivait cet appel
-        // ne pouvait donc jamais se voir.
+        // The +/- buttons live only in #divShowGpio, shown in manual mode only, when #divGPIOSummary
+        // is hidden: refreshing the summary here would never be seen.
         stepDeviceGpio(pinKey, direction, 'Trans', 'selRadioBoardType', val => val === 255, this.pinMaps);
     }
     saveRadio() {
@@ -444,11 +380,9 @@ class Somfy {
             if (el) t.config[k] = parseInt(el.value, 10);
         });
 
-        // L'interrupteur de securite et la confirmation valident un cablage manuel. Si la carte
-        // execute deja la radio activee en manuel avec ces memes broches, ce cablage a deja passe
-        // ce parcours : reenregistrer (frequence, protocole, ou couper la radio) ne redemande rien.
-        // Une broche modifiee, un passage d'un preset vers le manuel ou l'activation d'une radio
-        // coupee gardent le parcours complet.
+        // The safety switch and the confirmation validate a manual wiring. If the board already runs the
+        // radio enabled in manual mode with these same pins, re-saving asks nothing. A changed pin, a switch
+        // from a preset to manual, or enabling a disabled radio keep the full path.
         const ap = this._radioApplied,
         pinsTrusted = isM && !!ap?.enabled &&
             ap.radioBoardType === bv && pk.every(k => ap[k] === t.config[k]);
@@ -457,16 +391,11 @@ class Somfy {
             return ui.errorMessage(d, tr('ERR_PIN_SAFETY_REQUIRED'));
         }
 
-        // Les curseurs portent data-setonly="true", donc ui.fromElement() les SAUTE à la lecture :
-        // la seule source restante pour ces clés est le <span> d'affichage, lui aussi lié. Quand ce
-        // span n'est pas peuplé (réponse /controller perdue, socket qui n'a jamais abouti), on
-        // envoyait "rxBandwidth":null -- et côté firmware containsKey() est VRAI pour un null, dont
-        // la lecture en float donne 0. D'où les 0,00 kHz de l'issue #43 du dépôt officiel. Ici les
-        // bornes de clampRadioFloat() rejettent déjà ce 0, mais le réglage ne partait tout de même
-        // pas : on lit donc les curseurs explicitement, comme les broches juste au-dessus.
-        // ui.getValue() applique les conversions déclarées dans index.html (data-mult, et
-        // data-datatype="index" + data-values pour la puissance, INDICE côté curseur et dBm côté
-        // firmware). Pas de deviation ici : le réglage a été retiré du firmware (cf. 9d642db).
+        // The sliders carry data-setonly="true", so ui.fromElement() skips them: read them explicitly.
+        // Otherwise an unpopulated display span sent null, which the firmware's containsKey() accepts and
+        // reads as 0. ui.getValue() applies the conversions declared in index.html (data-mult; data-datatype=
+        // "index" + data-values for the power: index on the slider, dBm in the firmware). No deviation: the
+        // setting was removed from the firmware.
         [['rxBandwidth', 'slidRxBandwidth'], ['frequency', 'slidFrequency'], ['rxFrequency', 'slidRxFrequency'], ['txPower', 'slidTxPower']]
         .forEach(([k, id]) => {
             const el = get(id);
@@ -519,11 +448,8 @@ class Somfy {
                     ui.toast(tr('MSG_SAVE_SUCCESS'));
                     clearDirty();
 
-                    // La reference de ce que la CARTE execute vient de changer : sans cette mise
-                    // a jour, le recapitulatif continuait de comparer aux anciennes valeurs et
-                    // affichait "Modifications non enregistrees" apres un enregistrement REUSSI,
-                    // jusqu'au prochain rechargement de page. La reponse du boitier fait foi --
-                    // on prend res.config et non le formulaire, qui n'est qu'une intention.
+                    // What the BOARD runs just changed: without this the summary kept showing unsaved changes after a
+                    // successful save. The device's response is authoritative, not the form.
                     this._radioApplied = Object.assign({}, res.config);
                     this.updateRadioDirty();
                     this.radioFleet = null;
@@ -544,8 +470,8 @@ class Somfy {
                         }
                     };
                     show(init);
-                    // La radio est appliquée par loopTask APRÈS la réponse : à l'activation, celle-ci
-                    // dit encore radioInit:false. On relit l'état jusqu'à ce que la radio soit montée.
+                    // loopTask applies the radio AFTER the response, which still says radioInit:false when enabling:
+                    // poll until the radio is up.
                     if (cb && cb.checked && !init) {
                         let n = 0;
                         const poll = () => getJSON('/getRadio', (e, r) => {
@@ -569,11 +495,9 @@ class Somfy {
         { name: 's2', maxPins: 46, inputs: [0, 19, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 45], outputs: [0, 19, 20, 26, 27, 28, 29, 30, 31, 32, 45, 46]},
         { name: 's3', maxPins: 48, inputs: [19, 20, 22, 23, 24, 25, 27, 28, 29, 30, 31, 32], outputs: [19, 20, 22, 23, 24, 25, 27, 28, 29, 30, 31, 32] },
         { name: 'c3', maxPins: 21, inputs: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20], outputs: [11, 12, 13, 14, 15, 16, 17, 21] },
-        // ESP32-C6 : GPIO0 a GPIO30. Exclues des deux listes -- 12 et 13 (USB D-/D+, les couper
-        // coupe la console serie ET le flashage sur une carte a USB natif comme le XIAO), et
-        // 24 a 30 (bus de la flash SPI interne). Les broches de strapping (4, 5, 8, 9, 15) restent
-        // proposees : elles sont utilisables une fois le demarrage passe, comme sur les autres
-        // puces de cette table.
+        // ESP32-C6: GPIO0-30. Excluded: 12/13 (USB D-/D+; cutting them kills the serial console AND flashing
+        // on native-USB boards like the XIAO) and 24-30 (internal SPI flash bus). Strapping pins (4, 5, 8, 9, 15)
+        // stay available: usable once booted, as on the other chips of this table.
         { name: 'c6', maxPins: 30, inputs: [12, 13, 24, 25, 26, 27, 28, 29, 30], outputs: [12, 13, 24, 25, 26, 27, 28, 29, 30] }
     ];
     loadPins(type, sel, opt) {
@@ -597,11 +521,9 @@ class Somfy {
             );
         }
         if (!isNaN(currentVal)) {
-            // Une broche déjà configurée sur l'appareil doit rester affichable même si la table ne
-            // la propose pas (brochage manuel hors liste, ou table générique servie par défaut
-            // faute de data-chipmodel) : sinon l'affectation échoue sans bruit, le select retombe
-            // sur sa première <option> et l'écran annonce une broche que l'appareil n'utilise pas.
-            // Même rattrapage que dans onRadioBoardTypeChanged() pour les presets de carte.
+            // A pin already configured on the device must stay displayable even if the table does not offer it
+            // (manual pinout, or generic table without data-chipmodel); otherwise the select falls back to its
+            // first option and shows a pin the device does not use. Same catch-up as onRadioBoardTypeChanged().
             if (![...sel.options].some(o => parseInt(o.value, 10) === currentVal)) {
                 sel.options.add(new Option(`GPIO-${currentVal > 9 ? currentVal : '0' + currentVal}`, currentVal));
             }
@@ -609,21 +531,16 @@ class Somfy {
         }
     }
     procFrequencyScan(scan) {
-        // L'assistant pilote son PROPRE balayage. Sans ce retour, le scanFrequency() ci-dessous
-        // construirait par-dessus lui la fenetre de depannage, que personne n'a demandee -- il
-        // cree l'overlay des qu'il ne le trouve pas.
-        // LE GARDE COUVRE TOUTE LA VIE DE L'ASSISTANT, PAS SEULEMENT L'ECOUTE : des qu'une mesure
-        // se referme l'assistant passe en 'mesuree', et endFrequencyScan() emet encore UNE trame
-        // apres l'arret (cf. SomfyRadioDriver.cpp) -- cette trame doit rester filtree elle aussi.
-        // wizStopping tient jusqu'a ce que le boitier ait confirme l'arret par un scanning:false, ce
-        // qui couvre aussi la fermeture de l'assistant, ou this.wiz est deja remis a null quand la
-        // derniere trame arrive.
+        // The wizard runs its OWN scan: without this return the code below would treat its frames as a
+        // troubleshooting scan. The guard covers the wizard's whole life: endFrequencyScan() still emits ONE
+        // frame after stopping (SomfyRadioDriver.cpp). wizStopping holds until the device confirms with
+        // scanning:false, which also covers closing the wizard (this.wiz is already null by then).
         if (this.wiz || this.wizStopping) {
             if (this.wiz && this.wiz.etat === 'ecoute') this.wizOnScan(scan);
             if (!scan.scanning) this.wizStopping = false;
             return;
         }
-        // Trames restantes d'un balayage qu'on vient d'arrêter : jusqu'au scanning:false du boîtier.
+        // Leftover frames of a scan just stopped: ignored until the device sends scanning:false.
         if (this._scanStopping) { if (!scan.scanning) this._scanStopping = false; return; }
         if (currentLeafId !== 'divScanFrequency') { this.scanToast(scan.scanning); return; }
         const div = this.scanPage();
@@ -641,9 +558,8 @@ class Somfy {
             div.querySelector('#spanTestFreq').textContent = f.toFixed(2);
             this.scanRead(div, 'Test', r);
         }
-        // Milieu de la fenetre de detection, comme l'assistant (cf. wizFenetre) : le sommet publie
-        // par le firmware (scan.frequency) se promene de 40 kHz d'une passe a l'autre. Il ne sert
-        // que tant que la fenetre n'est pas fermee des deux cotes.
+        // Center of the detection window, as in the wizard (wizFenetre): the peak published by the firmware
+        // (scan.frequency) drifts by 40 kHz between passes. Only used until the window is closed on both sides.
         const fen = this.wizFenetre(s.max);
         if (fen) s.ferme = true;
         const m = fen || (scan.RSSI !== -100 && !s.ferme ? { freq: parseFloat(scan.frequency), rssi: scan.RSSI } : null);
@@ -655,7 +571,7 @@ class Somfy {
         }
         this.scanDraw(div);
     }
-    // Paliers de la legende : excellent au-dessus de -60 dBm, faible jusqu'a -90, bruit en dessous.
+    // Legend levels: excellent above -60 dBm, weak down to -90, noise below.
     scanLevel(r) { return r >= -60 ? 'ok' : r >= -90 ? 'weak' : 'noise'; }
     scanRead(div, which, r) {
         const lvl = this.scanLevel(r);
@@ -687,10 +603,10 @@ class Somfy {
         return `<span class="genmod-state-key">${tr('SCANFREQ_LEGEND')}</span>`
             + row('ok', 'SCANFREQ_RSSI_EXCELLENT') + row('weak', 'SCANFREQ_RSSI_WEAK') + row('noise', 'SCANFREQ_RSSI_NOISE');
     }
-    // run : balayage en cours ; found : une frequence retenue ; none : rien au-dessus du bruit ;
-    // idle : page ouverte sans balayage (lien direct).
+    // run: scan in progress; found: a frequency kept; none: nothing above the noise;
+    // idle: page opened without a scan (direct link).
     scanSetMode(div, mode) {
-        // toggleAttribute et non .hidden : les éléments SVG du graphique n'ont pas la propriété.
+        // toggleAttribute rather than .hidden: the SVG elements of the chart lack that property.
         const show = (sel, on) => { const e = div.querySelector(sel); if (e) e.toggleAttribute('hidden', !on); };
         show('#scanIntro', mode === 'run' || mode === 'idle');
         show('#scanFound', mode === 'found');
@@ -714,7 +630,7 @@ class Somfy {
         const x = Math.min(99, Math.max(0, Math.round((f - 433) * 100))) * 6 + 3;
         div.querySelector('#scanBestMark').setAttribute('d', `M${x - 7} 0h14l-7 9z`);
     }
-    // Page Balayage, sous-page de Radio : bâtie à la première visite puis réutilisée.
+    // Scan page, sub-page of Radio: built on the first visit, then reused.
     scanPage() {
         const page = get('divScanFrequency');
         if (!page || page.firstElementChild) return page;
@@ -765,14 +681,14 @@ class Somfy {
             </div></div>`;
         return page;
     }
-    // Entrée sur la page (route) : sans balayage en cours, elle repart au repos.
+    // Entering the page (route): without a scan in progress it goes back to idle.
     scanEnter() {
         const page = this.scanPage();
         if (!page) return;
         this.scanWin(page);
         this.scanSetMode(page, this._scanRunning ? 'run' : 'idle');
     }
-    // Écoute réglée sur la page Radio, relue à chaque départ : elle a pu changer entre deux visites.
+    // Listening settings of the Radio page, re-read on each start: they may have changed between visits.
     scanWin(page) {
         const rx = (parseFloat(get('slidRxFrequency')?.value) || 433420) / 1000;
         const bw = (parseFloat(get('slidRxBandwidth')?.value) || 9997) / 100;
@@ -783,9 +699,9 @@ class Somfy {
         page.querySelector('#scanRx').textContent = rx.toFixed(3);
         page.querySelector('#scanBw').textContent = '± ' + Math.round(bw / 2);
     }
-    // Bouton Balayer de la page Radio (initScan) ; sans argument, mène seulement à la page.
+    // Scan button of the Radio page (initScan); without an argument, only opens the page.
     scanFrequency(initScan) {
-        // Meme garde que le test et l'assistant : le balayage a BESOIN de la radio.
+        // Same guard as the test and the wizard: the scan NEEDS the radio.
         if (initScan && !this.radioPrete()) return;
         const go = () => {
             const page = this.scanPage();
@@ -793,7 +709,7 @@ class Somfy {
             this.scanWin(page);
             if (currentLeafId !== 'divScanFrequency') activateGrpid('divScanFrequency');
             if (!initScan) return;
-            // Demande EXPLICITE : elle prime sur tout reliquat de l'assistant ou d'un arrêt en vol.
+            // EXPLICIT request: overrides any leftover of the wizard or of a stop in flight.
             this.wizStopping = this._scanStopping = false;
             page.removeAttribute('data-frequency');
             this._scan = { pts: Array(100).fill(null), max: {}, idx: -1, pass: 1 };
@@ -806,8 +722,8 @@ class Somfy {
         if (initScan && currentLeafId !== 'divScanFrequency') confirmDiscardChanges(go);
         else go();
     }
-    // Hors de la page, le balayage d'un autre appareil (ou abandonné) rend la radio sourde : on le
-    // signale sans prendre l'écran, au lieu d'ouvrir la page d'office.
+    // Off the page, a scan started elsewhere (or abandoned) makes the radio deaf: say so without
+    // taking over the screen.
     scanToast(on) {
         const t = ui.findToast('scan');
         if (!on) { if (t) t.close(); return; }
@@ -817,14 +733,14 @@ class Somfy {
             { label: tr('BT_STOP'), onClick: (x) => { x.close(); this._scanStopping = true; putJSONSync('/endFrequencyScan', {}, () => {}); } },
         ] });
     }
-    // Sortie de la page : le balayage ne doit pas survivre à l'écran qui l'affiche.
+    // Leaving the page: the scan must not outlive the screen that shows it.
     scanLeave() {
         if (!this._scanRunning) return;
         this._scanRunning = false;
         this._scanStopping = true;
         putJSONSync('/endFrequencyScan', {}, (err) => { if (err) logger.error('Failed to end frequency scan:', err); });
     }
-    // Le balayage mesure une télécommande : il règle l'ÉCOUTE, jamais l'émission (cf. refreshRadio).
+    // The scan measures a remote: it sets RECEPTION, never transmission (see refreshRadio).
     setScannedFrequency() {
         this._scanCopy = parseFloat(get('divScanFrequency').getAttribute('data-frequency'));
         activateGrpid('divTransceiverSettings');
@@ -843,16 +759,16 @@ class Somfy {
     btnDown = null;
     btnTimer = null;
 
-    // --- Maintien sur les boutons +/- de la page Radio ---------------------------------------
-    // Cadence unique du defilement. Au-dessus du plancher des navigateurs (~4 ms pour setTimeout)
-    // et assez fluide pour que la valeur ne paraisse pas sauter.
+    // --- Hold on the +/- buttons of the Radio page ---------------------------------------
+    // Single repeat rate: above the browser setTimeout floor (~4 ms) and smooth enough that the
+    // value does not seem to jump.
     holdTickMs = 60;
-    // Temps que met un maintien, une fois a pleine vitesse, pour parcourir TOUTE la plage du
-    // reglage. C'est ce budget qui rend l'acceleration comparable d'un curseur a l'autre.
+    // Time a full-speed hold takes to sweep the WHOLE range of the setting. This budget makes the
+    // acceleration comparable from one slider to another.
     holdSweepMs = 6000;
-    // Montee en regime apres le seuil de declenchement.
+    // Ramp-up after the hold threshold.
     holdRampMs = 2000;
-    // Delai avant que le maintien ne prenne le relais du premier clic.
+    // Delay before the hold takes over from the first click.
     holdDelayMs = 500;
 
     stepValue(sliderId, direction, multiplier = 1) {
@@ -867,29 +783,23 @@ class Somfy {
         if (newVal > max) newVal = max;
 
         slider.value = newVal;
-        // bubbles OBLIGATOIRE : watchDirty() (20-shell.js) ecoute 'input' sur le CONTENEUR
-        // (#divTransceiverSettings), pas sur chaque champ. Un Event('input')
-        // nu ne remonte pas -- new Event() a bubbles:false par defaut -- si bien que les boutons
-        // +/- changeaient la valeur sans jamais marquer le formulaire modifie. Deplacer le curseur
-        // a la souris marchait, lui, parce que l'evenement natif remonte.
+        // bubbles REQUIRED: watchDirty() (20-shell.js) listens to 'input' on the CONTAINER
+        // (#divTransceiverSettings), and new Event() does not bubble by default: the +/- buttons would
+        // change the value without marking the form modified.
         slider.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
-    // Maintien sur les boutons +/- de la page Radio. Cadence FIXE, et c'est le pas qui grandit --
-    // calculé depuis l'amplitude du curseur pour qu'un maintien continu mette toujours à peu près
-    // holdSweepMs à parcourir la plage entière, quel que soit le réglage (la puissance d'émission
-    // n'a que 10 crans, la bande passante 75447). La montée est quadratique : juste après le seuil
-    // on avance encore cran par cran, ce qui laisse viser une valeur précise ; la pleine vitesse
-    // n'est atteinte qu'au bout de holdRampMs.
+    // Hold on the +/- buttons: FIXED rate, the step grows. It is derived from the slider range so a
+    // continuous hold always takes about holdSweepMs over the whole range (the power has 10 notches, the
+    // bandwidth 75447). Quadratic ramp: right after the threshold it still moves one notch at a time,
+    // so a precise value can be reached; full speed only after holdRampMs.
     startStepHold(sliderId, direction) {
-        // Nettoyage de sécurité au cas où un vieux timer traîne.
         this.stopStepHold();
 
         this.stepValue(sliderId, direction, 1);
         this.sliderStartTime = Date.now();
 
-        // Pas maximal, calculé UNE fois pour ce curseur : son nombre de crans réparti sur les
-        // ticks que dure un balayage complet.
+        // Maximum step, computed ONCE for this slider: its notch count spread over the ticks of a full sweep.
         const slider = get(sliderId);
         const span = slider
             ? Math.abs(parseFloat(slider.max) - parseFloat(slider.min)) / (parseFloat(slider.step) || 1)
@@ -926,8 +836,8 @@ class Somfy {
         const stage = !netOk ? 'net' : (radioOn ? 'ready' : 'radio');
         root.dataset.stage = stage;
         const setKey = (el, key) => { if (el) { el.setAttribute('tr', key); el.textContent = tr(key); } };
-        // Préférences conseillées, jamais bloquantes : sans internet l'appareil n'a pas l'heure,
-        // après le réseau elles passent devant la radio, qui reste accessible (état « next »).
+        // Recommended preferences, never blocking: without internet the device has no time; after the
+        // network they come before the radio, which stays reachable ('next' state).
         const pref = !netOk ? 'waiting' : prefs.ok ? 'done' : (radioOn ? 'reco' : 'current');
         setKey(get('btnWelcomeCta').firstElementChild, !netOk ? 'BT_SETUP_NETWORK'
             : pref === 'current' ? 'WELCOME_PREF_TITLE' : radioOn ? 'BT_ADD_FIRST_DEVICE' : 'BT_SETUP_RADIO');
@@ -948,20 +858,20 @@ class Somfy {
         const ssid = root.querySelector('.home-step-ssid');
         if (ssid) ssid.textContent = netOk && !eth ? (net._wifiSsid || '') : '';
     }
-    // « Fait » = fuseau de l'appareil identique à celui du navigateur ET position renseignée
-    // (geoLat=99 : sentinelle « non configuré »). Rien n'est mémorisé en plus côté appareil.
+    // 'Done' = device time zone same as the browser's AND location set (geoLat=99 means not set).
+    // Nothing extra is stored on the device.
     _welcomePrefs() {
         const g = typeof general !== 'undefined' ? general : {};
         const zone = g._lastSettings?.posixZone || '', lat = g._geoSettings?.geoLat;
         const zones = g.timeZones || [];
         let iana = '';
-        try { iana = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* navigateur ancien */ }
+        try { iana = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* old browser */ }
         const browser = zones.find(z => z.startsWith(iana + '|'));
         const name = (browser && browser.endsWith('|' + zone) ? browser : zones.find(z => z.endsWith('|' + zone)) || '').split('|')[0];
         const ok = !!zone && lat >= -90 && lat <= 90 && (!browser || browser.endsWith('|' + zone));
         return { ok, zone: name || zone };
     }
-    // Lu au clic, pas depuis data-stage : la radio peut s'allumer après le dernier rendu de l'accueil.
+    // Read on click, not from data-stage: the radio may come on after the last render of the home page.
     welcomeNextStep() {
         const pref = get('divGetStarted')?.querySelector('[data-step="Pref"]')?.dataset.state;
         if (get('divGetStarted')?.dataset.stage === 'net') ui.showNetworkConfig();
@@ -976,20 +886,13 @@ class Somfy {
         return !!(this._radioApplied?.radioInit ?? this.transceiver?.config?.radioInit);
     }
     checkEmptyState() {
-        // #divGetStarted est un SIBLING de #divAuthenticated dans le DOM (pas un descendant) --
-        // masquer divAuthenticated pendant l'onboarding ne le cache donc jamais. Cette fonction est
-        // déclenchée entre autres par les évènements socket procRoomsList/procShadesList, qui
-        // arrivent de façon autonome dès que la connexion socket s'établit (initSockets(), lancé
-        // sans condition dans Security.init()) -- indépendamment de tout clic ou navigation, donc
-        // le garde-fou dans activateGrpid() seul ne suffit pas ici. Cf. bug réel : divGetStarted
-        // s'affichait par-dessus le wizard quelques centaines de ms après le premier chargement.
+        // #divGetStarted is a SIBLING of #divAuthenticated, not a descendant: hiding divAuthenticated during
+        // onboarding never hides it. This also runs on socket events that arrive as soon as the socket opens,
+        // independently of navigation, so the guard in activateGrpid() alone is not enough.
         if (isApMode && !window.__onboardingDone) return;
-        // Tant que loadSomfy() n'a pas traité sa première réponse, on ne sait pas encore s'il y a
-        // vraiment 0 room/shade/group ou si les données n'ont simplement pas fini d'arriver --
-        // ne rien faire ici laisse le DOM dans son état HTML par défaut (colonnes vides mais pas
-        // de message "vide"/wizard) le temps du premier chargement, cf. commentaire sur
-        // this.dataLoaded. Idempotent : chaque setXxxList()/procXxx appelle de toute façon
-        // checkEmptyState() une fois les données réellement là.
+        // Until loadSomfy() has handled its first response, an empty list may only mean the data has not
+        // arrived yet: leave the default DOM. Every setXxxList()/procXxx calls checkEmptyState() again
+        // once the data is there.
         if (!this.dataLoaded) return;
         const getEl = id => get(id);
         const setDisp = (el, show, style = 'block') => { if (el) el.style.display = show ? style : 'none'; };
@@ -1016,9 +919,7 @@ class Somfy {
         groups.forEach(el => { if (inRoom(el)) { roomCount++; if (!el.classList.contains('card-hidden')) visibleGroupsCount++; } });
         const visibleCount = visibleShadesCount + visibleGroupsCount;
         const allHidden = visibleCount === 0 && roomCount > 0;
-        // divGetStarted et divHomePnl sont mutuellement exclusifs : le premier ne doit s'afficher
-        // QUE dans l'état vide (aucun équipement/room/groupe), auquel cas divHomePnl doit rester
-        // masqué.
+        // divGetStarted and divHomePnl are mutually exclusive: the first shows ONLY in the empty state.
         const isEmptyState = totalDevices === 0 && !hasRooms;
         if (divHomePnl) divHomePnl.style.display = (isConfigOpen || isEmptyState) ? 'none' : '';
 
@@ -1044,47 +945,35 @@ class Somfy {
         }
         document.body.classList.toggle('is-home-welcome', isEmptyState && !isConfigOpen);
 
-        // Colonne Groupes masquée / Équipements pleine largeur + centrée si aucun groupe n'est
-        // visible dans la room active (couvre à la fois "0 groupe globalement" et "0 groupe dans
-        // cette room précise" -- cf. .dashboard-split-container.no-groups dans base.css).
+        // Hide the Groups column (Equipment full width) when no group is visible in the active room,
+        // whether there is none at all or none in this room.
         if (divHomePnl) divHomePnl.classList.toggle('no-groups', visibleGroupsCount === 0);
         if (divHomePnl) divHomePnl.classList.toggle('no-shades', visibleShadesCount === 0 && visibleGroupsCount > 0);
         this.syncColumnSummary();
     }
 
-    // Récapitulatif d'en-tête de colonne : « 2/10 ouvert(s) » côté équipements, le nombre de
-    // groupes visibles côté groupes, et de part et d'autre un témoin qui dit qu'un mouvement est en
-    // cours ailleurs dans la liste. C'est ce dernier qui justifie le tout : le halo de la carte
-    // (cf. .somfyShadeCtl[data-direction] dans overlays.css) ne sert à rien quand la carte est
-    // hors de la zone visible, et les listes défilent (overflow-y:auto sur #divShadeControls).
-    //
-    // N'interroge QUE le DOM, et aucune nouvelle source de vérité : les cartes portent déjà
-    // data-position/data-direction/data-tiltdirection/data-shadetype/data-flipposition, tenus à jour
-    // en direct par procShadeState() (et data-moving/data-direction pour les groupes, dérivés des
-    // membres par syncGroupMovement()). Le filtre de pièce se lit sur style.display, posé par
-    // selectRoom() -- exactement la lecture que fait déjà checkEmptyState() au-dessus. Donc : rien à
-    // ajouter côté firmware, aucun champ de configuration, aucun octet de NVS.
-    //
-    // Règle d'ouverture : un équipement est FERMÉ à sa position de fermeture (closedPosition(), qui
-    // reproduit la fiche Home Assistant du firmware), ouvert partout ailleurs -- y compris à
-    // mi-course, ce qui est l'intuition (« il y a encore du jour qui passe »).
-    // Les contacts secs sont EXCLUS du ratio, numérateur comme dénominateur : leur convention est
-    // l'inverse de celle des équipements positionnés (shadeStateLabel annonce l'état haut pour
-    // p >= 50, alors qu'un équipement positionné est ouvert vers 0), et leur vocabulaire n'est même
-    // pas forcément celui de l'ouverture (Marche/Arrêt, Allumé/Éteint...). Les additionner sous le
-    // mot « ouverts » donnerait un chiffre faux. Ils comptent en revanche pour le mouvement, qui
-    // lui ne dépend d'aucune convention.
+    // Column header summary: '2/10 open' for equipment, the visible group count for groups, and on both
+    // sides a marker saying something moves elsewhere in the list: the card halo is useless once the card
+    // has scrolled out of view.
+    // 
+    // Reads ONLY the DOM: the cards already carry data-position/direction/tiltdirection/shadetype/
+    // flipposition, kept live by procShadeState() (data-moving/data-direction for groups, from
+    // syncGroupMovement()). The room filter is read from style.display, set by selectRoom().
+    // 
+    // A device is CLOSED at closedPosition() (mirrors the firmware's Home Assistant discovery), open
+    // anywhere else, mid-travel included. Dry contacts are EXCLUDED from the ratio: their convention is
+    // inverted (shadeStateLabel reports the up state for p >= 50) and their words are not about opening
+    // (On/Off, Lit/Unlit...). They still count for movement.
     syncColumnSummary() {
         const visible = sel => [...document.querySelectorAll(sel)].filter(el => el.style.display !== 'none' && !el.classList.contains('card-hidden'));
 
-        // --- Colonne Équipements ---
+        // --- Equipment column ---
         let open = 0, positioned = 0, moving = 0, dir = 0, mixed = false;
         visible('#divShadeControls .somfyShadeCtl').forEach(c => {
             const d = parseInt(c.dataset.direction, 10) || 0;
             if (d !== 0 || (parseInt(c.dataset.tiltdirection, 10) || 0) !== 0) moving++;
-            // Même arbitrage que syncGroupMovement() : le sens n'est affiché que s'il fait
-            // l'unanimité, et une lame qui s'incline compte comme un mouvement sans voter sur le
-            // sens, faute de haut et de bas.
+            // Same rule as syncGroupMovement(): the direction is shown only when unanimous; a tilting slat
+            // counts as movement without voting on the direction.
             if (d !== 0) { if (dir === 0) dir = d; else if (dir !== d) mixed = true; }
             const type = parseInt(c.dataset.shadetype, 10);
             if (this.dryContactShadeTypes.includes(type)) return;
@@ -1092,8 +981,7 @@ class Somfy {
             const pos = parseInt(c.dataset.position, 10) || 0;
             if (pos !== this.closedPosition(type, c.dataset.flipposition === 'true')) open++;
         });
-        // positioned à 0 (parc entièrement en contacts secs, ou pièce n'en contenant que) : pas de
-        // « 0/0 ouvert(s) », on se taît. Le témoin de mouvement, lui, reste.
+        // Nothing positioned (only dry contacts here): no '0/0 open'. The movement marker stays.
         this.setColumnSummary('shade',
             positioned > 0 ? tr('IS_SUMMARY_OPEN').replace('{n}', open).replace('{t}', positioned) : '',
             positioned > 0 ? `${open}/${positioned}` : '',
@@ -1123,7 +1011,7 @@ class Somfy {
             if (cnt) cnt.textContent = n ? tr('IS_SUMMARY_OPEN').replace('{n}', o).replace('{t}', n) : '';
         });
 
-        // --- Colonne Groupes ---
+        // --- Groups column ---
         const groups = visible('#divGroupControls .somfyGroupCtl');
         let gMoving = 0, gDir = 0, gMixed = false;
         groups.forEach(c => {
@@ -1137,11 +1025,11 @@ class Somfy {
         document.querySelectorAll('.tab-count').forEach(el => { el.textContent = el.dataset.count === 'group' ? gCount : (shadeCards.length ? String(shadeCards.length) : ''); });
         this.syncHouseBar();
     }
-    // Équipements pilotés par « Toute la maison » : volets, stores et rideaux. Le portail, la porte
-    // de garage et le store banne en sont exclus (Tout ouvrir ouvrirait l'un, Tout fermer déploierait
-    // l'autre), comme les contacts secs, qui n'ont ni haut ni bas.
+    // Devices driven by 'Whole house': shutters, blinds and drapes. Gate, garage door and awning are
+    // excluded (Open all would open one, Close all would deploy the other), as are dry contacts, which
+    // have no up or down.
     houseShades() { return (this.shades || []).filter(sh => [0, 1, 2, 4, 7, 8].includes(sh.shadeType)); }
-    // La liste des types de houseShades() est dupliquée dans RadioJobQueue::homeCommand (firmware).
+    // The type list of houseShades() is duplicated in RadioJobQueue::homeCommand (firmware).
     houseCommand(cmd, roomId) {
         putJSON('/homeCommand', roomId === undefined ? { command: cmd } : { command: cmd, roomId: roomId }, (err) => { if (err) ui.serviceError(err); });
     }
@@ -1182,7 +1070,7 @@ class Somfy {
         this._roomSheet = div;
         openSidePanel(div);
     }
-    // Ligne « Toute la maison » et message de mouvement : relus à chaque récapitulatif.
+    // 'Whole house' row and movement message: re-read on every summary.
     syncHouseBar() {
         this.syncRoomSums();
         this.applyHomeName();
@@ -1194,7 +1082,7 @@ class Somfy {
             el.title = sum;
             el.innerHTML = `<svg aria-hidden="true"><use href="#svg-indicblind"></use></svg><b aria-hidden="true">${houseOpen}/${house.length}</b><span class="sr-only">${escHtml(sum)}</span>`;
         });
-        // Sous-titre de l'entrée Tableau de bord (barre latérale, Menu mobile) : « n équipement(s) · o/t ouvert(s) ».
+        // Subtitle of the Dashboard entry (sidebar, mobile Menu): 'n devices · o/t open'.
         const all = this.shades || [], positioned = all.filter(sh => !this.dryContactShadeTypes.includes(sh.shadeType));
         const open = positioned.filter(sh => sh.position !== this.closedPosition(sh.shadeType, sh.flipPosition)).length;
         const navSub = tr('N_DEVICES').replace('{n}', all.length) + (positioned.length ? ' · ' + tr('IS_SUMMARY_OPEN').replace('{n}', open).replace('{t}', positioned.length) : '');
@@ -1213,7 +1101,7 @@ class Somfy {
             ? `${moving[0].name} · ${moving[0].position}%`
             : moving.map(sh => sh.name).join(', ');
     }
-    // Résumé de chaque pièce dans la colonne : l'état de l'équipement s'il est seul, sinon « n/t ouvert(s) ».
+    // Summary of each room in the column: the device state if it is alone, otherwise 'n/t open'.
     syncRoomSums() {
         document.querySelectorAll('.room-pill[data-roomid]').forEach(pill => {
             const id = parseInt(pill.dataset.roomid, 10), sum = pill.querySelector('.room-pill-sum');
@@ -1228,8 +1116,8 @@ class Somfy {
             } else seg?.remove();
         });
     }
-    // « Voir » du message de mouvement : affiche la pièce et l'onglet qui portent la première carte en
-    // mouvement, puis l'amène au centre de l'écran.
+    // 'See' in the movement message: show the room and tab holding the first moving card, then
+    // bring it to the center of the screen.
     showMovingCard() {
         const sel = '#divShadeControls .somfyShadeCtl:is([data-direction="1"],[data-direction="-1"],[data-tiltdirection="1"],[data-tiltdirection="-1"])';
         let card = document.querySelector(sel);
@@ -1239,39 +1127,28 @@ class Somfy {
         card = document.querySelector(sel);
         if (card) card.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
-    // La position qui vaut FERMÉ pour cet équipement : 0 ou 100, jamais autre chose. Transposition
-    // directe du `position_closed` que SomfyExpose.cpp publie dans la fiche de découverte Home
-    // Assistant -- même table de vérité, pour que les deux interfaces ne puissent pas se contredire.
-    //
-    // Deux inversions s'y combinent, et une seule n'est PAS dans cette liste :
-    //   - le TYPE : le store banne (awning) est ouvert déplié, donc fermé à 0 ; tous les autres
-    //     types sont fermés à 100 ;
-    //   - flipPosition, le réglage « Inverser la position (% d'ouverture) », qui rebascule l'un ou
-    //     l'autre cas -- le firmware le consulte exactement de la même façon.
-    // En revanche flipCommands (« Inverse la direction des commandes ») n'intervient PAS, et ce
-    // n'est pas un oubli. Il échange les commandes radio ÉMISES pour un moteur câblé à l'envers, et
-    // transformCommand() est appliquée DEUX fois sur une commande partie de l'interface : une
-    // première par sendCommand() en posant lastFrame.cmd, une seconde par processFrame() qui relit
-    // cette trame (Somfy.cpp / SomfyDispatch.cpp). Les deux s'annulent, et la position suit donc
-    // l'intention -- Haut mène toujours vers 0. Le firmware ne le consulte pas davantage pour
-    // décider de position_open/position_closed. L'ajouter ici ferait compter à l'envers tout
-    // équipement au câblage inversé, et brouillerait l'accord avec Home Assistant.
+    // The position that means CLOSED for this device: 0 or 100. Direct transposition of the
+    // `position_closed` that SomfyExpose.cpp publishes in the Home Assistant discovery, so the two
+    // interfaces cannot contradict each other.
+    // 
+    // Two inversions combine: the TYPE (the awning is open when deployed, so closed at 0; all other types
+    // at 100) and flipPosition, which flips either case, exactly as in the firmware.
+    // flipCommands is deliberately NOT used: it swaps the radio commands SENT for a motor wired backwards,
+    // and transformCommand() is applied TWICE to a command from the UI (sendCommand() setting
+    // lastFrame.cmd, then processFrame() re-reading that frame; Somfy.cpp / SomfyDispatch.cpp). Both cancel
+    // out, so the position follows the intent: Up always leads to 0. The firmware ignores it for
+    // position_open/position_closed too; using it here would count reverse-wired devices backwards.
     closedPosition(shadeType, flipPosition) {
         return (this.awningShadeTypes.includes(shadeType) !== !!flipPosition) ? 0 : 100;
     }
-    // Deux porteurs par colonne (en-tête desktop et onglet mobile, jamais visibles ensemble), donc
-    // querySelectorAll et non get() : un seul calcul remplit les deux.
-    // D'où les DEUX libellés : l'onglet mobile reçoit la forme courte (« 3/11 »), l'en-tête desktop
-    // la phrase entière. Les onglets se partagent 375 px à deux, et « 128/128 geöffnet » à côté du
-    // mot « ÉQUIPEMENTS » n'y tient pas -- mesuré, pas supposé : à texte long, l'onglet enflait et
-    // décalait de 29 px le soulignement de .mobile-tabs::after, qui est posé à width:50% et suppose
-    // donc deux onglets égaux. Le mot y est de toute façon redondant avec le libellé de l'onglet
-    // juste à sa gauche, et des chiffres nus ne dépendent d'aucune langue. La phrase entière reste
-    // dans le title.
+    // Two holders per column (desktop header and mobile tab, never visible together), hence
+    // querySelectorAll. Hence also TWO labels: the mobile tab gets the short form ('3/11'), the desktop
+    // header the full sentence. The two tabs share 375 px: a long text widened one tab and shifted the
+    // .mobile-tabs::after underline, which is width:50% and assumes two equal tabs. The full sentence
+    // stays in the title.
     setColumnSummary(col, countText, shortText, moving, dir, mixed) {
-        // Le titre énonce le compte complet même quand la pastille n'affiche pas de chiffre (1 seul
-        // équipement en mouvement), et ajoute la mention du sens non unanime, qui est la seule chose
-        // que l'absence de flèche ne dit pas d'elle-même.
+        // The title gives the full count even when the badge shows no number (a single device moving),
+        // plus the mixed-direction note, the only thing a missing arrow does not say by itself.
         const title = moving > 0
             ? tr('IS_SUMMARY_MOVING').replace('{n}', moving) + (mixed ? ' — ' + tr('IS_SUMMARY_MIXED') : '')
             : '';
@@ -1282,9 +1159,8 @@ class Somfy {
             const cnt = el.querySelector('.column-summary-count');
             if (cnt) {
                 cnt.textContent = inTab ? shortText : countText;
-                // La phrase entière reste accessible au survol et aux technologies d'assistance là
-                // où l'affichage est abrégé -- et seulement là : côté groupes, où les deux formes
-                // sont le même nombre, un title ne répéterait que ce qui est déjà lisible.
+                // The full sentence stays available on hover and to assistive tech where the display is
+                // shortened, and only there: for groups both forms are the same number.
                 cnt.title = (inTab && countText !== shortText) ? countText : '';
             }
             const mc = el.querySelector('.sum-moving-count');
@@ -1293,11 +1169,9 @@ class Somfy {
             if (btn) { btn.title = title; btn.setAttribute('aria-label', title); }
         });
     }
-    // Pendant un mouvement, le firmware émet shadeState à cadence soutenue, et pour chaque
-    // équipement concerné : recalculer le récapitulatif à chaque trame reviendrait à relire tout le
-    // DOM des cartes plusieurs fois par image. Un seul requestAnimationFrame coalesce la rafale en
-    // un rendu par image -- ce que checkEmptyState(), lui, n'a pas besoin de faire (il n'est appelé
-    // qu'au rendu d'une liste ou au changement de pièce).
+    // During a movement the firmware sends shadeState at a high rate for each device involved: one
+    // requestAnimationFrame coalesces the burst into one render per frame. checkEmptyState() does not
+    // need this (only called on a list render or a room change).
     queueColumnSummary() {
         if (this._summaryRaf) return;
         this._summaryRaf = requestAnimationFrame(() => {
@@ -1305,9 +1179,7 @@ class Somfy {
             this.syncColumnSummary();
         });
     }
-    // Clic sur le témoin de mouvement : amène la première carte en mouvement de cette colonne dans
-    // la zone visible. C'est la raison d'être du témoin -- l'annonce sans le moyen d'y aller
-    // laisserait l'utilisateur chercher dans la liste.
+    // Click on the movement marker: scroll the first moving card of this column into view.
     scrollToMovingCard(col) {
         const sel = col === 'group'
             ? '#divGroupControls .somfyGroupCtl[data-moving="true"]'
@@ -1317,11 +1189,9 @@ class Somfy {
         const list = card.parentElement;
         if (!list) return;
         if (list.scrollHeight <= list.clientHeight) { card.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-        // getBoundingClientRect et non offsetTop : les listes ne sont pas position:relative, leur
-        // offsetParent est donc un ancêtre lointain et offsetTop ne mesurerait pas ce qu'on croit.
-        // Les 40 px de marge compensent le mask-image des listes, qui estompe leurs 35 premiers
-        // pixels (cf. #divShadeControls dans main.css) : viser le bord franc ferait arriver la
-        // carte à demi fondue.
+        // getBoundingClientRect, not offsetTop: the lists are not position:relative, so their offsetParent
+        // is a distant ancestor. The 40 px margin offsets the lists' mask-image, which fades their top
+        // 35 px (#divShadeControls in main.css): aiming at the edge would leave the card half faded.
         const top = card.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop - 40;
         list.scrollTo({
             top: Math.max(0, top),
@@ -1329,9 +1199,8 @@ class Somfy {
         });
     }
 
-    // Reçoit l'événement socket 'radioActivity' (cf. emitRadioActivity() dans src/somfy/Somfy.cpp,
-    // émis SANS condition -- la garde general.showRadioActivity est déjà faite côté firmware, donc
-    // si ce message arrive c'est que le réglage est actif).
+    // Receives the 'radioActivity' socket event (emitRadioActivity() in src/somfy/Somfy.cpp). The
+    // general.showRadioActivity check is done in the firmware: if it arrives, the setting is on.
     pulseRadioActivity() {
         const cell = document.getElementById('sidebarRadioStatus');
         if (cell?.offsetWidth) {
@@ -1351,13 +1220,10 @@ class Somfy {
             if (this._hdrWavePending) { this._hdrWavePending = false; this.pulseRadioActivity(); }
         };
     }
-    // `fromUser` : seuls les onglets eux-mêmes le passent (cf. index.html). Il commande le
-    // défilement vers la carte en mouvement -- l'onglet mobile porte le témoin mais ne peut pas
-    // porter son propre bouton (pas de bouton dans un bouton), c'est donc lui qui enchaîne les deux
-    // gestes, ce qui tombe bien : sur mobile, aller voir ce qui bouge demande de toute façon de
-    // basculer sur la colonne d'abord. Les appels automatiques (onglet de départ au chargement, et
-    // après Enregistrer dans somfy.openDashOrder()) ne passent rien et ne
-    // déclenchent donc aucun défilement surprise.
+    // `fromUser`: only the tabs themselves pass it (index.html). It triggers the scroll to the moving
+    // card: the mobile tab carries the marker but cannot hold its own button (no button in a button), so
+    // it chains both gestures. Automatic calls (initial tab on load, after Save in openDashOrder()) pass
+    // nothing and cause no surprise scroll.
     switchMobileTab(tab, fromUser) {
         const container = get('dashboardContainer');
         const btnGroups = get('tabGroups');
@@ -1375,12 +1241,12 @@ class Somfy {
             btnGroups?.classList.add('active');
             btnDevices?.classList.remove('active');
         }
-        // Après la bascule : la colonne visée doit être affichée pour que ses dimensions soient
-        // mesurables (scrollToMovingCard lit des getBoundingClientRect).
+        // After switching: the target column must be displayed for its size to be measurable
+        // (scrollToMovingCard reads getBoundingClientRect).
         if (fromUser) this.scrollToMovingCard(tab === 'devices' ? 'shade' : 'group');
     }
-    // Sous 1000 px, les colonnes Groupes et Équipements sont côte à côte dans un conteneur qui défile
-    // horizontalement (main.css) : l'onglet amène la colonne, le glissement met l'onglet à jour.
+    // Under 1000 px the Groups and Equipment columns sit side by side in a horizontally scrolling
+    // container (main.css): the tab brings the column, swiping updates the tab.
     isMobileSwipe() { return matchMedia('(max-width: 1000px)').matches && !get('divHomePnl')?.classList.contains('dash-mlist'); }
     scrollMobileTab(smooth) {
         const c = get('dashboardContainer');
@@ -1403,7 +1269,7 @@ class Somfy {
                 const max = c.scrollWidth - c.clientWidth;
                 const p = max > 0 ? c.scrollLeft / max : 0;
                 if (tabs) tabs.style.setProperty('--tab-p', p.toFixed(3));
-                // La colonne la plus visible devient l'onglet actif, une fois le geste posé.
+                // The most visible column becomes the active tab once the gesture settles.
                 clearTimeout(settle);
                 settle = setTimeout(() => {
                     const shades = c.querySelector('.column-shades');
@@ -1417,8 +1283,7 @@ class Somfy {
                 }, 90);
             });
         }, { passive: true });
-        // Panneau affiché après coup, rotation, changement de largeur : la colonne de l'onglet actif
-        // reste en place sans animation.
+        // Panel shown later, rotation, width change: the active tab's column stays in place, unanimated.
         if (typeof ResizeObserver === 'function') new ResizeObserver(() => this.scrollMobileTab(false)).observe(c);
     }
     _byName(a, b) {
@@ -1427,9 +1292,9 @@ class Somfy {
     _dashSort(list) {
         return list.sort(general._dashOrder & 1 ? this._byName : (a, b) => a.sortOrder - b.sortOrder);
     }
-    // Ordre et pièce de chaque élément, rangés comme Habitation : une rangée de pièces, puis par pièce
-    // une rangée de groupes et une d'équipements. Une pastille ne quitte sa rangée que pour la rangée
-    // de même nature d'une autre pièce, et change alors de pièce.
+    // Order and room of each item, laid out like Habitation: a row of rooms, then per room a row of
+    // groups and one of devices. A badge only leaves its row for the row of the same kind in another
+    // room, and then changes room.
     _dashOrderBody(az, fromHab, work) {
         const R = (id) => _rooms.find(r => r.roomId === id), G = (id) => (this.groups || []).find(g => g.groupId === id), S = (id) => (this.shades || []).find(s => s.shadeId === id);
         const lock = az ? ' is-locked' : '';
@@ -1456,8 +1321,8 @@ class Somfy {
             ${block(0, tr('HAB_LOOSE'), 'svg-indicShutter', row('shade', 0, ss(0), tr('DASH_ORDER_DROP_LOOSE')))}
         </div>`;
     }
-    // Depuis Habitation (fromHab) : l'ordre seul, titré « Réorganiser ». Depuis le tableau de bord : les
-    // deux onglets, avec le tri et l'affichage propres au tableau de bord.
+    // From Habitation (fromHab): the order only, titled 'Reorganize'. From the dashboard: both tabs,
+    // with the dashboard's own sort and display settings.
     openDashOrder(tab = 'order', opts = {}) {
         if (get('divDashOrder')) return;
         const fromHab = !!opts.fromHab;
@@ -1494,8 +1359,8 @@ class Somfy {
         const state = () => { save.disabled = !dirty && !prefsDirty && value() === saved; };
         const render = () => { body.innerHTML = this._dashOrderBody(az, fromHab, work); };
         const listOf = { room: 'room', group: 'group', shade: 'shade' };
-        // Les rangées touchées donnent le nouvel ordre ; leurs éléments reprennent leurs propres places
-        // dans la liste globale, le reste ne bouge pas.
+        // The touched rows give the new order; their items take back their own slots in the global list,
+        // the rest does not move.
         const commit = (rows, moved) => {
             if (!rows.length && !moved) return render();
             rows.forEach(r => {
@@ -1546,7 +1411,7 @@ class Somfy {
                 closeOverlay(div);
             };
             const setOrder = (list, key, order) => order.forEach((id, n) => { const it = list.find(x => x[key] === id); if (it) it.sortOrder = n; });
-            // Pièce changée : même écriture que la fenêtre de pièce (/saveShade, /saveGroup).
+            // Room changed: same write as the room window (/saveShade, /saveGroup).
             const moves = [...(this.shades || []).filter(s => known(s.roomId) !== work.sRoom.get(s.shadeId)).map(s => ['/saveShade', { shadeId: s.shadeId, roomId: work.sRoom.get(s.shadeId) }, () => { s.roomId = work.sRoom.get(s.shadeId); }]),
                 ...(this.groups || []).filter(g => known(g.roomId) !== work.gRoom.get(g.groupId)).map(g => ['/saveGroup', { groupId: g.groupId, roomId: work.gRoom.get(g.groupId) }, () => { g.roomId = work.gRoom.get(g.groupId); }])];
             const steps = dirty ? [...moves,
@@ -1578,7 +1443,7 @@ class Somfy {
         if (o.refuse) t.textContent = tr({ room: 'DASH_ORDER_NO_ROOMS', group: 'DASH_ORDER_NO_GROUPS', shade: 'DASH_ORDER_NO_SHADES' }[o.refuse]);
         else if (o.kind === 'group') t.textContent = tr('DASH_ORDER_MOVED_GROUP').replace('{NAME}', name(o.id, this.groups)).replace('{ROOM}', room(o.room) || tr('DASH_HOUSE_ALL'));
         else {
-            const gs = (this.groups || []).filter(g => (g.linkedShades || []).some(l => l.shadeId === o.id)).map(g => `« ${g.name} »`);
+            const gs = (this.groups || []).filter(g => (g.linkedShades || []).some(l => l.shadeId === o.id)).map(g => tr('QUOTED_NAME').replace('{NAME}', g.name));
             t.textContent = tr('DASH_ORDER_MOVED_SHADE').replace('{NAME}', name(o.id, this.shades)).replace('{ROOM}', room(o.room) || tr('HAB_LOOSE'))
                 + (gs.length ? ' ' + tr('DASH_ORDER_STILL_IN').replace('{GROUPS}', gs.join(', ')) : '');
         }
@@ -1586,7 +1451,7 @@ class Somfy {
         clearTimeout(t._h);
         t._h = setTimeout(() => t.classList.remove('show'), 4500);
     }
-    // Toucher une pastille : avancer, reculer, ou la ranger dans une autre pièce, sans glisser.
+    // Tapping a badge: move it first, last, earlier, later, or to another room, without dragging.
     _dashOrderMenu(div, el, work, done) {
         div.querySelector('.dord-menu')?.remove();
         document.querySelector('body > .dord-menu')?.remove();
@@ -1625,9 +1490,8 @@ class Somfy {
             done([row]);
         });
     }
-    // Glisser : la pastille suit le pointeur dans toute rangée de même nature ; ailleurs, la rangée
-    // survolée se marque en refus. Près du bord, la liste défile seule. Un toucher sans glisser ouvre
-    // le menu.
+    // Drag: the badge follows the pointer in any row of the same kind; elsewhere the hovered row shows
+    // a refusal. Near the edge the list scrolls by itself. A tap without dragging opens the menu.
     _bindDashOrderDrag(body, div, on) {
         let st = null;
         body.addEventListener('contextmenu', (e) => { if (e.target.closest('.dord-badge')) e.preventDefault(); });
@@ -1710,14 +1574,14 @@ class Somfy {
             if (e.pointerType !== 'mouse') st.timer = setTimeout(() => { if (st && !st.live) lift(); }, 300);
         });
     }
-    // Liaison d'un répéteur sur la trame reçue pendant son écran d'attente. Celle d'une télécommande
-    // à un équipement passe par shadeSetup.onFrame (tâche « Lier Télécommande »).
+    // Links a listener or a repeater from the frame received during its waiting screen. Linking a
+    // remote to a device goes through shadeSetup.onFrame.
     _handleLinkFrame(frame) {
         if (get('divLinkListener')) { this._handleListenerFrame(frame); return; }
         if (get('divLinkRepeater')) this._handleRepeaterFrame(frame);
     }
-    // Rafraîchit en direct le badge de signal d'une télécommande liée affichée dans la fenêtre des
-    // télécommandes (tâche « remote »), depuis le RSSI de la trame : aucun aller-retour serveur.
+    // Live refresh of the signal badge of a linked remote shown in the remotes window, from the frame
+    // RSSI: no server round trip.
     _updateLiveRemoteSignal(frame) {
         document.querySelectorAll(`#divShadeSetup .tw-rt[data-remoteaddress="${frame.address}"], #divShadeRemotes .cfg-tile[data-remoteaddress="${frame.address}"]`).forEach(row => {
             const signalEl = row.querySelector('.linkedRemote-signal');
@@ -1777,7 +1641,7 @@ class Somfy {
     isFrameLogVisible() {
         return this.frameLogVisible;
     }
-    // Le journal est l'onglet 3 de Radio : il ne se rend que page ET onglet affichés.
+    // The log is tab 3 of Radio: rendered only when both the page AND the tab are shown.
     syncFrameLogVisible() {
         if (currentLeafId === 'divTransceiverSettings' && this._radioTabs && this._radioTabs.current() === 3) this.showFrameLog();
         else this.frameLogVisible = false;
@@ -2074,12 +1938,10 @@ class Somfy {
             document.body.removeChild(dummy);
         }
     }
-    // La télécommande ne se lit plus dans un sélecteur : elle s'ouvre SUR une cible, dont seuls le
-    // type et l'identifiant sont mémorisés. Tout le reste (adresse, longueur de trame, type
-    // d'équipement, drapeaux) est relu dans this.shades/this.groups à chaque usage, pour ne jamais
-    // commander d'après un instantané périmé par un rafraîchissement de liste.
-    // Renvoie null si la cible a disparu entre-temps -- suppression de l'équipement pendant que la
-    // télécommande est ouverte : tous les appelants s'arrêtent alors sans rien émettre.
+    // The remote opens ON a target, of which only the type and id are stored. Everything else
+    // (address, frame length, device type, flags) is re-read from this.shades/this.groups on each use,
+    // never from a snapshot made stale by a list refresh. Returns null if the target vanished meanwhile
+    // (device deleted while the remote is open): every caller then stops without sending anything.
     vrTarget() {
         const t = this._vrTarget;
         if (!t) return null;
@@ -2090,23 +1952,18 @@ class Somfy {
         const s = (this.shades || []).find(x => x.shadeId === t.id);
         return s ? { type: 'shade', id: t.id, name: s.name, address: s.remoteAddress, bitLength: s.bitLength, shadeType: s.shadeType, shade: s } : null;
     }
-    // Le panneau de la télécommande est un bloc unique (#divVRContent) qui vit dans #divVRHome et
-    // qu'on DÉPLACE dans l'overlay le temps de l'ouverture, plutôt que de le cloner : le clone
-    // dupliquerait une quinzaine d'identifiants, et tous les get() de ce fichier tomberaient sur
-    // l'exemplaire masqué. Le déplacement préserve aussi la traduction statique des attributs `tr`
-    // et l'écouteur clavier posé une fois pour toutes par bindVRKeyboard().
-    // Contrepartie : si l'overlay disparaît sans que le panneau soit rentré, il est perdu jusqu'au
-    // prochain rechargement. Or deux des chemins de sortie ne transmettent AUCUN callback --
-    // le clic sur le fond appelle requestCloseOverlay(overlay) tout court,
-    // et clearOverlays() (changement d'onglet) fait un el.remove() sec. D'où la surveillance du
-    // conteneur plutôt qu'un branchement chemin par chemin : le retour au bercail suit la
-    // disparition réelle du noeud, quelle qu'en soit la cause.
-    // get() passe par document.getElementById() : il ne trouve RIEN dès que le panneau voyage
-    // dans un overlay pas encore inséré, ou déjà retiré. Or c'est précisément dans ces deux
-    // instants qu'on a besoin de lui -- au réglage avant ouverture, et au retour après fermeture.
-    // D'où cette référence, prise une fois : le noeud est statique (index.html), rien ne le
-    // recrée jamais. Les champs internes se cherchent à partir de lui, et non par identifiant
-    // global, pour la même raison.
+    // The remote panel is a single block (#divVRContent) living in #divVRHome, MOVED into the overlay
+    // while open rather than cloned: a clone would duplicate about fifteen ids and every get() would hit
+    // the hidden copy. Moving also keeps the static `tr` translations and the keyboard listener bound
+    // once by bindVRKeyboard().
+    // Downside: if the overlay disappears without the panel coming back, it is lost until reload. Two exit
+    // paths pass NO callback (a backdrop click calls requestCloseOverlay(overlay) alone; clearOverlays()
+    // on tab change does a plain el.remove()), hence watching the container: the panel returns when the
+    // node actually disappears, whatever the cause.
+    // get() uses document.getElementById() and finds NOTHING while the panel sits in an overlay not yet
+    // inserted or already removed, exactly when it is needed (setup before opening, return after
+    // closing). Hence this reference, taken once: the node is static (index.html). Inner fields are
+    // looked up from it, not by global id, for the same reason.
     vrContent() {
         if (!this._vrContent) this._vrContent = get('divVRContent');
         return this._vrContent;
@@ -2121,13 +1978,11 @@ class Somfy {
         if (home && content && content.parentElement !== home) home.appendChild(content);
         this._vrTarget = null;
     }
-    // Contrepartie visible à un appui : une commande de pas déplace réellement l'équipement, mais
-    // la télécommande n'affichait rien et la carte qui l'aurait montré est cachée derrière la
-    // modale. On appuyait, quelque chose se passait dans le monde réel, et l'écran ne bronchait pas.
-    // Un GROUPE n'a pas de position -- elle n'existe que sur SomfyShade -- la ligne reste alors
-    // vide, et la règle :empty de la CSS retire son séparateur.
-    // `root` sert à l'ouverture, où l'overlay n'est pas encore inséré : querySelector ne le
-    // trouverait pas et la ligne resterait vide jusqu'au premier évènement socket.
+    // Visible feedback for a press: a step command really moves the device, but the card that would
+    // show it is hidden behind the modal. A GROUP has no position (only SomfyShade has one): the line
+    // stays empty and the CSS :empty rule drops its separator.
+    // `root` serves at opening, when the overlay is not inserted yet: querySelector would not find it
+    // and the line would stay empty until the first socket event.
     updateVRPosition(shade, root) {
         const ov = root || document.querySelector('.vr-overlay');
         const el = ov ? ov.querySelector('.side-panel-desc') : null;
@@ -2142,9 +1997,8 @@ class Somfy {
         }
         el.textContent = [tr('SUBTAB_VIRTUAL_REMOTE_L'), txt].filter(Boolean).join(' · ');
     }
-    // Fermeture SUBIE (la cible vient de disparaître), à distinguer des sorties décidées par
-    // l'utilisateur : pas de passage par requestCloseOverlay(), il n'y a rien à confirmer et rien
-    // à retenir. Le panneau rentre par la surveillance posée à l'ouverture.
+    // FORCED close (the target just disappeared), unlike the user's exits: no requestCloseOverlay(),
+    // nothing to confirm. The panel returns through the watcher set at opening.
     closeVirtualRemote() {
         const ov = document.querySelector('.vr-overlay');
         if (ov) closeOverlay(ov);
@@ -2156,9 +2010,9 @@ class Somfy {
         this._vrTarget = { type: type, id: parseInt(id, 10) };
         const info = this.vrTarget();
         if (!info) { this._vrTarget = null; return; }
-        // data-radio est recopié du panneau sur l'overlay : la pastille de l'en-tête porte le témoin radio.
-        // Deux vues sur le même bloc : « Télécommande », une feuille comme celle du tableau de bord,
-        // et « Avancé », une fenêtre coque à gauche, fonctions à droite (canevas A2, VrWin).
+        // data-radio is copied from the panel to the overlay: the header badge shows the radio state.
+        // Two views of the same block: 'Remote', a sheet like the dashboard's, and 'Advanced', a window with
+        // the remote shell on the left and the functions on the right.
         let div = document.createElement('div');
         div.className = 'modal-overlay vr-overlay is-panel';
         div.setAttribute('data-radio', content.getAttribute('data-radio') || 'on');
@@ -2172,17 +2026,16 @@ class Somfy {
         <button type="button" class="gen-tab" role="tab" aria-selected="false" data-view="adv" onclick="somfy.setVRView('adv');"><svg><use href="#svg-tabSettings"></use></svg><span>${tr('VR_VIEW_ADV')}</span></button>
         </nav>
         </div>`;
-        // Le nom de la cible est posé en textContent et non injecté dans le gabarit : c'est la
-        // seule chaîne de cet en-tête qui vienne de l'utilisateur.
+        // The target name is set via textContent, not injected in the template: it is the only
+        // user-provided string of this header.
         div.querySelector('.side-panel-head h2').textContent = info.name;
         this.updateVRPosition(info.shade, div);
         if (div.getAttribute('data-radio') === 'off') {
             div.querySelector('.side-panel-head .hero-media').setAttribute('title', tr('RADIO_DISABLED'));
         }
-        // Mise en page et champs réglables AVANT le déplacement : get() passe par
-        // document.getElementById(), qui ne voit rien dans un overlay pas encore inséré. Réglé
-        // pendant que le panneau est encore chez lui plutôt qu'après shOverlay(), pour ne pas
-        // laisser paraître l'agencement de la cible précédente le temps de l'animation d'entrée.
+        // Layout and fields set BEFORE moving: get() uses document.getElementById(), blind to an overlay
+        // not yet inserted. Done while the panel is still home rather than after shOverlay(), so the
+        // previous target's layout does not show during the entry animation.
         this.syncVRLayout();
         this.loadVRState();
         div.querySelector('.overlay-scroll-content').appendChild(content);
@@ -2223,11 +2076,7 @@ class Somfy {
             o.shadeId = info.id;
             o.shadeType = info.shadeType;
         }
-        // Lecture explicite des trois champs réglables, et seulement pour les commandes qui les
-        // transportent. Remplace un ui.fromElement(el.parentElement.parentElement, o) qui pariait
-        // sur la profondeur du bouton dans le DOM pour trouver les champs liés -- le bon ancêtre par
-        // hasard pour Sensor et les flèches Pas, un conteneur sans aucun champ pour les douze autres
-        // boutons. Types identiques à ceux que produisait ui.getValue() : booléens et entier.
+        // Read the settable fields explicitly, and only for the commands that carry them.
         if (o.cmd === 'Sensor') {
             const cbSunny = this.vrEl('cbSunny'), cbWindy = this.vrEl('cbWindy');
             if (cbSunny) o.sunny = cbSunny.checked;
@@ -2238,26 +2087,22 @@ class Somfy {
             if (slider) o.stepSize = parseInt(slider.value, 10);
         }
         let fnVRError = (err) => { if (err) ui.serviceError(err); };
-        // L'inclinaison passe par une route à elle, /tiltCommand, et ne se répète PAS : il n'existe
-        // pas d'équivalent de /repeatCommand pour elle, et un appui maintenu n'aurait aucun sens sur
-        // un réglage de lames. Une pression, une émission.
-        // Sur les ondes ce sont les mêmes trames Up/Down/My que la course -- il n'existe aucune
-        // commande RTS « incliner » -- seul le nombre de répétitions les distingue, et uniquement
-        // pour tiltType = tiltmotor (TILT_REPEATS = 15, cf. SomfyShade::sendTiltCommand). Pour les
-        // autres types la trame est identique et c'est le suivi de position du boîtier qui change.
+        // Tilt has its own route, /tiltCommand, and does NOT repeat: there is no /repeatCommand equivalent,
+        // and a held press makes no sense for slats. One press, one send.
+        // Over the air these are the same Up/Down/My frames as the lift (there is no RTS 'tilt' command); only
+        // the repeat count differs, and only for tiltType = tiltmotor (TILT_REPEATS = 15,
+        // SomfyShade::sendTiltCommand). For the other types the frame is identical and only the device's
+        // position tracking changes.
         if (el.getAttribute('data-tilt') === 'true') {
             if (info.type !== 'shade') return;
             logger.debug('Virtual remote tilt command:', o);
             this.pulseVRBadge();
-            // Le « my » d'inclinaison ne passe PAS par la commande My : sendTiltCommand(My) fige les
-            // lames où elles sont sans jamais lire myTiltPos -- l'inverse de ce qu'on attend d'un
-            // favori. On vise donc explicitement la position enregistrée, par la forme `target` de
-            // la route, qui passe par moveToTiltTarget() et ne touche pas à la course. C'est la
-            // seule chose que la touche my de la coque ne sache pas faire, elle qui déplace les deux
-            // ensemble (moveToMyPosition, cf. SomfyPositioning.cpp).
-            // myTiltPos circule déjà transformé (transformPosition côté firmware, dans toJSON comme
-            // dans emitState) et la route le retransforme à l'entrée : l'aller-retour est neutre,
-            // transformPosition étant une involution.
+            // Tilt 'my' does NOT use the My command: sendTiltCommand(My) freezes the slats where they are
+            // without reading myTiltPos, the opposite of a favorite. Target the stored position explicitly
+            // through the `target` form of the route (moveToTiltTarget(), lift untouched). The remote shell's my
+            // key cannot do this: it moves both together (moveToMyPosition, SomfyPositioning.cpp).
+            // myTiltPos already travels transformed (transformPosition in toJSON and emitState) and the route
+            // transforms it again on input: the round trip is neutral, transformPosition being an involution.
             if (o.cmd === 'My') {
                 const my = info.shade.myTiltPos;
                 if (typeof my !== 'number' || my < 0) return;
@@ -2301,15 +2146,11 @@ class Somfy {
             if (typeof cb === 'function') cb(err, device);
         });
     }
-    // Un équipement impulsionnel (garage/portail 1-bouton, contact sec 1-bouton -- cf.
-    // toggleShadeTypes) n'a ni position ni mémoire My : ses flèches et son bouton My n'ont rien à
-    // commander : il reçoit la coque à bouton unique (cf. remotePacks.pickId) et pas d'onglet Avancé.
-    // Surtout pas noMyShadeTypes ici : le contact sec 2-boutons y figure alors que Haut et Bas sont
-    // ses SEULS ordres utiles (My est coupé net par le répartiteur). Le ranger parmi les
-    // impulsionnels lui retirait les flèches et ne lui laissait qu'un centre muet en 56 bits.
-    // Pour un GROUPE, on suit la convention déjà retenue pour les plannings (cf.
-    // groupMyIncompatible) : les commandes de position restent accessibles dès qu'au moins un
-    // membre les gère. Un groupe n'est donc impulsionnel que si TOUS ses membres le sont.
+    // An impulse device (1-button garage/gate, 1-button dry contact: toggleShadeTypes) has neither
+    // position nor My memory: it gets the single-button shell (remotePacks.pickId) and no Advanced tab.
+    // NOT noMyShadeTypes here: the 2-button dry contact is in it, yet Up and Down are its ONLY useful
+    // orders. For a GROUP, same convention as schedules (groupMyIncompatible): position commands stay
+    // available as soon as one member supports them, so a group is impulse only if ALL members are.
     vrIsImpulse(info) {
         if (!info) return false;
         if (info.type === 'group') {
@@ -2318,9 +2159,8 @@ class Somfy {
         }
         return this.toggleShadeTypes.includes(info.shadeType);
     }
-    // Le type d'un équipement selon la source : la liste `shades` le nomme `shadeType`, l'évènement
-    // socket `type` (cf. procShadeState). Un état socket partiel peut ne porter ni l'un ni l'autre,
-    // d'où le repli sur le cache.
+    // A device's type by source: the `shades` list calls it `shadeType`, the socket event `type`
+    // (procShadeState). A partial socket state may carry neither, hence the cache fallback.
     shadeTypeOf(shade) {
         if (!shade) return undefined;
         if (typeof shade.shadeType === 'number') return shade.shadeType;
@@ -2328,28 +2168,25 @@ class Somfy {
         const full = (this.shades || []).find(s => s.shadeId === shade.shadeId);
         return full ? full.shadeType : undefined;
     }
-    // Un contact sec n'a pas de pourcentage : sa position ne prend que deux valeurs, qui sont
-    // l'état du relais (`currentPos == 100` côté firmware, cf. SomfyGpio::setGPIOs). On dit donc
-    // Marche ou Arrêt là où les autres équipements affichent « POS: 60% ».
-    // flipPosition joue ici comme sur l'icône : le firmware ne le consulte que pour la
-    // sérialisation et la découverte Home Assistant (SomfyExpose.cpp), jamais pour piloter la
-    // broche -- c'est donc bien l'état AFFICHÉ qu'il inverse, et l'inversion appartient à l'interface.
+    // A dry contact has no percentage: its position takes two values, the relay state
+    // (`currentPos == 100` in the firmware, SomfyGpio::setGPIOs), so show On/Off where other devices
+    // show 'POS: 60%'. flipPosition acts as on the icon: the firmware only uses it for serialization and
+    // Home Assistant discovery (SomfyExpose.cpp), never to drive the pin, so it inverts the DISPLAYED state.
     shadeStateLabel(position, flipPosition, vocab) {
         const p = flipPosition ? 100 - position : position;
         const pair = this.stateVocabKeys[vocab] || this.stateVocabKeys[0];
         return tr(p >= 50 ? pair[0] : pair[1]);
     }
-    // Le vocabulaire est une propriété de CONFIGURATION : emitState ne le transporte pas, et c'est
-    // volontaire -- il ne change pas d'un évènement à l'autre. Un état socket seul ne le porte donc
-    // pas, d'où le repli sur le cache `shades`, alimenté par /shades (toJSON, qui lui l'inclut) et
-    // tenu à jour par procShadeState.
+    // The vocabulary is a CONFIGURATION property that emitState deliberately does not carry: a socket
+    // state alone lacks it, hence the fallback on the `shades` cache (filled by /shades via toJSON,
+    // kept current by procShadeState).
     shadeVocabOf(shade) {
         if (!shade) return 0;
         if (typeof shade.stateVocab === 'number') return shade.stateVocab;
         const full = (this.shades || []).find(s => s.shadeId === shade.shadeId);
         return (full && typeof full.stateVocab === 'number') ? full.stateVocab : 0;
     }
-    // Tuile Récapitulatif de Général : les réglages enregistrés, en lecture seule.
+    // Summary tile of General: the saved settings, read-only.
     renderShadeSummary(shade) {
         const box = get('shdSummary');
         if (!box || !shade) return;
@@ -2382,15 +2219,12 @@ class Somfy {
         add(tr('SUBTAB_SCHEDULES'), String((this.schedules || []).filter(sc => sc.targetType === 'shade' && sc.targetId === shade.shadeId).length));
         box.innerHTML = rows.join('');
     }
-    // Un contact sec ne connaît que deux ou trois commandes (cf. le tableau de rstrouse : Toggle
-    // pour le 1-bouton, Up/Down pour le 2-boutons). Les appuis combinés (MyUp, MyDown, UpDown,
-    // MyUpDown) et la trame Sensor qui porte Soleil/Vent ne font pas partie de son vocabulaire :
-    // la trame PART bien sur les ondes -- SomfyRemote::sendCommand() émet AVANT d'appeler
-    // processFrame(), dont les gardes drycontact ne sautent que la comptabilité interne -- mais
-    // elle ne rencontre personne. On retire donc les boutons plutôt que de laisser croire.
-    // Prog reste : ce n'est pas une commande de pilotage mais l'appairage, sans lequel on ne peut
-    // plus associer ni dissocier l'équipement : il est sur la coque.
-    // Même convention de groupe que vrIsImpulse : tous les membres, ou aucun.
+    // A dry contact knows only two or three commands (Toggle for the 1-button, Up/Down for the
+    // 2-button). Combined presses (MyUp, MyDown, UpDown, MyUpDown) and the Sensor frame carrying Sun/Wind
+    // are not among them: the frame IS sent over the air (SomfyRemote::sendCommand() sends BEFORE calling
+    // processFrame(), whose drycontact guards only skip internal bookkeeping) but nobody listens, so the
+    // buttons are removed. Prog stays: it is pairing, not control, and is needed to pair or unpair.
+    // Same group convention as vrIsImpulse: all members, or none.
     vrIsDryContact(info) {
         if (!info) return false;
         if (info.type === 'group') {
@@ -2399,13 +2233,10 @@ class Somfy {
         }
         return this.dryContactShadeTypes.includes(info.shadeType);
     }
-    // Source unique des deux attributs qui pilotent la mise en page de la télécommande. Portés par
-    // #divVRContent et non par le panneau de la sous-page : c'est ce bloc-là qui voyage dans
-    // l'overlay, et la CSS doit le suivre.
-    // Rappelée à chaque rafraîchissement de liste (setShadesList/setGroupsList) : la longueur de
-    // trame ou le type d'un équipement peuvent changer pendant que la télécommande est ouverte.
-    // Ne recharge PAS les champs réglables au passage -- ils composent une commande à émettre, cf.
-    // loadVRState().
+    // Single source of the attributes driving the remote layout. Carried by #divVRContent, the block
+    // that travels into the overlay, so the CSS follows it. Called again on every list refresh
+    // (setShadesList/setGroupsList): frame length or type may change while the remote is open.
+    // Does NOT reload the settable fields: they compose a command to send (see loadVRState()).
     syncVRLayout() {
         const content = this.vrContent();
         if (!content) return;
@@ -2425,8 +2256,8 @@ class Somfy {
         this.setVRTiltMy(info.shade);
         this.setVRTiltLabels();
     }
-    // Remontée seulement quand la coque change : syncVRLayout repasse à chaque rafraîchissement de
-    // liste, et remonter sous le doigt couperait un appui maintenu (répétition, Prog armé).
+    // Remounted only when the shell changes: syncVRLayout runs on every list refresh, and remounting
+    // under the finger would cut a held press (repeat, armed Prog).
     syncVRCoque(info, impulse) {
         const host = this.vrEl('divVRCoque');
         if (!host) return;
@@ -2477,20 +2308,16 @@ class Somfy {
         name.textContent = tr('RC_LIKE_NAME').replace('{NAME}', pack ? pack.name : id);
         remotePicker.thumb(get(pre + 'RcThumb'), id, type === 'group' ? 40 : 112);
     }
-    // Soleil/Vent et Taille du pas repartent de l'état de la cible À CHAQUE OUVERTURE : sur la page
-    // persistante d'autrefois, ils restaient tels quels d'un équipement à l'autre et l'on envoyait
-    // « il y a du vent » avec un réglage hérité de l'écran précédent.
-    // Soleil/Vent reflètent l'état réel de l'équipement (bits Windy 0x10 et Sunny 0x20 de `flags`,
-    // cf. somfy_flags_t dans src/somfy/Somfy.h). Un GROUPE n'en a pas : p_sunny/p_windy
-    // n'existent que sur SomfyShade et ne sont posés qu'à la réception d'une trame Sensor -- les
-    // cases repartent donc décochées.
-    // Le curseur, lui, revient à sa valeur d'usine : il porte le NOMBRE DE PAS de la commande, un
-    // paramètre d'appui et non une propriété d'équipement. À ne pas confondre avec shade.stepSize
-    // (100 par défaut), qui est l'étalonnage du pas côté équipement et n'a rien à faire dans une
-    // échelle 1-127.
-    // Appelée à l'ouverture UNIQUEMENT, et volontairement pas sur l'évènement socket shadeState :
-    // ces trois champs composent une commande À ÉMETTRE, les écraser sous les doigts serait pire
-    // que de les laisser figés.
+    // Sun/Wind and Step size restart from the target's state ON EACH OPENING, so a setting left from the
+    // previous device is never sent.
+    // Sun/Wind mirror the device's real state (Windy 0x10 and Sunny 0x20 bits of `flags`, somfy_flags_t
+    // in src/somfy/Somfy.h). A GROUP has none (p_sunny/p_windy only exist on SomfyShade and are only set
+    // by a Sensor frame): the boxes start unchecked.
+    // The slider returns to its factory value: it carries the NUMBER OF STEPS of the command, a press
+    // parameter. Not shade.stepSize (100 by default), the device-side step calibration, which has nothing
+    // to do with a 1-127 scale.
+    // Called at opening ONLY, deliberately not on the shadeState socket event: these fields compose a
+    // command TO SEND, overwriting them under the user's fingers would be worse than leaving them.
     loadVRState() {
         const info = this.vrTarget();
         const cbSunny = this.vrEl('cbSunny'), cbWindy = this.vrEl('cbWindy'), slider = this.vrEl('vrslidStepSize');
@@ -2504,20 +2331,14 @@ class Somfy {
             if (span) span.innerText = slider.value;
         }
     }
-    // Un seul bouton pour les deux commandes RTS de l'indicateur soleil, là où il y en avait deux
-    // côte à côte : SunFlag (0x9) l'active, Flag (0xA) le désactive. Le bouton porte donc l'ÉTAT
-    // COURANT -- accentué quand l'indicateur est actif -- et la commande qu'il enverra est celle
-    // qui change cet état. Bit 0x01 de `flags`, le même que lisent les cartes (setShadesList,
-    // setGroupsList) et procGroupState.
-    // L'icône change en même temps que la couleur : la couleur seule ne suffit pas à porter une
-    // information, et l'infobulle annonce l'action, pas l'état.
-    // Le capteur soleil est une CAPACITÉ DÉCLARÉE de l'équipement (bit SunSensor de `flags`, lu par
-    // SomfyRemote::hasSunSensor()). Le firmware en tire déjà une règle asymétrique, qu'on reprend
-    // telle quelle : « sunFlag/sunny seulement si hasSunSensor(), windy toujours » (cf. le
-    // commentaire de publishFlags() dans Somfy.h). Sans capteur, l'indicateur soleil et la case
-    // Soleil ne commandent rien ; le vent et le bouton Envoyer gardent leur sens.
-    // Les cartes du tableau de bord masquent déjà leur bouton soleil dans ce cas -- la télécommande
-    // était la seule à l'afficher quoi qu'il arrive.
+    // One button for the two RTS sun-flag commands: SunFlag (0x9) enables, Flag (0xA) disables. The
+    // button shows the CURRENT STATE (accented when on) and sends the command that changes it. Bit 0x01
+    // of `flags`, the one read by the cards (setShadesList, setGroupsList) and procGroupState. The icon
+    // changes with the color: color alone must not carry information, and the tooltip names the action.
+    // The sun sensor is a DECLARED capability (SunSensor bit of `flags`, SomfyRemote::hasSunSensor()).
+    // The firmware rule is asymmetric and kept as is: sunFlag/sunny only if hasSunSensor(), windy always
+    // (publishFlags() in Somfy.h). Without a sensor the sun flag and the Sun box do nothing; wind and
+    // Send keep their meaning. The dashboard cards already hide their sun button in that case.
     setVRSunSensor(has) {
         const content = this.vrContent();
         if (content) content.setAttribute('data-sunsensor', has ? 'yes' : 'no');
@@ -2535,22 +2356,20 @@ class Somfy {
         btn.setAttribute('title', tr(cle));
         icon.setAttribute('href', on ? '#vr-sunflag-o' : '#vr-sunflag-c');
     }
-    // L'inclinaison n'a de bouton que là où il ajoute quelque chose :
-    //   - jamais pour un GROUPE : /tiltCommand est par équipement, il n'existe pas d'équivalent ;
-    //   - jamais pour `none` (0), évidemment ;
-    //   - jamais pour `tiltonly` (3) : le dispatch y redirige DÉJÀ Up/Down vers l'inclinaison
-    //     (SomfyDispatch.cpp, `if(tiltType == tiltonly && !internal) p_tiltTarget(...)`), les flèches
-    //     de la coque inclinent donc ces équipements sans qu'on ait à faire quoi que ce soit.
-    // Restent tiltmotor (1), integrated (2) et euromode (4).
+    // Tilt gets buttons only where they add something:
+    //   - never for a GROUP: /tiltCommand is per device, with no group equivalent;
+    //   - never for `none` (0);
+    //   - never for `tiltonly` (3): the dispatch ALREADY redirects Up/Down to tilt (SomfyDispatch.cpp,
+    //     `if(tiltType == tiltonly && !internal) p_tiltTarget(...)`), so the shell arrows tilt them.
+    // Left: tiltmotor (1), integrated (2) and euromode (4).
     vrTiltUsable(info) {
         if (!info || info.type !== 'shade') return false;
         const t = parseInt(info.shade.tiltType, 10) || 0;
         return t === 1 || t === 2 || t === 4;
     }
-    // Les trois boutons portent le même sens que ceux de la coque : sans contexte, un lecteur
-    // d'écran annoncerait deux « Ouvrir » identiques dans le même panneau. Le nom est donc composé
-    // à partir du libellé de la rangée, plutôt que d'ajouter trois clés de traduction pour un
-    // texte que l'on sait déjà écrire.
+    // The three buttons mean the same as the shell's: without context a screen reader would announce
+    // two identical 'Open' in the same panel. The name is built from the row label rather than adding
+    // three locale keys.
     setVRTiltLabels() {
         const pre = tr('OPT_PAGE_TILT');
         [['divVRTiltUp', 'BT_OPEN'], ['divVRTiltMy', 'BT_MY'], ['divVRTiltDown', 'BT_CLOSE']].forEach(([id, cle]) => {
@@ -2558,23 +2377,19 @@ class Somfy {
             if (el) el.setAttribute('title', `${pre} · ${tr(cle)}`);
         });
     }
-    // Le favori d'inclinaison n'est pas toujours enregistré : myTiltPos vaut -1 tant qu'un appui
-    // long (35 répétitions, cf. SETMY_REPEATS) ne l'a pas posé. Sans lui le bouton n'aurait nulle
-    // part où aller.
+    // The tilt favorite is not always stored: myTiltPos is -1 until a long press (35 repeats,
+    // SETMY_REPEATS) sets it. Without it the button would have nowhere to go.
     setVRTiltMy(shade) {
         const content = this.vrContent();
         if (!content) return;
         const my = shade ? shade.myTiltPos : -1;
         content.setAttribute('data-tiltmy', (typeof my === 'number' && my >= 0) ? 'yes' : 'no');
     }
-    // Les boutons sont des div porteuses de role="button" et tabindex="0" (cf. index.html) : le
-    // navigateur ne leur accorde donc pas l'activation clavier native d'un <button>, il faut la
-    // poser. Délégué sur #divVRContent -- le bloc qui voyage dans l'overlay -- plutôt que sur la
-    // sous-page qu'il quitte, et plutôt que 16 onkeydown en ligne.
-    // Espace déclenche le défilement de la page par défaut, d'où le preventDefault.
-    // Une activation clavier n'envoie qu'UNE commande : la répétition est conditionnée à
-    // `mouseDown` (cf. 10-core-utils.js), qui reste faux ici. C'est volontaire -- une répétition
-    // clavier reposerait sur la répétition de touche du système, dont la cadence nous échappe.
+    // The buttons are divs with role="button" and tabindex="0" (index.html): no native keyboard
+    // activation, so add it. Delegated on #divVRContent, the block that travels into the overlay.
+    // Space scrolls the page by default, hence preventDefault.
+    // A keyboard activation sends ONE command: repetition depends on `mouseDown` (10-core-utils.js),
+    // false here. Deliberate: a keyboard repeat would rely on the OS key repeat, whose rate we do not control.
     bindVRKeyboard() {
         const content = this.vrContent();
         if (!content) return;
@@ -2586,17 +2401,13 @@ class Somfy {
             this.sendVRCommand(btn, evt);
         });
     }
-    // Témoin radio, porté par le badge de l'en-tête et par le voyant de la coque (data-radio, CSS).
-    // Au repos, RIEN n'est ajouté -- le badge garde son aspect ordinaire : un anneau vert
-    // permanent affirmerait en continu quelque chose que l'utilisateur n'a pas demandé. Seul
-    // l'état anormal se signale, en rouge. L'éclat à chaque commande joue dans les deux cas, à la
-    // couleur d'accentuation ou en rouge (cf. --vr-radio-color).
-    // L'état est mémorisé sur #divVRContent, qui existe en permanence : setVRRadioState() est
-    // appelée au chargement du contrôleur, bien avant qu'une télécommande ne soit ouverte. Il est
-    // recopié sur l'overlay à l'ouverture, et mis à jour ici s'il y en a un d'ouvert.
-    // Le titre n'est posé QUE sur l'état anormal : en fonctionnement normal une infobulle
-    // n'apprendrait rien. Quand la radio est coupée, elle explique un anneau rouge qui, seul,
-    // resterait énigmatique. L'équivalent textuel permanent va dans la région d'état masquée.
+    // Radio marker, on the header badge and the shell LED (data-radio, CSS). At rest NOTHING is added:
+    // a permanent green ring would keep asserting something not asked for. Only the abnormal state
+    // shows, in red. The flash on each command plays in both cases (--vr-radio-color).
+    // The state is stored on #divVRContent, which always exists: setVRRadioState() runs at controller
+    // load, long before a remote is opened. It is copied to the overlay at opening and updated here if
+    // one is open. The title is set ONLY in the abnormal state, to explain the red ring; the permanent
+    // text equivalent goes in the hidden status region.
     setVRRadioState(isOn) {
         const content = this.vrContent();
         if (!content) return;
@@ -2613,11 +2424,10 @@ class Somfy {
             else badge.setAttribute('title', txt);
         }
     }
-    // Anneau qui se propage depuis le badge de l'en-tête, comme le témoin d'une télécommande
-    // physique. Déclenché à l'ÉMISSION de la commande et non à la réponse du boîtier : un
-    // aller-retour HTTP tourne autour de 380 ms sur le banc, l'éclat paraîtrait décroché du geste.
-    // Le retrait de classe suivi de la lecture de offsetWidth force un reflow : sans lui, deux
-    // appuis rapprochés ne rejoueraient pas l'animation, le navigateur ne voyant aucun changement.
+    // Ring spreading from the header badge, like a physical remote's LED. Fired when the command is
+    // SENT, not on the device's response: an HTTP round trip takes about 380 ms, the flash would feel
+    // detached from the gesture. Removing the class then reading offsetWidth forces a reflow; without it
+    // two quick presses would not replay the animation.
     pulseVRBadge() {
         const ov = document.querySelector('.vr-overlay');
         const badge = ov ? ov.querySelector('.side-panel-head .hero-media') : null;
@@ -2628,26 +2438,15 @@ class Somfy {
         clearTimeout(badge._vrPulseTimer);
         badge._vrPulseTimer = setTimeout(() => badge.classList.remove('pulse'), 600);
     }
-    // Valeurs d'usine, recopiees de src/somfy/SomfyRadioDriver.h (transceiver_config_t). Elles
-    // sont volontairement en dur ICI et non demandees au boitier : le bouton doit fonctionner
-    // meme quand la radio est mal reglee au point de ne plus repondre, et c'est precisement le
-    // cas ou l'on veut s'en servir.
-    // ATTENTION SI CES VALEURS CHANGENT COTE FIRMWARE : rien ne relie automatiquement les deux
-    // fichiers. txPower vaut bien 10 dans le code -- le commentaire qui l'accompagne annonce 12,
-    // il est faux.
+    // Factory values, copied from src/somfy/SomfyRadioDriver.h (transceiver_config_t). Hard-coded HERE,
+    // not asked from the device: the button must work even when the radio is so misconfigured it no
+    // longer responds, which is exactly when it is needed. Nothing links the two files: keep them in sync.
     get radioDefaults() {
         return { frequency: 433.42, rxFrequency: 433.42, rxBandwidth: 99.97, txPower: 10, txGap: 100 };
     }
-    // "Reinitialiser" et non "Par defaut" : le bouton ne se contente plus de reposer les valeurs
-    // d'usine, il jette aussi la reference de balayage. Les deux vont ensemble -- garder une
-    // frequence relevee sous une configuration qu'on vient d'abandonner ferait viser l'accordeur
-    // sur une mesure orpheline, et la ligne de provenance affirmerait un releve qui ne correspond
-    // plus a rien.
-    // CONFIRMATION AVANT D'AGIR. L'effet de ce bouton est INVISIBLE tant qu'on ne regarde pas les
-    // curseurs : un clic par erreur ou par curiosite remet quatre valeurs a l'usine et efface la
-    // reference de balayage sans que rien ne le signale a l'ecran. La question evite l'accident,
-    // et le sous-titre dit exactement ce qui va se passer -- dont le fait que RIEN n'est ecrit
-    // dans le boitier, ce qui rend le geste annulable en quittant sans enregistrer.
+    // CONFIRM BEFORE ACTING: the effect is invisible unless one looks at the sliders, so a stray click
+    // would reset four values with nothing on screen to show it. The prompt says exactly what happens,
+    // including that NOTHING is written to the device: leaving without saving undoes it.
     async resetRadioSettings() {
         if (await ui.confirm({ title: tr('PROMPT_RADIO_RESET_TITLE'), desc: `<p>${tr('PROMPT_RADIO_RESET_MSG')}</p>`, confirm: tr('BT_RESET') }))
             this.applyRadioDefaults();
@@ -2658,15 +2457,12 @@ class Somfy {
             const el = get(id);
             if (!el) return;
             el.value = v;
-            // On repasse par les gestionnaires existants plutot que d'ecrire les champs a la
-            // main : ce sont eux qui formatent le champ numerique jumeau et redessinent le
-            // graphe. Les dupliquer ici, c'est deux endroits ou se tromper.
+            // Go through the existing handlers rather than writing the fields by hand: they format the twin
+            // numeric field and redraw the graph.
             if (typeof this[fn] === 'function') this[fn](el);
-            // watchDirty() n'ecoute que les evenements input/change (cf. 20-shell.js), et poser
-            // .value en JS n'en emet aucun. Sans cette ligne la remise a zero laissait le
-            // formulaire repute VIERGE tout en affichant "Enregistrez pour appliquer" : quitter la
-            // page n'avertissait de rien. Aucun de ces champs n'a de gestionnaire onchange propre,
-            // l'evenement ne sert donc qu'a la detection de modification.
+            // watchDirty() only listens to input/change (20-shell.js) and setting .value in JS fires neither:
+            // without this the form stayed 'clean' while showing 'Save to apply', and leaving warned of nothing.
+            // None of these fields has its own onchange handler: the event only feeds change detection.
             el.dispatchEvent(new Event('change', { bubbles: true }));
         };
         put('slidFrequency', Math.round(d.frequency * 1000), 'frequencyChanged');
@@ -2675,54 +2471,46 @@ class Somfy {
         const iTx = this.txPowerLevels.indexOf(d.txPower);
         if (iTx >= 0) put('slidTxPower', iTx, 'txPowerChanged');
         put('selRadioTxGap', d.txGap, null);
-        // Protocole et longueur de trame : du PROTOCOLE, sans consequence physique, donc
-        // legitimement reinitialisables. L'assignation GPIO (selRadioBoardType) reste
-        // volontairement INTOUCHEE -- en changer reecrit les six broches via
-        // onRadioBoardTypeChanged(), c'est-a-dire le cablage reel de l'appareil, que le logiciel
-        // ne peut pas connaitre. Un utilisateur venu "reinitialiser" pour reparer se retrouverait
-        // avec une radio muette sans jamais faire le lien.
+        // Protocol and frame length are PROTOCOL, with no physical consequence: safe to reset. The board
+        // type (selRadioBoardType) is deliberately UNTOUCHED: changing it rewrites the six pins via
+        // onRadioBoardTypeChanged(), i.e. the device's real wiring, which software cannot know. A user
+        // resetting to repair would end up with a mute radio.
         put('selRadioProto', 0, null);
         put('selRadioType', 56, null);
 
         this.updateRadioGraph();
 
-        // On ne sauvegarde PAS : le bouton remplit les curseurs, l'utilisateur voit ce qui change
-        // et valide avec Enregistrer. Un bouton qui ecrirait la configuration sans confirmation
-        // serait le seul de cet ecran a le faire.
+        // NOT saved: the button fills the sliders, the user sees what changes and confirms with Save.
         const st = get('divRadioEnableStatus');
         if (st) st.textContent = tr('RADIO_SAVE_REQUIRED');
     }
     // ==========================================================================
-    // ASSISTANT DE REGLAGE RADIO
+    // RADIO SETUP WIZARD
     // ==========================================================================
-    // Il MESURE les telecommandes physiques et en deduit deux valeurs -- frequence d'ecoute et
-    // largeur de bande RX. Jamais la frequence d'emission : les telecommandes derivent, les moteurs
-    // non. Il n'en ECRIT aucune : il remplit les curseurs en repassant par les
-    // gestionnaires existants (rxFrequencyChanged / rxBandwidthChanged), exactement comme
-    // resetRadioSettings(), et laisse "Enregistrer" commettre. Aucun nouveau chemin d'ecriture.
+    // It MEASURES the physical remotes and derives two values: reception frequency and RX bandwidth.
+    // Never the transmit frequency: remotes drift, motors do not. It WRITES neither: it fills the sliders
+    // through the existing handlers (rxFrequencyChanged / rxBandwidthChanged), like resetRadioSettings(),
+    // and leaves the commit to Save. No new write path.
     get wizConst() {
         return {
-            seuil: -75,        // seuil du firmware lui-meme (processFrequencyScan)
-            pasKHz: 10,        // pas du balayage (currFreq += 0.01f)
-            bwUsine: 99.97,    // plancher : on ne descend jamais sous l'usine
+            seuil: -75, // the firmware's own threshold (processFrequencyScan)
+            pasKHz: 10, // scan step (currFreq += 0.01f)
+            bwUsine: 99.97, // floor: never below the factory value
             bwMin: 58.03, bwMax: 812.50,
-            silenceMs: 26000   // ~2,5 passes de 10,7 s : deux occasions de croiser la frequence
+            silenceMs: 26000 // ~2.5 passes of 10.7 s: two chances to cross the frequency
         };
     }
-    // radioApplied garde ce que la CARTE exécute, seule référence honnête pour comparer aux
-    // curseurs affichés (qui peuvent diverger de ce que le boîtier a réellement reçu).
+    // What the BOARD runs: the only honest reference to compare with the displayed sliders, which may
+    // differ from what the device actually received.
     get radioApplied() { return this._radioApplied || null; }
 
-    // Recharge depuis le boitier et repeuple le formulaire. Appelee a chaque entree sur la page
-    // (cf. activateGrpid), ce qui rend impossible la survie d'une edition abandonnee.
-    // On passe par /getRadio et non /controller : meme forme {config:{...}}, sans traîner l'etat
-    // de tous les équipements. Le modele est enveloppe dans {transceiver:...} parce que c'est le chemin
-    // qu'attendent les data-bind du formulaire.
-    // En cas d'echec reseau on ne touche a RIEN : mieux vaut un affichage date qu'un formulaire
-    // vide, et la ligne d'etat dira toujours la verite sur ce qu'on sait.
+    // Reloads from the device and refills the form. Called on each entry to the page (activateGrpid), so
+    // an abandoned edit cannot survive. /getRadio rather than /controller: same {config:{...}} shape
+    // without every device's state. Wrapped in {transceiver:...} because that is the path the form's
+    // data-bind expects. On a network failure touch NOTHING: dated values beat an empty form.
     refreshRadio() {
         getJSON('/getRadio', (err, res) => {
-            // Fréquence rapportée de la page Balayage : posée APRÈS la remise à l'image de la carte.
+            // Frequency brought back from the Scan page: applied AFTER the form is reset to the board's state.
             const copy = () => {
                 if (this._scanCopy > 0) {
                     const slid = get('slidRxFrequency');
@@ -2750,8 +2538,8 @@ class Somfy {
                 sel.value = res.config.radioBoardType || 0;
                 this.onRadioBoardTypeChanged(sel);
             }
-            // Le formulaire vient d'etre remis a l'image de la carte : il n'y a plus rien
-            // d'en attente, et laisser un etat "modifie" ferait mentir l'alerte de sortie.
+            // The form now mirrors the board: nothing is pending, and a 'modified' state would make the leave
+            // warning lie.
             clearDirty(get('divTransceiverSettings'));
             copy();
             this.setRadioEnabled(!!res.config.enabled);
@@ -2762,9 +2550,8 @@ class Somfy {
             this.openTxManualIfCustom();
         });
     }
-    // Profil BOX : la carte est connue et figée, l'onglet Matériel la montre en lecture seule (le
-    // sélecteur de carte est caché par main.css), sauf en mode expert.
-    // Réglages repliés de l'onglet du bouton (Réception ou Émission) : rien n'est retenu, la page se rouvre repliée.
+    // Folded settings of the button's tab (Reception or Transmission): nothing is remembered, the page
+    // reopens folded.
     toggleRadioManual(btn) {
         const open = btn.getAttribute('aria-expanded') !== 'true';
         btn.setAttribute('aria-expanded', open);
@@ -2773,14 +2560,16 @@ class Somfy {
         genGridSpan(grid);
         if (this._radioTabs) this._radioTabs.update();
     }
-    // Émission enregistrée hors standard : aucun bouton n'est actif et l'écart serait caché dans la
-    // tuile repliée. Jugé sur la config appliquée, pas sur le curseur, encore provisoire au chargement.
+    // Transmission saved off-standard: no button is active and the gap would hide in the folded tile.
+    // Judged on the applied config, not on the slider, which is still provisional at load.
     openTxManualIfCustom() {
         const f = this._radioApplied && this._radioApplied.frequency;
         const btn = document.querySelector('#rdcPanels .rd-manual-btn[data-tx]');
         if (typeof f !== 'number' || !btn || btn.getAttribute('aria-expanded') === 'true') return;
         if (Math.round(f * 1000) !== Math.round(this.nearestTxStandard(f) * 1000)) this.toggleRadioManual(btn);
     }
+    // BOX profile: the board is known and fixed; the Hardware tab shows it read-only (the board
+    // selector is hidden by main.css), except in expert mode.
     syncRadioHardwareTab() {
         if (!this._radioTabs) return;
         const profile = get('divContainer').getAttribute('data-hardwareprofile') || '';
@@ -2799,9 +2588,8 @@ class Somfy {
         this._radioTabs.update();
     }
 
-    // Un SEUL ecouteur pour tout le panneau, plutot que la meme ligne recopiee dans les six
-    // gestionnaires de curseur : rien a oublier le jour ou un septieme reglage apparaitra.
-    // Pose une fois pour toutes (_radioEditWatched), la page n'etant jamais reconstruite.
+    // ONE listener for the whole panel rather than the same line in each slider handler. Bound once
+    // (_radioEditWatched): the page is never rebuilt.
     watchRadioEdits() {
         const panneau = get('divTransceiverSettings');
         if (!panneau || this._radioEditWatched) return;
@@ -2813,13 +2601,13 @@ class Somfy {
             const st = get('divRadioEnableStatus');
             if (st) st.textContent = tr('RADIO_SAVE_REQUIRED');
             this.updateRadioPins();
-            // Différé d'un tour : _markDirty (watchDirty) passe après cet écouteur.
+            // Deferred one tick: _markDirty (watchDirty) runs after this listener.
             setTimeout(() => this.updateRadioDirty(), 0);
         };
         panneau.addEventListener('input', signaler);
         panneau.addEventListener('change', signaler);
     }
-    // Différences avec ce que la carte exécute (_radioApplied), pour la barre d'enregistrement.
+    // Differences with what the board runs (_radioApplied), for the save bar.
     _radioFields() {
         const a = this._radioApplied;
         if (!a) return [];
@@ -2854,7 +2642,7 @@ class Somfy {
         if (!isDirty) document.body.classList.remove('dirty-alerted');
         this._radioSaveBar.update(diffs.map(d => ({ label: d.raw ? d.label : tr(d.label), from: d.show(d.saved), to: d.show(d.now) })));
     }
-    // « Annuler » de la barre et « Quitter sans enregistrer » : retour à ce que la carte exécute.
+    // 'Cancel' of the bar and 'Leave without saving': back to what the board runs.
     revertRadio() {
         const a = this._radioApplied, page = get('divTransceiverSettings');
         if (!a) return;
@@ -2869,25 +2657,15 @@ class Somfy {
         this.setRadioEnabled(!!a.enabled);
         this.updateRadioGraph();
     }
-    // GARDE-FOU : radio eteinte, NI le test NI l'assistant NI le balayage ne peuvent aboutir.
-    // Cote firmware, beginFrequencyScan() commence par `if(this->config.enabled)` et aucune trame
-    // n'est decodee : le test tournerait ses 15 secondes pour ne rien trouver et l'utilisateur
-    // conclurait a un bug, alors que c'est lui qui a eteint la radio.
-    //
-    // CE QUI DECIDE, C'EST L'ETAT DU BOITIER, PAS LA CASE A COCHER. Premiere version : je bloquais
-    // des que la case etait decochee, et je ne consultais l'etat reel qu'ensuite. Deux erreurs
-    // symetriques en decoulaient :
-    //   - case cochee mais changement NON ENREGISTRE -> on laissait partir un test qui ne pouvait
-    //     pas aboutir, le boitier n'ayant jamais demarre sa radio (le cas remonte) ;
-    //   - case decochee alors que le boitier tourne encore -> on refusait un test qui, lui,
-    //     aurait parfaitement fonctionne.
-    // La case ne dit donc que le CONSEIL a donner, jamais la permission.
-    //
-    // SOURCE DE L'ETAT REEL : this.radioOff, pose depuis config.radioInit rapporte par le boitier.
-    // C'est la seule fiable ici -- somfy.transceiver n'est PAS toujours peuple cote client
-    // (constate : absent alors meme que la page radio etait affichee), et un `=== false` sur un
-    // undefined ne se declenche jamais. Etat encore inconnu (undefined) -> on laisse passer :
-    // dans le doute, ne pas empecher un geste legitime.
+    // GUARD: with the radio off, neither the test, the wizard nor the scan can succeed. The firmware's
+    // beginFrequencyScan() starts with `if(this->config.enabled)` and no frame is decoded: the test would
+    // run its 15 seconds for nothing and the user would suspect a bug.
+    // The DEVICE state decides, not the checkbox: checked but unsaved means the radio never started;
+    // unchecked but still running on the device means the test would work. The box only picks the
+    // ADVICE shown, never the permission.
+    // Real state: this.radioOff, from config.radioInit reported by the device. somfy.transceiver is NOT
+    // always populated client-side, and `=== false` on undefined never fires. Unknown state: let it
+    // through rather than block a legitimate action.
     radioPrete() {
         if (!this.radioOff) return true;
         const cb = get('cbEnableRadio');
@@ -2896,8 +2674,8 @@ class Somfy {
     }
     radioWizard(mode) {
         if (!this.radioPrete()) return;
-        // Remise a zero defensive : si le boitier n'a jamais confirme l'arret precedent (coupure
-        // reseau), le drapeau serait reste leve et aurait bloque la fenetre de depannage.
+        // Defensive reset: if the device never confirmed the previous stop (network cut), the flag would
+        // stay set and block the troubleshooting page.
         this.wizStopping = false;
         if (mode === 'restart' || !this.radioFleet) this.radioFleet = { remotes: [], done: false };
         this._radioAfterWiz = false;
@@ -3057,7 +2835,7 @@ class Somfy {
         this.wizMajVerrou();
         this.renderRadioFleet();
     }
-    // Liste des télécommandes testées, dans la colonne d'identité : c'est ce que l'appareil sait.
+    // Tested remotes, in the identity column: what the device knows.
     wizFleetSide() {
         const box = get('rwFleet'), w = this.wiz, f = this.radioFleet;
         if (!box || !f) return;
@@ -3070,8 +2848,8 @@ class Somfy {
         box.innerHTML = `<span class="genmod-state-key">${tr('RADIO_FLEET_TESTED')}${f.remotes.length ? ' · ' + f.remotes.length : ''}</span>`
             + (rows || `<span class="rw-none">${tr('RADIO_WIZ_FLEET_NONE')}</span>`);
     }
-    // Fenêtre actuelle, fenêtre proposée et fréquences mesurées sur un même axe, borné à ce qu'il
-    // faut montrer (fenêtre et mesures, plus une marge).
+    // Current window, proposed window and measured frequencies on one axis, bounded to what must be
+    // shown (window and measures, plus a margin).
     wizChart(c) {
         const win = this.radioWindow;
         const fs = [...c.shifts, ...(c.outlier ? [c.outlier] : []), ...(win ? [win.min, win.max] : []), ...(c.prop ? [c.prop.centre - c.prop.bande / 2000, c.prop.centre + c.prop.bande / 2000] : [])];
@@ -3135,10 +2913,9 @@ class Somfy {
             if (err) { ui.serviceError(err); this.wizFermer(); return; }
         });
     }
-    // Retour "je vous entends" -- LE point de rupture du parcours. On demande de maintenir un
-    // bouton en regardant un ecran tenu dans l'autre main : sans signe de vie immediat, tout le
-    // monde relache au bout de trois secondes. Rafraichi a part du rendu complet, qui ferait
-    // clignoter l'ecran a la cadence des evenements.
+    // 'I hear you' feedback: THE breaking point of the flow. The user holds a button while watching a
+    // screen held in the other hand; without an immediate sign of life everybody lets go after three
+    // seconds. Refreshed apart from the full render, which would flicker at the event rate.
     wizMajEcoute() {
         const w = this.wiz, C = this.wizConst;
         if (!w || w.etat !== 'ecoute') return;
@@ -3158,16 +2935,13 @@ class Somfy {
             b.firstElementChild.style.width = Math.min(100, ecoule / C.silenceMs * 100).toFixed(1) + '%';
         this.wizVerifierDelai();
     }
-    // Le delai d'abandon est verifie DEUX FOIS : ici depuis le minuteur d'affichage, et depuis
-    // wizOnScan() a chaque trame recue. Ce n'est pas une ceinture-bretelles gratuite -- les deux
-    // sources ont des modes de panne opposes :
-    //   - onglet en arriere-plan : le navigateur bride setInterval (observe : 21 s affichees pour
-    //     36 s reelles, l'assistant serait reste en ecoute indefiniment) tandis que les trames
-    //     WebSocket, elles, continuent d'arriver ;
-    //   - socket muette (boitier qui ne repond plus, balayage jamais demarre) : plus aucune trame,
-    //     et seul le minuteur peut encore sortir l'utilisateur de l'attente.
-    // Un utilisateur qui tient sa telecommande a de bonnes raisons de regarder ailleurs : le
-    // premier cas est le plus probable des deux.
+    // The give-up delay is checked TWICE: here from the display timer, and from wizOnScan() on each
+    // frame. The two sources fail in opposite ways:
+    //   - background tab: the browser throttles setInterval (seen: 21 s shown for 36 s real, the wizard
+    //     would have listened forever) while WebSocket frames keep coming;
+    //   - silent socket (device not answering, scan never started): no frame arrives, only the timer can
+    //     end the wait.
+    // Someone holding a remote has good reasons to look elsewhere: the first case is the likelier.
     wizVerifierDelai() {
         const w = this.wiz;
         if (!w || w.etat !== 'ecoute') return;
@@ -3178,24 +2952,22 @@ class Somfy {
         if (!w || w.etat !== 'ecoute') return;
         const f = parseFloat(scan.testFreq), r = parseInt(scan.testRSSI, 10);
         if (!isFinite(f) || !isFinite(r)) return;
-        const k = Math.round(f * 100);              // grille de 10 kHz, en centiemes de MHz
+        const k = Math.round(f * 100); // 10 kHz grid, in hundredths of MHz
         w.pas[k] = Math.max(w.pas[k] === undefined ? -100 : w.pas[k], r);
         if (r > w.meilleur) w.meilleur = r;
         const m = this.wizFenetre();
         if (m) this.wizMesureFinie(m);
         else this.wizVerifierDelai();
     }
-    // LE MILIEU DE LA FENETRE DE DETECTION, ET NON LE SOMMET DU PIC. Le filtre RX fait 100 kHz de
-    // large, donc le sommet est plat sur ~70 kHz et son argmax -- ce que le firmware publie dans
-    // scan.frequency / markFreq -- se promene sur 40 kHz d'une passe a l'autre pour une source
-    // pourtant immobile. Les flancs, eux, chutent de 12 dB en un seul pas de 10 kHz.
-    // Mesures du banc, 31/08/2026, cinq passes sur une meme telecommande :
-    //   argmax           433,190 / 433,200 / 433,210 / 433,230 / 433,230  -> 40 kHz d'etendue
-    //   milieu de fenetre 433,210 / 433,215 / 433,215 / 433,215 / 433,220 -> 10 kHz d'etendue
-    // Les 10 kHz restants sont le pas de quantification de l'estimateur, pas du bruit.
-    // C'est pour cela que scan.frequency n'est jamais lu ici.
-    // La LARGEUR de la fenetre, elle, depend du niveau du signal : elle n'est pas une mesure.
-    // Le balayage de la page Radio s'en sert aussi, sur le maximum releve a chaque pas.
+    // THE MIDDLE OF THE DETECTION WINDOW, NOT THE TOP OF THE PEAK. The RX filter is 100 kHz wide, so the
+    // top is flat over ~70 kHz and its argmax (what the firmware publishes in scan.frequency / markFreq)
+    // drifts over 40 kHz between passes for a still source. The edges drop 12 dB in a single 10 kHz step.
+    // Bench measures, five passes on the same remote:
+    //   argmax          433.190 / 433.200 / 433.210 / 433.230 / 433.230  -> 40 kHz spread
+    //   window middle   433.210 / 433.215 / 433.215 / 433.215 / 433.220  -> 10 kHz spread
+    // The remaining 10 kHz is the quantization step of the estimator, not noise. Hence scan.frequency is
+    // never read here. The window WIDTH depends on the signal level: it is not a measure.
+    // The Radio page scan uses this too, on the maximum seen at each step.
     wizFenetre(pas = this.wiz.pas) {
         const C = this.wizConst;
         const cles = Object.keys(pas).map(Number).sort((a, b) => a - b);
@@ -3203,19 +2975,19 @@ class Somfy {
         let cur = null;
         for (const k of cles) {
             if (pas[k] > C.seuil) {
-                if (cur && k - cur.fin <= 2) cur.fin = k;   // tolere UN pas manquant au milieu
+                if (cur && k - cur.fin <= 2) cur.fin = k; // tolerates ONE missing step in the middle
                 else { if (cur) plages.push(cur); cur = { debut: k, fin: k }; }
             }
         }
         if (cur) plages.push(cur);
         if (!plages.length) return null;
         const pic = (p) => Math.max(...cles.filter(k => k >= p.debut && k <= p.fin).map(k => pas[k]));
-        // Plusieurs sources possibles dans la bande (un voisin qui emet) : on garde la plus forte.
+        // Several sources may be in the band (a neighbor transmitting): keep the strongest.
         plages.sort((a, b) => pic(b) - pic(a));
         const p = plages[0];
-        // FERMEE DES DEUX COTES : il faut avoir VISITE le pas d'avant et celui d'apres et les
-        // avoir trouves sous le seuil. Sans cette condition on mesurerait le milieu d'une fenetre
-        // encore en train de s'ouvrir, et le centre serait faux de la moitie de ce qui manque.
+        // CLOSED ON BOTH SIDES: the step before and the step after must have been VISITED and found below
+        // the threshold. Otherwise we would measure the middle of a window still opening, and the center
+        // would be off by half of what is missing.
         const avant = pas[p.debut - 1], apres = pas[p.fin + 1];
         if (avant === undefined || apres === undefined) return null;
         if (avant > C.seuil || apres > C.seuil) return null;
@@ -3245,26 +3017,24 @@ class Somfy {
         w.etat = (r.horsPortee || this.wizSuspecte() !== null) ? 'aberrante' : 'resultat';
         this.wizRender();
     }
-    // Un releve isole loin d'un GROUPE serre. Ce n'est pas un modele ajuste sur un cas particulier
-    // mais un test de forme : le retirer fait-il s'effondrer l'etendue ? Il ne DECIDE jamais rien,
-    // il pose la question a l'utilisateur -- c'est la seule chose qu'on puisse honnetement faire,
-    // puisque rien ne distingue de l'exterieur une vraie telecommande excentree d'un parasite.
-    // Sous trois mesures il n'y a pas de groupe auquel comparer : on ne signale rien.
+    // A lone reading far from a TIGHT group. A shape test, not a model fitted to one case: does removing
+    // it collapse the spread? It never DECIDES, it asks the user: nothing distinguishes from outside an
+    // off-center real remote from interference. Under three measures there is no group to compare with.
     wizSuspecte() {
         const shifts = this.wizShifts();
         if (shifts.length < 3) return null;
         const etendue = (l) => (Math.max(...l) - Math.min(...l)) * 1000;
         const fs = shifts.map(m => m.freq);
         const avec = etendue(fs);
-        if (avec <= 100) return null;                 // groupe deja serre : rien a signaler
+        if (avec <= 100) return null; // group already tight: nothing to report
         const i = this.wizAberrante();
         const sans = etendue(fs.filter((_, k) => k !== i));
-        // Le retrait doit faire tomber l'etendue d'au moins 70 % : trois telecommandes reellement
-        // dispersees se retirent mal, un intrus se retire tres bien.
+        // Removal must cut the spread by at least 70%: three truly scattered remotes remove badly, an
+        // intruder removes very well.
         return (sans < 0.3 * avec) ? i : null;
     }
-    // La mesure la plus eloignee de la mediane des autres : sur trois releves ou plus c'est
-    // l'intrus, sur deux c'est arbitraire mais il n'y a alors pas de "groupe" a departager.
+    // The measure farthest from the median of the others: with three or more it is the intruder; with
+    // two it is arbitrary, but then there is no group to settle.
     wizAberrante() {
         const fs = this.wizShifts().map(m => m.freq);
         const med = [...fs].sort((a, b) => a - b)[Math.floor(fs.length / 2)];
@@ -3277,15 +3047,14 @@ class Somfy {
         this.radioFleet.remotes = this.radioFleet.remotes.filter(r => r !== m);
         this.wizTerminer();
     }
-    // centre = MILIEU DES EXTREMES, qui minimise l'ecart au pire cas -- et non la moyenne, qui se
-    //          laisse tirer par les valeurs groupees.
-    // bande  = ce qu'exige |f - centre| <= bande/2 pour TOUTES les telecommandes, soit
-    //          (max - min), plus un pas de balayage de chaque cote. Cette marge de 20 kHz sort de
-    //          la RESOLUTION DE LA MESURE (grille de 10 kHz) et non d'un modele ajuste sur un cas
-    //          particulier : c'est la seule qu'on puisse justifier.
-    // Le plancher a la valeur d'usine est delibere : chez qui a des telecommandes groupees --
-    // l'immense majorite -- l'assistant ressort EXACTEMENT les valeurs Somfy. Il confirme au lieu
-    // de bricoler, et n'elargit que quand les mesures l'exigent. Elargir degrade la sensibilite.
+    // centre = MIDPOINT OF THE EXTREMES, which minimizes the worst-case gap, not the mean, which is
+    //          pulled by grouped values.
+    // bande  = what |f - centre| <= bande/2 requires for ALL remotes, i.e. (max - min) plus one scan
+    //          step on each side. That 20 kHz margin comes from the MEASUREMENT RESOLUTION (10 kHz grid),
+    //          not from a model fitted to one case.
+    // The floor at the factory value is deliberate: with grouped remotes (the vast majority) the wizard
+    // returns EXACTLY the Somfy values. It confirms instead of tinkering, and only widens when the
+    // measures require it. Widening lowers sensitivity.
     wizCalcul() {
         const C = this.wizConst, fs = this.wizShifts().map(m => m.freq);
         if (!fs.length) return null;
@@ -3308,8 +3077,8 @@ class Somfy {
             const el = get(id);
             if (!el) return;
             el.value = v;
-            // On repasse par les gestionnaires existants, comme resetRadioSettings() : ce sont eux
-            // qui formatent le champ numerique jumeau et redessinent le graphe.
+            // Go through the existing handlers, like applyRadioDefaults(): they format the twin numeric field
+            // and redraw the graph.
             if (typeof this[fn] === 'function') this[fn](el);
         };
         put('slidRxFrequency', Math.round(r.centre * 1000), 'rxFrequencyChanged');
@@ -3317,10 +3086,9 @@ class Somfy {
         this.updateRadioGraph();
         const st = get('divRadioEnableStatus');
         if (st) st.textContent = tr('RADIO_SAVE_REQUIRED');
-        // On FERME AVANT d'enregistrer, et non l'inverse : saveRadio() valide le panneau entier
-        // (broches, type de carte, securite du mode manuel) et affiche ses erreurs dans
-        // divTransceiverSettings -- c'est-a-dire DERRIERE cet overlay, ou personne ne les verrait.
-        // Fermer d'abord rend l'echec visible et laisse l'utilisateur devant les curseurs remplis.
+        // CLOSE BEFORE saving: saveRadio() validates the whole panel (pins, board type, manual mode safety)
+        // and shows its errors in divTransceiverSettings, i.e. BEHIND this overlay where nobody would see
+        // them. Closing first makes a failure visible, in front of the filled sliders.
         this.wizFermer();
         this._wizPending = true;
         this.saveRadio();
@@ -3330,23 +3098,23 @@ class Somfy {
         if (!div) return;
         if (this.wiz && this.wiz.etat === 'ecoute') {
             setOverlayLock(div, 'confirm', { titleKey: 'PROMPT_FREQ_SCAN_TITLE', msgKey: 'PROMPT_FREQ_SCAN_MSG' });
-            // Comme le balayage : la croix reste active et demande confirmation.
+            // Like the scan: the close button stays active and asks for confirmation.
             div.querySelectorAll('.wiz-close').forEach(b => { b.disabled = false; });
         } else {
             clearOverlayLock(div);
         }
     }
     wizArreterBalayage() {
-        // Leve AVANT le PUT : la trame finale du boitier peut arriver pendant que l'assistant se
-        // ferme, donc apres que this.wiz a ete remis a null.
+        // Set BEFORE the PUT: the device's final frame may arrive while the wizard closes, after this.wiz
+        // has been reset to null.
         this.wizStopping = true;
         if (this._wizTick) { clearInterval(this._wizTick); this._wizTick = null; }
         putJSONSync('/endFrequencyScan', {}, (err) => {
             if (err) logger.error('Failed to end frequency scan:', err);
         });
     }
-    // Appele par shOverlay() sur TOUS les chemins de sortie (croix, fond, glisser mobile), donc
-    // le balayage ne peut pas rester actif cote boitier apres une fermeture.
+    // Called by shOverlay() on ALL exit paths (close button, backdrop, mobile swipe), so the scan cannot
+    // stay active on the device after closing.
     wizAbandon() {
         if (this.wiz && this.wiz.etat === 'ecoute') this.wizArreterBalayage();
         if (this._wizTick) { clearInterval(this._wizTick); this._wizTick = null; }
@@ -3396,14 +3164,12 @@ class Somfy {
             + `<div class="rd-rows">${f.remotes.map(ligne).join('')}</div>`
             + `<div class="rd-foot"><button type="button" class="rd-link" onclick="somfy.radioWizard('restart');">${tr('RADIO_FLEET_RESTART')}</button></div>`;
     }
-    // Deux liaisons sur une meme reglette :
-    //     fenetre d'ecoute = frequence d'ecoute  +/-  (largeur bande RX / 2)
-    // le rectangle, et la porteuse d'emission, le trait plein.
-    // La FENETRE n'est jugee contre rien : elle suit des telecommandes qui derivent, s'ecarter de
-    // 433,42 y est legitime. L'EMISSION seule se compare au standard le plus proche (433,42 RTS,
-    // 433,92 RTV) -- les moteurs, eux, ne derivent pas, et aucune mesure n'est possible sur une
-    // liaison sans retour. L'ancien verdict jugeait
-    // l'unique frequence partagee, et accusait donc a tort un reglage d'ecoute correct.
+    // Two links on one ruler:
+    //     listening window = reception frequency  +/-  (RX bandwidth / 2)
+    // the rectangle, and the transmit carrier, the solid line.
+    // The WINDOW is judged against nothing: it follows remotes that drift, leaving 433.42 is legitimate.
+    // Only TRANSMISSION is compared with the nearest standard (433.42 RTS, 433.92 RTV): motors do not
+    // drift, and no measure is possible on a link without feedback.
     updateRadioGraph() {
         const g = (id) => document.getElementById(id);
         const freqTx = (parseFloat(g('slidFrequency')?.value) || 433000) / 1000;        // MHz
@@ -3412,10 +3178,9 @@ class Somfy {
         const demi = (bandeKHz / 2) / 1000;                                             // MHz
         const fMin = freqCentral - demi, fMax = freqCentral + demi;
 
-        // Echelle FIXE : les bornes des curseurs eux-memes. Une echelle qui s'ajuste au contenu
-        // fait du surplace -- le dessin garde la meme allure quoi qu'on tourne, puisqu'elle
-        // grandit exactement avec lui. Ici un pas de curseur deplace toujours quelque chose.
-        // 20 et 760 sont l'origine et la largeur de la piste dans le viewBox (cf. index.html).
+        // FIXED scale: the slider bounds themselves. A scale fitted to the content would stand still, the
+        // drawing keeping the same look whatever is turned. Here a slider step always moves something.
+        // 20 and 760 are the track origin and width in the viewBox (index.html).
         const BAS = 433.000, HAUT = 434.399;
         const X = (f) => 20 + Math.min(Math.max((f - BAS) / (HAUT - BAS), 0), 1) * 760;
 
@@ -3423,8 +3188,8 @@ class Somfy {
         if (zone) {
             const x0 = X(fMin), x1 = X(fMax);
             zone.setAttribute('x', x0.toFixed(2));
-            // Plancher de 2 px : la bande minimale du CC1101 (58,03 kHz) ne fait que 4 % de la
-            // reglette, et un rectangle sans largeur passerait pour un defaut d'affichage.
+            // 2 px floor: the CC1101's minimum band (58.03 kHz) is only 4% of the ruler, and a zero-width
+            // rectangle would look like a rendering bug.
             zone.setAttribute('width', Math.max(x1 - x0, 2).toFixed(2));
         }
         const centre = g('tunerCenter');
@@ -3451,21 +3216,20 @@ class Somfy {
             b.setAttribute('aria-pressed', on);
         });
 
-        // Les bornes s'affichent TELLES QUELLES, meme hors de la plage reglable : une bande large
-        // posee pres d'un bord donne reellement une fenetre qui deborde, et l'arrondir a 433,000
-        // ferait croire a une coincidence. Seul le rectangle est borne, parce qu'il ne peut pas
-        // sortir de sa piste.
+        // Bounds are shown AS IS, even outside the settable range: a wide band near an edge really
+        // overflows, and rounding to 433.000 would suggest a coincidence. Only the rectangle is clamped,
+        // as it cannot leave its track.
         const mhz = (v) => v.toFixed(3) + ' ' + tr('UNIT_MHZ');
         if (g('graphFreqMin')) g('graphFreqMin').textContent = mhz(fMin);
         if (g('graphFreqCentral')) g('graphFreqCentral').textContent = mhz(freqCentral);
         if (g('graphFreqMax')) g('graphFreqMax').textContent = mhz(fMax);
-        // Sous la reglette, la largeur en clair : c'est la valeur du second curseur, au meme
-        // endroit que le rectangle qu'elle dimensionne.
+        // Under the ruler, the width in plain text: the value of the second slider, next to the rectangle
+        // it sizes.
         if (g('tunerScaleMid')) g('tunerScaleMid').textContent =
             '↔ ' + bandeKHz.toFixed(2) + ' ' + tr('UNIT_KHZ');
 
-        // preserveAspectRatio="none" interdit tout <text> lisible dans le SVG : ce <title> est le
-        // seul support du lecteur d'ecran.
+        // preserveAspectRatio="none" rules out any readable <text> in the SVG: this <title> is the only
+        // screen reader support.
         const title = g('radioGraphTitle');
         if (title) {
             title.textContent = tr('RADIO_TUNER_ALT')
@@ -3476,7 +3240,7 @@ class Somfy {
         }
     }
     // ==========================================================================
-    // CHANGER LE SLIDER -> MET À JOUR L'INPUT NUMBER
+    // SLIDER CHANGE -> UPDATES THE NUMBER INPUT
     // ==========================================================================
     static RADIO_SLIDERS = { frequency: ['slidFrequency', 'inputFrequency', 1000, '#,##0.000'],
         rxFrequency: ['slidRxFrequency', 'inputRxFrequency', 1000, '#,##0.000'], rxBandwidth: ['slidRxBandwidth', 'inputRxBandwidth', 100, '#,##0.00'] };
@@ -3489,13 +3253,13 @@ class Somfy {
     rxFrequencyChanged(el) { this._radioSlid('rxFrequency', el); }
     rxBandwidthChanged(el) { this._radioSlid('rxBandwidth', el); }
 
-    // Ne touche QUE l'emission. Comme Reinitialiser, remplit le curseur et laisse Enregistrer
-    // commettre ; l'evenement change sert a watchDirty() (cf. applyRadioDefaults).
-    // Deux standards Somfy coexistent : 433,42 (RTS) et 433,92 (RTV). Le protocole se regle par
-    // equipement et ne peut donc pas trancher pour l'unique frequence d'emission.
+    // Two Somfy standards coexist: 433.42 (RTS) and 433.92 (RTV). The protocol is set per device, so
+    // it cannot decide the single transmit frequency.
     nearestTxStandard(f) {
         return [433.42, 433.92].reduce((a, b) => Math.abs(f - b) < Math.abs(f - a) ? b : a);
     }
+    // Touches ONLY transmission. Like Reset, fills the slider and leaves the commit to Save; the
+    // change event feeds watchDirty() (see applyRadioDefaults).
     setTxPreset(f) {
         const el = get('slidFrequency');
         if (!el) return;
@@ -3505,27 +3269,23 @@ class Somfy {
     }
 
     txPowerChanged(el) {
-        // Va chercher la valeur correspondante à l'index du slider (0 à 10)
         const lvls = this.txPowerLevels;
         get('inputTxPower').value = lvls[el.value] !== undefined ? lvls[el.value] : '';
         this.updateRadioGraph();
     }
 
     stepSizeChanged(el) {
-        // La valeur s'affiche dans un <span> (#spanStepSize), pas dans un <input> : c'est
-        // innerText qu'il faut écrire, pas .value. L'ancien code visait un #inputStepSize qui
-        // n'a jamais existé dans le HTML, d'où un TypeError à chaque mouvement du curseur.
-        // Le masque reprend le data-fmtmask du span, pour rester cohérent avec la valeur que
-        // ui.toElement y écrit au chargement.
+        // The value goes in a <span> (#spanStepSize): write innerText, not .value. The mask matches the
+        // span's data-fmtmask, as written by ui.toElement on load.
         const span = get('spanStepSize');
         if (span) span.innerText = parseInt(el.value, 10).fmt('#,##0');
     }
 
     // ==========================================================================
-    // NOUVEAU : CHANGER L'INPUT NUMBER (CLAVIER) -> MET À JOUR LE SLIDER
+    // NUMBER INPUT (KEYBOARD) CHANGE -> UPDATES THE SLIDER
     // ==========================================================================
 
-    // Les bornes se lisent telles quelles : le champ compte en MHz, le curseur en kHz.
+    // The field's own min/max are used as is: the field and the slider count in different units.
     _radioInput(k, el) {
         const [slid, , div] = Somfy.RADIO_SLIDERS[k], v = parseFloat(el.value);
         if (!isNaN(v) && v >= parseFloat(el.min) && v <= parseFloat(el.max)) {
@@ -3540,11 +3300,9 @@ class Somfy {
     rxFrequencyInputChanged(el) { this._radioInput('rxFrequency', el); }
     rxBandwidthInputChanged(el) { this._radioInput('rxBandwidth', el); }
 
-    // Pendant clavier de txPowerChanged(), sur le modèle de ses trois voisines. Seule différence,
-    // et elle est structurelle : la valeur saisie doit exister DANS la table (indexOf), un
-    // encadrement min/max ne suffit pas -- le CC1101 n'accepte que ces onze niveaux, pas un
-    // continuum. Le reste suit la même mécanique : valeur refusée = signalement visuel puis retour
-    // à ce qu'affiche le curseur.
+    // Keyboard counterpart of txPowerChanged(). The typed value must exist IN the table (indexOf): the
+    // CC1101 only takes these eleven levels, not a continuum. A refused value is flagged, then the
+    // field returns to what the slider shows.
     txPowerInputChanged(el) {
         const ndx = this.txPowerLevels.indexOf(parseFloat(el.value));
         if (ndx !== -1) {
@@ -3558,7 +3316,7 @@ class Somfy {
 
     showInputError(el) {
         el.classList.add('input-error');
-        // On retire la classe après 500ms pour pouvoir re-déclencher l'animation plus tard
+        // Remove the class after 500 ms so the animation can replay later.
         setTimeout(() => {
             el.classList.remove('input-error');
         }, 500);
@@ -3566,7 +3324,7 @@ class Somfy {
 
 
     // =========================================================================
-    // SECTION : GESTION DES PIÈCES (ROOMS)
+    // SECTION: ROOMS
     // =========================================================================
     procRoomAdded(room) {
         let r = _rooms.find(x => x.roomId === room.roomId);
@@ -3581,10 +3339,6 @@ class Somfy {
         if (room.roomId === 0) return;
         let r = _rooms.find(x => x.roomId === room.roomId);
         if (typeof r !== 'undefined' && r.roomId === room.roomId) {
-            // !== , pas === : on retire la pièce supprimée et on garde toutes les autres. Tel
-            // quel (===), le filtre ne gardait QUE la pièce en train d'être supprimée et effaçait
-            // toutes les autres de _rooms -- reproductible en direct dès qu'un événement socket
-            // 'roomRemoved' arrive (ex: pièce supprimée depuis un autre onglet/appareil).
             _rooms = _rooms.filter(x => x.roomId !== room.roomId);
             _rooms.sort((a, b) => { return a.sortOrder - b.sortOrder });
             this.setRoomsList(_rooms);
@@ -3614,8 +3368,6 @@ class Somfy {
             pill.classList.toggle('active', pId === roomId);
         });
 
-        // Filtre les deux types de cartes -- l'ancienne version ne touchait qu'aux équipements,
-        // laissant les groupes visibles quelle que soit la pièce sélectionnée.
         document.querySelectorAll('.somfyShadeCtl, #divShadeControls .dash-room-title').forEach(x => {
             const rId = parseInt(x.getAttribute('data-roomid'), 10);
             x.style.display = (roomId === 0 || rId === roomId) ? '' : 'none';
@@ -3625,7 +3377,6 @@ class Somfy {
             x.style.display = (roomId === 0 || rId === roomId) ? '' : 'none';
         });
 
-        // Auto-scroll vers la pilule cliquée.
         const activePill = document.querySelector(`.room-pill[data-roomid="${roomId}"]`);
         if (activePill) {
             activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -3633,9 +3384,8 @@ class Somfy {
 
         this.checkEmptyState();
     }
-    // Recalcule le badge de comptage (équipements + groupes) de chaque pilule de pièce, à partir des
-    // tableaux déjà maintenus par la classe (this.shades/this.groups) plutôt que du DOM, pour
-    // rester correct même quand une colonne est masquée (0 groupe) ou filtrée par room.
+    // Count badge (devices + groups) of each room pill, from this.shades/this.groups rather than the
+    // DOM, so it stays right when a column is hidden (no group) or filtered by room.
     updateRoomCounts() {
         const shades = this.shades || [];
         const groups = this.groups || [];
@@ -3653,10 +3403,11 @@ class Somfy {
     }
 
     // =====================================================================
-    // SECTION : PAGES-LISTES (Équipements, Groupes, Pièces, Plannings)
+    // SECTION: LIST PAGES (Equipment, Groups, Rooms, Schedules)
     // =====================================================================
-    // Un seul moteur pour les quatre pages : chacune fournit ses éléments (_cfgItems), le moteur
-    // applique filtre, recherche et tri, puis remplit la colonne d'identité (capacité, filtres).
+    // List page engine, now only used by Schedules (the other kinds are rendered by habitation): the
+    // items come from _cfgItems; filter, search and sort apply, then the identity column (capacity,
+    // filters) is filled.
     _cfgConf(kind) {
         return {
             shade: { max: this.maxShades ? this.maxShades - 2 : 0 },
@@ -3727,7 +3478,7 @@ class Somfy {
         root.querySelector('.gen-cap').classList.toggle('is-full', !!max && left === 0);
         root.querySelector('.gen-meter i').style.width = max ? `${Math.min(100, Math.round(used / max * 100))}%` : '0';
         root.querySelector('.gen-filters-list').innerHTML = filters.map(f => `<button type="button" class="gen-filter${f.warn ? ' is-warn' : ''}${st.filter === f.key ? ' on' : ''}" data-dot="${f.key === 'all' ? 'all' : f.dot || ''}" aria-pressed="${st.filter === f.key}" onclick="somfy.setCfgFilter('${kind}', '${f.key}');"><i class="gen-filter-dot"></i>${escHtml(f.label)}<span class="gen-filter-n">${f.n}</span></button>`).join('');
-        // Plannings : la note n'a de sens que tant que la position géographique manque.
+        // Schedules: the note only matters while the location is missing.
         if (kind === 'schedule') root.querySelector('.gen-hero-note').hidden = !!this._sunTimesToday();
         root.querySelector('.gen-hero-menu').classList.toggle('has-query', !!q || st.filter !== 'all');
         root.querySelector('.tools-more-btn').classList.toggle('has-query', st.filter !== 'all');
@@ -3749,7 +3500,7 @@ class Somfy {
         if (input) input.value = '';
         this.renderCfgPage(kind);
     }
-    // PC et tablette : les filtres vivent dans un menu ⋮ à droite du tri (à plat sur mobile).
+    // PC and tablet: the filters live in a ⋮ menu right of the sort (flat on mobile).
     toggleCfgFilters(kind) {
         const box = get(this._cfgConf(kind).root).querySelector('.tools-more');
         const btn = box.querySelector('.tools-more-btn');
@@ -3764,7 +3515,7 @@ class Somfy {
         };
         document.addEventListener('pointerdown', close, true);
     }
-    // Mobile : recherche et tri vivent dans un menu ⋮ au bout de la ligne du titre.
+    // Mobile: search and sort live in a ⋮ menu at the end of the title row.
     toggleCfgTools(kind) {
         const root = get(this._cfgConf(kind).root);
         const btn = root.querySelector('.gen-hero-menu');
@@ -3803,7 +3554,7 @@ class Somfy {
         });
         return mode;
     }
-    // Redessine depuis le modèle la page-liste et ce qui en dépend sur le tableau de bord.
+    // Redraws from the model the list page and what depends on it on the dashboard.
     _cfgRefresh(kind) {
         const active = parseInt(document.querySelector('.room-pill.active')?.dataset.roomid || '0', 10);
         if (kind === 'room') this.setRoomsList(_rooms.filter(r => r.roomId !== 0));
@@ -3812,7 +3563,7 @@ class Somfy {
         this.updateRoomCounts();
         if (active && _rooms.some(r => r.roomId === active)) this.selectRoom(active);
     }
-    // La tuile entière ouvre la fiche : le menu ne porte que ce qu'un clic sur la tuile ne fait pas.
+    // The whole tile opens the record: the menu only carries what a tile click does not do.
     cfgTileMenu(deleteJs, extraHtml = '', deleteKey = 'BT_DELETE') {
         return `<div class="cfg-tile-menu overlayHeader-dropdown-container" onclick="event.stopPropagation();">
         <button type="button" class="cfg-tile-more" title="${tr('OPTION')}" onclick="somfy.toggleTileMenu(this);"><svg><use href="#svg-menuVertical"></use></svg></button>
@@ -3872,28 +3623,24 @@ class Somfy {
 
         this.initHorizontalScroll(slider);
     }
-    // Rangée défilante horizontalement : fondus latéraux posés sur le parent (classes mask-*),
-    // molette et glisser à la souris. Sert à la barre des pièces (#divRoomSelector).
+    // Horizontally scrolling row: side fades set on the parent (mask-* classes), mouse wheel and drag.
+    // Used by the room bar (#divRoomSelector).
     initHorizontalScroll(c) {
         if (!c) return;
 
-        // setRoomsList() ré-appelle initHorizontalScroll() à chaque rafraîchissement de la liste
-        // des pièces, sur ce même élément <div id="divRoomSelector"> (jamais recréé, seul son
-        // innerHTML change). On n'attache donc les écouteurs qu'une seule fois par élément,
-        // sous peine de les empiler à chaque rafraîchissement (ex. le wheel-scroll deviendrait
-        // N fois plus rapide après N rechargements de la liste).
+        // setRoomsList() calls this again on every room list refresh, on the same element (never
+        // recreated, only its innerHTML changes): bind the listeners once per element, otherwise they pile
+        // up (the wheel would scroll N times faster after N refreshes).
         if (!c._scrollInit) {
             c._scrollInit = true;
 
-            // Gestion dynamique du masque selon la position du scroll. Rangée sur l'élément
-            // pour rester rappelable (resize, rendu suivant) sans réattacher les écouteurs.
+            // Stored on the element so it can be called again (resize, next render) without rebinding.
             c._updateScrollMasks = () => {
                 const parent = c.parentElement;
                 if (!parent) return;
 
                 const maxScroll = c.scrollWidth - c.clientWidth;
 
-                // S'il n'y a pas assez d'éléments pour scroller, on retire les masques
                 if (maxScroll <= 5) {
                     parent.classList.remove('mask-right', 'mask-both', 'mask-left');
                     parent.classList.add('mask-none');
@@ -3908,9 +3655,8 @@ class Somfy {
                 parent.classList.add(isAtStart ? 'mask-right' : (isAtEnd ? 'mask-left' : 'mask-both'));
             };
 
-            // Écoute du défilement, throttlée sur requestAnimationFrame : un scroll (molette,
-            // tactile, drag) peut déclencher l'événement bien plus vite qu'une frame d'écran,
-            // inutile de recalculer/relire scrollWidth à chaque occurrence.
+            // Throttled with requestAnimationFrame: a scroll (wheel, touch, drag) can fire much faster than
+            // the screen refresh.
             let scrollTicking = false;
             c.addEventListener('scroll', () => {
                 if (scrollTicking) return;
@@ -3918,20 +3664,18 @@ class Somfy {
                 requestAnimationFrame(() => { c._updateScrollMasks(); scrollTicking = false; });
             }, { passive: true });
 
-            // Recalcul sur redimensionnement (rotation mobile, repli de sidebar, zoom
-            // navigateur...) : le nombre de pastilles visibles peut changer sans que la liste
-            // des pièces soit re-rendue.
+            // Recompute on resize (mobile rotation, sidebar fold, browser zoom...): the number of visible
+            // pills may change without the room list being re-rendered.
             window.addEventListener('resize', () => c._updateScrollMasks());
 
-            // Un onglet chargé en arrière-plan (ou minimisé) suspend requestAnimationFrame :
-            // le recalcul planifié par _scheduleScrollMaskUpdate() ne se déclenche alors qu'au
-            // retour au premier plan.
+            // A tab loaded in the background (or minimized) suspends requestAnimationFrame: the update
+            // scheduled by _scheduleScrollMaskUpdate() only runs once back in the foreground.
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState === 'visible') c._updateScrollMasks();
             });
 
-            // Scroll à la molette — seulement si la barre déborde réellement, pour ne pas
-            // capturer le scroll vertical de la page quand tout tient déjà à l'écran.
+            // Wheel scroll only when the bar really overflows, so the page's vertical scroll is not captured
+            // when everything already fits.
             c.addEventListener('wheel', (e) => {
                 if (!e.deltaY) return;
                 if (c.scrollWidth - c.clientWidth <= 5) return;
@@ -3939,7 +3683,7 @@ class Somfy {
                 c.scrollLeft += e.deltaY * 2.5;
             }, { passive: false });
 
-            // Drag-to-scroll à la souris (PC)
+            // Mouse drag-to-scroll (PC)
             let isDown = false, startX, scrollLeft;
             c.onmousedown = (e) => {
                 isDown = true;
@@ -3961,15 +3705,13 @@ class Somfy {
             };
         }
 
-        // Recalcul après (re)rendu de la liste : le nombre/largeur des pastilles a pu changer
-        // (ajout/suppression de pièce, changement de langue...).
+        // Recompute after each (re)render: the number or width of the pills may have changed (room added or
+        // removed, language change...).
         this._scheduleScrollMaskUpdate(c);
     }
-    // Planifie un recalcul du masque en laissant le navigateur poser le layout du innerHTML
-    // injecté avant de mesurer scrollWidth. Double rAF dans le cas normal (attend la frame
-    // suivant le layout) ; si l'onglet est en arrière-plan, requestAnimationFrame est suspendu
-    // par le navigateur et ne se déclenchera qu'au retour au premier plan (couvert par
-    // l'écouteur visibilitychange), donc on passe par un setTimeout classique à la place.
+    // Let the browser lay out the injected innerHTML before measuring scrollWidth: double rAF normally;
+    // in a background tab requestAnimationFrame is suspended until the tab is visible again (covered by
+    // the visibilitychange listener), so use a plain setTimeout instead.
     _scheduleScrollMaskUpdate(c) {
         if (!c || !c._updateScrollMasks) return;
         if (document.visibilityState === 'hidden') {
@@ -3982,13 +3724,8 @@ class Somfy {
     showEditRoom(bShow) {
         let el = get('divLinkRepeater');
         if (el) el.remove();
-        // Pas d'équivalent de get('somfyShade')/get('somfyGroup') ici : contrairement à l'équipement et au
-        // groupe, l'édition d'une pièce se fait dans une modale construite à la volée
-        // (RoomOverlay -> #divEditRoomOverlay), pas dans un panneau en place qu'il faudrait
-        // afficher. Un get('somfyRoom') survivait de la conception précédente et ne trouvait
-        // jamais rien -- PIÈGE : `somfyRoom` existe toujours, mais comme CLASSE portée par chaque
-        // carte de la liste (cf. setRoomsList). Le "réparer" en querySelector('.somfyRoom')
-        // masquerait une carte au lieu d'ouvrir quoi que ce soit.
+        // Unlike devices and groups, a room is edited in a modal built on the fly (RoomOverlay ->
+        // #divEditRoomOverlay), not in an in-place panel: there is nothing to show here.
         el = get('divRoomListContainer');
         if (el) el.style.display = bShow ? 'none' : '';
         if (bShow) {
@@ -3997,14 +3734,13 @@ class Somfy {
         }
     }
     openEditRoom(roomId) {
-        // Ouverture "normale" (depuis la liste des pièces) : jamais un retour vers un équipement/groupe.
+        // Normal opening (from the room list): never a return to a device or group.
         this._roomInlineReturnContext = null;
         confirmDiscardChanges(() => this._openEditRoom(roomId));
     }
-    // Création de pièce à la volée depuis l'édition d'un équipement/groupe (bouton + à côté du
-    // sélecteur de pièce) : contourne volontairement confirmDiscardChanges, le formulaire d'origine
-    // reste ouvert derrière et ses modifications ne doivent pas être remises en cause. `context`
-    // ('shade' ou 'group') indique quel sélecteur re-sélectionner automatiquement après la création.
+    // Room created on the fly from a device or group record (+ button next to the room selector):
+    // deliberately skips confirmDiscardChanges, the original form stays open behind and its changes must
+    // not be questioned. `context` tells which selector to reselect after creation.
     openAddRoomInline(context) {
         this._roomInlineReturnContext = context;
         this._openEditRoom(undefined);
@@ -4034,12 +3770,12 @@ class Somfy {
     }
 
     // =====================================================================
-    // SECTION : FENÊTRE PIÈCE (créer, modifier, créer depuis une fiche)
+    // SECTION: ROOM WINDOW (create, edit, create from a record)
     // =====================================================================
-    // Une pièce n'a qu'un nom : son contenu, c'est le roomId de chaque équipement et groupe. La
-    // fenêtre les présente à cocher et enregistre ensuite chaque élément déplacé avec son seul
-    // roomId (fromJSON ne touche qu'aux champs présents). `inline` : appelée par le + d'une fiche,
-    // elle ne garde que le nom et resélectionne la pièce créée dans la fiche restée derrière.
+    // A room only has a name: its content is the roomId of each device and group. The window lists them
+    // as checkboxes, then saves each moved item with only its roomId (fromJSON only touches the fields
+    // present). `inline`: called from the + of a record, it keeps only the name and reselects the new
+    // room in the record left behind.
     RoomOverlay(roomId, roomData) {
         if (get('divEditRoomOverlay')) return;
         const isEdit = roomId && roomId !== '*';
@@ -4085,7 +3821,7 @@ class Somfy {
         const input = div.querySelector('#fldRoomName');
         input.value = savedName;
 
-        // Textes : textContent seulement, noms saisis par l'utilisateur.
+        // Texts via textContent only: the names are typed by the user.
         const render = () => {
             const name = input.value.trim();
             const inside = items.filter(it => it.on);
@@ -4123,7 +3859,7 @@ class Somfy {
             else hint = inside.length ? tr('ROOM_WIN_HINT_FILL').replace('{N}', inside.length) : tr('ROOM_WIN_HINT_LATER');
             div.querySelector('#roomWinHint').textContent = hint;
             div.querySelector('#btnSaveRoom').disabled = !name || (isEdit && !changes);
-            // Le garde de sortie (requestCloseOverlay) lit .is-dirty dans la fenêtre.
+            // The exit guard (requestCloseOverlay) reads .is-dirty inside the window.
             div.querySelector('.gen-input-box').classList.toggle('is-dirty', changes > 0 || (!isEdit && !!name));
         };
 
@@ -4158,10 +3894,10 @@ class Somfy {
                 if (ops.some(op => op.url === '/saveShade')) this.updateShadeList();
                 if (ops.some(op => op.url === '/saveGroup')) this.updateGroupList();
                 if (!ctx) return;
-                // Assistants « Créer un groupe » et « Ajouter un équipement » : ils redessinent leur sélecteur depuis _rooms.
+                // 'Create a group' and 'Add a device' wizards: they redraw their selector from _rooms.
                 if (ctx === 'gsetup') { if (groupSetup.c) { groupSetup.c.roomId = roomId; groupSetup.renderWiz(); } return; }
                 if (ctx === 'ssetup') { if (shadeSetup.c) { shadeSetup.c.roomId = roomId; shadeSetup.renderWiz(); } return; }
-                // Création depuis une fiche : la nouvelle option doit exister avant d'être choisie.
+                // Created from a record: the new option must exist before being selected.
                 const sel = get(ctx === 'group' ? 'selGroupRoom' : 'selShadeRoom');
                 if (!sel) return;
                 sel.value = roomId;
@@ -4214,7 +3950,7 @@ class Somfy {
     }
 
     // =========================================================================
-    // SECTION : GESTION DES ÉQUIPEMENTS (DEVICES/SHADES)
+    // SECTION: EQUIPMENT (DEVICES/SHADES)
     // =========================================================================
 
     setShadesList(shades) {
@@ -4348,7 +4084,7 @@ class Somfy {
         const art = card.querySelector('.dcard-art, .cc-art');
         if (art) this.dashDrawArt(art, shade);
     }
-    // Nom trop long d'une carte : il défile en aller-retour au lieu d'être coupé.
+    // A card name too long scrolls back and forth instead of being cut.
     ccMarquee(el) {
         const d = el.firstElementChild.scrollWidth - el.clientWidth;
         el.classList.toggle('mq', d > 2);
@@ -4385,10 +4121,8 @@ class Somfy {
         card.dataset.tmode = tilt ? 'tilt' : 'pos';
         card.querySelector('.dcard-flip, .cc-flip')?.setAttribute('aria-pressed', tilt);
     }
-    // Appui long sur les boutons de commande : maintenir 2s sur up/down déclenche
-    // l'inclinaison (équipements avec tilt) -- PLUS sur "my", qui a son propre bouton dédié
-    // (icône étoile, onclick direct). Gère aussi le cas où le geste tactile se transforme en
-    // défilement de page (touchmove) avant les 2s.
+    // Long press on the command buttons: holding up/down for 2 s triggers tilt (devices with tilt), not
+    // 'my'. Also handles a touch gesture turning into a page scroll (touchmove) before the 2 s.
     bindShadeCmdButtons(root) {
         let btns = root.querySelectorAll('.cmd-button');
         const clearTiltTimer = () => {
@@ -4417,8 +4151,8 @@ class Somfy {
             let shadeId = parseInt(btnEl.getAttribute('data-shadeid'), 10);
             if (this.btnTimer) {
                 clearTiltTimer();
-                // Relâché avant le seuil de 2s : simple appui, on envoie la commande. Au-delà,
-                // l'action de l'appui long est déjà partie depuis le minuteur.
+                // Released before the 2 s threshold: a plain press, send the command. Beyond it, the long press
+                // action already left from the timer.
                 if (new Date().getTime() - this.btnDown <= 2000) this.confirmCardCommand('shade', shadeId, () => this.sendCommand(shadeId, cmd));
             }
             else if (cmd === 'sunflag') {
@@ -4435,10 +4169,10 @@ class Somfy {
             btns[i].addEventListener('mouseup', onCmdButtonRelease, true);
             btns[i].addEventListener('mouseleave', clearTiltTimer, true);
             btns[i].addEventListener('touchstart', (event) => { this._cmdTouchScrolled = false; onCmdButtonPress(event); }, true);
-            // Un défilement qui démarre sur le bouton ne doit pas déclencher la commande.
+            // A scroll starting on the button must not trigger the command.
             btns[i].addEventListener('touchmove', (event) => { this._cmdTouchScrolled = true; clearTiltTimer(); }, true);
-            // preventDefault ici : empêche le navigateur de synthétiser un mouseup ensuite, qui
-            // redéclencherait la commande une seconde fois.
+            // preventDefault: stops the browser from synthesizing a mouseup afterwards, which would send the
+            // command a second time.
             btns[i].addEventListener('touchend', (event) => {
                 event.preventDefault();
                 if (!this._cmdTouchScrolled) onCmdButtonRelease(event); else clearTiltTimer();
@@ -4446,9 +4180,6 @@ class Somfy {
             btns[i].addEventListener('touchcancel', clearTiltTimer, true);
         }
     }
-    // Déplace le carrousel de contrôles d'une carte équipement vers la page pageIndex (bornée, pas de
-    // boucle) : met à jour la translation du track, l'attribut data-page (source de vérité pour la
-    // navigation suivante/le swipe) et l'état actif des dots.
     shadeStateText(shade) {
         const type = this.shadeTypeOf(shade);
         if (this.dryContactShadeTypes.includes(type)) return this.shadeStateLabel(shade.position, shade.flipPosition, this.shadeVocabOf(shade));
@@ -4632,10 +4363,9 @@ class Somfy {
         location.hash = _routeSlug(kind === 'shade' ? 'divSomfyMotors' : 'divSomfyGroups', id, slug);
     }
 
-    // lastSentAgo est un écart figé au moment du chargement de /shades : on le convertit une fois en
-    // date absolue (_sentAt), que onCardShadeCommand() avance ensuite à chaque émission et que
-    // tickCardAgo() relit chaque seconde pour faire vieillir le « il y a » sans rechargement ; le
-    // texte n'est réécrit que s'il change, soit une fois par minute passé la première.
+    // lastSentAgo is a gap frozen when /shades loaded: converted once into an absolute date (_sentAt),
+    // which onCardShadeCommand() moves on each send and tickCardAgo() re-reads every second to age the
+    // 'ago' text without a reload; the text is only rewritten when it changes.
     cardAgoText(at) {
         if (typeof shadeSetup !== 'undefined' && typeof shadeSetup.agoText === 'function') return shadeSetup.agoText(at);
         return '';
@@ -4647,8 +4377,8 @@ class Somfy {
         });
         if (!document.querySelector('#divHomePnl .card-ago[data-at]')) { clearInterval(this._cardAgoTimer); this._cardAgoTimer = null; }
     }
-    // Pendant de shadeSetup.onShadeCommand() pour les cartes du tableau de bord : shadeState ne porte
-    // ni la dernière commande envoyée ni le RSSI d'une trame qui ne fait pas bouger l'équipement.
+    // Counterpart of shadeSetup.onShadeCommand() for the dashboard cards: shadeState carries neither
+    // the last command sent nor the RSSI of a frame that does not move the device.
     onCardShadeCommand(msg) {
         const shade = (this.shades || []).find(s => s.shadeId === msg.shadeId);
         if (!shade) return;
@@ -4666,8 +4396,8 @@ class Somfy {
             : `<div class="card-empty">${tr('EMPTY_SCHEDULE_TITLE')}</div>`;
         return `<div class="card-block"><div class="card-block-head"><span>${tr('SUBTAB_SCHEDULES')}</span><button type="button" class="card-link" onclick="somfy.closeCardSheet(); somfy.openAddScheduleInline('${kind}', ${id});">+ ${tr('BT_ADD')}</button></div><div class="card-sched sheet-list">${rows}</div></div>`;
     }
-    // Contact sec : Up pose la cible 0 (relais au repos), Down la cible 100 (cf. SomfyGpio::setGPIOs) ;
-    // on nomme donc l'état obtenu plutôt qu'un mouvement.
+    // Dry contact: Up sets target 0 (relay at rest), Down target 100 (SomfyGpio::setGPIOs): name the
+    // resulting state rather than a movement.
     sentCommandLabel(shade, cmd) {
         const type = this.shadeTypeOf(shade);
         if (this.dryContactShadeTypes.includes(type) && (cmd === 'Up' || cmd === 'Down'))
@@ -4705,11 +4435,11 @@ class Somfy {
         ${this.cardSchedulesHtml('shade', id)}`;
     }
     screenShade() {
-        // Jamais par-dessus une installation en cours (.inst-overlay porte alors une
-        // barre de progression) ni pendant l'onboarding, et jamais deux fois.
+        // Never over an install in progress (.inst-overlay then carries a progress bar) nor during
+        // onboarding, and never twice.
         if (document.querySelector('.rts-shade, .inst-overlay')) return;
         if (document.body.classList.contains('onboarding-active')) return;
-        // Durées alignées sur rts-close / rts-raise (overlays.css), repli compris.
+        // Durations match rts-close / rts-raise (overlays.css), reduced-motion fallback included.
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const downMs = reduced ? 300 : 2600;
         const upMs = reduced ? 300 : 2200;
@@ -4725,8 +4455,8 @@ class Somfy {
         let running = true, asked = false, done = false;
         const raise = () => {
             if (done) return;
-            // Demande reçue avant la fin de la course : différée jusqu'à la butée
-            // plutôt que de couper l'animation en cours, qui sauterait visiblement.
+            // Request received before the end of the travel: deferred to the stop rather than cutting the
+            // running animation, which would visibly jump.
             if (running) { asked = true; return; }
             done = true;
             clearTimeout(safety);
@@ -4734,13 +4464,13 @@ class Somfy {
             el.classList.add('rts-open');
             setTimeout(() => el.remove(), upMs);
         };
-        // Une touche morte enfoncée seule ne compte pas.
+        // A modifier key pressed alone does not count.
         const onKey = (e) => {
             if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
             raise();
         };
-        // Écouteur porté par l'élément et non par document : celui-ci recevrait
-        // aussi le clic qui vient de le créer.
+        // Listener on the element, not on document: document would also get the click that just
+        // created it.
         el.addEventListener('click', raise);
         document.addEventListener('keydown', onKey, true);
         const safety = setTimeout(raise, downMs + 30000);
@@ -4755,17 +4485,13 @@ class Somfy {
                         overlay.remove();
             if (err) { logger.error('Failed to set My Position:', err); ui.serviceError(err); return; }
             logger.debug('My Position command sent:', response);
-            // Recale le cache local (myPos/myTiltPos) sur la réponse du firmware, déjà à jour puisque
-            // setMyPosition() les fixe de façon synchrone avant de répondre. Sans ça, l'audit shadeType
-            // du bouton MY des plannings (ScheduleOverlay) et le badge "My: x%" resteraient figés sur
-            // l'ancienne valeur jusqu'au prochain rechargement complet de la liste des équipements.
+            // Align the local cache (myPos/myTiltPos) on the firmware response, already current since
+            // setMyPosition() sets them synchronously before replying. Otherwise the schedules' MY button check
+            // and the My badge would keep the old value until the next full reload of the device list.
             const idx = (this.shades || []).findIndex(s => s.shadeId === shadeId);
             if (idx >= 0) Object.assign(this.shades[idx], response);
-            // Applique aussi le résultat directement au DOM plutôt que d'attendre une éventuelle
-            // diffusion WebSocket : sans ça, .myShade-badge et data-mypos restent figés sur la valeur
-            // précédente jusqu'à un tout autre évènement de mouvement sur cet équipement (voir procShadeState,
-            // seul autre point de mise à jour de ces éléments), ce qui donnait l'impression d'un
-            // décalage d'un cran entre deux sauvegardes successives via ce popup.
+            // Also apply it to the DOM rather than wait for a WebSocket broadcast: data-mypos would otherwise
+            // stay stale until another movement event on this device (procShadeState).
             if (response && typeof response.myPos !== 'undefined') {
                 document.querySelectorAll(`.somfyShadeCtl[data-shadeid="${shadeId}"]`).forEach(d => {
                     d.dataset.mypos = response.myPos;
@@ -4829,21 +4555,18 @@ class Somfy {
         this.openRadioTab(3);
         if (shade) setTimeout(() => this.setFrameFilter(String(shade.remoteAddress)), 0);
     }
-    // Onglets de Radio : 3 Journal, 4 Répéteur.
+    // Radio tabs: 3 Log, 4 Repeater.
     openRadioTab(i) {
         if (currentLeafId === 'divTransceiverSettings' && this._radioTabs) return this._radioTabs.show(i);
         location.hash = _routeSlug('divTransceiverSettings', null, genTabSlug('rdcTabs', i));
     }
-    // La liste des télécommandes liées vit dans la zone « Mise en service » de la fiche.
+    // The linked remotes list lives in the 'Commissioning' area of the record.
     setLinkedRemotesList(shade) {
         if (typeof shadeSetup !== 'undefined') shadeSetup.renderRemotes(shade);
     }
-    // Cache navigateur (localStorage) du dernier RSSI connu par télécommande, pour éviter que le
-    // badge signal affiche un champ vide juste après un redémarrage de l'ESP32 : lastRssi est une
-    // valeur RAM côté firmware (cf. SomfyLinkedRemote::lastRssi), jamais persistée en Flash, donc
-    // le firmware repart toujours à -128 au boot. On ne demande PAS au firmware de la garder --
-    // juste au navigateur de se souvenir de la dernière valeur vue. Clé par remoteAddress (unique
-    // toutes télécommandes confondues), volontairement pas par shadeId.
+    // Browser cache (localStorage) of the last known RSSI per remote, so the signal badge is not empty
+    // right after an ESP32 reboot: lastRssi is RAM-only in the firmware (SomfyLinkedRemote::lastRssi),
+    // back to -128 at boot. Keyed by remoteAddress (unique across all remotes), deliberately not by shadeId.
     _remoteSignalCacheKey() { return 'somfyRemoteSignalCache'; }
     _getStoredRemoteSignal(remoteAddress) {
         try {
@@ -4857,17 +4580,13 @@ class Somfy {
             const cache = JSON.parse(localStorage.getItem(this._remoteSignalCacheKey()) || '{}');
             cache[remoteAddress] = rssi;
             localStorage.setItem(this._remoteSignalCacheKey(), JSON.stringify(cache));
-        } catch (e) { /* localStorage indisponible (navigation privée, quota plein...) -- pas bloquant */ }
+        } catch (e) { /* localStorage unavailable (private browsing, quota full...): not blocking */ }
     }
-    // Ligne "SIGNAL | -63 dBm" d'une télécommande liée, à partir de lastRssi (valeur RAM côté
-    // firmware, cf. SomfyLinkedRemote::lastRssi -- rafraîchie à chaque trame reçue de cette
-    // télécommande, jamais persistée en Flash). -128 = aucune trame reçue depuis le dernier
-    // redémarrage de l'ESP32 : dans ce cas on retombe sur le dernier RSSI mis en cache côté
-    // navigateur (cf. _getStoredRemoteSignal) plutôt que d'afficher un tiret, tant qu'une valeur y
-    // est connue. Le niveau (sig-good/medium/bad/unknown) colore l'icône ET la valeur -- jamais le
-    // libellé "SIGNAL" ni le séparateur, qui restent neutres. Racine gardée en
-    // ".linkedRemote-signal" : c'est ce que _updateLiveRemoteSignal() cible pour patcher un badge
-    // en direct sans tout re-render.
+    // 'SIGNAL | -63 dBm' line of a linked remote, from lastRssi (refreshed on each frame from that
+    // remote). -128 = no frame since the last ESP32 reboot: fall back on the browser-cached RSSI
+    // (_getStoredRemoteSignal) when one is known. The level colors the icon AND the value, never the label
+    // or the separator. The root class stays '.linkedRemote-signal': _updateLiveRemoteSignal() targets
+    // it to patch a badge live without a full re-render.
     remoteSignalHtml(rssi, remoteAddress) {
         let hasSignal = typeof rssi === 'number' && rssi > -128;
         if (hasSignal && remoteAddress) {
@@ -4891,12 +4610,9 @@ class Somfy {
     }
     procShadeState(state) {
         const g = get, sId = state.shadeId;
-        // L'évènement ne rafraîchissait que le DOM : `this.shades` gardait les valeurs du dernier
-        // chargement complet. Tout ce qui relit cette liste -- au premier chef vrTarget() pour la
-        // télécommande -- travaillait donc sur un instantané périmé. Symptôme observé : un favori
-        // d'inclinaison enregistré depuis le tableau de bord n'apparaissait dans la télécommande
-        // qu'après un rechargement de page, le bouton restant masqué entre-temps (myTiltPos = -1).
-        // `type` est le seul champ dont le nom diffère entre l'évènement et la liste (shadeType).
+        // Keep `this.shades` current too, not only the DOM: everything that re-reads the list (vrTarget()
+        // first) would otherwise work on a stale snapshot. `type` is the only field named differently
+        // between the event and the list (shadeType).
         const cached = (this.shades || []).find(s => s.shadeId === sId);
         if (cached) {
             Object.assign(cached, state);
@@ -4942,9 +4658,8 @@ class Somfy {
                     tilttarget: state.tiltTarget
                 });
             }
-            // En-tête (shadectl-mypos) : .val-pos/.val-tilt-pos ne portent que la valeur, le libellé
-            // ("POS"/"TILT") est déjà un texte statique séparé dans le template -- ne PAS réinjecter
-            // de préfixe ici, sous peine de doublon ("POS Pos: 100%").
+            // .val-pos/.val-tilt-pos carry only the value; the label is static text in the template: do NOT
+            // add a prefix here, or it shows twice.
             d.querySelectorAll('.val-pos').forEach(posEl => { posEl.innerText = this.shadeStateText(cached || state); });
             d.querySelectorAll('.val-pos-pct').forEach(el => { el.textContent = `${state.position} %`; });
             if (state.tiltType !== 0) d.querySelectorAll('.val-tilt-pct').forEach(el => { el.textContent = `${state.tiltPosition} %`; });
@@ -4959,21 +4674,17 @@ class Somfy {
             row.outerHTML = this.groupSheetMemberHtml(sh);
             document.querySelectorAll(`.card-sheet .sheet-mem[data-shadeid="${sId}"] .sheet-mem-art`).forEach(a => this.dashDrawArt(a, sh));
         });
-        // Après syncGroupMovement : le récapitulatif lit les data-moving/data-direction que celui-ci
-        // vient de poser sur les cartes groupe.
+        // After syncGroupMovement: the summary reads the data-moving/data-direction it just set on the
+        // group cards.
         this.queueColumnSummary();
     }
-    // Témoin de mouvement de la carte GROUPE. La carte équipement n'a besoin de rien -- elle porte
-    // déjà data-direction et data-tiltdirection, posés juste au-dessus -- mais l'évènement d'état
-    // d'un groupe n'émet aucune direction (SomfyGroup::emitState, côté firmware). Elle se dérive
-    // donc des membres, dont this.shades tient les directions à jour.
-    // `linkedShades` porte des fiches d'équipement complètes (SomfyGroup::toJSON -> toJSONRef) et
-    // non des identifiants nus, mais ces fiches sont l'instantané du dernier chargement de la
-    // liste : c'est this.shades qu'il faut relire pour l'état vivant, pas elles.
-    // Le sens n'est affiché que s'il fait l'unanimité. Un groupe dont un membre monte pendant qu'un
-    // autre descend n'a rien d'honnête à désigner : aucun bouton ne s'accentue, le halo s'allume
-    // seul. Une lame qui s'incline compte comme un mouvement mais ne vote pas sur le sens, faute
-    // de haut et de bas.
+    // Movement marker of the GROUP card. The device card needs nothing (it already carries
+    // data-direction and data-tiltdirection), but a group's state event carries no direction
+    // (SomfyGroup::emitState in the firmware): derive it from the members, whose directions this.shades
+    // keeps current. `linkedShades` holds full device records (SomfyGroup::toJSON -> toJSONRef), but as a
+    // snapshot of the last list load: re-read this.shades for the live state.
+    // The direction is shown only when unanimous: with one member going up and another down no button
+    // is accented, only the halo lights. A tilting slat counts as movement but does not vote.
     syncGroupMovement(shadeId) {
         (this.groups || []).forEach(group => {
             const members = (group.linkedShades || []).map(m => m.shadeId);
@@ -5022,7 +4733,7 @@ class Somfy {
         g('somfyShade').setAttribute('data-shadetype', type);
 
         this.drawShadeHeroArt();
-        // Commandes de l'en-tête : un seul bouton pour les types à bascule, pas de My sans position favorite.
+        // Header commands: one button for toggle types, no My without a favorite position.
         const isToggle = this.toggleShadeTypes.includes(type), hasMy = this.shadeTypeSupportsMy(type);
         g('divshowSomfyButtons')?.querySelectorAll('.ed-cmd[data-cmd]').forEach(b => {
             const c = b.dataset.cmd;
@@ -5056,30 +4767,26 @@ class Somfy {
             disp('divSunSensor', st.sun);
             disp('divFlipPosition', st.fpos);
             disp('divFlipCommands', st.fcmd);
-            // « Simuler la position favorite » n'a de sens que pour un équipement qui a une
-            // position My. Pour les six types de noMyShadeTypes, simMy() n'est consulté par aucune
-            // branche que le firmware puisse atteindre : SomfyPositioning teste `!simMy() &&
-            // myPos < 0` dans le cas My, or un impulsionnel comme un contact sec a déjà quitté la
-            // fonction avant d'y arriver.
+            // 'Simulate favorite position' only makes sense for a device with a My position: for the
+            // noMyShadeTypes, the firmware never reaches a branch that reads simMy().
             disp('divSimMy', supportsMy);
 
 
             const showStepHR = [7, 8, 2, 4, 0].includes(type) || (type === 1 && [2, 3, 4].includes(tilt));
 
-        // Un contact sec n'a pas de course (st.lift est faux) mais il a bien un état à annoncer :
-        // la ligne reste, avec le libellé qui convient.
+        // A dry contact has no travel (st.lift is false) but does have a state to report: the row stays,
+        // with the matching label.
         const isDry = this.dryContactShadeTypes.includes(type);
-        // Réglages propres aux interrupteurs. La durée ne s'affiche qu'en mode impulsion : en
-        // bistable le contact tient, il n'y a rien à minuter.
+        // Switch-only settings. The duration shows only in pulse mode: in latching mode the contact holds,
+        // there is nothing to time.
         disp('divShadeOutputMode', isDry, 'flex');
         disp('divShadePulseTime', isDry && g('selShadeOutputMode')?.value === '1', 'flex');
         disp('divShadeStateVocab', isDry, 'flex');
 
-        // Pour un contact sec, la ligne d'inversion garde tout son sens mais ne parle pas de la même
-        // chose : il n'y a pas de « % d'ouverture » à inverser, seulement l'état affiché. Le libellé
-        // et sa description suivent donc le type. L'attribut `tr` est mis à jour EN PLUS du texte --
-        // le texte sert tout de suite, l'attribut au prochain passage du traducteur (changement de
-        // langue, cf. translator.init()), même mécanique que setVRSunFlag.
+        // For a dry contact the inversion row still applies, but to something else: no '% open' to invert,
+        // only the displayed state, so the label and its description follow the type. The `tr` attribute is
+        // updated AS WELL as the text: the text serves now, the attribute at the next translator pass
+        // (language change, translator.init()), as in setVRSunFlag.
         const fp = g('divFlipPosition');
         if (fp) {
             const isDry = this.dryContactShadeTypes.includes(type);
@@ -5110,13 +4817,13 @@ class Somfy {
         tiltRow.hidden = !(st && st.tilt) || !(shade.tiltType > 0);
         get('valShadeMyTilt').textContent = val(shade.myTiltPos);
     }
-    // Temps de course : en millisecondes côté firmware, en secondes dans la fiche. Hors de
-    // ui.toElement/fromElement, d'où leur suivi à part dans la barre et à l'enregistrement.
+    // Travel times: milliseconds in the firmware, seconds in the record. Outside ui.toElement/fromElement,
+    // hence tracked separately in the save bar and at save time.
     static SHADE_TIMES = [['fldShadeUpTime', 'upTime'], ['fldShadeDownTime', 'downTime'], ['fldShadeTiltUp', 'tiltTimeUp'], ['fldShadeTiltDown', 'tiltTimeDown']];
     fillShadeTimes(shade) {
         Somfy.SHADE_TIMES.forEach(([id, k]) => { get(id).value = typeof shade[k] === 'number' && shade[k] > 0 ? shade[k] / 1000 : ''; });
     }
-    // Champs visibles dont la valeur diffère de celle chargée.
+    // Visible fields whose value differs from the loaded one.
     changedShadeTimes() {
         if (!this._shdData) return [];
         return Somfy.SHADE_TIMES.filter(([id, k]) => {
@@ -5158,9 +4865,8 @@ class Somfy {
         }
     }
 
-    // Une fiche rechargée sur elle-même (après une fenêtre, un enregistrement) garde son onglet et
-    // son défilement ; ouverte depuis la liste ou au rechargement de la page, elle reprend l'onglet
-    // mémorisé pour cet élément (cf. bindGenTabs), sinon Général.
+    // A record reloaded onto itself (after a window, a save) keeps its tab and scroll; opened from the
+    // list or on page reload, it takes the tab remembered for this item (bindGenTabs), otherwise General.
     _keepView(pageId, spanId, id, tabs) {
         const page = get(pageId), same = id !== undefined && page && page.style.display !== 'none' && get(spanId).innerText === String(id);
         const tab = same ? tabs.current() : 0, y = window.scrollY;
@@ -5170,7 +4876,7 @@ class Somfy {
     }
 
     // =====================================================================
-    // SECTION : FICHE ÉQUIPEMENT (même gabarit que la fiche groupe)
+    // SECTION: DEVICE RECORD (same template as the group record)
     // =====================================================================
     _bindShadePage() {
         if (this._shdTabs) return;
@@ -5215,8 +4921,8 @@ class Somfy {
         this._dirtyBar(this._shdSaveBar, diffs);
         this.renderShadeHero();
     }
-    // Régler à la main ce qu'une étape de mise en service règle vaut cette étape : elle passe « faite »
-    // dans la tuile tout de suite, et le masque part avec l'enregistrement (cf. saveShade).
+    // Setting by hand what a commissioning step sets counts as that step: it shows 'done' in the tile
+    // at once, and the mask goes with the save (see saveShade).
     static STEP_OF_FIELD = { flipCommands: 'dir', upTime: 'cal', downTime: 'cal', tiltTimeUp: 'tilt', tiltTimeDown: 'tilt',
         flipPosition: 'opts', sunSensor: 'opts', repeats: 'opts', ledFeedback: 'opts', simMy: 'opts' };
     previewSetupSteps(now, times) {
@@ -5250,11 +4956,11 @@ class Somfy {
         const room = g('selShadeRoom').selectedOptions[0]?.text || tr('NO_ROOM');
         const type = g('selShadeType').selectedOptions[0]?.text || '';
         const proto = parseInt(g('selShadeProto').value, 10), protoTxt = g('selShadeProto').selectedOptions[0]?.text || '';
-        // Le type est le titre : le nom figure déjà dans l'en-tête mobile et le fil d'Ariane.
+        // The type is the title: the name already appears in the mobile header and the breadcrumb.
         g('somfyHeaderTitle').textContent = isNew ? tr('DEVICE_CREATE_TITLE') : type || name || tr('DEVICE_EDIT_TITLE');
         g('somfyHeaderDesc').textContent = isNew ? tr('DEVICE_CREATE_DESC') : room;
         g('shdChipRoom').textContent = room;
-        // Les relais IO n'ont ni longueur de trame ni adresse radio utile à afficher.
+        // IO relays have neither a frame length nor a radio address worth showing.
         g('shdChipRadio').textContent = proto >= 8 ? protoTxt : `${protoTxt} · ${g('selShadeBitLength').value} bits · ID ${g('fldShadeAddress').value}`;
     }
     renderShadeHeroState(shade) {
@@ -5264,7 +4970,8 @@ class Somfy {
         const tilt = shade?.tiltType > 0 ? `<span title="${tr('SETUP_T_TILT')}">${shade.tiltPosition} %</span>` : '';
         el.innerHTML = pos && tilt ? `${pos}<i class="ed-state-sep"></i>${tilt}` : pos || tilt;
     }
-    // Même relecture que refreshGroupRollingCode : l'état diffusé ne porte pas le compteur.
+    // Each frame advances the rolling counter, which the socket does not broadcast (that would allow
+    // forging a frame): re-read the item, debounced, and only while its record is shown.
     refreshRollingCode(kind, id) {
         const S = kind === 'shade' ? 'Shade' : 'Group', page = get('somfy' + S), span = get(`span${S}Id`);
         if (!page || page.style.display === 'none' || span.innerText !== String(id)) return;
@@ -5292,16 +4999,15 @@ class Somfy {
             });
         });
     }
-    // Point d'entrée réel d'ouverture d'un équipement (nouveau ou existant) : garde contre la perte de
-    // modifications non enregistrées si un autre équipement/groupe/planning était en cours d'édition
-    // (ex: clic sur un autre équipement de la liste sans avoir enregistré le premier).
-    // Le retour lumineux par équipement/groupe n'a de sens que si une LED est câblée : sans broche
-    // configurée, l'interrupteur promettrait un effet qui ne se produirait jamais. window.__ledPin
-    // vient de /loginContext, disponible avant toute ouverture de modale.
+    // Per-device LED feedback only makes sense if an LED is wired: without a pin the switch would
+    // promise an effect that never happens. window.__ledPin comes from /loginContext, available before
+    // any modal opens.
     applyLedFeedbackVisibility() {
         const has = typeof window.__ledPin === 'number' && window.__ledPin >= 0;
         document.querySelectorAll('.ledFeedbackRow').forEach(el => { el.style.display = has ? '' : 'none'; });
     }
+    // Entry point for opening a device (new or existing): guards against losing the unsaved changes
+    // of another item being edited.
     openEditShade(shadeId, opts) {
         if (shadeId !== undefined && currentLeafId !== 'divSomfyMotors') return activateGrpid('divSomfyMotors', { editor: shadeId, tab: (opts && opts.tab) || '' });
         confirmDiscardChanges(() => this._openEditShade(shadeId, opts));
@@ -5320,7 +5026,7 @@ class Somfy {
         const restore = this._keepView('somfyShade', 'spanShadeId', shadeId, this._shdTabs);
         this.applyLedFeedbackVisibility();
 
-        // Une programmation cible un shadeId existant : impossible tant que l'équipement n'est pas créé.
+        // A schedule targets an existing shadeId: impossible until the device is created.
         s('divScheduleSectionShade', isNew ? 'none' : 'flex');
 
         s('divshowSomfyButtons', 'flex');
@@ -5340,8 +5046,7 @@ class Somfy {
             }
             if (!isNew) {
                 this.setLinkedRemotesList(shade);
-                // Programmations rattachées à cet équipement (badges, bloc Options) : on recharge la
-                // liste à chaque ouverture pour rester à jour même si elle a changé ailleurs.
+                // Schedules attached to this device: reload the list on each opening, it may have changed elsewhere.
                 this.updateScheduleList(() => { this.renderScheduleBadges('divShadeScheduleBadges', 'shade', shadeId); this.renderShadeSummary(shade); });
             }
             if (typeof shadeSetup !== 'undefined') shadeSetup.renderEditPanel(isNew ? null : shade);
@@ -5351,18 +5056,16 @@ class Somfy {
 
             g('spanShadeId').innerText = isNew ? '*' : shadeId;
             this.edTiltMode(false);
-            // Créer passe par l'assistant ; une fiche vierge reste joignable par l'URL (cf. .ed-new).
+            // Creating goes through the wizard; a blank record stays reachable by URL (see .ed-new).
             g('somfyShade').classList.toggle('ed-new', isNew);
 
-            // Temps morts et ordre des lames n'ont pas de champ : leurs tâches de mise en service les règlent.
+            // Dead times and slat order have no field: their commissioning tasks set them.
             shade.dashShow = isNew || !this.dashHidden('shade', shadeId);
             ui.toElement(g('somfyShade'), shade);
             if (g('selShadeBitLength')) g('somfyShade').setAttribute('data-bitlength', g('selShadeBitLength').value);
-            // data-proto ne vit que posé par onShadeProtoChanged (événement change du select) : sans ce
-            // rappel explicite, ui.toElement() ci-dessus remplit bien selShadeProto mais laisse
-            // l'attribut à la valeur de l'édition précédente si le nouveau formulaire ne déclenche pas
-            // de change (ex: nouvel équipement par défaut sur RTS après avoir quitté un équipement en
-            // IO-relay sans enregistrer) -- divGPIOControl restait alors affiché à tort.
+            // data-proto is only set by onShadeProtoChanged (select change event): ui.toElement() above fills
+            // selShadeProto but fires no change, so without this call the attribute kept the previous record's
+            // value (e.g. new RTS device after leaving an IO-relay one unsaved) and divGPIOControl stayed visible.
             this.onShadeProtoChanged(g('selShadeProto'));
             this.onShadeTypeChanged(g('selShadeType'));
             this._shdData = shade;
@@ -5386,14 +5089,14 @@ class Somfy {
             this.showEditShade(true);
             restore();
             routeSetEditor('divSomfyMotors', isNew ? 'new' : shadeId, { label: isNew ? tr('DEVICE_CREATE_TITLE') : shade.name });
-            // Ne commence à suivre les modifications qu'une fois le formulaire rempli avec les
-            // valeurs actuelles, pour ne pas marquer "modifié" ce remplissage programmatique.
+            // Start tracking changes only once the form holds the current values, so this programmatic fill
+            // is not marked as modified.
             watchDirty(g('somfyShade'));
             this.updateShadeDirty();
         });
     }
-    // Doublé côté firmware (code -14) : ce contrôle n'existe que pour NOMMER le conflit. Domaine =
-    // adresses propres des équipements et des groupes, pas les linkedRemotes (écoutées, pas émises).
+    // Duplicated in the firmware (code -14): this check only exists to NAME the conflict. Domain = own
+    // addresses of devices and groups, not linkedRemotes (listened to, not sent).
     remoteAddressOwner(address, exceptShadeId, exceptGroupId) {
         const addr = Number(address);
         if (!addr) return null;
@@ -5402,22 +5105,21 @@ class Somfy {
         const group = (this.groups || []).find(g => g.groupId !== exceptGroupId && Number(g.remoteAddress) === addr);
         return group ? { name: group.name, isGroup: true } : null;
     }
-    // then : appelé après un enregistrement réussi, à la place de la réouverture de la fiche
-    // (cf. shadeSetup.fromEdit, qui enregistre la fiche modifiée avant de lancer une tâche).
+    // then: called after a successful save instead of reopening the record (see shadeSetup.fromEdit,
+    // which saves the edited record before starting a task).
     saveShade(then) {
         const g = get,
         sId = parseInt(g('spanShadeId').innerText, 10),
         obj = ui.fromElement(g('somfyShade'));
 
-        // Temps morts et ordre des lames ne partent pas d'ici : absents de la requête, ils restent
-        // tels que leurs tâches les ont enregistrés.
-        // Champ de durée d'impulsion vidé : ui.fromElement remonte alors `null`, que le firmware
-        // ramènerait à sa borne basse (50 ms) -- une impulsion trop courte pour bien des relais,
-        // substituée en silence. On retire plutôt la clé : absente d'une requête, elle laisse la
-        // valeur enregistrée inchangée, comme tout le reste de fromJSON.
+        // Dead times and slat order are not sent from here: absent from the request, they stay as their
+        // tasks saved them.
+        // Emptied pulse duration field: ui.fromElement returns `null`, which the firmware would clamp to its
+        // lower bound (50 ms), too short for many relays and substituted silently. Drop the key instead:
+        // absent from a request, it leaves the stored value unchanged, like the rest of fromJSON.
         if (obj.pulseTime === null || obj.pulseTime === '' || isNaN(obj.pulseTime)) delete obj.pulseTime;
         if (this._shdData && typeof this._shdSteps === 'number' && this._shdSteps !== (this._shdData.setupSteps || 0)) obj.setupSteps = this._shdSteps;
-        // Seuls les temps modifiés partent : les autres restent tels que l'assistant les a mesurés.
+        // Only modified times are sent: the others stay as the wizard measured them.
         const times = this.changedShadeTimes();
         for (const { el, k } of times) {
             const v = parseFloat(el.value);
@@ -5428,8 +5130,8 @@ class Somfy {
         if (!obj.name || obj.name.length > 20) return ui.fieldError('fldShadeName', tr('ERR_DEVICE_NAME_INVALID'));
         if (isNaN(obj.remoteAddress) || obj.remoteAddress < 1 || obj.remoteAddress > 16777215)
             return ui.fieldError('fldShadeAddress', tr('ERR_REMOTE_ADDRESS_INVALID'));
-        // sId vaut NaN sur une création : rien n'est écarté du balayage, c'est voulu. Le nom part
-        // dans un innerHTML.
+        // sId is NaN on creation: nothing is excluded from the scan, on purpose. The name goes into an
+        // innerHTML, hence escHtml.
         const addrOwner = this.remoteAddressOwner(obj.remoteAddress, sId, 255);
         if (addrOwner) return ui.fieldError('fldShadeAddress', tr(addrOwner.isGroup ? 'ERR_REMOTE_ADDRESS_USED_GROUP' : 'ERR_REMOTE_ADDRESS_USED_DEVICE').replace('{name}', escHtml(addrOwner.name)));
         if (obj.proto === 8 || obj.proto === 9) {
@@ -5555,7 +5257,7 @@ class Somfy {
     }
 
     // =========================================================================
-    // SECTION : GESTION DES GROUPES (GROUPS)
+    // SECTION: GROUPS
     // =========================================================================
 
     setGroupsList(groups) {
@@ -5609,8 +5311,8 @@ class Somfy {
         this.syncGroupMovement();
         this._syncScheduleIndicators();
     }
-    // Carte de groupe : même barre que les équipements, sans icône. En mode compact (.dash-compact-groups),
-    // une seule ligne : nom et résumé à gauche, ▲ my ▼ à droite (cf. overlays.css, .gcard).
+    // Group card: same bar as the devices, without icon. In compact mode (.dash-compact-groups) a single
+    // row: name and summary on the left, up/my/down on the right (.gcard).
     dashGroupHtml(group, visible, summary, sunOn) {
         const id = group.groupId, members = group.linkedShades || [];
         const chev = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d === 'up' ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg>`;
@@ -5640,8 +5342,7 @@ class Somfy {
         let flags = document.querySelectorAll(`:is(.button-sunflag, .cc-sunb)[data-groupid="${state.groupId}"]`);
         for (let i = 0; i < flags.length; i++) {
             flags[i].style.display = state.sunSensor ? '' : 'none';
-            // SunFlag = 0x01 (Sunny = 0x20 est l'état du capteur, pas celui du mode soleil) :
-            // setGroupsList lit bien 0x01, seul ce rafraîchissement live lisait le mauvais bit.
+            // SunFlag = 0x01 (Sunny = 0x20 is the sensor state, not the sun mode).
             flags[i].setAttribute('data-on', (state.flags & 0x01) === 0x01 ? 'true' : 'false');
         }
     }
@@ -5665,17 +5366,17 @@ class Somfy {
     }
 
     // =====================================================================
-    // SECTION : FICHE GROUPE (gabarit de Général : onglets, barre d'enregistrement)
+    // SECTION: GROUP RECORD (General template: tabs, save bar)
     // =====================================================================
     _bindGroupPage() {
         if (this._grpTabs) return;
         const page = get('somfyGroup');
         this._grpTabs = bindGenTabs({ tabs: 'grpTabs', panels: 'grpPanels', pager: 'grpPager', prev: 'btnGrpPrev', next: 'btnGrpNext', route: 'divSomfyGroups', editor: true });
-        // Après _markDirty (watchDirty), comme Général : différé d'un tour.
+        // After _markDirty (watchDirty), as in General: deferred one tick.
         ['input', 'change'].forEach(evt => page.addEventListener(evt, () => setTimeout(() => this.updateGroupDirty(), 0)));
         this._grpSaveBar = new SaveBar(page, { onSave: () => this.saveGroup(), onRevert: () => this.revertGroup() });
     }
-    // Le code tournant n'entre pas dans la barre : il s'applique à part, après confirmation.
+    // The rolling code is not in the bar: it is applied separately, after confirmation.
     updateGroupDirty() {
         const page = get('somfyGroup');
         if (!this._grpSaveBar || !this._grpLoaded || page.style.display === 'none') return;
@@ -5696,8 +5397,6 @@ class Somfy {
         g('grpChipRoom').textContent = room;
         g('grpChipRadio').textContent = `${this.frameProtoLabel(parseInt(g('selGroupProto').value, 10))} · ${g('selGroupBitLength').value} bits · ID ${g('fldGroupAddress').value}`;
     }
-    // Chaque trame du groupe avance son compteur. Le socket ne le diffuse pas (c'est ce qui permet
-    // de forger une trame) : on relit le groupe, regroupé, et seulement si sa fiche est affichée.
     openEditGroup(groupId, opts) {
         if (groupId !== undefined && currentLeafId !== 'divSomfyGroups') return activateGrpid('divSomfyGroups', { editor: groupId, tab: (opts && opts.tab) || '' });
         confirmDiscardChanges(() => this._openEditGroup(groupId, opts));
@@ -5718,8 +5417,8 @@ class Somfy {
                 routeSetEditor('divSomfyGroups', null, { replace: true });
                 return (opts && opts.silentError) ? undefined : ui.serviceError(err);
             }
-            // Créer passe par l'assistant ; une fiche vierge reste joignable par l'URL : sans groupe
-            // enregistré, rien à appairer ni à planifier (cf. .ed-new).
+            // Creating goes through the wizard; a blank record stays reachable by URL: with no saved group
+            // there is nothing to pair or schedule (see .ed-new).
             if (isNew) Object.assign(group, { name: '', flipCommands: false, shades: [], linkedShades: [] });
             page.classList.toggle('ed-new', isNew);
             g('spanGroupId').innerText = isNew ? '*' : groupId;
@@ -5752,7 +5451,7 @@ class Somfy {
         if (!obj.name || obj.name.length > 20) return ui.fieldError('fldGroupName', tr('ERR_DEVICE_NAME_INVALID'));
         if (isNaN(obj.remoteAddress) || obj.remoteAddress < 1 || obj.remoteAddress > 16777215)
             return ui.fieldError('fldGroupAddress', tr('ERR_REMOTE_ADDRESS_INVALID'));
-        // groupId vaut NaN sur une création, même exclusion que saveShade.
+        // groupId is NaN on creation: same exclusion as saveShade.
         const addrOwner = this.remoteAddressOwner(obj.remoteAddress, 255, groupId);
         if (addrOwner) return ui.fieldError('fldGroupAddress', tr(addrOwner.isGroup ? 'ERR_REMOTE_ADDRESS_USED_GROUP' : 'ERR_REMOTE_ADDRESS_USED_DEVICE').replace('{name}', escHtml(addrOwner.name)));
         if (!isNew) obj.groupId = groupId;
@@ -5819,9 +5518,9 @@ class Somfy {
         let obj = { groupId: groupId, command: command };
         if (typeof repeat === 'number') obj.repeat = parseInt(repeat);
         if (typeof stepSize === 'number') obj.stepSize = parseInt(stepSize);
-        // Même patron que sendCommandRepeat() : `obj` (repeat/stepSize compris) part en corps JSON,
-        // URL sans query string -- WebRadioCommands::handleRepeatCommand ne lit "repeat" que dans la
-        // query string OU dans le corps JSON, jamais les deux à la fois.
+        // Same pattern as sendCommandRepeat(): `obj` (repeat/stepSize included) goes in the JSON body, the
+        // URL has no query string: WebRadioCommands::handleRepeatCommand reads "repeat" from the query
+        // string OR the JSON body, never both.
         this._cmd('/repeatCommand', obj, cb);
     }
     sendGroupCommand(groupId, command, repeat, cb, stepSize) {
@@ -5834,13 +5533,13 @@ class Somfy {
 
 
     // =========================================================================
-    // SECTION : GESTION DES RÉPÉTEURS (REPEATERS)
+    // SECTION: REPEATERS
     // =========================================================================
 
 
-    // `repeaters` et `repeaterNames` au même rang, dans /controller comme dans les réponses des
-    // routes. La dernière trame et le signal de chaque répéteur sont ceux vus par ce navigateur
-    // depuis l'ouverture de la page (cf. _onRepeaterFrame).
+    // `repeaters` and `repeaterNames` at the same level, in /controller as in the route responses. Each
+    // repeater's last frame and signal are those seen by this browser since the page opened
+    // (_onRepeaterFrame).
     setRepeaterList(data) {
         const list = data && Array.isArray(data.repeaters) ? data.repeaters : [];
         const names = data && Array.isArray(data.repeaterNames) ? data.repeaterNames : [];
@@ -5850,7 +5549,7 @@ class Somfy {
         this._renderRepeaters();
         if (typeof shadeSetup !== 'undefined' && shadeSetup.editShade) shadeSetup.renderRemoteTiles(shadeSetup.editShade);
     }
-    // Interrupteur « Répéter » d'une télécommande liée (fiche) : son adresse est connue, pas de capture.
+    // 'Repeat' switch of a linked remote (record): its address is known, no capture needed.
     setRemoteRepeated(address, on, cb) {
         const done = (err, data) => {
             if (err) ui.serviceError(err);
@@ -5886,7 +5585,7 @@ class Somfy {
             <button type="button" class="gen-btn gen-btn-danger" onclick="somfy.unlinkRepeater('${address}');">${tr('BT_UNREPEAT')}</button>
         </div>`;
     }
-    // Pages Déclencheurs et Répéteur : tuile d'ajout, titre de la colonne, jauge des places.
+    // Triggers and Repeater pages: add tile, column title, capacity gauge.
     _rxAddTileHtml(onclick, label, desc, full) {
         return `<button type="button" class="cfg-tile cfg-tile-add" onclick="${onclick};"${full ? ' disabled' : ''}><svg><use href="#svg-add"></use></svg><span>${tr(label)}</span><small>${tr(desc)}</small></button>`;
     }
@@ -5905,7 +5604,7 @@ class Somfy {
                 <svg class="rx-pen"><use href="#svg-edit"></use></svg>
             </div>`;
     }
-    // Un appui ou une trame redessine toute la liste : le nom en cours de saisie doit y survivre.
+    // A press or a frame redraws the whole list: the name being typed must survive it.
     _rxKeepFocus(box) {
         const act = box.contains(document.activeElement) ? document.activeElement : null;
         if (!act || !act.dataset.address) return () => {};
@@ -5933,8 +5632,8 @@ class Somfy {
     _frameFactsHtml(frame) {
         return `<div class="setup-facts"><span>${this.frameProtoLabel(frame.proto)}</span><span>${tr('SETUP_FACT_BITS').replace('{n}', frame.bits)}</span><span>${tr('SETUP_FACT_ADDR').replace('{addr}', frame.address)}</span><span>${frame.rssi} dBm</span></div>`;
     }
-    // Fenêtres de liaison des pages Déclencheurs et Répéteur : même coque (genmod-), même écoute de
-    // SETUP_LISTEN_MS avec compte à rebours ; seuls les textes et l'issue diffèrent.
+    // Link windows of the Triggers and Repeater pages: same shell (genmod-), same SETUP_LISTEN_MS
+    // listening with a countdown; only the texts and the outcome differ.
     _rxLinkWin(id, o) {
         const div = document.createElement('div');
         const warn = o.warnKey ? `<p class="rx-link-warn"><svg><use href="#svg-warning"></use></svg><span>${tr(o.warnKey)}</span></p>` : '';
@@ -5992,7 +5691,7 @@ class Somfy {
     _rxBtn(key, attr, primary) {
         return `<button type="button" class="gen-btn${primary ? ' gen-btn-primary' : ''}" ${attr}>${tr(key)}</button>`;
     }
-    // Pas d'étape de nom ici : le firmware répète dès l'enregistrement.
+    // No naming step here: the firmware repeats as soon as it is saved.
     linkRepeatRemote() {
         const list = this.repeaters || [], max = this.maxRepeaters || 7;
         if (list.length >= max) {
@@ -6062,23 +5761,23 @@ class Somfy {
     }
 
     // =========================================================================
-    // SECTION : TÉLÉCOMMANDES ÉCOUTÉES (LISTENERS)
+    // SECTION: LISTENED REMOTES (LISTENERS)
     // =========================================================================
-    // Télécommandes appairées à aucun équipement, dont les appuis sont relayés à Home Assistant
-    // (entité `event` via MQTT). Même langage visuel que les répéteurs ; la carte s'ouvre au clic
-    // pour renommer, puisque le nom est ce qui apparaît dans Home Assistant.
+    // Remotes paired with no device, whose presses are relayed to Home Assistant (`event` entity via
+    // MQTT). Same visual language as the repeaters; the name is editable in place, since it is what
+    // appears in Home Assistant.
 
     setListenerList(listeners) {
         this.listeners = Array.isArray(listeners) ? listeners : [];
-        // Instant du dernier appui côté navigateur : le firmware donne un âge en secondes, figé à
-        // la lecture. Le convertir en heure permet de l'afficher sans minuterie de rafraîchissement.
+        // Time of the last press, browser side: the firmware gives an age in seconds, frozen at read time.
+        // Converted to a time, it can be shown without a refresh timer.
         this.listeners.forEach(l => {
             if (l.lastRxAt === undefined) l.lastRxAt = (typeof l.lastRxAgo === 'number' && l.lastRxAgo >= 0) ? Date.now() - l.lastRxAgo * 1000 : null;
         });
         this._renderListeners();
     }
-    // Toute la liste est redessinée à chaque appui (14 tuiles au plus) : le cadre « dernier appui »
-    // doit quitter la tuile précédente. Un nom en cours de saisie survit au redessin.
+    // The whole list is redrawn on each press (14 tiles at most): the 'last press' frame must leave the
+    // previous tile. A name being typed survives the redraw.
     _renderListeners() {
         const list = this.listeners, box = get('divListenList');
         const recent = list.reduce((a, l) => (l.lastRxAt && (!a || l.lastRxAt > a.lastRxAt)) ? l : a, null);
@@ -6109,8 +5808,8 @@ class Somfy {
             <button type="button" class="gen-btn gen-btn-danger" onclick="somfy.unlinkListenRemote('${addr}');">${tr('BT_UNLISTEN')}</button>
         </div>`;
     }
-    // Évènement WebSocket `listenerEvent` (SomfyShadeController::processListenerFrame) : un appui
-    // retenu, déjà dédoublonné par le firmware. Le compteur d'appuis ne vaut que pour cette page.
+    // WebSocket `listenerEvent` (SomfyShadeController::processListenerFrame): a kept press, already
+    // deduplicated by the firmware.
     procListenerEvent(evt) {
         const l = (this.listeners || []).find(x => Number(x.address) === Number(evt.address));
         if (!l) return;
@@ -6170,8 +5869,8 @@ class Somfy {
             fld.onkeydown = (e) => { if (e.key === 'Enter') save.click(); };
         }
     }
-    // Trame reçue pendant l'écoute. Une trame de l'adresse propre d'un équipement ou d'un groupe ne
-    // peut pas venir d'ici (le boîtier ne s'entend pas émettre) ; le firmware la refuserait (code -14).
+    // Frame received while listening. A frame from a device's or group's own address cannot come from
+    // here (the device does not hear itself transmit); the firmware would refuse it (code -14).
     _handleListenerFrame(frame) {
         const div = get('divLinkListener');
         if (!div || div._llState !== 'listen' || !frame.valid) return;

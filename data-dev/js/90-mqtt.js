@@ -3,18 +3,15 @@
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 class MQTT {
     initialized = false;
-    // Dernier root topic RÉELLEMENT en vigueur côté firmware. Le panneau MQTT n'est peuplé qu'à
-    // l'ouverture du socket et après connexion (cf. 20-shell.js) : revenir sur l'onglet ne le
-    // recharge pas. Tant que tout enregistrement était accepté, le champ affiché ne pouvait pas
-    // diverger de ce qui était stocké ; depuis que le root topic peut être REFUSÉ, il le peut --
-    // et un champ resté vide se lit comme "le vide a été enregistré", ce qu'il n'a pas été.
-    // Cette valeur sert à remettre le champ en accord avec le firmware sur un refus.
+    // Root topic actually stored by the firmware. The panel is only loaded when the socket opens
+    // (20-shell.js), not when the tab is revisited, so a rejected root topic would otherwise stay
+    // on screen as if it had been saved. Used to put the field back in line on a rejection.
     storedRootTopic = '';
     init() {
         this.initialized = true;
         const page = get('divMQTT');
         bindGenSections(page);
-        // Différé d'un tour : _markDirty (watchDirty) passe après cet écouteur.
+        // Deferred one tick: _markDirty (watchDirty) runs after this listener.
         ['input', 'change'].forEach(evt => page.addEventListener(evt, () => setTimeout(() => this.updateDirtyCount(), 0)));
         this._saveBar = new SaveBar(page, { onSave: () => this.connectMQTT(), onRevert: () => this.revertPage() });
     }
@@ -32,16 +29,15 @@ class MQTT {
             }
         });
     }
-    // Remet à l'écran l'état enregistré : au chargement, après un enregistrement et sur « Annuler ».
+    // Shows the saved state: on load, after a save and on Cancel.
     _applySettings() {
         const s = this._settings;
         ui.toElement(get('divMQTT'), { mqtt: s });
-        // Le serveur ne renvoie jamais le mot de passe existant, seulement s'il est défini :
-        // masque factice si déjà configuré, jamais de pré-remplissage avec le vrai secret.
+        // The server never returns the password, only whether one is set: show a dummy mask.
         resetSecretField(get('fldMqttPassword'), s.hasPassword);
         this._render();
     }
-    // Tête d'état et aperçus suivent la saisie, avant tout enregistrement.
+    // Hero and topic previews follow the input before anything is saved.
     _render() {
         const on = get('cbMqttEnabled').checked, disco = get('cbPubDisco').checked;
         const root = get('fldMqttTopic').value.trim() || '…';
@@ -103,7 +99,7 @@ class MQTT {
     connectMQTT() {
         const d = get('divMQTT');
         let obj = ui.fromElement(d);
-        // Chaîne vide si le masque factice n'a jamais été effacé (= mot de passe non modifié).
+        // Empty string if the dummy mask was never cleared (password unchanged).
         obj.mqtt.password = secretValue(get('fldMqttPassword'));
 
         if (obj.mqtt.enabled && (typeof obj.mqtt.hostname !== 'string' || obj.mqtt.hostname.length === 0)) {
@@ -113,11 +109,8 @@ class MQTT {
             return ui.fieldError('fldMqttHost', tr('ERR_HOSTNAME_MAX_LENGTH_64'));
         }
 
-        // Plage TCP valide 1-65535. Le champ HTML est en type="text" (pas type="number"), rien
-        // n'empêche donc de saisir une valeur hors plage ; côté firmware, MQTTSettings::port est un
-        // uint16_t (ConfigSettings.h) qui tronque silencieusement toute valeur > 65535 plutôt que de
-        // la rejeter -- sans ce garde-fou, un port mal saisi était accepté ici puis enregistré sous
-        // une tout autre valeur, sans le moindre avertissement.
+        // The field is type="text" and the firmware stores the port as a uint16_t, which silently
+        // truncates anything above 65535 instead of rejecting it.
         if (isNaN(obj.mqtt.port) || obj.mqtt.port < 1 || obj.mqtt.port > 65535) {
             return ui.fieldError('fldMqttPort', tr('ERR_MQTT_PORT_HINT'));
         }
@@ -134,22 +127,14 @@ class MQTT {
             return ui.fieldError('fldMqttTopic', tr('ERR_ROOT_TOPIC_MAX_LENGTH_64'));
         }
 
-        // Ce préfixe est la seule chose qui délimite l'espace réservé à
-        // ce module sur le courtier : vide, ou porteur d'un joker, les topics de commande
-        // (shades/+/target/set) deviennent accessibles à n'importe quel autre client du courtier.
-        // Le firmware refuse désormais la charge utile dans ce cas (MQTTSettings::fromJSON, qui
-        // fait échouer /connectmqtt en 400) -- contrôlé ici pour expliquer POURQUOI dans la langue
-        // de l'utilisateur, plutôt que de lui renvoyer une erreur de service opaque. Vérifié même
-        // lorsque MQTT est désactivé : le réglage est enregistré dans les deux cas.
+        // An empty or wildcard root topic would expose the command topics (shades/+/target/set) to
+        // any broker client. The firmware rejects it with a 400 (MQTTSettings::fromJSON); checked
+        // here to explain why. Checked even when MQTT is disabled: the setting is saved either way.
         if (typeof obj.mqtt.rootTopic !== 'string' || obj.mqtt.rootTopic.trim().length === 0
             || /[+#]/.test(obj.mqtt.rootTopic) || /^[\/$]/.test(obj.mqtt.rootTopic)) {
             ui.errorMessage(tr('ERR_ROOT_TOPIC_INVALID'), tr('ERR_ROOT_TOPIC_HINT'));
-            // Le champ est remis sur la valeur en vigueur côté firmware, et non laissé sur la
-            // saisie refusée : rien ne rechargera ce panneau avant la prochaine ouverture du
-            // socket, la valeur refusée y resterait donc affichée -- y compris après avoir quitté
-            // la page et y être revenu. Vidé, le champ se lit comme un root topic vide ENREGISTRÉ,
-            // alors que l'enregistrement n'a pas eu lieu. Sélectionné plutôt que simplement
-            // affiché, pour que la correction reste immédiate.
+            // Restore the stored value: nothing reloads this panel before the next socket open, so
+            // the rejected value would stay on screen and read as saved.
             const fld = get('fldMqttTopic');
             fld.value = this.storedRootTopic;
             fld.focus();
@@ -157,7 +142,6 @@ class MQTT {
             return;
         }
 
-        // Si toutes les validations passent, on enregistre
         putJSONSync('/connectmqtt', obj.mqtt, (err, response) => {
             if (err) {
                 ui.serviceError(err);
@@ -165,8 +149,7 @@ class MQTT {
             } else {
                 ui.toast(tr('MSG_SAVE_SUCCESS'));
                 logger.debug('MQTT settings saved:', response);
-                // Le firmware renvoie les réglages tels qu'il vient de les enregistrer : c'est la
-                // seule valeur qui fasse foi pour un refus ultérieur.
+                // The response is the settings as stored: the only reference for a later rejection.
                 if (response && typeof response.rootTopic === 'string') this.storedRootTopic = response.rootTopic;
                 if (response && typeof response.hostname === 'string') this._settings = response;
                 this._applySettings();
