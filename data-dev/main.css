@@ -674,13 +674,16 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
 }
 .nav-section + .nav-section { margin-top: 4px; }
 body.fw-update .sub-nav-item[data-grpid="divFirmware"]::after {
-    content: "";
+    content: attr(data-upd);
     flex: none;
-    width: 8px;
-    height: 8px;
     margin-left: auto;
+    padding: 1px 8px;
     border-radius: var(--radius-full);
-    background: var(--color-danger);
+    background: var(--color-accent);
+    color: var(--color-text-on-accent);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
 }
 .sidebar-footer {
     flex-shrink: 0;
@@ -4563,7 +4566,7 @@ body.fw-update .set-fw-idle {
 }
 body.fw-update .set-fw-new {
     display: block;
-    color: var(--color-danger);
+    color: var(--accent);
     font-weight: 700;
 }
 .set-state-text {
@@ -4816,7 +4819,6 @@ body.fw-update .set-fw-new {
     .mobile-nav .mobile-menu-btn.is-active:focus {
         color: var(--accent);
     }
-    /* Mise à jour disponible : un point sur l'engrenage, comme avant l'interface A2. */
     body.fw-update .mobile-nav-settings::after {
         content: "";
         position: absolute;
@@ -4826,7 +4828,7 @@ body.fw-update .set-fw-new {
         height: 9px;
         border-radius: var(--radius-full);
         border: 2px solid var(--bg);
-        background: var(--color-danger);
+        background: var(--accent);
     }
     body.onboarding-active .mobile-nav {
         visibility: hidden;

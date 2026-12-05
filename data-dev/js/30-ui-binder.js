@@ -799,10 +799,9 @@ function showAuthenticatedShellOrWizard() {
 //
 // inert EN PLUS de la classe : filter/pointer-events n'arrêtent que la souris, pas le clavier.
 // Ce que ça rattrape exactement, mesuré plutôt que supposé : les entrées de navigation sont des
-// <a> SANS href, donc déjà hors de l'ordre de tabulation -- la sidebar n'expose en réalité que deux
-// <button>, #btnReboot ("Redémarrer", toujours visible) et #divSidebarUpdate (mise à jour firmware,
-// affiché seulement quand il y en a une). Peu de surface, mais la pire possible : une tabulation
-// puis Entrée redémarrait l'ESP32 en plein assistant.
+// <a> SANS href, donc déjà hors de l'ordre de tabulation -- la sidebar n'expose en réalité qu'un
+// <button>, #btnReboot ("Redémarrer", toujours visible). Peu de surface, mais la pire possible : une
+// tabulation puis Entrée redémarrait l'ESP32 en plein assistant.
 // Et le garde-fou d'activateGrpid() ne couvrait pas ce cas, même en mode automatique : il filtre la
 // NAVIGATION, pas une action directe comme un redémarrage.
 // inert retire l'élément et toute sa descendance de l'ordre de tabulation, de la cible des

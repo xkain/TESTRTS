@@ -603,12 +603,7 @@ class Firmware {
     // et CETTE table de partitions, comparée à la version installée.
     async refreshUpdateBadge(force) {
         const info = this.fwInfo || {};
-        const divsGlobal = document.querySelectorAll('.firmware-message');
         const blk = get('divFwUpd');
-        divsGlobal.forEach(div => {
-            div.classList.remove('procFwStatusshow');
-            div.onclick = null;
-        });
         document.body.classList.remove('fw-update');
         if (blk) {
             this.renderVersion(info.fwVersion?.name);
@@ -628,14 +623,25 @@ class Firmware {
             return this.setUpdateState('error');
         }
         if (!latest) return this.setUpdateState('idle');
-        divsGlobal.forEach(div => {
-            div.classList.add('procFwStatusshow');
-            div.style.cursor = 'pointer';
-            div.onclick = () => { firmware.updateGithub(); };
-            div.innerHTML = `<span>${tr('FW_UPDATE_AVAILABLE')}</span>`;
-        });
+        const name = latest.version.name, msg = tr('FW_BADGE_NEW').replace('%1', name);
+        document.querySelector('.sub-nav-item[data-grpid="divFirmware"]').dataset.upd = name;
+        document.querySelectorAll('.set-fw-new').forEach(e => { e.textContent = msg; });
         document.body.classList.add('fw-update');
         this.setUpdateState('new', latest);
+        if (force || document.body.classList.contains('onboarding-active')) return;
+        let seen = null;
+        try { seen = localStorage.getItem('fwUpdSeen'); } catch (e) { /* stockage refusé */ }
+        if (seen === name) return;
+        const done = t => {
+            t.close();
+            try { localStorage.setItem('fwUpdSeen', name); } catch (e) { /* stockage refusé */ }
+        };
+        ui.toast({
+            id: 'fwUpd', level: 'info', icon: 'svg-download', title: msg,
+            detail: escHtml(`${tr('FIRMWARE_MT_INSTALLED')} ${info.fwVersion?.name || ''}`),
+            actions: [{ label: tr('SETUP_LATER_SHORT'), onClick: done },
+                { label: tr('BT_SEE'), onClick: t => { done(t); activateGrpid('divFirmware'); } }]
+        });
     }
     setUpdateState(state, latest) {
         const blk = get('divFwUpd');
