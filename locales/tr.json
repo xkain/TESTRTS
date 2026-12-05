@@ -1937,7 +1937,7 @@
     "PROMPT_RADIO_MANUAL_TITLE": "Elle girilen pinler kaydedilsin mi?",
     "PROMPT_RADIO_MANUAL_WARNING": "Hatalı GPIO pinleri ESP32'nizin çökmesine ya da sürekli yeniden başlamasına neden olabilir.",
     "PROMPT_RADIO_RESET_TITLE": "Varsayılan ayarlara dönülsün mü?",
-    "PROMPT_RADIO_RESET_MSG": "Radyo ayarları varsayılan değerlere dönecek ve tarama ölçümü silinecek. Hatırlatma: Kaydet'e tıklayana kadar hiçbir şey kaydedilmez.",
+    "PROMPT_RADIO_RESET_MSG": "Radyo ayarları varsayılan değerlere dönecek. Hatırlatma: Kaydet'e tıklayana kadar hiçbir şey kaydedilmez.",
     "PROMPT_UNSAVED_TITLE": "Kaydedilmemiş değişiklikler",
     "PROMPT_UNSAVED_MSG": "Şimdi çıkarsanız değişiklikleriniz kaybolacak.",
     "PROMPT_ACTION_IN_PROGRESS_TITLE": "İşlem sürüyor",

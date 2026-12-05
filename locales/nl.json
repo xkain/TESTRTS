@@ -1937,7 +1937,7 @@
     "PROMPT_RADIO_MANUAL_TITLE": "Handmatig ingevoerde pinnen opslaan?",
     "PROMPT_RADIO_MANUAL_WARNING": "Onjuiste GPIO-pinnen kunnen je ESP32 laten crashen of in een herstartlus brengen.",
     "PROMPT_RADIO_RESET_TITLE": "De standaardinstellingen terugzetten?",
-    "PROMPT_RADIO_RESET_MSG": "De radio-instellingen gaan terug naar de standaardwaarden en de scanmeting wordt gewist. Ter herinnering: er wordt niets opgeslagen zolang je niet op Opslaan hebt geklikt.",
+    "PROMPT_RADIO_RESET_MSG": "De radio-instellingen gaan terug naar de standaardwaarden. Ter herinnering: er wordt niets opgeslagen zolang je niet op Opslaan hebt geklikt.",
     "PROMPT_UNSAVED_TITLE": "Niet-opgeslagen wijzigingen",
     "PROMPT_UNSAVED_MSG": "Als je nu weggaat, gaan je wijzigingen verloren.",
     "PROMPT_ACTION_IN_PROGRESS_TITLE": "Actie bezig",

@@ -20,7 +20,7 @@ class GroupSetup {
     // step 2: linking needs its address. The linking steps reuse openMemory / holdStart /
     // confirmLink from the single-task mode (group sheet).
     open(opts = {}) {
-        if (somfy.groups?.length >= 14) return ui.errorMessage(get('divSomfySettings'), tr('ERR_GROUP_LIMIT_REACHED'));
+        if (somfy.groups?.length >= (somfy.maxGroups ? somfy.maxGroups - 2 : 14)) return ui.errorMessage(get('divSomfySettings'), tr('ERR_GROUP_LIMIT_REACHED'));
         getJSONSync('/getNextGroup', (err, next) => {
             if (err) return ui.serviceError(err);
             this.s = null;

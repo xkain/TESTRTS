@@ -93,40 +93,20 @@ class UIBinder {
                 if (typeof s === 'undefined' || !s) continue;
                 let ndx = s.indexOf('[');
                 if (ndx !== -1) {
-                    ndx = parseInt(s.substring(ndx + 1, s.indexOf(']') - 1), 10);
-                    s = s.substring(0, ndx - 1);
+                    const ord = parseInt(s.substring(ndx + 1, s.indexOf(']')), 10);
+                    s = s.substring(0, ndx);
+                    ndx = ord;
                 }
                 tval = tval[s];
                 if (typeof tval === 'undefined') break;
                 if (ndx >= 0) tval = tval[ndx];
             }
             if (typeof tval !== 'undefined') {
-                if (typeof fld.val === 'function') this.val(tval);
+                if (typeof fld.val === 'function') fld.val(tval);
                 else {
-                    switch (fld.getAttribute('data-fmttype')) {
-                        case 'time':
-                        {
-                            var dt = new Date();
-                            dt.setHours(0, 0, 0);
-                            dt.addMinutes(tval);
-                            tval = dt.fmt(fld.getAttribute('data-fmtmask'), fld.getAttribute('data-fmtempty') || '');
-                        }
-                        break;
-                        case 'date':
-                        case 'datetime':
-                        {
-                            let dt = new Date(tval);
-                            tval = dt.fmt(fld.getAttribute('data-fmtmask'), fld.getAttribute('data-fmtempty') || '');
-                        }
-                        break;
-                        case 'number':
-                            if (typeof tval !== 'number') tval = parseFloat(tval);
-                            tval = tval.fmt(fld.getAttribute('data-fmtmask'), fld.getAttribute('data-fmtempty') || '');
-                        break;
-                        case 'duration':
-                            // ui.formatDuration does not exist: write it before using data-fmttype="duration".
-                            tval = ui.formatDuration(tval, fld.getAttribute('data-fmtmask'));
-                            break;
+                    if (fld.getAttribute('data-fmttype') === 'number') {
+                        if (typeof tval !== 'number') tval = parseFloat(tval);
+                        tval = tval.fmt(fld.getAttribute('data-fmtmask'), fld.getAttribute('data-fmtempty') || '');
                     }
                     this.setValue(fld, tval);
                 }
@@ -136,7 +116,7 @@ class UIBinder {
     fromElement(el, obj, arrayRef) {
         if (typeof arrayRef === 'undefined' || arrayRef === null) arrayRef = [];
         if (typeof obj === 'undefined' || obj === null) obj = {};
-        if (typeof el.getAttribute('data-bind') !== 'undefined') this._bindValue(obj, el, this.getValue(el), arrayRef);
+        if (el.hasAttribute('data-bind')) this._bindValue(obj, el, this.getValue(el), arrayRef);
         let flds = el.querySelectorAll('*[data-bind]');
         flds.forEach((fld) => {
             if (!makeBool(fld.getAttribute('data-setonly')))
@@ -225,32 +205,6 @@ class UIBinder {
             case 'decimal':
             case 'number':
                 return this.parseNumber(val);
-            case 'date':
-                if (typeof val === 'string') return new Date(val);
-                else if (typeof val === 'number') return new Date(val);
-                else if (typeof val.getMonth === 'function') return val;
-                return undefined;
-            case 'time':
-                var dt = new Date();
-                if (typeof val === 'number') {
-                    dt.setHours(0, 0, 0);
-                    dt.addMinutes(val);
-                    return dt;
-                }
-                else if (typeof val === 'string' && val.indexOf(':') !== -1) {
-                    var n = val.lastIndexOf(':');
-                    var min = this.parseNumber(val.substring(n));
-                    var nsp = val.substring(0, n).lastIndexOf(' ') + 1;
-                    var hrs = this.parseNumber(val.substring(nsp, n));
-                    dt.setHours(0, 0, 0);
-                    if (hrs <= 12 && val.substring(n).indexOf('p')) hrs += 12;
-                    dt.addMinutes(hrs * 60 + min);
-                    return dt;
-                }
-                break;
-            case 'duration':
-                if (typeof val === 'number') return val;
-                return Math.floor(this.parseNumber(val));
             default:
                 return val;
         }
@@ -331,8 +285,8 @@ class UIBinder {
             if (typeof err.desc === 'string') {
                 msg = typeof err.desc !== 'undefined' ? err.desc : err.message;
                 if (typeof err.code === 'number') {
-                    let e = errors.find(x => x.code === err.code) || { code: err.code, desc: 'Unspecified error' };
-                    msg = e.desc;
+                    const e = errors.find(x => x.code === err.code);
+                    if (e) msg = e.desc;
                 }
             }
         }
@@ -673,10 +627,6 @@ class UIBinder {
     setFocus(target, activate = true, color = null) {
         let el = (typeof target === 'string') ? document.getElementById(target) : target;
         if (!el) return;
-        if (el.tagName === 'BUTTON' && el.classList.contains('unibutton')) {
-            el = el.closest('.uniblocCol') || el;
-        }
-
         if (activate) {
             if (color) el.style.setProperty('--pulse-color', color);
             el.classList.add('ui-pulse');
@@ -713,13 +663,7 @@ class UIBinder {
                 digits[index + 1].focus();
             }
             const pin = digits.map(d => d.value).join('');
-            if (pin.length === 4) {
-                if (typeof security !== 'undefined') {
-                    security.login();
-                } else if (typeof general !== 'undefined' && typeof general.login === 'function') {
-                    general.login();
-                }
-            }
+            if (pin.length === 4) security.login();
         }, 20);
     }
     pinDigitFocus(evt) {
@@ -727,9 +671,7 @@ class UIBinder {
     }
     isConfigOpen() { return window.getComputedStyle(get('divConfigPnl')).display !== 'none'; }
 
-    setConfigPanel() { activateGrpid('divSystemSettings'); }
     showRadioConfig() { activateGrpid('divTransceiverSettings'); }
-    showSystemConfig() { this.setConfigPanel(); }
     showNetworkConfig() { activateGrpid('divNetworkSettings'); }
     showShadeConfig() {
         activateGrpid('divSomfyMotors');

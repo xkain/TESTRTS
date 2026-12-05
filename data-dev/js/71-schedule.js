@@ -146,15 +146,8 @@ class _SomfySchedule {
         const container = get(containerId);
         if (!container) return;
 
-        // GLOBAL quota (firmware SOMFY_MAX_SCHEDULES, shared by all targets, not per target).
-        const quotaSpan = get(containerId === 'divShadeScheduleBadges' ? 'spanScheduleSlotsShade' : 'spanScheduleSlotsGroup');
-        if (quotaSpan) {
-            const max = this.maxSchedules || 30;
-            const remaining = Math.max(0, max - (this.schedules || []).length);
-            quotaSpan.textContent = tr('SCHEDULE_SLOTS_REMAINING').replace('{n}', remaining);
-        }
-
         const list = (this.schedules || []).filter(sc => sc.targetType === targetType && sc.targetId === targetId);
+        // Global quota (SOMFY_MAX_SCHEDULES), shared by every target.
         const max = this.maxSchedules || 30, left = Math.max(0, max - (this.schedules || []).length);
         container.innerHTML = `<button type="button" class="cfg-tile cfg-tile-add" onclick="somfy.openAddScheduleInline('${targetType}', ${targetId});"${left ? '' : ' disabled'}><svg><use href="#svg-add"></use></svg><span>${tr('SCHEDULE_ADD')}</span><small id="${targetType === 'group' ? 'spanScheduleSlotsGroup' : 'spanScheduleSlotsShade'}">${tr('SCHEDULE_SLOTS_REMAINING').replace('{n}', left)}</small></button>`
             + this._groupSchedules(list).map(g => this.scheduleTileHtml(g, 'openEditScheduleGroupInline')).join('');

@@ -64,12 +64,6 @@ async function initSockets() {
                         case 'fwStatus':
                             firmware.procFwStatus(msg);
                             break;
-                        case 'langDownloadProgress':
-                            general.procLangDownloadProgress(msg);
-                            break;
-                        case 'langDownloadComplete':
-                            general.procLangDownloadComplete(msg);
-                            break;
                         case 'remoteFrame':
                             somfy.procRemoteFrame(msg);
                             break;
@@ -325,136 +319,7 @@ function syncSliderProgress(el) {
 
     progress.style.width = `${clampedPct}%`;
     progress.style.setProperty('--pct', clampedPct);
-
-    updateSliderBubble(el);
 }
-
-// dataset.dragging keeps pushed state updates from moving the thumb mid-gesture. Do not derive it
-// from document.activeElement: a range input stays focused long after release.
-function sliderDragStart(el, fromKeyboard) {
-    el.dataset.dragging = 'true';
-    showSliderBubble(el, fromKeyboard);
-}
-function sliderDragEnd(el) {
-    el.dataset.dragging = 'false';
-    if (_sliderBubbleOwner !== el) return;
-    // Each arrow key is a full keydown/keyup: hiding at once would make the bubble flicker.
-    if (_sliderBubbleKeyboard) {
-        if (_sliderBubbleHideTimer) clearTimeout(_sliderBubbleHideTimer);
-        _sliderBubbleHideTimer = setTimeout(hideSliderBubble, 600);
-        return;
-    }
-    hideSliderBubble();
-}
-
-// A range input gets no pointerup when released outside its bounds (the usual case when aiming at
-// 100 %): only window sees it.
-['pointerup', 'pointercancel'].forEach(evt => {
-    window.addEventListener(evt, () => {
-        document.querySelectorAll('[data-dragging="true"]').forEach(el => sliderDragEnd(el));
-    }, true);
-});
-
-// =========================================================================
-// SECTION: SLIDER VALUE BUBBLE
-// =========================================================================
-// Shows the target percentage above the thumb during the gesture, on sliders with
-// data-bubble="true" only. One shared position:fixed element on <body>, like
-// .app-tooltip-portal: the slider's ancestors clip their overflow.
-let _sliderBubbleOwner = null;
-let _sliderBubbleKeyboard = false;
-let _sliderBubbleHideTimer = null;
-let _sliderBubbleW = 0;
-let _sliderBubbleH = 0;
-let _sliderBubbleLen = 0;
-
-function getSliderBubbleEl() {
-    let el = get('sliderValueBubble');
-    if (!el) {
-        el = document.createElement('div');
-        el.id = 'sliderValueBubble';
-        el.className = 'slider-bubble';
-        document.body.appendChild(el);
-    }
-    return el;
-}
-
-// Computed from the value, not from .slider-progress, whose width transition (base.css) would make
-// the bubble lag. Mirrors the CSS geometry: standard thumb centre 8px before the fill edge;
-// .tilt-slider 14px pill centred on the edge, clamped 7px from each end.
-function sliderThumbCenterX(el, rect, isTilt) {
-    const min = parseFloat(el.min) || 0;
-    const max = parseFloat(el.max) || 100;
-    const ratio = max > min ? (parseFloat(el.value) - min) / (max - min) : 0;
-    const fill = Math.min(1, Math.max(0, ratio)) * rect.width;
-    if (isTilt) return rect.left + Math.min(Math.max(fill, 7), rect.width - 7);
-    return rect.left + Math.min(Math.max(fill - 8, 2), rect.width - 2);
-}
-
-function positionSliderBubble(el) {
-    const wrapper = el.closest('.slider-wrapper');
-    if (!wrapper) return;
-    const bubble = getSliderBubbleEl();
-    const rect = wrapper.getBoundingClientRect();
-    const margin = 8;
-    const x = sliderThumbCenterX(el, rect, wrapper.classList.contains('tilt-slider'));
-
-    // Centred with translateX(-50%): clamp to the window.
-    const half = _sliderBubbleW / 2;
-    const left = Math.min(Math.max(x, margin + half), Math.max(margin + half, window.innerWidth - margin - half));
-    bubble.style.left = `${Math.round(left)}px`;
-
-    let top = rect.top - _sliderBubbleH - 8;
-    if (top < margin) top = rect.bottom + 8;
-    bubble.style.top = `${Math.round(top)}px`;
-}
-
-function showSliderBubble(el, fromKeyboard) {
-    if (!el || el.dataset.bubble !== 'true') return;
-    if (_sliderBubbleHideTimer) { clearTimeout(_sliderBubbleHideTimer); _sliderBubbleHideTimer = null; }
-    const bubble = getSliderBubbleEl();
-    _sliderBubbleOwner = el;
-    _sliderBubbleKeyboard = !!fromKeyboard;
-    bubble.textContent = `${el.value} %`;
-    bubble.classList.add('open');
-    // Measured here only: reading offsetWidth on every 'input' would force a layout per frame. The
-    // width is measured again only when the digit count changes.
-    _sliderBubbleW = bubble.offsetWidth;
-    _sliderBubbleH = bubble.offsetHeight;
-    _sliderBubbleLen = bubble.textContent.length;
-    positionSliderBubble(el);
-}
-
-// Also reached by programmatic value changes: only follow an ongoing gesture, or the bubble would
-// jump back to the old value when the thumb is reset on release.
-function updateSliderBubble(el) {
-    if (_sliderBubbleOwner !== el || el.dataset.dragging !== 'true') return;
-    const bubble = getSliderBubbleEl();
-    const txt = `${el.value} %`;
-    if (bubble.textContent !== txt) {
-        bubble.textContent = txt;
-        if (txt.length !== _sliderBubbleLen) {
-            _sliderBubbleLen = txt.length;
-            _sliderBubbleW = bubble.offsetWidth;
-        }
-    }
-    positionSliderBubble(el);
-}
-
-function hideSliderBubble() {
-    if (_sliderBubbleHideTimer) { clearTimeout(_sliderBubbleHideTimer); _sliderBubbleHideTimer = null; }
-    const bubble = get('sliderValueBubble');
-    if (bubble) bubble.classList.remove('open');
-    _sliderBubbleOwner = null;
-}
-
-// On touch, a mostly vertical gesture started on a slider scrolls the page. Capture catches nested
-// scrolling containers too.
-['scroll', 'resize'].forEach(evt => {
-    window.addEventListener(evt, () => {
-        if (_sliderBubbleOwner) positionSliderBubble(_sliderBubbleOwner);
-    }, { passive: true, capture: true });
-});
 
 // =========================================================================
 // SECTION: UNSAVED CHANGES GUARD
@@ -1090,7 +955,6 @@ function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '', rep
         document.querySelectorAll('.nav-item[data-grpid], .nav-dash[data-grpid]').forEach(i => i.classList.toggle('active', i.getAttribute('data-grpid') === 'divHomePnl'));
         document.querySelectorAll('.nav-section[data-section]').forEach(s => s.classList.remove('active'));
         document.querySelectorAll('.sub-nav-item[data-grpid]').forEach(i => i.classList.remove('active'));
-        document.querySelectorAll('.nav-section[data-section]').forEach(s => s.classList.remove('active'));
 
         currentLeafId = 'divHomePnl';
         _updateBreadcrumb('divHomePnl', null);

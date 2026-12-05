@@ -3405,9 +3405,10 @@ class Somfy {
     // =====================================================================
     // SECTION: LIST PAGES (Equipment, Groups, Rooms, Schedules)
     // =====================================================================
-    // List page engine, now only used by Schedules (the other kinds are rendered by habitation): the
+    // List page engine, only used by Schedules (the other kinds are rendered by habitation): the
     // items come from _cfgItems; filter, search and sort apply, then the identity column (capacity,
-    // filters) is filled.
+    // filters) is filled. _cfgConf().max and _cfgUsed() also feed the capacity of every kind in the
+    // Settings tiles and the add menu (20-shell.js).
     _cfgConf(kind) {
         return {
             shade: { max: this.maxShades ? this.maxShades - 2 : 0 },
@@ -3722,11 +3723,10 @@ class Somfy {
     }
 
     showEditRoom(bShow) {
-        let el = get('divLinkRepeater');
-        if (el) el.remove();
+        closeOverlay(get('divLinkRepeater'));
         // Unlike devices and groups, a room is edited in a modal built on the fly (RoomOverlay ->
         // #divEditRoomOverlay), not in an in-place panel: there is nothing to show here.
-        el = get('divRoomListContainer');
+        let el = get('divRoomListContainer');
         if (el) el.style.display = bShow ? 'none' : '';
         if (bShow) {
             this.showEditGroup(false);
@@ -4726,7 +4726,6 @@ class Somfy {
         const g = get,
         type = parseInt(g('selShadeType').value, 10),
         tilt = parseInt(g('selTiltType').value, 10),
-        bitL = g('selShadeBitLength')?.value,
         isNew = g('spanShadeId').innerText === '*',
         st = this.shadeTypes.find(x => x.type === type) || { type };
 
@@ -4734,18 +4733,16 @@ class Somfy {
 
         this.drawShadeHeroArt();
         // Header commands: one button for toggle types, no My without a favorite position.
-        const isToggle = this.toggleShadeTypes.includes(type), hasMy = this.shadeTypeSupportsMy(type);
+        const isToggle = this.toggleShadeTypes.includes(type), supportsMy = this.shadeTypeSupportsMy(type);
         g('divshowSomfyButtons')?.querySelectorAll('.ed-cmd[data-cmd]').forEach(b => {
             const c = b.dataset.cmd;
-            b.hidden = c === 'toggle' ? !isToggle : c === 'my' ? !hasMy : isToggle;
+            b.hidden = c === 'toggle' ? !isToggle : c === 'my' ? !supportsMy : isToggle;
         });
         const hasLift = !!st.lift;
-        const supportsMy = this.shadeTypeSupportsMy(type);
         const curTilt = st.tilt ? tilt : 0;
         const flip = curTilt > 0 && curTilt !== 3;
         g('btnShadeTiltMode').hidden = !flip;
         if (!flip) this.edTiltMode(false);
-        const showLiftSettings = hasLift && tilt !== 3;
         const disp = (id, cond, d = 'flex') => {
             const e = g(id);
             if (e) e.style.display = cond ? d : 'none';
@@ -4755,7 +4752,7 @@ class Somfy {
             disp('shdTravelTimes', hasLift && curTilt !== 3, 'grid');
             disp('shdTiltTimes', curTilt > 0, 'grid');
             disp('divShadeTimings', (hasLift && curTilt !== 3) || curTilt > 0, 'flex');
-            disp('divShadeMyTile', this.shadeTypeSupportsMy(type), 'flex');
+            disp('divShadeMyTile', supportsMy, 'flex');
             disp('divShadeContact', this.dryContactShadeTypes.includes(type), 'flex');
             const W = typeof shadeSetup !== 'undefined' ? shadeSetup.words(type) : null;
             if (W) {
@@ -4770,9 +4767,6 @@ class Somfy {
             // 'Simulate favorite position' only makes sense for a device with a My position: for the
             // noMyShadeTypes, the firmware never reaches a branch that reads simMy().
             disp('divSimMy', supportsMy);
-
-
-            const showStepHR = [7, 8, 2, 4, 0].includes(type) || (type === 1 && [2, 3, 4].includes(tilt));
 
         // A dry contact has no travel (st.lift is false) but does have a state to report: the row stays,
         // with the matching label.
@@ -4789,7 +4783,6 @@ class Somfy {
         // (language change, translator.init()), as in setVRSunFlag.
         const fp = g('divFlipPosition');
         if (fp) {
-            const isDry = this.dryContactShadeTypes.includes(type);
             [['.gen-row-text > b', isDry ? 'DEVICE_FLIP_STATE' : 'DEVICE_FLIP_POSITION'],
              ['.gen-row-text > span', isDry ? 'DEVICE_STATE_DESC' : 'DEVICE_POSITION_DESC']].forEach(([sel, cle]) => {
                 const el = fp.querySelector(sel);
@@ -4849,9 +4842,8 @@ class Somfy {
     }
 
     showEditShade(bShow) {
-        let el = get('divLinkRepeater');
-        if (el) el.remove();
-        el = get('somfyShade');
+        closeOverlay(get('divLinkRepeater'));
+        let el = get('somfyShade');
         if (el) el.style.display = bShow ? '' : 'none';
         if (!bShow) {
             clearDirty();
@@ -5016,7 +5008,7 @@ class Somfy {
         const g = get,
         isNew = shadeId === undefined;
 
-        if (isNew && this.shades?.length >= 30) {
+        if (isNew && this.shades?.length >= (this.maxShades ? this.maxShades - 2 : 30)) {
             routeSetEditor('divSomfyMotors', null, { replace: true });
             return ui.errorMessage(g('divSomfySettings'), tr('ERR_DEVICE_LIMIT_REACHED'));
         }
@@ -5349,9 +5341,8 @@ class Somfy {
 
 
     showEditGroup(bShow) {
-        let el = get('divLinkRepeater');
-        if (el) el.remove();
-        el = get('somfyGroup');
+        closeOverlay(get('divLinkRepeater'));
+        let el = get('somfyGroup');
         if (el) el.style.display = bShow ? '' : 'none';
         if (!bShow) {
             clearDirty();
@@ -5403,7 +5394,7 @@ class Somfy {
     }
     _openEditGroup(groupId, opts) {
         const g = get, isNew = groupId === undefined, page = g('somfyGroup');
-        if (isNew && this.groups?.length >= 14) {
+        if (isNew && this.groups?.length >= (this.maxGroups ? this.maxGroups - 2 : 14)) {
             routeSetEditor('divSomfyGroups', null, { replace: true });
             return ui.errorMessage(g('divSomfySettings'), tr('ERR_GROUP_LIMIT_REACHED'));
         }

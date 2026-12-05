@@ -185,7 +185,7 @@ class ShadeSetup {
 
     // ================= CREATION: type, remote, name and room =================
     open(opts = {}) {
-        if (somfy.shades?.length >= 30) return ui.errorMessage(get('divSomfySettings'), tr('ERR_DEVICE_LIMIT_REACHED'));
+        if (somfy.shades?.length >= (somfy.maxShades ? somfy.maxShades - 2 : 30)) return ui.errorMessage(get('divSomfySettings'), tr('ERR_DEVICE_LIMIT_REACHED'));
         getJSONSync('/getNextShade', (err, next) => {
             if (err) return ui.serviceError(err);
             this.s = null;

@@ -1937,7 +1937,7 @@
     "PROMPT_RADIO_MANUAL_TITLE": "Gem manuelt indtastede ben?",
     "PROMPT_RADIO_MANUAL_WARNING": "Forkerte GPIO-ben kan få din ESP32 til at gå ned eller genstarte i en løkke.",
     "PROMPT_RADIO_RESET_TITLE": "Gendan standardindstillingerne?",
-    "PROMPT_RADIO_RESET_MSG": "Radioindstillingerne vender tilbage til standardværdierne, og scanningsmålingen slettes. Husk: intet gemmes, før du har klikket på Gem.",
+    "PROMPT_RADIO_RESET_MSG": "Radioindstillingerne vender tilbage til standardværdierne. Husk: intet gemmes, før du har klikket på Gem.",
     "PROMPT_UNSAVED_TITLE": "Ændringer ikke gemt",
     "PROMPT_UNSAVED_MSG": "Hvis du forlader siden nu, går dine ændringer tabt.",
     "PROMPT_ACTION_IN_PROGRESS_TITLE": "Handling i gang",

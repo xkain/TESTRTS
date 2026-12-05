@@ -167,7 +167,7 @@ class Firmware {
                     document.body.appendChild(link);
                     let header = xhr.getResponseHeader('content-disposition');
                     let fname = 'backup';
-                    if (typeof header !== 'undefined') {
+                    if (header) {
                         let start = header.indexOf('filename="');
                         if (start >= 0) {
                             let length = header.length;
@@ -1023,16 +1023,10 @@ class Firmware {
 
     updateGithub() {
         this.catalogFetch(true, (err, all) => {
-            if (err) {
-                if (typeof err.error !== 'undefined') {
-                    let e = errors.find(x => x.code === err.error) || { desc: tr('ERR_UNSPECIFIED') };
-                    return ui.errorMessage(e.desc);
-                }
-                return ui.serviceError(err);
-            }
+            if (err) return ui.serviceError(err);
 
 
-            all.releases.sort((a, b) => a.preRelease === b.preRelease && b.draft === a.draft ? 0 : a.preRelease ? 1 : -1);
+            all.releases.sort((a, b) => a.preRelease - b.preRelease);
             const rel = { ...all, releases: all.releases.filter(r => !r.preRelease) };
 
             const currentVerNum = this.verNum(rel.appVersion);
@@ -1223,7 +1217,6 @@ class Firmware {
             } else {
                 divPre.style.display = 'none';
             }
-            div.classList.toggle('has-prerelease', isPre);
         }
     }
     // Release notes published with the catalog (notes/<tag>.md): same origin, so no GitHub API

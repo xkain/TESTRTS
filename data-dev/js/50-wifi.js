@@ -806,10 +806,8 @@ class Wifi {
         q('#btnConfirmNetSave').onclick = () => {
             // Blocking here: last chance to fix the hostname before the device changes network.
             const hostVal = (hostFld.value || '').trim();
-            if (!hostVal || !/^[a-zA-Z0-9-]+$/.test(hostVal) || hostVal.length > 31) {
-                ui.fieldError(hostFld, tr('ERR_HOSTNAME_CHARS'));
-                return;
-            }
+            const why = !hostVal ? 'ERR_INVALID_HOSTNAME' : !/^[a-zA-Z0-9-]+$/.test(hostVal) ? 'ERR_HOSTNAME_CHARS' : hostVal.length > 31 ? 'ERR_HOSTNAME_LENGTH' : '';
+            if (why) return ui.fieldError(hostFld, tr(why));
             // The panel stays open: the device saves then changes network, so the page will lose
             // the connection. A send failure makes it editable again.
             busy(true);

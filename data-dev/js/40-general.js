@@ -1419,6 +1419,7 @@ class General {
         if (list) {
             this._langCatalog = { list, manifest };
             this._langBusy = false;
+            this.clearLangProgress();
         }
         if (!this._langCatalog) return;
         ({ list, manifest } = this._langCatalog);
@@ -1647,30 +1648,6 @@ class General {
     clearLangProgress() {
         const hintEl = get('langHint');
         if (hintEl) hintEl.textContent = tr('LANG_MODAL_HINT');
-    }
-    procLangDownloadProgress(prog) {
-        const block = get(`langProgress_${prog.code}`);
-        if (!block) return;
-        const bar = block.querySelector('.progress-bar');
-        if (!bar) return;
-        const pct = prog.total > 0 ? Math.round((prog.loaded / prog.total) * 100) : 0;
-        bar.style.setProperty('--progress', `${pct}%`);
-        const value = block.querySelector('.progress-bar-value');
-        if (value) value.textContent = `${pct}%`;
-    }
-    procLangDownloadComplete(msg) {
-        // No-op when the catalogue is closed (started from a toast).
-        clearOverlayLock(get('divLangManagerOverlay'));
-        this.clearLangProgress();
-        ['langPrompt', 'langMissing'].forEach(id => ui.findToast(id)?.close());
-        if (msg.success) {
-            this.onLanguageChanged(msg.code).catch(err => ui.serviceError({ desc: err.message, service: '/setLang' }));
-        } else {
-            // msg.err -47 = file system full; other failures get the generic message.
-            const e = errors.find(x => x.code === msg.err);
-            ui.serviceError({ desc: e ? e.desc : `${msg.code}: download failed`, service: '/downloadLang' });
-            this.loadLangCatalog();
-        }
     }
     // Called by checkBrowserLangSuggestion(): a persistent toast, not a blocking window.
     showBrowserLangPrompt(code, info) {

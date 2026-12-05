@@ -507,11 +507,6 @@ document.oncontextmenu = (event) => {
         event.preventDefault(); event.stopPropagation(); return false;
     }
 };
-// Used by the 'time' case of UIBinder.parseValue()/toElement().
-Date.prototype.addMinutes = function (minutes) {
-    this.setMinutes(this.getMinutes() + minutes);
-    return this;
-};
 Number.prototype.round = function (dec) { return Number(Math.round(this + 'e' + dec) + 'e-' + dec); };
 Number.prototype.fmt = function (format, empty) {
     if (isNaN(this)) return empty || '';
