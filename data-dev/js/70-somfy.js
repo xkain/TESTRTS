@@ -2361,7 +2361,7 @@ class Somfy {
         const rows = [];
         const add = (label, val) => rows.push(`<div class="ed-ro"><span>${escHtml(label)}</span><b>${escHtml(val)}</b></div>`);
         add(tr('DEVICE_TYPE'), opt('selShadeType', type) + (tt ? ` · ${opt('selTiltType', tt)}` : ''));
-        add(tr('ROOM'), (_rooms.find(r => r.roomId === shade.roomId) || { name: tr('HOME') }).name);
+        add(tr('ROOM'), (_rooms.find(r => r.roomId === shade.roomId) || { name: tr('NO_ROOM') }).name);
         this.renderShadeHero();
         const proto = shade.proto ?? 0;
         add(tr('PROTOCOL'), opt('selShadeProto', proto) + (proto < 8 ? ` · ${shade.bitLength} bits` : ''));
@@ -3670,7 +3670,7 @@ class Somfy {
         return this._cfgState[kind] || (this._cfgState[kind] = { q: '', filter: 'all' });
     }
     _cfgRoomName(roomId) {
-        return (_rooms.find(r => r.roomId === roomId) || { name: tr('HOME') }).name;
+        return (_rooms.find(r => r.roomId === roomId) || { name: tr('NO_ROOM') }).name;
     }
     _cfgItems(kind) {
         return this._groupSchedules(this.schedules).map(g => {
@@ -3841,7 +3841,7 @@ class Somfy {
     }
 
     setRoomsList(rooms) {
-        const homeName = tr('HOME');
+        const homeName = tr('NO_ROOM');
         const slider = get('divRoomSelector');
         let divPills = `<div class="room-pill active" data-roomid="0" onclick="somfy.selectRoom(0)"><small class="room-pill-sum">${tr('DASH_SHOW_ALL')}</small></div>`;
         let divOpts = `<option value="0">${homeName}</option>`;
@@ -4108,10 +4108,9 @@ class Somfy {
                 <span class="room-win-item-box"><svg><use href="#svg-check"></use></svg></span></button>`).join('');
                 items.forEach((it, i) => {
                     const el = list.querySelector(`[data-item="${i}"]`);
-                    const home = this._cfgRoomName(0);
                     const where = it.on
                         ? (isEdit && it.roomId === rid ? tr('ROOM_WIN_HERE') : it.roomId ? tr('ROOM_WIN_LEAVES').replace('{ROOM}', this._cfgRoomName(it.roomId)) : tr('ROOM_WIN_COMES'))
-                        : (isEdit && it.roomId === rid ? tr('ROOM_WIN_BACK_HOME').replace('{ROOM}', home) : tr('ROOM_WIN_IN').replace('{ROOM}', this._cfgRoomName(it.roomId)));
+                        : (isEdit && it.roomId === rid ? tr('ROOM_WIN_OUT') : it.roomId ? tr('ROOM_WIN_IN').replace('{ROOM}', this._cfgRoomName(it.roomId)) : tr('NO_ROOM'));
                     el.querySelector('b').textContent = it.name;
                     el.querySelector('small').textContent = `${it.type} · ${where}`;
                     el.querySelector('small').classList.toggle('is-move', moved.includes(it));
@@ -4240,8 +4239,7 @@ class Somfy {
         else roomOrder.forEach(id => {
             const cards = byRoom.get(id);
             if (withTitles) {
-                // La section 0 regroupe ce qui n'a pas de pièce : « Sans pièce », plus parlant que « Accueil ».
-                const room = id === 0 ? { name: tr('DASH_NO_ROOM') } : _rooms.find(r => r.roomId === id) || { name: tr('HOME') };
+                const room = _rooms.find(r => r.roomId === id) || { name: tr('NO_ROOM') };
                 const vis = roomId === 0 || roomId === id ? '' : 'display:none';
                 divCtl += `<div class="dash-room-title" data-roomid="${id}" style="${vis}"><span>${escHtml(room.name)}</span><span class="dash-room-count"></span></div>`;
             }
@@ -5249,7 +5247,7 @@ class Somfy {
     renderShadeHero() {
         const g = get, isNew = g('spanShadeId').innerText === '*';
         const name = g('fldShadeName').value.trim();
-        const room = g('selShadeRoom').selectedOptions[0]?.text || tr('HOME');
+        const room = g('selShadeRoom').selectedOptions[0]?.text || tr('NO_ROOM');
         const type = g('selShadeType').selectedOptions[0]?.text || '';
         const proto = parseInt(g('selShadeProto').value, 10), protoTxt = g('selShadeProto').selectedOptions[0]?.text || '';
         // Le type est le titre : le nom figure déjà dans l'en-tête mobile et le fil d'Ariane.
@@ -5691,7 +5689,7 @@ class Somfy {
     }
     renderGroupHero() {
         const g = get, isNew = g('spanGroupId').innerText === '*';
-        const room = g('selGroupRoom').selectedOptions[0]?.text || tr('HOME');
+        const room = g('selGroupRoom').selectedOptions[0]?.text || tr('NO_ROOM');
         const n = ((this._grpData && this._grpData.linkedShades) || []).length;
         g('somfyGroupHeaderTitle').textContent = isNew ? tr('GROUP_CREATE_TITLE') : tr('GROUP_LABEL');
         g('somfyGroupHeaderDesc').textContent = isNew ? tr('GROUP_CREATE_DESC') : `${room} · ${tr('N_DEVICES').replace('{n}', n)}`;

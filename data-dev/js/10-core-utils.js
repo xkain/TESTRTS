@@ -252,7 +252,7 @@ function loadLang(callback) {
     })
     .catch(err => {
         logger.error("Failed to load language file, falling back to defaults", err);
-        LANG = { "BT_LOGIN": "Login", "HOME": "Maison" };
+        LANG = { "BT_LOGIN": "Login", "NO_ROOM": "Sans pièce" };
         translator.init();
         finishLoad(callback);
     });
