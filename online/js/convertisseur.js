@@ -573,7 +573,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btnDownload').addEventListener('click', download);
 });
 
-// Exposed for tests from the console or Node; the page does not use it.
+// Exposed for testing from the browser console; the page does not use it.
 if (typeof window !== 'undefined') window.ESPBackupConverter = { parseBackup, toNdjson };
 
 })();

@@ -331,7 +331,7 @@ def main():
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_status = sub.add_parser("status", help="Compares the current fr.json with the 3 other languages.")
+    p_status = sub.add_parser("status", help="Compares the current fr.json with the other languages.")
     p_status.set_defaults(func=cmd_status)
 
     p_renames = sub.add_parser("renames", help="Finds likely renames since REF.")
@@ -343,7 +343,7 @@ def main():
     p_apply.add_argument("--write", action="store_true",
                           help="Actually rewrites the files (default: preview only, nothing changed).")
     p_apply.add_argument("--langs", nargs="+", choices=TARGET_LANGS, default=None,
-                          help="Limits the operation to these languages (default: en de es).")
+                          help="Limits the operation to these languages (default: all of them).")
     p_apply.set_defaults(func=cmd_apply)
 
     args = parser.parse_args()

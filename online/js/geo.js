@@ -38,8 +38,13 @@ const $ = (id) => document.getElementById(id);
 function syncTranslations() {
     t = SiteLayout.dict;
     activeLang = SiteLayout.lang;
-    if (selectedLat === null) setText($('coordsText'), t.coords_empty || 'Lat : -- | Lon : --');
+    setText($('coordsText'), coordsLabel());
     buildCountrySelect();
+}
+
+function coordsLabel() {
+    const tpl = t.coords_empty || 'Lat : -- | Lon : --';
+    return selectedLat === null ? tpl : tpl.replace('--', selectedLat).replace('--', selectedLon);
 }
 
 document.addEventListener('i18n:changed', syncTranslations);
@@ -173,7 +178,7 @@ function setCoordinates(lat, lon) {
     selectedLat = Math.round(lat * 100) / 100;
     selectedLon = Math.round(lon * 100) / 100;
 
-    setText($('coordsText'), `Lat : ${selectedLat} | Lon : ${selectedLon}`);
+    setText($('coordsText'), coordsLabel());
     showMsg($('sendMsg'), '');
 
     const box = $('resultBox');

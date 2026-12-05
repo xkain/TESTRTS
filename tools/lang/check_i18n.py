@@ -46,7 +46,7 @@ ALLOWED_LITERALS = {s.lower() for s in {
 # Prefixes of keys built at runtime. Used ONLY by the --full audit, never by the build.
 DYNAMIC_PREFIXES = (
     "BOARD_DEFAULT_", "CAL_BLIND_OPT_", "ROOM_PRESET_", "GENERAL_OPT_", "FW_RESET_",
-    "GIT_RELEASE_TITLE_STEP", "WIZ_", "PAIR_", "UNPAIR_", "LINK_GROUP_", "UNLINK_GROUP_",
+    "GIT_RELEASE_TITLE_STEP", "PAIR_", "UNPAIR_",
     "DEVICE_TILT_FIRST_ON_", "PROMPT_FACTORY_CONS_", "RADIO_WIZ_INTRO_", "SETUP_SW_OK_",
 )
 

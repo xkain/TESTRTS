@@ -450,6 +450,7 @@ const FAMILLES = [
     [/esp32-?s3/i, 'ESP32-S3'],
     [/esp32-?s2/i, 'ESP32-S2'],
     [/esp32-?c3/i, 'ESP32-C3'],
+    [/esp32-?c6/i, 'ESP32-C6'],
     [/esp32/i, 'ESP32'],
 ];
 

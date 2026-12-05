@@ -365,6 +365,8 @@ jobs:
 
       # Factory image: offsets read from the partition table, plus an otadata that selects app0.
       # Without it a freshly flashed board would boot the install mode instead of the firmware.
+      # The merged image starts at flash address 0x0 whatever addr_bootloader is: it is flashed at
+      # offset 0 (the web installer does). At 0x1000 it boot-loops ("flash read err").
       - name: ${{ matrix.name }} Image
         run: |
           read OTADATA INSTALL APP0 < <(python3 tools/factory_layout.py partitions_common_4mb.csv otadata.bin)
@@ -451,31 +453,6 @@ jobs:
           asset_path: .pio/build/${{ matrix.env }}/${{ matrix.obzip }}
           overwrite: true
           asset_content_type: application/zip
-
-      # ESP Web Tools manifest fragment. offset is 0 whatever addr_bootloader is: esptool merge-bin
-      # writes a raw image that starts at flash address 0x0, padded with 0xFF up to the first
-      # segment. Flashed at 0x1000, the image boot-loops ("flash read err").
-      - name: Generate ESP Web Tools manifest fragment
-        if: github.event_name == 'release'
-        run: |
-          python3 -c "
-          import json
-          json.dump({
-              'variant': '${{ matrix.env }}',
-              'name': '${{ matrix.name }}',
-              'chipFamily': '${{ matrix.chip }}',
-              'offset': 0,
-              'zipAsset': '${{ matrix.obzip }}',
-          }, open('manifest-fragment-${{ matrix.env }}.json', 'w'), indent=2)
-          "
-
-      - name: Upload manifest fragment artifact
-        if: github.event_name == 'release'
-        uses: actions/upload-artifact@v4
-        with:
-          name: manifest-fragment-${{ matrix.env }}
-          path: manifest-fragment-${{ matrix.env }}.json
-          retention-days: 90
 
   elf:
     name: Publish ELF archive
