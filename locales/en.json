@@ -211,7 +211,7 @@
     "DASH_ORDER_BY_ROOM_OFF": "All devices one after another, without room headings.",
     "DASHB_PREFS_SECTION_HEADER": "Header",
     "DASHB_PREFS_RADIO_ACTIVITY": "Radio activity",
-    "DASHB_PREFS_RADIO_ACTIVITY_DESC": "A header icon moves with every signal.",
+    "DASHB_PREFS_RADIO_ACTIVITY_DESC": "The Radio box lights up with every signal (on a phone: the bottom of the header).",
 
 "INDEX_OVERLAY_CARD_SHEET": "OVERLAY CARD SHEET",
     "CARD_SWIPE_OPEN": "Swipe past halfway to open",

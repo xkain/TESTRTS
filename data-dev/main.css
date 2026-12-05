@@ -411,74 +411,6 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
    les porte sur desktop) est masquée. Déclarés masqués ici pour que le desktop ne les voie jamais,
    même le temps d'un chargement de feuille de style. */
 
-/* Indicateur logiciel d'activité radio RTS / mouvement (general.showRadioActivity, cf.
-   applyDashboardPrefs() + dashPrefsBody() dans 40-general.js). Un seul élément partagé
-   dans .top-bar-right (desktop) et .mobile-status-cluster (mobile) : pas de #id unique, on cible
-   la classe pour piloter les deux d'un coup. Masqué par défaut -- ne redevient visible que si
-   applyDashboardPrefs() a posé [data-show-radio-activity="on"] sur <html>. */
-:root:not([data-show-radio-activity="on"]) .radio-activity-dot {
-    display: none;
-}
-.radio-activity-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: var(--radius-full);
-    background-color: var(--color-text-secondary);
-    transition: background-color 0.15s ease, transform 0.15s ease;
-    flex-shrink: 0;
-}
-/* Posée brièvement par pulseRadioActivity() (70-somfy.js) à chaque événement socket
-   'radioActivity' émis par le firmware -- cf. emitRadioActivity() dans src/somfy/Somfy.cpp. */
-.radio-activity-dot.pulse {
-    background-color: var(--color-accent);
-    transform: scale(1.35);
-}
-/* Variante enrichie, portée par les DEUX en-têtes (#headerRadioActivityDesktop et
-   #headerRadioActivityMobile) : icône svg-tabRadio au lieu d'un point plein, + halo radiant qui se
-   propage derrière au pulse pour rester visible malgré le reste de l'en-tête. Volontairement
-   identique sur les deux vues -- un point plein en mobile face à une icône radio en desktop faisait
-   douter qu'il s'agisse du même indicateur. Seul le gabarit est redimensionné sous 768px pour
-   s'aligner sur .mobile-status-svg (cf. media query mobile). Règles placées APRÈS
-   .radio-activity-dot/.pulse ci-dessus pour les emporter à spécificité égale (2 classes) sur les
-   propriétés communes (background/transform). */
-.radio-activity-dot.radio-activity-radar {
-    position: relative;
-    width: 32px;
-    height: 32px;
-    background-color: transparent;
-    border-radius: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-.radio-activity-radar-icon {
-    position: relative;
-    z-index: 1;
-    width: 28px;
-    height: 28px;
-    color: var(--color-text-secondary);
-    transition: color 0.15s ease;
-}
-/* Anneau du halo, au repos invisible (opacity:0) -- ne fait qu'apparaître/se propager le temps de
-   l'animation posée par .pulse ci-dessous, jamais visible en continu. */
-.radio-activity-radar-glow {
-    position: absolute;
-    inset: 0;
-    border-radius: var(--radius-full);
-    background: var(--color-accent);
-    opacity: 0;
-    pointer-events: none;
-}
-.radio-activity-dot.radio-activity-radar.pulse {
-    background-color: transparent;
-    transform: none;
-}
-.radio-activity-radar.pulse .radio-activity-radar-icon {
-    color: var(--color-accent);
-}
-.radio-activity-radar.pulse .radio-activity-radar-glow {
-    animation: radioActivityRadarPing 0.6s ease-out;
-}
 
 .sidebar {
     display: flex;
@@ -602,9 +534,6 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
 #sidebarRadioStatus.is-off .status-cell-icon {
     color: #5d636d;
 }
-#sidebarRadioStatus.is-off .status-cell-label {
-    text-decoration: line-through;
-}
 #sidebarRadioStatus.is-off::after {
     content: "";
     position: absolute;
@@ -616,8 +545,26 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
     background: #5d636d;
     transform: translateX(-50%) rotate(45deg);
 }
-#sidebarRadioStatus.is-off .radio-activity-dot {
-    display: none;
+#sidebarRadioStatus {
+    transition: background-color 0.6s ease-out, box-shadow 0.6s ease-out;
+}
+#sidebarRadioStatus :is(.status-cell-icon, .status-cell-label) {
+    transition: color 0.6s ease-out;
+}
+:root[data-show-radio-activity="on"] #sidebarRadioStatus.is-active {
+    background: color-mix(in srgb, var(--color-accent) 30%, #1a1d22);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 60%, transparent), 0 0 14px 2px color-mix(in srgb, var(--color-accent) 45%, transparent);
+    transition-duration: 0.08s;
+}
+:root[data-show-radio-activity="on"] #sidebarRadioStatus.is-active :is(.status-cell-icon, .status-cell-label) {
+    color: #fff;
+    transition-duration: 0.08s;
+}
+@media (prefers-reduced-motion: reduce) {
+    #sidebarRadioStatus,
+    #sidebarRadioStatus :is(.status-cell-icon, .status-cell-label) {
+        transition: none;
+    }
 }
 .sidebar-nav {
     flex-grow: 1;
@@ -4813,10 +4760,41 @@ body.fw-update .set-fw-new {
     #appHeader .mobile-dash-btn {
         color: var(--text-3);
     }
+    #appHeader .mobile-dash-more svg {
+        transform: rotate(90deg);
+    }
+    #appHeader::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--color-accent) 25%, var(--color-accent) 75%, transparent);
+        box-shadow: 0 0 8px var(--color-accent);
+        opacity: 0;
+        pointer-events: none;
+    }
+    :root:not([data-show-radio-activity="on"]) #appHeader::after {
+        display: none;
+    }
     .mobile-house .dash-house-sum {
-        font-size: 12px;
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 4px;
+        font-size: 13px;
         line-height: 1.2;
+        white-space: nowrap;
         color: var(--text-3);
+    }
+    .mobile-house .dash-house-sum svg {
+        width: 16px;
+        height: 16px;
+    }
+    .mobile-house .dash-house-sum b {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
     }
     #appHeader.is-root .header-left {
         padding-left: 10px;
@@ -5059,25 +5037,6 @@ body.fw-update .set-fw-new {
         display: flex;
         align-items: center;
         gap: 2px;
-    }
-    /* Gabarit mobile de l'indicateur d'activité radio : même balisage que le desktop (cf.
-       .radio-activity-radar plus haut), ramené à la taille des icônes voisines du cluster pour ne
-       pas dépasser. Sélecteurs #id : ils doivent emporter les .radio-activity-radar* de la feuille
-       principale, qui sont déclarées plus haut mais à spécificité de classe. */
-    #headerRadioActivityMobile.radio-activity-radar {
-        width: 36px;
-        height: 36px;
-    }
-    #headerRadioActivityMobile .radio-activity-radar-icon {
-        width: 22px;
-        height: 22px;
-    }
-    /* Teinte de repos alignée sur .mobile-status-svg (le desktop reste en --color-text-secondary,
-       plus discret au milieu de la .top-bar-right). Le :not(.pulse) est indispensable : un
-       sélecteur #id l'emporterait sinon sur le .radio-activity-radar.pulse ... { color: accent }
-       de la feuille principale, et le pulse ne se verrait plus en mobile. */
-    #headerRadioActivityMobile:not(.pulse) .radio-activity-radar-icon {
-        color: var(--color-text-main);
     }
     #divSomfyRooms,
     #divSomfyMotors,

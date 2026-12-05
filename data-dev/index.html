@@ -205,7 +205,7 @@
             <div id="sidebarRadioStatus" class="status-cell">
                 <svg class="status-cell-icon"><use href="#svg-tabRadio"></use></svg>
                 <span class="status-cell-label" tr="TAB_RADIO">Radio</span>
-                <span id="headerRadioActivityDesktop" class="radio-activity-dot status-cell-dot" aria-hidden="true"></span>
+                <span id="sidebarRadioDot" class="status-cell-dot" aria-hidden="true"></span>
             </div>
         </div>
         <nav class="sidebar-nav">
@@ -262,14 +262,13 @@
                     <span class="mobile-brand"><svg><use href="#svg-logo"></use></svg>ESPSomfy-RTS</span>
                 </div>
                 <div class="header-right">
-                    <!-- Indicateur logiciel d'activité radio/mouvement (general.showRadioActivity) : visibilité
-                         pilotée par [data-show-radio-activity] sur <html>, pulse posé par le socket 'radioActivity'. -->
-                    <span id="headerRadioActivityMobile" class="radio-activity-dot radio-activity-radar" tr="RADIO_ACTIVITY_TOOLTIP" title="">
-                        <span class="radio-activity-radar-glow" aria-hidden="true"></span>
-                        <svg class="radio-activity-radar-icon"><use href="#svg-tabRadio"></use></svg>
-                    </span>
-                    <button type="button" class="mobile-menu-btn mobile-dash-btn" onclick="mobileNav.addMenu();" tr="BT_ADD" title=""><svg><use href="#svg-add"></use></svg></button>
-                    <button type="button" class="mobile-menu-btn mobile-dash-btn" onclick="somfy.openDashOrder();" tr="BT_CUSTOMIZE" title=""><svg><use href="#svg-edit"></use></svg></button>
+                    <div class="overlayHeader-dropdown-container mobile-dash-more" onclick="event.stopPropagation();">
+                        <button type="button" class="mobile-menu-btn mobile-dash-btn" aria-haspopup="menu" tr="OPTION" title="" onclick="somfy.toggleTileMenu(this);"><svg><use href="#svg-menuVertical"></use></svg></button>
+                        <div class="overlayHeader-dropdown-menu" role="menu">
+                            <div class="dropdown-item" role="menuitem" onclick="this.parentElement.classList.remove('show'); mobileNav.addMenu();"><svg><use href="#svg-add"></use></svg><span tr="BT_ADD"></span></div>
+                            <div class="dropdown-item" role="menuitem" onclick="this.parentElement.classList.remove('show'); somfy.openDashOrder();"><svg><use href="#svg-edit"></use></svg><span tr="BT_CUSTOMIZE"></span></div>
+                        </div>
+                    </div>
                     <nav id="mobileNav" class="mobile-nav">
                         <button type="button" class="mobile-menu-btn" data-tab-root="divHomePnl" tr="TAB_DASHBOARD" title=""><svg><use href="#svg-dashboard"></use></svg></button>
                         <button type="button" class="mobile-menu-btn mobile-nav-settings" data-tab-root="divSettingsPnl" tr="MENU_TITLE" title=""><svg><use href="#svg-navMenu"></use></svg></button>

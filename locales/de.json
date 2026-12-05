@@ -211,7 +211,7 @@
     "DASH_ORDER_BY_ROOM_OFF": "Alle Geräte nacheinander, ohne Raumüberschriften.",
     "DASHB_PREFS_SECTION_HEADER": "Kopfzeile",
     "DASHB_PREFS_RADIO_ACTIVITY": "Funkaktivität",
-    "DASHB_PREFS_RADIO_ACTIVITY_DESC": "Ein Symbol in der Kopfzeile bewegt sich bei jedem Signal.",
+    "DASHB_PREFS_RADIO_ACTIVITY_DESC": "Das Funk-Feld leuchtet bei jedem Signal auf (auf dem Handy: der untere Rand der Kopfzeile).",
 
 "INDEX_OVERLAY_CARD_SHEET": "OVERLAY CARD SHEET",
     "CARD_SWIPE_OPEN": "Über die Hälfte hinaus wischen zum Öffnen",

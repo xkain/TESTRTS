@@ -211,7 +211,7 @@
     "DASH_ORDER_BY_ROOM_OFF": "Tous les équipements à la suite, sans titre de pièce.",
     "DASHB_PREFS_SECTION_HEADER": "En-tête",
     "DASHB_PREFS_RADIO_ACTIVITY": "Activité radio",
-    "DASHB_PREFS_RADIO_ACTIVITY_DESC": "Une icône de l'en-tête s'anime à chaque signal.",
+    "DASHB_PREFS_RADIO_ACTIVITY_DESC": "La case Radio s'illumine à chaque signal (sur téléphone : le bas de l'en-tête).",
 
 "INDEX_OVERLAY_CARD_SHEET": "OVERLAY CARD SHEET",
     "CARD_SWIPE_OPEN": "Glissez au-delà de la moitié pour ouvrir",

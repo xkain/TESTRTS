@@ -1188,7 +1188,12 @@ class Somfy {
         this.applyHomeName();
         const house = this.houseShades();
         const houseOpen = house.filter(sh => sh.position !== this.closedPosition(sh.shadeType, sh.flipPosition)).length;
-        document.querySelectorAll('.dash-house-sum').forEach(el => { el.textContent = tr('IS_SUMMARY_OPEN').replace('{n}', houseOpen).replace('{t}', house.length); });
+        const sum = tr('IS_SUMMARY_OPEN').replace('{n}', houseOpen).replace('{t}', house.length);
+        document.querySelectorAll('.dash-house-sum').forEach(el => {
+            if (!el.closest('#appHeader')) { el.textContent = sum; return; }
+            el.title = sum;
+            el.innerHTML = `<svg aria-hidden="true"><use href="#svg-indicblind"></use></svg><b aria-hidden="true">${houseOpen}/${house.length}</b><span class="sr-only">${escHtml(sum)}</span>`;
+        });
         // Sous-titre de l'entrée Tableau de bord (barre latérale, Menu mobile) : « n équipement(s) · o/t ouvert(s) ».
         const all = this.shades || [], positioned = all.filter(sh => !this.dryContactShadeTypes.includes(sh.shadeType));
         const open = positioned.filter(sh => sh.position !== this.closedPosition(sh.shadeType, sh.flipPosition)).length;
@@ -1326,16 +1331,25 @@ class Somfy {
 
     // Reçoit l'événement socket 'radioActivity' (cf. emitRadioActivity() dans src/somfy/Somfy.cpp,
     // émis SANS condition -- la garde general.showRadioActivity est déjà faite côté firmware, donc
-    // si ce message arrive c'est que le réglage est actif). Deux éléments partagent la classe
-    // .radio-activity-dot (header mobile ET desktop, cf. index.html) : un seul appel les couvre
-    // tous les deux, chacun avec son propre timer pour tolérer des pulses rapprochés sans que l'un
-    // ne coupe prématurément l'éclat de l'autre.
+    // si ce message arrive c'est que le réglage est actif).
     pulseRadioActivity() {
-        document.querySelectorAll('.radio-activity-dot').forEach(el => {
-            el.classList.add('pulse');
-            clearTimeout(el._radioActivityTimer);
-            el._radioActivityTimer = setTimeout(() => el.classList.remove('pulse'), 200);
-        });
+        const cell = document.getElementById('sidebarRadioStatus');
+        if (cell?.offsetWidth) {
+            cell.classList.add('is-active');
+            clearTimeout(this._radioCellTimer);
+            this._radioCellTimer = setTimeout(() => cell.classList.remove('is-active'), 250);
+        }
+        const hdr = document.getElementById('appHeader');
+        if (!hdr || !hdr.offsetWidth) return;
+        if (this._hdrWave) { this._hdrWavePending = true; return; }
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this._hdrWave = hdr.animate(still ? [{ opacity: 1 }, { opacity: 0 }]
+            : [{ opacity: 1, transform: 'scaleX(0)' }, { opacity: 1, transform: 'scaleX(1)', offset: 0.7 }, { opacity: 0, transform: 'scaleX(1)' }],
+            { duration: 600, easing: 'ease-out', pseudoElement: '::after' });
+        this._hdrWave.onfinish = this._hdrWave.oncancel = () => {
+            this._hdrWave = null;
+            if (this._hdrWavePending) { this._hdrWavePending = false; this.pulseRadioActivity(); }
+        };
     }
     // `fromUser` : seuls les onglets eux-mêmes le passent (cf. index.html). Il commande le
     // défilement vers la carte en mouvement -- l'onglet mobile porte le témoin mais ne peut pas

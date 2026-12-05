@@ -211,7 +211,7 @@
     "DASH_ORDER_BY_ROOM_OFF": "Todos los dispositivos seguidos, sin títulos de habitación.",
     "DASHB_PREFS_SECTION_HEADER": "Cabecera",
     "DASHB_PREFS_RADIO_ACTIVITY": "Actividad de radio",
-    "DASHB_PREFS_RADIO_ACTIVITY_DESC": "Un icono de la cabecera se anima con cada señal.",
+    "DASHB_PREFS_RADIO_ACTIVITY_DESC": "La casilla Radio se ilumina con cada señal (en el móvil: el borde inferior de la cabecera).",
 
 "INDEX_OVERLAY_CARD_SHEET": "OVERLAY CARD SHEET",
     "CARD_SWIPE_OPEN": "Desliza más allá de la mitad para abrir",

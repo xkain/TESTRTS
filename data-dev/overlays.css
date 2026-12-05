@@ -284,10 +284,6 @@ div.wait-overlay .wait-overlay-inner > .wait-spinner {
 @keyframes progress-bar-halo {
     100% { transform:translateX(100%); }
 }
-@keyframes radioActivityRadarPing {
-    0% { opacity: 0.55; transform: scale(0.5); }
-    100% { opacity: 0; transform: scale(2.2); }
-}
 @keyframes vrBadgePing {
     0%   { box-shadow: 0 0 0 0    color-mix(in srgb, var(--vr-radio-color), transparent 40%); }
     100% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--vr-radio-color), transparent 100%); }

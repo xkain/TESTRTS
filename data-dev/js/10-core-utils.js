@@ -562,6 +562,8 @@ function setSidebarRadioState(on) {
     const cell = get('sidebarRadioStatus');
     if (!cell) return;
     cell.classList.toggle('is-off', !on);
+    get('sidebarRadioDot')?.classList.toggle('is-up', on);
+    get('sidebarRadioDot')?.classList.toggle('is-down', !on);
     cell.title = tr(on ? 'RADIO_ACTIVITY_TOOLTIP' : 'RADIO_DISABLED');
     const val = get('setValRadio');
     if (!val) return;
