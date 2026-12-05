@@ -2,38 +2,26 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 # Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-"""Pose l'en-tête SPDX sur les fichiers suivis qui n'en portent pas encore.
+"""Add the SPDX header (license and copyright) to project files that lack one.
 
-Outil de maintenance, PAS un garde-fou de build : il ne tourne pas pendant un `pio run`. À
-lancer après avoir ajouté des fichiers au projet, pour que les nouveaux venus portent la même
-mention que les autres.
+    python3 tools/apply_spdx.py            list the files without a header, write nothing
+    python3 tools/apply_spdx.py --apply    write the headers
 
-    python3 tools/apply_spdx.py            liste ce qui manque, n'écrit rien
-    python3 tools/apply_spdx.py --apply    écrit
+Run by hand after adding files: the build does not call it. Tracked and new (not ignored) files
+are scanned; a file with SPDX-License-Identifier in its first 15 lines is left alone.
 
-Idempotent : un fichier qui porte déjà SPDX-License-Identifier dans ses 15 premières lignes est
-laissé tel quel, y compris si son en-tête a été reformulé à la main.
+Copyright written:
+  - src/: Robert Strouse + xkain, except the files of XKAIN_ONLY_IN_SRC: xkain only;
+  - elsewhere: xkain only.
 
-Deux variantes de copyright, et la frontière n'est pas cosmétique
-----------------------------------------------------------------
-Tout src/ porte le double copyright Robert Strouse + xkain, SAUF les fichiers listés dans
-XKAIN_ONLY_IN_SRC : ceux-là n'existent dans aucune version antérieure (vérifié dans le dépôt
-`main`, qui conserve l'historique rstrouse depuis 2023 ; `git log --author=trouse
---diff-filter=A` y donne la liste des 22 fichiers d'origine). Hors de src/, le copyright est
-xkain seul : rstrouse n'a jamais écrit une ligne de data-dev/, online/ ni de l'outillage.
-
-Le reste du projet -- JSON, images, produits de build, gabarits -- ne peut pas porter de
-commentaire et relève de REUSE.toml. Ne JAMAIS élargir SKIP_PREFIX sans ajouter l'entrée
-correspondante dans REUSE.toml, et ne jamais apposer un copyright xkain sur du généré ou du
-tiers : une seule fausse déclaration de paternité suffit à fragiliser toutes les autres.
-
-Coût embarqué : nul. minify_js, minify_css et minify_html de build_data_image.py retirent les
-commentaires avant le gzip, donc un en-tête dans data-dev/ n'atteint jamais l'image LittleFS
-(`zcat data/index.js.gz | grep -c SPDX` renvoie 0).
+Files that cannot carry a comment (JSON, images, build output, templates) are covered by
+REUSE.toml. Skipped files that REUSE.toml does not cover are reported.
 """
+import fnmatch
 import os
 import subprocess
 import sys
+import tomllib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DRY = "--apply" not in sys.argv
@@ -44,7 +32,7 @@ RSTROUSE = "SPDX-FileCopyrightText: 2023 Robert Strouse <https://github.com/rstr
 XKAIN = "SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>"
 
 XKAIN_ONLY_IN_SRC = {
-    "DiagConn.cpp", "DiagConn.h", "GitHubCA.h", "Recovery.cpp", "Recovery.h",
+    "DiagConn.cpp", "DiagConn.h", "idf_component.yml", "Recovery.cpp", "Recovery.h",
     "Schedule.cpp", "Schedule.h", "StatusLed.cpp", "StatusLed.h",
     "SunCalc.cpp", "SunCalc.h", "WebRemotes.cpp", "WebRemotes.h",
 }
@@ -54,17 +42,25 @@ LINE = {".cpp": "//", ".h": "//", ".ino": "//", ".js": "//",
 BLOCK = {".css": ("/*", " *", " */"), ".html": ("<!--", "    ", "-->")}
 HANDLED = LINE.keys() | BLOCK.keys()
 
-# docs/overrides/ : gabarits Jinja dont la première ligne doit rester {% extends %},
-# un commentaire avant romprait l'héritage. Couverts par REUSE.toml.
+# docs/overrides/: Jinja templates whose first line must stay {% extends %}.
 SKIP_PREFIX = ("data/", ".vscode/", "locales/", "online/lang/", "docs/overrides/",
                "tools/esp-flash-bundle/", ".github/ISSUE_TEMPLATE/")
-SKIP_EXACT = ("get-platformio.py",)
 
 
 def tracked():
     out = subprocess.run(["git", "-C", ROOT, "ls-files", "--cached", "--others",
                           "--exclude-standard"], capture_output=True, text=True, check=True)
     return [p for p in out.stdout.splitlines() if p]
+
+
+def reuse_patterns():
+    with open(os.path.join(ROOT, "REUSE.toml"), "rb") as f:
+        data = tomllib.load(f)
+    pats = []
+    for a in data.get("annotations", []):
+        path = a.get("path", [])
+        pats += [path] if isinstance(path, str) else path
+    return pats
 
 
 def lines_for(rel):
@@ -88,10 +84,9 @@ def render(ext, body):
 
 
 def insert_at(ext, text):
-    """Index du caractère où insérer. Trois pièges : le shebang doit rester en première ligne,
-    un commentaire placé avant <!DOCTYPE> bascule certains navigateurs en quirks mode, et
-    data-dev/index.html commence par un BOM qu'un en-tête inséré devant rendrait invisible."""
-    bom = 1 if text.startswith("﻿") else 0
+    """Insertion point: after the shebang, after <!DOCTYPE> (a comment before it switches some
+    browsers to quirks mode) and after a BOM."""
+    bom = 1 if text.startswith("\ufeff") else 0
     if ext == ".py" and text.startswith("#!"):
         return text.index("\n") + 1
     if ext == ".html":
@@ -104,10 +99,11 @@ def insert_at(ext, text):
 
 def main():
     done, untouched, uncovered = [], [], []
+    reuse = reuse_patterns()
     for rel in tracked():
         ext = os.path.splitext(rel)[1].lower()
-        if rel in SKIP_EXACT or rel.startswith(SKIP_PREFIX):
-            if ext in HANDLED:
+        if rel.startswith(SKIP_PREFIX):
+            if ext in HANDLED and not any(fnmatch.fnmatchcase(rel, p) for p in reuse):
                 uncovered.append(rel)
             continue
         if ext not in HANDLED:
@@ -126,15 +122,15 @@ def main():
 
     dual = [r for r in done if r.startswith("src/")
             and os.path.basename(r) not in XKAIN_ONLY_IN_SRC]
-    verb = "à poser" if DRY else "posés"
-    print("[spdx] %d en-tête(s) %s (%d double copyright, %d xkain seul), %d déjà pourvu(s)"
+    verb = "to add" if DRY else "added"
+    print("[spdx] %d header(s) %s (%d dual copyright, %d xkain only), %d already present"
           % (len(done), verb, len(dual), len(done) - len(dual), len(untouched)))
     for rel in sorted(done):
         print("  %s" % rel)
     for rel in sorted(uncovered):
-        print("  écarté, à couvrir par REUSE.toml : %s" % rel)
+        print("  skipped, not in REUSE.toml: %s" % rel)
     if done and DRY:
-        print("[spdx] relancer avec --apply pour écrire")
+        print("[spdx] run again with --apply to write them")
 
 
 if __name__ == "__main__":
