@@ -1,7 +1,9 @@
 # Créer un groupe
 
-Sur la page [Habitation](../index.md), `Ajouter` › `Ajouter Groupe`, ou la ligne `Ajouter ici`
-d'une pièce, ouvre l'assistant **Créer un groupe**, déjà réglé sur cette pièce dans le second cas. Il
+Sur la page [Habitation](../index.md), le bloc `Ajouter Groupe` en tête de la liste, ou la ligne
+`Ajouter ici` d'une pièce, ouvre l'assistant **Créer un groupe**, déjà réglé sur cette pièce dans le
+second cas. La tuile **Groupes** du panneau
+[Créer et gérer](../../tableau-de-bord/index.md#creer-gerer) du tableau de bord l'ouvre aussi. Il
 mène en quatre étapes du nom du groupe à l'appairage de chacun de ses équipements, puis à ses
 options. Le groupe est **créé dès la fin de la deuxième étape** : l'appairage a besoin de son
 adresse.
@@ -35,7 +37,7 @@ appairés.
 | Champ | Contenu |
 |---|---|
 | **Nom** | de 1 à 20 caractères (*Entrer un nom*) |
-| **Pièce** | *Accueil* par défaut. `Ajouter Pièce` crée une pièce sans quitter l'assistant et la choisit (voir [Pièces](../pieces.md#depuis-une-fiche)). Dessous : *Le groupe a sa propre adresse radio, distincte de celle de chaque équipement.* |
+| **Pièce** | *Sans pièce* par défaut. `Ajouter Pièce` crée une pièce sans quitter l'assistant et la choisit (voir [Pièces](../pieces.md#depuis-une-fiche)). Dessous : *Le groupe a sa propre adresse radio, distincte de celle de chaque équipement.* |
 | **Options avancées** | repliées ; leur titre résume le protocole, la longueur de trame et l'ID proposés (*RTS · 56 bits · ID 123456*). Dépliées : **Bit** (56 ou 80) et **ID Groupe** |
 
 Le protocole et la longueur de trame proposés sont ceux de la radio de l'appareil ; l'ID est le
@@ -148,6 +150,7 @@ groupe.*
 | **Sens des commandes** | `Normal` ou `Inversé`. *À inverser seulement si tous les équipements du groupe partent dans le mauvais sens quand le groupe monte.* |
 | **Portée radio** | `Normale` (*1 fois*) ou `Renforcée` : *« Renforcée » répète chaque commande 3 fois, pour un groupe dont un équipement est éloigné.* **Choisir le nombre de répétitions** (replié) propose de 1 à 7 fois. *Dans le doute, laissez « Normale » : vous pourrez l'augmenter plus tard depuis sa fiche si un équipement ne répond pas toujours.* |
 | **Retour lumineux** | `Oui` / `Non` : faire clignoter la LED de l'appareil à chaque commande du groupe (la question nomme la LED *bleue* ou *verte* sur les boîtiers officiels Wi-Fi et Ethernet). Présente seulement si une LED d'état est configurée |
+| **Télécommande virtuelle du groupe** | *Facultatif. Seules les télécommandes qui conviennent à tous les équipements du groupe sont proposées.* Trois modèles, puis `Autres modèles` (voir [Choisir la télécommande](../../tableau-de-bord/telecommande-virtuelle.md#choisir)). Le choix ne change que le dessin, pas les trames envoyées |
 
 `Terminer` enregistre ces options (*Ajouté avec succès*) et ferme l'assistant. Le nouveau groupe
 apparaît dans la liste.

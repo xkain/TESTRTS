@@ -30,4 +30,4 @@ Pour signaler un défaut ou poser une question, ouvrez plutôt une *issue* sur l
 ## Pages liées
 
 * [Gérer les langues](../appareil/preferences/langues.md)
-* [Télécommande virtuelle](../habitation/telecommande-virtuelle.md)
+* [Télécommande virtuelle](../tableau-de-bord/telecommande-virtuelle.md)

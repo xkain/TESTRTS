@@ -6,8 +6,9 @@ l'[appairage](appairage.md).
 
 Les équipements se voient sur la page [Habitation](../index.md), rangés dans leur pièce, ou en liste
 à plat avec le filtre **Équipements**. Un clic sur l'un d'eux ouvre sa
-[fiche](fiche-equipement.md). On en ajoute par `Ajouter` › `Ajouter équipement`, ou par la ligne
-`Ajouter ici` d'une pièce : l'[assistant de mise en service](mise-en-service.md) s'ouvre alors.
+[fiche](fiche-equipement.md). On en ajoute par le bloc `Ajouter équipement`, en tête de la page, ou
+par la ligne `Ajouter ici` d'une pièce : l'[assistant de mise en service](mise-en-service.md) s'ouvre
+alors.
 
 **30 équipements** au plus.
 
@@ -62,7 +63,7 @@ Un interrupteur est soit un récepteur radio, soit un relais câblé sur l'appar
 * [Appairage et sens de rotation](appairage.md)
 * [Temps de course et lames](calibration.md)
 * [Télécommandes liées](liaison-telecommande.md)
-* [Télécommande virtuelle](../telecommande-virtuelle.md)
+* [Télécommande virtuelle](../../tableau-de-bord/telecommande-virtuelle.md)
 * [Groupes](../groupes/index.md)
 * [Pièces](../pieces.md)
 * [Plannings](../plannings.md)

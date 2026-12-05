@@ -3,9 +3,9 @@
 Un groupe commande plusieurs équipements d'un seul geste. Les groupes se voient sur la page
 [Habitation](../index.md), dans leur pièce ou sous **Toute la maison** s'ils n'en ont pas, ou en
 liste à plat avec le filtre **Groupes**. Chacun y nomme les équipements qu'il commande. Un clic sur
-un groupe ouvre sa [fiche](fiche-du-groupe.md). On en crée par `Ajouter` › `Ajouter Groupe`, ou par
-la ligne `Ajouter ici` d'une pièce : l'assistant [Créer un groupe](creer-un-groupe.md) s'ouvre
-alors.
+un groupe ouvre sa [fiche](fiche-du-groupe.md). On en crée par le bloc `Ajouter Groupe`, en tête
+de la page, ou par la ligne `Ajouter ici` d'une pièce : l'assistant
+[Créer un groupe](creer-un-groupe.md) s'ouvre alors.
 
 ## Ce qu'est un groupe { #principe }
 

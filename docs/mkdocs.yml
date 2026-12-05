@@ -164,7 +164,9 @@ nav:
       - Tableau de bord:
           - v3/tableau-de-bord/index.md
           - Page d'accueil: v3/accueil.md
+          - La fenêtre de commande: v3/tableau-de-bord/fiche-de-commande.md
           - Personnaliser le tableau de bord: v3/tableau-de-bord/personnaliser.md
+          - Télécommande virtuelle: v3/tableau-de-bord/telecommande-virtuelle.md
       - Habitation:
           - v3/habitation/index.md
           - Pièces: v3/habitation/pieces.md
@@ -179,7 +181,6 @@ nav:
               - v3/habitation/groupes/index.md
               - Créer un groupe: v3/habitation/groupes/creer-un-groupe.md
               - La fiche d'un groupe: v3/habitation/groupes/fiche-du-groupe.md
-          - Télécommande virtuelle: v3/habitation/telecommande-virtuelle.md
       - Plannings: v3/habitation/plannings.md
       - Domotique:
           - v3/domotique/index.md

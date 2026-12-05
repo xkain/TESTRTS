@@ -35,7 +35,6 @@ Le bandeau est à gauche sur ordinateur, en haut de la page sur tablette et tél
 
 | Élément | Contenu |
 |---|---|
-| **Surtitre** | *Habitation* |
 | **Titre** | **Plannings** |
 | **Description** | *Les commandes que l'appareil envoie seul, à heure fixe ou au lever et au coucher du soleil.* |
 | **Jauge** | les horaires utilisés, *n sur 30*, et *N places libres* (*1 place libre* au singulier), avec une barre de remplissage, orange quand les 30 horaires sont pris |
@@ -56,8 +55,8 @@ Ce que montre le bandeau dépend de l'écran :
 
 | Écran | Bandeau | Outils (recherche, tri, filtre) |
 |---|---|---|
-| **Ordinateur** | surtitre, titre, description, jauge complète, note de position | barre au-dessus de la liste ; le filtre est derrière un bouton ⋮ (`Filtrer`) au bout de la barre |
-| **Tablette** (768 à 999 px) | sur une ligne : icône, titre et jauge ; surtitre et description masqués ; la note de position passe dessous, sur toute la largeur | comme sur ordinateur |
+| **Ordinateur** | titre, description, jauge complète, note de position | barre au-dessus de la liste ; le filtre est derrière un bouton ⋮ (`Filtrer`) au bout de la barre |
+| **Tablette** (768 à 999 px) | sur une ligne : icône, titre et jauge ; description masquée ; la note de position passe dessous, sur toute la largeur | comme sur ordinateur |
 | **Téléphone** (sous 768 px) | icône, jauge réduite à *n sur 30* (sans les places libres) et un bouton ⋮ (`Rechercher et trier`) ; la note de position dessous | dans le panneau qu'ouvre le ⋮ du bandeau : recherche, **Trier**, puis les filtres à plat |
 
 Une pastille sur le ⋮ signale qu'un réglage masque une partie de la liste : sur le ⋮ du bandeau
@@ -139,19 +138,19 @@ Une programmation entièrement désactivée apparaît estompée.
 
 ## Ailleurs dans l'interface { #ailleurs }
 
-Les mêmes tuiles et la même fenêtre se retrouvent à deux autres endroits. La cible y est alors
-**imposée** : la fenêtre de programmation l'affiche sans permettre d'en changer.
+Les programmations d'une cible se retrouvent à deux autres endroits, d'où la même fenêtre s'ouvre.
+La cible y est alors **imposée** : la fenêtre de programmation l'affiche sans permettre d'en changer.
 
 | Endroit | Ce qu'on y trouve |
 |---|---|
 | Onglet **Plannings** de la fiche d'un [équipement](equipements/index.md) ou d'un [groupe](groupes/index.md) | les tuiles des programmations de cette cible, précédées de la tuile `Ajouter une programmation` avec le nombre d'horaires restants. La fiche reste ouverte derrière la fenêtre, ses modifications en cours sont conservées |
-| Carte dépliée du [tableau de bord](../tableau-de-bord/index.md) | un bloc **Plannings** en lecture seule (heure, initiales des jours, action, icône soleil ou lune ; *Aucune programmation pour l'instant* s'il n'y en a pas) avec un lien `+ Ajouter`, et dans les **Raccourcis** des options de la carte un bouton `Ajouter une programmation` |
+| Onglet **Options** de la [fenêtre de commande](../tableau-de-bord/fiche-de-commande.md#options) du tableau de bord | un bloc **Plannings** en lecture seule (heure, initiales des jours, action, icône soleil ou lune ; *Aucune programmation pour l'instant* s'il n'y en a pas) et un lien `+ Ajouter`, qui ferme la fenêtre de commande et ouvre la fenêtre de programmation |
 
 Supprimer un équipement ou un groupe supprime aussi les horaires qui le visent.
 
 ## Créer une programmation, pas à pas { #pas-a-pas }
 
-L'exemple ci-dessous ouvre le salon à 7 h 30 et le ferme un quart d'heure avant le coucher du
+L'exemple ci-dessous ouvre le séjour à 7 h 30 et le ferme un quart d'heure avant le coucher du
 soleil, tous les jours.
 
 1. **Ouvrir la fenêtre.** Cliquez sur `Ajouter une programmation`, en tête de la liste. La fenêtre
@@ -159,7 +158,7 @@ soleil, tous les jours.
 
     ![Étape 1 : la fenêtre Créer une programmation, vide](v3/img/plannings-etape-1){ .on-glb }
 
-2. **Choisir la cible, le nom et les jours.** Ici, la cible **Salon**, le nom *Salon* et
+2. **Choisir la cible, le nom et les jours.** Ici, le groupe **Séjour**, le nom *Séjour* et
     `Tous les jours`. Le côté de la fenêtre rappelle la cible choisie.
 
     ![Étape 2 : cible, nom et jours renseignés](v3/img/plannings-etape-2){ .on-glb }
@@ -188,7 +187,7 @@ et porte un badge **Désactivée** quand aucun horaire n'est actif.
 
 | Champ | Contenu |
 |---|---|
-| **Cible** | liste déroulante en deux sections, **Équipements** et **Groupes**. Une nouvelle programmation propose d'abord le premier équipement. Ouverte depuis une fiche ou une carte, la cible est affichée sans pouvoir être changée |
+| **Cible** | liste déroulante en deux sections, **Équipements** et **Groupes**. Une nouvelle programmation propose d'abord le premier équipement. Ouverte depuis une fiche ou une fenêtre de commande, la cible est affichée sans pouvoir être changée |
 | **Nom** | facultatif, 20 caractères au plus (*Entrer un nom de programmation*). Sans nom, la tuile prend l'heure du premier horaire |
 | **Jours de répétition** | sept boutons, un par jour, de lundi à dimanche, et le lien `Tous les jours`, qui coche les sept, ou les décoche s'ils l'étaient tous |
 | **Horaires** | la liste des horaires, avec à droite du titre un interrupteur `Oui` / `Non` qui active ou désactive tous les horaires d'un coup (grisé tant qu'il n'y en a aucun) ; puis le bouton `Ajouter un horaire` |

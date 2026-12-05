@@ -20,7 +20,7 @@ Le bandeau est à gauche sur ordinateur, en haut de la page sur tablette et tél
 | **Description** | la pièce |
 | **Commandes** | **Ouvrir**, **My** et **Fermer**, ou **Actionner** seul pour un type à une touche ; **Orientation des lames** pour un store à lames ; puis **Télécommande** |
 | **Pastilles** | la pièce, puis le protocole, la longueur de trame et l'ID : *RTS · 56 bits · ID 123456* ; pour un relais, le protocole seul |
-| **Aide** | le bouton **?** (*Aide sur cette page*) ouvre la documentation |
+| **Aide** | sur téléphone (sous 768 px), le bouton **?** (*Aide sur cette page*) en haut à droite ouvre cette page de documentation |
 
 Les commandes sont des boutons à icône ; leur nom s'affiche au survol. **My** n'apparaît pas pour
 les types sans position favorite : garage et portail à une touche, interrupteurs.
@@ -30,7 +30,7 @@ unique ou en mode Euro. Enfoncé, il fait de **Ouvrir** et **Fermer** des comman
 orientent les lames sans déplacer l'équipement. **My** reste une commande **My** ordinaire.
 Rappuyer rend aux deux boutons la course.
 
-**Télécommande** ouvre la [télécommande virtuelle](../telecommande-virtuelle.md) de l'équipement.
+**Télécommande** ouvre la [télécommande virtuelle](../../tableau-de-bord/telecommande-virtuelle.md) de l'équipement.
 
 Le titre et les pastilles suivent les champs de l'onglet **Général** pendant la saisie, avant même
 l'enregistrement. Sur tablette et téléphone, la description et les pastilles sont masquées.
@@ -121,6 +121,7 @@ Pour aller plus loin : [Télécommandes liées](liaison-telecommande.md).
 | **Comportement** | sens des commandes, sens de la position, capteur solaire, répétitions, retour lumineux, taille du pas |
 | **Position "My"** | la position favorite |
 | **Communication** | protocole, longueur de trame, ID, broches d'un relais |
+| **Télécommande virtuelle** | l'allure de la télécommande virtuelle de l'équipement |
 | **Zone sensible** | le code tournant et la suppression |
 
 ### Mise en service { #mise-en-service }
@@ -215,6 +216,13 @@ façons de piloter un moteur par des relais câblés sur l'appareil. Voir
     Le moteur ne connaît que l'ancienne adresse : il ignorera l'équipement jusqu'à un nouvel
     [appairage](appairage.md).
 
+### Télécommande virtuelle { #telecommande-virtuelle }
+
+La tuile montre la télécommande choisie, en vignette avec son nom : *Son allure et ses touches dans
+la télécommande virtuelle.* `Changer` ouvre la fenêtre **Choisir la télécommande** : voir
+[Choisir la télécommande](../../tableau-de-bord/telecommande-virtuelle.md#choisir). Le choix ne
+change que le dessin, pas les trames envoyées.
+
 ### Zone sensible { #zone-sensible }
 
 | Élément | Effet |
@@ -249,6 +257,6 @@ ouverte derrière, avec ses modifications en cours (voir [Plannings](../planning
 * [Appairage et sens de rotation](appairage.md)
 * [Temps de course et lames](calibration.md)
 * [Télécommandes liées](liaison-telecommande.md)
-* [Télécommande virtuelle](../telecommande-virtuelle.md)
+* [Télécommande virtuelle](../../tableau-de-bord/telecommande-virtuelle.md)
 * [Pièces](../pieces.md)
 * [Plannings](../plannings.md)

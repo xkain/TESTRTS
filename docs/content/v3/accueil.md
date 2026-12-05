@@ -42,8 +42,8 @@ Sous 768 px, le menu de gauche disparaît :
 
 * **en haut**, l'en-tête montre le titre de la page et une flèche de retour. Sur le tableau de
     bord, il porte à la place les commandes de toute la maison (monter, arrêter, descendre) et
-    un menu ⋮ : `Ajouter`, `Trier`, `Personnaliser`. L'indicateur d'**activité radio**, s'il est
-    activé dans les [réglages du tableau de bord](tableau-de-bord/personnaliser.md), y clignote à
+    un menu ⋮ : `Ajouter` et `Personnaliser`. L'indicateur d'**activité radio**, s'il est
+    activé dans [Personnaliser le tableau de bord](tableau-de-bord/personnaliser.md#affichage), y clignote à
     chaque trame ;
 * **en bas**, deux onglets : **Tableau de bord** et **Menu**. La page **Menu** commence par une
     carte d'identité de l'appareil (nom, version, adresse, réseau, signal, durée de

@@ -4,9 +4,10 @@ L'assistant **Ajouter un équipement** crée l'équipement, puis le met en servi
 temps de course, position favorite. Il pose des questions simples, une étape à la fois, et
 **enregistre chaque étape dès qu'elle est finie** : quitter en route ne fait rien perdre.
 
-Il s'ouvre, sur la page [Habitation](../index.md), par `Ajouter` › `Ajouter équipement` ou par la
-ligne `Ajouter ici` d'une pièce, qu'il choisit alors d'avance. Il s'ouvre aussi par `Ajouter` sur le
-[tableau de bord](../../tableau-de-bord/index.md), ou depuis la [page d'accueil](../../accueil.md).
+Il s'ouvre, sur la page [Habitation](../index.md), par le bloc `Ajouter équipement` en tête de la
+liste ou par la ligne `Ajouter ici` d'une pièce, qu'il choisit alors d'avance. Il s'ouvre aussi par
+la tuile **Équipements** du panneau [Créer et gérer](../../tableau-de-bord/index.md#creer-gerer) du
+tableau de bord, ou depuis la [page d'accueil](../../accueil.md).
 
 ![Assistant Ajouter un équipement, page de création](v3/img/equipements-assistant-creer){ .on-glb }
 
@@ -84,8 +85,12 @@ reste utilisable.*
 
 Une fois la télécommande entendue, une case, cochée par défaut, propose de **l'associer à cet
 équipement, pour que ses appuis mettent à jour la position affichée** : elle sera liée dès la
-création (voir [Télécommandes liées](liaison-telecommande.md)). `Écouter une autre télécommande`
-recommence.
+création (voir [Télécommandes liées](liaison-telecommande.md)).
+
+Dessous, **À quoi ressemble-t-elle ?** — *Facultatif. La télécommande virtuelle de l'équipement
+prendra son allure et ses touches.* — propose trois modèles qui conviennent au type, puis `Autres
+modèles` (voir [Choisir la télécommande](../../tableau-de-bord/telecommande-virtuelle.md#choisir)).
+`Écouter une autre télécommande` recommence l'écoute.
 
 **Options avancées** (*— protocole RTS, 56 bits, ID 123456*) : **Protocole** (`RTS`, `RTW`,
 `RTV`), **Bit** et **ID Équipement**, marqués *détecté* quand une télécommande les a donnés. *Les
@@ -143,9 +148,10 @@ la mise en service n'est pas finie se repère :
 
 * sur la page [Habitation](../index.md), par *Mise en service à finir* et un point orange sur sa
   ligne, *n à finir* sur sa pièce, et le filtre `Mise en service à finir` ;
-* sur le [tableau de bord](../../tableau-de-bord/index.md), dans la fiche de sa carte, à la ligne
-  **Réglages** (*n étapes à finir*), qui rouvre l'assistant (titré **Mise en service**) sur les
-  étapes restantes ;
+* sur le [tableau de bord](../../tableau-de-bord/index.md), dans l'onglet
+  [Options](../../tableau-de-bord/fiche-de-commande.md#options) de sa fenêtre de commande, à la
+  ligne **Réglages** (*n étapes à finir*), qui rouvre l'assistant (titré **Mise en service**) sur
+  les étapes restantes ;
 * dans l'onglet [Réglages](fiche-equipement.md#mise-en-service) de sa fiche, où
   `Reprendre avec l'assistant` relance l'assistant et où chaque étape se refait seule d'un clic.
 

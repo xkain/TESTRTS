@@ -1,6 +1,6 @@
 # Dessiner une télécommande virtuelle
 
-La [télécommande virtuelle](../habitation/telecommande-virtuelle.md) d'un équipement ou d'un
+La [télécommande virtuelle](../tableau-de-bord/telecommande-virtuelle.md) d'un équipement ou d'un
 groupe prend l'apparence d'une vraie télécommande : une **coque**. Chaque coque est un dessin SVG
 dont certaines formes sont des touches, et un fichier JSON qui dit ce que fait chaque touche. Le
 projet en publie un catalogue en ligne, où l'interface va les chercher ; vous pouvez y ajouter la
@@ -215,5 +215,5 @@ firmware.
 
 ## Pages liées
 
-* [Télécommande virtuelle](../habitation/telecommande-virtuelle.md)
+* [Télécommande virtuelle](../tableau-de-bord/telecommande-virtuelle.md)
 * [Contribuer](index.md)

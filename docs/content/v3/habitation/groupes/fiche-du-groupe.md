@@ -18,11 +18,11 @@ Le bandeau est à gauche sur ordinateur, en haut de la page sur tablette et tél
 | **Sous-titre** | la pièce et le nombre de membres : *Salon · 3 équipement(s) associé(s)* |
 | **Commandes** | `Ouvrir`, **My**, `Fermer` et `Télécommande` |
 | **Pastilles** | la pièce, puis le protocole, la longueur de trame et l'ID : *RTS · 56 bits · ID 123456* |
-| **Aide** | le bouton **?** (*Aide sur cette page*) ouvre cette page de documentation |
+| **Aide** | sur téléphone (sous 768 px), le bouton **?** (*Aide sur cette page*) en haut à droite ouvre cette page de documentation |
 
 Les commandes envoient une seule trame, avec l'adresse du groupe (voir
 [Ce qu'est un groupe](index.md#principe)). `Télécommande` ouvre la
-[télécommande virtuelle](../telecommande-virtuelle.md) du groupe. Les quatre boutons
+[télécommande virtuelle](../../tableau-de-bord/telecommande-virtuelle.md) du groupe. Les quatre boutons
 sont grisés tant que le groupe n'a aucun membre.
 
 Le sous-titre et les pastilles suivent les champs de l'onglet **Général** pendant la saisie, avant
@@ -56,10 +56,17 @@ retrait ou planning est enregistré à sa propre confirmation.
 
 | Tuile | Ce qu'elle montre ou permet |
 |---|---|
-| **Nom et pièce** | **Nom** (20 caractères au plus) et **Pièce**. `Ajouter Pièce` crée une pièce sans quitter la fiche et la choisit (voir [Pièces](../pieces.md#depuis-une-fiche)) |
+| **Nom et pièce** | **Nom** (20 caractères au plus) et **Pièce**. `Ajouter Pièce` crée une pièce sans quitter la fiche et la choisit (voir [Pièces](../pieces.md#depuis-une-fiche)). Puis la **Télécommande virtuelle** et **Afficher sur le tableau de bord** |
 | **Comportement** | **Commandes inversées**, **Répéter commandes**, **Retour lumineux** |
 | **Communication** | **Protocole**, **Bit**, **ID Groupe** |
 | **Zone sensible** | **Code Tournant** et la suppression du groupe |
+
+### Nom et pièce
+
+| Réglage | Effet |
+|---|---|
+| **Télécommande virtuelle** | la ligne montre la télécommande choisie, en vignette avec son nom, et ouvre la fenêtre **Choisir la télécommande** : voir [Choisir la télécommande](../../tableau-de-bord/telecommande-virtuelle.md#choisir). Seules celles qui conviennent à tous les membres sont proposées ; le choix ne change que le dessin, pas les trames envoyées |
+| **Afficher sur le tableau de bord** | `Oui` / `Non` : *Non : la carte n'apparaît plus sur le tableau de bord, mais reste pilotable par les plannings et les systèmes domotiques connectés.* |
 
 ### Comportement
 
@@ -119,7 +126,7 @@ Seuls les équipements qui ne sont pas encore dans **ce** groupe sont proposés 
 appartenir à plusieurs groupes. S'il n'en reste aucun : *Aucun équipement disponible à associer à
 ce groupe.*
 
-La fenêtre **Associer un Équipement** compte trois étapes. L'exemple ajoute *Évier* au groupe
+La fenêtre **Associer un Équipement** compte trois étapes. L'exemple ajoute *Voilage* au groupe
 *Séjour*.
 
 1. **Équipement.** **Quel équipement appairer à ce groupe ?** — *Seuls ceux qui ne sont pas

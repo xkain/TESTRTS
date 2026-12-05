@@ -116,5 +116,5 @@ affiche ensuite **répond**.
 
 * [Mise en service d'un équipement](mise-en-service.md)
 * [La fiche d'un équipement](fiche-equipement.md)
-* [Télécommande virtuelle](../telecommande-virtuelle.md) : sa touche **Prog** sert aussi à appairer
+* [Télécommande virtuelle](../../tableau-de-bord/telecommande-virtuelle.md) : sa touche **Prog** sert aussi à appairer
 * [Groupes](../groupes/fiche-du-groupe.md#associer) : appairer un équipement à un groupe

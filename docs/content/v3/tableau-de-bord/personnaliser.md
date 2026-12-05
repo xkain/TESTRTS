@@ -1,52 +1,75 @@
-# Réglages du tableau de bord
+# Personnaliser le tableau de bord
 
-Ajuste l'affichage du [tableau de bord](index.md) et de l'en-tête à vos habitudes — essentiellement des
-réglages de confort visuel, sans impact sur le fonctionnement de l'appareil. Sur le tableau de
-bord, `Personnaliser` puis `Affichage` ouvre cette fenêtre.
+La fenêtre **Personnaliser le tableau de bord** règle *l'ordre des cartes et ce qu'elles montrent*.
+Elle s'ouvre par `Personnaliser`, en bas de la colonne des pièces sur ordinateur, par le crayon en
+haut de la page sur tablette, ou par le menu **⋯** de l'en-tête sur téléphone. Elle se lit en deux
+onglets, **Ordre** et **Affichage**.
 
-![reglages tableau de bord 1](v3/img/reglages-tableau-de-bord-1){ .on-glb }
+Ces réglages sont enregistrés **sur l'appareil** : ils valent pour tous les navigateurs qui s'y
+connectent.
 
-!!! note "Note"
+## Le volet de gauche
 
-    Contrairement aux [retours tactiles & visuels](../appareil/preferences/index.md#retours) (qui vivent
-    dans votre navigateur), ces préférences sont enregistrées **sur l'appareil** : elles
-    s'appliquent donc à tous les écrans qui s'y connectent, pas seulement au vôtre.
+À gauche, un **Aperçu** schématise le tableau de bord : position des groupes
+et des équipements, cartes compactes, témoin de mouvement. Il suit les réglages en direct, avant
+même l'enregistrement.
 
-## En-tête mobile
+En bas, `Annuler` ferme sans rien changer ; `Enregistrer` s'active dès qu'un réglage a changé.
+Fermer la fenêtre avec des changements non enregistrés demande confirmation.
 
-Sur petit écran, l'espace est compté : l'en-tête mobile affiche normalement deux
-informations — le **statut réseau** (connexion Wi-Fi/Ethernet/POE) et la **durée de
-fonctionnement** (depuis combien de temps l'appareil tourne sans redémarrage). Si aucune des
-deux ne vous intéresse au quotidien, vous pouvez les retirer.
+## Ordre { #ordre }
 
-**Éléments affichés** propose quatre niveaux :
+![Personnaliser, onglet Ordre](v3/img/tableau-de-bord-personnaliser-ordre){ .on-glb }
 
-* **Tout afficher** : statut réseau et durée de fonctionnement, les deux (réglage par défaut).
-* **Statut réseau uniquement** : masque la durée de fonctionnement.
-* **Durée de fonctionnement uniquement** : masque le statut réseau.
-* **Aucun** : masque les deux, en-tête le plus compact possible.
+**Trier** choisit l'ordre des cartes :
 
-## Indicateur d'activité
+| Choix | Effet |
+|---|---|
+| **Mon ordre** | l'ordre que vous réglez ici : *Maintenez un badge puis faites-le glisser.* |
+| **A → Z** | l'ordre alphabétique. Les badges sont alors verrouillés ; votre ordre est gardé pour le jour où vous reviendrez à **Mon ordre**. |
 
-Deux réglages indépendants qui aident à voir, d'un coup d'œil, que quelque chose se passe —
-utiles si vous avez désactivé le [retour visuel sur les boutons de commande](../appareil/preferences/index.md#retours) et voulez quand même une confirmation à l'écran.
+Dessous, chaque élément est un **badge** :
 
-* **Activité radio / mouvement** : une icône radio dans l'en-tête s'anime à chaque signal
-    radio RTS émis ou reçu, ou dès qu'un équipement/groupe est en mouvement — une façon rapide
-    de confirmer que l'appareil "parle" bien, sans ouvrir les journaux.
-* **Témoin de mouvement sur les cartes** (activé par défaut) : la carte d'un équipement ou
-    d'un groupe en mouvement se met en évidence, et l'icône de la commande en cours
-    s'accentue — pratique pour repérer en un instant *lequel* de vos équipements bouge
-    actuellement, surtout si le tableau de bord en affiche beaucoup.
+* la rangée **Pièces** fixe l'ordre des pièces dans la colonne (ou la rangée) des pièces ;
+* puis un bloc par pièce, avec ses **groupes** et ses **équipements**. Le premier bloc, **Toute la
+    maison**, réunit les groupes sans pièce ; le dernier, **Pas encore rangés**, les équipements
+    sans pièce.
 
-## Disposition du tableau de bord
+*Dans chaque pièce, les groupes restent au-dessus des équipements.* Glisser un badge dans un autre
+bloc **change sa pièce** ; une notification le confirme (*« Fenêtre rue » est maintenant dans
+« Cuisine »*), et rappelle si l'équipement reste commandé par un groupe. Déplacer un groupe ne
+déplace pas les équipements qu'il commande.
 
-* **Inverser les colonnes (Desktop)** : sur un écran large, Équipements et Groupes
-    s'affichent côte à côte dans deux colonnes, ce réglage permute laquelle est à gauche.
-    
-* **Onglet par défaut (Mobile)** : sur mobile, Équipements et Groupes se consultent dans deux
-    onglets séparés plutôt que deux colonnes, ce réglage choisit lequel s'ouvre par défaut au
-    chargement de la page — **Groupes** (par défaut) ou **Équipements**. Si vous pilotez
-    principalement des équipements au quotidien, ce choix vous évite un tap supplémentaire à
-    chaque ouverture.
+Toucher un badge ouvre un petit menu : **En premier**, **En dernier**, **Avant**, **Après** (un
+autre badge), et **Ranger dans** une autre pièce.
 
+Les cartes **masquées** du tableau de bord ont un badge barré d'un œil, et une note les liste :
+*Pour les réafficher, ouvrez leur édition* (option **Afficher sur le tableau de bord** de leur
+fiche).
+
+!!! note "Depuis la page Habitation"
+
+    La même fenêtre s'ouvre par `Réorganiser` sur la page [Habitation](../habitation/index.md#reorganiser),
+    sans l'onglet Affichage.
+
+## Affichage { #affichage }
+
+![Personnaliser, onglet Affichage](v3/img/tableau-de-bord-personnaliser-affichage){ .on-glb }
+
+| Réglage | Ce qu'il fait |
+|---|---|
+| **Nom du logement** | *Remplace « Maison » sur le tableau de bord : appartement, chalet…* 20 caractères au plus ; vide, le nom d'origine revient. |
+| **Cartes compactes** | *Nom, état et boutons seulement* : **Aucune**, **Groupes**, **Équipements** ou **Groupes et équipements**. Une carte de groupe compacte remplace les dessins de ses membres par une barre à un segment par membre. |
+| **Témoin de mouvement** | *Souligne la carte qui bouge.* `Oui` / `Non` |
+| **Ciel jour et nuit** | le ciel dessiné sur les cartes suit le lever et le coucher du soleil. Il faut la position géographique, réglée dans [Préférences › Langue & région](../appareil/preferences/index.md#region). `Oui` / `Non` |
+| **Groupes et équipements** | sur ordinateur : **Empilées** (un bloc sous l'autre) ou **Côte à côte** (deux colonnes qui défilent chacune ; elles se ré-empilent si la place manque) |
+| **Sur écran étroit** | téléphone et tablette en portrait : **Onglets** (un bloc à la fois) ou **Empilées** (l'un sous l'autre) |
+| **En premier** | **Groupes** ou **Équipements** : le bloc du haut (ou de gauche), et sur mobile le premier onglet |
+| **Équipements groupés par pièce** | `Oui` : un titre par pièce, les équipements rangés dessous. `Non` : tous les équipements à la suite. |
+| **Activité radio** | *La case Radio s'illumine à chaque signal* ; sur téléphone, c'est le bas de l'en-tête qui s'anime. `Oui` / `Non` |
+
+## Pages liées
+
+* [Tableau de bord](index.md)
+* [Habitation](../habitation/index.md)
+* [Préférences](../appareil/preferences/index.md)

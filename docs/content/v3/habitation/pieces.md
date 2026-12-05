@@ -20,7 +20,7 @@ Ce qui n'est rangé dans aucune pièce n'en a pas moins sa place :
 | Un équipement sans pièce | **Pas encore rangés**, en fin |
 
 Dans les fiches, la fenêtre d'une pièce et la confirmation de suppression, cette absence de pièce
-s'appelle **Accueil**.
+s'appelle **Sans pièce**.
 
 ## La fenêtre d'une pièce { #fenetre }
 
@@ -30,14 +30,18 @@ La même fenêtre sert à créer et à modifier : **Ajouter une pièce** (*Un no
 ranger tout de suite des équipements et des groupes.*) ou **Modifier la pièce**. Elle s'ouvre, sur
 la page Habitation, par :
 
-* `Ajouter` › `Ajouter Pièce`, ou le bouton `Ajouter Pièce` après la dernière pièce ;
-* le crayon d'une pièce, `Ranger des éléments ici` dans son menu ⋮, ou `Ranger des éléments
-  existants ici` dans sa ligne `Ajouter ici`.
+* le bloc `Ajouter Pièce`, en tête de la liste ;
+* le crayon d'une pièce, `Ranger des éléments ici` dans son menu ⋮, `Ranger des éléments
+  existants ici` dans sa ligne `Ajouter ici`, ou un clic sur la pièce dans la liste filtrée sur les
+  pièces.
+
+Sur le [tableau de bord](../tableau-de-bord/index.md#creer-gerer), la tuile **Pièces** du panneau
+**Créer et gérer** l'ouvre aussi.
 
 | Élément | Contenu |
 |---|---|
 | **Nom** | de 1 à 20 caractères (*Entrer un nom de pièce*). À la création, huit suggestions le remplissent d'un clic : Salon, Cuisine, Chambre, Bureau, Terrasse, Garage, Extérieur, Jardin |
-| **Dans cette pièce** | tous vos équipements et groupes, à cocher : *Cochez pour ranger ici. Un élément n'est que dans une pièce à la fois.* Sous chaque nom, son type et ce qui va se passer : *Ici*, *Viendra ici*, *Quittera Salon*, *Dans Cuisine*, *Retourne dans Accueil* |
+| **Dans cette pièce** | tous vos équipements et groupes, à cocher : *Cochez pour ranger ici. Un élément n'est que dans une pièce à la fois.* Sous chaque nom, son type et ce qui va se passer : *Ici*, *Viendra ici*, *Quittera Séjour*, *Dans Cuisine*, *Sortira de la pièce* |
 | **Côté de la fenêtre** | à la création, le nombre de pièces sur 30 ; en modification, le contenu (*n équipement(s) · n groupe(s)*), qui suit les cases cochées |
 
 Le pied de la fenêtre résume l'effet avant d'enregistrer : *Donnez-lui un nom pour continuer.*,
@@ -67,7 +71,7 @@ crée la pièce et la sélectionne.
 
 Par `Supprimer la pièce`, dans le menu ⋮ de la pièce sur la page Habitation, ou par le bouton
 `Supprimer` de sa fenêtre. La confirmation le rappelle : *Les équipements et groupes qu'elle
-contient passent dans la pièce « Accueil ».* Rien d'autre n'est supprimé.
+contient se retrouvent sans pièce.* Rien d'autre n'est supprimé.
 
 ## Pages liées
 

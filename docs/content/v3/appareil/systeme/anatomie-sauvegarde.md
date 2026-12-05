@@ -350,7 +350,7 @@ Longueur totale : **76 octets**.
     identifiant côté firmware (`getNextRoomId()` / `getNextShadeId()` / `getNextGroupId()`, et
     de la même façon `getNextScheduleId()` pour les plannings) ne distribue jamais ni
     l'identifiant **0** (réservé comme valeur sentinelle — pour une pièce, c'est précisément
-    **Accueil**, la pièce par défaut toujours présente) ni le **tout dernier** identifiant de la
+    l'absence de pièce, affichée *Sans pièce*) ni le **tout dernier** identifiant de la
     plage. Deux emplacements sur 16 (ou 32) restent donc toujours hors d'atteinte depuis
     l'interface, quel que soit le nombre déclaré dans le fichier. Plutôt que de laisser
     l'utilisateur buter sur cet échec bas niveau sans explication, l'interface pose elle-même ce
@@ -558,7 +558,7 @@ si la case **Paramètres** est cochée — voir [Restaurer le système](restaure
 | Diffusion uPnP (SSDP) | 5 | `true`/`false` | 14+ |
 | Vérification des mises à jour | 5 | `true`/`false` | 20+ |
 | Langue | 3 | 0=anglais, 1=français, 2=allemand, 3=espagnol — voir la note ci-dessous | 25+ |
-| Affichage de l'en-tête mobile | 3 | 0=Tout, 1=Réseau seul, 2=Uptime seul, 3=Aucun — voir [Réglages du tableau de bord](../../tableau-de-bord/personnaliser.md#en-tête-mobile) | 27+ |
+| Affichage de l'en-tête mobile | 3 | 0=Tout, 1=Réseau seul, 2=Uptime seul, 3=Aucun — plus réglable depuis l'interface | 27+ |
 | Inverser les colonnes (bureau) | 5 | `true`/`false` | 27+ |
 | Onglet par défaut (mobile) | Texte variable | `groups` ou `devices` | 27+ |
 | Activité radio dans l'en-tête | 5 | `true`/`false` | 27+ |

@@ -1,163 +1,162 @@
 # Tableau de bord
 
-Le **tableau de bord** est l'écran principal de l'interface, qui remplace la [page d'accueil](../accueil.md) dès qu'un élément existe. Il montre vos équipements et vos groupes sous forme de **cartes** : on y commande,
-on y suit l'état, et un clic sur une flèche déplie le détail.
+Le **tableau de bord** est l'écran principal de l'interface. Il remplace la
+[page d'accueil](../accueil.md) dès qu'un élément existe. Il montre vos groupes et vos équipements
+sous forme de **cartes** : on les commande d'un geste, et un clic sur une carte ouvre sa
+[fenêtre de commande](fiche-de-commande.md).
 
-![Tableau de bord 1](v3/img/tableau-de-bord-1){ .on-glb }
+![Tableau de bord sur ordinateur, avec la colonne des pièces](v3/img/tableau-de-bord-pc){ .on-glb }
 
-Les réglages de confort (en-tête mobile, indicateur d'activité, disposition) sont dans
-[Réglages du tableau de bord](personnaliser.md).
+## Selon l'écran { #ecran }
 
-## Les pièces
+La page se réorganise selon la largeur de l'écran :
 
-Les équipements sont **regroupés par pièce**, avec un **ratio par pièce**. Sur grand écran, la **barre des pièces** porte le **résumé
-« ouverts / en mouvement »**, qui **suit la pièce sélectionnée** et reste visible même **sans
-pièces** : vous pouvez donc voir tout de suite si un groupe ou un équipement est en mouvement.
+| Écran | Pièces et maison | Groupes et équipements |
+|---|---|---|
+| **Ordinateur** (1000 px et plus) | une **colonne** à gauche : le nom du logement, les touches de toute la maison, la liste des pièces, puis `Personnaliser` et `Aide sur cette page` en bas | un seul bloc qui défile, les groupes au-dessus des équipements |
+| **Tablette** (768 à 999 px) | en haut : le nom du logement, le bouton **+**, le crayon (**Personnaliser**) et **?** (aide) sur une ligne, les touches `Ouvrir` / `Arrêter` / `Fermer` dessous, puis une rangée de puces de pièces | deux **onglets**, **Groupes** et **Équipements**, chacun avec son nombre de cartes ; on passe de l'un à l'autre en touchant l'onglet ou en glissant |
+| **Téléphone** (moins de 768 px) | les touches de toute la maison et le résumé passent dans l'**en-tête** de l'application ; il ne reste dans la page que la rangée de puces | les mêmes onglets ; `Aide sur cette page` en bas de la liste |
 
-## Une carte de groupe
+![Tableau de bord sur tablette](v3/img/tableau-de-bord-tablette){ .on-glb }
 
-Une carte de groupe affiche le **ratio d'ouverture** du groupe, et trois boutons : **Ouvrir**,
-**My** et **Fermer**.
+Sur téléphone, l'en-tête porte les trois touches de toute la maison, le résumé des ouvertures et un
+menu **⋯** qui propose `Ajouter` (la fenêtre [Créer et gérer](#creer-gerer)) et `Personnaliser`.
 
-Si **au moins un des équipements du groupe** a le **capteur soleil** activé, un bouton **soleil**
-apparaît à côté de ces boutons. Il est allumé quand le mode soleil est
-actif ; il permet aussi de désactiver d'un coup le mode soleil de tous les équipements du groupe.
+![Tableau de bord sur téléphone](v3/img/tableau-de-bord-telephone){ .on-glb }
 
-![Tableau de bord 2](v3/img/tableau-de-bord-2){ .on-glb }
+Les onglets peuvent être remplacés par les deux blocs l'un sous l'autre, et les deux blocs placés
+côte à côte sur ordinateur : voir [Personnaliser le tableau de bord](personnaliser.md#affichage).
 
-### La vue dépliée
+## La maison et les pièces { #pieces }
 
-Un clic sur la **zone supérieure** de la carte de groupe (l'icône ou le nom) la déplie ; la flèche
-à droite la referme.
+### Toute la maison { #maison }
 
-![Tableau de bord 3](v3/img/tableau-de-bord-3){ .on-glb }
+En tête de la colonne (ou de la page sur tablette) :
 
-| Bloc | Contenu |
+* le **nom du logement**, *Maison* tant qu'aucun nom n'est donné (il se règle dans
+    [Personnaliser](personnaliser.md#affichage)) ;
+* le **résumé**, par exemple *9/13 ouvert(s)*. Il ne compte que les volets, stores et rideaux :
+    un portail, une porte de garage, un store banne ou un interrupteur n'y entrent pas ;
+* les trois touches **Tout ouvrir**, **Tout arrêter** et **Tout fermer**, qui commandent ces mêmes
+    équipements. **Tout arrêter** passe en couleur pendant un mouvement.
+
+Ces touches disparaissent quand aucun équipement ne s'y prête.
+
+### Les pièces { #liste-pieces }
+
+Sur ordinateur, la liste **Pièces** (avec leur nombre) commence par **Tout afficher**, puis une
+ligne par pièce : son **nom**, son **nombre de cartes** (équipements et groupes rangés dans la
+pièce) et son **état** (*Ouvert*, *Fermé*, un pourcentage pour un équipement seul, sinon
+*n/m ouvert(s)*). Sur tablette et téléphone, les pièces sont des **puces** sur une rangée qui
+défile, sans l'état.
+
+Toucher une pièce **filtre** le tableau de bord : seules ses cartes restent, groupes compris.
+**Tout afficher** rend toutes les cartes.
+
+Sur ordinateur, la pièce choisie montre ses propres touches **Ouvrir**, **Arrêter** et **Fermer**
+quand elle contient au moins deux volets, stores ou rideaux.
+
+Sur tablette et téléphone, le bouton au bout de la rangée (**Toutes les pièces**) ouvre un panneau
+qui liste toutes les pièces avec leur état et leurs touches. Toucher un nom choisit la pièce et
+ferme le panneau.
+
+Sans aucune pièce, la colonne se réduit à la maison et les équipements s'affichent à la suite.
+Pour créer des pièces : [Pièces](../habitation/pieces.md).
+
+## Créer et gérer { #creer-gerer }
+
+Le bouton **+** (sur téléphone : `Ajouter` dans le menu **⋯** de l'en-tête) ouvre le panneau
+**Créer et gérer** : *Touchez une tuile pour créer, le crayon pour ouvrir la liste.*
+
+![Panneau Créer et gérer](v3/img/tableau-de-bord-creer-gerer){ .on-glb }
+
+| Tuile | Toucher la tuile | Le crayon ouvre |
+|---|---|---|
+| **Équipements** | l'assistant [Ajouter un équipement](../habitation/equipements/mise-en-service.md) | la page [Habitation](../habitation/index.md), filtrée sur les équipements |
+| **Groupes** | l'assistant [Créer un groupe](../habitation/groupes/creer-un-groupe.md) | la page Habitation, filtrée sur les groupes |
+| **Pièces** | la fenêtre [Ajouter une pièce](../habitation/pieces.md#fenetre) | la page Habitation |
+| **Plannings** | la fenêtre [Créer une programmation](../habitation/plannings.md#programmation) | la page [Plannings](../habitation/plannings.md) |
+
+Chaque tuile indique combien d'éléments existent sur le maximum (*16 sur 30*). Une tuile pleine
+affiche *Plus de place* et ne crée plus rien.
+
+## Les cartes d'équipement { #cartes-equipement }
+
+Une carte montre le **dessin** de l'équipement à sa position réelle, une **pastille d'état**, le
+**nom** (qui défile s'il est trop long) et ses **touches**. Toucher la carte en dehors des touches
+ouvre sa [fenêtre de commande](fiche-de-commande.md).
+
+La pastille indique *Ouvert*, *Fermé* ou un pourcentage. Pendant un mouvement, elle affiche
+*Ouverture…* ou *Fermeture…* avec la position. Pour un store à lames, elle donne la position puis
+l'inclinaison (*60 % | 40 %*). Un point d'alerte s'y ajoute quand un portail ou une porte de garage
+reste ouvert.
+
+Les touches dépendent du type d'équipement :
+
+| Carte | Touches |
 |---|---|
-| **Équipements associés au groupe** | un rang par membre : son **icône** (qui suit sa position en direct), son **nom** (avec une petite icône **soleil** si ce membre a le drapeau soleil activé), sa **barre de position** et son **pourcentage**. |
-| **Plannings** | les plannings du groupe, avec un bouton pour **en ajouter un rapidement** : voir [Plannification](../habitation/plannings.md) |
-| **Télécommande** | ouvre la [télécommande virtuelle](../habitation/telecommande-virtuelle.md) du groupe |
-| **Modifier** | ouvre la **page d'édition du groupe** : voir [Groupes](../habitation/groupes/index.md) |
+| ![Carte d'un volet roulant](v3/img/tableau-de-bord-carte-volet){ .on-glb width="200" } | **Volet, store, rideau** : monter, **my**, descendre. Pendant un mouvement, **my** devient un carré qui arrête l'équipement. |
+| ![Carte d'un store vénitien](v3/img/tableau-de-bord-carte-venitien){ .on-glb width="200" } | **Store vénitien** : les mêmes, plus le bouton **⇅** sur le dessin, qui fait passer la carte en mode inclinaison (les flèches orientent alors les lames). Sans ce mode, un appui de deux secondes sur une flèche oriente aussi les lames. |
+| ![Carte d'un store banne](v3/img/tableau-de-bord-carte-banne){ .on-glb width="200" } | **Store banne** : replier, **my**, déployer. |
+| ![Carte d'un portail](v3/img/tableau-de-bord-carte-portail){ .on-glb width="200" } | **Portail** : ouvrir, **my** (qui l'arrête en mouvement), fermer. |
+| ![Carte d'une porte de garage à un bouton](v3/img/tableau-de-bord-carte-garage){ .on-glb width="200" } | **Équipement à un bouton** (porte de garage, portail 1 bouton, interrupteur 1 bouton) : une seule touche, **Actionner**, qui enchaîne les mouvements. |
 
-!!! note "La vue dépliée se referme au rechargement"
+Un **interrupteur à deux boutons** a deux touches, **Marche** et **Arrêt**.
 
-    Les cartes dépliées ne sont **pas mémorisées** : si la page se recharge (actualisation du
-    navigateur, par exemple), toutes les cartes reviennent fermées.
+Quand l'équipement a un **capteur soleil**, un bouton soleil s'ajoute sur le dessin : il active ou
+coupe le mode soleil. Les icônes soleil et vent de la pastille signalent ce que le capteur détecte.
 
-## Une carte d'équipement
+!!! note "Confirmer avant d'envoyer"
 
-### La carte fermée
+    Si l'option **Confirmer avant d'envoyer** est activée dans la
+    [fenêtre de commande](fiche-de-commande.md#options), chaque touche demande d'abord
+    *Envoyer la commande à … ?*.
 
-Une carte d'équipement affiche une icône qui **reflète sa position en direct** (pour un store
-vénitien, ses lames tournent avec l'inclinaison), une **ligne d'état** et des **indicateurs**,
-décrits ci-dessous.
+## Les cartes de groupe { #cartes-groupe }
 
-![Tableau de bord 4](v3/img/tableau-de-bord-4){ .on-glb }
+![Carte d'un groupe](v3/img/tableau-de-bord-carte-groupe){ .on-glb }
 
-La **ligne d'état** indique :
+Une carte de groupe montre le **nom**, le **résumé** de ses membres (*5/5 ouvert(s)*), les dessins
+de ses quatre premiers membres (puis *+1*, *+8*… s'il y en a d'autres) et trois touches : monter,
+**my**, descendre. Toucher la carte ouvre la [fenêtre de commande](fiche-de-commande.md#groupe) du
+groupe, avec la liste de ses membres.
 
-- la **position** : **Ouvert**, **Fermé**, un **pourcentage**, ou **Ouverture… / Fermeture…**
-  pendant le mouvement ;
-- l'**inclinaison** (∠ et un pourcentage) pour les stores à lames ;
-- la **position favorite**, en **My** suivi d'un pourcentage (par exemple *My 40 %*), quand elle
-  est définie. Ce **badge My** peut être masqué carte par carte, depuis le panneau [Plus](#le-panneau-plus).
+Avec les **cartes compactes** (voir [Personnaliser](personnaliser.md#affichage)), les dessins sont
+remplacés par une barre à un segment par membre.
 
-Les **indicateurs** n'apparaissent que lorsqu'ils servent : une icône **vent** (orange, qui
-**pulse**) quand le capteur détecte du vent, une icône **soleil** (jaune) quand il détecte du soleil.
+## Les rangements { #rangements }
 
-![Tableau de bord 5](v3/img/tableau-de-bord-5){ .on-glb }
+La colonne **Groupes** porte son nombre de groupes. Dans la colonne **Équipements**, les cartes sont
+rangées **par pièce** : un titre par pièce, avec son résumé, puis *Sans pièce* pour les équipements
+qui n'en ont pas. Ce rangement se coupe dans [Personnaliser](personnaliser.md#affichage). Les
+groupes ne sont jamais rangés par pièce.
 
-Sous l'en-tête, la carte affiche la **zone de contrôle**, où l'on commande l'équipement. Un volet
-se commande de **trois façons**, et un **petit sélecteur** à trois pastilles permet de passer de
-l'une à l'autre :
+L'ordre des cartes se règle dans [Personnaliser](personnaliser.md#ordre).
 
-![Tableau de bord 6](v3/img/tableau-de-bord-6){ .on-glb }
-![Tableau de bord 7](v3/img/tableau-de-bord-7){ .on-glb }
-![Tableau de bord 8](v3/img/tableau-de-bord-8){ .on-glb }
+## Quand quelque chose bouge { #mouvement }
 
-| Pastille | Ce qu'elle affiche |
-|---|---|
-| **Boutons** | les boutons **monter**, **My** et **descendre** |
-| **Position** | un **curseur** pour amener l'équipement à la position voulue, et un bouton **My** |
-| **Inclinaison** | un **curseur** pour orienter les lames, et un bouton **My** (stores à lames seulement) |
+* la carte en mouvement est soulignée (le **témoin de mouvement**, qui se coupe dans
+    [Personnaliser](personnaliser.md#affichage)) ;
+* l'en-tête de la colonne **Groupes** affiche *n en mouvement* : un clic fait défiler jusqu'à la
+    carte ;
+* une **notification** apparaît en bas : le nom et la position s'il n'y a qu'un équipement, sinon
+    la liste, et un bouton `Voir` qui affiche la carte.
 
-Si l'équipement a un **capteur soleil**, un bouton **soleil** s'ajoute à côté des boutons
-**monter**, **My** et **descendre** : il active ou désactive le mode soleil, et il est allumé quand
-celui-ci est actif. Sans capteur soleil, ce bouton n'apparaît pas.
+## Cartes masquées { #masquees }
 
-### Les équipements sans sélecteur
+Une carte se retire du tableau de bord par l'option **Afficher sur le tableau de bord** de la
+[fiche de l'équipement](../habitation/equipements/fiche-equipement.md#general) ou
+[du groupe](../habitation/groupes/fiche-du-groupe.md#general). Elle reste pilotable par les
+plannings et la domotique. Un bouton *n masqué(s)* sous la colonne ouvre
+[Personnaliser](personnaliser.md#ordre), qui les liste.
 
-Tous les équipements ne se commandent pas de ces trois façons. Les suivants n'ont **pas de petit
-sélecteur** : leur carte ne montre que de **gros boutons**.
+Si toutes les cartes d'une sélection sont masquées, le tableau de bord le dit (*Toutes les cartes
+sont masquées du tableau de bord.*) et propose `Personnaliser`.
 
-| Équipement | Ce que montre la carte |
-|---|---|
-| **Portail (1 bouton)** (à gauche, au centre ou à droite), **Porte de garage (1 bouton)**, **Interrupteur (1 bouton)** | **un seul gros bouton**, qui bascule à chaque appui |
-| **Interrupteur (2 boutons)** | **deux gros boutons** : un pour chaque ordre (marche / arrêt, selon le type d'interrupteur) |
+## Pages liées
 
-Ces équipements n'ont ni position ni position favorite : il n'y a donc ni curseur, ni bouton
-**My**. Les autres équipements (volets, stores, rideaux, portails et portes de garage à 3 touches)
-gardent le sélecteur.
-
-Ce que la carte affiche en premier (les boutons, le curseur de position ou celui d'inclinaison) se
-choisit dans le panneau [Plus](#le-panneau-plus).
-
-### La carte dépliée
-
-Un clic sur la **zone supérieure** de la carte (l'icône ou le nom) la déplie ; la flèche à droite
-la referme. Comme pour un groupe, une carte dépliée se referme si la page se recharge.
-
-| Ligne | Contenu |
-|---|---|
-| **Position favorite (My)** | la position enregistrée, avec un lien **Modifier** ; ou **Non définie** avec un lien **Définir**. Les deux ouvrent le panneau [Plus](#le-panneau-plus). Voir aussi [Position favorite](../habitation/equipements/mise-en-service.md#position-favorite) |
-| **Inclinaison** | l'inclinaison actuelle, pour les stores à lames |
-| **Dernière commande envoyée** | quelle commande, et depuis quand (« il y a 36 s »), ou « aucune depuis le démarrage » |
-| **Capteurs** | l'état d'un capteur **soleil / vent** : *Soleil*, *Vent*, ou **Calme** |
-| **Indicateur soleil** | si le drapeau soleil est **activé** ou **désactivé** (équipements avec capteur soleil) |
-| **Plannings** | les plannings de l'équipement, avec un bouton pour **en ajouter un rapidement** : voir [Plannification](../habitation/plannings.md) |
-| **Télécommandes ou capteurs liés** | chacun avec son **adresse** et son **signal** en dBm (« — » tant qu'aucun signal n'a été reçu) : voir [Télécommandes liées](../habitation/equipements/liaison-telecommande.md) |
-
-Trois boutons terminent la carte :
-
-| Bouton | Effet |
-|---|---|
-| **Télécommande** | ouvre la [télécommande virtuelle](../habitation/telecommande-virtuelle.md) de l'équipement |
-| **Modifier** | ouvre la **page d'édition de l'équipement** : voir [Équipements](../habitation/equipements/index.md) |
-| **Plus** | ouvre le panneau d'options de la carte, décrit ci-dessous |
-
-### Le panneau « Plus » { #le-panneau-plus }
-
-**Plus** ouvre un panneau **par-dessus la carte**, intitulé **Options**. Un clic en dehors du panneau,
-ou le bouton **Fermer**, le referme.
-
-![Tableau de bord 10](v3/img/tableau-de-bord-10){ .on-glb }
-
-**Affichage**
-
-- **Contrôle par défaut** : ce que la carte affiche en premier au chargement (**Boutons**,
-  **Position** ou **Inclinaison**). Ce choix n'apparaît que si l'équipement se commande de
-  plusieurs façons. Il s'applique immédiatement.
-- **Afficher le badge « My »** : un interrupteur qui montre ou cache le *My 39 %* de la ligne
-  d'état. Ce réglage n'apparaît que pour les équipements qui ont une position favorite.
-
-!!! note "Ces deux réglages sont propres à votre navigateur"
-
-    Ils sont mémorisés dans le **navigateur** que vous utilisez, pas dans l'appareil : un autre
-    ordinateur ou un téléphone garde ses propres choix.
-
-**Position favorite**
-
-Ce bloc règle **My** sans passer par la télécommande. Il affiche, en regard de son titre, la
-position actuellement enregistrée (ou **Non définie**), et propose :
-
-- une **icône d'aperçu**, qui montre **en direct** la position choisie ;
-- un curseur de **position** et, pour un store à lames, un curseur d'**inclinaison**
-  (l'inclinaison seule pour un store à orientation seule). Chaque curseur affiche son pourcentage
-  et le sens (**Fermé** ou **Ouvert**) ;
-- **Position actuelle** : reprend la position où l'équipement se trouve, pour la régler d'après
-  ce que vous voyez ;
-- **Définir « My » position** : enregistre les valeurs des curseurs. Quand elles sont **identiques
-  à la position déjà enregistrée**, le bouton devient **Effacer « My » position** et supprime la
-  position favorite.
-
-Ce bloc n'existe que pour les types d'équipement qui ont une position favorite.
+* [La fenêtre de commande](fiche-de-commande.md)
+* [Personnaliser le tableau de bord](personnaliser.md)
+* [Télécommande virtuelle](telecommande-virtuelle.md)
+* [Habitation](../habitation/index.md)
+* [Plannings](../habitation/plannings.md)

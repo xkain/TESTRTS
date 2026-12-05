@@ -82,7 +82,7 @@ pour le navigateur où vous les réglez.
 
 | Réglage | Effet |
 |---|---|
-| **Boutons de contrôle** | `Enfoncement`, `Flash / Lueur` ou `Aucun` à l'appui sur les boutons de commande (haut, bas, My, bascule et [télécommande virtuelle](../../habitation/telecommande-virtuelle.md)) ; utile si l'indicateur d'activité radio est désactivé |
+| **Boutons de contrôle** | `Enfoncement`, `Flash / Lueur` ou `Aucun` à l'appui sur les boutons de commande (haut, bas, My, bascule et [télécommande virtuelle](../../tableau-de-bord/telecommande-virtuelle.md)) ; utile si l'indicateur d'activité radio est désactivé |
 | **Navigation & cartes** | le même choix pour les boutons généraux, les cartes et les autres éléments interactifs |
 | **Formulaires & réglages** | `Oui` / `Non` : met en valeur le champ, le menu ou l'option que vous sélectionnez |
 | **Vibration au toucher** | `Oui` / `Non` : une brève vibration à chaque interaction, sur écran tactile seulement ; grisé avec « Non pris en charge par cet appareil ou ce navigateur. » ailleurs |
@@ -98,4 +98,4 @@ sont enregistrés dans ce navigateur plutôt que sur l'appareil.
 
 * [Gérer les langues](langues.md)
 * [Assistant de géolocalisation](../../../outils/geolocalisation.md)
-* [Réglages du tableau de bord](../../tableau-de-bord/personnaliser.md)
+* [Personnaliser le tableau de bord](../../tableau-de-bord/personnaliser.md)

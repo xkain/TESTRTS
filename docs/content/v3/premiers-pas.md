@@ -193,9 +193,10 @@ La page **Habitation**, dans le menu, rassemble tout ce que pilote l'appareil. V
 
 ![Page Habitation, le premier équipement pas encore rangé](v3/img/premiers-pas-habitation){ .on-glb }
 
-* `Ajouter` crée un autre équipement, un groupe ou une pièce.
-* **Ranger par pièce ?** propose de créer vos pièces : facultatif, mais le tableau de bord
-  regroupera alors vos équipements pièce par pièce.
+* En tête, les blocs `Ajouter Pièce`, `Ajouter Groupe` et `Ajouter équipement` créent une pièce, un
+  groupe ou un autre équipement.
+* Créer vos pièces est facultatif ; le tableau de bord regroupera alors vos équipements pièce par
+  pièce.
 * Un clic sur un élément ouvre sa fiche.
 
 Pour aller plus loin : [Habitation](habitation/index.md).

@@ -198,7 +198,7 @@ Activer la radio et vérifier que vos télécommandes sont reconnues : si toutes
 
     Transformer une télécommande physique en bouton d'automatisation, via MQTT.
 
--   :material-remote:{ .lg .middle } **[Télécommande virtuelle](habitation/telecommande-virtuelle.md)**
+-   :material-remote:{ .lg .middle } **[Télécommande virtuelle](tableau-de-bord/telecommande-virtuelle.md)**
 
     ---
 

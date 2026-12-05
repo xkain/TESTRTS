@@ -3,13 +3,13 @@
 La **télécommande virtuelle** pilote un équipement ou un groupe comme une vraie télécommande Somfy :
 appuis maintenus, touche **Prog**, appuis simultanés des notices, simulation d'un capteur. Elle sert
 quand aucune télécommande n'est sous la main : appairer un moteur neuf, régler ses fins de course,
-lui ajouter une télécommande.
+lui ajouter une télécommande. Elle prend l'allure de la télécommande de votre choix.
 
-Elle s'ouvre par le bouton `Télécommande` du bandeau d'une [fiche d'équipement](equipements/fiche-equipement.md)
-ou de [groupe](groupes/fiche-du-groupe.md), ou par `Télécommande virtuelle` dans la fiche d'une
-carte du [tableau de bord](../tableau-de-bord/index.md).
+Elle s'ouvre par `Télécommande` dans la fiche d'une carte du [tableau de bord](index.md), ou par le
+bouton `Télécommande` du bandeau d'une [fiche d'équipement](../habitation/equipements/fiche-equipement.md)
+ou de [groupe](../habitation/groupes/fiche-du-groupe.md).
 
-![Télécommande virtuelle](v3/img/equipements-vr){ .on-glb }
+![Télécommande virtuelle d'un store vénitien : Situo 1 Variation RTS et rangée Inclinaison](v3/img/telecommande-virtuelle-panneau){ .on-glb }
 
 ## Le panneau
 
@@ -22,56 +22,130 @@ interrupteur 1 bouton) et pour un interrupteur, il n'y a que la télécommande.
 
 ## Télécommande { #telecommande }
 
-Une coque de télécommande Somfy, dont les touches envoient les vraies trames :
+Une télécommande dessinée, dont les touches envoient les vraies trames. *Maintenir une touche répète
+la trame, comme sur la vraie télécommande. Prog ne part qu'après une seconde de maintien.* Au
+clavier, une touche n'envoie qu'une trame. Le voyant s'allume à chaque émission.
 
-| Cible | Coque |
+Selon le modèle, la télécommande porte aussi :
+
+| Élément | Effet |
 |---|---|
-| équipement ou groupe à commandes séparées | **Situo 1** : Monter, **My**, Descendre et **Prog** |
-| type à une touche (garage, portail, interrupteur 1 bouton), ou groupe dont tous les membres le sont | **Keygo** : une touche **Actionner** et **Prog** |
+| **Interrupteur soleil** | active ou coupe l'indicateur soleil, et montre son état réel. Présent seulement si l'équipement a un **Capteur solaire** (onglet [Réglages](../habitation/equipements/fiche-equipement.md#comportement) de sa fiche) |
+| **Molette** | chaque cran envoie un mouvement par pas, du **Nombre de pas** réglé dans l'onglet [Avancé](#avance). Elle se tourne à la roulette de la souris, en la faisant glisser, en touchant sa moitié haute ou basse, ou aux flèches du clavier. Seulement en 80 bits |
 
-*Maintenir une touche répète la trame, comme sur la vraie télécommande. Prog ne part qu'après une
-seconde de maintien.* Au clavier, une touche n'envoie qu'une trame.
+Tant qu'aucun modèle n'est choisi, la cible reçoit une télécommande par défaut :
+
+| Cible | Télécommande par défaut |
+|---|---|
+| équipement ou groupe à commandes séparées | **Situo 1 RTS** : Monter, **My**, Descendre et **Prog** |
+| type à une touche (garage, portail, interrupteur 1 bouton), ou groupe dont tous les membres le sont | **Keygo RTS** : une touche **Actionner** et **Prog** |
 
 Pour un store vénitien à moteur d'orientation, à moteur unique ou en mode Euro, une rangée
-**Inclinaison** s'ajoute à côté de la coque : Monter, **My** et Descendre pour les lames. Chaque
-appui envoie une seule commande, sans répétition. Son **My** amène les lames à leur inclinaison
-favorite ; il n'apparaît qu'une fois celle-ci enregistrée. Un store à orientation seule n'en a pas
-besoin : les touches de la coque y orientent déjà les lames.
+**Inclinaison** s'ajoute à côté de la télécommande : Monter, **My** et Descendre pour les lames.
+Chaque appui envoie une seule commande, sans répétition. Son **My** amène les lames à leur
+inclinaison favorite ; il n'apparaît qu'une fois celle-ci enregistrée. Un store à orientation seule
+n'en a pas besoin : les touches de la télécommande y orientent déjà les lames.
 
-## Avancé { #avance }
+## Choisir la télécommande { #choisir }
+
+Chaque équipement et chaque groupe peut prendre l'allure de sa vraie télécommande. Le choix se fait :
+
+| Où | Comment |
+|---|---|
+| [Mise en service d'un équipement](../habitation/equipements/mise-en-service.md) | une fois sa télécommande reconnue : *À quoi ressemble-t-elle ?* propose trois modèles, puis `Autres modèles` |
+| [Créer un groupe](../habitation/groupes/creer-un-groupe.md) | tuile **Télécommande virtuelle du groupe**, à la dernière étape |
+| [Fiche d'un équipement](../habitation/equipements/fiche-equipement.md) | onglet **Réglages**, tuile **Télécommande virtuelle**, `Changer` |
+| [Fiche d'un groupe](../habitation/groupes/fiche-du-groupe.md#general) | onglet **Général**, ligne **Télécommande virtuelle**, sous la pièce |
+| Télécommande virtuelle | onglet **Avancé**, section **Modèle de télécommande**, `Changer de télécommande` |
+
+Le choix est facultatif, et il ne change que le dessin : les trames envoyées restent celles de
+l'équipement.
+
+### La fenêtre Choisir la télécommande { #fenetre }
+
+![Fenêtre Choisir la télécommande](v3/img/telecommande-virtuelle-choisir){ .on-glb }
+
+*Seules les télécommandes dont chaque touche a un sens pour Baie sont proposées*, Baie étant ici le
+nom de la cible. Une télécommande qui a une touche **Actionner** ne va qu'aux types à une touche,
+une télécommande à molette qu'aux cibles en 80 bits. Celles qui ne conviennent pas sont citées en bas : *Ne conviennent pas : …*
 
 | Section | Contenu |
 |---|---|
+| **Sur l'appareil** | les modèles déjà disponibles : *Intégrée* (Situo 1 RTS, Keygo RTS) ou *Installée* |
+| **Catalogue en ligne** | les modèles publiés par le projet, avec leur poids : *≈ 2,6 Ko à installer*. Le navigateur doit avoir accès à Internet ; sinon : *Catalogue hors ligne.* |
+| **Depuis un fichier** | une télécommande que vous avez dessinée : voir [Dessiner une télécommande virtuelle](../contribuer/telecommande-virtuelle.md#essayer) |
+
+Le modèle sélectionné s'affiche en grand à gauche : *Aperçu : essayez les touches de la grande
+télécommande, rien n'est émis tant que vous n'avez pas choisi.* La ligne du bas dit ce qui va se
+passer : *Baie utilisera Telis 1 RTS.*, ou *Telis 1 RTS sera installée sur l'appareil (≈ 2,9 Ko)
+et attribuée à Baie.*
+
+Pour un équipement, hors assistant, **Aussi pour les autres équipements du même type** applique le
+même choix à tous les équipements de même type et de même longueur de trame.
+
+`Choisir`, ou `Installer et choisir` pour un modèle du catalogue, enregistre le choix.
+
+L'appareil ne garde que les modèles en usage : un modèle que plus rien n'utilise est retiré au
+choix suivant. Leur place est limitée ; si elle manque : *Plus de place pour une télécommande de
+plus : choisissez-en une déjà sur l'appareil.*
+
+### Le catalogue { #catalogue }
+
+| Modèle | Touches | Pour |
+|---|---|---|
+| **Situo 1 RTS** | Monter, My, Descendre, Prog | tous les équipements et groupes à commandes séparées |
+| **Telis 1 RTS** | les mêmes, et l'interrupteur soleil | idem |
+| **Smoove Origin RTS** | Monter, My, Descendre, Prog ; murale | idem |
+| **Centralis Uno RTS** | les mêmes, et l'interrupteur soleil ; murale | idem |
+| **Situo 1 Variation RTS** | Monter, My, Descendre, Prog et une molette annulaire | cibles en 80 bits |
+| **Telis 4 Modulis** | Monter, My, Descendre, Prog et une molette | cibles en 80 bits |
+| **Keygo RTS** | Actionner, Prog | types à une touche (garage, portail, interrupteur 1 bouton) |
+
+Les dessins s'inspirent de télécommandes du commerce ; les marques citées appartiennent à leurs
+propriétaires. Le catalogue s'enrichit sans mise à jour du firmware ; pour y proposer la vôtre, voir
+[Dessiner une télécommande virtuelle](../contribuer/telecommande-virtuelle.md).
+
+## Avancé { #avance }
+
+L'onglet **Avancé** ouvre une fenêtre plus large : la télécommande reste à gauche, les fonctions
+s'affichent à droite.
+
+![Onglet Avancé de la télécommande virtuelle](v3/img/telecommande-virtuelle-avance){ .on-glb }
+
+| Section | Contenu |
+|---|---|
+| **Modèle de télécommande** | le modèle utilisé, et `Changer de télécommande`, qui ouvre la [fenêtre de choix](#fenetre) |
 | **Appuis simultanés** | *Pour suivre la notice du moteur.* `Monter et my`, `Descendre et my`, `Monter et descendre`, `Les trois touches`. *Ces combinaisons servent aux procédures de réglage (sens de rotation, fins de course, remise à zéro) : un appui de trop peut dérégler le moteur.* |
 | **Capteur** | *Simule une trame du capteur soleil et vent.* Les cases `Soleil` et `Vent`, puis `Envoyer`. Plus bas, **Indicateur soleil** : `Activer l'indicateur soleil` ou `Désactiver l'indicateur soleil` |
-| **Pas à pas** | *Trames 80 bits. Un appui = un pas de la taille choisie.* `Monter par pas`, `Descendre par pas`, la **Taille du pas** de 1 à 127, et `Favori` |
+| **Pas à pas** | *Trames 80 bits. Un appui = le nombre de pas choisi.* `Monter par pas`, `Descendre par pas`, le **Nombre de pas** de 1 à 127, et `Favori` |
 
 Chaque combinaison est un bouton à part : il envoie en une trame le code de l'appui simultané,
 comme le ferait la télécommande. Elles sont absentes pour un interrupteur, de même que le
 capteur.
 
-`Soleil` et l'indicateur soleil n'apparaissent que si l'équipement a un **Capteur solaire**
-(onglet [Réglages](equipements/fiche-equipement.md#comportement) de sa fiche). Les cases reprennent l'état réel
-de l'équipement à chaque ouverture ; pour un groupe, elles partent décochées.
+`Soleil` et l'indicateur soleil n'apparaissent que si l'équipement a un **Capteur solaire**. Les
+cases reprennent l'état réel de l'équipement à chaque ouverture ; pour un groupe, elles partent
+décochées.
 
-**Pas à pas** n'apparaît que pour une cible en 80 bits. La taille du pas repart de 1 à chaque
-ouverture : c'est le nombre de pas de la commande, à ne pas confondre avec la **Taille du pas** de
-la fiche, qui sert au suivi de la position.
+**Pas à pas** n'apparaît que pour une cible en 80 bits. Le nombre de pas repart de 1 à chaque
+ouverture, et vaut aussi pour la molette de la télécommande. Il n'a rien à voir avec la **Taille du
+pas** de la fiche, qui sert au suivi de la position.
 
 ## Exemple : un moteur sans télécommande
 
 1. Remettez le moteur à zéro, selon la notice du fabricant.
-2. Créez l'équipement avec l'[assistant](equipements/mise-en-service.md), en répondant `Non, je n'en ai pas`
-   à la question de la télécommande, puis `Finir plus tard`.
+2. Créez l'équipement avec l'[assistant](../habitation/equipements/mise-en-service.md), en répondant
+   `Non, je n'en ai pas` à la question de la télécommande, puis `Finir plus tard`.
 3. Ouvrez sa fiche, puis `Télécommande`.
-4. Suivez la notice du moteur avec la coque et les appuis simultanés de l'onglet **Avancé** :
+4. Suivez la notice du moteur avec la télécommande et les appuis simultanés de l'onglet **Avancé** :
    appairage, sens, fins de course, comme avec une Telis ou une Situo.
-5. Revenez à la [mise en service](equipements/mise-en-service.md#reprendre) pour les temps de course et les
-   options.
+5. Revenez à la [mise en service](../habitation/equipements/mise-en-service.md#reprendre) pour les
+   temps de course et les options.
 
 ## Pages liées
 
-* [La fiche d'un équipement](equipements/fiche-equipement.md)
-* [Appairage et sens de rotation](equipements/appairage.md)
-* [Groupes](groupes/fiche-du-groupe.md)
-* [Tableau de bord](../tableau-de-bord/index.md)
+* [Tableau de bord](index.md)
+* [La fiche d'un équipement](../habitation/equipements/fiche-equipement.md)
+* [Appairage et sens de rotation](../habitation/equipements/appairage.md)
+* [La fiche d'un groupe](../habitation/groupes/fiche-du-groupe.md)
+* [Dessiner une télécommande virtuelle](../contribuer/telecommande-virtuelle.md)
