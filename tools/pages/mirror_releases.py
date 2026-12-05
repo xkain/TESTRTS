@@ -2,30 +2,26 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 # Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-"""Recopie sur le site Pages les images « factory » de plusieurs releases.
+"""Copy the "factory" images of several releases onto the Pages site.
 
-Les assets de GitHub Releases ne sont pas récupérables par le navigateur : leur URL finale
-(release-assets.githubusercontent.com) n'envoie aucun Access-Control-Allow-Origin, quelle que soit
-la forme d'URL employée -- y compris celle de l'API, dont la redirection porte pourtant CORS mais
-pas sa destination. L'installateur web ne peut donc lire que des fichiers servis par SA PROPRE
-origine : d'où cette recopie, faite côté serveur où aucune contrainte CORS ne s'applique.
+GitHub Releases assets cannot be fetched by the browser: their final URL
+(release-assets.githubusercontent.com) sends no Access-Control-Allow-Origin, whatever URL form is
+used -- the API one included, whose redirect carries CORS but not its target. The web installer can
+only read files served from ITS OWN origin, hence this server-side copy.
 
-Ce sont les ARCHIVES .zip qui sont recopiées, pas les images extraites. Le navigateur les déballe
-lui-même (cf. lireArchive() dans online/js/installer.js, déjà employé par le téléversement manuel) :
-c'est quatre fois moins d'octets sur le site pour exactement le même volume transféré, le CDN de
-Pages gzippant de toute façon les .bin (4 128 768 o -> 1 129 689 o mesurés en ligne).
+The .zip ARCHIVES are copied, not the extracted images: the browser unpacks them itself (see
+lireArchive() in online/js/installer.js). That is a quarter of the bytes on the site for the same
+transfer, since the Pages CDN gzips .bin files anyway.
 
-Rien ici ne dépend des artefacts de build : ceux-ci expirent au bout de 90 jours, ce qui rendrait
-toute version un peu ancienne irrécupérable. Les images sont reconnues à leur NOM, selon les
-conventions publiées, et l'offset d'écriture vaut 0 pour toutes (image fusionnée, elle contient
-son propre amorceur et sa table de partitions).
+Nothing here depends on build artifacts, which expire after 90 days. Images are recognised by their
+NAME, following the published conventions, and the write offset is 0 for all of them (merged
+image, with its own bootloader and partition table).
 
-Ce sont simplement les N dernières releases publiées, toutes lignées confondues -- pas un quota
-par génération. La reconnaissance des images, elle, dépend bien de la lignée : les 2.x ne nomment
-pas leurs assets comme les 3.x. Ce qui sort de la fenêtre reste installable par le téléversement
-manuel, et le sélecteur le dit.
+The window is simply the last N published releases, all lines together, not a quota per
+generation. Image recognition does depend on the line: 2.x and 3.x name their assets differently.
+Releases outside the window can still be installed by manual upload, and the selector says so.
 
-Usage :
+Usage:
     mirror_releases.py --repo <owner/name> --site <dir> [--cache <dir>] [--nombre 5]
 """
 
@@ -36,11 +32,11 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 
-# Familles de puce telles qu'ESP Web Tools les attend, par identifiant de carte du site. Ces
-# identifiants sont ceux de HARDWARE dans online/js/installer.js ET de matrix.env dans build.yaml :
-# les trois doivent rester alignés.
+# Chip families as ESP Web Tools expects them, per site board id. These ids are those of HARDWARE
+# in online/js/installer.js AND of matrix.env in build.yaml: all three must stay aligned.
 PUCES = {
     "esp32": "ESP32",
     "esp32wrover": "ESP32",
@@ -52,12 +48,11 @@ PUCES = {
     "box_eth": "ESP32",
 }
 
-# v3 : ESPSomfyRTS_<tag>_factory_<carte>.zip, avec deux ordres possibles pour le marqueur de
-# boîtier -- il précédait la carte jusqu'à la v3.0.4 incluse, il la suit depuis. Les deux formes
-# coexistent donc dans les releases déjà publiées.
+# v3: ESPSomfyRTS_<tag>_factory_<board>.zip. The BOX marker may come before or after the board
+# name: both forms exist in published releases.
 RE_V3 = re.compile(r"^ESPSomfyRTS_.+_factory_(.+)\.zip$")
 
-# v2 : SomfyController.onboard.<carte>.bin.zip
+# v2: SomfyController.onboard.<carte>.bin.zip
 RE_V2 = re.compile(r"^SomfyController\.onboard\.(.+)\.bin\.zip$")
 
 RE_FS_LANGS = re.compile(r"^installer_.+_fs_langs\.json$")
@@ -80,10 +75,8 @@ def carte_v2(nom):
     if not m:
         return None
     carte = m.group(1)
-    # esp32s3_4mb et esp32s3_8mb visent la même carte du site mais deux tailles de flash
-    # différentes, et rien ne dit laquelle est branchée. Plutôt que d'en choisir une au hasard,
-    # l'ESP32-S3 en 2.x reste au téléversement manuel, où l'onglet « images v2.x » explique
-    # précisément ce suffixe.
+    # esp32s3_4mb and esp32s3_8mb target the same site board with two flash sizes, and nothing
+    # tells which one is connected: the 2.x ESP32-S3 stays on manual upload.
     return carte if carte in PUCES else None
 
 
@@ -93,17 +86,19 @@ def majeur(tag):
 
 
 def numero(tag):
-    """Tag -> tuple comparable, pour ordonner le sélecteur par version et non par date.
+    """Tag -> comparable tuple, to order the selector by version rather than by date.
 
-    Les deux ordres divergent réellement ici : la pré-version 3.0.1 a été publiée AVANT la 3.0.0.
-    On retient les releases les plus RÉCENTES, mais on les présente de la plus HAUTE à la plus
-    basse -- c'est ce qu'un sélecteur de version laisse attendre.
+    The most RECENT releases are kept, but listed from the HIGHEST version to the lowest.
     """
-    return tuple(int(n) for n in re.findall(r"\d+", tag)[:4]) or (0,)
+    m = re.match(r"v?(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)\.?(\d*))?", tag)
+    if not m:
+        return (0,)
+    rang = ("alpha", "beta", "rc").index(m[4]) + 1 if m[4] else 4
+    return (int(m[1]), int(m[2]), int(m[3]), rang, int(m[5] or 0))
 
 
 def lister_releases(repo):
-    """Toutes les releases publiées, la plus récente d'abord."""
+    """All published releases, most recent first."""
     sortie = subprocess.run(
         ["gh", "api", "--paginate", f"repos/{repo}/releases", "--jq",
          ".[] | {tag: .tag_name, nom: .name, draft: .draft, pre: .prerelease, "
@@ -138,13 +133,13 @@ def recopier_langues(repo, release, dossier_cache, dossier_site):
         with open(desc_fichier, encoding="utf-8") as f:
             desc = json.load(f)
     except ValueError:
-        print(f"::warning::{tag} : descriptif de langues illisible, langues ignorées.")
+        print(f"::warning::{tag}: unreadable language descriptor, languages skipped.")
         return None
     assets = set(release["assets"])
     packs = {}
     for code, archives in sorted(desc.get("langs", {}).items()):
         if not archives or not all(a in assets for a in archives.values()):
-            print(f"::warning::{tag} : archives de langue incomplètes pour « {code} », langue ignorée.")
+            print(f"::warning::{tag}: incomplete language archives for '{code}', language skipped.")
             continue
         chemins = {}
         for variante, asset in sorted(archives.items()):
@@ -153,7 +148,7 @@ def recopier_langues(repo, release, dossier_cache, dossier_site):
                 etat = "cache"
             else:
                 telecharger(repo, tag, asset, fichier)
-                etat = f"{os.path.getsize(fichier)} o"
+                etat = f"{os.path.getsize(fichier)} B"
             os.makedirs(os.path.join(dossier_site, "fs"), exist_ok=True)
             shutil.copyfile(fichier, os.path.join(dossier_site, "fs", f"{code}_{variante}.zip"))
             chemins[variante] = f"firmware/{tag}/fs/{code}_{variante}.zip"
@@ -170,33 +165,32 @@ def main():
     ap.add_argument("--site", required=True)
     ap.add_argument("--cache", default="")
     ap.add_argument("--nombre", type=int, default=5,
-                    help="nombre de releases recopiées, de la plus récente à la plus ancienne")
+                    help="number of releases copied, from the most recent to the oldest")
     args = ap.parse_args()
 
     releases = lister_releases(args.repo)
     if not releases:
-        print("Aucune release publiée : site publié sans images.")
+        print("No published release: site published without images.")
         return 0
 
-    # Les plus récentes par DATE de publication, quelle que soit la lignée.
+    # Most recent by publication DATE, whatever the line.
     retenues = [r for r in releases if majeur(r["tag"]) >= 2][:args.nombre]
     tags_retenus = {r["tag"] for r in retenues}
-    # Dossier de cache par tag ET date de publication : une release supprimée puis republiée sous
-    # le même tag aurait sinon resservi ses anciennes
-    # archives, sans erreur ni avertissement.
+    # Cache folder per tag AND publication date: otherwise a release deleted and republished under
+    # the same tag would silently serve its old archives.
     def dossier_de(r):
         return r["tag"] + "@" + re.sub(r"[^0-9]", "", r["date"])
     dossiers_retenus = {dossier_de(r) for r in retenues}
 
-    cache = args.cache or os.path.join(args.site, ".cache-inutilise")
+    cache = args.cache or tempfile.mkdtemp(prefix="mirror_releases-")
     os.makedirs(cache, exist_ok=True)
 
-    # Le cache est restauré d'un déploiement à l'autre : sans élagage il garderait indéfiniment
-    # les versions sorties de la fenêtre.
+    # The cache is restored from one deployment to the next: without pruning it would keep the
+    # versions that left the window forever.
     for vieux in os.listdir(cache):
         if vieux not in dossiers_retenus and os.path.isdir(os.path.join(cache, vieux)):
             shutil.rmtree(os.path.join(cache, vieux))
-            print(f"cache: {vieux} élagué")
+            print(f"cache: {vieux} pruned")
 
     versions = []
     for r in retenues:
@@ -208,7 +202,7 @@ def main():
             if carte and carte not in trouvees:
                 trouvees[carte] = asset
         if not trouvees:
-            print(f"::warning::{tag} : aucune image reconnue, version ignorée.")
+            print(f"::warning::{tag}: no recognised image, version skipped.")
             continue
 
         dossier_cache = os.path.join(cache, dossier_de(r))
@@ -223,17 +217,15 @@ def main():
                 etat = "cache"
             else:
                 telecharger(args.repo, tag, asset, fichier)
-                etat = f"{os.path.getsize(fichier)} o"
+                etat = f"{os.path.getsize(fichier)} B"
             shutil.copyfile(fichier, os.path.join(dossier_site, f"{carte}.zip"))
-            # Chemin relatif à la RACINE du site, pas au fichier d'index : installer.js le résout
-            # contre la racine. Un "../" ici sortirait du sous-chemin du site sur github.io --
-            # invisible en local, où le navigateur bute sur la racine.
+            # Path relative to the site ROOT, not to the index file: installer.js resolves it
+            # against the root. A "../" here would leave the site's sub-path on github.io.
             cartes[carte] = f"firmware/{tag}/{carte}.zip"
             print(f"  {tag}/{carte:12s} <- {asset}  ({etat})")
 
-        # Le TAG et pas le nom de la release : celui-ci est libre et diverge parfois du numéro
-        # de version qu'il désigne (« v3.01 » pour le tag v3.0.1). Le tag, lui, est celui que
-        # l'appareil compare à sa propre version.
+        # The TAG, not the release name: the name is free text and may differ from the version
+        # it stands for. The tag is what the device compares with its own version.
         version = {
             "tag": tag,
             "majeur": majeur(tag),
@@ -245,8 +237,8 @@ def main():
             version["langues"] = langues
         versions.append(version)
 
-    # Les autres releases existent toujours sur GitHub : le sélecteur les affiche en grisé pour
-    # dire qu'elles sont installables, mais par le bouton de téléversement.
+    # The other releases still exist on GitHub: the selector greys them out, installable through
+    # the upload button.
     versions.sort(key=lambda v: numero(v["tag"]), reverse=True)
 
     manuelles = [
@@ -265,7 +257,7 @@ def main():
     chemin = os.path.join(args.site, "manifests", "index.json")
     with open(chemin, "w", encoding="utf-8") as f:
         json.dump(index, f, indent=2, ensure_ascii=False)
-    print(f"\n{len(versions)} version(s) recopiée(s), {len(manuelles)} en téléversement manuel "
+    print(f"\n{len(versions)} version(s) copied, {len(manuelles)} for manual upload "
           f"-> {chemin}")
     return 0
 

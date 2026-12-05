@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 # Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-"""Adresses de l'image factory, lues dans la table, et otadata qui fait démarrer app0.
+"""Factory image addresses, read from the partition table, and an otadata that boots app0.
 
-Usage : factory_layout.py <table.csv> <otadata.bin>
-Écrit <otadata.bin> et affiche « <otadata> <install> <app0> » (offsets hexadécimaux).
-Format d'une entrée otadata (esp_ota_select_entry_t) : ota_seq, seq_label[20], ota_state, crc ;
-ota_seq = 1 désigne ota_0, crc = CRC32 de ota_seq seul (comme esp_ota_ops et otatool.py).
+Usage: factory_layout.py <table.csv> <otadata.bin>
+Writes <otadata.bin> and prints "<otadata> <install> <app0>" (hex offsets).
+otadata entry format (esp_ota_select_entry_t): ota_seq, seq_label[20], ota_state, crc;
+ota_seq = 1 selects ota_0, crc = CRC32 of ota_seq alone (as in esp_ota_ops and otatool.py).
 """
 import binascii
 import csv

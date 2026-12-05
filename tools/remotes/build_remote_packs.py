@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 # Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-"""Assemble les télécommandes publiées dans le catalogue (contrat télécommandes v1).
+"""Build the remotes published in the catalogue (remotes contract v1).
 
-Source : remotes/src/<id>/remote.json (métadonnées, touches) + remote.svg (dessin).
-Sortie : remotes/<id>.json, le fichier que l'interface télécharge, et remotes/manifest.json.
+Source: remotes/src/<id>/remote.json (metadata, keys) + remote.svg (drawing).
+Output: remotes/<id>.json, the file the UI downloads, and remotes/manifest.json.
 
-Les listes blanches recopient RC_TAGS / RC_ATTRS de data-dev/js/76-remotes.js : un pack que le
-navigateur refuserait ne doit pas être publié. Les deux télécommandes intégrées à 76-remotes.js
-sont comparées à leur source pour qu'elles ne divergent pas.
+The whitelists copy RC_TAGS / RC_ATTRS from data-dev/js/76-remotes.js: a pack the browser would
+reject must not be published. The two remotes built into 76-remotes.js are compared with their
+source so they do not drift.
 
-Usage : python3 tools/remotes/build_remote_packs.py
+Usage: python3 tools/remotes/build_remote_packs.py
 """
 import gzip
 import json
@@ -47,22 +47,22 @@ def check_svg(svg):
     try:
         root = ET.fromstring(svg)
     except ET.ParseError as e:
-        return [f"SVG illisible ({e})"], set()
+        return [f"unreadable SVG ({e})"], set()
     errs, keys = [], set()
     if root.tag != NS + "svg" or "viewBox" not in root.attrib:
-        errs.append("racine <svg> avec viewBox attendue")
+        errs.append("expected an <svg> root with a viewBox")
     for el in root.iter():
         tag = el.tag.replace(NS, "")
         if tag not in TAGS:
-            errs.append(f"élément <{tag}>")
+            errs.append(f"element <{tag}>")
         for name, val in el.attrib.items():
             name = name.replace("{http://www.w3.org/1999/xlink}", "")
             if name not in ATTRS:
-                errs.append(f"attribut {name} sur <{tag}>")
+                errs.append(f"attribute {name} on <{tag}>")
             if name == "href" and not re.fullmatch(r"#[\w-]+", val):
-                errs.append(f"href externe {val}")
+                errs.append(f"external href {val}")
             if re.search(r"url\(", re.sub(r"url\(#[\w-]+\)", "", val), re.I):
-                errs.append(f"url() externe dans {name}")
+                errs.append(f"external url() in {name}")
         if "data-key" in el.attrib:
             keys.add(el.attrib["data-key"])
     return errs, keys
@@ -82,11 +82,11 @@ def check_keys(meta, drawn):
         else:
             ok = False
         if not ok:
-            errs.append(f"touche {key} : comportement ou commande hors contrat")
+            errs.append(f"key {key}: behaviour or command outside the contract")
         if "when" in k and k["when"] not in WHEN:
-            errs.append(f"touche {key} : condition {k['when']} inconnue")
-    errs += [f"data-key={k} sans entrée dans keys" for k in sorted(drawn - declared)]
-    errs += [f"touche {k} absente du dessin" for k in sorted(declared - drawn)]
+            errs.append(f"key {key}: unknown condition {k['when']}")
+    errs += [f"data-key={k} has no entry in keys" for k in sorted(drawn - declared)]
+    errs += [f"key {k} missing from the drawing" for k in sorted(declared - drawn)]
     return errs
 
 
@@ -96,11 +96,11 @@ def check_builtins(packs):
     for m in re.finditer(r'^remotePacks\.builtin\["([\w-]+)"\] = (.*);$', src, re.M):
         pid, inline = m.group(1), json.loads(m.group(2))
         if pid not in packs:
-            errs.append(f"{pid} intégrée à 76-remotes.js mais absente ou refusée dans remotes/src")
+            errs.append(f"{pid} built into 76-remotes.js but missing or rejected in remotes/src")
             continue
         drift = [k for k in ("svg", "keys", "fits", "height", "shadow") if inline.get(k) != packs[pid].get(k)]
         if drift:
-            errs.append(f"{pid} : 76-remotes.js diffère de la source ({', '.join(drift)})")
+            errs.append(f"{pid}: 76-remotes.js differs from the source ({', '.join(drift)})")
     return errs
 
 
@@ -117,25 +117,25 @@ def main():
             svg = re.sub(r">\s+<", "><", f.read().strip())
         errs = []
         if meta.get("id") != pid or meta.get("contract") != CONTRACT or not re.fullmatch(r"[a-z0-9-]{1,32}", pid):
-            errs.append("id ou contrat incohérent avec le dossier")
+            errs.append("id or contract inconsistent with the folder")
         svg_errs, drawn = check_svg(svg)
         errs += svg_errs + check_keys(meta, drawn)
         pack = dict(meta, svg=svg)
         body = json.dumps(pack, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         gz = len(gzip.compress(body, 9))
         if gz > MAX_GZ:
-            errs.append(f"{gz} octets gzippés, au-delà du plafond de {MAX_GZ}")
+            errs.append(f"{gz} gzipped bytes, above the {MAX_GZ} limit")
         if errs:
             failed = True
             for e in errs:
-                print(f"[remotes] {pid} : {e}")
+                print(f"[remotes] {pid}: {e}")
             continue
         packs[pid] = pack
         with open(os.path.join(OUT, pid + ".json"), "wb") as f:
             f.write(body)
         manifest["remotes"][pid] = {k: meta[k] for k in ("name", "author", "version", "fits") if k in meta}
         manifest["remotes"][pid]["size"] = gz
-        print(f"[remotes] {pid:<18} {len(body):>6} -> {gz:>5} octets gzippés")
+        print(f"[remotes] {pid:<18} {len(body):>6} -> {gz:>5} gzipped bytes")
     for e in check_builtins(packs):
         print(f"[remotes] {e}")
         failed = True

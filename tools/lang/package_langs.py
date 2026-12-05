@@ -3,14 +3,12 @@
 # SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 # Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 """
-Empaquette CHAQUE fichier de langue de locales/ (répertoire unique regroupant toutes les langues
-du projet) en un .json.gz individuel, prêt à être attaché comme asset de release GitHub
-(cf. .github/workflows/build.yaml, job `littlefs`). Distinct de build_data_image.py : celui-ci ne
-traite QUE la langue d'usine de l'environnement de build (compilée dans l'application),
-alors que ce script traite TOUTES les langues du projet, embarquée ou non, pour la Phase 1 de
-l'i18n dynamique.
+Packages EVERY language file of locales/ as its own .json.gz, ready to be attached as a GitHub
+release asset (see .github/workflows/build.yaml, job `littlefs`). Separate from
+build_data_image.py, which only handles the build environment's factory language (compiled
+into the application); this script handles ALL languages of the project, embedded or not.
 
-Usage : python package_langs.py [dossier_de_sortie]  (défaut : dist_langs/)
+Usage: python package_langs.py [output_dir]  (default: dist_langs/)
 """
 
 import gzip
@@ -40,14 +38,14 @@ def package_all(out_dir):
         for fname in sorted(os.listdir(src_dir)):
             if not fname.endswith(".json"):
                 continue
-            # manifest.json (Phase 3) est un catalogue de découverte, pas un fichier de langue --
-            # il est servi tel quel depuis GitHub (raw.githubusercontent.com), jamais gzippé ici.
+            # manifest.json is the language catalog, not a language file: it is used as plain
+            # JSON and never packaged here.
             if fname == "manifest.json":
                 continue
             code = fname[: -len(".json")]
             if code in seen:
-                print(f"[package_langs] ATTENTION : code '{code}' présent à la fois dans "
-                      f"{seen[code]} et {src_dir}, ce dernier est ignoré.")
+                print(f"[package_langs] WARNING: code '{code}' found in both "
+                      f"{seen[code]} and {src_dir}, the latter is ignored.")
                 continue
             seen[code] = src_dir
 
@@ -69,6 +67,6 @@ def package_all(out_dir):
 
 if __name__ == "__main__":
     out_dir = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_OUT_DIR
-    print(f"[package_langs] Empaquetage des langues -> {out_dir}/")
+    print(f"[package_langs] Packaging languages -> {out_dir}/")
     codes = package_all(out_dir)
-    print(f"[package_langs] {len(codes)} langue(s) traitée(s) : {', '.join(codes)}")
+    print(f"[package_langs] {len(codes)} language(s) processed: {', '.join(codes)}")

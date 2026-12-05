@@ -171,7 +171,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 tools/pages/mirror_releases.py \
-            --repo "$GITHUB_REPOSITORY" --site site --cache .fwcache --nombre 5
+            --repo "$GITHUB_REPOSITORY" --site site --cache .fwcache/releases --nombre 5
 
       # Catalogue des mises à jour (ota/index.json, images applicatives, notes de version), lu par
       # la page Firmware de l'appareil et par l'intégration Home Assistant : le boîtier ne

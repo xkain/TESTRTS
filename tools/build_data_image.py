@@ -2,25 +2,23 @@
 # SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 # Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 
-"""Pre-script PlatformIO (cf. platformio.ini, `pre:`) : fabrique l'image de données servie par
-le firmware, de data-dev/ (sources éditables) vers data/ (livrable embarqué dans LittleFS).
+"""PlatformIO pre-script (see platformio.ini, `pre:`): builds the web UI served by the firmware
+from data-dev/ (editable sources). data/ (LittleFS content) and .pio/webui/ are rebuilt from
+scratch on every build:
+  - bundling: base/main/overlays.css -> index.css, and the js/ chunks -> index.js, in the
+    order given by JS_CHUNKS;
+  - html/css/js/json/svg/xml minification, then gzip -9;
+  - .webp files re-encoded through cwebp (plain copy if the tool is missing);
+  - cache-busting: resolve_build_version() derives a ?v= from the git tag, the dirty state and
+    a content fingerprint, substituted for {{VERSION}} in the HTML;
+  - the C++ define BUILD_ASSET_CACHE_IMMUTABLE is added to the firmware compilation, so this
+    script also affects native code, not only the assets;
+  - the factory language is picked from the environment's build_flags (BOX -> fr, everything
+    else -> en) in locales/ and compiled into the application with manifest.json (see
+    _write_web_assets_header); the other languages stay downloadable.
 
-Bien plus qu'une minification -- data/ est reconstruit de zéro à chaque build, en sept temps :
-  - bundling : base/main/overlays.css -> index.css, et les chunks de js/ -> index.js, dans l'ordre
-    significatif de JS_CHUNKS ;
-  - minification html/css/js/json/svg/xml, puis gzip -9 ;
-  - transcodage des images en WebP via cwebp (repli sur une copie si l'outil manque) ;
-  - cache-busting : resolve_build_version() dérive un ?v= du tag git, de l'état dirty et d'une
-    empreinte du contenu, injecté à la place de {{VERSION}} dans l'HTML ;
-  - injection du define C++ BUILD_ASSET_CACHE_IMMUTABLE dans la compilation du firmware -- ce
-    script influe donc aussi sur le code natif, pas seulement sur les assets ;
-  - sélection de la langue d'usine selon les build_flags de l'environnement (BOX -> fr, tout le
-    reste -> en) depuis locales/, compilée dans l'application avec manifest.json (cf.
-    _write_web_assets_header), les autres langues restant téléchargeables.
-
-L'image binaire LittleFS elle-même est ensuite produite par PlatformIO (mklittlefs) à partir de
-data/ : vide d'ordinaire, elle ne reçoit une langue que pour les images par langue
-(ESPSOMFY_EXTRA_LANG, cf. build.yaml).
+PlatformIO (mklittlefs) then builds the LittleFS image from data/. It is normally empty and only
+holds a language for the per-language images (ESPSOMFY_EXTRA_LANG, see build.yaml).
 """
 
 import gzip
@@ -39,13 +37,12 @@ Import("env")
 # ──────────────────────────────────────────────
 SRC_DIR_NAME = "data-dev"
 DST_DIR_NAME = "data"
-# Répertoire UNIQUE regroupant toutes les langues du projet (en, fr, de, es, ... + manifest.json),
-# à la racine du dépôt : une seule langue en est extraite et compilée dans l'application par build (cf.
-# _write_web_assets_header), les autres restent des fichiers sources ordinaires, toutes publiées
-# individuellement par package_langs.py quelle que soit la plateforme.
+# Single folder holding every language (en, fr, de, es, ... + manifest.json) at the repository
+# root. Only one language is compiled into the application per build (see
+# _write_web_assets_header); package_langs.py publishes all of them as separate files.
 LOCALES_DIR_NAME = "locales"
 
-# Extensions à traiter (Minify + Gzip)
+# Extensions to minify and gzip
 MINIFY_AND_GZIP = {".html", ".htm", ".css", ".js", ".json", ".svg", ".xml"}
 WEBP_EXTENSIONS = {".webp"}
 
@@ -62,41 +59,37 @@ def _locales_dir():
     return os.path.join(_project_dir(), LOCALES_DIR_NAME)
 
 # ──────────────────────────────────────────────
-# Interface compilée dans le firmware
+# UI compiled into the firmware
 #
-# L'interface ne va plus dans data/ (donc plus dans l'image LittleFS) : elle est écrite dans
-# src/web/WebAssets.h et servie depuis la flash de l'application. Une mise à jour n'écrit ainsi
-# plus que l'emplacement d'app inactif -- interface et firmware ne peuvent plus diverger, et le
-# filesystem (packs de langue, sauvegarde) comme la partition cfg (shades.cfg, schedules.cfg) ne
-# sont plus jamais réécrits. La langue d'usine et manifest.json suivent la même voie : une mise à
-# jour par fichier n'écrit que l'application, ils doivent donc en faire partie.
+# The UI is written to src/web/WebAssets.h and served from the application flash, not from
+# LittleFS: an update only writes the inactive app slot, so UI and firmware cannot drift apart,
+# and neither the filesystem nor the cfg partition is rewritten. The factory language and
+# manifest.json are embedded for the same reason.
 # ──────────────────────────────────────────────
 UI_DIR_NAME = os.path.join(".pio", "webui")
 ASSETS_HEADER = os.path.join("src", "web", "WebAssets.h")
-# Fichiers de data-dev/ qui partent dans le firmware ; index.js et index.css (bundles) aussi.
+# Files of data-dev/ that go into the firmware; the index.js and index.css bundles go there too.
 EMBEDDED_FILES = {"index.html", "favicon.svg"}
-# Plus rien ne lit /appversion sur le filesystem (cf. ConfigSettings::getAppVersion).
+# Nothing reads /appversion from the filesystem (see ConfigSettings::getAppVersion).
 SKIP_FILES = {"appversion"}
-# Fichier produit, chemin servi, type MIME, et versionné par ?v= (cache long possible en release,
-# cf. Web.h).
+# Produced file, served path, MIME type, and whether it is versioned by ?v= (long cache possible
+# on a release, see Web.h).
 EMBEDDED_ROUTES = (
     ("index.html.gz", "/index.html", "text/html", False),
     ("index.js.gz", "/index.js", "text/javascript", True),
     ("index.css.gz", "/index.css", "text/css", True),
     ("favicon.svg.gz", "/favicon.svg", "image/svg+xml", False),
 )
-# Itérations zopfli : 15 donne l'essentiel du gain (mesuré : 234 -> 209 Ko avec esbuild), au-delà
-# le temps de build croît sans rien rapporter de visible.
+# Zopfli iterations: 15 gives most of the gain; more only adds build time.
 ZOPFLI_ITERATIONS = 15
 
 def _ui_dir():
     return os.path.join(_project_dir(), UI_DIR_NAME)
 
 # ──────────────────────────────────────────────
-# Langue embarquée par défaut selon l'environnement de build : fr pour les boîtiers BOX (marché
-# francophone), en pour tout le reste. env.GetProjectOption("build_flags") reflète les build_flags
-# réellement résolus pour l'environnement PlatformIO en cours de build (contrairement à
-# env["CPPDEFINES"], absent à ce stade du pre-script).
+# Embedded language for the build environment: fr for BOX units (French-speaking market), en
+# for everything else. env.GetProjectOption("build_flags") holds the flags resolved for the
+# current environment; env["CPPDEFINES"] is not populated yet at pre-script time.
 def _get_build_flags():
     try:
         return env.GetProjectOption("build_flags")
@@ -110,17 +103,13 @@ def _embedded_lang_for_env():
     return "en"
 
 # ──────────────────────────────────────────────
-# Cache-busting : résolution du numéro de version pour ?v=
+# Cache-busting: version used for ?v=
 #
-# - Release propre (HEAD sur un tag Git, arbre non modifié) : on utilise le tag
-#   tel quel (ex: v3.0.1 -> "3.0.1"), pour un ?v= propre sur les releases publiées.
-# - Sinon (dev / build local, entre deux releases ou avec des modifs non commit) :
-#   on part du numéro de base (fichier `appversion`) et on lui ajoute un suffixe
-#   qui change à chaque modification, pour que le cache-busting soit automatique :
-#     - arbre Git propre : hash de commit court (ex: 3.0.0-dev-a1b2c3d)
-#     - arbre Git modifié (ou pas de dépôt Git) : empreinte du contenu des fichiers
-#       de data-dev/, puisqu'un hash de commit ne changerait pas tant qu'on n'a pas
-#       commit les modifs locales (ex: 3.0.0-dev-9f3c1a2)
+# - Clean release (HEAD on a git tag, unmodified tree): the tag as is (v3.0.1 -> "3.0.1").
+# - Otherwise: the base number (`appversion` file) plus a suffix that changes with every edit:
+#     - clean git tree: short commit hash (3.0.0-dev-a1b2c3d)
+#     - modified tree (or no git): fingerprint of the data-dev/ content, since the commit hash
+#       does not change until local edits are committed (3.0.0-dev-9f3c1a2)
 # ──────────────────────────────────────────────
 
 def _run_git(args):
@@ -138,7 +127,8 @@ def _run_git(args):
         return None
 
 def _git_exact_tag():
-    return _run_git(["describe", "--tags", "--exact-match", "HEAD"])
+    # Release tags only: the moving `dev` tag must not count as a release.
+    return _run_git(["describe", "--tags", "--exact-match", "--match", "v[0-9]*", "HEAD"])
 
 def _git_is_dirty():
     status = _run_git(["status", "--porcelain"])
@@ -160,9 +150,6 @@ def _base_version():
     return "0.0.0"
 
 def _content_fingerprint():
-    # Empreinte du contenu de data-dev/, utilisée comme suffixe de cache-busting
-    # quand l'arbre Git est modifié (ou absent) : un hash de commit seul ne
-    # changerait pas tant que les modifs locales ne sont pas commit.
     h = hashlib.sha1()
     src_dir = _src_dir()
     for root, dirs, files in os.walk(src_dir):
@@ -189,13 +176,13 @@ def resolve_build_version():
     return f"{base}-dev-{suffix}"
 
 # ──────────────────────────────────────────────
-# Minificateurs
+# Minifiers
 # ──────────────────────────────────────────────
 
 def minify_html(text: str) -> str:
-    # Les blocs <script>/<style>/<pre>/<textarea> sont mis de côté avant les passes de compactage
-    # ci-dessous : leur contenu a des espaces significatifs (un template JS multi-lignes,
-    # une chaîne avec 2+ espaces...) que la passe \s{2,} -> " " altérerait sinon.
+    # <script>/<style>/<pre>/<textarea> blocks are set aside first: their whitespace is
+    # significant (multi-line JS template, string with 2+ spaces...) and the \s{2,} -> " " pass
+    # would alter it.
     protected = []
     def _stash(m):
         protected.append(m.group(0))
@@ -212,55 +199,48 @@ def minify_html(text: str) -> str:
         text = text.replace(f"\x00{i}\x00", block, 1)
     return text
 
-# Un seul scanner pour les trois constructions CSS dont le contenu est une donnée
-# littérale : commentaires, chaînes entre guillemets et url(...). L'ordre compte : un
-# commentaire est reconnu avant une chaîne (un guillemet dans un commentaire ne doit pas
-# ouvrir une fausse chaîne), et url() est reconnu en dernier car une url() entre guillemets
-# est de toute façon couverte par la branche chaîne de son alternative interne.
+# One scanner for the three CSS constructs whose content is literal data: comments, quoted
+# strings and url(...). Order matters: a comment is matched before a string (a quote inside a
+# comment must not open a string), and url() last, since a quoted url() is already covered.
 _CSS_LITERALS = re.compile(
     r"""
-      /\*.*?\*/                                    # commentaire
-    | "(?:\\.|[^"\\\n])*"                          # chaîne entre guillemets doubles
-    | '(?:\\.|[^'\\\n])*'                          # chaîne entre guillemets simples
+      /\*.*?\*/                                    # comment
+    | "(?:\\.|[^"\\\n])*"                          # double-quoted string
+    | '(?:\\.|[^'\\\n])*'                          # single-quoted string
     | url\(\s*(?:"(?:\\.|[^"\\\n])*"
               |'(?:\\.|[^'\\\n])*'
-              |[^)"'\n]*)\s*\)                     # url(), avec ou sans guillemets
+              |[^)"'\n]*)\s*\)                     # url(), quoted or not
     """,
     re.DOTALL | re.VERBOSE | re.IGNORECASE,
 )
 
 def minify_css(text: str) -> str:
-    # 1. Mettre de côté commentaires, chaînes et url() : les passes de compactage
-    # ci-dessous ne doivent JAMAIS s'appliquer à l'intérieur d'une valeur littérale. Sans
-    # cette protection, `content: "a, b"` pouvait devenir `content:"a,b"` et une data-URI
-    # SVG dans un url(...) pouvait être tronquée sur un ':' ou un ';' interne -- rien ne
-    # casse aujourd'hui par chance (aucun de nos littéraux n'a d'espace collé à ces
-    # caractères), mais c'était fragile au premier ajout de CSS qui en aurait un.
+    # 1. Set aside comments, strings and url(): the passes below must never run inside a
+    # literal value (`content: "a, b"`, or a ':' / ';' inside an SVG data URI).
     literals = []
     def _stash(m):
         token = m.group(0)
-        if token.startswith("/*"):  # commentaire : supprimé, pas conservé
+        if token.startswith("/*"):  # comment: dropped, not kept
             return " "
         literals.append(token)
         return f"\x00{len(literals) - 1}\x00"
     text = _CSS_LITERALS.sub(_stash, text)
 
-    # 2. Remplacer les retours à la ligne et tabulations par des espaces simples
+    # 2. Collapse whitespace
     text = re.sub(r"\s+", " ", text)
 
-    # 3. Supprimer les espaces inutiles autour des caractères de structure CSS.
-    # Jamais l'espace AVANT un ':' : dans un sélecteur c'est un combinateur descendant, et
-    # « .a :is(.b) » collé en « .a:is(.b) » ne vise plus du tout les mêmes éléments.
+    # 3. Remove spaces around CSS structural characters.
+    # Never the space BEFORE ':': in a selector it is a descendant combinator, and
+    # ".a :is(.b)" glued into ".a:is(.b)" targets different elements.
     text = re.sub(r"\s*([{};,])\s*", r"\1", text)
     text = re.sub(r":\s+", ":", text)
 
-    # 4. ASTUCE POUR FIREFOX : On isole les règles -webkit- en réinjectant un espace
-    # après chaque fermeture d'accolade qui les concerne pour casser le bloc unique.
+    # 4. Firefox workaround: put a line break after each block holding a -webkit- rule.
     text = re.sub(r"([^{]*?-webkit-[^}]+})", r"\1\n", text)
 
     text = text.strip()
 
-    # 5. Réinjecter les littéraux protégés à l'étape 1, intacts.
+    # 5. Put back the literals set aside in step 1, untouched.
     for i, token in enumerate(literals):
         text = text.replace(f"\x00{i}\x00", token, 1)
     return text
@@ -268,26 +248,21 @@ def minify_css(text: str) -> str:
 _JS_BACKSLASH = "\\"
 
 def minify_js(text: str) -> str:
-    """Retire commentaires et mise en forme du JS source, octet pour octet identique à
-    l'intérieur de chaque token. data-dev/index.js garde ses commentaires pour rester
-    éditable ; seul index.js.gz embarqué est allégé -- sur nos 575 Ko de source c'est de
-    loin le plus gros gain disponible dans ce pipeline (index.js était jusqu'ici recopié
-    tel quel par cette fonction, cf. `return text`).
+    """Strips comments and formatting from JS source; every token is copied byte for byte.
+    The data-dev/ sources keep their comments, only the embedded index.js.gz is reduced.
 
-    Toute la difficulté est de distinguer un '/' qui ouvre une regex d'une division, et de
-    savoir si on est dans un template literal (backticks) dont un ${...} peut contenir
-    n'importe quel code, y compris un autre template imbriqué. `stack` porte cet état ; tout
-    ce qui est à l'intérieur d'un littéral (chaîne, regex, template) est recopié sans y
-    toucher, seuls les espaces et commentaires en contexte code sont retirés.
+    The hard part is telling a '/' that opens a regex from a division, and tracking template
+    literals (backticks) whose ${...} can hold any code, nested templates included. `stack` holds
+    that state; anything inside a literal (string, regex, template) is copied as is, only
+    whitespace and comments in code context are removed.
     """
     out = []
     i, n = 0, len(text)
-    prev = ""     # dernier caractère de code significatif : distingue regex et division
-    stack = []    # 'tpl' = dans un template literal, 'expr' = dans son ${...}
-    pending = ""  # séparateur (" " ou "\n") en attente avant le prochain vrai token : un
-                  # commentaire supprimé peut se glisser ENTRE l'espace qui le précède et le
-                  # saut de ligne qui le suit ("code; // note\ncode();") -- sans ce report, les
-                  # deux survivraient côte à côte au lieu de fusionner en un seul séparateur.
+    prev = ""     # last significant code character: regex vs division
+    stack = []    # 'tpl' = inside a template literal, 'expr' = inside its ${...}
+    pending = ""  # separator (" " or "\n") held until the next real token: a dropped comment
+                  # can sit BETWEEN the space before it and the line break after it
+                  # ("code; // note\ncode();"), and both must merge into one separator.
 
     while i < n:
         c = text[i]
@@ -337,8 +312,8 @@ def minify_js(text: str) -> str:
             out.append(c); i += 1; stack.pop(); prev = "}"
             continue
         if c == "/" and (prev == "" or prev in "(,=:[!&|?{};+-*%~^<>"):
-            # Un '/' ne peut ouvrir une regex qu'après un opérateur/mot-clé -- jamais après
-            # un identifiant, un nombre, ')' ou ']', auquel cas c'est une division.
+            # A '/' opens a regex only after an operator or punctuator; after an identifier,
+            # a number, ')' or ']' it is a division.
             if pending: out.append(pending); pending = ""
             out.append(c); i += 1
             in_class = False
@@ -346,8 +321,8 @@ def minify_js(text: str) -> str:
                 if text[i] == _JS_BACKSLASH:
                     out.append(text[i:i + 2]); i += 2; continue
                 ch = text[i]
-                if ch in "\r\n":  # regex non refermée avant fin de ligne : source invalide,
-                    break         # on abandonne plutôt que d'avaler la suite du fichier.
+                if ch in "\r\n":  # regex not closed before end of line: invalid source,
+                    break         # stop rather than swallow the rest of the file.
                 out.append(ch); i += 1
                 if ch == "[":
                     in_class = True
@@ -364,11 +339,9 @@ def minify_js(text: str) -> str:
                 if text[j] in "\r\n":
                     newline = True
                 j += 1
-            # Un retour à la ligne doit survivre en tant que tel : l'insertion automatique
-            # de point-virgule (ASI) en dépend. On ne l'écrit pas tout de suite (out peut être
-            # vide en tout début de fichier, et un commentaire supprimé peut suivre) : c'est
-            # `pending` qui porte le séparateur jusqu'au prochain vrai token, un saut de ligne
-            # l'emportant toujours sur un simple espace déjà en attente.
+            # A line break must survive as such: automatic semicolon insertion (ASI) depends
+            # on it. It is held in `pending` until the next real token (out may still be empty,
+            # a dropped comment may follow); a line break always wins over a pending space.
             if out or pending:
                 pending = "\n" if (newline or pending == "\n") else " "
             i = j
@@ -382,12 +355,12 @@ def minify_js(text: str) -> str:
     return "".join(out)
 
 def minify_json(text: str) -> str:
-    # Pas de repli sur le texte brut : un manifest.json invalide partait tel quel dans l'image, et c'est
-    # ArduinoJson qui échouait sur l'appareil (catalogue des langues vide, sans un mot au build).
+    # No fallback to the raw text: an invalid manifest.json would otherwise only fail on the
+    # device, in ArduinoJson, with an empty language list and nothing reported at build time.
     try:
         data = json.loads(text)
     except json.JSONDecodeError as e:
-        raise SystemExit(f"[data] JSON invalide, build interrompu : {e}")
+        raise SystemExit(f"[data] Invalid JSON, build stopped: {e}")
     return json.dumps(data, separators=(",", ":"), ensure_ascii=False)
 
 def minify_svg(text: str) -> str:
@@ -404,31 +377,25 @@ MINIFIERS = {
     ".xml":  minify_svg,
 }
 
-# Les 3 feuilles de style de data-dev/ restent séparées côté source (cascade base -> main ->
-# overlays, chacune éditable indépendamment) mais sont concaténées en un seul index.css.gz -- même
-# convention de nommage que index.js, déjà un bundle unique. Contrairement au JS (pas de tags à
-# fusionner, data-dev/index.html ne référence déjà qu'un seul index.js), l'HTML source référence
-# encore les 3 fichiers séparément : on adapte plutôt data-dev/index.html pour ne référencer que
-# index.css, plus simple que de réécrire les <link> à la volée ici. Le gain n'est pas qu'au premier
-# chargement (contrairement à un cache immuable classique) : ces fichiers sont revalidés à chaque
-# requête (Cache-Control: no-cache, cf. Web.cpp), donc passer de 3 requêtes à 1 se répète à chaque
-# rendu de la page.
+# The 3 stylesheets stay separate in the sources (base -> main -> overlays cascade) and are
+# concatenated into a single index.css.gz. data-dev/index.html references index.css only. These
+# files are revalidated on every request (Cache-Control: no-cache, see Web.cpp), so one request
+# instead of three is saved on every page load.
 CSS_CHUNKS = ("base.css", "main.css", "overlays.css")
 
 def _check_css_syntax(css: str):
-    """esbuild en simple analyseur. Une queue de commentaire ou une accolade orpheline passe
-    minify_css sans bruit et change d'ampleur une fois les sauts de ligne retirés : une apostrophe
-    y ouvre une chaîne qui avale toute la fin du bundle. Bloque le build à la
-    première erreur de syntaxe ; sans esbuild, prévient seulement."""
+    """esbuild used as a plain parser. A stray comment tail or brace passes minify_css silently,
+    and once line breaks are gone an apostrophe in it opens a string that swallows the rest of the
+    bundle. Stops the build on the first syntax error; without esbuild, only warns."""
     exe = _find_esbuild()
     if not exe:
-        print("[web-assets] esbuild introuvable : syntaxe CSS non vérifiée")
+        print("[web-assets] esbuild not found: CSS syntax not checked")
         return
     r = subprocess.run([exe, "--loader=css", "--log-level=warning"], input=css.encode("utf-8"),
                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     err = r.stderr.decode("utf-8", "replace")
     if r.returncode != 0 or "css-syntax-error" in err:
-        raise RuntimeError("index.css : erreur de syntaxe CSS signalée par esbuild :\n" + err)
+        raise RuntimeError("index.css: CSS syntax error reported by esbuild:\n" + err)
 
 def concat_css_chunks(src_dir: str, dst_dir: str):
     parts = []
@@ -436,13 +403,13 @@ def concat_css_chunks(src_dir: str, dst_dir: str):
     for name in CSS_CHUNKS:
         path = os.path.join(src_dir, name)
         if not os.path.isfile(path):
-            return
+            raise RuntimeError(f"concat_css_chunks: missing stylesheet: {name}")
         total += os.path.getsize(path)
         with open(path, "r", encoding="utf-8", errors="ignore") as f:
             parts.append(minify_css(f.read()))
     gz_path = os.path.join(dst_dir, "index.css.gz")
-    # Jointure par un retour à la ligne : un fichier sans retour à la ligne final ne doit pas
-    # coller sa dernière règle à la première du fichier suivant.
+    # Joined with a line break: a file without a final newline must not glue its last rule to
+    # the first rule of the next file.
     bundle = "\n".join(parts)
     _check_css_syntax(bundle)
     with gzip.open(gz_path, "wb", compresslevel=9) as gz:
@@ -451,32 +418,29 @@ def concat_css_chunks(src_dir: str, dst_dir: str):
     pct = ((total - new_sz) / total * 100) if total else 0
     print(f"  {'*.css -> index.css':<30} {total:>7} -> {new_sz:>7} B ({pct:>3.0f}%) [concat+minify+gzip]")
 
-# Même logique que CSS_CHUNKS/concat_css_chunks ci-dessus, appliquée au JS : data-dev/js/ garde le
-# code applicatif en chunks nommés et ordonnés par domaine (plus maintenable qu'un index.js
-# monolithique), le firmware ne sert toujours qu'UN SEUL index.js.gz. Contrairement au CSS (pas de
-# contrainte d'ordre d'exécution), l'ordre ici est significatif -- tous les chunks partagent le
-# même scope global JS, et les suivants référencent des helpers/classes définis par les
-# précédents -- d'où le tuple ordonné plutôt qu'un simple tri alphabétique du dossier. Les
-# préfixes numériques (00/10/20...) laissent des trous pour insérer un futur chunk sans renommer
-# les autres. data-dev/index.html doit rester en phase (cf. window.__loadJsFallback, même ordre).
+# Same idea for JS: data-dev/js/ keeps the code in named chunks, the firmware serves a single
+# index.js.gz. Here the order matters: all chunks share the global scope and later ones use
+# helpers and classes defined by earlier ones, hence an ordered tuple rather than a directory
+# sort. The numeric prefixes leave gaps for new chunks. data-dev/index.html must stay in sync
+# (window.__loadJsFallback, same order).
 JS_CHUNKS_DIR = "js"
 JS_CHUNKS = (
-    "00-bootstrap.js",    # constantes globales, config dev/geo, get()
-    "10-core-utils.js",   # i18n, calcul solaire/uptime, helpers HTTP
-    "20-shell.js",        # websocket, overlays, dirty-tracking, routeur de navigation, init()
-    "30-ui-binder.js",    # class UIBinder (moteur de binding générique)
+    "00-bootstrap.js",    # global constants, dev/geo config, get()
+    "10-core-utils.js",   # i18n, sun/uptime calculations, HTTP helpers
+    "20-shell.js",        # websocket, overlays, dirty tracking, navigation router, init()
+    "30-ui-binder.js",    # class UIBinder (generic binding engine)
     "35-security.js",     # class Security
-    "40-general.js",      # class General (réglages généraux)
+    "40-general.js",      # class General (general settings)
     "50-wifi.js",         # class Wifi
     "60-onboarding.js",   # class Onboarding
-    "70-somfy.js",        # class Somfy (équipements + rooms/devices/groups/repeaters)
-    "71-schedule.js",     # méthodes schedules greffées sur Somfy.prototype (cf. 70-somfy.js)
-    "72-setup.js",        # class ShadeSetup (création et mise en service d'un équipement)
-    "73-group-setup.js",  # class GroupSetup (création et liaison d'un groupe)
-    "74-dash-scene.js",   # dashScene (scènes SVG des cartes d'équipement du tableau de bord)
-    "75-cover-ctl.js",    # coverCtl (dessin-commande de la fiche équipement)
-    "76-remotes.js",      # remotePacks (coques des télécommandes virtuelles)
-    "77-habitation.js",   # habitation (page des pièces, groupes et équipements)
+    "70-somfy.js",        # class Somfy (devices + rooms/devices/groups/repeaters)
+    "71-schedule.js",     # schedule methods added to Somfy.prototype (see 70-somfy.js)
+    "72-setup.js",        # class ShadeSetup (device creation and commissioning)
+    "73-group-setup.js",  # class GroupSetup (group creation and linking)
+    "74-dash-scene.js",   # dashScene (SVG scenes of the dashboard device cards)
+    "75-cover-ctl.js",    # coverCtl (interactive drawing of the device sheet)
+    "76-remotes.js",      # remotePacks (virtual remote shells)
+    "77-habitation.js",   # habitation (rooms, groups and devices page)
     "90-mqtt.js",         # class MQTT
     "95-firmware.js",     # class Firmware
 )
@@ -488,13 +452,13 @@ def concat_js_chunks(src_dir: str, dst_dir: str):
     for name in JS_CHUNKS:
         path = os.path.join(js_dir, name)
         if not os.path.isfile(path):
-            raise RuntimeError(f"concat_js_chunks: chunk manquant : {JS_CHUNKS_DIR}/{name}")
+            raise RuntimeError(f"concat_js_chunks: missing chunk: {JS_CHUNKS_DIR}/{name}")
         total += os.path.getsize(path)
         with open(path, "r", encoding="utf-8", errors="ignore") as f:
             parts.append(minify_js(f.read()))
     gz_path = os.path.join(dst_dir, "index.js.gz")
-    # Jointure par un retour à la ligne : l'ASI (insertion automatique de point-virgule) dépend
-    # d'un vrai saut de ligne entre la dernière instruction d'un chunk et la première du suivant.
+    # Joined with a line break: ASI needs a real line break between the last statement of a
+    # chunk and the first statement of the next one.
     with gzip.open(gz_path, "wb", compresslevel=9) as gz:
         gz.write("\n".join(parts).encode("utf-8"))
     new_sz = os.path.getsize(gz_path)
@@ -502,13 +466,10 @@ def concat_js_chunks(src_dir: str, dst_dir: str):
     print(f"  {'js/*.js -> index.js':<30} {total:>7} -> {new_sz:>7} B ({pct:>3.0f}%) [concat+minify+gzip]")
 
 # ──────────────────────────────────────────────
-# Cache HTTP des assets versionnés (index.js/index.css) : immuable un an SEULEMENT sur une
-# release propre. En dev, resolve_build_version() change le ?v= à chaque contenu modifié, mais un
-# hard-refresh est facile à oublier pendant un test répété, et un cache immuable servirait alors
-# un JS/CSS périmé après un reflash, un passage en point d'accès ou un effacement.
-# On réserve donc l'immuable aux builds propres, où ce risque d'itération rapide ne se pose pas :
-# le flag est un define C++ (pas un fichier LittleFS) pour rester décidé une fois pour toutes à la
-# compilation, sans lecture ni stockage supplémentaire sur le device.
+# HTTP cache of the versioned assets (index.js/index.css): immutable for one year ONLY on a clean
+# release. In dev a forgotten hard refresh would otherwise keep a stale JS/CSS after a reflash.
+# A C++ define rather than a LittleFS file: decided at compile time, nothing to read or store
+# on the device.
 # ──────────────────────────────────────────────
 
 def _set_build_cache_flag(build_version: str):
@@ -516,7 +477,7 @@ def _set_build_cache_flag(build_version: str):
     env.Append(CPPDEFINES=[("BUILD_ASSET_CACHE_IMMUTABLE", "1" if is_release else "0")])
 
 # ──────────────────────────────────────────────
-# Logique de traitement
+# Processing
 # ──────────────────────────────────────────────
 
 def process_file(src_path: str, dst_path: str, build_version: str):
@@ -525,10 +486,8 @@ def process_file(src_path: str, dst_path: str, build_version: str):
 
     os.makedirs(os.path.dirname(dst_path), exist_ok=True)
 
-    # Traitement des fichiers WebP (Compression via cwebp)
     if ext in WEBP_EXTENSIONS:
         try:
-            # -q 75 : Règle la qualité à 75%
             subprocess.run(
                 ["cwebp", "-q", "75", src_path, "-o", dst_path],
                 check=True,
@@ -541,12 +500,10 @@ def process_file(src_path: str, dst_path: str, build_version: str):
             shutil.copy2(src_path, dst_path)
             return "copy (webp fail)", original_size, original_size
 
-    # Traitement Textes (Minify + Gzip)
     if ext in MINIFY_AND_GZIP:
         with open(src_path, "r", encoding="utf-8", errors="ignore") as f:
             content = f.read()
 
-        # --- Injection de la version (cache-busting ?v=) dans l'HTML ---
         if ext in {".html", ".htm"}:
             content = content.replace("{{VERSION}}", build_version)
 
@@ -570,7 +527,7 @@ def process_file(src_path: str, dst_path: str, build_version: str):
 def _embed_language(dst_dir, build_version, lang, label):
     src_path = os.path.join(_locales_dir(), f"{lang}.json")
     if not os.path.isfile(src_path):
-        print(f"[data-image] ATTENTION : langue '{lang}' introuvable dans {LOCALES_DIR_NAME}/ ({src_path})")
+        print(f"[data-image] WARNING: language '{lang}' not found in {LOCALES_DIR_NAME}/ ({src_path})")
         return
     rel_path = os.path.join("locale", f"{lang}.json")
     dst_path = os.path.join(dst_dir, rel_path)
@@ -580,8 +537,8 @@ def _embed_language(dst_dir, build_version, lang, label):
     print(f"  {rel_path:<30} {old_sz:>7} -> {new_sz:>7} B ({pct:>3.0f}%) [{action}] ({label})")
 
 def _embed_extra_language(dst_dir, build_version):
-    """ESPSOMFY_EXTRA_LANG=<code> : seul contenu de data/, pour les images de système de fichiers
-    par langue écrites par l'installateur web (cf. build.yaml). Absente, data/ reste vide."""
+    """ESPSOMFY_EXTRA_LANG=<code>: the only content of data/, for the per-language filesystem
+    images written by the web installer (see build.yaml). When unset, data/ stays empty."""
     extra = os.environ.get("ESPSOMFY_EXTRA_LANG", "").strip().lower()
     if extra and extra != _embedded_lang_for_env():
         _embed_language(dst_dir, build_version, extra, "ESPSOMFY_EXTRA_LANG")
@@ -589,18 +546,18 @@ def _embed_extra_language(dst_dir, build_version):
 def _read_locale_json(name):
     path = os.path.join(_locales_dir(), name)
     if not os.path.isfile(path):
-        raise RuntimeError(f"web-assets : {name} introuvable dans {LOCALES_DIR_NAME}/")
+        raise RuntimeError(f"web-assets: {name} not found in {LOCALES_DIR_NAME}/")
     with open(path, "r", encoding="utf-8") as f:
         return minify_json(f.read()).encode("utf-8")
 
 # ──────────────────────────────────────────────
-# Génération de src/web/WebAssets.h
+# src/web/WebAssets.h generation
 # ──────────────────────────────────────────────
 
 def _find_esbuild():
-    """esbuild (déjà dépendance de tools/esp-flash-bundle/) : minification sans renommage des noms
-    globaux -- pas de bundling, les gestionnaires inline de l'HTML continuent de les trouver.
-    Absent, le JS garde la seule minification maison ci-dessus (~17 Ko gzip de plus)."""
+    """esbuild (already a dependency of tools/esp-flash-bundle/): minification without renaming
+    globals and without bundling, so the HTML inline handlers still find them. Without it the JS
+    only gets the minification above (~17 KB more gzipped)."""
     cand = os.environ.get("ESBUILD") or shutil.which("esbuild")
     if cand:
         return cand
@@ -609,7 +566,7 @@ def _find_esbuild():
                                        "@esbuild", "*", "bin", "esbuild")):
         if os.access(path, os.X_OK):
             return path
-        # npm laisse parfois le binaire natif sans le bit d'exécution : copie exécutable dans .pio/.
+        # npm sometimes leaves the native binary without the exec bit: executable copy in .pio/.
         local = os.path.join(_project_dir(), ".pio", "tools", "esbuild")
         os.makedirs(os.path.dirname(local), exist_ok=True)
         shutil.copy2(path, local)
@@ -620,18 +577,18 @@ def _find_esbuild():
 def _esbuild_minify_js(data: bytes) -> bytes:
     exe = _find_esbuild()
     if not exe:
-        print("[web-assets] esbuild introuvable : JS sans seconde minification")
+        print("[web-assets] esbuild not found: no second JS minification")
         return data
     try:
         return subprocess.run([exe, "--minify", "--loader=js", "--legal-comments=none"], input=data,
                               check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
     except Exception as e:
-        print(f"[web-assets] esbuild en échec ({e}) : JS sans seconde minification")
+        print(f"[web-assets] esbuild failed ({e}): no second JS minification")
         return data
 
 def _gzip_best(data: bytes) -> bytes:
-    """zopfli si disponible (~5 % de mieux que gzip -9), avec cache par contenu : 15 itérations
-    sur index.js prennent plusieurs secondes, qu'on ne repaie pas à chaque build inchangé."""
+    """zopfli when available (~5 % smaller than gzip -9), cached by content: 15 iterations on
+    index.js take several seconds, not worth repeating on an unchanged build."""
     key = hashlib.sha256(data + str(ZOPFLI_ITERATIONS).encode()).hexdigest()
     cache = os.path.join(_project_dir(), ".pio", "webui-cache", key + ".gz")
     if os.path.isfile(cache):
@@ -641,7 +598,7 @@ def _gzip_best(data: bytes) -> bytes:
         import zopfli.gzip as zg
         out = zg.compress(data, numiterations=ZOPFLI_ITERATIONS)
     except ImportError:
-        print("[web-assets] zopfli introuvable (pip install zopfli) : repli sur gzip -9")
+        print("[web-assets] zopfli not found (pip install zopfli): falling back to gzip -9")
         out = gzip.compress(data, compresslevel=9, mtime=0)
     os.makedirs(os.path.dirname(cache), exist_ok=True)
     with open(cache, "wb") as f:
@@ -650,7 +607,7 @@ def _gzip_best(data: bytes) -> bytes:
 
 def _write_web_assets_header(ui_dir, build_version):
     lines = [
-        "// FICHIER GÉNÉRÉ par tools/build_data_image.py -- ne pas modifier, ne pas versionner.",
+        "// GENERATED FILE by tools/build_data_image.py -- do not edit, do not commit.",
         "#pragma once",
         "#include <stddef.h>",
         "#include <stdint.h>",
@@ -671,7 +628,7 @@ def _write_web_assets_header(ui_dir, build_version):
     for fname, route, mime, versioned in EMBEDDED_ROUTES:
         path = os.path.join(ui_dir, fname)
         if not os.path.isfile(path):
-            raise RuntimeError(f"web-assets : {fname} manquant dans {UI_DIR_NAME}")
+            raise RuntimeError(f"web-assets: {fname} missing in {UI_DIR_NAME}")
         with gzip.open(path, "rb") as f:
             raw = f.read()
         if route == "/index.js":
@@ -682,13 +639,13 @@ def _write_web_assets_header(ui_dir, build_version):
         body = ",".join(str(b) for b in packed)
         lines.append(f"static const uint8_t {ident}[{len(packed)}] = {{{body}}};")
         table.append(f'  {{"{route}", "{mime}", {ident}, sizeof({ident}), {"true" if versioned else "false"}}},')
-        print(f"  {route:<30} {len(raw):>7} -> {len(packed):>7} B [embarqué]")
+        print(f"  {route:<30} {len(raw):>7} -> {len(packed):>7} B [embedded]")
     lines.append("")
     lines.append("static const WebAsset WEB_ASSETS[] = {")
     lines.extend(table)
     lines.append("};")
     lines.append("static const size_t WEB_ASSET_COUNT = sizeof(WEB_ASSETS) / sizeof(WEB_ASSETS[0]);")
-    # Langue d'usine gzippée comme l'interface ; manifeste en clair, ArduinoJson le lit tel quel.
+    # Factory language gzipped like the UI; manifest kept plain, ArduinoJson reads it as is.
     lang = _embedded_lang_for_env()
     lang_gz = _gzip_best(_read_locale_json(f"{lang}.json"))
     manifest = _read_locale_json("manifest.json")
@@ -696,11 +653,11 @@ def _write_web_assets_header(ui_dir, build_version):
     lines.append("")
     lines.append(f"static const uint8_t WEB_LANG_DEFAULT_GZ[{len(lang_gz)}] = {{{','.join(str(b) for b in lang_gz)}}};")
     lines.append(f"static const uint8_t WEB_LANG_MANIFEST[{len(manifest)}] = {{{','.join(str(b) for b in manifest)}}};")
-    print(f"  {'locale ' + lang:<30} {'':>7} -> {len(lang_gz):>7} B [embarqué]")
-    print(f"  {'manifest.json':<30} {'':>7} -> {len(manifest):>7} B [embarqué, en clair]")
+    print(f"  {'locale ' + lang:<30} {'':>7} -> {len(lang_gz):>7} B [embedded]")
+    print(f"  {'manifest.json':<30} {'':>7} -> {len(manifest):>7} B [embedded, plain]")
     content = "\n".join(lines) + "\n"
     header = os.path.join(_project_dir(), ASSETS_HEADER)
-    # Réécrit seulement si le contenu change : sinon chaque build recompilerait WebStatic.cpp.
+    # Rewritten only when the content changes, otherwise every build recompiles WebStatic.cpp.
     old = None
     if os.path.isfile(header):
         with open(header, "r", encoding="utf-8") as f:
@@ -708,7 +665,7 @@ def _write_web_assets_header(ui_dir, build_version):
     if old != content:
         with open(header, "w", encoding="utf-8") as f:
             f.write(content)
-    print(f"[web-assets] interface embarquée : {total} octets ({ASSETS_HEADER})")
+    print(f"[web-assets] embedded UI: {total} bytes ({ASSETS_HEADER})")
 
 def build_data_image():
     src_dir = _src_dir()
@@ -724,7 +681,7 @@ def build_data_image():
         os.makedirs(d, exist_ok=True)
 
     build_version = resolve_build_version()
-    print(f"\n[data-image] Optimisation des assets : {SRC_DIR_NAME} -> {DST_DIR_NAME}")
+    print(f"\n[data-image] Optimizing assets: {SRC_DIR_NAME} -> {DST_DIR_NAME}")
     print(f"[data-image] Cache-busting version (?v=): {build_version}")
     _set_build_cache_flag(build_version)
 
@@ -733,14 +690,12 @@ def build_data_image():
 
     js_dir = os.path.join(src_dir, JS_CHUNKS_DIR)
     for root, dirs, files in os.walk(src_dir):
-        # data-dev/js/*.js vient d'être fusionné dans index.js.gz ci-dessus : ce dossier n'est
-        # qu'une source, jamais livré tel quel (comme base.css/main.css/overlays.css plus bas).
+        # data-dev/js/ and the 3 stylesheets are sources only, already bundled above.
         if root == js_dir:
             dirs[:] = []
             continue
         for fname in sorted(files):
             if fname.startswith(".") or fname.endswith("~"): continue
-            # base.css/main.css/overlays.css viennent d'être fusionnées dans index.css.gz ci-dessus.
             if root == src_dir and fname in CSS_CHUNKS: continue
             if root == src_dir and fname in SKIP_FILES: continue
 
@@ -755,9 +710,8 @@ def build_data_image():
             pct = (saved / old_sz * 100) if old_sz > 0 else 0
             print(f"  {rel_path:<30} {old_sz:>7} -> {new_sz:>7} B ({pct:>3.0f}%) [{action}]")
 
-    print(f"[data-image] Langue d'usine pour cet environnement : {_embedded_lang_for_env()}")
+    print(f"[data-image] Factory language for this environment: {_embedded_lang_for_env()}")
     _embed_extra_language(dst_dir, build_version)
     _write_web_assets_header(ui_dir, build_version)
 
-# Lancement
 build_data_image()

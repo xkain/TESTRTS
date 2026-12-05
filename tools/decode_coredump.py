@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 # Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-"""Lit le fichier « ESPSomfyRTS coredump <elf>.bin » de Système › Dépannage (ESP32, Xtensa).
+"""Reads the "ESPSomfyRTS coredump <elf>.bin" file from System › Troubleshooting (ESP32, Xtensa).
 
-Usage : decode_coredump.py <coredump.bin> <firmware.elf> [tâche] [--addr2line CHEMIN]
+Usage: decode_coredump.py <coredump.bin> <firmware.elf> [task] [--addr2line PATH]
 
-Sans tâche : toutes les tâches du dump. Pour chacune, les adresses de code trouvées dans sa pile,
-traduites par addr2line : des appelants probables, pas un déroulé exact de la pile. L'ELF doit être
-celui dont l'empreinte figure dans le nom du fichier (artefact CI elf-<env> ou archive symbols_<version>_elf.zip de release).
-Dépendance : pyelftools.
+Without a task: every task in the dump. For each one, the code addresses found in its stack,
+resolved by addr2line: likely callers, not an exact stack unwind. The ELF must be the one whose
+hash is in the file name (CI artifact elf-<env> or release archive symbols_<version>_elf.zip).
+Requires pyelftools.
 """
 import glob
 import io
@@ -23,7 +23,7 @@ import sys
 try:
     from elftools.elf.elffile import ELFFile
 except ImportError:
-    sys.exit("pyelftools manquant : pip install pyelftools")
+    sys.exit("pyelftools missing: pip install pyelftools")
 
 TCB_SIZE = 344
 
@@ -37,7 +37,7 @@ def find_addr2line(explicit):
     pio = glob.glob(os.path.expanduser("~/.platformio/packages/toolchain-xtensa-esp32/bin/xtensa-esp32-elf-addr2line"))
     if pio:
         return pio[0]
-    sys.exit("xtensa-esp32-elf-addr2line introuvable : passer --addr2line CHEMIN")
+    sys.exit("xtensa-esp32-elf-addr2line not found: pass --addr2line PATH")
 
 
 def tasks(core):
@@ -77,7 +77,7 @@ def main(argv):
     data = open(dump, "rb").read()
     start = data.find(b"\x7fELF")
     if start < 0:
-        sys.exit("pas de coredump ELF dans ce fichier")
+        sys.exit("no ELF coredump in this file")
     core = ELFFile(io.BytesIO(data[start:]))
     a2l = find_addr2line(a2l)
     listed = False
@@ -96,7 +96,7 @@ def main(argv):
             func, _, where = line.partition(" at ")
             print(f"   {a:#010x}  {func[:80]}  {os.path.basename(where)}")
     if only and not listed:
-        sys.exit(f"tâche {only} absente du dump")
+        sys.exit(f"task {only} not in the dump")
 
 
 if __name__ == "__main__":

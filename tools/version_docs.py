@@ -2,27 +2,25 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 # Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-"""Cache-busting des pages statiques de online/ (site GitHub Pages).
+"""Cache-busting of the static pages in online/ (GitHub Pages site).
 
-Réécrit le ?v=... de chaque lien css/js de online/*.html et online/*/index.html avec une empreinte du CONTENU
-de l'asset visé. Deux conséquences utiles :
-  - la version ne change que si le fichier change réellement (un commit sans rapport ne casse
-    pas le cache des visiteurs) ;
-  - chaque asset a sa propre version, donc modifier le CSS n'invalide pas le cache du JS.
+Rewrites the ?v=... of every css/js link in online/*.html and online/*/index.html with a hash of
+the CONTENT of the target asset:
+  - the version only changes when the file really changes (an unrelated commit does not break
+    visitors' cache);
+  - each asset has its own version, so editing the CSS does not invalidate the JS cache.
 
-Contrairement à build_data_image.py, il n'y a pas de couple source/destination ici : les fichiers de
-online/ est lui-même le livrable publié, l'empreinte est donc écrite en place. Le script est
-idempotent : relancé sans modification d'asset, il ne touche à aucun fichier.
+Unlike build_data_image.py there is no source/destination pair: online/ is itself the published
+deliverable, so the hash is written in place. The script is idempotent.
 
-Vérifie aussi que tous les dictionnaires de online/lang/ exposent exactement le même jeu de clés --
-une clé absente d'une langue se traduirait par un libellé manquant en production, sans erreur
-visible au chargement.
+Also checks that every dictionary in online/lang/ exposes exactly the same set of keys: a key
+missing from one language shows up as a missing label in production, with no visible error.
 
-Usage :
-    python3 version_docs.py           # réécrit si nécessaire
-    python3 version_docs.py --check   # ne modifie rien, sort en erreur si désynchronisé
+Usage:
+    python3 version_docs.py           # rewrite if needed
+    python3 version_docs.py --check   # change nothing, exit with an error if out of sync
 
-Exécuté par .github/workflows/pages.yml avant l'assemblage du site.
+Run by .github/workflows/pages.yml before the site is assembled.
 """
 
 import hashlib
@@ -35,8 +33,8 @@ DOCS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 LANG_DIR = os.path.join(DOCS_DIR, "lang")
 HASH_LEN = 8
 
-# href="..." ou src="..." pointant vers un .css/.js local, avec ou sans ?v= déjà présent.
-# Les URLs absolues (http://, //cdn...) sont écartées : leur contenu ne nous appartient pas.
+# href="..." or src="..." pointing to a local .css/.js, with or without an existing ?v=.
+# Absolute URLs (http://, //cdn...) are skipped: their content is not ours.
 ASSET_RE = re.compile(
     r'(?P<attr>\b(?:href|src)=")(?P<path>(?!https?:)(?!//)[^"?#]+\.(?:css|js))(?:\?[^"#]*)?(?P<frag>#[^"]*)?"'
 )
@@ -48,7 +46,7 @@ def short_hash(path):
 
 
 def process_html(html_path, check_only=False):
-    """Retourne (modifie, [(asset, version), ...])."""
+    """Return (changed, [(asset, version), ...])."""
     with open(html_path, "r", encoding="utf-8") as f:
         original = f.read()
 
@@ -58,8 +56,8 @@ def process_html(html_path, check_only=False):
         rel = m.group("path")
         asset = os.path.normpath(os.path.join(os.path.dirname(html_path), rel))
         if not os.path.isfile(asset):
-            # Lien cassé ou asset généré ailleurs : on n'invente pas de version, on laisse tel quel.
-            print(f"  [!] {os.path.basename(html_path)} : asset introuvable, ignoré -> {rel}")
+            # Broken link or asset generated elsewhere: leave it as is rather than invent a version.
+            print(f"  [!] {os.path.basename(html_path)}: asset not found, skipped -> {rel}")
             return m.group(0)
         version = short_hash(asset)
         seen.append((rel, version))
@@ -74,7 +72,7 @@ def process_html(html_path, check_only=False):
 
 
 def check_lang_files():
-    """Toutes les langues doivent exposer le même jeu de clés. Retourne la liste des anomalies."""
+    """All languages must expose the same set of keys. Return the list of problems."""
     if not os.path.isdir(LANG_DIR):
         return []
     files = sorted(f for f in os.listdir(LANG_DIR) if f.endswith(".json"))
@@ -87,20 +85,20 @@ def check_lang_files():
             with open(os.path.join(LANG_DIR, name), "r", encoding="utf-8") as f:
                 keysets[name] = set(json.load(f).keys())
         except (json.JSONDecodeError, OSError) as e:
-            problems.append(f"{name} : illisible ({e})")
+            problems.append(f"{name}: unreadable ({e})")
 
     if len(keysets) > 1:
-        # Référence = union de toutes les clés : on signale ce qui manque à chacun.
+        # Reference = union of all keys: report what each file is missing.
         union = set().union(*keysets.values())
         for name, keys in sorted(keysets.items()):
             missing = union - keys
             if missing:
-                problems.append(f"{name} : {len(missing)} clé(s) manquante(s) -> "
+                problems.append(f"{name}: {len(missing)} missing key(s) -> "
                                 + ", ".join(sorted(missing)[:5])
                                 + (" ..." if len(missing) > 5 else ""))
     if keysets and not problems:
-        print(f"  langues : {len(keysets)} fichier(s), "
-              f"{len(next(iter(keysets.values())))} clés identiques partout")
+        print(f"  languages: {len(keysets)} file(s), "
+              f"{len(next(iter(keysets.values())))} keys, identical everywhere")
     return problems
 
 
@@ -108,10 +106,10 @@ def main(argv):
     check_only = "--check" in argv
 
     if not os.path.isdir(DOCS_DIR):
-        print("[online] dossier online/ absent, rien à faire")
+        print("[online] no online/ folder, nothing to do")
         return 0
 
-    print("[online] Cache-busting des pages statiques")
+    print("[online] Cache-busting the static pages")
     pages = sorted(
         [f for f in os.listdir(DOCS_DIR) if f.endswith(".html")]
         + [os.path.join(d, "index.html") for d in os.listdir(DOCS_DIR)
@@ -121,8 +119,8 @@ def main(argv):
     for name in pages:
         path = os.path.join(DOCS_DIR, name)
         changed, assets = process_html(path, check_only)
-        detail = ", ".join(f"{a}?v={v}" for a, v in assets) or "aucun asset local"
-        print(f"  {name:<26} {'MIS A JOUR' if changed else 'a jour':<11} {detail}")
+        detail = ", ".join(f"{a}?v={v}" for a, v in assets) or "no local asset"
+        print(f"  {name:<26} {'UPDATED' if changed else 'up to date':<11} {detail}")
         if changed:
             dirty.append(name)
 
@@ -131,11 +129,11 @@ def main(argv):
         print(f"  [!] {p}")
 
     if problems:
-        # Bloquant : une clé manquante passe inaperçue en production (libellé vide/anglais).
-        print("[online] ECHEC : dictionnaires de langue désynchronisés")
+        # Blocking: a missing key goes unnoticed in production (empty or English label).
+        print("[online] FAILED: language dictionaries out of sync")
         return 1
     if check_only and dirty:
-        print(f"[online] ECHEC : {len(dirty)} page(s) à régénérer -> lancez `python3 version_docs.py`")
+        print(f"[online] FAILED: {len(dirty)} page(s) to regenerate -> run `python3 version_docs.py`")
         return 1
     return 0
 

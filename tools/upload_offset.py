@@ -2,11 +2,11 @@
 # SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 # Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 """
-Upload PlatformIO (bouton de VS Code) : écrit l'image dans la partition que nomme
-board_build.app_partition_name, à l'adresse lue dans la table.
+PlatformIO upload (VS Code button): writes the image to the partition named by
+board_build.app_partition_name, at the address read from the partition table.
 
-Ni l'une ni l'autre plateforme ne le fait seule : espressif32@6.8.1 écrit toujours en 0x10000, sur
-le Mode installation, et pioarduino (C6) toujours dans ota_0, sur le firmware principal.
+Neither platform does it alone: espressif32@6.8.1 always writes at 0x10000 (the rescue firmware),
+and pioarduino (C6) always writes to ota_0 (the main firmware).
 """
 import csv
 
@@ -20,6 +20,6 @@ with open(table, encoding="utf-8") as f:
         if len(row) >= 5 and row[0].strip() == name:
             offset = row[3].strip()
 if not offset:
-    print("[upload] partition « %s » absente de %s" % (name, table))
+    print("[upload] partition \"%s\" missing from %s" % (name, table))
     env.Exit(1)  # noqa: F821
 env.Replace(UPLOADCMD=env.get("UPLOADCMD", "").replace("$ESP32_APP_OFFSET", offset))  # noqa: F821

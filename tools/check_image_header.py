@@ -9,15 +9,9 @@ import sys
 
 SIZE_CODES = {0: "1MB", 1: "2MB", 2: "4MB", 3: "8MB", 4: "16MB", 5: "32MB"}
 CODE_BY_NAME = {v: k for k, v in SIZE_CODES.items()}
-# Plafond declare autorise, PAR ENVIRONNEMENT. La valeur par defaut vaut pour tout le monde ; seuls
-# les environnements nommes ici peuvent declarer davantage, et seulement la valeur qui y figure.
-#
-# Pourquoi une table explicite plutot qu'une simple levee du plafond : le defaut de depart etait un
-# HERITAGE SILENCIEUX. Le board esp32-s3-devkitc-1 declare 8 Mo dans son JSON PlatformIO, et tout
-# environnement S3 qui ne posait pas la valeur a la main en heritait -- ce qui a produit deux
-# bootloops chez un testeur externe sur une carte S3 de 4 Mo generique. Un plafond global a 4 Mo
-# attrapait ce cas. Une table le fait aussi, a condition que l'absence d'une entree signifie 4 Mo :
-# c'est le cas ici, et c'est tout l'interet de devoir s'y inscrire.
+# Highest flash size an environment may declare. The default applies to all; only environments
+# listed here may declare more, and only the listed value. A board JSON can silently declare more
+# than the real flash (esp32-s3-devkitc-1 says 8 MB), which bootloops 4 MB boards.
 POLICY_DEFAULT_MAX = "4MB"
 POLICY_MAX_BY_ENV = {}
 
@@ -26,7 +20,7 @@ IMAGE_MAGIC = 0xE9
 
 def fail(msg):
     print("\n" + "=" * 78)
-    print("[image] BUILD INTERROMPU")
+    print("[image] BUILD STOPPED")
     print(msg.rstrip())
     print("=" * 78 + "\n")
     sys.exit(1)
@@ -43,17 +37,17 @@ def read_size_code(path):
 def check_file(path, declared_code, label):
     code = read_size_code(path)
     if code is None:
-        fail("  %s n'est pas une image ESP valide (magic 0xE9 absent) :\n"
+        fail("  %s is not a valid ESP image (0xE9 magic missing):\n"
              "      %s" % (label, path))
 
     if code != declared_code:
-        fail("  L'en-tête de %s ne correspond pas à la taille de flash déclarée.\n\n"
-             "      fichier             : %s\n"
-             "      déclaré (.ini)      : %s\n"
-             "      écrit dans l'image  : %s\n\n"
-             "  La plateforme n'a pas repris board_upload.flash_size. Vérifiez que le réglage\n"
-             "  est bien board_upload.flash_size (et NON board_build.flash_size, que le builder\n"
-             "  espressif32 ignore : il ne lit que board.get(\"upload.flash_size\"))."
+        fail("  The header of %s does not match the declared flash size.\n\n"
+             "      file                : %s\n"
+             "      declared (.ini)     : %s\n"
+             "      written in image    : %s\n\n"
+             "  The platform did not pick up board_upload.flash_size. Check that the setting\n"
+             "  is board_upload.flash_size (NOT board_build.flash_size, which the espressif32\n"
+             "  builder ignores: it only reads board.get(\"upload.flash_size\"))."
              % (label, path, SIZE_CODES.get(declared_code, declared_code),
                 SIZE_CODES.get(code, code)))
 
@@ -74,27 +68,25 @@ def check(env):
     policy_code = CODE_BY_NAME[policy_max]
 
     if declared_code is None:
-        fail("  board_upload.flash_size vaut \"%s\", valeur inconnue.\n"
-             "  Valeurs acceptées : %s" % (declared, ", ".join(sorted(CODE_BY_NAME))))
+        fail("  board_upload.flash_size is \"%s\", an unknown value.\n"
+             "  Accepted values: %s" % (declared, ", ".join(sorted(CODE_BY_NAME))))
 
     if declared_code > policy_code:
-        fail("  board_upload.flash_size vaut %s pour l'environnement \"%s\",\n"
-             "  dont le plafond autorisé est %s.\n\n"
-             "  Une image qui déclare PLUS que la flash réellement présente ne démarre pas :\n"
-             "  le ROM bootloader s'arrête sur\n"
+        fail("  board_upload.flash_size is %s for environment \"%s\",\n"
+             "  whose allowed maximum is %s.\n\n"
+             "  An image that declares MORE than the flash actually present does not boot:\n"
+             "  the ROM bootloader stops on\n"
              "      \"Detected size(4096k) smaller than the size in the binary image\n"
              "       header(8192k). Probe failed.\"\n"
-             "  puis boucle indéfiniment. L'inverse est sans danger : une image 4 Mo démarre\n"
-             "  sur 4, 8, 16 et 32 Mo, la flash excédentaire reste simplement inutilisée.\n\n"
-             "  Le projet publie UN SEUL binaire par famille de puce. Le plafond de chaque\n"
-             "  famille se déclare dans POLICY_MAX_BY_ENV (en tête de ce fichier) ; un\n"
-             "  environnement absent de cette table est plafonné à %s.\n\n"
-             "  Si cette valeur vient d'un board PlatformIO plutôt que du .ini, c'est un\n"
-             "  héritage à neutraliser : esp32-s3-devkitc-1 déclare 8 Mo par défaut, et c'est\n"
-             "  exactement ce qui a produit deux bootloops sur une carte S3 de 4 Mo.\n\n"
-             "  Relever ce plafond n'est PAS une formalité : cela retire du support toutes les\n"
-             "  cartes de la famille dont la flash est plus petite, puisqu'elles ne pourront\n"
-             "  plus démarrer l'image publiée."
+             "  then loops forever. The reverse is safe: a 4 MB image boots on 4, 8, 16 and\n"
+             "  32 MB, the extra flash simply stays unused.\n\n"
+             "  The project publishes ONE binary per chip family. Each family's maximum is\n"
+             "  declared in POLICY_MAX_BY_ENV (top of this file); an environment missing from\n"
+             "  that table is capped at %s.\n\n"
+             "  If the value comes from a PlatformIO board rather than the .ini, override it:\n"
+             "  esp32-s3-devkitc-1 declares 8 MB by default.\n\n"
+             "  Raising this maximum is NOT a formality: every board of the family with less\n"
+             "  flash could no longer boot the published image."
              % (declared, env.subst("$PIOENV"), policy_max, POLICY_DEFAULT_MAX))
 
     build_dir = env.subst("$BUILD_DIR")
@@ -111,16 +103,16 @@ def check(env):
         checked += 1
 
     if checked == 0:
-        fail("  Aucune image trouvée dans %s." % build_dir)
+        fail("  No image found in %s." % build_dir)
 
     marker = image_marker(env.subst("$PROJECT_DIR"))
     app = targets[0][0]
     if marker and os.path.isfile(app) and marker.encode() not in open(app, "rb").read():
-        fail("  Le marqueur %s est absent de l'application.\n"
-             "  Le Mode installation refuserait cette image : plus aucune mise à jour ne passerait.\n"
-             "  /loginContext (WebAuth.cpp) doit continuer à servir FW_IMAGE_MARKER." % marker)
+        fail("  Marker %s is missing from the application.\n"
+             "  The rescue firmware would refuse this image: no update would go through.\n"
+             "  /loginContext (WebAuth.cpp) must keep serving FW_IMAGE_MARKER." % marker)
 
-    print("[image] en-tête conforme : %s déclaré, %d image(s) vérifiée(s)"
+    print("[image] header OK: %s declared, %d image(s) checked"
           % (declared, checked))
 
 
