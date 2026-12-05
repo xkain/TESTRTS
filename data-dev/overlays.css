@@ -79,7 +79,6 @@ div.wait-overlay {
    30-ui-binder.js). A class-triggered TRANSITION, not @keyframes: Firefox (Linux) replays a
    @keyframes animation on a mere window blur/focus, with no DOM removal or reinsertion, so the
    overlay seemed to close and reopen by itself. A transition has no timeline to replay. */
-.inst-overlay.overlay-entered,
 .modal-overlay.overlay-entered,
 div.wait-overlay.overlay-entered {
     opacity: 1;
@@ -263,26 +262,6 @@ div.wait-overlay .wait-overlay-inner > .wait-spinner {
 }
 @keyframes frame-row-in {
     from { background: var(--color-accent-transp-70); }
-}
-.inst-overlay {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    align-content: flex-start;
-    position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    min-height: 100%;
-    max-height: calc(100% - 20px);
-    padding: 20px;
-    overflow-y: auto;
-    color: var(--color-text-main);
-    background: var(--color-overlay-backdrop);
-    font-size: 13px;
-    /* See .overlay-entered in the .wait-overlay section above. */
-    opacity: 0;
-    backdrop-filter: blur(0px);
-    transform: scale(0.95);
-    transition: opacity 0.2s ease-out, backdrop-filter 0.2s ease-out, transform 0.2s ease-out;
 }
 .overlay-scroll-content {
 
@@ -2361,7 +2340,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .genmod-state:has(.genmod-seg) .genmod-state-note { flex-basis: 100%; }
     .genmod-seg { align-self: auto; }
 }
-/* Mobile: full screen like .inst-overlay, no sheet, handle or slide-up. */
+/* Mobile: full screen, no sheet, handle or slide-up. */
 @media (max-width: 767px) {
     .genmod-task::before { inset: 0; }
     .genmod-task .message-content.genmod-window {
@@ -3077,17 +3056,6 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     }
     /* The close button closes: a thin bar replaces the handle. */
     .modal-overlay:not(.genmod-task, .wiz-overlay) > .message-content:not(:has(> .genmod-side.hero-skin)) { border-top: 2px solid var(--color-border-hr-soft); }
-    .inst-overlay {
-        position: fixed !important;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
-        background: var(--color-bg-page);
-        z-index: 1002;
-        box-sizing: border-box;
-        padding: 0;
-    }
     .overlay-scroll-content {
         flex: 1;
         overflow-y: auto;

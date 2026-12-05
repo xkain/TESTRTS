@@ -267,7 +267,7 @@ const closeOverlay = (div, callback) => {
 // A click on the backdrop closes the overlay through requestCloseOverlay(). Dialogs from
 // ui.dialog() (.msg-alert) never close this way.
 document.addEventListener('click', (e) => {
-    const overlay = e.target.closest('.modal-overlay, .inst-overlay');
+    const overlay = e.target.closest('.modal-overlay');
     if (!overlay) return;
     if (e.target.closest('.message-content')) return;
     if (overlay.querySelector('.msg-alert')) return;
@@ -275,7 +275,7 @@ document.addEventListener('click', (e) => {
 });
 
 function clearOverlays() {
-    const selectors = ['.inst-overlay', '.modal-overlay', '.instructions', '#divGitInstall'];
+    const selectors = ['.modal-overlay', '#divGitInstall'];
     selectors.forEach(s => document.querySelectorAll(s).forEach(el => {
         // A hard-locked overlay (OTA, restore) survives navigation: removing it would leave the
         // action running with no feedback.

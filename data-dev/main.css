@@ -4882,10 +4882,6 @@ body.fw-update .set-fw-new {
         flex-direction: column !important;
         min-height: 100vh;
     }
-    .container:has(.inst-overlay) {
-        overflow: hidden !important;
-        height: 100vh !important;
-    }
     .header {
         display: flex;
         justify-content: space-between;
@@ -5062,7 +5058,7 @@ body.fw-update .set-fw-new {
 .set-help-link { display: inline-flex; align-items: center; gap: 6px; padding: 6px 2px; font-size: 13.5px; font-weight: 600; color: var(--accent); text-decoration: none; cursor: pointer; }
 .set-help-link svg { width: 16px; height: 16px; fill: currentColor; }
 .set-help-link svg:last-child { width: 12px; height: 12px; opacity: .8; }
-body:has(.inst-overlay, .modal-overlay) #divSettingsPnl > .button-container-footerHtml { display: none; }
+body:has(.modal-overlay) #divSettingsPnl > .button-container-footerHtml { display: none; }
 @media (min-width: 768px) {
     #divSettingsPnl > .button-container-footerHtml { left: var(--sidebar-width); }
 }

@@ -4435,9 +4435,9 @@ class Somfy {
         ${this.cardSchedulesHtml('shade', id)}`;
     }
     screenShade() {
-        // Never over an install in progress (.inst-overlay then carries a progress bar) nor during
-        // onboarding, and never twice.
-        if (document.querySelector('.rts-shade, .inst-overlay')) return;
+        // Never over an install in progress (hard-locked overlay) nor during onboarding, and
+        // never twice.
+        if (document.querySelector('.rts-shade, [data-lock-mode="hard"]')) return;
         if (document.body.classList.contains('onboarding-active')) return;
         // Durations match rts-close / rts-raise (overlays.css), reduced-motion fallback included.
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
