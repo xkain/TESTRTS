@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 # Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 """
-Compares locales/{en,de,es}.json with locales/fr.json, the reference, and rewrites them to match.
+Compares the other locales/*.json with locales/fr.json, the reference, and rewrites them to match.
 Any key creation, rename or removal follows the i18n-locales skill; the other languages are only
 resynced on explicit request, never in the background.
 
