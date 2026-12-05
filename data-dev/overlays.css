@@ -1381,7 +1381,6 @@ button.is-busy::before {
 :is(#divLinkListener, #divLinkRepeater) .genmod-note .setup-facts { margin-top: 8px; }
 :is(#divLinkListener, #divLinkRepeater) .genmod-note .setup-facts span { background: color-mix(in srgb, var(--surface) 75%, transparent); color: var(--text-2); font-weight: 700; }
 .rx-link-name { max-width: 460px; }
-#divLinkRepeater .genmod-side { --hc: var(--violet); }
 #divLinkRepeater .rx-link-meter i { background: var(--violet); }
 :is(#divLinkListener, #divLinkRepeater) .genmod-foot-btns .gen-btn { white-space: nowrap; }
 @media (max-width: 999px) {
