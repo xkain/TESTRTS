@@ -7,7 +7,7 @@ labels:
 body:
 - type: markdown
   attributes:
-    value: '**Firmware v2.x** form: on v3, go back and pick the matching v3 form. Not sure it''s a bug? Ask in Discussions.'
+    value: '**Firmware v2.x** form: on a later version, go back and pick the form that matches your problem. Not sure it''s a bug? Ask in Discussions.'
 - type: dropdown
   id: version
   attributes:
@@ -30,8 +30,6 @@ body:
   attributes:
     label: Board
     options:
-    - BOX — Ethernet & Wi-Fi Edition
-    - BOX — Wi-Fi Edition
     - ESP32 DevKit (WROOM)
     - ESP32-C3
     - ESP32-S2
@@ -40,6 +38,8 @@ body:
     - Olimex ESP32-POE / EVB
     - LilyGO T-Internet-POE
     - wESP32
+    - BOX — Ethernet & Wi-Fi Edition
+    - BOX — Wi-Fi Edition
     - Other
   validations:
     required: true

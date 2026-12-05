@@ -1,32 +1,34 @@
-name: 🐛 v3 · Other problem
+name: 🐛 Other problem
 description: Doesn't fit above, or you're not sure.
 title: '[Bug] '
 labels:
 - bug
-- v3
 body:
 - type: markdown
   attributes:
-    value: '**Firmware v3** form: on v2.x, go back and pick **v2.x**. Not sure it''s a bug? Ask in Discussions.'
+    value: '**On firmware v2.x?** Go back and pick **v2.x · Any problem**. Not sure it''s a bug? Ask in Discussions.'
 - type: dropdown
   id: version
   attributes:
     label: Firmware version
-    description: 'Top of `Settings › Maintenance`. Only v3 versions are listed: on v2.x, use the v2 form.'
+    description: Top of `Settings › Maintenance`.
     options:
-    - v3.0.x
-    - v3.1 or later
+    - Latest release
+    - An older release
     - Dev channel (pre-release)
   validations:
     required: true
+- type: input
+  id: version-exact
+  attributes:
+    label: Exact version
+    description: As shown at the top of `Settings › Maintenance`.
 - type: dropdown
   id: board
   attributes:
     label: Board
     description: The physical board, not the chip family.
     options:
-    - BOX — Ethernet & Wi-Fi Edition
-    - BOX — Wi-Fi Edition
     - ESP32 DevKit (WROOM)
     - ESP32 with PSRAM (WROVER)
     - ESP32-C3 (Super Mini, XIAO, DevKitM…)
@@ -37,6 +39,8 @@ body:
     - Olimex ESP32-POE / EVB
     - LilyGO T-Internet-POE
     - wESP32
+    - BOX — Ethernet & Wi-Fi Edition
+    - BOX — Wi-Fi Edition
     - Other
   validations:
     required: true
