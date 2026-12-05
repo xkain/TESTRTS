@@ -3,26 +3,19 @@
 # SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 # Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 """
-Garde-fou de build : empêche la réintroduction des défauts d'internationalisation corrigés lors
-de l'audit i18n (août 2026).
+Garde-fou de build : contrôles d'internationalisation bloquants.
 
-Ce que ce script vérifie a été établi à partir de bugs RÉELS, pas de précautions théoriques.
-Chaque contrôle correspond à quelque chose qui s'est effectivement affiché à l'écran :
+  - clé appelée mais absente des locales
+  - littéral passé à tr() qui n'est pas une clé    -> tr("Ouvrir") au lieu d'une clé
+  - texte visible écrit en dur dans un gabarit
+  - locales désynchronisées                        -> clé présente dans fr seul
+  - jetons de substitution divergents              -> {LANG}, {MAX}, %1 absents d'une traduction
+  - repli mort après tr()                          -> tr(x) || x, impossible à atteindre
+  - clé au format non conforme                     -> espaces au lieu de _
+  - code d'erreur du firmware sans clé ERR_        -> la description anglaise s'afficherait
 
-  - clé appelée mais absente des locales     -> ERROR_SERVICE_TITLE, GEO_EXTERNAL, ADRESS
-  - littéral passé à tr() qui n'est pas une clé -> tr("Ouvrir"), tr("Position MY"), tr("Menu")
-  - texte visible écrit en dur dans un gabarit  -> "Mode Expert", "RSSI:", "POS:", "USB REQUIS"
-  - locales désynchronisées                  -> de.json réécrit depuis un éditeur, clé retirée de fr seul
-  - jetons de substitution divergents        -> {LANG}, {MAX}, %1 absents d'une traduction
-  - repli mort après tr()                    -> tr(x) || x, impossible à atteindre
-  - clé au format non conforme               -> "PAGE MODAL LED", espaces au lieu de _
-  - code d'erreur du firmware sans clé ERR_  -> FW_DIGEST_MISMATCH, LED_COLOR_INVALID (desc anglais affiché)
-
-Pourquoi au build plutôt qu'en revue
-------------------------------------
-Tous ces contrôles ont d'abord été faits à la main. Tant qu'ils vivent dans une conversation
-plutôt que dans le build, ils se reperdent. Même raisonnement que check_partition_layout.py : ce
-qui est tenu à la main dans deux fichiers doit être vérifié par la machine.
+Ce qui est tenu à la main dans plusieurs fichiers doit être vérifié par la machine, comme
+dans check_partition_layout.py.
 
 Deux modes
 ----------

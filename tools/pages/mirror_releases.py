@@ -182,7 +182,7 @@ def main():
     retenues = [r for r in releases if majeur(r["tag"]) >= 2][:args.nombre]
     tags_retenus = {r["tag"] for r in retenues}
     # Dossier de cache par tag ET date de publication : une release supprimée puis republiée sous
-    # le même tag (v3.0.0 refaite après le changement de table) aurait sinon resservi ses anciennes
+    # le même tag aurait sinon resservi ses anciennes
     # archives, sans erreur ni avertissement.
     def dossier_de(r):
         return r["tag"] + "@" + re.sub(r"[^0-9]", "", r["date"])
@@ -226,8 +226,7 @@ def main():
                 etat = f"{os.path.getsize(fichier)} o"
             shutil.copyfile(fichier, os.path.join(dossier_site, f"{carte}.zip"))
             # Chemin relatif à la RACINE du site, pas au fichier d'index : installer.js le résout
-            # contre la racine, plus ESP Web Tools qui résolvait autrefois ses `path` contre l'URL
-            # du manifeste. Un "../" ici sortirait du sous-chemin du site sur github.io --
+            # contre la racine. Un "../" ici sortirait du sous-chemin du site sur github.io --
             # invisible en local, où le navigateur bute sur la racine.
             cartes[carte] = f"firmware/{tag}/{carte}.zip"
             print(f"  {tag}/{carte:12s} <- {asset}  ({etat})")

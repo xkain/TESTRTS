@@ -15,9 +15,7 @@ v2.x.x renommée, par exemple, dont les offsets diffèrent et qui laisserait l'a
 irrécupérable sans USB.
 
 Le numéro et les .csv sont donc deux moitiés d'un même contrat, tenues à la main dans deux
-fichiers distincts. Exactement le motif qui a déjà produit deux bugs dans ce projet : un message
-annonçant "5 clients maximum" alors que la macro valait 10, et deux bornes de mot de passe qui
-divergeaient d'un caractère. Un commentaire ne suffit pas -- on casse donc la compilation.
+fichiers distincts. Un commentaire ne suffit pas -- on casse donc la compilation.
 
 Comment mettre à jour après un changement de table
 --------------------------------------------------

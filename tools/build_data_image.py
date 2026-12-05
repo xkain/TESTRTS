@@ -40,8 +40,7 @@ Import("env")
 SRC_DIR_NAME = "data-dev"
 DST_DIR_NAME = "data"
 # Répertoire UNIQUE regroupant toutes les langues du projet (en, fr, de, es, ... + manifest.json),
-# à la racine du dépôt -- plus de scission entre data-dev/locale/ (embarquées) et locales/
-# (téléchargeables) : une seule langue en est extraite et compilée dans l'application par build (cf.
+# à la racine du dépôt : une seule langue en est extraite et compilée dans l'application par build (cf.
 # _write_web_assets_header), les autres restent des fichiers sources ordinaires, toutes publiées
 # individuellement par package_langs.py quelle que soit la plateforme.
 LOCALES_DIR_NAME = "locales"
@@ -204,9 +203,6 @@ def minify_html(text: str) -> str:
     text = re.sub(r"<(script|style|pre|textarea)\b[^>]*>.*?</\1>", _stash, text,
                   flags=re.DOTALL | re.IGNORECASE)
 
-    # Suppression des commentaires HTML. L'ancien pattern `r""` (chaîne vide) ne matchait
-    # rien : re.sub("", "", texte) est un no-op garanti, aucun commentaire n'a donc jamais
-    # été retiré par cette ligne.
     text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
     text = re.sub(r">\s+<", "> <", text)
     text = re.sub(r"\s{2,}", " ", text)
@@ -395,8 +391,6 @@ def minify_json(text: str) -> str:
     return json.dumps(data, separators=(",", ":"), ensure_ascii=False)
 
 def minify_svg(text: str) -> str:
-    # Suppression des commentaires SVG/XML : même bug que minify_html, l'ancien pattern vide
-    # (`r""`) ne retirait jamais rien.
     text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
     return re.sub(r">\s+<", "><", text).strip()
 
@@ -424,7 +418,7 @@ CSS_CHUNKS = ("base.css", "main.css", "overlays.css")
 def _check_css_syntax(css: str):
     """esbuild en simple analyseur. Une queue de commentaire ou une accolade orpheline passe
     minify_css sans bruit et change d'ampleur une fois les sauts de ligne retirés : une apostrophe
-    y ouvre une chaîne qui avale toute la fin du bundle (vu le 15/11/2026). Bloque le build à la
+    y ouvre une chaîne qui avale toute la fin du bundle. Bloque le build à la
     première erreur de syntaxe ; sans esbuild, prévient seulement."""
     exe = _find_esbuild()
     if not exe:
@@ -510,9 +504,8 @@ def concat_js_chunks(src_dir: str, dst_dir: str):
 # ──────────────────────────────────────────────
 # Cache HTTP des assets versionnés (index.js/index.css) : immuable un an SEULEMENT sur une
 # release propre. En dev, resolve_build_version() change le ?v= à chaque contenu modifié, mais un
-# hard-refresh est facile à oublier pendant un test répété -- et ce cache a déjà produit deux
-# incidents réels ici (JS/CSS périmé après reflash/AP/erase, cf. commits "fix cache statique" et
-# "Corrige définitivement le cache statique...", tous deux découverts EN TESTANT activement).
+# hard-refresh est facile à oublier pendant un test répété, et un cache immuable servirait alors
+# un JS/CSS périmé après un reflash, un passage en point d'accès ou un effacement.
 # On réserve donc l'immuable aux builds propres, où ce risque d'itération rapide ne se pose pas :
 # le flag est un define C++ (pas un fichier LittleFS) pour rester décidé une fois pour toutes à la
 # compilation, sans lecture ni stockage supplémentaire sur le device.

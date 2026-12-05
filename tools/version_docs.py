@@ -20,9 +20,9 @@ visible au chargement.
 
 Usage :
     python3 version_docs.py           # réécrit si nécessaire
-    python3 version_docs.py --check   # ne modifie rien, sort en erreur si désynchronisé (CI)
+    python3 version_docs.py --check   # ne modifie rien, sort en erreur si désynchronisé
 
-Exécuté aussi automatiquement avant chaque build PlatformIO (cf. extra_scripts).
+Exécuté par .github/workflows/pages.yml avant l'assemblage du site.
 """
 
 import hashlib
@@ -140,15 +140,5 @@ def main(argv):
     return 0
 
 
-# Intégration PlatformIO : le script est chargé par SCons avant le build. L'import est optionnel
-# pour que `python3 version_docs.py` fonctionne aussi en ligne de commande.
-try:
-    from SCons.Script import Import  # noqa: F401
-
-    Import("env")
-    rc = main([])
-    if rc != 0:
-        raise SystemExit(rc)
-except ImportError:
-    if __name__ == "__main__":
-        sys.exit(main(sys.argv[1:]))
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

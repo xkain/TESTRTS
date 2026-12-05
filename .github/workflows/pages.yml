@@ -69,6 +69,7 @@ jobs:
 
       - name: Start from the static site
         run: |
+          python3 tools/version_docs.py
           mkdir -p site/firmware site/manifests
           cp -r online/. site/
 

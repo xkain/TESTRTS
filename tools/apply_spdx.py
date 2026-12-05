@@ -6,7 +6,7 @@
 
 Outil de maintenance, PAS un garde-fou de build : il ne tourne pas pendant un `pio run`. À
 lancer après avoir ajouté des fichiers au projet, pour que les nouveaux venus portent la même
-mention que les 98 posées lors de la bascule vers l'AGPL (14/09/2026).
+mention que les autres.
 
     python3 tools/apply_spdx.py            liste ce qui manque, n'écrit rien
     python3 tools/apply_spdx.py --apply    écrit

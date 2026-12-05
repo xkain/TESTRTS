@@ -6,12 +6,10 @@ par les outils ci-dessous.
 
 ## check_i18n.py
 
-Garde-fou de build (`pre:` dans `platformio.ini`). Bloque la compilation si un défaut
-d'i18n déjà corrigé par le passé est réintroduit : clé appelée mais absente d'une locale,
-littéral passé à `tr()` au lieu d'une clé, texte visible écrit en dur, locales
-désynchronisées, jeton de substitution (`{LANG}`, `%1`...) divergent, clé au format non
-conforme. Chaque contrôle correspond à un bug réellement apparu à l'écran, pas à une
-précaution théorique (détail des motifs : en-tête du script).
+Garde-fou de build (`pre:` dans `platformio.ini`). Bloque la compilation sur : clé appelée
+mais absente d'une locale, littéral passé à `tr()` au lieu d'une clé, texte visible écrit en
+dur, locales désynchronisées, jeton de substitution (`{LANG}`, `%1`...) divergent, clé au
+format non conforme (détail des motifs : en-tête du script).
 
 ```bash
 python3 tools/lang/check_i18n.py            # ce que le build exécute

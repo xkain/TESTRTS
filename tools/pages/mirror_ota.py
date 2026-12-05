@@ -5,14 +5,14 @@
 """Publie sur le site Pages le catalogue des mises à jour : ota/index.json, les images
 applicatives et les notes de version.
 
-Le boîtier ne télécharge plus rien lui-même (plus de client TLS) : c'est le navigateur (page
+L'appareil ne télécharge rien lui-même (aucun client TLS) : c'est le navigateur (page
 Firmware) ou Home Assistant qui lisent ce catalogue, récupèrent l'image de la carte et l'envoient à
 /updateFirmware avec son empreinte. Les assets de GitHub Releases n'étant pas lisibles par un
 navigateur (aucun Access-Control-Allow-Origin, cf. mirror_releases.py), les images sont recopiées
 ici, où Pages sert « * ».
 
 Seule l'image APPLICATIVE est recopiée (ESPSomfyRTS_<tag>_ota_<carte>.bin) : l'interface est
-compilée dedans, et une mise à jour n'écrit plus que l'emplacement d'app inactif.
+compilée dedans, et une mise à jour n'écrit que l'emplacement d'app inactif.
 
 Pour chaque image : taille, SHA-256 (vérifié par l'appareil avant de la rendre amorçable) et
 génération de table de partitions, lue dans le marqueur que porte tout firmware
@@ -40,7 +40,7 @@ import sys
 from datetime import datetime, timezone
 
 DEV_TAG = "dev"
-# _firmware_ = nommage des releases publiées avant le passage à _ota_ (13/11/2026) : sans lui,
+# _firmware_ = nommage des premières releases v3 : sans lui,
 # ces tags sortiraient du catalogue sans un mot.
 RE_FIRMWARE = re.compile(r"^ESPSomfyRTS_.+_(?:ota|firmware)_(.+)\.bin$")
 RE_MARKER = re.compile(rb"ESPSomfyRTS-PART/(\d+)/")
