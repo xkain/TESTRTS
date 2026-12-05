@@ -1711,7 +1711,7 @@ button[line].fw-sidebar-button:hover {
 :root[data-theme="dark"] .dcard-body { background: linear-gradient(#272d37, #1e232b 85%); }
 /* Les <button> héritent de base.css (pleine largeur, capitales, fond d'accent) : chaque bouton de la carte les annule. */
 .dcard-name, .dcard-name:hover { display: block; min-width: 0; color: var(--color-text-main); text-align: left; cursor: pointer; }
-.dcard-name .shadectl-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.4em; font-size: .875rem; font-weight: 700; line-height: 1.2; }
+.dcard-name .shadectl-name { display: block; max-width: 100%; font-size: .875rem; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dcard-trio { display: flex; gap: 8px; min-width: 0; cursor: default; }
 .dcard-kb { position: relative; flex: 1 1 0; min-width: 0; height: 44px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); font-size: .875em; font-weight: 800; letter-spacing: -.02em; cursor: pointer; }
 .dcard-kb:hover { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
@@ -1792,11 +1792,11 @@ button[line].fw-sidebar-button:hover {
 .cc-art .cc-sunb { right: -7px; bottom: -7px; }
 @container (max-width: 190px) { .cc-art { width: 36px; height: 27px; } .cc-head { gap: 11px; } }
 .cc .shadectl-name { display: block; max-width: 100%; font-size: 1rem; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cc .shadectl-name > span { display: inline-block; }
-.cc .shadectl-name.mq { text-overflow: clip; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent); }
-.cc .shadectl-name.mq > span { animation: ccmq var(--mqd) ease-in-out infinite alternate; }
+:is(.cc, .dcard-name) .shadectl-name > span { display: inline-block; }
+:is(.cc, .dcard-name) .shadectl-name.mq { text-overflow: clip; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent); }
+:is(.cc, .dcard-name) .shadectl-name.mq > span { animation: ccmq var(--mqd) ease-in-out infinite alternate; }
 @keyframes ccmq { 0%, 20% { transform: none; } 80%, 100% { transform: translateX(var(--mqx)); } }
-@media (prefers-reduced-motion: reduce) { .cc .shadectl-name.mq { text-overflow: ellipsis; -webkit-mask-image: none; mask-image: none; } .cc .shadectl-name.mq > span { display: inline; animation: none; } }
+@media (prefers-reduced-motion: reduce) { :is(.cc, .dcard-name) .shadectl-name.mq { text-overflow: ellipsis; -webkit-mask-image: none; mask-image: none; } :is(.cc, .dcard-name) .shadectl-name.mq > span { display: inline; animation: none; } }
 .cc-state { display: flex; min-width: 0; }
 .cc .dcard-chip, .cc .dcard-chip.is-moving { position: static; flex-direction: row; gap: 5px; height: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--color-text-secondary); font-size: .8em; font-weight: 600; line-height: 1.2; }
 .cc .dcard-chip.is-moving, .cc .dcard-chip.is-moving .dcard-verb { color: var(--color-accent); }

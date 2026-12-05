@@ -4244,7 +4244,7 @@ class Somfy {
             const id = parseInt(el.closest('[data-shadeid]').dataset.shadeid, 10), sh = (this.shades || []).find(s => s.shadeId === id);
             if (sh) this.dashDrawArt(el, sh);
         }));
-        shadeControls.querySelectorAll('.dcard-art, .cc-art, .cc .shadectl-name').forEach(el => this._artRO.observe(el));
+        shadeControls.querySelectorAll('.dcard-art, .cc-art, :is(.cc, .dcard-name) .shadectl-name').forEach(el => this._artRO.observe(el));
         this.checkEmptyState();
         this.bindShadeCmdButtons(shadeControls);
         shadeControls.onclick = (e) => this.dashCardClick(e, 'shade');
@@ -4286,7 +4286,7 @@ class Somfy {
             <div class="dcard-art${dashScene.tileArtClass(type)}">${dashScene.tileArt(shade, p)}${this.dashChipHtml(shade)}
             <button type="button" class="cmd-button button-sunflag dcard-fsun" data-cmd="sunflag" data-shadeid="${id}" data-on="${(shade.flags & 0x01) ? 'true' : 'false'}" title="${tr('VR_SUN_FLAG')}" aria-label="${tr('VR_SUN_FLAG')}" style="${shade.sunSensor ? '' : 'display:none'}">${use('svg-sun')}</button>${mode}</div>
             <div class="dcard-body">
-            <button type="button" class="dcard-name" onclick="somfy.openCardSheet('shade', ${id});"><span class="shadectl-name">${escHtml(shade.name)}</span></button>
+            <button type="button" class="dcard-name" onclick="somfy.openCardSheet('shade', ${id});"><span class="shadectl-name"><span>${escHtml(shade.name)}</span></span></button>
             <div class="dcard-trio">${trio}</div>
             </div>
             </div>`;
@@ -4336,7 +4336,7 @@ class Somfy {
         const art = card.querySelector('.dcard-art, .cc-art');
         if (art) this.dashDrawArt(art, shade);
     }
-    // Nom trop long d'une carte compacte : il défile en aller-retour au lieu d'être coupé.
+    // Nom trop long d'une carte : il défile en aller-retour au lieu d'être coupé.
     ccMarquee(el) {
         const d = el.firstElementChild.scrollWidth - el.clientWidth;
         el.classList.toggle('mq', d > 2);
