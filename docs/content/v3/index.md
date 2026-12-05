@@ -81,7 +81,7 @@ vos équipements sous forme de cartes.
     Les cartes de groupes et d'équipements, la colonne des pièces et les commandes de toute la
     maison.
 
--   :material-gesture-tap:{ .lg .middle } **[La fenêtre de commande](tableau-de-bord/fiche-de-commande.md)**
+-   :material-gesture-tap:{ .lg .middle .rts-cat-equipement } **[La fenêtre de commande](tableau-de-bord/fiche-de-commande.md)**
 
     ---
 
@@ -93,7 +93,7 @@ vos équipements sous forme de cartes.
 
     L'ordre des cartes et ce qu'elles montrent.
 
--   :material-remote:{ .lg .middle } **[Télécommande virtuelle](tableau-de-bord/telecommande-virtuelle.md)**
+-   :material-remote:{ .lg .middle .rts-cat-equipement } **[Télécommande virtuelle](tableau-de-bord/telecommande-virtuelle.md)**
 
     ---
 
@@ -108,19 +108,19 @@ Ce que pilote l'appareil, rangé par pièce, et ce qu'il fait seul.
 
 <div class="grid cards" markdown>
 
--   :material-home-city-outline:{ .lg .middle } **[Habitation](habitation/index.md)**
+-   :material-home-city-outline:{ .lg .middle .rts-cat-systeme } **[Habitation](habitation/index.md)**
 
     ---
 
     Pièces, groupes et équipements sur une seule page.
 
--   :material-door-open:{ .lg .middle } **[Pièces](habitation/pieces.md)**
+-   :material-door-open:{ .lg .middle .rts-cat-piece } **[Pièces](habitation/pieces.md)**
 
     ---
 
     Organiser la maison par zones.
 
--   :material-window-shutter:{ .lg .middle } **[Équipements](habitation/equipements/index.md)**
+-   :material-window-shutter:{ .lg .middle .rts-cat-equipement } **[Équipements](habitation/equipements/index.md)**
 
     ---
 
@@ -128,13 +128,13 @@ Ce que pilote l'appareil, rangé par pièce, et ce qu'il fait seul.
     [mise en service](habitation/equipements/mise-en-service.md) guidée, l'appairage, les temps de
     course, les télécommandes liées.
 
--   :material-group:{ .lg .middle } **[Groupes](habitation/groupes/index.md)**
+-   :material-group:{ .lg .middle .rts-cat-groupe } **[Groupes](habitation/groupes/index.md)**
 
     ---
 
     Plusieurs équipements sous une même commande.
 
--   :material-calendar-clock:{ .lg .middle } **[Plannings](habitation/plannings.md)**
+-   :material-calendar-clock:{ .lg .middle .rts-cat-planning } **[Plannings](habitation/plannings.md)**
 
     ---
 
@@ -146,31 +146,31 @@ Ce que pilote l'appareil, rangé par pièce, et ce qu'il fait seul.
 
 <div class="grid cards" markdown>
 
--   :material-connection:{ .lg .middle } **[Options d'intégration](domotique/index.md)**
+-   :material-connection:{ .lg .middle .rts-cat-integ } **[Options d'intégration](domotique/index.md)**
 
     ---
 
     API REST, MQTT et Home Assistant&nbsp;: vue d'ensemble.
 
--   :material-home-assistant:{ .lg .middle } **[Home Assistant](domotique/home-assistant/index.md)**
+-   :material-home-assistant:{ .lg .middle .rts-cat-integ } **[Home Assistant](domotique/home-assistant/index.md)**
 
     ---
 
     La page de l'interface qui présente l'intégration et dit comment l'installer.
 
--   :material-server-network:{ .lg .middle } **[MQTT](domotique/mqtt/index.md)**
+-   :material-server-network:{ .lg .middle .rts-cat-integ } **[MQTT](domotique/mqtt/index.md)**
 
     ---
 
     Relier l'appareil à un courtier MQTT, et les topics publiés.
 
--   :material-remote-tv:{ .lg .middle } **[Déclencheurs](domotique/declencheurs.md)**
+-   :material-remote-tv:{ .lg .middle .rts-cat-integ } **[Déclencheurs](domotique/declencheurs.md)**
 
     ---
 
     Une télécommande physique devenue bouton d'automatisation, via MQTT.
 
--   :material-book-open-variant:{ .lg .middle } **[Intégration Home Assistant](../home-assistant/index.md)**
+-   :material-book-open-variant:{ .lg .middle .rts-cat-integ } **[Intégration Home Assistant](../home-assistant/index.md)**
 
     ---
 
@@ -183,14 +183,14 @@ Ce que pilote l'appareil, rangé par pièce, et ce qu'il fait seul.
 
 <div class="grid cards" markdown>
 
--   :material-lan-connect:{ .lg .middle } **[Réseau](appareil/reseau/index.md)**
+-   :material-lan-connect:{ .lg .middle .rts-cat-systeme } **[Réseau](appareil/reseau/index.md)**
 
     ---
 
     Wi-Fi ou Ethernet, adresse IP, réseau de secours, et l'[assistant de
     connexion](appareil/reseau/assistant-de-connexion.md).
 
--   :material-radio-tower:{ .lg .middle } **[Radio](appareil/radio/index.md)**
+-   :material-radio-tower:{ .lg .middle .rts-cat-systeme } **[Radio](appareil/radio/index.md)**
 
     ---
 
@@ -198,19 +198,19 @@ Ce que pilote l'appareil, rangé par pièce, et ce qu'il fait seul.
     [test des télécommandes](appareil/radio/assistant-de-reglages.md) et le
     [balayage de fréquence](appareil/radio/balayage-frequence.md).
 
--   :material-shield-lock-outline:{ .lg .middle } **[Sécurité](appareil/securite.md)**
+-   :material-shield-lock-outline:{ .lg .middle .rts-cat-systeme } **[Sécurité](appareil/securite.md)**
 
     ---
 
     Protéger l'accès par un code PIN ou un mot de passe.
 
--   :material-cog-outline:{ .lg .middle } **[Préférences](appareil/preferences/index.md)**
+-   :material-cog-outline:{ .lg .middle .rts-cat-systeme } **[Préférences](appareil/preferences/index.md)**
 
     ---
 
     Langue, fuseau horaire, position géographique et apparence de l'interface.
 
--   :material-memory:{ .lg .middle } **[Système](appareil/systeme/index.md)**
+-   :material-memory:{ .lg .middle .rts-cat-systeme } **[Système](appareil/systeme/index.md)**
 
     ---
 
@@ -247,7 +247,7 @@ Ce que pilote l'appareil, rangé par pièce, et ce qu'il fait seul.
 
     Rétablir une configuration depuis un fichier de sauvegarde.
 
--   :material-radio-off:{ .lg .middle } **[Dépannage radio](appareil/radio/depannage.md)**
+-   :material-radio-off:{ .lg .middle .rts-cat-systeme } **[Dépannage radio](appareil/radio/depannage.md)**
 
     ---
 
