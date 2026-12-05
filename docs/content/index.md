@@ -80,35 +80,35 @@ Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
 
 <div class="grid cards rts-steps" markdown>
 
--   :material-package-variant-closed:{ .lg .middle } **[Matériel](v3/index.md#materiel)**
-
-    ---
-
-    Boîtiers officiels, composants, contrôle par GPIO.
-
 -   :material-usb-flash-drive:{ .lg .middle } **[Installation](v3/index.md#installation)**
 
     ---
 
-    Installateur web, installateur de secours, passage de la v2 à la v3.
+    Boîtiers officiels, composants, installateur web, passage de la v2 à la v3.
 
--   :material-rocket-launch-outline:{ .lg .middle } **[Premiers pas](v3/index.md#tableau-de-bord)**
-
-    ---
-
-    Réseau, puis radio, puis votre premier équipement : l'ordre de l'interface.
-
--   :material-window-shutter:{ .lg .middle } **[Gestion Somfy RTS](v3/index.md#somfy)**
+-   :material-rocket-launch-outline:{ .lg .middle } **[Premiers pas](v3/premiers-pas.md)**
 
     ---
 
-    Pièces, équipements, groupes, répéteurs, télécommande virtuelle.
+    Du premier allumage au premier équipement qui obéit, en une vingtaine de minutes.
 
--   :material-home-assistant:{ .lg .middle } **[Intégrations et domotique](v3/index.md#integrations)**
+-   :material-view-dashboard-outline:{ .lg .middle } **[Tableau de bord et habitation](v3/index.md#tableau-de-bord)**
 
     ---
 
-    API REST, MQTT et Home Assistant.
+    Les cartes, la télécommande virtuelle, les pièces, équipements, groupes et plannings.
+
+-   :material-home-assistant:{ .lg .middle } **[Domotique](v3/index.md#domotique)**
+
+    ---
+
+    API REST, MQTT, déclencheurs et Home Assistant.
+
+-   :material-cog-outline:{ .lg .middle } **[Appareil](v3/index.md#appareil)**
+
+    ---
+
+    Réseau, radio, sécurité, préférences et système.
 
 -   :material-lifebuoy:{ .lg .middle } **[Maintenance](v3/index.md#maintenance)**
 
