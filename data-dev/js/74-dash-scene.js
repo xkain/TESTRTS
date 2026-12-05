@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
+// Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 // Illustrations des tuiles du tableau de bord, dessinées à la taille réelle de la tuile : cadres,
 // montants, piliers, barreaux et rayures gardent une largeur fixe, seules les surfaces s'allongent.
 const dashScene = {
