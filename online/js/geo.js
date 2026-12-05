@@ -1,23 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-/* ESPSomfy-RTS — page externe de géolocalisation (GitHub Pages, HTTPS).
+/* ESPSomfy-RTS — geolocation page (GitHub Pages, HTTPS, which the device UI is not).
  *
- * Rôle : produire un couple latitude/longitude, puis le renvoyer à l'interface de l'ESP32 en
- * paramètres d'URL (?lat=..&lon=..), que celle-ci relit au chargement pour préremplir sa modale
- * « Position géographique ». Tout se passe dans le navigateur : aucune donnée n'est envoyée
- * ailleurs que vers l'appareil de l'utilisateur.
+ * Produces a latitude/longitude pair and hands it back to the device UI, by postMessage or as
+ * ?lat=..&lon=.. URL parameters. Everything runs in the browser: the position is only sent to
+ * the user's device (and the city query to Nominatim).
  *
- * Bannière, pied de page, thème et traductions viennent de js/layout.js (commun à toutes les
- * pages du site) : ce fichier ne s'occupe que de la géolocalisation elle-même.
- *
- * Toute modification de ce fichier impose d'incrémenter le ?v=... dans geolocalisation/index.html.
+ * Header, footer, theme and translations come from js/layout.js.
  */
 'use strict';
 
-// Codes ISO 3166-1 alpha-2 des pays proposés dans le filtre de recherche. Volontairement réduit
-// aux CODES : les libellés sont produits dans la langue active par Intl.DisplayNames, donc
-// ajouter un pays ne demande aucune traduction — une seule ligne suffit ici.
+// ISO 3166-1 alpha-2 codes of the search filter. Names come from Intl.DisplayNames in the active
+// language, so adding a country needs no translation.
 const COUNTRY_CODES = [
     'af', 'za', 'de', 'sa', 'ar', 'au', 'bb', 'be', 'bm', 'ca', 'cl', 'cn', 'cy', 'co', 'kr',
     'cu', 'eg', 'es', 'us', 'fj', 'fr', 'gr', 'gl', 'hk', 'in', 'id', 'ir', 'il', 'it', 'jp',
@@ -25,27 +20,21 @@ const COUNTRY_CODES = [
     'lk', 'ch', 'sy', 'tn'
 ];
 
-// Nominatim demande au maximum une requête par seconde. Le délai d'inactivité avant envoi tient
-// cette limite pour une frappe humaine normale, tout en restant réactif.
+// Nominatim allows at most one request per second; this debounce keeps normal typing under it.
 const SEARCH_DEBOUNCE_MS = 600;
 
-let selectedLat = null, selectedLon = null;   // null = aucune position choisie pour l'instant
+let selectedLat = null, selectedLon = null;   // null = no position chosen yet
 let searchTimeout = null;
-let t = {};                                   // dictionnaire de la langue active
+let t = {};                                   // active language dictionary
 let activeLang = 'en';
 
 const $ = (id) => document.getElementById(id);
 
-/* ------------------------------------------------------------------ Traductions */
+/* ------------------------------------------------------------------ Translations */
 
-// Le choix de la langue, le chargement du dictionnaire et la traduction de tout ce qui porte un
-// data-i18n sont l'affaire de js/layout.js, commun à toutes les pages du site. Ne reste ici que
-// ce qu'il ne peut pas deviner : les libellés que CE script produit lui-même (liste des pays,
-// coordonnées vides), à rejouer à chaque changement de langue.
-//
-// L'abonnement est posé au tout premier passage du script, donc avant DOMContentLoaded : c'est
-// ce qui garantit d'être en place pour la toute première traduction, émise par layout.js une fois
-// le DOM et le dictionnaire prêts.
+// layout.js translates every data-i18n element; this only redoes the labels this script builds
+// itself (country list, empty coordinates). The listener is added before DOMContentLoaded so it
+// catches the first 'i18n:changed' that layout.js fires.
 function syncTranslations() {
     t = SiteLayout.dict;
     activeLang = SiteLayout.lang;
@@ -55,7 +44,7 @@ function syncTranslations() {
 
 document.addEventListener('i18n:changed', syncTranslations);
 
-/* ------------------------------------------------------------------ Utilitaires */
+/* ------------------------------------------------------------------ Helpers */
 
 function setText(el, txt) { if (el) el.textContent = txt; }
 
@@ -65,7 +54,7 @@ function showMsg(el, txt) {
     el.hidden = !txt;
 }
 
-/* ------------------------------------------------------------------ Liste des pays */
+/* ------------------------------------------------------------------ Country list */
 
 function buildCountrySelect() {
     const sel = $('country');
@@ -76,7 +65,7 @@ function buildCountrySelect() {
     try {
         names = new Intl.DisplayNames([activeLang], { type: 'region' });
     } catch (e) {
-        names = null;   // navigateur sans Intl.DisplayNames : on retombe sur le code brut
+        names = null;   // no Intl.DisplayNames: keep the raw code
     }
 
     const items = COUNTRY_CODES.map((code) => {
@@ -85,7 +74,7 @@ function buildCountrySelect() {
             try {
                 const n = names.of(code.toUpperCase());
                 if (n) label = n;
-            } catch (e) { /* code inconnu du navigateur : on garde le code brut */ }
+            } catch (e) { /* code unknown to the browser: keep it raw */ }
         }
         return { code, label };
     }).sort((a, b) => a.label.localeCompare(b.label, activeLang));
@@ -101,12 +90,11 @@ function buildCountrySelect() {
         o.textContent = label;
         sel.appendChild(o);
     });
-    // Conserve le choix courant s'il existe encore (la liste est reconstruite à chaque
-    // changement de langue), sinon aucun filtre.
+    // The list is rebuilt on every language change: keep the current choice.
     sel.value = previous && COUNTRY_CODES.includes(previous) ? previous : '';
 }
 
-/* ------------------------------------------------------------------ 1. GPS natif */
+/* ------------------------------------------------------------------ 1. Browser geolocation */
 
 function getGPS() {
     showMsg($('gpsError'), '');
@@ -121,7 +109,7 @@ function getGPS() {
     );
 }
 
-/* ------------------------------------------------------------------ 2. Recherche de ville */
+/* ------------------------------------------------------------------ 2. City search */
 
 function runSearch() {
     const cityInput = $('citySearch');
@@ -153,8 +141,7 @@ function runSearch() {
                 const region = [addr.state || addr.county || '', addr.country || '']
                     .filter(Boolean).join(' ');
 
-                // Construction par noeuds texte plutôt qu'innerHTML : le contenu vient d'une API
-                // externe, il ne doit jamais être interprété comme du balisage.
+                // Text nodes, not innerHTML: the content comes from an external API.
                 const item = document.createElement('div');
                 item.className = 'suggestion-item';
                 const strong = document.createElement('strong');
@@ -178,12 +165,11 @@ function runSearch() {
         });
 }
 
-/* ------------------------------------------------------------------ 3. Coordonnées retenues */
+/* ------------------------------------------------------------------ 3. Chosen coordinates */
 
 function setCoordinates(lat, lon) {
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-    // Arrondi à 2 décimales (~1 km), exactement ce que le firmware conserve de toute façon :
-    // autant que l'utilisateur voie dès ici la précision réellement enregistrée.
+    // 2 decimals (~1 km), the precision the device UI shows.
     selectedLat = Math.round(lat * 100) / 100;
     selectedLon = Math.round(lon * 100) / 100;
 
@@ -195,31 +181,27 @@ function setCoordinates(lat, lon) {
     box.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-/* ------------------------------------------------------------------ 4. Renvoi vers l'ESP32 */
+/* ------------------------------------------------------------------ 4. Send back to the device */
 
-// Nom d'hôte ou IPv4 : lettres, chiffres, tirets et points. Volontairement strict -- on ne vise
-// qu'un appareil du réseau local, pas une URL arbitraire.
+// Hostname or IPv4 only: strict on purpose, the target is a device on the local network.
 const HOSTNAME_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/i;
 
 function buildEspUrl(rawHost) {
     let raw = (rawHost || '').trim() || 'espsomfyrts.local';
     if (!/^https?:\/\//i.test(raw)) raw = 'http://' + raw;
-    // L'objet URL gère proprement le slash final, un éventuel chemin et les paramètres déjà
-    // présents -- une concaténation manuelle produisait des URLs du type "http://host//?lat=".
+    // URL handles a trailing slash, a path and existing parameters (concatenation gave
+    // "http://host//?lat=").
     const u = new URL(raw);
-    // new URL() ne valide PAS le nom d'hôte : "ht!tp://[bad" en ressort avec host="ht!tp", et
-    // "a b c" avec host="a%20b%20c". Sans ce contrôle, une faute de frappe enverrait
-    // silencieusement l'utilisateur vers une adresse absurde au lieu de l'avertir.
-    if (!HOSTNAME_RE.test(u.hostname)) throw new Error('nom d\'hôte invalide : ' + u.hostname);
+    // new URL() does not validate the hostname: "ht!tp://[bad" gives host "ht!tp" and "a b c"
+    // gives "a%20b%20c". Without this check a typo would silently navigate to a bogus address.
+    if (!HOSTNAME_RE.test(u.hostname)) throw new Error('invalid hostname: ' + u.hostname);
     u.searchParams.set('lat', String(selectedLat));
     u.searchParams.set('lon', String(selectedLon));
     return u.toString();
 }
 
-// Bascule vers l'ancien mécanisme (navigation directe avec ?lat=&lon= dans l'URL) : c'est le
-// seul chemin qui fonctionne quelle que soit la version de l'interface ESP en face -- utile aussi
-// bien quand cette page est ouverte hors popup (pas d'opener) que si postMessage n'obtient jamais
-// de réponse (cf. sendToESP()).
+// Fallback: navigate to the device with ?lat=&lon=. Works with any device UI version; used when
+// this page has no opener or postMessage gets no ack (see sendToESP()).
 function navigateToEsp() {
     let target;
     try {
@@ -231,9 +213,8 @@ function navigateToEsp() {
     window.location.href = target;
 }
 
-// Délai d'attente de l'accusé de réception avant repli (cf. sendToESP()) : largement suffisant
-// pour un aller-retour postMessage entre deux onglets du même navigateur, sans pénaliser
-// l'utilisateur si le firmware d'en face n'a simplement pas encore ce mécanisme.
+// Ample for a postMessage round trip between two tabs, short enough not to delay the fallback
+// on a firmware without the ack.
 const ESP_ACK_TIMEOUT_MS = 500;
 
 function sendToESP() {
@@ -243,20 +224,14 @@ function sendToESP() {
         return;
     }
 
-    // Onglet ouvert par l'interface ESP (cf. btnGeoExternal dans index.js) : on lui renvoie les
-    // coordonnées via postMessage puis on referme CET onglet, plutôt que d'y naviguer vers l'ESP.
-    // Naviguer ici rechargeait l'interface ESP dans cet onglet (perdant la route/tableau de bord en
-    // cours) tout en laissant l'onglet ESP d'origine ouvert et périmé -- l'utilisateur se
-    // retrouvait avec deux onglets ESP. targetOrigin '*' : l'adresse de l'ESP est locale et
-    // variable (mDNS/IP), donc inconnue d'ici ; la charge utile (deux nombres déjà affichés à
-    // l'écran) ne justifie pas de la restreindre.
+    // Tab opened by the device UI (btnGeoExternal, data-dev/js/40-general.js): post the
+    // coordinates and close this tab, instead of loading a second copy of the device UI here.
+    // targetOrigin '*': the device address (mDNS/IP) is unknown here, and the payload is two
+    // numbers already on screen.
     //
-    // Cette page (online/) et le firmware ESP se déploient indépendamment : rien ne garantit que les
-    // deux moitiés de ce mécanisme sont à jour en même temps (ex: GitHub Pages redéployé mais
-    // appareil pas encore reflashé). Sans accusé de réception, un firmware qui ne connaît pas
-    // encore 'espsomfy-geo' ignorerait silencieusement le message -- l'onglet se refermerait sans
-    // avoir rien transmis. On attend donc une confirmation ('espsomfy-geo-ack') avant de refermer,
-    // et on bascule sur l'ancien mécanisme (navigation) si elle n'arrive pas.
+    // This site and the firmware are deployed separately: a firmware without the 'espsomfy-geo'
+    // handler would ignore the message and the tab would close having sent nothing. So close only
+    // on 'espsomfy-geo-ack' (data-dev/js/00-bootstrap.js), else fall back to navigation.
     if (window.opener && !window.opener.closed) {
         try {
             let acked = false;
@@ -276,14 +251,14 @@ function sendToESP() {
             }, ESP_ACK_TIMEOUT_MS);
             return;
         } catch (e) {
-            // Repli ci-dessous si postMessage échoue (ex: page ouverte autrement qu'en popup).
+            // Falls through to navigation below.
         }
     }
 
     navigateToEsp();
 }
 
-/* ------------------------------------------------------------------ 5. Copie */
+/* ------------------------------------------------------------------ 5. Copy */
 
 function copyCoords() {
     if (selectedLat === null) {
@@ -295,16 +270,15 @@ function copyCoords() {
     if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(txt).then(done, () => showMsg($('sendMsg'), txt));
     } else {
-        // Contexte non sécurisé (ouverture locale du fichier) : on affiche la valeur à recopier.
+        // No clipboard API outside a secure context (local file): show the value instead.
         showMsg($('sendMsg'), txt);
     }
 }
 
-/* ------------------------------------------------------------------ Initialisation */
+/* ------------------------------------------------------------------ Startup */
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Adresse de l'appareil transmise par l'interface (?return=http://192.168.1.x) : elle évite
-    // à l'utilisateur de la ressaisir, et garantit qu'on renvoie bien vers SON appareil.
+    // Device address passed by the device UI (?return=http://192.168.1.x).
     const params = new URLSearchParams(window.location.search);
     const ret = params.get('return');
     if (ret) {
@@ -323,7 +297,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cityInput.value.trim().length < 2) { box.style.display = 'none'; return; }
         searchTimeout = setTimeout(runSearch, SEARCH_DEBOUNCE_MS);
     });
-    // Relance la recherche quand le filtre pays change, si une saisie est déjà en cours.
     if ($('country')) {
         $('country').addEventListener('change', () => {
             if (cityInput.value.trim().length >= 2) runSearch();

@@ -2,9 +2,8 @@
  * SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
  * Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
  */
-/* Design A2 : mêmes jetons de couleurs et de rayons que l'interface de l'appareil
- * (maquette-A2/JETONS-couleurs-rayons.md). Les boutons pleins gardent #1a5fb4 + texte blanc
- * dans LES DEUX thèmes ; la barre du site est sombre dans les deux. */
+/* A2 design: same color and radius tokens as the device UI. Filled buttons keep #1a5fb4 with white
+   text in both themes; the site bar is dark in both. */
 :root {
     --bg: #e1e5eb;
     --panel: #f8f9fa;
@@ -35,19 +34,19 @@
     --bar-link: #c9ccd3;
     --bar-hover: #1e2228;
 
-    /* Bannière et pied de page sont en position: fixed ; body réserve exactement cette place en
-       padding, d'où l'absence de saut quand js/layout.js les injecte. */
+    /* The header and footer are position: fixed; body reserves exactly their space as padding, so
+       nothing jumps when js/layout.js injects them. */
     --site-header-h: 56px;
-    /* Deux variables et non une : --site-footer-min est la hauteur PLANCHER du pied, une
-       constante ; --site-footer-h est sa hauteur RÉELLE, mesurée puis publiée par layout.js et
-       utilisée pour réserver la place sous le contenu. Les confondre créait une boucle -- le pied
-       prenait pour plancher sa propre hauteur mesurée, donc ne pouvait plus jamais rétrécir. */
+    /* Two variables, not one: --site-footer-min is the footer's fixed minimum height;
+       --site-footer-h is its real height, measured and published by layout.js and used to reserve
+       space below the content. Merging them makes the footer take its own measured height as its
+       minimum, so it can never shrink again. */
     --site-footer-min: 40px;
     --site-footer-h: 40px;
 }
 
-/* js/layout.js écrit toujours le thème effectif sur <html> : un seul sélecteur suffit donc, sans
-   @media (prefers-color-scheme) à tenir en double. */
+/* js/layout.js always writes the effective theme on <html>, so one selector is enough, with no
+   duplicated @media (prefers-color-scheme). */
 :root[data-theme="dark"] {
     --bg: #0e1013;
     --panel: #1a1e24;
@@ -81,17 +80,16 @@
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
-/* Garde-fou générique contre le FOUC des <svg><use> : sans largeur/hauteur, un <svg> prend par
-   défaut la taille intrinsèque du navigateur (300x150px) tant que cette feuille de style n'a pas
-   fini de charger. Les classes plus spécifiques l'emportent ensuite normalement. */
+/* Guard against <svg><use> FOUC: without width/height an <svg> takes the browser default size
+   (300x150px) until this stylesheet has loaded. More specific classes then override it. */
 svg {
     width: 1.3rem;
     height: 1.3rem;
     max-width: 100%;
 }
 
-/* L'attribut hidden l'emporte, toujours : le [hidden]{display:none} de la feuille du navigateur
-   perd contre la moindre règle d'auteur qui pose un display, et presque tout ici en pose un. */
+/* The hidden attribute always wins: the browser's [hidden]{display:none} loses to any author rule
+   that sets display, and almost every rule here sets one. */
 [hidden] {
     display: none !important;
 }
@@ -113,7 +111,7 @@ a:hover {
 }
 
 /* ──────────────────────────────────────────────
-   Bannière commune, injectée par js/layout.js. Sombre dans les deux thèmes (design A2).
+   Shared header, injected by js/layout.js. Dark in both themes.
    ────────────────────────────────────────────── */
 .site-sprite {
     display: none;
@@ -164,8 +162,8 @@ a:hover {
     flex-shrink: 0;
 }
 
-/* Sélecteur doublé : .site-nav-link pose display: flex à spécificité égale et l'emporterait sur
-   un .site-menu-btn seul. */
+/* Doubled selector: .site-nav-link sets display: flex at the same specificity and would beat
+   .site-menu-btn alone. */
 .site-nav-link.site-menu-btn {
     display: none;
 }
@@ -250,16 +248,16 @@ body[data-nav="home"] .site-home-link {
     background-color: var(--bar-hover);
 }
 
-/* La liste déroulée est dessinée par le système : sans ces deux lignes, les options héritent du
-   blanc sur blanc de leur parent dans plusieurs navigateurs. */
+/* The open option list is drawn by the system: without these two lines the options inherit the
+   parent's white-on-white in several browsers. */
 .site-lang-select option {
     background-color: var(--surface);
     color: var(--text);
 }
 
 /* ──────────────────────────────────────────────
-   Pied de page commun, épinglé en bas. Sa hauteur réelle est mesurée par layout.js
-   (cf. mesurerFooter) et publiée dans --site-footer-h.
+   Shared footer, pinned to the bottom. Its real height is measured by layout.js and
+   published in --site-footer-h.
    ────────────────────────────────────────────── */
 .site-footer {
     position: fixed;
@@ -267,7 +265,7 @@ body[data-nav="home"] .site-home-link {
     right: 0;
     bottom: 0;
     min-height: var(--site-footer-min);
-    /* Sous les suggestions de recherche (50) : une liste ouverte ne doit jamais être masquée. */
+    /* Below the search suggestions (z-index 50): an open list must never be hidden. */
     z-index: 40;
     background-color: var(--panel);
     border-top: 1px solid var(--border);
@@ -311,9 +309,9 @@ body[data-nav="home"] .site-home-link {
 }
 
 /* ──────────────────────────────────────────────
-   Gabarit gen-hero : colonne d'identité à gauche (32 %), contenu défilant à droite (68 %).
-   La colonne hero est sticky et occupe exactement la hauteur libre entre les deux barres :
-   le contenu défile à côté d'elle, comme dans l'interface de l'appareil.
+   gen-hero layout: identity column on the left (32%), scrolling content on the right (68%).
+   The hero column is sticky and fills exactly the free height between the two bars: the
+   content scrolls beside it, as in the device UI.
    ────────────────────────────────────────────── */
 .gen-hero {
     display: grid;
@@ -442,7 +440,7 @@ body[data-nav="home"] .site-home-link {
     gap: 16px;
 }
 
-/* Grille de tuiles des pages-outils ; une dernière tuile seule prend toute la largeur. */
+/* Tile grid of the tool pages; a last tile on its own takes the full width. */
 .tgrid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
@@ -466,7 +464,7 @@ body[data-nav="home"] .site-home-link {
 }
 
 /* ──────────────────────────────────────────────
-   Tuiles et textes
+   Tiles and text
    ────────────────────────────────────────────── */
 .tile {
     background-color: var(--surface);
@@ -537,8 +535,8 @@ body[data-nav="home"] .site-home-link {
 }
 
 /* ──────────────────────────────────────────────
-   Boutons. Le bouton plein garde #1a5fb4 + blanc dans les deux thèmes (design A2) ;
-   le secondaire est une pilule sur --surface-2.
+   Buttons. The filled button keeps #1a5fb4 + white in both themes; the secondary one is a
+   pill on --surface-2.
    ────────────────────────────────────────────── */
 .btn {
     display: inline-flex;
@@ -632,7 +630,7 @@ body[data-nav="home"] .site-home-link {
     margin-top: auto;
 }
 
-/* Pied d'une tuile-étape : actions alignées à droite, séparées du contenu par un filet. */
+/* Step tile footer: actions aligned right, separated from the content by a rule. */
 .tfoot {
     display: flex;
     justify-content: flex-end;
@@ -643,7 +641,7 @@ body[data-nav="home"] .site-home-link {
 }
 
 /* ──────────────────────────────────────────────
-   Rail d'étapes de l'installateur : pilules numérotées, l'active en bleu, les faites en vert.
+   Installer step rail: numbered pills, the active one blue, the done ones green.
    ────────────────────────────────────────────── */
 .pips {
     display: flex;
@@ -699,8 +697,8 @@ body[data-nav="home"] .site-home-link {
 }
 
 /* ──────────────────────────────────────────────
-   Onglets en pilules (choix du matériel, téléversement manuel). La classe .active sur le bouton
-   reste pilotée par installer.js.
+   Pill tabs (hardware choice, manual upload). The .active class on the button is set by
+   installer.js.
    ────────────────────────────────────────────── */
 .tabs {
     display: flex;
@@ -746,7 +744,7 @@ body[data-nav="home"] .site-home-link {
 }
 
 /* ──────────────────────────────────────────────
-   Champs : libellé au-dessus, contrôle dans une boîte .ub (design A2).
+   Fields: label above, control inside a .ub box.
    ────────────────────────────────────────────── */
 label {
     font-size: 13px;
@@ -805,8 +803,8 @@ label {
 select.ui {
     appearance: none;
     cursor: pointer;
-    /* Chevron maison : celui du système ne se colore pas. En data URI, donc pas de variable CSS
-       possible -- ce gris moyen reste lisible sur les deux thèmes. */
+    /* Custom chevron: the system one cannot be colored. It is a data URI, so no CSS variable is
+       possible: this mid grey stays readable in both themes. */
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 2px center;
@@ -814,13 +812,13 @@ select.ui {
     padding-right: 26px;
 }
 
-/* La liste déroulée native ne lit pas les variables du parent dans tous les navigateurs. */
+/* The native option list does not read the parent's variables in every browser. */
 select.ui option {
     background-color: var(--surface);
     color: var(--text);
 }
 
-/* Masque le libellé à l'oeil sans le retirer de l'arbre d'accessibilité. */
+/* Hides the label visually but keeps it in the accessibility tree. */
 .sr-only {
     position: absolute;
     width: 1px;
@@ -876,8 +874,8 @@ select.ui option {
     margin-top: 2px;
 }
 
-/* Messages en ligne (erreurs GPS/recherche, confirmation de copie). Le :not([hidden]) est
-   nécessaire pour que l'attribut hidden continue de masquer malgré la déclaration display. */
+/* Inline messages (GPS/search errors, copy confirmation). :not([hidden]) is needed so the hidden
+   attribute still hides despite the display declaration. */
 .field-error {
     font-size: 13px;
     line-height: 1.4;
@@ -889,7 +887,7 @@ select.ui option {
 }
 
 /* ──────────────────────────────────────────────
-   Blocs d'information : avertissement orange par défaut, variante bleue .is-info.
+   Info blocks: orange warning by default, blue .is-info variant.
    ────────────────────────────────────────────── */
 .info-block:not([hidden]) {
     display: flex;
@@ -944,7 +942,7 @@ select.ui option {
     margin-top: 0;
 }
 
-/* Pastille d'état « ok » (connecté, position définie, sauvegarde relue...). */
+/* "ok" status pill (connected, position set, backup read back...). */
 .okb,
 .conn-badge {
     display: inline-flex;
@@ -967,7 +965,7 @@ select.ui option {
 }
 
 /* ──────────────────────────────────────────────
-   Grilles de matériel de l'installateur (cartes générées par installer.js).
+   Installer hardware grids (cards generated by installer.js).
    ────────────────────────────────────────────── */
 .hw-grid {
     display: grid;
@@ -1037,7 +1035,7 @@ select.ui option {
     gap: 12px;
 }
 
-/* aspect-ratio réserve l'espace avant même que l'image ne soit chargée : évite un saut de page. */
+/* aspect-ratio reserves the space before the image loads, so the page does not jump. */
 .box-card-img {
     width: 100%;
     aspect-ratio: 16 / 9;
@@ -1047,7 +1045,7 @@ select.ui option {
     background-color: var(--surface-2);
 }
 
-/* Accordéon « Comprendre la note » : <details> natif, flèche qui pivote. */
+/* "Understand the rating" accordion: native <details>, rotating arrow. */
 .hw-rating-info {
     margin-top: 12px;
     border: 1px solid var(--border);
@@ -1163,8 +1161,8 @@ select.ui option {
 }
 
 /* ──────────────────────────────────────────────
-   Sélecteur de fichier (téléversement manuel, convertisseur) : boîte en pointillés qui passe en
-   trait plein accentué dès qu'un fichier est retenu.
+   File picker (manual upload, converter): dashed box that turns solid and accented once a
+   file is chosen.
    ────────────────────────────────────────────── */
 .custom-file-upload {
     display: flex;
@@ -1225,8 +1223,8 @@ select.ui option {
 }
 
 /* ──────────────────────────────────────────────
-   Tuile de résultat (géolocalisation, convertisseur) : toujours visible ; la classe .active,
-   posée par le script de page, révèle la pastille verte et donne son poids au contenu.
+   Result tile (geolocation, converter): always visible; the .active class, set by the page
+   script, reveals the green pill and gives the content its weight.
    ────────────────────────────────────────────── */
 .result-box:not(.active) .result-badge {
     display: none;
@@ -1263,8 +1261,7 @@ select.ui option {
 }
 
 /* ──────────────────────────────────────────────
-   Étape Installation : progression du flash, pilotée par installer.js via le moteur
-   d'esp-web-tools (mêmes identifiants qu'avant, dans une tuile et non plus une fenêtre).
+   Install step: flash progress, driven by installer.js through the esp-web-tools engine.
    ────────────────────────────────────────────── */
 .flash-stage {
     display: flex;
@@ -1334,8 +1331,8 @@ select.ui option {
     width: 0%;
     background-color: #1a5fb4;
     border-radius: 6px;
-    /* 0,3 s ease-out : les pourcentages d'esptool-js arrivent par paliers irréguliers, une
-       transition plus courte les rend saccadés. */
+    /* 0.3 s ease-out: esptool-js percentages arrive in irregular steps; a shorter transition makes
+       them jerky. */
     transition: width 0.3s ease-out;
     z-index: 2;
 }
@@ -1351,8 +1348,8 @@ select.ui option {
     100% { left: 100%; }
 }
 
-/* Spinner repris de l'appareil (.wait-spinner dans data-dev/overlays.css) : un arc unique qui
-   tourne pendant que sa longueur bat. */
+/* Spinner taken from the device (.wait-spinner in data-dev/overlays.css): a single arc that rotates
+   while its length pulses. */
 .wait-spinner {
     --wait-spinner-size: 56px;
     display: inline-block;
@@ -1385,7 +1382,7 @@ select.ui option {
     100% { stroke-dasharray: 89 200; stroke-dashoffset: -124; }
 }
 
-/* Journal du flash, présentation terminal à fond sombre fixe dans les deux thèmes. */
+/* Flash log: terminal look on a dark background fixed in both themes. */
 .flash-log {
     text-align: left;
 }
@@ -1432,8 +1429,8 @@ select.ui option {
 }
 
 /* ──────────────────────────────────────────────
-   Fenêtre du téléversement manuel : fond assombri et flouté, carte A2 centrée.
-   Le :not([hidden]) garde à l'attribut hidden tout son effet.
+   Manual upload window: dimmed, blurred backdrop, centered A2 card.
+   :not([hidden]) keeps the hidden attribute effective.
    ────────────────────────────────────────────── */
 .inst-overlay:not([hidden]) {
     position: fixed;
@@ -1476,8 +1473,7 @@ select.ui option {
     margin: 0 20px 4px;
 }
 
-/* Seule partie qui défile : une liste plus longue ne pousse ni les onglets ni le pied hors de
-   vue. */
+/* Only part that scrolls: a longer list pushes neither the tabs nor the footer out of view. */
 .inst-body {
     flex: 1;
     min-height: 0;
@@ -1498,8 +1494,8 @@ select.ui option {
     border-top: 1px solid var(--border);
 }
 
-/* Décomposition du nom de fichier : littéraux et parties variables sur une même ligne, chaque
-   variable coiffée de sa pastille numérotée. */
+/* File name breakdown: literals and variable parts on one line, each variable topped with its
+   numbered pill. */
 .fname-map {
     display: flex;
     flex-wrap: wrap;
@@ -1599,7 +1595,8 @@ select.ui option {
 }
 
 /* ──────────────────────────────────────────────
-   Console série : trois bandes, le flux en présentation terminal à fond sombre fixe.
+   Serial console: three bands, the stream in terminal look on a dark background fixed in
+   both themes.
    ────────────────────────────────────────────── */
 .flash-overlay:not([hidden]) {
     position: fixed;
@@ -1679,7 +1676,7 @@ select.ui option {
     border-top: 1px solid var(--border);
 }
 
-/* Témoin de lecture : gris tant que rien n'est lu, vert clignotant pendant que le flux arrive. */
+/* Read indicator: grey while nothing has been read, blinking green while the stream arrives. */
 .logs-dot {
     width: 10px;
     height: 10px;
@@ -1729,8 +1726,8 @@ select.ui option {
 }
 
 /* ──────────────────────────────────────────────
-   Page d'accueil (index.html). Préfixe home- ; les captures existent en deux thèmes,
-   .only-light / .only-dark choisissent celle du thème courant.
+   Home page (index.html). Prefix home-; screenshots exist in both themes, .only-light /
+   .only-dark pick the one of the current theme.
    ────────────────────────────────────────────── */
 [data-theme="light"] .only-dark,
 [data-theme="dark"] .only-light {
@@ -1928,7 +1925,7 @@ select.ui option {
     border-radius: 6px;
 }
 
-/* Carrousel : les vues sont empilées et seule .is-on est visible (fondu). */
+/* Carousel: the views are stacked and only .is-on is visible (fade). */
 .home-car {
     position: relative;
     aspect-ratio: 1440 / 985;
@@ -2555,13 +2552,13 @@ a.home-tile:hover .home-go svg {
 }
 
 /* ──────────────────────────────────────────────
-   ADAPTATIONS CONDITIONNELLES, du plus large au plus étroit. Réunies en fin de fichier :
-   à spécificité égale c'est la dernière déclaration qui l'emporte.
+   CONDITIONAL ADAPTATIONS, widest to narrowest. Grouped at the end of the file: at equal
+   specificity the last declaration wins.
    ────────────────────────────────────────────── */
 
-/* Les deux panneaux d'onglets superposés dans une même cellule : le conteneur garde la hauteur
-   du plus grand, changer d'onglet ne fait pas sauter le pied. L'inactif est masqué par
-   visibility, ce qui le retire de l'ordre de tabulation sans vider sa cellule. */
+/* Both tab panels overlap in one grid cell: the container keeps the height of the tallest, so
+   switching tabs does not make the footer jump. The inactive one is hidden with visibility, which
+   takes it out of the tab order without emptying its cell. */
 @media (min-width: 601px) {
     .hw-panels {
         display: grid;
@@ -2578,7 +2575,7 @@ a.home-tile:hover .home-go svg {
     }
 }
 
-/* Tablette : le gabarit s'empile, le hero devient un bandeau (icône + textes à gauche). */
+/* Tablet: the layout stacks, the hero becomes a banner (icon + text on the left). */
 @media (max-width: 1100px) {
     .gen-hero {
         display: flex;
@@ -2648,7 +2645,7 @@ a.home-tile:hover .home-go svg {
 }
 
 @media (max-width: 700px) {
-    /* Nom du projet et navigation complète ne tiennent plus côte à côte : icônes seules. */
+    /* Project name and full navigation no longer fit side by side: icons only. */
     .site-nav-label {
         display: none;
     }
@@ -2724,7 +2721,7 @@ a.home-tile:hover .home-go svg {
 }
 
 @media (max-width: 600px) {
-    /* La fenêtre du téléversement prend tout l'écran, comme les fenêtres du firmware. */
+    /* The upload window takes the full screen, like the firmware windows. */
     .inst-overlay:not([hidden]) {
         padding: 0;
     }
@@ -2745,8 +2742,8 @@ a.home-tile:hover .home-go svg {
         padding: 0 10px 0 14px;
     }
 
-    /* Navigation repliée derrière le bouton menu : le sélecteur de langue à lui seul mangeait
-       130px à cette largeur. */
+    /* Navigation folded behind the menu button: the language selector alone took 130px at this
+       width. */
     .site-nav-link.site-menu-btn {
         display: flex;
     }
@@ -2771,8 +2768,8 @@ a.home-tile:hover .home-go svg {
         display: flex;
     }
 
-    /* Dans le panneau, le fond n'est plus la barre sombre : les couleurs de la barre y seraient
-       illisibles. */
+    /* In the panel the background is no longer the dark bar: the bar colors would be unreadable
+       there. */
     .site-nav .site-nav-link,
     .site-nav .site-lang {
         color: var(--text);
@@ -2799,8 +2796,7 @@ a.home-tile:hover .home-go svg {
         background-color: var(--surface-2);
     }
 
-    /* Une seule rangée : le texte se replie sur autant de lignes qu'il lui faut, le crédit
-       reste à droite. */
+    /* Single row: the text wraps onto as many lines as it needs, the credit stays on the right. */
     .site-footer {
         justify-content: space-between;
         align-items: center;

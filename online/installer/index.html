@@ -3,50 +3,39 @@
      SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
      Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS -->
 <!--
-  Assistant de flash web (GitHub Pages, HTTPS), basé sur ESP Web Tools (esp-web-tools).
-  Raison d'être : flasher un ESP32 par USB depuis le navigateur exige l'API Web Serial, elle-même
-  réservée aux contextes sécurisés (HTTPS) - impossible à héberger depuis l'interface de
-  l'appareil (servie en HTTP local). Cette page vit donc ici, comme geolocalisation/.
+  Web installer (GitHub Pages, HTTPS), built on ESP Web Tools. Flashing over USB from the browser
+  needs Web Serial, which only works in a secure context (HTTPS): the device UI, served over local
+  HTTP, cannot host it.
 
-  GABARIT gen-hero (design A2) : colonne d'identité à gauche, contenu à droite. Le contenu est un
-  ASSISTANT EN TUILES, une par étape, piloté par js/installer.js :
+  gen-hero layout: identity column on the left, a wizard on the right, driven by js/installer.js:
 
-    step1 Connexion -> step2 Matériel -> step3 Version -> step4 Installation -> step5 Terminé
+    step1 Connect -> step2 Hardware -> step3 Version -> step4 Install -> step5 Done
 
-  Une seule tuile est visible à la fois (attribut hidden), le rail .pips au-dessus dit où l'on
-  est. Les étapes vivent dans le FLUX NORMAL de la colonne défilante : aucune hauteur imposée,
-  aucun défilement interne - c'est ce qui distingue cet assistant des tentatives d'écrans
-  glissants abandonnées en leur temps (cf. l'historique du fichier).
+  One tile is shown at a time (hidden attribute); the .pips rail above shows the current step.
+  Steps stay in the normal flow of the scrolling column: no fixed height, no inner scroll.
 
-  La connexion vient EN PREMIER : un navigateur sans Web Serial, un pilote USB manquant ou un
-  câble sans fil de données se signalent immédiatement.
+  Two overlays can open over any step:
+  - #manualOverlay, manual upload of a full image;
+  - #logsOverlay, serial console (Web Serial only, no esp-web-tools).
 
-  DEUX FENÊTRES restent des fenêtres, car elles se superposent à n'importe quelle étape :
-  - #manualOverlay, téléversement manuel d'une image complète ;
-  - #logsOverlay, console série (Web Serial seul, rien d'esp-web-tools).
-  La progression du flash, elle, n'est plus une fenêtre : c'est l'étape 4 (#flashDialog), avec
-  les mêmes identifiants qu'avant pour que installer.js la pilote à l'identique.
+  Banner and footer are injected by js/layout.js. data-footer-key on <body> picks the installer's
+  footer text.
 
-  BANNIÈRE ET PIED DE PAGE : aucun balisage ici, ils sont injectés par js/layout.js, commun à
-  toutes les pages du site. data-footer-key sur <body> remplace le texte du pied de page par
-  celui propre à l'installateur (provenance du firmware).
+  Every svg-* icon has HTML width/height on top of the CSS: an <svg> without them is 300x150px
+  until the stylesheet loads.
 
-  Toutes les icônes svg-* ont une largeur/hauteur HTML explicite en plus du CSS : un <svg> sans
-  ces attributs prend 300x150px tant que la feuille de style n'a pas chargé (FOUC).
-
-  VERSIONNAGE DES ASSETS : le ?v=... des liens css/js est réécrit automatiquement par
-  version_docs.py (empreinte du contenu de chaque asset) : ne le modifiez pas à la main.
+  The ?v=... of the css/js links is rewritten by version_docs.py (content hash): do not edit it.
 -->
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <link rel="stylesheet" href="../css/style.css?v=85b55328">
+  <link rel="stylesheet" href="../css/style.css?v=5f69740d">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title data-i18n="installer_page_title">ESPSomfy-RTS - Installateur</title>
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-  <!-- Dans <head> et en script bloquant : le thème clair/sombre doit être posé sur <html> avant
-       le premier rendu, sinon la page s'affiche en clair puis bascule (flash blanc). -->
-  <script src="../js/layout.js?v=2e151e65"></script>
+  <!-- Blocking script in <head>: the light/dark theme must be set on <html> before the first
+       paint, or the page shows light then switches. -->
+  <script src="../js/layout.js?v=13c9e3b4"></script>
 </head>
 <body data-footer-key="installer_footer_text">
 
@@ -70,7 +59,7 @@
 
     <main class="mainc">
 
-      <!-- Rail d'étapes : installer.js pose .on / .done selon l'étape courante. -->
+      <!-- Step rail: installer.js sets .on / .done from the current step. -->
       <nav class="pips" id="stepsRail" aria-label="Étapes">
         <span class="pip on" data-step="1"><i>1</i><span class="pip-label" data-i18n="installer_step_1">Connexion</span></span>
         <span class="pip" data-step="2"><i>2</i><span class="pip-label" data-i18n="installer_step_2">Matériel</span></span>
@@ -78,9 +67,8 @@
         <span class="pip" data-step="4"><i>4</i><span class="pip-label" data-i18n="installer_step_4">Installation</span></span>
       </nav>
 
-      <!-- ÉTAPE 1 : connexion. L'état connecté/déconnecté est porté par setConnected() dans
-           installer.js : titre et texte changent de clé data-i18n, les groupes de boutons
-           permutent. -->
+      <!-- STEP 1: connect. setConnected() in installer.js switches the title and text data-i18n
+           keys and swaps the button groups. -->
       <section class="tile step" id="step1">
         <div class="tile-head">
           <span class="tl" data-i18n="installer_step_1">Connexion</span>
@@ -96,8 +84,8 @@
           ordinateur, et le firmware part de cette page vers l'appareil sans passer par un serveur.
         </p>
 
-        <!-- Repli : navigateur sans Web Serial, ou aucun port proposé dans la fenêtre native.
-             Les deux cas sont muets côté navigateur, d'où ces explications. -->
+        <!-- Browser without Web Serial, or no port in the native picker: the browser says nothing
+             in either case, hence these hints. -->
         <div id="compatWarning" class="info-block" hidden>
           <div class="info-block-header">
             <svg class="info-block-icon" width="18" height="18"><use href="#svg-warning"/></svg>
@@ -147,9 +135,8 @@
         </div>
       </section>
 
-      <!-- ÉTAPE 2 : choix du matériel. Les grilles sont remplies par renderHardware() dans
-           installer.js ; .tab-scope borne la recherche des onglets/panneaux (partagée avec la
-           fenêtre de téléversement). -->
+      <!-- STEP 2: hardware. Grids filled by renderHardware() in installer.js; .tab-scope bounds the
+           tab/panel lookup (shared with the manual upload window). -->
       <section class="tile step tab-scope" id="step2" hidden>
         <div class="tile-head">
           <span class="tl" data-i18n="installer_step_2">Matériel</span>
@@ -169,14 +156,14 @@
           </button>
         </div>
 
-        <!-- Les deux panneaux sont superposés dans une même cellule de grille au-delà du mobile
-             (cf. .hw-panels dans style.css) : changer d'onglet ne déplace pas le pied. -->
+        <!-- Above mobile width both panels share one grid cell (.hw-panels in style.css): switching
+             tabs does not move the footer. -->
         <div class="hw-panels">
           <div id="diyPanel" class="hw-panel is-active">
             <div id="diyGrid" class="hw-grid"></div>
 
-            <!-- Note de fiabilité réseau /5, calculée par installer.js (cores + RAM), pas
-                 déclarée à la main : cf. son commentaire pour la justification de la formule. -->
+            <!-- The score is computed by coreReliability() in installer.js, which explains the
+                 formula. -->
             <details class="hw-rating-info">
               <summary class="hw-rating-trigger">
                 <span class="hw-rating-trigger-label">
@@ -251,8 +238,7 @@
           </div>
         </div>
 
-        <!-- Uniquement pour le boîtier Wi-fi & Ethernet (bascule bouton-poussoir) : masqué/
-             affiché par selectHardware() selon le modèle choisi. -->
+        <!-- Wi-Fi & Ethernet box only (push button to enter flash mode): shown by selectHardware(). -->
         <div id="boxEthBootNotice" class="info-block" hidden>
           <div class="info-block-header">
             <svg class="info-block-icon" width="18" height="18"><use href="#svg-warning"/></svg>
@@ -272,9 +258,9 @@
         </div>
       </section>
 
-      <!-- ÉTAPE 3 : version et langue. Le sélecteur est rempli par buildVersionSelect() dès
-           qu'un matériel est retenu à l'étape 2 ; le sélecteur de langue n'apparaît que pour les
-           versions qui publient un descriptif de langues. -->
+      <!-- STEP 3: version and language. buildVersionSelect() fills the list once a board is
+           selected; the language list only shows for versions that publish a language
+           descriptor. -->
       <section class="tile step" id="step3" hidden>
         <div class="tile-head">
           <span class="tl" data-i18n="installer_version_title">Version et langue</span>
@@ -330,8 +316,7 @@
         </div>
       </section>
 
-      <!-- ÉTAPE 4 : progression du flash. installer.js la pilote entièrement via le module
-           flash.js d'esp-web-tools ; mêmes identifiants que l'ancienne fenêtre. -->
+      <!-- STEP 4: flash progress, driven by installer.js through esp-web-tools' flash.js. -->
       <section class="tile step" id="step4" hidden>
         <span class="tl" data-i18n="installer_step_4">Installation</span>
         <div id="flashDialog" class="flash-stage">
@@ -345,8 +330,7 @@
             Ne débranchez pas l'appareil et laissez cet onglet ouvert.
           </p>
 
-          <!-- Journal repliable, présentation terminal : restitue chaque évènement brut de
-               flash.js, avec téléchargement du journal complet en .txt. -->
+          <!-- Collapsible log of every raw flash.js event, downloadable as .txt. -->
           <button type="button" id="flashLogToggle" class="lnk" data-i18n="installer_flash_show_logs">Voir les journaux</button>
           <div id="flashLog" class="flash-log" hidden>
             <div class="flash-log-header">
@@ -362,7 +346,7 @@
         </div>
       </section>
 
-      <!-- ÉTAPE 5 : terminé. -->
+      <!-- STEP 5: done. -->
       <section class="tile step" id="step5" hidden>
         <span class="tl" data-i18n="installer_done_label">Terminé</span>
         <div class="okrow">
@@ -388,9 +372,9 @@
         <span data-i18n="installer_fallback_hint">Ça ne fonctionne pas ?</span>
         <a href="https://web.esphome.io/" target="_blank" rel="noopener noreferrer" data-i18n="installer_fallback_link">Essayez l'installateur alternatif web.esphome.io</a>
       </p>
-      <!-- Mention des composants tiers embarqués par js/vendor/esp-flash.js. Le lien pointe le
-           fichier de licences que .github/workflows/pages.yml assemble au déploiement : c'est
-           lui qui satisfait la section 4(a) de l'Apache-2.0. -->
+      <!-- Third-party components bundled in js/vendor/esp-flash.js. The link opens the license file
+           that .github/workflows/pages.yml builds at deployment, which meets section 4(a) of
+           Apache-2.0. -->
       <p class="links">
         <span data-i18n="installer_thirdparty">Flashage assuré par ESP Web Tools et esptool-js, sous licence Apache-2.0.</span>
         <a href="../js/vendor/esp-flash.LICENSES.txt" target="_blank" rel="noopener noreferrer" data-i18n="installer_thirdparty_link">Texte des licences</a>
@@ -399,11 +383,10 @@
     </main>
   </div>
 
-  <!-- Téléversement manuel. Volontairement limité aux images COMPLÈTES (amorceur, table de
-       partitions, application et système de fichiers) : elles s'écrivent à l'adresse 0 et
-       réécrivent la table au passage. Une installation partielle devrait connaître les offsets
-       de la table DÉJÀ EN PLACE - or ils diffèrent entre v2 et v3, et même entre variantes de
-       v2 ; les lire sur la puce demanderait ESPLoader, que le paquet embarqué n'exporte pas. -->
+  <!-- Manual upload. Full images ONLY (bootloader, partition table, application, filesystem):
+       written at address 0, they bring their own table. A partial install would need the offsets
+       of the table ALREADY ON the chip, which differ between generations; reading them would need
+       ESPLoader, which the bundle does not export. -->
   <div id="manualOverlay" class="inst-overlay" hidden>
     <div class="inst-content tab-scope" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
       <div class="inst-header">
@@ -423,8 +406,8 @@
       </div>
 
       <div class="inst-body">
-        <!-- Les onglets ne filtrent RIEN : ils documentent la convention de nommage du fichier
-             téléchargé, la famille de puce se déduisant du nom quel que soit l'onglet affiché. -->
+        <!-- The tabs filter NOTHING: they document the file naming convention; the chip family is
+             read from the file name whatever the tab. -->
         <div class="hw-panels">
           <div id="v3Panel" class="hw-panel is-active">
             <p class="ts" data-i18n="installer_manual_v3_intro">
@@ -482,8 +465,8 @@
           </div>
         </div>
 
-        <!-- Label devant un input masqué : le champ natif ne se met pas au thème et affiche
-             « Aucun fichier sélectionné » dans la langue du navigateur, pas celle du site. -->
+        <!-- Label over a hidden input: the native control ignores the theme and shows "No file
+             chosen" in the browser's language, not the site's. -->
         <input type="file" id="manualFile" accept=".zip,.bin" hidden>
         <label for="manualFile" class="custom-file-upload">
           <span id="manualFileName" class="file-name-display" data-i18n="installer_manual_choose">Choisir un fichier (.zip ou .bin)</span>
@@ -503,9 +486,8 @@
     </div>
   </div>
 
-  <!-- Console série. Rien à voir avec le flash : le port est ouvert directement par Web Serial à
-       115200, et on affiche ce que l'appareil écrit. Le point clignotant du pied indique que la
-       lecture est en cours. -->
+  <!-- Serial console, separate from the flash: Web Serial opens the port at 115200 and shows what
+       the device writes. The blinking dot in the footer means reading is on. -->
   <div id="logsOverlay" class="flash-overlay" hidden>
     <div class="logs-dialog" role="dialog" aria-modal="true" aria-labelledby="logsTitle">
       <div class="logs-header">
@@ -529,15 +511,13 @@
     </div>
   </div>
 
-  <script type="module" src="../js/installer.js?v=b4d9a945"></script>
+  <script type="module" src="../js/installer.js?v=9071d5c3"></script>
 
 
-  <!-- BIBLIOTHÈQUE DE SYMBOLES, en fin de document : rien n'y est rendu directement (le <svg>
-       porteur est en display: none), chaque dessin est appelé au fil de la page par
-       <svg><use href="#..."/></svg>. Le <use> hérite des propriétés CSS de son point d'appel, y
-       compris les variables de couleur : les dessins suivent donc le thème comme s'ils étaient
-       écrits sur place. Le logo, les icônes de navigation et le cadenas du pied de page sont
-       fournis par js/layout.js. -->
+  <!-- Symbol library: the host <svg> is display: none; each symbol is drawn with
+       <svg><use href="#..."/></svg>. <use> inherits the CSS of where it is used, colour
+       variables included, so the icons follow the theme. The logo, navigation icons and footer
+       padlock come from js/layout.js. -->
   <svg style="display: none;" aria-hidden="true">
     <symbol id="svg-warning" viewBox="0 0 24 24">
       <path fill="currentColor" d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
@@ -569,8 +549,8 @@
     <symbol id="svg-close" viewBox="0 0 24 24">
       <path fill="currentColor" d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4z"/>
     </symbol>
-    <!-- svg-question et svg-arrowDown : mêmes tracés que data-dev/index.html, pour l'accordéon
-         "Comprendre la note" (cf. .hw-rating-info). -->
+    <!-- svg-question and svg-arrowDown: the .hw-rating-info accordion. svg-arrowDown is the same
+         path as in data-dev/index.html. -->
     <symbol id="svg-question" viewBox="0 0 24 24">
       <path fill="currentColor" d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16m0-11.25c-.69 0-1.25.56-1.25 1.25v.1a.75.75 0 1 1-1.5 0V10A2.75 2.75 0 0 1 12 7.25h.1a2.6 2.6 0 0 1 1.7 4.6l-.8.7a.9.9 0 0 0-.3.7v.5a.75.75 0 0 1-1.5 0v-.5c0-.7.3-1.4.8-1.8l.8-.7a1.1 1.1 0 0 0-.7-2zM13 16a1 1 0 1 1-2 0 1 1 0 0 1 2 0" />
     </symbol>

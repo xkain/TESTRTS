@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     tags: ['v*']
-    # Ignoré par GitHub sur un push de tag : une release v* se construit toujours.
+    # GitHub ignores paths on a tag push: a v* tag always builds.
     paths:
       - 'src/**'
       - 'install/**'
@@ -22,16 +22,16 @@ on:
     types: [published]
   workflow_dispatch:
 
-# Seules les versions de dev s'annulent entre elles (la plus récente gagne). Tout le reste garde un groupe
-# unique par run : le push du tag v* et l'événement release du même tag tournent en parallèle, et
-# annuler l'un des deux priverait la release de ses assets.
+# Only dev builds cancel each other (the newest wins). Every other run gets its own group: the v* tag
+# push and the release event of the same tag run in parallel, and cancelling either would leave the
+# release without some of its assets.
 concurrency:
   group: ${{ (github.ref == 'refs/heads/main' && github.event_name != 'pull_request') && 'dev-build' || format('{0}-{1}', github.workflow, github.run_id) }}
   cancel-in-progress: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
 
 jobs:
   # =======================================================================
-  # JOB 1 : Génération de l'image LittleFS (vide, commune à toutes les cartes ; images par langue)
+  # JOB 1: LittleFS image (empty, shared by all boards) and per-language images
   # =======================================================================
   littlefs:
     permissions: write-all
@@ -43,15 +43,10 @@ jobs:
       dev_ver: ${{ steps.dev_ver.outputs.ver }}
 
     steps:
-      # github.ref_name n'est PAS un nom de branche/tag propre sur un pull_request : GitHub le
-      # renseigne alors à "<numéro_pr>/merge" (ex: "2/merge"), slash compris -- utilisé tel quel
-      # dans un nom de fichier, cp/upload-artifact l'interprètent comme un sous-dossier
-      # inexistant ("ESPSomfyRTS_2/merge_filesystem.bin") et échouent. On calcule donc une fois
-      # pour toutes une version assainie (slash -> tiret), réutilisée dans ce job ET dans le job
-      # arduino (via needs.littlefs.outputs.safe_ref) pour que les deux jobs s'accordent sur le
-      # même nom de fichier.
-      # Version de dev = push sur main ou lancement manuel depuis main : les assets prennent alors le nom
-      # du tag fixe "dev", celui que tools/pages/mirror_ota.py publie au catalogue OTA.
+      # On a pull_request, github.ref_name is "<pr>/merge": its slash would turn file names into a
+      # missing subfolder. The sanitised name (slash -> dash) is shared with the arduino job through
+      # needs.littlefs.outputs.safe_ref. A push or manual run on main is a dev build: its assets use
+      # the fixed tag "dev", the one tools/pages/mirror_ota.py publishes in the OTA catalogue.
       - name: Compute safe ref name
         id: safe_ref
         run: |
@@ -82,8 +77,8 @@ jobs:
       - name: Install PlatformIO
         run: pip install platformio
 
-      # Sur une release, la version de l'UI est prise du tag (ex: v3.0.0)
-      # Cela écrit dans "data-dev/appversion" que ton build_data_image.py va lire !
+      # On a release, the UI version comes from the tag (data-dev/appversion is read by
+      # build_data_image.py).
       - name: Inject release version into UI
         if: github.event_name == 'release'
         run: |
@@ -93,17 +88,17 @@ jobs:
           grep -n "appVersion = " data-dev/js/40-general.js | head -1
           cat data-dev/appversion
 
-      # Version d'une version de dev : FW_VERSION du dépôt + sha court, ex. "v3.0.0-39e1e50". Plafonnée à
-      # 14 caractères, ceux que retient appver_t::name (char[15]) : au-delà elle serait tronquée
-      # sans bruit. Le sha est raccourci pour tenir, et la build échoue s'il en reste moins de 4.
+      # Dev build version: FW_VERSION + short sha, e.g. "v3.0.0-39e1e50". Capped at 14 characters,
+      # what appver_t::name (char[15]) holds: longer would be truncated silently. The sha is
+      # shortened to fit, and the build fails if fewer than 4 characters are left for it.
       - name: Compute dev build version
         if: steps.safe_ref.outputs.devbuild == 'true'
         id: dev_ver
         run: |
           BASE=$(sed -n 's/^#define FW_VERSION "\(v[0-9.]*\)".*/\1/p' src/ConfigSettings.h)
-          [ -n "$BASE" ] || { echo "::error::FW_VERSION introuvable dans src/ConfigSettings.h"; exit 1; }
+          [ -n "$BASE" ] || { echo "::error::FW_VERSION not found in src/ConfigSettings.h"; exit 1; }
           LEN=$((14 - ${#BASE} - 1))
-          [ "$LEN" -ge 4 ] || { echo "::error::$BASE trop long pour un suffixe de sha"; exit 1; }
+          [ "$LEN" -ge 4 ] || { echo "::error::$BASE too long for a sha suffix"; exit 1; }
           VER="${BASE}-${GITHUB_SHA:0:$((LEN < 7 ? LEN : 7))}"
           echo "ver=$VER" >> "$GITHUB_OUTPUT"
           echo "Dev build version: $VER"
@@ -119,9 +114,8 @@ jobs:
       - name: Build LittleFS image (via esp32)
         run: pio run -e esp32 -t buildfs
 
-      # Renommé selon la convention stricte [PROJET]_v[VERSION]_[TYPE]_[VARIANT].[ext] (TYPE=
-      # "filesystem", ex-"littlefs"). Image vide, commune à toutes les cartes 4 Mo, BOX comprises :
-      # la langue d'usine est compilée dans l'application (cf. build_data_image.py).
+      # Empty image shared by every 4 MB board, BOX included: the factory language is compiled into
+      # the application (see build_data_image.py).
       - name: Rename filesystem to Standard Name
         run: cp .pio/build/esp32/littlefs.bin ESPSomfyRTS_${{ steps.safe_ref.outputs.name }}_filesystem.bin
 
@@ -164,11 +158,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: gh release upload "${{ github.ref_name }}" fs_langs/* --clobber
 
-      # ATTENTION si un filesystem doit un jour être retiré de la liste ci-dessous : `path:` est une
-      # chaîne multi-ligne, pas du YAML. Un "#" n'y commente rien et serait transmis tel quel comme
-      # chemin à chercher par actions/upload-artifact. Retirer la ligne, ne pas la commenter.
-      # Sauvegarde temporaire du filesystem pour le job suivant (firmwares), qui le restitue dans
-      # son CWD et le désigne via matrix.fsname.
+      # Handed to the arduino job, which merges it into each factory image (matrix.fsname).
+      # `path:` is a plain multi-line string: a "#" line in it is passed on as a path, not a comment.
       - name: Upload filesystem Artifact
         uses: actions/upload-artifact@v4
         with:
@@ -177,13 +168,9 @@ jobs:
             ESPSomfyRTS_${{ steps.safe_ref.outputs.name }}_filesystem.bin
           retention-days: 5
 
-      # Les filesystems ne sont plus publiés à part : l'interface est compilée dans le firmware, une
-      # mise à jour n'écrit que l'application (cf. tools/pages/mirror_ota.py), et le filesystem est
-      # déjà dans l'image factory.
-      # Les langues, si : le relais automatique les lit sur raw.githubusercontent.com, mais c'est
-      # dans la release qu'un utilisateur va chercher le fichier à importer à la main (mode AP sans
-      # Internet). Un asset par langue, versionné par le tag -- cf. package_langs.py. Nombre de
-      # langues variable, d'où une boucle shell + `gh release upload` plutôt qu'un step par asset.
+      # The filesystem is not published on its own (it is inside the factory image, and an update
+      # only writes the application). Languages are: the release is where a user fetches a pack to
+      # import by hand (AP mode, no Internet). One asset per language, named with the tag.
       - name: Package individual language assets
         if: github.event_name == 'release'
         run: python tools/lang/package_langs.py
@@ -218,7 +205,7 @@ jobs:
           retention-days: 5
 
   # =======================================================================
-  # JOB 2 : Compilation de chaque carte, image factory fusionnée et Uploads
+  # JOB 2: build each board, merge its factory image, upload
   # =======================================================================
   arduino:
     permissions: write-all
@@ -230,13 +217,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # `env` sert aussi de `variant` au fragment de manifeste ESP Web Tools (cf. step
-          # "Generate ESP Web Tools manifest fragment" plus bas), donc de nom de fichier
-          # site/manifests/<variant>.json publié par pages.yml -- et online/js/installer.js va
-          # chercher ces noms EN DUR. Renommer un environnement ici impose donc de renommer l'`id`
-          # correspondant dans DIY_BOARDS (installer.js), sans quoi le wizard web tombe sur un 404
-          # silencieux. Les noms d'ASSETS de release (fwname/obname/obzip/fsname) sont en revanche
-          # indépendants de `env` : ils ne bougent pas.
+          # The board part of the asset names (fwname, obzip) is parsed by tools/pages/mirror_ota.py
+          # and mirror_releases.py; it must match the ids of HARDWARE in online/js/installer.js and
+          # PUCES in mirror_releases.py, or the web installer loses the board.
           - env: esp32
             install: esp32
             name: ESP32
@@ -288,7 +271,7 @@ jobs:
             obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32s3.zip
             fsname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_filesystem.bin
 
-          # --- ESP32-C6 --- addr_bootloader 0x0 comme sur toutes les puces RISC-V et les S3.
+          # ESP32-C6: bootloader at 0x0, as on every RISC-V chip and the S3.
           - env: esp32c6
             install: esp32c6
             name: ESP32C6
@@ -300,8 +283,8 @@ jobs:
             obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32c6.zip
             fsname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_filesystem.bin
 
-          # ---  LES DEUX BOX VENTE (4 Mo) --- même filesystem vide que les autres cartes 4 Mo : leur
-          # "fr" d'usine est compilé dans l'application.
+          # The two BOX products (4 MB): same empty filesystem as the other boards, their factory
+          # "fr" is compiled into the application.
           - env: box_wifi
             install: esp32
             name: BOX-Wifi
@@ -334,7 +317,6 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v4
 
-      # Récupère l'image filesystem générée au Job 1
       - name: Get filesystem
         uses: actions/download-artifact@v4
         with:
@@ -345,9 +327,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      # zopfli et esbuild compressent l'interface compilée dans le firmware
-      # (build_data_image.py::_write_web_assets_header) : ~25 Ko d'application de moins qu'avec
-      # gzip -9 seul. Sans eux le build passe quand même, en le signalant.
+      # zopfli and esbuild shrink the UI compiled into the firmware (build_data_image.py,
+      # _write_web_assets_header). Without them the build still passes, with a warning.
       - name: Install PlatformIO, esptool and zopfli
         run: pip install platformio esptool zopfli
 
@@ -360,7 +341,7 @@ jobs:
         working-directory: tools/esp-flash-bundle
         run: npm ci
 
-      # Sur une release, FW_VERSION est pris du tag pour s'identifier correctement
+      # On a release, FW_VERSION comes from the tag.
       - name: Inject release version into firmware
         if: github.event_name == 'release'
         run: |
@@ -378,12 +359,12 @@ jobs:
       - name: Build firmware
         run: pio run -e ${{ matrix.env }}
 
-      # Une image par famille de puce (matrix.install), écrite à l'adresse de la partition factory.
+      # One install mode image per chip family (matrix.install).
       - name: Build install mode
         run: pio run -d install -e ${{ matrix.install }}
 
-      # Image factory : adresses lues dans la table, et une otadata qui désigne app0. Sans elle, une
-      # carte fraîchement flashée démarrerait sur le Mode installation au lieu du firmware.
+      # Factory image: offsets read from the partition table, plus an otadata that selects app0.
+      # Without it a freshly flashed board would boot the install mode instead of the firmware.
       - name: ${{ matrix.name }} Image
         run: |
           read OTADATA INSTALL APP0 < <(python3 tools/factory_layout.py partitions_common_4mb.csv otadata.bin)
@@ -396,14 +377,9 @@ jobs:
             $APP0 .pio/build/${{ matrix.env }}/firmware.bin \
             ${{ matrix.addr_littlefs }} ${{ matrix.fsname }}
 
-      # Compression de l'image factory avec son nom d'archive propre -- matrix.obzip (SANS ".bin",
-      # ex: "..._factory_esp32.zip") plutôt que "${{ matrix.obname }}.zip" : l'archive elle-même a
-      # sa propre extension .zip, le ".bin" qu'elle contient n'a pas à apparaître deux fois dans le
-      # nom du fichier téléchargé par l'utilisateur.
       - name: Compress factory image
         run: zip -j .pio/build/${{ matrix.env }}/${{ matrix.obzip }} .pio/build/${{ matrix.env }}/${{ matrix.obname }}
 
-      # CAS 1 : Si c'est un PUSH de dev
       - name: Upload ${{ matrix.name }} (Dev Artifact)
         if: github.event_name != 'release'
         uses: actions/upload-artifact@v4
@@ -414,8 +390,8 @@ jobs:
             .pio/build/${{ matrix.env }}/${{ matrix.obname }}
           retention-days: 5
 
-      # CAS 1 bis : version de dev. Rien n'est publié ici : le job "devbuild" ne publie qu'une fois TOUTES
-      # les cartes construites, pour que le catalogue ne mélange jamais deux builds différents.
+      # Dev build: nothing is published here. The devbuild job publishes once EVERY board is built,
+      # so the catalogue never mixes two builds.
       - name: Stage ${{ matrix.name }} dev build assets
         if: needs.littlefs.outputs.devbuild == 'true'
         run: |
@@ -444,7 +420,6 @@ jobs:
           path: elf/
           retention-days: 90
 
-      # CAS 2 : Si c'est une RELEASE (Firmware applicatif)
       - name: Upload firmware to Release
         if: github.event_name == 'release'
         uses: shogo82148/actions-upload-release-asset@v1.7.5
@@ -455,8 +430,8 @@ jobs:
           asset_path: .pio/build/${{ matrix.env }}/firmware.bin
           overwrite: true
 
-      # CAS 2 suite : le Mode installation de cette carte, que l'appareil remplace par le réseau
-      # (/updateInstall) quand son identifiant diffère de celui du catalogue.
+      # The device replaces its install mode over the network (/updateInstall) when its id differs
+      # from the catalogue's.
       - name: Upload install mode to Release
         if: github.event_name == 'release'
         env:
@@ -466,7 +441,6 @@ jobs:
           cp install/.pio/build/${{ matrix.install }}/firmware.bin "$NAME"
           gh release upload "${{ github.ref_name }}" "$NAME" --clobber
 
-      # CAS 2 suite : Si c'est une RELEASE (Image zip d'usine)
       - name: Upload factory image to Release
         if: github.event_name == 'release'
         uses: shogo82148/actions-upload-release-asset@v1.7.5
@@ -478,33 +452,9 @@ jobs:
           overwrite: true
           asset_content_type: application/zip
 
-      # CAS 2 suite : fragment de manifeste ESP Web Tools pour ce board, préparé pour le wizard de
-      # flash web (online/installer/) publié par .github/workflows/pages.yml.
-      # chipFamily reprend TEL QUEL matrix.chip -- déjà exactement la valeur attendue par ESP Web
-      # Tools -- plutôt que de le redéclarer dans une table de correspondance séparée côté
-      # pages.yml : une seule source de vérité pour "quelle puce", ici, à côté de son usage esptool.
-      # zipAsset pointe explicitement vers l'asset de Release à récupérer (cf. step précédent) :
-      # pages.yml n'a donc pas à reconstruire ce nom depuis des conventions de nommage.
-      #
-      # offset EST TOUJOURS 0, quel que soit matrix.addr_bootloader : `esptool merge-bin` (utilisé
-      # juste au-dessus pour fusionner bootloader/partitions/firmware/filesystem en une seule image)
-      # démarre TOUJOURS son fichier de sortie à l'adresse flash absolue 0x0 en format raw (celui
-      # utilisé ici), en comblant de 0xFF l'espace avant le premier segment réel -- il ne démarre
-      # PAS à la plus basse adresse donnée (matrix.addr_bootloader) comme on l'a cru un temps. Un
-      # offset=addr_bootloader (0x1000 pour ce board) décale toute l'image de 4 Ko et empêche le
-      # ROM bootloader de retrouver son en-tête ("flash read err" en boucle au démarrage) --
-      # confirmé en conditions réelles : le même .bin, flashé à 0x1000 via notre installateur,
-      # boot-loope ; flashé à 0x0 via web.esphome.io (générique, même moteur ESP Web Tools), il
-      # démarre normalement.
-      #
-      # PAS d'upload du binaire lui-même ici : les assets de Release GitHub (release-assets.
-      # githubusercontent.com) ne renvoient aucun header Access-Control-Allow-Origin sur leur
-      # réponse finale -- vérifié en conditions réelles, y compris via l'API (qui a pourtant CORS
-      # sur sa redirection, mais pas sur la destination finale de celle-ci) : un fetch() cross-
-      # origin depuis xkain.github.io y échoue donc systématiquement ("Failed to fetch"), quelle
-      # que soit l'URL utilisée. pages.yml télécharge donc l'asset de Release ci-dessus lui-même
-      # côté serveur (pas de CORS pour un `gh release download`) et le republie depuis SA PROPRE
-      # origine Pages -- ce fragment ne transporte que la métadonnée, pas le binaire.
+      # ESP Web Tools manifest fragment. offset is 0 whatever addr_bootloader is: esptool merge-bin
+      # writes a raw image that starts at flash address 0x0, padded with 0xFF up to the first
+      # segment. Flashed at 0x1000, the image boot-loops ("flash read err").
       - name: Generate ESP Web Tools manifest fragment
         if: github.event_name == 'release'
         run: |
@@ -553,12 +503,11 @@ jobs:
           gh release upload "${{ github.ref_name }}" "$NAME" --repo "$GITHUB_REPOSITORY" --clobber
 
   # =======================================================================
-  # JOB 3 : Publication de la pré-release "dev" (push sur main / lancement manuel)
+  # JOB 3: publish the "dev" pre-release (push on main / manual run)
   # =======================================================================
-  # Une seule pré-release au tag fixe "dev", mise à jour sur place : tag déplacé sur le commit,
-  # assets remplacés. Jamais supprimée puis recréée, ce qui notifierait les abonnés du dépôt à chaque
-  # push. Créée avec le GITHUB_TOKEN, elle ne déclenche ni ce workflow (pas de build "release" au tag
-  # dev) ni pages.yml, qui ne recopie de toute façon que la dernière release publiée.
+  # One pre-release at the fixed tag "dev": the tag is moved to the commit, the release recreated.
+  # Created with GITHUB_TOKEN, it triggers neither this workflow nor pages.yml through a release
+  # event (pages.yml still runs on this workflow's completion).
   devbuild:
     name: Publish dev build
     needs: [littlefs, arduino]
@@ -575,8 +524,7 @@ jobs:
           path: assets
           merge-multiple: true
 
-      # La note s'affiche aussi dans l'interface (parseMarkdown, 95-firmware.js). Les changements
-      # passent par la page de comparaison GitHub plutôt que par une liste filtrée ici.
+      # The notes are also shown in the device UI (parseMarkdown, 95-firmware.js).
       - name: Write release notes
         env:
           GH_TOKEN: ${{ github.token }}
@@ -603,14 +551,12 @@ jobs:
         run: |
           REPO="$GITHUB_REPOSITORY"
           TITLE="dev - $VER"
-          # Tag déplacé AVANT toute création : un tag dev orphelin ferait sinon ignorer --target.
+          # Move the tag BEFORE creating the release: gh release create reuses an existing tag as is.
           gh api -X PATCH "repos/$REPO/git/refs/tags/dev" -f sha="$GITHUB_SHA" -F force=true >/dev/null \
             || gh api -X POST "repos/$REPO/git/refs" -f ref=refs/tags/dev -f sha="$GITHUB_SHA" >/dev/null
-          # Recréée à chaque build plutôt qu'éditée : `gh release edit` garde la date de PREMIÈRE
-          # publication, et la pré-release s'affichait « publiée il y a deux semaines » au-dessus de
-          # fichiers de la veille. La suppression emporte aussi les assets qu'un build ne produit plus
-          # (--clobber remplace mais ne retire jamais). --cleanup-tag n'est PAS passé : le tag vient
-          # d'être déplacé sur ce commit et doit survivre à la suppression de la release.
+          # Recreated rather than edited: `gh release edit` keeps the FIRST publication date, and
+          # deleting also drops assets a build no longer produces (--clobber never removes any).
+          # No --cleanup-tag: the tag was just moved to this commit and must survive.
           gh release delete dev --repo "$REPO" --yes 2>/dev/null || true
           gh release create dev --repo "$REPO" --title "$TITLE" --notes-file notes.md --prerelease --latest=false
           ls -l assets

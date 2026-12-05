@@ -33,7 +33,7 @@ python3 tools/lang/locale_sync.py apply --write --langs de  # a single language
 ## package_langs.py
 
 Packages each file of `locales/` as its own `.json.gz`, attached as a GitHub release asset
-(see `.github/workflows/build.yaml`, release job). Separate from
+(see `.github/workflows/build.yaml`, job `littlefs`). Separate from
 `tools/build_data_image.py`, which only embeds the build environment's default language in
 the firmware; this one handles every language of the project, embedded or not.
 

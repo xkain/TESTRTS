@@ -1,38 +1,34 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-/* ESPSomfy-RTS — habillage commun des pages du site GitHub Pages (docs/).
+/* ESPSomfy-RTS — shared chrome of the GitHub Pages site (online/): icon sprite, header, footer,
+ * light/dark theme and translation engine. A new page only needs a <script> in its <head>.
  *
- * Un seul fichier porte ce qui est identique d'une page à l'autre : sprite d'icônes, bannière,
- * pied de page, thème clair/sombre et moteur de traduction. Ajouter une page au site revient à un
- * <script> dans son <head>.
+ * Loaded in <head> as a classic (blocking) script: the theme must be set on <html> before the
+ * first paint, or the page flashes light then switches. Header and footer heights are reserved
+ * in CSS (--site-header-h / --site-footer-h), so injecting them shifts nothing.
  *
- * CHARGÉ DANS <head>, EN SCRIPT CLASSIQUE (bloquant) : le thème doit être posé sur <html> avant
- * le premier rendu, sinon la page s'affiche en clair puis bascule. Les hauteurs de la bannière et
- * du pied de page étant réservées en CSS (--site-header-h / --site-footer-h), leur injection ne
- * décale rien.
+ * API used by the page scripts (js/geo.js, js/installer.js, ...):
+ *     SiteLayout.ready              promise resolved after the first translated render
+ *     SiteLayout.lang / .dict       active language and raw dictionary
+ *     SiteLayout.t(key, tokens)     translated label, with {token} substitution
+ *     SiteLayout.apply()            retranslates the document (after injecting markup)
+ *     document 'i18n:changed'       fired on every translation, the first one included
  *
- * Ce que les scripts de page (js/geo.js, js/installer.js) consomment :
- *     SiteLayout.ready              promesse résolue après le premier affichage traduit
- *     SiteLayout.lang / .dict       langue active et dictionnaire brut
- *     SiteLayout.t(clé, jetons)     libellé traduit, avec substitution de {jeton}
- *     SiteLayout.apply()            retraduit le document (après injection de balisage)
- *     document 'i18n:changed'       émis à chaque traduction, y compris la première
- *
- * Chaque page peut personnaliser deux choses par attribut sur <body> :
- *     data-footer-key="..."   clé du texte affiché dans le pied de page (défaut: security_text)
- *     data-nav="home"         marque le lien de navigation correspondant à la page courante
+ * Per-page attributes on <body>:
+ *     data-footer-key="..."   key of the footer text (default: security_text)
+ *     data-nav="home"         marks the nav link of the current page
  */
 'use strict';
 
 (function () {
-    // Doit rester aligné sur les fichiers réellement présents dans docs/lang/ ; toute langue
-    // demandée hors de cette liste retombe sur DEFAULT_LANG.
+    // Must match the files in online/lang/; any other requested language falls back to
+    // DEFAULT_LANG.
     const SUPPORTED_LANGS = ['en', 'fr', 'de', 'es', 'it', 'nl', 'pl', 'pt', 'cs', 'da', 'hu', 'sv', 'tr', 'uk'];
     const DEFAULT_LANG = 'en';
 
-    // Libellés du sélecteur, chacun dans SA propre langue (usage établi : un lecteur germanophone
-    // cherche « Deutsch », pas « Allemand »). Aucune traduction à maintenir, donc.
+    // Each language is named in itself (a German reader looks for "Deutsch"), so these are not
+    // translated.
     const LANG_NAMES = {
         en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español',
         it: 'Italiano', nl: 'Nederlands', pl: 'Polski', pt: 'Português',
@@ -49,22 +45,22 @@
     let dict = {};
     let lang = DEFAULT_LANG;
 
-    /* ------------------------------------------------------------------ Stockage local */
+    /* ------------------------------------------------------------------ Local storage */
 
-    // localStorage est indisponible en navigation privée sur certains navigateurs, et lève à la
-    // simple lecture : le site doit continuer de fonctionner sans mémoire des préférences.
+    // Some browsers throw on any localStorage access in private browsing: the site must keep
+    // working without remembered preferences.
     function readStore(key) {
         try { return window.localStorage.getItem(key); } catch (e) { return null; }
     }
 
     function writeStore(key, value) {
-        try { window.localStorage.setItem(key, value); } catch (e) { /* préférence non mémorisée */ }
+        try { window.localStorage.setItem(key, value); } catch (e) { /* preference not remembered */ }
     }
 
-    /* ------------------------------------------------------------------ Thème clair/sombre */
+    /* ------------------------------------------------------------------ Light/dark theme */
 
-    // Le thème effectif est toujours écrit sur <html> : choix mémorisé s'il existe, sinon réglage
-    // du système. C'est ce qui permet à style.css de n'avoir qu'un seul jeu de variables sombres.
+    // The effective theme (stored choice, else system setting) is always written on <html>, so
+    // style.css needs a single set of dark variables.
     function systemTheme() {
         return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
             ? 'dark' : 'light';
@@ -79,7 +75,7 @@
         const theme = (stored === 'light' || stored === 'dark') ? stored : systemTheme();
         document.documentElement.setAttribute('data-theme', theme);
 
-        // Tant qu'aucun choix n'a été fait ici, la page suit le système en direct.
+        // Until the visitor picks a theme here, the page follows the system live.
         if (!window.matchMedia) return;
         const mq = window.matchMedia('(prefers-color-scheme: dark)');
         const follow = () => {
@@ -98,8 +94,7 @@
         updateThemeButton();
     }
 
-    // Le bouton annonce la destination, pas l'état courant : en thème clair il montre la lune et
-    // propose de passer en sombre.
+    // The button shows the target theme, not the current one: the moon in light theme.
     function updateThemeButton() {
         const btn = document.getElementById('siteThemeBtn');
         if (!btn) return;
@@ -111,14 +106,10 @@
         btn.setAttribute('title', label);
     }
 
-    /* ------------------------------------------------------------------ Traductions */
+    /* ------------------------------------------------------------------ Translations */
 
-    // Langue retenue, par ordre de priorité :
-    //  1. ?lang=xx dans l'URL (l'interface de l'appareil le transmet : l'utilisateur y a déjà
-    //     choisi sa langue, c'est l'intention la plus fiable) ;
-    //  2. le choix fait ici même lors d'une visite précédente ;
-    //  3. la langue du navigateur ;
-    //  4. DEFAULT_LANG.
+    // Priority: ?lang=xx in the URL (passed by the device UI, where the user already chose a
+    // language), then the choice stored here, then the browser language, then DEFAULT_LANG.
     function resolveLang() {
         const asked = new URLSearchParams(window.location.search).get('lang');
         const candidates = [asked, readStore(STORE_LANG), (navigator.language || '')].map(
@@ -127,8 +118,8 @@
         return candidates.find((c) => SUPPORTED_LANGS.includes(c)) || DEFAULT_LANG;
     }
 
-    // La langue transmise par l'appareil (?lang=xx) vaut un choix : mémorisée, elle suit le
-    // visiteur de page en page, et l'adresse affichée reste propre.
+    // ?lang=xx counts as a choice: stored so it follows the visitor across pages, then removed
+    // from the address bar.
     function adoptUrlLang() {
         const url = new URL(window.location.href);
         if (!url.searchParams.has('lang')) return;
@@ -144,27 +135,27 @@
         return res.json();
     }
 
-    // Un fichier manquant ne doit pas laisser la page avec des libellés incohérents : on retombe
-    // sur la langue par défaut, et en dernier recours sur les libellés écrits en dur dans le HTML.
+    // A missing dictionary falls back to DEFAULT_LANG, then to the labels hard-coded in the HTML,
+    // never to a mix.
     async function loadDict(code) {
         try {
             dict = await fetchDict(code);
             lang = code;
             return;
         } catch (err) {
-            console.warn('Langue indisponible, repli sur', DEFAULT_LANG, err);
+            console.warn('Language unavailable, falling back to', DEFAULT_LANG, err);
         }
         if (code === DEFAULT_LANG) return;
         try {
             dict = await fetchDict(DEFAULT_LANG);
             lang = DEFAULT_LANG;
         } catch (err) {
-            console.error('Aucune traduction chargeable, les libellés du HTML sont conservés', err);
+            console.error('No dictionary could be loaded, keeping the HTML labels', err);
         }
     }
 
-    // Repli sur la clé elle-même si absente : ne devrait pas arriver, les 4 langues sont tenues
-    // alignées (cf. version_docs.py --check).
+    // Falls back to the key itself; should not happen, tools/version_docs.py --check keeps all
+    // dictionaries on the same key set.
     function t(key, tokens) {
         let s = dict[key] !== undefined ? dict[key] : key;
         if (tokens) {
@@ -173,8 +164,8 @@
         return s;
     }
 
-    // innerHTML volontaire : certaines valeurs contiennent du balisage (security_text,
-    // footer_credit), et les dictionnaires sont livrés avec la page.
+    // innerHTML on purpose: some values hold markup (security_text, footer_credit), and the
+    // dictionaries ship with the site.
     function apply() {
         document.documentElement.lang = lang;
         document.querySelectorAll('[data-i18n]').forEach((el) => {
@@ -185,8 +176,8 @@
             const key = el.getAttribute('data-i18n-placeholder');
             if (dict[key] !== undefined) el.placeholder = dict[key];
         });
-        // Les libellés d'accessibilité des icônes seules (accueil, langue) : sans eux, un lecteur
-        // d'écran n'annonce qu'un lien vide.
+        // Icon-only controls (home, language) need an aria-label, or screen readers announce an
+        // empty link.
         document.querySelectorAll('[data-i18n-label]').forEach((el) => {
             const key = el.getAttribute('data-i18n-label');
             if (dict[key] === undefined) return;
@@ -204,12 +195,12 @@
         apply();
     }
 
-    /* ------------------------------------------------------------------ Bannière et pied de page */
+    /* ------------------------------------------------------------------ Header and footer */
 
     function buildSprite() {
         const svg = document.createElement('div');
-        // Le dégradé du logo vit hors du sprite : un <svg> en display:none ne garantit pas qu'on
-        // puisse y référencer un dégradé.
+        // The logo gradient lives outside the sprite: a gradient inside a display:none <svg> is
+        // not reliably referenceable.
         svg.innerHTML = `
         <svg width="0" height="0" style="position:absolute" aria-hidden="true">
           <defs><linearGradient id="logo-s" gradientUnits="userSpaceOnUse" x1="15.5" x2="35.2"><stop offset="0" stop-color="#3a9cf0"/><stop offset="1" stop-color="#36b4ff"/></linearGradient></defs>
@@ -255,11 +246,9 @@
         return frag;
     }
 
-    // Logo et nom à gauche, navigation à droite, sur toute la largeur de la fenêtre.
-    //
-    // Sur mobile, <nav> se replie derrière le bouton menu (cf. .site-nav.is-open dans style.css) :
-    // à 360px, le sélecteur de langue à lui seul mangeait 130px et le nom du projet lui passait
-    // dessous. La bascule de thème et le retour à l'accueil, eux, restent toujours dans la barre.
+    // On mobile, <nav> collapses behind the menu button (.site-nav.is-open in style.css): at
+    // 360px the language select alone pushed the project name under it. Theme toggle and home
+    // link always stay in the bar.
     function buildHeader() {
         const header = document.createElement('header');
         header.className = 'site-header';
@@ -293,26 +282,22 @@
         return header;
     }
 
-    // Le pied est épinglé en bas de l'écran, donc hors du flux : la place sous le contenu est
-    // réservée par --site-footer-h (cf. le padding du body dans style.css). Sa hauteur n'est plus
-    // une constante -- sur mobile le texte se replie sur deux ou trois lignes selon la langue et
-    // la largeur -- alors on la MESURE et on la publie. Sans cela, le bas de la page passerait
-    // sous le pied dès que le texte gagne une ligne.
+    // The footer is fixed, so the space below the content is reserved by --site-footer-h (body
+    // padding in style.css). On mobile its text wraps to 2-3 lines depending on language and
+    // width, so the real height is measured and published; otherwise the page end hides under it.
     function mesurerFooter(footer) {
         const publier = () => {
             const h = Math.ceil(footer.getBoundingClientRect().height);
             if (h) document.documentElement.style.setProperty('--site-footer-h', h + 'px');
         };
         publier();
-        // Couvre d'un coup le changement de langue (texte plus long), la rotation de l'écran et
-        // le redimensionnement de la fenêtre : tous se voient dans la hauteur du pied.
+        // Covers language change, screen rotation and window resize at once.
         if (window.ResizeObserver) new ResizeObserver(publier).observe(footer);
         else window.addEventListener('resize', publier);
     }
 
-    // Une seule ligne centrée, épinglée en bas de l'écran. Le texte de gauche appartient à la
-    // page (cf. data-footer-key sur <body>) : rappel de confidentialité, ou provenance du
-    // firmware pour l'installateur.
+    // The left text belongs to the page (data-footer-key on <body>): privacy note, or firmware
+    // origin on the installer.
     function buildFooter() {
         const key = document.body.getAttribute('data-footer-key') || 'security_text';
         const footer = document.createElement('footer');
@@ -327,8 +312,8 @@
         return footer;
     }
 
-    // Au-dessus du seuil mobile, is-open n'a aucun effet visuel ; on la retire quand même au
-    // franchissement, pour ne pas retrouver un panneau ouvert en revenant en largeur réduite.
+    // is-open has no effect above the mobile breakpoint; it is still cleared when crossing it, so
+    // the panel is not found open when going back to a narrow width.
     function closeMenu() {
         const nav = document.getElementById('siteNav');
         const btn = document.getElementById('siteMenuBtn');
@@ -342,8 +327,8 @@
         const btn = document.getElementById('siteMenuBtn');
 
         btn.addEventListener('click', (ev) => {
-            // Sans ça, le clic remonte jusqu'au document et le gestionnaire "clic à l'extérieur"
-            // ci-dessous refermerait le panneau dans la foulée de son ouverture.
+            // Otherwise the click bubbles to the "click outside" handler below, which closes the
+            // panel right after opening it.
             ev.stopPropagation();
             const open = !nav.classList.contains('is-open');
             nav.classList.toggle('is-open', open);
@@ -356,7 +341,6 @@
         document.addEventListener('keydown', (ev) => {
             if (ev.key === 'Escape') closeMenu();
         });
-        // Un lien mène ailleurs : laisser le panneau ouvert derrière soi n'aurait pas de sens.
         nav.addEventListener('click', (ev) => {
             if (ev.target.closest('a')) closeMenu();
         });
@@ -386,13 +370,12 @@
         const footer = buildFooter();
         document.body.appendChild(footer);
         mesurerFooter(footer);
-        // Sprite en fin de <body>, comme celui écrit dans chaque page : les dessins ne coupent
-        // pas le balisage. Rien n'est rendu, un <use> résout sa cible où qu'elle se trouve.
+        // Sprite at the end of <body>, like the one in each page: <use> resolves its target
+        // anywhere in the document.
         document.body.appendChild(buildSprite());
         buildLangSelect();
-        // La page courante se signale elle-même (data-nav sur <body>). Sur l'accueil, le lien de
-        // retour est masqué par la feuille de style -- il renverrait à la page affichée ; le
-        // aria-current reste posé, la règle CSS pouvant disparaître sans laisser le lien muet.
+        // On the home page the CSS hides the home link; aria-current is set anyway so the link
+        // stays meaningful if that rule goes away.
         const current = document.body.getAttribute('data-nav');
         if (current === 'home') {
             const link = document.getElementById('siteHomeLink');
@@ -402,7 +385,7 @@
         initMenu();
     }
 
-    /* ------------------------------------------------------------------ Démarrage */
+    /* ------------------------------------------------------------------ Startup */
 
     initTheme();
 
@@ -414,7 +397,7 @@
         }
     });
 
-    // Le dictionnaire part avant l'attente du DOM : les deux attentes se recouvrent.
+    // The dictionary fetch starts before DOMContentLoaded so both waits overlap.
     lang = resolveLang();
     adoptUrlLang();
     const dictReady = loadDict(lang);

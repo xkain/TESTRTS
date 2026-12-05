@@ -3,36 +3,17 @@
 # Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 name: GitHub Pages
 
-# Publie online/ (outils en ligne, cf. online/index.html) et la documentation de docs/
-# sous /guide/, sur GitHub Pages via le mécanisme officiel
-# actions/deploy-pages, en y assemblant à chaque déploiement les binaires "factory" et les
-# manifestes ESP Web Tools de la DERNIÈRE release publiée -- nécessaire pour que
-# online/installer/ puisse flasher depuis le navigateur : les assets de GitHub Releases
-# (release-assets.githubusercontent.com) n'envoient aucun header Access-Control-Allow-Origin sur
-# leur réponse finale (vérifié en conditions réelles : un fetch() cross-origin depuis
-# xkain.github.io y échoue systématiquement, "Failed to fetch", quelle que soit l'URL utilisée,
-# y compris via l'API qui a pourtant CORS sur sa redirection mais pas sur sa destination). Les
-# binaires doivent donc être re-servis depuis CETTE MÊME origine Pages -- ce que fait ce workflow,
-# en les téléchargeant côté serveur (aucune contrainte CORS pour `gh release download`) puis en
-# les republiant avec le reste du site.
+# Publishes online/ and the docs/ documentation (under /guide/) to GitHub Pages, together with the
+# factory images and the OTA catalogue of the latest releases. Release assets cannot be fetched by
+# the browser (no Access-Control-Allow-Origin on release-assets.githubusercontent.com), so they are
+# downloaded server side and served from the Pages origin (see tools/pages/mirror_releases.py).
 #
-# Se redéclenche dans deux cas indépendants :
-#   - un push sur main touchant online/ ou docs/ (contenu du site modifié, firmware inchangé) ;
-#   - la fin réussie d'une build déclenchée par une release (cf. .github/workflows/build.yaml).
-# Dans les deux cas l'ensemble des versions recopiées est recalculé : un push online/ isolé republie
-# donc aussi le firmware le plus récent, sans avoir à faire persister d'état entre deux
-# déploiements Pages (chaque déploiement via actions/upload-pages-artifact est un artifact
-# autonome, rien n'est conservé de l'un à l'autre). Seul le CACHE des archives traverse les
-# déploiements, et il ne sert qu'à s'épargner des téléchargements.
-#
-# Rien ne dépend plus des fragments de manifeste produits par la build : leurs artefacts expirent
-# au bout de 90 jours, ce qui interdisait de republier une version un peu ancienne. Les images
-# sont reconnues à leur nom, selon les conventions publiées.
+# Every deployment recomputes the whole set: a push touching only online/ also republishes the
+# latest firmware. Only the archive cache survives between deployments, to save downloads.
 on:
   push:
     branches: [main]
-    # La chaîne de publication se redéploie elle-même : sans tools/pages/ ni ce fichier dans la
-    # liste, modifier le workflow ne changeait rien au site tant que personne ne touchait à online/.
+    # tools/pages/ and this file are listed so that a change to the publishing chain redeploys.
     paths:
       - 'online/**'
       - 'docs/**'
@@ -55,9 +36,8 @@ concurrency:
 
 jobs:
   build:
-    # Ignore les fins de build en échec et celles d'une PR : rien de nouveau à publier, needs:
-    # [build] ferait sinon échouer aussi `deploy`. Un push compte : il republie la pré-release
-    # `dev`, que le catalogue OTA (mirror_ota.py) doit refléter pour le mode Développeur.
+    # Skips failed builds and PR builds. A push build counts: it republishes the `dev` pre-release,
+    # which the OTA catalogue (mirror_ota.py) must reflect for the Developer mode.
     if: >-
       github.event_name != 'workflow_run' ||
       (github.event.workflow_run.conclusion == 'success' &&
@@ -73,14 +53,9 @@ jobs:
           mkdir -p site/firmware site/manifests
           cp -r online/. site/
 
-      # Empaquette flash.js d'esp-web-tools (Transport/ESPLoader d'esptool-js et tout le reste)
-      # en un seul fichier ESM autonome (tools/esp-flash-bundle/), pour que online/js/installer.js
-      # puisse piloter le moteur de flash bas niveau sans dépendre d'une conversion CDN à la
-      # volée -- deux CDN différents (unpkg?module, esm.sh) ont chacun échoué différemment sur la
-      # même dépendance transitive (atob-lite) en conditions réelles, l'un dès l'import, l'autre
-      # en plein milieu d'un flash réel. Avec un vrai `npm install` + esbuild (donc une résolution
-      # de dépendances normale, comme celle qu'utilise esp-web-tools pour publier son propre
-      # install-button.js), cette même dépendance se résout en un simple appel à atob() natif.
+      # Bundles esp-web-tools flash.js into one self-contained ESM file for online/js/installer.js.
+      # On-the-fly CDN conversion (unpkg?module, esm.sh) breaks on the atob-lite dependency; a real
+      # npm install + esbuild resolves it.
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
@@ -94,37 +69,25 @@ jobs:
           mkdir -p ../../site/js/vendor
           cp dist/esp-flash.js ../../site/js/vendor/esp-flash.js
 
-      # Le paquet ci-dessus embarque du code tiers sous Apache-2.0 -- esp-web-tools (Nabu Casa) et
-      # esptool-js (Espressif) -- dont la section 4(a) impose de joindre une copie de la licence à
-      # toute redistribution. Publier ce site EST une redistribution : sans ce fichier, on diffuse
-      # leur code sans leurs conditions, tout en exigeant nous-mêmes d'être cités (AGPL §7(b)).
-      # esbuild ne reporte que les commentaires « légaux » (/*! ... */) déjà présents dans les
-      # sources -- en pratique le seul bandeau de pako, vérifiable en fin de bundle. Il ne supplée
-      # donc RIEN pour les deux licences Apache.
-      # Les textes sont pris dans node_modules, que `npm ci` vient de peupler : ce sont ceux des
-      # versions réellement empaquetées, et non une copie recopiée à la main qui se désynchronise
-      # au premier relèvement de version.
-      # La liste suit le graphe réel de dist/flash.js, PAS les dépendances déclarées par
-      # esp-web-tools : @material/web, lit et improv-wifi-serial-sdk ne servent qu'à son composant
-      # <esp-web-install-button>, que nous n'embarquons pas (vérifiable par l'absence de leurs
-      # marqueurs dans le paquet produit). tslib est écarté pour une autre raison : il est en 0BSD,
-      # qui n'impose aucune mention.
-      # Le `exit 1` est délibéré : si un paquet renomme ou déplace son fichier de licence, le
-      # déploiement doit S'ARRÊTER, et non publier un paquet amputé des mentions exigées.
+      # Apache-2.0 section 4(a): esp-web-tools and esptool-js must ship with their licence text, and
+      # esbuild only keeps /*! */ comments (pako's banner). The texts come from node_modules, so
+      # they match the bundled versions. The list follows the real graph of dist/flash.js:
+      # @material/web, lit and improv-wifi-serial-sdk only serve <esp-web-install-button>, which is
+      # not bundled; tslib is 0BSD (no notice required). A missing licence file stops the deployment.
       - name: Collect third-party licences
         working-directory: tools/esp-flash-bundle
         run: |
           out=../../site/js/vendor/esp-flash.LICENSES.txt
           printf '%s\n' \
-            "js/vendor/esp-flash.js est un paquet ESM produit par esbuild à partir de" \
-            "esp-web-tools (dist/flash.js) et de ses dépendances. Le code tiers qu'il contient" \
-            "n'a subi aucune modification : il a seulement été assemblé et minifié." \
+            "js/vendor/esp-flash.js is an ESM bundle built by esbuild from esp-web-tools" \
+            "(dist/flash.js) and its dependencies. The third-party code it contains is unmodified:" \
+            "it was only bundled and minified." \
             "" \
-            "Les licences de chacun de ces composants suivent, dans leur texte intégral." > "$out"
+            "The full licence text of each component follows." > "$out"
           for p in esp-web-tools esptool-js atob-lite pako; do
             f=$(ls "node_modules/$p/LICENSE" "node_modules/$p/LICENSE.md" "node_modules/$p/LICENSE.txt" 2>/dev/null | head -1)
             if [ -z "$f" ]; then
-              echo "::error::Aucun fichier de licence trouvé pour $p -- publication interrompue."
+              echo "::error::No licence file found for $p -- deployment stopped."
               exit 1
             fi
             v=$(node -p "require('./node_modules/$p/package.json').version")
@@ -132,10 +95,9 @@ jobs:
             cat "$f" >> "$out"
           done
 
-      # Le tag le plus récent sert de CLÉ DE CACHE, pas de sélection : les images recopiées sont
-      # choisies par le script ci-dessous. Une nouvelle release change donc la clé, `restore-keys`
-      # ramène le cache du déploiement précédent (qui contient déjà toutes les autres versions), et
-      # seule la nouvelle est téléchargée.
+      # The latest tag is only the CACHE KEY; the scripts below choose the releases. A new release
+      # changes the key, `restore-keys` brings back the previous cache, and only the new release
+      # is downloaded.
       - name: Locate latest release
         id: rel
         env:
@@ -144,27 +106,22 @@ jobs:
           tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null || true)
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           if [ -z "$tag" ]; then
-            echo "::warning::Aucune release publiée pour l'instant -- site publié sans installateur web."
+            echo "::warning::No published release yet -- site deployed without the web installer."
           fi
 
-      # Sans ce cache, chaque push touchant online/ retéléchargerait la trentaine d'archives (~34 Mo,
-      # 33 s mesurées) alors que rien n'a bougé côté firmware. Avec, un déploiement qui ne change
-      # que le site retombe à moins d'une seconde.
+      # Without this cache every push to online/ downloads all the archives again (~34 MB).
       - name: Restore mirrored firmware archives
         if: steps.rel.outputs.tag != ''
         uses: actions/cache@v4
         with:
           path: .fwcache
-          # v2 : repart d'un cache vide après le changement de table de partitions (génération 5),
-          # dont la v3.0.0 republiée sous le même tag. mirror_releases.py indexe désormais son cache
-          # par tag ET date de publication, ce qui évite d'avoir à refaire ce changement.
+          # mirror_releases.py keys its cache folders by tag AND publication date, so a release
+          # republished under the same tag is downloaded again without bumping this key.
           key: fw-zips-v2-${{ steps.rel.outputs.tag }}
           restore-keys: fw-zips-v2-
 
-      # Recopie les archives « factory » de plusieurs releases sous site/firmware/<tag>/<carte>.zip
-      # et écrit site/manifests/index.json, que online/js/installer.js lit pour peupler son sélecteur
-      # de version. Cf. l'en-tête de tools/pages/mirror_releases.py pour le pourquoi de chaque
-      # choix (CORS, archives plutôt qu'images extraites, reconnaissance par le nom).
+      # Factory archives under site/firmware/, and site/manifests/index.json for the version
+      # selector of online/js/installer.js (see the header of tools/pages/mirror_releases.py).
       - name: Mirror release images onto the site
         if: steps.rel.outputs.tag != ''
         env:
@@ -173,9 +130,8 @@ jobs:
           python3 tools/pages/mirror_releases.py \
             --repo "$GITHUB_REPOSITORY" --site site --cache .fwcache/releases --nombre 5
 
-      # Catalogue des mises à jour (ota/index.json, images applicatives, notes de version), lu par
-      # la page Firmware de l'appareil et par l'intégration Home Assistant : le boîtier ne
-      # télécharge plus rien lui-même. Cf. l'en-tête de tools/pages/mirror_ota.py.
+      # Update catalogue (ota/index.json, application images, release notes), read by the device's
+      # Firmware page and the Home Assistant integration (see tools/pages/mirror_ota.py).
       - name: Mirror update images onto the site
         if: steps.rel.outputs.tag != ''
         env:
@@ -184,22 +140,16 @@ jobs:
           python3 tools/pages/mirror_ota.py \
             --repo "$GITHUB_REPOSITORY" --site site --cache .fwcache/ota --nombre 5
 
-      # Minification de la COPIE de déploiement, jamais de online/ : les sources gardent leurs
-      # commentaires dans git, le site n'en sert plus. Ils étaient jusqu'ici visibles tels quels
-      # dans l'inspecteur du navigateur, et le gzip du CDN ne les efface pas -- il compresse la
-      # répétition, or de la prose l'est peu. Chaîne volontairement distincte de celle du firmware
-      # (build_data_image.py) : contraintes et calendriers sans rapport.
+      # Minifies the deployed copy only, never online/. Deliberately separate from the firmware's
+      # minifier (build_data_image.py).
       - name: Minify the assembled site
         run: |
           python3 tools/pages/minify_site.py site \
             --esbuild tools/esp-flash-bundle/node_modules/.bin/esbuild
 
-      # La documentation sort sous /guide/, comme l'annonce son site_url. Construite APRÈS la
-      # minification pour que minify_site.py ne traite que le site écrit à la main : Zensical
-      # livre déjà ses propres assets minifiés, et rien ne gagne à les repasser à la moulinette.
-      # Volontairement SANS --strict : ce workflow publie aussi les binaires que l'installateur
-      # web va chercher, et une ancre morte dans la doc ne doit pas bloquer la mise à disposition
-      # d'un firmware. Le garde-fou strict reste local (`zensical build --strict`).
+      # Under /guide/, as its site_url says. Built AFTER minification: Zensical ships minified
+      # assets already. No --strict: a dead anchor in the docs must not block publishing firmware;
+      # the strict check stays local.
       - name: Build the documentation
         run: |
           python3 -m venv .docsenv

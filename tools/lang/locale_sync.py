@@ -14,7 +14,7 @@ blank lines, and it stays correct if an INDEX_ key is duplicated, where json.loa
 drop the first one. status and renames use json.load(): they only compare SETS of keys.
 
 Commands:
-  status                Compares the CURRENT fr.json with the 3 other languages: missing keys
+  status                Compares the CURRENT fr.json with every other language: missing keys
                          (to translate, shown with their French text) and orphan keys (absent
                          from fr.json, to remove or check).
   renames [--since REF]  Diffs fr.json between REF (default: HEAD, i.e. UNCOMMITTED changes) and

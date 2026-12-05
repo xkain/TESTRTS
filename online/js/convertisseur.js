@@ -2,16 +2,15 @@
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 /*
-  Convertisseur de sauvegarde : lit un /controller.backup positionnel (générations 1 à 27) et
-  produit le format NDJSON (fmt 1) décrit dans la spécification du 2026-11-09.
+  Backup converter: reads a positional /controller.backup (generations 1 to 27) and writes the
+  NDJSON format (fmt 1) read by src/ConfigFileNdjson.cpp.
 
-  LA RÉFÉRENCE DE LECTURE EST src/ConfigFile.cpp : chaque garde de version ci-dessous y a son
-  original, dans la fonction de même nom. Toute évolution du format binaire là-bas doit être
-  reportée ici. Les transformations de valeurs (bornes, remises à zéro, positions x100 des
-  premières générations) sont elles aussi reprises du firmware, pour que le NDJSON produit
-  décrive l'état exact qu'une restauration binaire aurait donné.
+  The reference is src/ConfigFile.cpp: every version guard below mirrors the function of the same
+  name there, and any change to the binary format must be carried over here. Value fixes
+  (bounds, resets, x100 positions of early generations) are copied from the firmware too, so the
+  NDJSON gives the exact state a binary restore would have given.
 
-  Tout s'exécute dans le navigateur : le fichier n'est jamais envoyé nulle part.
+  Runs entirely in the browser: the file is never uploaded.
 */
 (function () {
 'use strict';
@@ -19,17 +18,17 @@
 const SEP = 0x2C, END = 0x0A, QUOTE = 0x22;   // ',' '\n' '"' -- CFG_VALUE_SEP / CFG_REC_END / CFG_TOK_QUOTE
 const MAX = { rooms: 32, shades: 32, groups: 16, repeaters: 7, listeners: 14, schedules: 32,
               groupedShades: 32, legacyRemotes: 7, extraRemotes: 8 };
-const SCHEDULE_REC_SIZE = 79;                  // readScheduleRecord se cale sur cette constante, pas sur l'en-tête du bloc
-const LANG_CODES = ['en', 'fr', 'de', 'es'];   // LANG_CODE_TABLE de ConfigSettings.cpp
+const SCHEDULE_REC_SIZE = 79;                  // readScheduleRecord uses this constant, not the block header
+const LANG_CODES = ['en', 'fr', 'de', 'es'];   // LANG_CODE_TABLE in ConfigSettings.cpp
 const MAX_GENERATION = 27;
 
-/* ------------------------------------------------------------------ Lecteur bas niveau */
+/* ------------------------------------------------------------------ Low-level reader */
 
 class Reader {
   constructor(bytes) { this.b = bytes; this.pos = 0; this.dec = new TextDecoder(); }
   get size() { return this.b.length; }
-  // readString() : champ terminé par la première virgule ou fin de ligne (consommée).
-  // null = rien à lire (fin de fichier), l'appelant garde alors sa valeur par défaut.
+  // readString(): field ended by the first comma or newline (consumed).
+  // null = end of file, the caller keeps its default value.
   field() {
     if (this.pos >= this.b.length) return null;
     const start = this.pos;
@@ -38,11 +37,11 @@ class Reader {
       const v = this.b[this.pos++];
       if (v === SEP || v === END) { end = this.pos - 1; break; }
     }
-    if (end < 0) { this.pos = this.b.length; return null; }  // champ tronqué par la fin de fichier
+    if (end < 0) { this.pos = this.b.length; return null; }  // field cut by end of file
     return this.dec.decode(this.b.subarray(start, end)).replace(/[\s\u0000]+$/, '');
   }
-  // readVarString() : `"` + valeur + `"` + séparateur ; une virgule entre guillemets fait partie
-  // de la valeur.
+  // readVarString(): `"` + value + `"` + separator; a comma between the quotes is part of the
+  // value.
   varField() {
     if (this.pos >= this.b.length) return null;
     let quotes = 0;
@@ -67,8 +66,7 @@ class Reader {
   seekEnd() { while (this.pos < this.b.length) { if (this.b[this.pos++] === END) return true; } return false; }
   atRecordEnd() { return this.pos === 0 || this.pos >= this.b.length || this.b[this.pos - 1] === END; }
   peek() { return this.pos < this.b.length ? this.b[this.pos] : -1; }
-  // Fin d'enregistrement positionnelle : même resynchronisation que le firmware quand la
-  // position ne tombe pas sur taille annoncée.
+  // Same resync as the firmware when the record does not end at its declared size.
   sync(start, declaredSize, warnings, what) {
     if (declaredSize > 0 && this.pos !== start + declaredSize) {
       warnings.push({ what, declared: declaredSize, actual: this.pos - start });
@@ -77,7 +75,7 @@ class Reader {
   }
 }
 
-/* ------------------------------------------------------------------ En-tête et contrôles */
+/* ------------------------------------------------------------------ Header and checks */
 
 function readHeader(r) {
   const h = { version: r.u8(1), length: r.u8(0), roomRecordSize: 0, roomRecords: 0,
@@ -101,7 +99,7 @@ function readHeader(r) {
   return h;
 }
 
-// ShadeConfigFile::validate() : mêmes contrôles, mêmes seuils.
+// Same checks and limits as ShadeConfigFile::validate().
 function validate(r, h) {
   if (h.version < 1) return 'version';
   if (h.shadeRecordSize < 100) return 'shadeSize';
@@ -137,7 +135,7 @@ function validate(r, h) {
   return null;
 }
 
-/* ------------------------------------------------------------------ Enregistrements */
+/* ------------------------------------------------------------------ Records */
 
 function readRoom(r, h, warnings) {
   const start = r.pos;
@@ -155,20 +153,20 @@ function readShade(r, h, warnings) {
   s.shadeType = r.u8(0);
   s.remoteAddress = r.u32(0);
   s.name = r.field() ?? '';
-  if (v < 3) s.tiltType = r.bool(false) ? 0 : 1;   // bool historique : vrai = none, faux = tiltmotor
+  if (v < 3) s.tiltType = r.bool(false) ? 0 : 1;   // was a bool: true = none, false = tiltmotor
   else s.tiltType = r.u8(0);
   if (v > 6) s.proto = r.u8(0);
   if (v > 1) s.bitLength = r.u8(56);
   s.upTime = r.u32(0);
   s.downTime = r.u32(0);
-  const legacyTilt = r.u32(0);                     // durée de tilt unique d'avant la v26
+  const legacyTilt = r.u32(0);                     // single tilt time before v26
   s.tiltTimeUp = legacyTilt;
   s.tiltTimeDown = legacyTilt;
   if (v > 5) s.stepSize = r.u16(100);
   const linked = [];
   for (let j = 0; j < MAX.legacyRemotes; j++) {
     linked.push(r.u32(0));
-    if (v < 5 && j === 4) break;                   // 5 places seulement avant la version 5
+    if (v < 5 && j === 4) break;                   // only 5 slots before version 5
   }
   s.lastRollingCode = r.u16(0);
   if (v > 7) s.flags = r.u8(0);
@@ -220,11 +218,11 @@ function readGroup(r, h, warnings) {
   g.name = r.field() ?? '';
   g.proto = r.u8(0);
   g.bitLength = r.u8(56);
-  if (v === 23) g.lastRollingCode = r.u16(0);     // place historique du code, déplacé en v24
+  if (v === 23) g.lastRollingCode = r.u16(0);     // rolling code position in v23 only, moved in v24
   const linked = [];
   for (let j = 0; j < MAX.groupedShades; j++) {
     const id = r.u8(0);
-    if (id > 0) linked.push(id);                   // compressLinkedShadeIds() : les trous sautent
+    if (id > 0) linked.push(id);                   // compressLinkedShadeIds(): gaps are dropped
   }
   g.linkedShades = linked;
   if (v >= 12) g.repeats = Math.max(r.u8(1), 1);
@@ -258,7 +256,7 @@ function readSettings(r, h) {
   s.hostname = r.varField() ?? '';
   s.ntpServer = r.varField() ?? '';
   s.posixZone = r.varField() ?? '';
-  // Un fichier 25 de v2.5.1 à v2.6.1 porte déjà la couleur : on la reconnaît à son guillemet.
+  // Some generation-25 files (v2.5.1 to v2.6.1) already hold the color: detected by its quote.
   if (v >= 26 || (v === 25 && r.peek() === QUOTE)) s.accentColor = r.varField() ?? '';
   s.ssdpBroadcast = r.bool(false);
   if (v >= 20) s.checkForUpdate = r.bool(true);
@@ -282,7 +280,7 @@ function readSettings(r, h) {
       if (/^#[0-9a-fA-F]{6}$/.test(c)) s.ledColorActivity = c;
     }
     if (!r.atRecordEnd()) s.ledRfBlink = r.bool(false);
-    // Ancien identifiant de pack d'icônes, fonction retirée : lu pour garder l'alignement.
+    // Unused icon pack id field: read to stay aligned.
     if (!r.atRecordEnd()) r.varField();
     if (!r.atRecordEnd()) s.dashCompact = r.u8(0) & 0x03;
   }
@@ -303,7 +301,7 @@ function readNet(r, h, warnings) {
   let mqtt = null;
   if (h.version >= 22) {
     mqtt = {};
-    r.varField();                                  // MQTT.protocol : constante, lue pour être jetée
+    r.varField();                                  // MQTT.protocol: constant, read and dropped
     mqtt.hostname = r.varField() ?? '';
     mqtt.port = r.u16(1883);
     mqtt.pubDisco = r.bool(false);
@@ -336,7 +334,7 @@ function readTrans(r, h, warnings) {
   t.RXPin = r.u8(0);
   t.frequency = r.float(433.42);
   t.rxBandwidth = r.float(0);
-  // Déviation présente en 74 (v24) et 78 (v25, premiers v26) ; absente en 68 et à partir de 79.
+  // Deviation field present at record size 74 (v24) and 78 (v25, early v26); absent at 68 and 79+.
   if (size >= 74 && size <= 78) r.float(0);
   t.txPower = r.i8(10);
   t.rxFrequency = size >= 79 ? r.float(t.frequency) : t.frequency;
@@ -344,8 +342,8 @@ function readTrans(r, h, warnings) {
   return t;
 }
 
-// Blocs à mini-en-tête (version u8, taille u16, nombre u8 : 14 octets écrits) ajoutés en fin de
-// fichier : reconnus par reniflage, une sauvegarde antérieure s'arrête simplement avant eux.
+// Trailing blocks with a mini header (u8 version, u16 size, u8 count: 14 bytes as text), found by
+// sniffing: an older backup just ends before them.
 function sniffBlock(r, maxVer, maxCount) {
   const pos = r.pos;
   if (r.size < pos + 14) return null;
@@ -399,7 +397,7 @@ function readAddressNameBlock(r, h, maxCount, warnings, what) {
   return out;
 }
 
-/* ------------------------------------------------------------------ Lecture complète */
+/* ------------------------------------------------------------------ Full parse */
 
 function parseBackup(bytes) {
   const r = new Reader(bytes);
@@ -431,10 +429,9 @@ function parseBackup(bytes) {
   };
 }
 
-/* ------------------------------------------------------------------ Sérialisation NDJSON */
+/* ------------------------------------------------------------------ NDJSON output */
 
-// Arrondit les positions à 5 décimales (l'écriture binaire utilisait %.5f) pour ne pas traîner
-// les artefacts float de JS.
+// 5 decimals, as the binary writer used %.5f, to drop JS float artifacts.
 function pos5(n) { return n === undefined ? undefined : Math.round(n * 100000) / 100000; }
 
 function toNdjson(p) {
@@ -467,8 +464,8 @@ function toNdjson(p) {
            slackUp: s.slackUp, slackDown: s.slackDown, outputMode: s.outputMode,
            pulseTime: s.pulseTime, stateVocab: s.stateVocab, setupSteps: s.setupSteps,
            lastRollingCode: s.lastRollingCode, remoteModel: s.remoteModel || undefined,
-           // Tableau TOUJOURS présent, même vide : en NDJSON le fichier fait foi, une clé absente
-           // signifierait « conserver les télécommandes du boîtier », pas « aucune ».
+           // Always written, even empty: in NDJSON a missing key means "keep the device's
+           // remotes", not "none".
            linkedRemotes: s.linkedRemotes });
   }
   for (const g of p.groups) {
@@ -492,7 +489,7 @@ function toNdjson(p) {
 
 const $ = (id) => document.getElementById(id);
 let dict = {};
-let lastResult = null;   // { ndjson, name } une fois une conversion réussie
+let lastResult = null;   // { ndjson, name } after a successful conversion
 
 function tr(key, tokens) {
   let s = dict[key] !== undefined ? dict[key] : key;
@@ -541,7 +538,7 @@ async function onFile(file) {
   try { bytes = new Uint8Array(await file.arrayBuffer()); }
   catch { setError('conv_err_read'); return; }
   if (bytes.length === 0) { setError('conv_err_invalid'); return; }
-  // Le premier octet discrimine les deux contenus : `{` = déjà NDJSON, un chiffre = positionnel.
+  // First byte: `{` = already NDJSON, a digit = positional.
   if (bytes[0] === 0x7B) { setError('conv_err_ndjson'); return; }
   let parsed;
   try { parsed = parseBackup(bytes); }
@@ -566,7 +563,7 @@ function download() {
 
 document.addEventListener('i18n:changed', () => {
   dict = window.SiteLayout ? SiteLayout.dict : {};
-  // Les messages déjà affichés sont retraduits au changement de langue.
+  // Re-run on the current file so the shown messages are retranslated.
   const file = $('convFile');
   if (file && file.files && file.files[0]) onFile(file.files[0]);
 });
@@ -576,7 +573,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btnDownload').addEventListener('click', download);
 });
 
-// Exposé pour les tests (console et harnais Node) : la page elle-même n'en a pas besoin.
+// Exposed for tests from the console or Node; the page does not use it.
 if (typeof window !== 'undefined') window.ESPBackupConverter = { parseBackup, toNdjson };
 
 })();

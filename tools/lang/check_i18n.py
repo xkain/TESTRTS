@@ -20,7 +20,7 @@ Two modes
   python3 check_i18n.py --full   adds the audit of keys never used
 
 The dead-key audit is NOT blocking and does not run during a build: it has to model keys built
-at runtime (BOARD_DEFAULT_${cm}, pairing wizards, wizardStepper), an approximate model that
+at runtime (BOARD_DEFAULT_${cm}, pairing and radio wizards), an approximate model that
 yields false positives. A legitimate build must not fail on a heuristic.
 """
 
@@ -113,7 +113,7 @@ def check(root, full=False):
     ref_keys = set(loc[REF][0])
     ref_order = keys_in_order(loc[REF][1])
 
-    # --- 1. integrity of the four files ---------------------------------------------------------
+    # --- 1. integrity of every locale file ------------------------------------------------------
     for lg in LANGS:
         data, raw = loc[lg]
         order = keys_in_order(raw)

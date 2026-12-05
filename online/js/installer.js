@@ -1,104 +1,61 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-/* ESPSomfy-RTS — assistant de flash web (GitHub Pages, HTTPS), basé sur ESP Web Tools.
+/* ESPSomfy-RTS web installer (GitHub Pages, HTTPS), built on ESP Web Tools.
  *
- * UN ASSISTANT EN TUILES (design A2), une étape visible à la fois, cf. goStep() :
+ * A wizard showing one step at a time, see goStep():
  *
- *   step1 Connexion ──> step2 Matériel ──> step3 Version ──> step4 Installation ──> step5 Terminé
- *                   ──[Téléverser]──> fenêtre de téléversement manuel
- *                   ──[Journaux]────> console série
+ *   step1 Connect ──> step2 Hardware ──> step3 Version ──> step4 Install ──> step5 Done
+ *                 ──[Upload]──> manual upload window
+ *                 ──[Logs]────> serial console
  *
- * LA CONNEXION D'ABORD. Le port était autrefois demandé au tout dernier moment, au clic sur
- * « Installer » : un visiteur pouvait répondre à trois écrans avant d'apprendre que son navigateur
- * ne sait pas parler série, ou que son câble USB n'a pas de fil de données. Il est maintenant
- * retenu d'emblée et conservé dans `port` jusqu'au flash ou à la déconnexion.
+ * The port is requested first and kept in `port` until the flash or a disconnect, so a browser
+ * without Web Serial or a charge-only USB cable shows up before any other question.
  *
- * Les étapes vivent dans le FLUX NORMAL de la colonne défilante du gabarit gen-hero : aucune
- * hauteur imposée, aucun défilement interne — rien de commun avec les écrans glissants à hauteur
- * mesurée abandonnés en leur temps. Seuls le téléversement manuel et la console série restent des
- * fenêtres : ils se superposent à n'importe quelle étape.
+ * FLASH: flash.js, the low-level module exported by esp-web-tools (esptool-js Transport/ESPLoader),
+ * is driven directly. It is the engine of <esp-web-install-button>; only its dialog is replaced
+ * (light theme only, not styleable) by step 4, which follows the site theme and translations.
  *
- * FLASH : on pilote directement flash.js, le module bas niveau qu'exporte esp-web-tools
- * (Transport/ESPLoader d'esptool-js, cf. son code source -- exporté publiquement, pas un détail
- * interne détourné). C'est le MÊME moteur que le composant <esp-web-install-button>, qui l'utilise
- * en interne ; on ne réutilise juste pas SA fenêtre de progression (look non personnalisable,
- * toujours en thème clair) -- la nôtre (#flashDialog dans installer/index.html) reprend nos variables
- * CSS existantes, donc suit automatiquement le thème clair/sombre du site, et nos traductions.
+ * SERIAL CONSOLE (#logsOverlay): Web Serial only, no esp-web-tools. There is a single port, so the
+ * console and the flash cannot run together: startFlash() closes the console first (stopLogs()).
  *
- * CONSOLE SÉRIE (#logsOverlay) : elle ne doit rien à esp-web-tools. Web Serial seul suffit --
- * port.open({baudRate: 115200}), une boucle de lecture, et setSignals() pour le bouton de
- * réinitialisation. Le port étant unique, la console et le flash ne peuvent pas tourner ensemble :
- * startFlash() ferme la console d'abord (cf. stopLogs()).
+ * FIRMWARE VERSIONS: the last five published releases are copied onto the site at each deployment
+ * by tools/pages/mirror_releases.py (run by .github/workflows/pages.yml) and listed in
+ * manifests/index.json. They must be hosted here: release-assets.githubusercontent.com sends no
+ * CORS header, whatever the URL form. They are .zip archives, unpacked here by lireArchive(), the
+ * same function as the manual upload. Older releases are listed greyed out: manual upload only.
  *
- * VERSIONS DU FIRMWARE : le site porte les cinq dernières 3.x et la dernière 2.x, recopiées à
- * chaque déploiement par .github/workflows/pages.yml (cf. tools/pages/mirror_releases.py) et
- * décrites dans manifests/index.json. Il faut bien les héberger : les binaires ne peuvent pas
- * être tirés des releases depuis le navigateur, release-assets.githubusercontent.com n'envoyant
- * aucun en-tête CORS, quelle que soit la forme d'URL employée.
+ * DEVICE LANGUAGE: releases that publish a language descriptor (the "langues" block of
+ * index.json) get a selector. The factory image is then followed by a SECOND part, the filesystem
+ * image holding the chosen language, written at the spiffs offset over the empty one the merged
+ * image has just written: the order of the parts matters. The factory language (en, fr on the
+ * BOX) is in the application. Hidden without a descriptor and for the BOX.
  *
- * Ce sont des ARCHIVES .zip, déballées ici même par lireArchive() -- la fonction que le
- * téléversement manuel utilisait déjà. Les deux chemins se rejoignent donc sur leur dernière
- * ligne droite : un blob, un manifeste fabriqué en mémoire, flash(). Le site n'héberge ainsi que
- * 7,6 Mio par version au lieu de 31,6, sans rien coûter à l'utilisateur (le CDN de Pages gzippe
- * les .bin de toute façon : 4 128 768 o mesurés en 1 129 689 o sur le fil).
+ * The full erase before writing is requested by the last argument of flash(), not by the
+ * manifest's "new_install_prompt_erase", which only the default dialog reads.
  *
- * Les versions plus anciennes restent listées dans le sélecteur, grisées : elles s'installent par
- * le bouton de téléversement, pas en un clic.
- *
- * LANGUE DE L'APPAREIL : les releases qui publient un descriptif de langues (bloc "langues"
- * d'index.json, cf. mirror_releases.py) offrent un sélecteur. L'image factory est alors suivie
- * d'une SECONDE part : l'image du système de fichiers portant la langue choisie, écrite à
- * l'offset de la partition spiffs PAR-DESSUS celle, vide, que l'image fusionnée vient de poser
- * -- l'ordre des parts est porteur. La langue d'usine (en, fr sur BOX) est dans l'application.
- * Sans descriptif (anciennes versions) et pour les BOX, le sélecteur reste masqué.
- *
- * L'effacement complet avant écriture est demandé explicitement (dernier argument de flash(),
- * cf. startFlash()) plutôt que piloté par le champ "new_install_prompt_erase" du manifeste (celui-
- * ci n'est lu que par la boîte de dialogue PAR DÉFAUT qu'on n'utilise plus ici).
- *
- * La page reste elle-même traduisible (FR/EN/DE/ES). Le choix de la langue, le dictionnaire, la
- * bannière, le pied de page et le thème viennent de js/layout.js, commun à toutes les pages du
- * site ; ce fichier ne garde que ce qui lui est propre.
+ * Language choice, dictionary, banner, footer and theme come from js/layout.js, shared by all
+ * pages of the site.
  */
 'use strict';
 
-// Bundle local (./vendor/esp-flash.js) plutôt qu'un import direct depuis un CDN (unpkg?module,
-// puis esm.sh) : les deux ont chacun échoué différemment sur la même dépendance transitive
-// d'esptool-js (atob-lite) en conditions réelles -- l'un dès l'import ("does not provide an
-// export named 'default'"), l'autre en plein milieu d'un flash réel ("String contains an
-// invalid character" au décodage du stub uploadé sur la puce), alors que la connexion et la
-// détection de la puce avaient réussi. Ce bundle est construit par tools/esp-flash-bundle/ (vrai
-// `npm install` + esbuild, cf. son package.json) et publié par .github/workflows/pages.yml :
-// aucune résolution de dépendance à la volée au chargement de la page.
+// Local bundle rather than a CDN import: unpkg and esm.sh each broke on esptool-js's atob-lite
+// dependency, one at import time, the other in the middle of a real flash. Built by
+// tools/esp-flash-bundle/ and published by .github/workflows/pages.yml.
 import { flash } from './vendor/esp-flash.js';
 
 const SITE_ROOT = new URL('../', import.meta.url);
 
-// Catalogue unique : boîtiers vendus préconfigurés puis cartes génériques, dans le même écran.
-// `kind` ne sert qu'à les ranger dans deux grilles de présentation différente (photo pour les
-// boîtiers, libellé + description pour les cartes).
+// `kind` only picks the grid: picture for the boxes, label and description for the boards.
+// Box pictures are hosted on the site: from github.com they load visibly late.
 //
-// Les images des boîtiers sont hébergées localement (docs/img/*.webp, ~25 Ko chacune) plutôt que
-// sur github.com/user-attachments/... (~1,9 Mo en PNG plein format) : la latence de chargement
-// depuis un domaine tiers était visible et disgracieuse à l'arrivée sur cet écran.
-//
-// Les `id` des cartes génériques DOIVENT être les valeurs exactes de `matrix.env` dans build.yaml :
-// pages.yml nomme chaque manifeste généré d'après `frag['variant']`, lui-même égal à matrix.env --
-// un id qui diverge donne un manifeste introuvable (404 silencieux, vécu une fois : garder les
-// deux alignés). Ces manifestes proviennent de la DERNIÈRE RELEASE PUBLIÉE, pas du dernier push :
-// renommer un environnement de build ici et là-bas laisse le wizard en 404 jusqu'à la release
-// suivante.
-// cores/ramKB/nativeUsb/psram : caractéristiques silicium utilisées par coreReliability()
-// ci-dessous pour calculer la note affichée sur chaque carte. Absentes des boîtiers seuls
-// (matériel figé, rien à choisir).
-//   - ramKB est la RAM INTERNE, jamais la PSRAM externe (portée par le champ `psram` séparément).
-//   - nativeUsb/psram reflètent CE PROJET précisément, pas la puce en général : psram vient de
-//     `-D BOARD_HAS_PSRAM`, posé UNIQUEMENT sur [env:esp32wrover] dans platformio.ini -- le S3 a
-//     un connecteur USB natif (ARDUINO_USB_CDC_ON_BOOT=1) mais son env ne déclare pas cette
-//     macro, donc pas de bonus PSRAM même si le module physique en embarque parfois. nativeUsb
-//     pour le C3 est FAUX ici : `board = esp32-c3-devkitm-1` est la variante à pont CP2102N (le
-//     "M" du nom), pas la esp32-c3-devkitc-1 qui expose l'USB natif de la puce directement.
+// Each `id` must match matrix.env in build.yaml and the PUCES keys of
+// tools/pages/mirror_releases.py: index.json lists each version's archives under these ids.
+// cores/ramKB/nativeUsb/psram feed coreReliability() (boards only):
+//   - ramKB is INTERNAL RAM, never the external PSRAM (the `psram` field);
+//   - nativeUsb/psram describe THIS project's builds, not the chip: psram comes from
+//     -D BOARD_HAS_PSRAM, set only on [env:esp32wrover]; the C3 build uses esp32-c3-devkitm-1,
+//     the variant with a CP2102N bridge, hence nativeUsb false.
 const HARDWARE = [
     { kind: 'box', id: 'box_wifi', titleKey: 'installer_box_wifi_title', image: new URL('img/box-wifi.webp', SITE_ROOT).href, alt: 'ESPSomfy-RTS BOX-Wifi' },
     { kind: 'box', id: 'box_eth', titleKey: 'installer_box_eth_title', image: new URL('img/box-eth.webp', SITE_ROOT).href, alt: 'ESPSomfy-RTS BOX-Wifi & Ethernet' },
@@ -110,28 +67,16 @@ const HARDWARE = [
     { kind: 'diy', id: 'esp32c6', label: 'ESP32-C6', cores: 1, ramKB: 512, nativeUsb: true, psram: false },
 ];
 
-// Note de fiabilité réseau /5, CALCULÉE plutôt que déclarée à la main pour chaque carte, à partir
-// de QUATRE caractéristiques :
-//   - cœurs (2 pts) : la pile réseau (async_tcp) est épinglée sur un cœur dédié côté ESP32
-//     double-cœur (cf. data-dev/js et le commentaire de platformio.ini sur
-//     CONFIG_ARDUINO_RUNNING_CORE) ; sur un mono-cœur (C3, S2), elle cohabite avec la boucle
-//     applicative sur le même cœur, ce qui l'a déjà rendue plus sensible à la charge lors des
-//     essais de stabilité du projet.
-//   - RAM interne (2 pts) : marge avant fragmentation du tas sous plusieurs clients web/WebSocket
-//     (cf. le chantier "capacité multi-clients").
-//   - USB natif (1 pt) : évite le pilote CP2102/CH340 -- la cause la plus fréquente du "aucun
-//     port dans la liste" pointée par #noPortHint sur cette même page. N'AFFECTE PAS la
-//     stabilité réseau, seulement le confort d'installation.
-//   - PSRAM (1 pt) : mémoire supplémentaire bien réelle sur le Wrover, mais que CE firmware
-//     n'alloue nulle part (psramFound() n'y sert qu'à choisir un suffixe d'OTA, cf.
-//     ConfigSettings::begin()) -- elle compte comme un atout matériel neutre, pas comme un gain
-//     de stabilité démontré.
-// Cœurs+RAM seuls plafonnent à 4/5 : un double-cœur "nu" (ESP32 classique) atterrit donc en
-// "Fonctionnel" (4/5) et non "Recommandé" (5/5, réservé aux cartes qui ajoutent l'USB natif ou la
-// PSRAM) -- c'est le point d'ancrage qui a changé avec l'ajout de ces deux derniers critères, pas
-// une dégradation de sa fiabilité réseau réelle : ESP32 et ESP32-S3 partagent le même score
-// cœurs+RAM, seul le bonus les sépare désormais. Math.min() n'est qu'un filet de sécurité : aucune
-// carte du catalogue actuel ne cumule cœurs+RAM au maximum ET les deux bonus à la fois.
+// Network reliability score out of 5, computed from four traits:
+//   - cores (2 pts): on dual-core chips async_tcp runs on core 0 and loopTask on core 1
+//     (CONFIG_ASYNC_TCP_RUNNING_CORE in platformio.ini); single-core chips share one core;
+//   - internal RAM (2 pts): heap margin with several web/WebSocket clients;
+//   - native USB (1 pt): no CP2102/CH340 driver, the usual cause of #noPortHint. Install comfort
+//     only, not network stability;
+//   - PSRAM (1 pt): the firmware does not allocate in it (psramFound() only picks the OTA image
+//     and reserves GPIO16/17), so it counts as a neutral hardware asset.
+// Cores and RAM alone cap at 4/5: a plain ESP32 is "mid", 5/5 needs native USB or PSRAM on top.
+// Math.min() is only a guard: no board in the list reaches 6.
 function coreReliability(item) {
     const coreScore = item.cores >= 2 ? 2 : 0;
     const ramScore = item.ramKB >= 512 ? 2 : item.ramKB >= 400 ? 1 : 0;
@@ -141,8 +86,8 @@ function coreReliability(item) {
     return { score, tier };
 }
 
-// Catalogue des versions recopiées sur le site, écrit au déploiement par
-// tools/pages/mirror_releases.py : { puces, versions[{tag, cartes{id: chemin .zip}}], manuelles[] }.
+// Written at deployment by tools/pages/mirror_releases.py:
+// { puces, versions[{tag, cartes{id: .zip path}, langues?}], manuelles[] }.
 const INDEX_PATH = new URL('manifests/index.json', SITE_ROOT);
 
 let t = {};
@@ -152,11 +97,10 @@ let catalogue = null;
 
 const $ = (id) => document.getElementById(id);
 
-/* ------------------------------------------------------------------ Traductions */
+/* ------------------------------------------------------------------ Translations */
 
-// Tout le mécanisme (langue retenue, chargement, traduction des [data-i18n]) vit dans
-// js/layout.js. Ne reste ici que la conséquence propre à cette page : garder une copie du
-// dictionnaire pour les textes construits en JavaScript.
+// Translation lives in js/layout.js; this page only keeps a copy of the dictionary for the
+// texts it builds in JavaScript.
 function onTranslationsChanged() {
     t = SiteLayout.dict;
     updateRatingLabels();
@@ -164,8 +108,8 @@ function onTranslationsChanged() {
 
 document.addEventListener('i18n:changed', onTranslationsChanged);
 
-// t[key] avec substitution de {token} -> value ; repli sur la clé elle-même si absente (ne
-// devrait pas arriver, les 4 langues sont tenues alignées, cf. version_docs.py --check).
+// t[key] with {token} -> value substitution; falls back to the key itself (all dictionaries
+// share one key set, checked by version_docs.py --check).
 function tr(key, tokens) {
     let s = t[key] !== undefined ? t[key] : key;
     if (tokens) {
@@ -174,12 +118,11 @@ function tr(key, tokens) {
     return s;
 }
 
-/* ------------------------------------------------------------------ Navigation de l'assistant */
+/* ------------------------------------------------------------------ Wizard navigation */
 
 const STEP_IDS = ['step1', 'step2', 'step3', 'step4', 'step5'];
 let currentStep = 1;
-// Étape à retrouver quand le flash échoue (3 depuis l'assistant, 1 depuis le téléversement
-// manuel) ; un flash réussi ramène toujours à l'étape 1.
+// Step to return to when the flash fails: 3 from the wizard, 1 from the manual upload.
 let stepBeforeFlash = 1;
 let flashOk = false;
 
@@ -194,15 +137,14 @@ function goStep(n) {
     window.scrollTo({ top: 0 });
 }
 
-/* ------------------------------------------------------------------ État de la connexion */
+/* ------------------------------------------------------------------ Connection state */
 
 function isCompatible() {
     return 'serial' in navigator && window.isSecureContext;
 }
 
-// Titre et texte de l'étape 1 changent de clé de traduction plutôt que d'être dupliqués dans
-// deux blocs : SiteLayout.apply() relit l'attribut et repose le texte, dans la langue courante,
-// sans que ce fichier n'ait à connaître un seul libellé.
+// Step 1 title and text switch their data-i18n key; SiteLayout.apply() then sets the text in the
+// current language.
 function setConnected(connecte) {
     $('connBadge').hidden = !connecte;
     $('btnConnect').hidden = connecte;
@@ -220,9 +162,8 @@ async function connect() {
     try {
         port = await navigator.serial.requestPort();
     } catch (err) {
-        // NotFoundError couvre DEUX cas que le navigateur ne distingue pas : la fenêtre fermée
-        // sans rien choisir, et la fenêtre ouverte sur une liste vide. D'où un message qui répond
-        // au second sans contredire le premier.
+        // NotFoundError covers both a picker closed without a choice and a picker with an empty
+        // list: the browser does not tell them apart, so the hint answers the second.
         $('noPortHint').hidden = false;
         return;
     }
@@ -231,15 +172,13 @@ async function connect() {
     goStep(2);
 }
 
-// forget() rend l'autorisation accordée au site, pas seulement le port : sans lui, le sélecteur
-// natif proposerait l'appareil comme déjà autorisé au prochain clic. Il n'existe que depuis
-// Chrome 103, d'où l'appel protégé -- son absence n'empêche rien, elle laisse juste
-// l'autorisation en place.
+// forget() revokes the site's permission, otherwise the native picker would offer the device as
+// already allowed. It only exists since Chrome 103: without it the permission simply stays.
 async function disconnect() {
     await stopLogs();
     closeLogs();
     if (port && port.forget) {
-        try { await port.forget(); } catch (err) { /* sans effet sur la suite */ }
+        try { await port.forget(); } catch (err) { /* nothing depends on it */ }
     }
     port = null;
     selected = null;
@@ -248,11 +187,9 @@ async function disconnect() {
     goStep(1);
 }
 
-/* ------------------------------------------------------------------ Étape du matériel */
+/* ------------------------------------------------------------------ Hardware step */
 
-// Onglets du tableau de bord du firmware (cf. data-dev/js/40-general.js, switchMobileTab) : la
-// classe .active sur le bouton commande à la fois sa couleur et la position du soulignement, ce
-// dernier par un sélecteur :has() en CSS -- rien à piloter ici que l'état.
+// Only the .active class is set here: the CSS styles the selected tab from it.
 function initTabs(idFenetre) {
     const fenetre = $(idFenetre);
     fenetre.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -260,8 +197,7 @@ function initTabs(idFenetre) {
     });
 }
 
-// Séparé du branchement : la reconnaissance du nom de fichier s'en sert aussi pour amener
-// l'utilisateur sur l'onglet qui décrit le fichier qu'il vient de choisir.
+// Also called by onManualFile() to show the tab that describes the chosen file.
 function activerOnglet(btn) {
     const fenetre = btn.closest('.tab-scope');
     const change = !btn.classList.contains('active');
@@ -271,14 +207,13 @@ function activerOnglet(btn) {
     fenetre.querySelectorAll('.hw-panel').forEach((p) => {
         p.classList.toggle('is-active', p.id === btn.dataset.panel);
     });
-    // Le matériel retenu vit dans l'onglet qu'on vient de quitter, et il n'y est plus visible :
-    // le laisser en place afficherait une version choisie pour une carte qu'on ne voit pas, et
-    // « Installer » écrirait cette image-là. On repart donc du choix du matériel.
+    // The selected board sits in the tab just left and is no longer visible: keeping it would let
+    // Install write an image for a board the user cannot see.
     if (change && fenetre.closest('#step2')) oublierMateriel();
 }
 
-// État « rien de choisi » de l'étape du matériel : aucune carte marquée, pas de version, et les
-// boutons de progression inertes. Sert à la connexion comme au changement d'onglet.
+// Nothing selected: no card marked, no version, buttons disabled. Used on connect and on tab
+// change.
 function oublierMateriel() {
     selected = null;
     document.querySelectorAll('#step2 .box-card, #step2 .hw-card').forEach((el) => {
@@ -318,9 +253,8 @@ function renderHardware() {
         } else {
             card.className = 'hw-card';
             const { score, tier } = coreReliability(item);
-            // Étoiles pleines/vides posées ici (fixes) ; le libellé accessible et la ligne de
-            // caractéristiques sont remplis à part par updateRatingLabels() -- les deux
-            // interpolent des valeurs, ce que le mécanisme data-i18n du site ne fait pas.
+            // Stars are fixed here; the accessible label and the traits line are filled by
+            // updateRatingLabels(), since data-i18n does not interpolate tokens.
             const stars = Array.from({ length: 5 }, (_, i) =>
                 `<svg width="13" height="13"${i >= score ? ' class="is-empty"' : ''}><use href="#svg-star"/></svg>`
             ).join('');
@@ -336,8 +270,7 @@ function renderHardware() {
     updateRatingLabels();
 }
 
-// Ligne de caractéristiques de chaque carte, dérivée des mêmes champs que la note : rien à
-// déclarer carte par carte, et rien à traduire de plus que les cinq fragments.
+// Traits line of each board, derived from the same fields as the score.
 function hwTraits(item) {
     const parts = [
         tr(item.cores >= 2 ? 'installer_trait_dual' : 'installer_trait_single'),
@@ -348,10 +281,8 @@ function hwTraits(item) {
     return parts.join(' · ');
 }
 
-// title/aria-label de chaque note et ligne de caractéristiques : reconstruits ici (et non en
-// data-i18n, qui ne fait aucune interpolation de token). Appelée au premier rendu ET à chaque
-// changement de langue (cf. onTranslationsChanged) puisque renderHardware() ne tourne qu'une
-// fois.
+// Called on first render AND on every language change (onTranslationsChanged): renderHardware()
+// runs only once.
 function updateRatingLabels() {
     document.querySelectorAll('.hw-card').forEach((card) => {
         const item = HARDWARE.find((h) => h.id === card.dataset.id);
@@ -365,8 +296,8 @@ function updateRatingLabels() {
     });
 }
 
-// Choisir ne lance plus rien : la sélection est un état visible, et c'est le bouton du pied de la
-// fenêtre qui déclenche. Sans quoi il n'y aurait aucun moment pour choisir une version.
+// Selecting does not start anything: the footer button moves on, which leaves room to pick a
+// version.
 async function selectHardware(item) {
     selected = item;
 
@@ -375,20 +306,17 @@ async function selectHardware(item) {
     });
     $('btnToVersion').disabled = false;
 
-    // Note bouton-poussoir : uniquement pertinente pour le boîtier Wi-fi & Ethernet (le Wi-fi
-    // seul n'a pas ce mode d'entrée en flash manuel).
+    // Push-button notice: only the Wi-Fi & Ethernet box needs the button to enter flash mode.
     $('boxEthBootNotice').hidden = item.id !== 'box_eth';
 
-    // C'est buildVersionSelect() qui décide si le bouton s'active : une carte peut très bien
-    // n'avoir aucune version en ligne.
+    // buildVersionSelect() enables Install: a board may have no version online.
     await buildVersionSelect();
 }
 
 /* ------------------------------------------------------------------ Version */
 
-// Le catalogue ne change qu'au déploiement, mais il n'est pas versionné dans l'URL comme le sont
-// le CSS et le JS (cf. version_docs.py) : `no-cache` impose une revalidation, donc un 304 la
-// plupart du temps et la liste à jour dès la release suivante.
+// index.json has no ?v= in its URL like the CSS and JS (version_docs.py): `no-cache` forces a
+// revalidation, usually a 304, so a new release shows up at once.
 async function chargerCatalogue() {
     if (catalogue) return catalogue;
     const res = await fetch(INDEX_PATH, { cache: 'no-cache' });
@@ -397,11 +325,10 @@ async function chargerCatalogue() {
     return catalogue;
 }
 
-// Trois sortes d'entrées, dans cet ordre : les versions installables d'un clic pour CETTE carte ;
-// celles qui sont bien sur le site mais ne proposent pas cette carte-là (les 2.x n'ont pas de
-// boîtiers, et leur ESP32-S3 se décline en deux tailles de flash qu'on ne devine pas) ; puis
-// toutes les autres releases du dépôt. Les deux dernières sortes sont grisées et renvoient au
-// téléversement : elles existent, elles s'installent, mais pas en un clic.
+// Three kinds of entries, in this order: versions installable in one click for THIS board;
+// versions on the site without this board (2.x has no box, and its ESP32-S3 comes in two flash
+// sizes that cannot be told apart); then the other releases. The last two are greyed out: manual
+// upload only.
 async function buildVersionSelect() {
     const sel = $('fwVersion');
     const attente = document.createElement('option');
@@ -450,15 +377,14 @@ async function buildVersionSelect() {
         options.unshift(aucune);
     }
     sel.replaceChildren(...options);
-    // Une liste dont toutes les entrées sont grisées n'a rien à offrir : elle reste inerte.
+    // All entries greyed out: the list stays disabled.
     sel.disabled = !installables;
     $('startFlashBtn').disabled = !installables;
     majPreReleaseNotice();
     majLangSelect();
 }
 
-// Une pré-version se choisit sciemment. Le libellé la signale déjà, mais il disparaît dès que la
-// liste se referme : l'avertissement, lui, reste sous les yeux jusqu'au clic sur « Installer ».
+// The pre-release label disappears once the list closes; the notice stays until Install.
 function majPreReleaseNotice() {
     const choix = $('fwVersion').selectedOptions[0];
     $('preReleaseNotice').hidden = !(choix && choix.dataset.pre === '1');
@@ -470,8 +396,8 @@ function versionCourante() {
     return catalogue.versions.find((v) => v.tag === choix.dataset.tag) || null;
 }
 
-// Jusqu'à la génération 5 de la table, le C6 avait la sienne (8 Mo) : ses versions de cette époque
-// publient encore une variante « c6 », les suivantes partagent celle des autres cartes.
+// Up to partition table generation 5 the C6 had its own 8 MB table: its releases from then still
+// publish a "c6" variant; later ones share the "4mb" one.
 function varianteFs(langues) {
     if (!selected || selected.kind === 'box') return null;
     return selected.id === 'esp32c6' && langues && langues.offsets && langues.offsets.c6 ? 'c6' : '4mb';
@@ -508,21 +434,18 @@ function majLangSelect() {
     champ.hidden = false;
 }
 
-/* ------------------------------------------------------------------ Téléversement manuel */
+/* ------------------------------------------------------------------ Manual upload */
 
-/* UNIQUEMENT des images complètes. Elles s'écrivent à l'adresse 0 et réécrivent la table de
- * partitions au passage : elles sont donc justes quoi qu'il y ait déjà sur la puce. Une
- * installation partielle devrait connaître les offsets de la table DÉJÀ EN PLACE, et ceux-ci
- * diffèrent d'une génération à l'autre -- LittleFS à 0x290000 sur la v2 amont, spiffs à 0x370000
- * sur la v3, et le garde-fou check_partition_layout.py en mentionne encore une autre. Les lire
- * sur la puce demanderait ESPLoader, que le paquet embarqué n'exporte pas.
+/* Full images ONLY. They are written at address 0 and bring their own partition table, so they
+ * are right whatever is on the chip. A partial install would need the offsets of the table
+ * ALREADY ON the chip, which differ between generations (tools/check_partition_layout.py), and
+ * reading them would need ESPLoader, which the bundle does not export.
  *
- * Le nom du fichier porte la puce visée, sur trois conventions différentes :
+ * The file name gives the target chip, in three conventions:
  *   v3            ESPSomfyRTS_<ver>_factory_esp32s3.zip, ..._factory_esp32_BOX_wifi.zip
  *   v2 (2.5.x)    SomfyController.onboard.esp32s3_4mb.bin.zip
  *   v2 (<= 2.4.7) SomfyController.onboard.esp32s3.bin.zip
- * D'où une reconnaissance par motifs, du plus spécifique au plus général : "esp32" est un préfixe
- * de tous les autres, il doit donc passer en dernier. */
+ * "esp32" is a prefix of all the others, so it must come last. */
 const FAMILLES = [
     [/esp32-?s3/i, 'ESP32-S3'],
     [/esp32-?s2/i, 'ESP32-S2'],
@@ -531,11 +454,8 @@ const FAMILLES = [
 ];
 
 let manualBlob = null;
-// Modèle de puce déduit du NOM du fichier, seule source disponible : rien dans une image fusionnée
-// ne dit à quelle puce elle est destinée, et la lire sur l'appareil demanderait ESPLoader, que le
-// paquet embarqué n'exporte pas. Le nom d'origine des releases le porte toujours -- d'où le refus
-// net quand il a été renommé, plutôt qu'une liste déroulante que l'utilisateur devrait remplir
-// alors qu'il vient déjà de choisir son fichier.
+// Chip family from the file NAME, the only source: a merged image does not say which chip it is
+// for. A renamed file is refused rather than asking the user to pick the chip.
 let manualChip = null;
 
 function familleDepuisNom(nom) {
@@ -551,10 +471,9 @@ function manualErreur(message) {
     el.hidden = !message;
 }
 
-// Lecture d'archive maison plutôt qu'une bibliothèque : il n'y a qu'une entrée à extraire, et
-// DecompressionStream fait tout le travail de décompression. On passe par le RÉPERTOIRE CENTRAL
-// (en fin de fichier) et non par l'en-tête local : c'est la seule source qui porte toujours la
-// taille compressée, un zip écrit en flux la laissant à zéro en tête.
+// Hand-written zip reader: one entry to extract, and DecompressionStream does the inflating.
+// Reads the CENTRAL directory, not the local header: a streamed zip leaves the compressed size
+// at zero in the local header.
 async function lireArchive(fichier) {
     const buf = new Uint8Array(await fichier.arrayBuffer());
     const dv = new DataView(buf.buffer);
@@ -580,8 +499,8 @@ async function lireArchive(fichier) {
         p += 46 + lNom + lExtra + lComm;
         if (!nom.toLowerCase().endsWith('.bin')) continue;
 
-        // Les longueurs nom/extra de l'en-tête LOCAL peuvent différer de celles du répertoire
-        // central : c'est lui qui donne le vrai début des données.
+        // The LOCAL header's name/extra lengths may differ from the central directory's: they
+        // give the real start of the data.
         const lNom2 = dv.getUint16(debutLocal + 26, true);
         const lExtra2 = dv.getUint16(debutLocal + 28, true);
         const debut = debutLocal + 30 + lNom2 + lExtra2;
@@ -616,8 +535,7 @@ async function onManualFile() {
         return;
     }
 
-    // Le nom dit de quelle génération vient l'image : on ouvre l'onglet qui la décrit, pour que
-    // la légende sous les yeux soit celle du fichier retenu.
+    // Show the tab that describes the file's naming convention.
     const nomBas = fichier.name.toLowerCase();
     if (nomBas.includes('onboard')) activerOnglet($('tabV2'));
     else if (nomBas.includes('factory')) activerOnglet($('tabV3'));
@@ -640,12 +558,10 @@ async function onManualFile() {
     $('manualFlashBtn').disabled = false;
 }
 
-// flash.js sait résoudre un manifeste en blob: (il le teste explicitement avant de le résoudre
-// contre location), et une URL blob: passée en `path` se résout en elle-même : le fichier local
-// se donne donc à la bibliothèque sans rien changer au paquet embarqué.
-// Le manifeste n'annonce QU'UNE famille de puce, celle choisie dans la fenêtre : si la puce
-// détectée ne correspond pas, flash.js abandonne sur "not_supported" avant la moindre écriture.
-// C'est tout ce qui sépare l'utilisateur d'une image de C3 écrite sur un ESP32.
+// flash.js accepts a blob: manifest URL, and a blob: URL in `path` resolves to itself, so the
+// local file goes through the bundle unchanged.
+// The manifest names only the chip family read from the file name: if the detected chip differs,
+// flash.js stops on "not_supported" before writing anything.
 async function startManualFlash() {
     if (!isCompatible() || !port || !manualBlob || !manualChip) return;
 
@@ -661,7 +577,7 @@ async function startManualFlash() {
     };
 
     if (port.readable || port.writable) {
-        try { await port.close(); } catch (err) { /* au pire flash() échouera proprement */ }
+        try { await port.close(); } catch (err) { /* flash() then fails cleanly */ }
     }
 
     openFlashDialog();
@@ -681,12 +597,10 @@ function closeManualOverlay() {
     $('manualOverlay').hidden = true;
 }
 
-/* ------------------------------------------------------------------ Fenêtre de flash maison */
+/* ------------------------------------------------------------------ Flash step */
 
-// Même spinner que ui.waitMessage() côté appareil (data-dev/js/30-ui-binder.js, .wait-spinner
-// dans overlays.css) : deux cercles dans un viewBox de 50, l'anneau de fond puis l'arc animé.
-// Et mêmes icônes svg-warning/svg-error/svg-success que ui.serviceError() (symboles définis en
-// bas de installer/index.html), plutôt que des emoji.
+// Same spinner markup as ui.waitMessage() in the device UI (data-dev/js/30-ui-binder.js). The
+// svg-* icons are defined at the end of installer/index.html.
 const WAIT_SPINNER = '<svg class="wait-spinner" viewBox="25 25 50 50">'
     + '<circle class="wait-spinner-track" cx="50" cy="50" r="20" fill="none" stroke-width="3"/>'
     + '<circle class="wait-spinner-arc" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10"/>'
@@ -698,11 +612,8 @@ const flashIcons = {
     error: '<svg class="flash-dialog-svg-icon"><use href="#svg-error"/></svg>',
 };
 
-// 'busy' et 'progress' partagent la même icône (WAIT_SPINNER) : pendant l'écriture, onFlashEvent
-// appelle setFlashDialog() à chaque pourcentage reçu (potentiellement plusieurs fois par
-// seconde). Sans ce garde-fou, innerHTML est réécrit à chaque appel -> le spinner repart de zéro
-// avant même d'avoir complété un tour, l'animation paraît saccadée. On ne touche à l'icône que
-// lorsque sa catégorie change réellement.
+// setFlashDialog() runs on every percentage while writing: rewriting the icon each time would
+// restart the spinner before it completes a turn. The icon only changes with its category.
 const ICON_CATEGORY = { busy: 'spinner', progress: 'spinner', success: 'success', error: 'error' };
 let lastIconCategory = null;
 
@@ -745,7 +656,7 @@ function setFlashDialog(kind, title, message, pct) {
 
 function openFlashDialog() {
     flashOk = false;
-    // Mémorisée une seule fois : openFlashDialog() peut être rappelée pendant l'étape 4 même.
+    // Not overwritten if step 4 is already shown, so the step to return to is kept.
     if (currentStep !== 4) stepBeforeFlash = currentStep;
     flashLogLines = [];
     $('flashLogContent').textContent = '';
@@ -755,8 +666,8 @@ function openFlashDialog() {
     setFlashDialog('busy', tr('installer_flash_state_initializing'), '');
 }
 
-// « Fermer » après un échec : retour là d'où le flash est parti (étape 3, ou étape 1 pour un
-// téléversement manuel). Après un succès on est déjà passé à l'étape 5.
+// Close after a failure goes back to where the flash started; after a success step 5 is
+// already shown.
 function closeFlashDialog() {
     goStep(flashOk ? 1 : stepBeforeFlash);
 }
@@ -778,10 +689,8 @@ function download(name, text) {
     URL.revokeObjectURL(url);
 }
 
-// Traduit chaque évènement de flash.js (cf. son code source, réexporté par esp-web-tools) en
-// mise à jour de notre fenêtre. Toujours défensif sur les champs (`details` diffère selon
-// `state`) : un champ absent/inattendu retombe sur le message brut de la bibliothèque plutôt que
-// de planter l'affichage.
+// Maps each flash.js event to the step 4 display. `details` differs with `state`: a missing or
+// unexpected field falls back to the library's raw message.
 function onFlashEvent(ev) {
     const chip = ev.chipFamily || '';
     switch (ev.state) {
@@ -822,17 +731,15 @@ function onFlashEvent(ev) {
     }
 }
 
-// Même dernière ligne droite que le téléversement manuel : une archive, déballée dans le
-// navigateur, donnée à flash.js par un manifeste fabriqué en mémoire. Le site n'héberge donc que
-// des .zip -- quatre fois moins d'octets que les images extraites, pour un volume transféré
-// identique, le CDN de Pages gzippant de toute façon les .bin.
+// Same path as the manual upload: an archive unpacked in the browser and handed to flash.js
+// through an in-memory manifest.
 async function startFlash() {
     const choix = $('fwVersion').selectedOptions[0];
     const zipUrl = choix ? choix.value : '';
     const puce = choix ? choix.dataset.puce : '';
     if (!isCompatible() || !port || !zipUrl || !puce) return;
 
-    // La console série tient le port ouvert : flash.js ne pourrait pas l'ouvrir.
+    // The serial console keeps the port open: flash.js could not open it.
     await stopLogs();
     closeLogs();
 
@@ -844,8 +751,7 @@ async function startFlash() {
     const langues = codeLang && version ? version.langues : null;
     const variante = varianteFs(version && version.langues);
 
-    // Récupéré et déballé AVANT de toucher au port : inutile d'aller plus loin, et surtout de
-    // lancer un effacement, si l'image n'est même pas récupérable.
+    // Fetched and unpacked BEFORE touching the port: no erase if the image cannot be retrieved.
     let image;
     let imageFs = null;
     try {
@@ -862,14 +768,11 @@ async function startFlash() {
         return;
     }
 
-    // PAS de port.open() ici : flash.js l'ouvre lui-même en interne (esploader.main() ->
-    // detectChip() -> connect()). Vérifié en conditions réelles : un port.open() explicite avant
-    // flash() fait échouer cette ouverture interne avec "DOMException: Port is already open"
-    // (webserial.js), pas la connexion au ROM bootloader elle-même.
-    // Filet de sécurité : si le port est resté ouvert (console série mal refermée, tentative
-    // précédente interrompue par une erreur), le refermer avant de relancer flash() dessus.
+    // NO port.open() here: flash.js opens the port itself (esploader.main() -> detectChip() ->
+    // connect()), and an explicit open before flash() makes that fail with "Port is already
+    // open". A port left open (console, interrupted attempt) is closed first.
     if (port.readable || port.writable) {
-        try { await port.close(); } catch (err) { /* ignoré : au pire flash() échouera proprement */ }
+        try { await port.close(); } catch (err) { /* flash() then fails cleanly */ }
     }
 
     const url = URL.createObjectURL(image);
@@ -881,8 +784,7 @@ async function startFlash() {
         version: choix.dataset.tag || '',
         builds: [{ chipFamily: puce, parts }],
     };
-    // eraseFirst=true : effacement complet systématique (cf. commentaire d'en-tête, remplace le
-    // "new_install_prompt_erase" du manifeste que seule la boîte de dialogue par défaut lisait).
+    // Last argument true: full erase before writing.
     try {
         await flash(onFlashEvent, port, url, manifest, true);
     } finally {
@@ -891,19 +793,16 @@ async function startFlash() {
     }
 }
 
-/* ------------------------------------------------------------------ Console série */
+/* ------------------------------------------------------------------ Serial console */
 
-// Aucune dépendance à esp-web-tools ici : Web Serial suffit. `reading` est la promesse de la
-// boucle de lecture -- stopLogs() l'attend pour être sûr que le port est bien libéré avant qu'un
-// flash ne le réclame.
+// Web Serial only. stopLogs() awaits `logsPipe` so the port is really released before a flash
+// claims it.
 let logsReader = null;
 let logsPipe = null;
 let logsLines = [];
-// Le flux série arrive par paquets USB, pas par lignes : une ligne peut être coupée en deux
-// paquets, et un paquet peut en contenir plusieurs. Ces deux variables portent la ligne en cours
-// d'accumulation et l'heure à laquelle son PREMIER caractère est arrivé -- horodater à la fin
-// daterait une ligne longue de l'instant où l'appareil a fini de l'écrire, pas de celui où il a
-// commencé.
+// Serial data arrives in USB packets, not lines: a line may span two packets and a packet may
+// hold several lines. These hold the pending line and the time of its FIRST character, so a long
+// line is stamped when the device started writing it.
 let logsPartial = '';
 let logsStamp = '';
 const LOGS_BAUD = 115200;
@@ -912,8 +811,8 @@ function setLogsText(text) {
     $('logsContent').textContent = text;
 }
 
-// [HH:MM:SS] à l'heure locale du navigateur, comme le fait web.esphome.io. Surtout pas l'heure de
-// l'appareil : il n'en a pas au démarrage, et c'est justement ce qu'on lit dans ces journaux.
+// [HH:MM:SS] in the browser's local time: the device has no clock at boot, which is what these
+// logs show.
 function horodatage() {
     const d = new Date();
     const deuxChiffres = (n) => String(n).padStart(2, '0');
@@ -924,9 +823,9 @@ function appendLogs(chunk) {
     if (logsLines.length === 0 && !logsPartial) setLogsText('');
     if (!logsStamp) logsStamp = horodatage();
 
-    // \r\n comme \n : l'ESP32 termine ses lignes des deux façons selon la bibliothèque qui écrit.
+    // The ESP32 ends lines with either \r\n or \n, depending on the library writing.
     const morceaux = (logsPartial + chunk).split(/\r?\n/);
-    // Le dernier morceau n'est pas terminé par un saut de ligne : il reste en attente.
+    // The last piece has no line end yet: it stays pending.
     logsPartial = morceaux.pop();
     for (const ligne of morceaux) {
         logsLines.push(`${logsStamp} ${ligne}`);
@@ -938,11 +837,10 @@ function appendLogs(chunk) {
 
 function renderLogs() {
     const el = $('logsContent');
-    // Collé en bas TANT QUE l'utilisateur y est déjà : s'il a remonté pour lire, on ne lui
-    // arrache pas sa position à chaque ligne reçue.
+    // Stick to the bottom only if the user is already there: do not steal their scroll position.
     const stick = el.scrollTop + el.clientHeight >= el.scrollHeight - 4;
-    // La ligne en cours est affichée avec son horodatage sans attendre son saut de ligne, sinon
-    // une trace qui s'écrit lentement resterait invisible jusqu'à sa dernière lettre.
+    // The pending line is shown with its timestamp before its line end, or slow output would stay
+    // invisible until its last character.
     const attente = logsPartial ? `${logsLines.length ? '\n' : ''}${logsStamp} ${logsPartial}` : '';
     el.textContent = logsLines.join('\n') + attente;
     if (stick) el.scrollTop = el.scrollHeight;
@@ -967,13 +865,12 @@ async function openLogs() {
     readLogs();
 }
 
-// Boucle de lecture. TextDecoderStream plutôt qu'un TextDecoder manuel : il recolle les
-// caractères multi-octets coupés entre deux paquets USB, ce qu'une conversion paquet par paquet
-// casserait (accents tronqués en plein milieu d'une ligne).
+// TextDecoderStream rather than decoding packet by packet: it rejoins multi-byte characters split
+// across two USB packets.
 async function readLogs() {
     const decoder = new TextDecoderStream();
-    // La promesse est retenue : elle ne se règle qu'une fois le tuyau défait, et stopLogs()
-    // doit l'attendre avant de fermer le port.
+    // Kept: it settles only once the pipe is torn down, and stopLogs() must await it before
+    // closing the port.
     logsPipe = port.readable.pipeTo(decoder.writable).catch(() => {});
     logsReader = decoder.readable.getReader();
     $('logsDot').classList.add('is-live');
@@ -992,16 +889,16 @@ async function readLogs() {
 
 async function stopLogs() {
     if (logsReader) {
-        try { await logsReader.cancel(); } catch (err) { /* déjà fermé */ }
-        try { logsReader.releaseLock(); } catch (err) { /* idem */ }
+        try { await logsReader.cancel(); } catch (err) { /* already closed */ }
+        try { logsReader.releaseLock(); } catch (err) { /* already released */ }
         logsReader = null;
     }
     if (logsPipe) {
-        try { await logsPipe; } catch (err) { /* le tuyau signale l'annulation : attendu */ }
+        try { await logsPipe; } catch (err) { /* the pipe reports the cancel: expected */ }
         logsPipe = null;
     }
     if (port && (port.readable || port.writable)) {
-        try { await port.close(); } catch (err) { /* au pire le prochain open() échouera */ }
+        try { await port.close(); } catch (err) { /* the next open() then fails */ }
     }
     $('logsDot').classList.remove('is-live');
 }
@@ -1010,10 +907,9 @@ function closeLogs() {
     $('logsOverlay').hidden = true;
 }
 
-// Réinitialisation matérielle, exactement comme esptool : sur le montage d'auto-reset des cartes
-// ESP32, RTS pilote EN (la broche de reset) et DTR pilote IO0. RTS affirmé met EN à la masse,
-// donc l'appareil redémarre ; DTR laissé au repos garde IO0 haut, donc un démarrage normal et non
-// une entrée en bootloader.
+// Hardware reset as esptool does it: on the ESP32 auto-reset circuit RTS drives EN and DTR drives
+// IO0. RTS asserted pulls EN low and resets the chip; DTR released keeps IO0 high, so it boots
+// normally instead of entering the bootloader.
 async function resetDevice() {
     if (!port || !port.readable) return;
     try {
@@ -1070,21 +966,17 @@ async function init() {
     $('logsStop').addEventListener('click', stopLogs);
     $('logsClear').addEventListener('click', clearLogs);
     $('logsReset').addEventListener('click', resetDevice);
-    // La ligne en cours part avec le reste : télécharger pendant qu'une trace s'écrit ne doit pas
-    // la faire disparaître du fichier.
+    // Include the pending line in the download.
     $('logsDownload').addEventListener('click', () => {
         const tout = logsPartial ? logsLines.concat(`${logsStamp} ${logsPartial}`) : logsLines;
         download('espsomfy-rts-serial-log.txt', tout.join('\n') + '\n');
     });
 
-    // Le port reste ouvert tant que l'onglet vit : le refermer au départ évite de laisser le
-    // périphérique verrouillé pour la prochaine application qui voudra l'ouvrir.
+    // Close the port on leave so the device is not left locked for the next application.
     window.addEventListener('beforeunload', () => { if (port && port.readable) port.close().catch(() => {}); });
 
-    // renderHardware() vient d'insérer des data-i18n. Selon l'ordre dans lequel les abonnés à
-    // DOMContentLoaded sont appelés, la première traduction de layout.js peut être passée AVANT
-    // cette insertion (c'est le cas dès que le dictionnaire est déjà en cache) et laisser les
-    // cartes vides : on la rejoue donc explicitement, une fois tout le balisage en place.
+    // renderHardware() has just added data-i18n elements. layout.js's first translation may run
+    // before (it does when the dictionary is cached) and leave the cards empty: run it again.
     await SiteLayout.ready;
     SiteLayout.apply();
 }

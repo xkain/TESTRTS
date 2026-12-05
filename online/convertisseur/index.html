@@ -3,31 +3,26 @@
      SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
      Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS -->
 <!--
-  Convertisseur de sauvegarde : transforme un /controller.backup positionnel (générations 1 à 27)
-  en sauvegarde NDJSON (le format de la v3). Tout se passe dans le navigateur, le fichier n'est
-  jamais envoyé -- c'est la condition de cette page, pas un détail : la sauvegarde contient les
-  adresses radio et les codes tournants des équipements.
+  Backup converter: turns a positional /controller.backup (generations 1 to 27) into an NDJSON
+  backup (the v3 format). Everything runs in the browser and the file is never uploaded: that is
+  a requirement, the backup holds the radio addresses and rolling codes of the devices.
 
-  GABARIT gen-hero (design A2) : colonne d'identité à gauche, trois tuiles à droite. La tuile de
-  résultat est TOUJOURS visible, à l'état vide tant qu'aucun fichier n'est relu ; la classe
-  .active que js/convertisseur.js pose sur #resultBox révèle la pastille et le récapitulatif.
+  The result tile is always shown, empty until a file is read; js/convertisseur.js sets .active
+  on #resultBox to reveal the badge and summary.
 
-  BANNIÈRE ET PIED DE PAGE : aucun balisage ici, ils sont injectés par js/layout.js, commun à
-  toutes les pages du site. Ce même fichier porte le moteur de traduction (attributs data-i18n).
+  Header, footer and data-i18n translation come from js/layout.js.
 
-  VERSIONNAGE DES ASSETS : le ?v=... des liens css/js est réécrit automatiquement par
-  version_docs.py (empreinte du contenu), avant chaque build : ne pas y toucher à la main.
+  The ?v=... of css/js links is rewritten by tools/version_docs.py: do not edit it by hand.
 -->
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <link rel="stylesheet" href="../css/style.css?v=85b55328">
+  <link rel="stylesheet" href="../css/style.css?v=5f69740d">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title data-i18n="conv_page_title">ESPSomfy-RTS - Convertisseur de sauvegarde</title>
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-  <!-- Dans <head> et en script bloquant : le thème clair/sombre doit être posé sur <html> avant
-       le premier rendu, sinon la page s'affiche en clair puis bascule (flash blanc). -->
-  <script src="../js/layout.js?v=2e151e65"></script>
+  <!-- Blocking script in <head>: the theme must be set on <html> before the first paint. -->
+  <script src="../js/layout.js?v=13c9e3b4"></script>
 </head>
 <body>
 
@@ -53,15 +48,15 @@
     <main class="mainc">
       <div class="tgrid">
 
-        <!-- Tuile 1 : le fichier à convertir -->
+        <!-- Tile 1: file to convert -->
         <section class="tile">
           <span class="tl" data-i18n="conv_pick_title">Choisir la sauvegarde</span>
           <p class="ts" data-i18n="conv_pick_desc">
             Sélectionnez le fichier .backup téléchargé depuis la page Firmware de votre appareil.
           </p>
 
-          <!-- Label devant un input masqué : le champ natif ne suit ni le thème ni la langue du
-               site. -->
+          <!-- Label over a hidden input: the native control follows neither the site theme nor
+               its language. -->
           <input type="file" id="convFile" accept=".backup" hidden>
           <label for="convFile" class="custom-file-upload">
             <span id="convFileName" class="file-name-display" data-i18n="conv_choose_file">Choisir un fichier (.backup)</span>
@@ -74,7 +69,7 @@
           </span>
         </section>
 
-        <!-- Tuile 2 : ce que fait la conversion, et la mise en garde -->
+        <!-- Tile 2: what the conversion does, and the warning -->
         <section class="tile">
           <span class="tl" data-i18n="conv_what_title">Ce que fait la conversion</span>
           <p class="ts" data-i18n="conv_what_desc">
@@ -96,7 +91,7 @@
           </div>
         </section>
 
-        <!-- Tuile 3 : résultat, toujours visible, l'état vide en tient lieu d'invite. -->
+        <!-- Tile 3: result -->
         <section class="tile result-box" id="resultBox">
           <span class="tl" data-i18n="conv_result_title">Résultat</span>
           <div class="crow">
@@ -124,12 +119,9 @@
     </main>
   </div>
 
-  <script src="../js/convertisseur.js?v=891b2d06"></script>
-  <!-- BIBLIOTHÈQUE DE SYMBOLES, en fin de document : rien n'y est rendu directement (le <svg>
-       porteur est en display: none), chaque dessin est appelé au fil de la page par
-       <svg><use href="#..."/></svg>. Le <use> hérite des propriétés CSS de son point d'appel, y
-       compris les variables de couleur : les dessins suivent donc le thème comme s'ils étaient
-       écrits sur place. -->
+  <script src="../js/convertisseur.js?v=2e98704b"></script>
+  <!-- Page symbol library, used with <svg><use href="#..."/></svg>; <use> inherits the CSS of
+       its call site, colour variables included, so the icons follow the theme. -->
   <svg style="display: none;" aria-hidden="true">
     <symbol id="svg-success" viewBox="0 0 24 24">
       <path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.4-1.4L10 14.2l7.6-7.6L19 8l-9 9z"/>
