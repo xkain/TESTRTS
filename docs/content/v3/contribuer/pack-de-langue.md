@@ -1,8 +1,10 @@
 # Créer un pack de langue
 
 L'interface est traduite par des **fichiers de langue** : un fichier JSON par langue, dans le dossier
-`locales/` du dépôt. Le français, `fr.json`, est la référence ; l'anglais, l'allemand et l'espagnol
-le suivent clé pour clé. Ajouter une langue, c'est écrire un fichier de plus.
+`locales/` du dépôt. Le français, `fr.json`, est la référence ; l'anglais, l'allemand, l'espagnol,
+l'italien, le néerlandais, le polonais, le portugais, le tchèque, le danois, le hongrois, le
+suédois, le turc et l'ukrainien le suivent clé pour clé. Ajouter une langue, c'est écrire un
+fichier de plus.
 
 ## Comment l'interface trouve ses textes { #principe }
 

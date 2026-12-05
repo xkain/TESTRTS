@@ -25,8 +25,8 @@ Commands:
                          without a rename. Run it BEFORE apply when fr.json was reorganized:
                          otherwise a renamed key shows up as "new" (translation lost) plus
                          "orphan" (old translation moved to the end of the file).
-  apply [--write] [--langs en de es]
-                         Rewrites en/de/es to follow exactly the key order and the number of
+  apply [--write] [--langs en de ...]
+                         Rewrites the other locales to follow exactly the key order and the number of
                          blank lines of fr.json (one key per line; "INDEX_..." separators not
                          indented, block keys indented by 4 spaces, as in fr.json). For each key
                          of fr.json: reuses the target's existing translation wherever it sits in
@@ -41,7 +41,7 @@ Examples:
   python locale_sync.py renames
   python locale_sync.py renames --since HEAD~3
   python locale_sync.py apply                    # preview, touches nothing
-  python locale_sync.py apply --write             # actually rewrites en/de/es
+  python locale_sync.py apply --write             # actually rewrites the other locales
   python locale_sync.py apply --write --langs de  # one language at a time
 """
 import argparse
@@ -55,7 +55,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LOCALES_DIR = ROOT / "locales"
 SOURCE_LANG = "fr"
-TARGET_LANGS = ["en", "de", "es"]
+TARGET_LANGS = ["en", "de", "es", "it", "nl", "pl", "pt", "cs", "da", "hu", "sv", "tr", "uk"]
 
 # "KEY": "value"[,] -- one entry per physical line. Key and value are captured RAW (JSON escapes
 # unresolved) and decoded with json.loads below.
@@ -207,7 +207,7 @@ def cmd_renames(args):
         print(f"{len(renames)} likely rename(s) (same French text, different key):")
         for old_key, new_key, val in renames:
             print(f"  {old_key}  ->  {new_key}   (= {json.dumps(val, ensure_ascii=False)})")
-        print("  For each one: rename the key in en/de/es and keep the existing translation.\n")
+        print("  For each one: rename the key in the other locales and keep the existing translation.\n")
     else:
         print("No likely rename found.\n")
 
@@ -220,7 +220,7 @@ def cmd_renames(args):
 
     genuinely_removed = sorted(remaining_removed)
     if genuinely_removed:
-        print(f"{len(genuinely_removed)} really removed key(s) (to remove from en/de/es):")
+        print(f"{len(genuinely_removed)} really removed key(s) (to remove from the other locales):")
         for k in genuinely_removed:
             print(f"  - {k}")
         print()
@@ -339,7 +339,7 @@ def main():
                             help="Git ref to compare with (default: HEAD, i.e. uncommitted changes).")
     p_renames.set_defaults(func=cmd_renames)
 
-    p_apply = sub.add_parser("apply", help="Realigns en/de/es exactly on the order/structure of fr.json.")
+    p_apply = sub.add_parser("apply", help="Realigns the other locales exactly on the order/structure of fr.json.")
     p_apply.add_argument("--write", action="store_true",
                           help="Actually rewrites the files (default: preview only, nothing changed).")
     p_apply.add_argument("--langs", nargs="+", choices=TARGET_LANGS, default=None,

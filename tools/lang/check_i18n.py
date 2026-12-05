@@ -31,7 +31,7 @@ import re
 import sys
 from collections import Counter
 
-LANGS = ("fr", "en", "de", "es")
+LANGS = ("fr", "en", "de", "es", "it", "nl", "pl", "pt", "cs", "da", "hu", "sv", "tr", "uk")
 REF = "fr"
 
 # Visible strings that legitimately stay untranslated: proper names, brands, units. Only add

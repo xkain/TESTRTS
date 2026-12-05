@@ -28,7 +28,7 @@
 (function () {
     // Doit rester aligné sur les fichiers réellement présents dans docs/lang/ ; toute langue
     // demandée hors de cette liste retombe sur DEFAULT_LANG.
-    const SUPPORTED_LANGS = ['en', 'fr', 'de', 'es', 'it', 'nl', 'pl', 'pt'];
+    const SUPPORTED_LANGS = ['en', 'fr', 'de', 'es', 'it', 'nl', 'pl', 'pt', 'cs', 'da', 'hu', 'sv', 'tr', 'uk'];
     const DEFAULT_LANG = 'en';
 
     // Libellés du sélecteur, chacun dans SA propre langue (usage établi : un lecteur germanophone
@@ -36,6 +36,7 @@
     const LANG_NAMES = {
         en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español',
         it: 'Italiano', nl: 'Nederlands', pl: 'Polski', pt: 'Português',
+        cs: 'Čeština', da: 'Dansk', hu: 'Magyar', sv: 'Svenska', tr: 'Türkçe', uk: 'Українська',
     };
 
     const SITE_ROOT = new URL('../', document.currentScript.src);

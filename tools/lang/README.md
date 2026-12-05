@@ -1,7 +1,7 @@
 # tools/lang/
 
 Internationalization (i18n) scripts. `locales/fr.json` is the only hand-edited source of
-truth; `en.json`, `de.json` and `es.json` are derived from it or checked against it by the
+truth; the other files (`en`, `de`, `es`, `it`, `nl`, `pl`, `pt`, `cs`, `da`, `hu`, `sv`, `tr`, `uk`) are derived from it or checked against it by the
 tools below.
 
 ## check_i18n.py
@@ -19,7 +19,7 @@ python3 tools/lang/check_i18n.py --full     # + audit of keys never used
 ## locale_sync.py
 
 **Manual** tool, never run automatically (neither by the build nor in the background):
-compares `en.json`/`de.json`/`es.json` with `fr.json` and rewrites them, only on the
+compares the other locales with `fr.json` and rewrites them, only on the
 user's explicit request.
 
 ```bash
