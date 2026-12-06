@@ -100,13 +100,46 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   /* Bannière en fond ; le voile sombre à gauche garde le texte lisible, et le
      dégradé de marque reste dessous tant que l'image n'est pas chargée. */
   background:
-    linear-gradient(to right, rgba(5, 15, 40, 0.75), rgba(5, 15, 40, 0) 65%),
-    url("../assets/bannier-doc.webp") center / cover no-repeat,
+    linear-gradient(to right, rgba(5, 15, 40, 0.6), rgba(5, 15, 40, 0) 50%),
+    url("../assets/banniere-accueil.webp") right 30% / cover no-repeat,
     linear-gradient(
       to bottom,
       var(--md-primary-fg-color),
       var(--rts-hero-gradient-end)
     );
+}
+
+.mdx-panel {
+  display: none;
+}
+
+@media screen and (min-width: 60em) {
+  .mdx-panel {
+    position: absolute;
+    top: 10%;
+    right: max(1.8vw, 1rem);
+    display: block;
+    height: 80%;
+    aspect-ratio: 308 / 502;
+  }
+
+  .mdx-panel::before {
+    position: absolute;
+    inset: 2.8% 4.5%;
+    border-radius: 9% / 5.5%;
+    background: linear-gradient(rgba(12, 37, 80, 0.22), rgba(8, 26, 60, 0.38));
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    content: "";
+  }
+
+  .mdx-panel img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
 }
 
 .mdx-hero {
