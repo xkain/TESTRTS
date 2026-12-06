@@ -97,7 +97,7 @@ ESPSomfy-RTS permet d'utiliser une seule et même broche pour l'émission (TX) e
 
     Cette configuration simplifiée fonctionne avec tous les modèles de cartes listés dans cette documentation.
 
-Les schémas ci-dessous montrent, pour chaque carte, où brancher les huit fils. Chaque étiquette porte le numéro de la broche du CC1101 (le chiffre dans le rond) et, au-dessus du trait, le GPIO à saisir dans la page Radio.
+Les schémas ci-dessous montrent, pour chaque carte, où brancher les huit fils. Chaque étiquette porte le numéro de la broche du CC1101 (le chiffre dans le rond) et, au-dessus du trait, le GPIO à saisir dans la page Radio. Les cartes y sont dessinées de façon simplifiée : leur aspect, et parfois l'ordre de leurs broches, change d'un fabricant ou d'une révision à l'autre. Ce qui compte, c'est le câblage : fiez-vous aux noms des GPIO sérigraphiés sur votre carte, pas à la position des broches sur le dessin.
 
 ![Brochage du module CC1101 E07-M1101D](commun/img/cablage-cc1101.svg)
 
@@ -122,6 +122,7 @@ C'est l'option la plus simple, la plus fiable et la plus économique pour une co
 Conseils d'installation :
 
 * **Broches Tactiles** : Ne choisissez pas de broches "Touch" (capacitives) pour les signaux radio (comme GDO0), car elles sont extrêmement sensibles aux interférences électromagnétiques dès que vous approchez la main du boîtier.
+* **Redémarrages à la mise sous tension** : GPIO 12 est lue par l'ESP32 au démarrage pour choisir la tension de sa mémoire flash. Avec certains modules CC1101, GDO2 la tire vers le haut à ce moment-là : l'appareil redémarre alors plusieurs fois de suite après une coupure de courant, et peut sembler se déconnecter souvent du réseau. Si c'est votre cas, branchez GDO2 sur GPIO 35 (ou GPIO 14) et choisissez la même broche pour RX dans la page Radio.
 * **Flexibilité** : Vous pouvez modifier ces assignations prédifinies dans l'interface logicielle, mais le schéma ci-dessus est testé et validé pour fonctionner sans conflit.
 
 ![Câblage du CC1101 sur un ESP32 DevKit](commun/img/cablage-devkit.svg)
