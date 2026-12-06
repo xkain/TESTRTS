@@ -26,92 +26,92 @@ import sys
 
 # Content that must not be touched: whitespace is significant (<pre>, <textarea>) or the syntax is
 # not HTML (<script>, <style>).
-INTOUCHABLES = re.compile(r"(?is)<(pre|textarea|script|style)\b.*?</\1\s*>")
+UNTOUCHABLE = re.compile(r"(?is)<(pre|textarea|script|style)\b.*?</\1\s*>")
 
 # A tag, allowing for attribute values that contain a '>'.
-BALISE = re.compile(r"""<(?:"[^"]*"|'[^']*'|[^'">])*>""")
+TAG = re.compile(r"""<(?:"[^"]*"|'[^']*'|[^'">])*>""")
 
-COMMENTAIRE = re.compile(r"<!--.*?-->", re.S)
+COMMENT = re.compile(r"<!--.*?-->", re.S)
 
 
-def minify_html(texte):
+def minify_html(text):
     """Strip comments and indentation without ever gluing two words together.
 
     Any whitespace run containing a newline becomes ONE space, not nothing: between two inline
     elements that newline IS a space for the browser. Only TEXT is touched: attributes inside
     tags, SVG paths included, stay intact.
     """
-    coffre = []
+    vault = []
 
-    def ranger(m):
-        coffre.append(m.group(0))
-        return "\x00%d\x00" % (len(coffre) - 1)
+    def stash(m):
+        vault.append(m.group(0))
+        return "\x00%d\x00" % (len(vault) - 1)
 
-    texte = INTOUCHABLES.sub(ranger, texte)
-    texte = COMMENTAIRE.sub("", texte)
+    text = UNTOUCHABLE.sub(stash, text)
+    text = COMMENT.sub("", text)
 
-    morceaux = []
+    parts = []
     position = 0
-    for m in BALISE.finditer(texte):
-        morceaux.append(re.sub(r"\s*\n\s*", " ", texte[position:m.start()]))
-        morceaux.append(m.group(0))
+    for m in TAG.finditer(text):
+        parts.append(re.sub(r"\s*\n\s*", " ", text[position:m.start()]))
+        parts.append(m.group(0))
         position = m.end()
-    morceaux.append(re.sub(r"\s*\n\s*", " ", texte[position:]))
-    texte = "".join(morceaux)
+    parts.append(re.sub(r"\s*\n\s*", " ", text[position:]))
+    text = "".join(parts)
 
-    texte = texte.strip()
-    return re.sub(r"\x00(\d+)\x00", lambda m: coffre[int(m.group(1))], texte)
+    text = text.strip()
+    return re.sub(r"\x00(\d+)\x00", lambda m: vault[int(m.group(1))], text)
 
 
-def esbuild(chemin, fichier):
+def esbuild(exe, fname):
     """Minify a .css or .js file in place. Return True if esbuild succeeded."""
-    args = [chemin, fichier, "--minify", "--outfile=" + fichier, "--allow-overwrite"]
-    if fichier.endswith(".js"):
+    args = [exe, fname, "--minify", "--outfile=" + fname, "--allow-overwrite"]
+    if fname.endswith(".js"):
         # Modules keep their import/export: installer.js imports the flash.js bundle.
         args.append("--format=esm")
     r = subprocess.run(args, capture_output=True, text=True)
     if r.returncode != 0:
-        print("::warning::esbuild failed on %s: %s" % (fichier, r.stderr.strip()[:200]))
+        print("::warning::esbuild failed on %s: %s" % (fname, r.stderr.strip()[:200]))
         return False
     return True
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("dossier")
+    ap.add_argument("directory")
     ap.add_argument("--esbuild", default="", help="path to the esbuild executable (css and js)")
     args = ap.parse_args()
 
-    total_avant = total_apres = 0
-    for fichier in sorted(glob.glob(os.path.join(args.dossier, "**", "*"), recursive=True)):
-        ext = os.path.splitext(fichier)[1].lower()
-        if not os.path.isfile(fichier) or ext not in (".html", ".css", ".js"):
+    total_before = total_after = 0
+    for fname in sorted(glob.glob(os.path.join(args.directory, "**", "*"), recursive=True)):
+        ext = os.path.splitext(fname)[1].lower()
+        if not os.path.isfile(fname) or ext not in (".html", ".css", ".js"):
             continue
         # The flash.js bundle is already minified by its own build.
-        if os.path.basename(os.path.dirname(fichier)) == "vendor":
+        if os.path.basename(os.path.dirname(fname)) == "vendor":
             continue
 
-        avant = os.path.getsize(fichier)
+        before = os.path.getsize(fname)
         if ext == ".html":
-            with open(fichier, encoding="utf-8") as f:
-                texte = f.read()
-            with open(fichier, "w", encoding="utf-8") as f:
-                f.write(minify_html(texte))
+            with open(fname, encoding="utf-8") as f:
+                text = f.read()
+            with open(fname, "w", encoding="utf-8") as f:
+                f.write(minify_html(text))
         elif args.esbuild:
-            if not esbuild(args.esbuild, fichier):
+            if not esbuild(args.esbuild, fname):
                 continue
         else:
             continue
-        apres = os.path.getsize(fichier)
-        total_avant += avant
-        total_apres += apres
+        after = os.path.getsize(fname)
+        total_before += before
+        total_after += after
         print("  %-34s %7d -> %7d B  (-%.0f%%)"
-              % (os.path.relpath(fichier, args.dossier), avant, apres,
-                 100 * (1 - apres / avant) if avant else 0))
+              % (os.path.relpath(fname, args.directory), before, after,
+                 100 * (1 - after / before) if before else 0))
 
-    if total_avant:
+    if total_before:
         print("\n  total %d -> %d B  (-%.1f%%)"
-              % (total_avant, total_apres, 100 * (1 - total_apres / total_avant)))
+              % (total_before, total_after, 100 * (1 - total_after / total_before)))
     return 0
 
 

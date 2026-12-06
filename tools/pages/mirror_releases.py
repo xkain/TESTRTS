@@ -22,7 +22,7 @@ generation. Image recognition does depend on the line: 2.x and 3.x name their as
 Releases outside the window can still be installed by manual upload, and the selector says so.
 
 Usage:
-    mirror_releases.py --repo <owner/name> --site <dir> [--cache <dir>] [--nombre 5]
+    mirror_releases.py --repo <owner/name> --site <dir> [--cache <dir>] [--count 5]
 """
 
 import argparse
@@ -37,7 +37,7 @@ from datetime import datetime, timezone
 
 # Chip families as ESP Web Tools expects them, per site board id. These ids are those of HARDWARE
 # in online/js/installer.js AND of matrix.env in build.yaml: all three must stay aligned.
-PUCES = {
+CHIPS = {
     "esp32": "ESP32",
     "esp32wrover": "ESP32",
     "esp32c3": "ESP32-C3",
@@ -58,34 +58,34 @@ RE_V2 = re.compile(r"^SomfyController\.onboard\.(.+)\.bin\.zip$")
 RE_FS_LANGS = re.compile(r"^installer_.+_fs_langs\.json$")
 
 
-def carte_v3(nom):
-    m = RE_V3.match(nom)
+def board_v3(name):
+    m = RE_V3.match(name)
     if not m:
         return None
-    reste = m.group(1)
-    if "BOX_wifi" in reste:
+    rest = m.group(1)
+    if "BOX_wifi" in rest:
         return "box_wifi"
-    if "BOX_eth" in reste:
+    if "BOX_eth" in rest:
         return "box_eth"
-    return reste if reste in PUCES else None
+    return rest if rest in CHIPS else None
 
 
-def carte_v2(nom):
-    m = RE_V2.match(nom)
+def board_v2(name):
+    m = RE_V2.match(name)
     if not m:
         return None
-    carte = m.group(1)
+    board = m.group(1)
     # esp32s3_4mb and esp32s3_8mb target the same site board with two flash sizes, and nothing
     # tells which one is connected: the 2.x ESP32-S3 stays on manual upload.
-    return carte if carte in PUCES else None
+    return board if board in CHIPS else None
 
 
-def majeur(tag):
+def major(tag):
     m = re.match(r"^v?(\d+)\.", tag)
     return int(m.group(1)) if m else 0
 
 
-def numero(tag):
+def version_key(tag):
     """Tag -> comparable tuple, to order the selector by version rather than by date.
 
     The most RECENT releases are kept, but listed from the HIGHEST version to the lowest.
@@ -93,44 +93,44 @@ def numero(tag):
     m = re.match(r"v?(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)\.?(\d*))?", tag)
     if not m:
         return (0,)
-    rang = ("alpha", "beta", "rc").index(m[4]) + 1 if m[4] else 4
-    return (int(m[1]), int(m[2]), int(m[3]), rang, int(m[5] or 0))
+    rank = ("alpha", "beta", "rc").index(m[4]) + 1 if m[4] else 4
+    return (int(m[1]), int(m[2]), int(m[3]), rank, int(m[5] or 0))
 
 
-def lister_releases(repo):
+def list_releases(repo):
     """All published releases, most recent first."""
-    sortie = subprocess.run(
+    out = subprocess.run(
         ["gh", "api", "--paginate", f"repos/{repo}/releases", "--jq",
          ".[] | {tag: .tag_name, nom: .name, draft: .draft, pre: .prerelease, "
          "date: .published_at, assets: [.assets[].name]}"],
         check=True, capture_output=True, text=True,
     ).stdout
-    releases = [json.loads(l) for l in sortie.splitlines() if l.strip()]
+    releases = [json.loads(l) for l in out.splitlines() if l.strip()]
     releases = [r for r in releases if not r["draft"] and r.get("date")]
     releases.sort(key=lambda r: r["date"], reverse=True)
     return releases
 
 
-def telecharger(repo, tag, asset, destination):
+def download(repo, tag, asset, destination):
     subprocess.run(
         ["gh", "release", "download", tag, "--repo", repo, "--pattern", asset,
          "--dir", os.path.dirname(destination), "--clobber"],
         check=True, capture_output=True, text=True,
     )
-    recu = os.path.join(os.path.dirname(destination), asset)
-    os.replace(recu, destination)
+    received = os.path.join(os.path.dirname(destination), asset)
+    os.replace(received, destination)
 
 
-def recopier_langues(repo, release, dossier_cache, dossier_site):
+def copy_languages(repo, release, cache_dir, site_dir):
     tag = release["tag"]
     desc_asset = next((a for a in release["assets"] if RE_FS_LANGS.match(a)), None)
     if not desc_asset:
         return None
-    desc_fichier = os.path.join(dossier_cache, "fs_langs.json")
-    if not (os.path.exists(desc_fichier) and os.path.getsize(desc_fichier) > 0):
-        telecharger(repo, tag, desc_asset, desc_fichier)
+    desc_file = os.path.join(cache_dir, "fs_langs.json")
+    if not (os.path.exists(desc_file) and os.path.getsize(desc_file) > 0):
+        download(repo, tag, desc_asset, desc_file)
     try:
-        with open(desc_fichier, encoding="utf-8") as f:
+        with open(desc_file, encoding="utf-8") as f:
             desc = json.load(f)
     except ValueError:
         print(f"::warning::{tag}: unreadable language descriptor, languages skipped.")
@@ -141,19 +141,19 @@ def recopier_langues(repo, release, dossier_cache, dossier_site):
         if not archives or not all(a in assets for a in archives.values()):
             print(f"::warning::{tag}: incomplete language archives for '{code}', language skipped.")
             continue
-        chemins = {}
-        for variante, asset in sorted(archives.items()):
-            fichier = os.path.join(dossier_cache, f"fs_{code}_{variante}.zip")
-            if os.path.exists(fichier) and os.path.getsize(fichier) > 0:
-                etat = "cache"
+        paths = {}
+        for variant, asset in sorted(archives.items()):
+            fname = os.path.join(cache_dir, f"fs_{code}_{variant}.zip")
+            if os.path.exists(fname) and os.path.getsize(fname) > 0:
+                state = "cache"
             else:
-                telecharger(repo, tag, asset, fichier)
-                etat = f"{os.path.getsize(fichier)} B"
-            os.makedirs(os.path.join(dossier_site, "fs"), exist_ok=True)
-            shutil.copyfile(fichier, os.path.join(dossier_site, "fs", f"{code}_{variante}.zip"))
-            chemins[variante] = f"firmware/{tag}/fs/{code}_{variante}.zip"
-            print(f"  {tag}/fs/{code}_{variante:4} <- {asset}  ({etat})")
-        packs[code] = chemins
+                download(repo, tag, asset, fname)
+                state = f"{os.path.getsize(fname)} B"
+            os.makedirs(os.path.join(site_dir, "fs"), exist_ok=True)
+            shutil.copyfile(fname, os.path.join(site_dir, "fs", f"{code}_{variant}.zip"))
+            paths[variant] = f"firmware/{tag}/fs/{code}_{variant}.zip"
+            print(f"  {tag}/fs/{code}_{variant:4} <- {asset}  ({state})")
+        packs[code] = paths
     if not packs:
         return None
     return {"offsets": desc.get("offsets", {}), "natives": desc.get("natives", {}), "packs": packs}
@@ -164,101 +164,101 @@ def main():
     ap.add_argument("--repo", required=True)
     ap.add_argument("--site", required=True)
     ap.add_argument("--cache", default="")
-    ap.add_argument("--nombre", type=int, default=5,
+    ap.add_argument("--count", type=int, default=5,
                     help="number of releases copied, from the most recent to the oldest")
     args = ap.parse_args()
 
-    releases = lister_releases(args.repo)
+    releases = list_releases(args.repo)
     if not releases:
         print("No published release: site published without images.")
         return 0
 
     # Most recent by publication DATE, whatever the line.
-    retenues = [r for r in releases if majeur(r["tag"]) >= 2][:args.nombre]
-    tags_retenus = {r["tag"] for r in retenues}
+    kept = [r for r in releases if major(r["tag"]) >= 2][:args.count]
+    kept_tags = {r["tag"] for r in kept}
     # Cache folder per tag AND publication date: otherwise a release deleted and republished under
     # the same tag would silently serve its old archives.
-    def dossier_de(r):
+    def cache_dir_of(r):
         return r["tag"] + "@" + re.sub(r"[^0-9]", "", r["date"])
-    dossiers_retenus = {dossier_de(r) for r in retenues}
+    kept_dirs = {cache_dir_of(r) for r in kept}
 
     cache = args.cache or tempfile.mkdtemp(prefix="mirror_releases-")
     os.makedirs(cache, exist_ok=True)
 
     # The cache is restored from one deployment to the next: without pruning it would keep the
     # versions that left the window forever.
-    for vieux in os.listdir(cache):
-        if vieux not in dossiers_retenus and os.path.isdir(os.path.join(cache, vieux)):
-            shutil.rmtree(os.path.join(cache, vieux))
-            print(f"cache: {vieux} pruned")
+    for old in os.listdir(cache):
+        if old not in kept_dirs and os.path.isdir(os.path.join(cache, old)):
+            shutil.rmtree(os.path.join(cache, old))
+            print(f"cache: {old} pruned")
 
     versions = []
-    for r in retenues:
+    for r in kept:
         tag = r["tag"]
-        reconnaitre = carte_v3 if majeur(tag) >= 3 else carte_v2
-        trouvees = {}
+        recognize = board_v3 if major(tag) >= 3 else board_v2
+        found = {}
         for asset in r["assets"]:
-            carte = reconnaitre(asset)
-            if carte and carte not in trouvees:
-                trouvees[carte] = asset
-        if not trouvees:
+            board = recognize(asset)
+            if board and board not in found:
+                found[board] = asset
+        if not found:
             print(f"::warning::{tag}: no recognised image, version skipped.")
             continue
 
-        dossier_cache = os.path.join(cache, dossier_de(r))
-        dossier_site = os.path.join(args.site, "firmware", tag)
-        os.makedirs(dossier_cache, exist_ok=True)
-        os.makedirs(dossier_site, exist_ok=True)
+        cache_dir = os.path.join(cache, cache_dir_of(r))
+        site_dir = os.path.join(args.site, "firmware", tag)
+        os.makedirs(cache_dir, exist_ok=True)
+        os.makedirs(site_dir, exist_ok=True)
 
-        cartes = {}
-        for carte, asset in sorted(trouvees.items()):
-            fichier = os.path.join(dossier_cache, f"{carte}.zip")
-            if os.path.exists(fichier) and os.path.getsize(fichier) > 0:
-                etat = "cache"
+        boards = {}
+        for board, asset in sorted(found.items()):
+            fname = os.path.join(cache_dir, f"{board}.zip")
+            if os.path.exists(fname) and os.path.getsize(fname) > 0:
+                state = "cache"
             else:
-                telecharger(args.repo, tag, asset, fichier)
-                etat = f"{os.path.getsize(fichier)} B"
-            shutil.copyfile(fichier, os.path.join(dossier_site, f"{carte}.zip"))
+                download(args.repo, tag, asset, fname)
+                state = f"{os.path.getsize(fname)} B"
+            shutil.copyfile(fname, os.path.join(site_dir, f"{board}.zip"))
             # Path relative to the site ROOT, not to the index file: installer.js resolves it
             # against the root. A "../" here would leave the site's sub-path on github.io.
-            cartes[carte] = f"firmware/{tag}/{carte}.zip"
-            print(f"  {tag}/{carte:12s} <- {asset}  ({etat})")
+            boards[board] = f"firmware/{tag}/{board}.zip"
+            print(f"  {tag}/{board:12s} <- {asset}  ({state})")
 
         # The TAG, not the release name: the name is free text and may differ from the version
         # it stands for. The tag is what the device compares with its own version.
         version = {
             "tag": tag,
-            "majeur": majeur(tag),
+            "majeur": major(tag),
             "prerelease": bool(r["pre"]),
-            "cartes": cartes,
+            "cartes": boards,
         }
-        langues = recopier_langues(args.repo, r, dossier_cache, dossier_site)
-        if langues:
-            version["langues"] = langues
+        languages = copy_languages(args.repo, r, cache_dir, site_dir)
+        if languages:
+            version["langues"] = languages
         versions.append(version)
 
     # The other releases still exist on GitHub: the selector greys them out, installable through
     # the upload button.
-    versions.sort(key=lambda v: numero(v["tag"]), reverse=True)
+    versions.sort(key=lambda v: version_key(v["tag"]), reverse=True)
 
-    manuelles = [
-        {"tag": r["tag"], "majeur": majeur(r["tag"])}
-        for r in releases if r["tag"] not in tags_retenus and majeur(r["tag"]) >= 2
+    manual = [
+        {"tag": r["tag"], "majeur": major(r["tag"])}
+        for r in releases if r["tag"] not in kept_tags and major(r["tag"]) >= 2
     ][:25]
-    manuelles.sort(key=lambda v: numero(v["tag"]), reverse=True)
+    manual.sort(key=lambda v: version_key(v["tag"]), reverse=True)
 
     index = {
         "genere": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
-        "puces": PUCES,
+        "puces": CHIPS,
         "versions": versions,
-        "manuelles": manuelles,
+        "manuelles": manual,
     }
     os.makedirs(os.path.join(args.site, "manifests"), exist_ok=True)
-    chemin = os.path.join(args.site, "manifests", "index.json")
-    with open(chemin, "w", encoding="utf-8") as f:
+    index_path = os.path.join(args.site, "manifests", "index.json")
+    with open(index_path, "w", encoding="utf-8") as f:
         json.dump(index, f, indent=2, ensure_ascii=False)
-    print(f"\n{len(versions)} version(s) copied, {len(manuelles)} for manual upload "
-          f"-> {chemin}")
+    print(f"\n{len(versions)} version(s) copied, {len(manual)} for manual upload "
+          f"-> {index_path}")
     return 0
 
 

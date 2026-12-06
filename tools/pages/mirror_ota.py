@@ -25,7 +25,7 @@ ota/index.json format (paths relative to this file):
          "boards": {"esp32": {"path": "v3.0.1/esp32.bin", "size": 1440425, "sha256": "..."}}}]}
 
 Usage:
-    mirror_ota.py --repo <owner/name> --site <dir> [--cache <dir>] [--nombre 5]
+    mirror_ota.py --repo <owner/name> --site <dir> [--cache <dir>] [--count 5]
 """
 
 import argparse
@@ -48,51 +48,51 @@ RE_MARKER = re.compile(rb"ESPSomfyRTS-PART/(\d+)/")
 # with the id embedded in the image (hash of its sources, see install/main_contract.py).
 RE_INSTALL = re.compile(r"^ESPSomfyRTS_.+_rescue_(.+)\.bin$")
 RE_INSTALL_ID = re.compile(rb"ESPSomfyRTS-INSTALL/([0-9a-f]{12})(?:/([0-9.]+\+?))?")
-CARTES = {"esp32", "esp32wrover", "esp32c3", "esp32s2", "esp32s3", "esp32c6"}
+BOARDS = {"esp32", "esp32wrover", "esp32c3", "esp32s2", "esp32s3", "esp32c6"}
 
 
-def carte(nom, motif=RE_FIRMWARE):
+def board(name, pattern=RE_FIRMWARE):
     """Catalogue board key, the same as the web installer's (box_eth, box_wifi)."""
-    m = motif.match(nom)
+    m = pattern.match(name)
     if not m:
         return None
-    reste = m.group(1)
-    if "BOX_wifi" in reste:
+    rest = m.group(1)
+    if "BOX_wifi" in rest:
         return "box_wifi"
-    if "BOX_eth" in reste:
+    if "BOX_eth" in rest:
         return "box_eth"
-    return reste if reste in CARTES else None
+    return rest if rest in BOARDS else None
 
 
-def numero(tag):
+def version_key(tag):
     m = re.match(r"v?(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)\.?(\d*))?", tag)
     if not m:
         return (0,)
-    rang = ("alpha", "beta", "rc").index(m[4]) + 1 if m[4] else 4
-    return (int(m[1]), int(m[2]), int(m[3]), rang, int(m[5] or 0))
+    rank = ("alpha", "beta", "rc").index(m[4]) + 1 if m[4] else 4
+    return (int(m[1]), int(m[2]), int(m[3]), rank, int(m[5] or 0))
 
 
-def purger(dossier, base, garde):
+def prune(directory, base, keep):
     """Remove the cached copies of `base` other than `garde` (older dates of the same asset)."""
-    for nom in os.listdir(dossier):
-        if nom != garde and re.fullmatch(re.escape(base) + r"-\d*\.bin", nom):
-            os.remove(os.path.join(dossier, nom))
+    for name in os.listdir(directory):
+        if name != keep and re.fullmatch(re.escape(base) + r"-\d*\.bin", name):
+            os.remove(os.path.join(directory, name))
 
 
-def lister_releases(repo):
-    sortie = subprocess.run(
+def list_releases(repo):
+    out = subprocess.run(
         ["gh", "api", "--paginate", f"repos/{repo}/releases", "--jq",
          ".[] | {tag: .tag_name, nom: .name, draft: .draft, pre: .prerelease, "
          "date: .published_at, notes: .body, assets: [.assets[] | {name, updated_at}]}"],
         check=True, capture_output=True, text=True,
     ).stdout
-    releases = [json.loads(l) for l in sortie.splitlines() if l.strip()]
+    releases = [json.loads(l) for l in out.splitlines() if l.strip()]
     releases = [r for r in releases if not r["draft"] and r.get("date")]
     releases.sort(key=lambda r: r["date"], reverse=True)
     return releases
 
 
-def telecharger(repo, tag, asset, destination):
+def download(repo, tag, asset, destination):
     subprocess.run(
         ["gh", "release", "download", tag, "--repo", repo, "--pattern", asset,
          "--dir", os.path.dirname(destination), "--clobber"],
@@ -106,43 +106,43 @@ def main():
     ap.add_argument("--repo", required=True)
     ap.add_argument("--site", required=True)
     ap.add_argument("--cache", default="")
-    ap.add_argument("--nombre", type=int, default=5)
+    ap.add_argument("--count", type=int, default=5)
     ap.add_argument("--pre", type=int, default=3)
     args = ap.parse_args()
 
-    releases = lister_releases(args.repo)
-    hors_dev = [r for r in releases if r["tag"] != DEV_TAG]
-    stables = [r for r in hors_dev if not r["pre"]][:args.nombre]
-    pre = [r for r in hors_dev if r["pre"]][:args.pre]
+    releases = list_releases(args.repo)
+    non_dev = [r for r in releases if r["tag"] != DEV_TAG]
+    stable = [r for r in non_dev if not r["pre"]][:args.count]
+    pre = [r for r in non_dev if r["pre"]][:args.pre]
     dev = [r for r in releases if r["tag"] == DEV_TAG][:1]
-    retenues = stables + pre + dev
+    kept = stable + pre + dev
 
-    racine = os.path.join(args.site, "ota")
-    os.makedirs(os.path.join(racine, "notes"), exist_ok=True)
+    root = os.path.join(args.site, "ota")
+    os.makedirs(os.path.join(root, "notes"), exist_ok=True)
     cache = args.cache or tempfile.mkdtemp(prefix="mirror_ota-")
     os.makedirs(cache, exist_ok=True)
-    for vieux in os.listdir(cache):
-        if vieux not in {r["tag"] for r in retenues} and os.path.isdir(os.path.join(cache, vieux)):
-            shutil.rmtree(os.path.join(cache, vieux))
+    for old in os.listdir(cache):
+        if old not in {r["tag"] for r in kept} and os.path.isdir(os.path.join(cache, old)):
+            shutil.rmtree(os.path.join(cache, old))
 
     versions = []
-    for r in retenues:
+    for r in kept:
         tag = r["tag"]
         boards = {}
         layout = None
         for a in r["assets"]:
-            c = carte(a["name"])
+            c = board(a["name"])
             if not c or c in boards:
                 continue
             # The dev pre-release is republished on every push under the same tag: the asset
             # date goes into the cache file name, otherwise the cached copy would never refresh.
             stamp = re.sub(r"[^0-9]", "", a.get("updated_at") or "")
-            fichier_cache = os.path.join(cache, tag, f"{c}-{stamp}.bin")
-            os.makedirs(os.path.dirname(fichier_cache), exist_ok=True)
-            purger(os.path.dirname(fichier_cache), c, os.path.basename(fichier_cache))
-            if not (os.path.exists(fichier_cache) and os.path.getsize(fichier_cache) > 0):
-                telecharger(args.repo, tag, a["name"], fichier_cache)
-            with open(fichier_cache, "rb") as f:
+            cache_file = os.path.join(cache, tag, f"{c}-{stamp}.bin")
+            os.makedirs(os.path.dirname(cache_file), exist_ok=True)
+            prune(os.path.dirname(cache_file), c, os.path.basename(cache_file))
+            if not (os.path.exists(cache_file) and os.path.getsize(cache_file) > 0):
+                download(args.repo, tag, a["name"], cache_file)
+            with open(cache_file, "rb") as f:
                 data = f.read()
             m = RE_MARKER.search(data)
             if not m:
@@ -152,9 +152,9 @@ def main():
             if layout is not None and lay != layout:
                 print(f"::warning::{tag}: partition table generation differs between boards ({layout}/{lay})")
             layout = lay if layout is None else layout
-            dossier = os.path.join(racine, tag)
-            os.makedirs(dossier, exist_ok=True)
-            with open(os.path.join(dossier, f"{c}.bin"), "wb") as f:
+            directory = os.path.join(root, tag)
+            os.makedirs(directory, exist_ok=True)
+            with open(os.path.join(directory, f"{c}.bin"), "wb") as f:
                 f.write(data)
             boards[c] = {
                 "path": f"{tag}/{c}.bin",
@@ -164,21 +164,21 @@ def main():
             }
             print(f"  {tag}/{c:12s} {len(data)} B, table {lay}")
         for a in r["assets"]:
-            c = carte(a["name"], RE_INSTALL)
+            c = board(a["name"], RE_INSTALL)
             if not c or c not in boards or "install" in boards[c]:
                 continue
             stamp = re.sub(r"[^0-9]", "", a.get("updated_at") or "")
-            fichier_cache = os.path.join(cache, tag, f"{c}-install-{stamp}.bin")
-            purger(os.path.dirname(fichier_cache), f"{c}-install", os.path.basename(fichier_cache))
-            if not (os.path.exists(fichier_cache) and os.path.getsize(fichier_cache) > 0):
-                telecharger(args.repo, tag, a["name"], fichier_cache)
-            with open(fichier_cache, "rb") as f:
+            cache_file = os.path.join(cache, tag, f"{c}-install-{stamp}.bin")
+            prune(os.path.dirname(cache_file), f"{c}-install", os.path.basename(cache_file))
+            if not (os.path.exists(cache_file) and os.path.getsize(cache_file) > 0):
+                download(args.repo, tag, a["name"], cache_file)
+            with open(cache_file, "rb") as f:
                 data = f.read()
             m = RE_INSTALL_ID.search(data)
             if not m:
                 print(f"  {tag}/{c}: rescue firmware without id, skipped")
                 continue
-            with open(os.path.join(racine, tag, f"{c}-install.bin"), "wb") as f:
+            with open(os.path.join(root, tag, f"{c}-install.bin"), "wb") as f:
                 f.write(data)
             boards[c]["install"] = {
                 "path": f"{tag}/{c}-install.bin",
@@ -191,7 +191,7 @@ def main():
         if not boards:
             continue
         notes = f"notes/{tag}.md"
-        with open(os.path.join(racine, notes), "w", encoding="utf-8") as f:
+        with open(os.path.join(root, notes), "w", encoding="utf-8") as f:
             f.write(r.get("notes") or "")
         # The dev pre-release is edited in place and keeps its first publication date: use the
         # date of its assets, the only one that tells when the build was made.
@@ -210,14 +210,14 @@ def main():
         })
 
     # Dev first, then from the highest version to the lowest.
-    versions.sort(key=lambda v: (v["dev"], numero(v["tag"])), reverse=True)
+    versions.sort(key=lambda v: (v["dev"], version_key(v["tag"])), reverse=True)
     index = {
         "genere": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "versions": versions,
     }
-    with open(os.path.join(racine, "index.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(root, "index.json"), "w", encoding="utf-8") as f:
         json.dump(index, f, indent=2, ensure_ascii=False)
-    print(f"\n{len(versions)} version(s) in the OTA catalogue -> {os.path.join(racine, 'index.json')}")
+    print(f"\n{len(versions)} version(s) in the OTA catalogue -> {os.path.join(root, 'index.json')}")
     return 0
 
 

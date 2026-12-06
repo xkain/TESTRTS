@@ -128,7 +128,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 tools/pages/mirror_releases.py \
-            --repo "$GITHUB_REPOSITORY" --site site --cache .fwcache/releases --nombre 5
+            --repo "$GITHUB_REPOSITORY" --site site --cache .fwcache/releases --count 5
 
       # Update catalogue (ota/index.json, application images, release notes), read by the device's
       # Firmware page and the Home Assistant integration (see tools/pages/mirror_ota.py).
@@ -138,7 +138,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 tools/pages/mirror_ota.py \
-            --repo "$GITHUB_REPOSITORY" --site site --cache .fwcache/ota --nombre 5
+            --repo "$GITHUB_REPOSITORY" --site site --cache .fwcache/ota --count 5
 
       # Minifies the deployed copy only, never online/. Deliberately separate from the firmware's
       # minifier (build_data_image.py).

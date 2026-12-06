@@ -294,7 +294,7 @@ def cmd_apply(args):
         if orphans:
             new_entries.append({
                 "key": "INDEX_UNSORTED",
-                "value": "CLÉS ORPHELINES (absentes de fr.json -- à trier manuellement)",
+                "value": "UNSORTED KEYS (missing from fr.json -- sort by hand)",
                 "blank_before": 1,
             })
             for k in orphans:
