@@ -1,22 +1,22 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 # Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-# ATTENTION : toute modification de ce fichier doit s'accompagner d'un incrément de
-# FW_PARTITION_LAYOUT (src/ConfigSettings.h). Ce numéro alimente le marqueur qu'embarque
-# chaque firmware et que /updateFirmware exige des images reçues : sans lui, deux binaires
-# attendant des offsets différents porteraient le même marqueur. Le build refuse de passer
-# tant que les deux ne concordent pas (check_partition_layout.py).
+# WARNING: any change to this table must come with a new FW_PARTITION_LAYOUT
+# (src/ConfigSettings.h). That number feeds the marker every firmware carries and that
+# /updateFirmware requires on received images: without it, two binaries expecting different
+# offsets would carry the same marker. The build fails until both agree
+# (check_partition_layout.py).
 #
-# Table UNIQUE, toutes puces comprises (C6 inclus, 4 Mo comme 8 ou 16 Mo). Un seul emplacement
-# d'application : le firmware ne s'écrit jamais lui-même, c'est le Mode installation (partition
-# factory) qui reçoit l'image et l'écrit dans app0. Un envoi coupé ou une image qui plante avant
-# validation ramène le chargeur sur install, jamais sur un appareil vide.
-#   spiffs (256 Ko) : packs de langue téléchargés et /controller.backup ;
-#   cfg    (128 Ko) : shades.cfg et schedules.cfg, isolés pour qu'aucun pack de langue ne puisse
-#                     saturer l'espace dont commit() a besoin.
-# cfg AVANT spiffs : espressif32@6.8.1 dimensionne littlefs.bin d'après la DERNIÈRE partition de
-# filesystem de la table (fetch_fs_size). Et cette même plateforme prend la PREMIÈRE partition app
-# comme taille maximale du firmware, ici install : d'où board_build.app_partition_name = app0.
+# ONE table for every chip (C6 included, 4 MB as well as 8 or 16 MB). A single app slot: the
+# firmware never writes itself; the rescue firmware (factory partition) receives the image and
+# writes it to app0. An interrupted upload or an image that crashes before validation brings the
+# bootloader back to install, never to an empty device.
+#   spiffs (256 KB): downloaded language packs and /controller.backup;
+#   cfg    (128 KB): shades.cfg and schedules.cfg, kept apart so that no language pack can fill
+#                    the space commit() needs.
+# cfg BEFORE spiffs: espressif32@6.8.1 sizes littlefs.bin from the LAST filesystem partition of
+# the table (fetch_fs_size). The same platform takes the FIRST app partition as the maximum
+# firmware size, here install: hence board_build.app_partition_name = app0.
 # Name,   Type, SubType, Offset,   Size
 nvs,      data, nvs,     0x9000,   0x5000
 otadata,  data, ota,     0xe000,   0x2000

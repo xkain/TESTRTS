@@ -2,9 +2,9 @@
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 //
-// Firmware de secours (partition factory, dite « install »). Rejoint le reseau avec les reglages NVS du firmware
-// principal, authentifie comme lui (jeton HMAC du namespace authkey), recoit une image, la verifie
-// et l'ecrit dans app0. Seul /reset ecrit dans la NVS et efface les partitions cfg et spiffs.
+// Rescue firmware (factory partition, called "install"). Joins the network with the main firmware's
+// NVS settings, authenticates like it (HMAC token from the authkey namespace), receives an image,
+// verifies it and writes it to app0. Only /reset writes to NVS and erases the cfg and spiffs partitions.
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
@@ -128,15 +128,15 @@ static void loadSettings() {
     cfg.byCycles = p.getUChar("inst", 0) == 1;
     p.end();
   }
-  // Lecture seule : le secret est cree par le firmware principal. Absent = appareil jamais demarre
-  // en v3, et seule une securite desactivee laisse alors passer (cf. checkAuth).
+  // Read only: the main firmware creates the secret. Missing = device never booted on v3; then only
+  // disabled security lets requests through (see checkAuth).
   if(p.begin("authkey", true)) {
     p.getString("secret", cfg.apiSecret, sizeof(cfg.apiSecret));
     p.end();
   }
 }
 
-// ---------------------------------------------------------------- Reseau
+// ---------------------------------------------------------------- Network
 
 static bool waitWifi(uint32_t timeout) {
   uint32_t t0 = millis();
@@ -177,9 +177,9 @@ static bool connectEthernet() {
 }
 #endif
 
-// Apres les 3 coupures : ESPSomfy-RESCUE, ouvert. Sinon le point d'acces
-// que le principal ouvre sans reseau, nom et mot de passe compris (cf. NetManager::openSoftAP) :
-// celui qui pilotait l'appareil par la reste connecte pendant l'envoi.
+// After the 3 power cuts: ESPSomfy-RESCUE, open. Otherwise the same access point the main firmware
+// opens without a network, name and password included (see NetManager::openSoftAP), so a client
+// that used it stays connected during the upload.
 static void openAP(bool byCycles) {
   WiFi.mode(netUp && !ethUp ? WIFI_AP_STA : WIFI_AP);
   size_t n = strlen(cfg.apPassword);
@@ -204,13 +204,13 @@ static void startNetwork() {
 #ifdef INSTALL_ETH
   if(ethUp) ip = ETH.localIP();
 #endif
-  Serial.printf("[INSTALL] reseau=%d ap=%d ip=%s\n", netUp, apOpen, ip.toString().c_str());
-  // Meme nom .local que le firmware principal : l'interface ouverte par ce nom attend le Mode
-  // installation a la meme adresse (Firmware.waitInstallMode).
+  Serial.printf("[INSTALL] net=%d ap=%d ip=%s\n", netUp, apOpen, ip.toString().c_str());
+  // Same .local name as the main firmware: the UI opened by that name waits for Install mode at the
+  // same address (Firmware.waitInstallMode).
   if((netUp || apOpen) && MDNS.begin(cfg.hostname)) MDNS.addService("http", "tcp", 80);
 }
 
-// ---------------------------------------------------------------- Authentification
+// ---------------------------------------------------------------- Authentication
 
 static bool hmacToken(const char *payload, char *out) {
   out[0] = '\0';
@@ -263,8 +263,8 @@ static bool fromForeignSite() {
   return hostOf(server.header("Origin")) != hostOf(server.header("Host"));
 }
 
-// Toujours avec cfg=true : une mise a jour est une operation de configuration, le mode
-// « configuration seule » ne la rend jamais publique.
+// Always as checkAuth(cfg=true) in src/: an update is a configuration operation, so the
+// "configuration only" mode never makes it public.
 static bool checkAuth() {
   if(fromForeignSite()) return false;
   if(cfg.secType == SEC_NONE) return true;
@@ -291,7 +291,7 @@ static void handleLogin() {
   server.send(200, "application/json", String("{\"success\":true,\"apiKey\":\"") + token + "\"}");
 }
 
-// ---------------------------------------------------------------- Mise a jour
+// ---------------------------------------------------------------- Update
 
 struct UploadState {
   bool rejected = false;
@@ -323,7 +323,7 @@ static bool parseDigest(const String &hex, uint8_t *out) {
   return true;
 }
 
-// Recherche incrementale : le marqueur peut tomber a cheval sur deux paquets.
+// Incremental search: the marker can straddle two chunks.
 static void scanMarker(const uint8_t *data, size_t len) {
   const size_t mlen = sizeof(IMAGE_MARKER) - 1;
   for(size_t i = 0; i < len && !up.markerFound; i++) {
@@ -334,8 +334,8 @@ static void scanMarker(const uint8_t *data, size_t len) {
   }
 }
 
-// Magie, puce et taille de flash declaree (octet 3, quartet haut) : une image d'une autre puce ou
-// declarant plus de flash qu'il n'y en a ferait boucler le chargeur au demarrage.
+// Magic, chip and declared flash size (byte 3, high nibble): an image for another chip, or declaring
+// more flash than there is, would make the bootloader loop at boot.
 static bool imageHeaderOk(const uint8_t *d, size_t len) {
   if(len < 16 || d[0] != 0xE9) return false;
   uint16_t chipId = d[12] | ((uint16_t)d[13] << 8);
@@ -345,8 +345,8 @@ static bool imageHeaderOk(const uint8_t *d, size_t len) {
 
 static void inspectMainApp();
 
-// Un Mode installation dans app0 démarrerait à la place du firmware : son identifiant (préfixe suivi
-// de 12 caractères hexadécimaux) le trahit, quand le firmware principal ne porte que le préfixe nu.
+// An Install mode image in app0 would boot instead of the firmware: its id (prefix followed by 12 hex
+// characters) gives it away, while the main firmware only carries the bare prefix.
 static void scanInstallTag(const uint8_t *data, size_t len) {
   const size_t plen = sizeof(FW_INSTALL_TAG) - 1;
   for(size_t i = 0; i < len && !up.isInstall; i++) {
@@ -361,7 +361,7 @@ static void scanInstallTag(const uint8_t *data, size_t len) {
 }
 
 static void reject(const char *why) {
-  if(!up.rejected) Serial.printf("[INSTALL] envoi refuse : %s\n", why);
+  if(!up.rejected) Serial.printf("[INSTALL] upload denied: %s\n", why);
   up.rejected = true;
   up.error = why;
   Update.abort();
@@ -419,8 +419,8 @@ static void handleUploadDone() {
   ESP.restart();
 }
 
-// L'image entiere est verifiee (sommes de controle comprises), pas seulement son descripteur : apres
-// un envoi coupe, le descripteur de l'ancienne image est souvent encore lisible.
+// The whole image is verified (checksums included), not just its descriptor: after an interrupted
+// upload, the old image's descriptor is often still readable.
 static void inspectMainApp() {
   const esp_partition_t *app = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_0, nullptr);
   if(!app) return;
@@ -446,7 +446,7 @@ static void inspectMainApp() {
   }
 }
 
-// Retour au firmware principal sans rien ecrire, s'il est toujours present et valide.
+// Back to the main firmware without writing anything, if it is still present and valid.
 static void handleBootApp() {
   if(!checkAuth()) { server.send(401, "text/plain", "Unauthorized"); return; }
   const esp_partition_t *app = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_0, nullptr);
@@ -459,10 +459,10 @@ static void handleBootApp() {
   ESP.restart();
 }
 
-// ---------------------------------------------------------------- Reinitialisation
+// ---------------------------------------------------------------- Reset
 
-// Sans code seulement apres les coupures ET depuis son propre point d'acces : sur le reseau de la
-// maison, un voisin pourrait sinon effacer la securite pendant l'attente.
+// No code only after the power cuts AND from its own access point: otherwise, on the home network,
+// a neighbour could erase the security while it waits.
 static bool physical() {
   return cfg.byCycles && apOpen && server.client().localIP() == WiFi.softAPIP();
 }
@@ -479,8 +479,8 @@ static void removeKeys(const char *ns, const char *const *keys, size_t n) {
   p.end();
 }
 
-// cfg ne porte que shades.cfg et schedules.cfg, spiffs que des fichiers regenerables : le firmware
-// principal les reformate vides au demarrage suivant (formatOnFail).
+// cfg only holds shades.cfg and schedules.cfg, spiffs only regenerable files: the main firmware
+// formats them empty on the next boot (formatOnFail).
 static void eraseData(const char *label) {
   const esp_partition_t *part = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_ANY, label);
   if(part) esp_partition_erase_range(part, 0, part->size);
@@ -526,7 +526,7 @@ static void handleReset() {
     }
     if(on("langs")) eraseData("spiffs");
   }
-  Serial.println("[INSTALL] reinitialisation faite");
+  Serial.println("[INSTALL] reset done");
   server.send(200, "application/json", "{\"status\":\"SUCCESS\"}");
   delay(500);
   const esp_partition_t *app = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_0, nullptr);
@@ -560,9 +560,9 @@ static void handleStatus() {
   server.send(200, "application/json", json);
 }
 
-// Page de dernier recours, pour l'acces sans le firmware principal (3 coupures, firmware absent ou
-// bouton de la page Appareil). Autonome : aucune CSS ni aucun script du firmware principal n'est
-// disponible ici. Textes FR/EN choisis par /install (langue de l'appareil), sinon par le navigateur.
+// Last-resort page, for access without the main firmware (3 power cuts, firmware missing, or the
+// Device page button). Self-contained: no CSS or script of the main firmware is available here.
+// FR/EN texts chosen from /install (device language), otherwise from the browser.
 static const char PAGE[] PROGMEM = R"HTML(<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ESPSomfy-RTS</title><style>
 :root{--a:#1a5fb4;--oa:#fff;--g:oklch(from #1a5fb4 min(l,.5) c h);--bg:#e1e5eb;--panel:#f3f5f8;--surface:#fff;--s2:#e2e6ec;--border:#c3c9d2;--text:#17181c;--t2:#3b3d44;--ok:#1f6b24;--okb:#e3f3e5;--bad:#b3261e;--badb:#fdecea;--sh:0 14px 34px rgba(0,0,0,.18);color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#0b0d10;--panel:#181c22;--surface:#232933;--s2:#343b47;--border:#4a5260;--text:#eceef2;--t2:#c3c8d1;--ok:#7bd17f;--okb:#16301a;--bad:#ff8a80;--badb:#3b1a18;--a:oklch(from #1a5fb4 max(l,.72) c h);--oa:#0e1013;--sh:0 14px 34px rgba(0,0,0,.6)}}
@@ -636,10 +636,10 @@ $('bz').onclick=async()=>{if(busy)return;const b=new URLSearchParams();K.forEach
 $('bb').onclick=async()=>{if(busy)return;lock(true);say('going');try{const r=await fetch('/bootApp',{method:'POST',headers:{apikey:await key()}});if(r.ok)home();else{lock(false);say(r.status==401?'auth':'noapp',1)}}catch(e){lock(false);say(e=='auth'?'auth':'fail',1)}};
 </script></body></html>)HTML";
 
-// ---------------------------------------------------------------- Temoin
+// ---------------------------------------------------------------- Status LED
 
-// Boitiers officiels seulement, broche cablee (LED_PROFILE_* de src/Recovery.h, verifie par
-// check_install_contract.py) : sur une carte generique, la broche reglee pourrait heurter l'Ethernet.
+// Official boxes only, hard-wired pin (LED_PROFILE_* in src/Recovery.h, checked by
+// check_install_contract.py): on a generic board the configured pin could clash with Ethernet.
 static const struct { const char *board; int8_t pin; bool low; } BOX_LED[] = {
   {"_BOX_eth", 5, true},
   {"_BOX_wifi", 2, false},
@@ -653,7 +653,7 @@ static void ledBegin() {
   if(ledPin >= 0) pinMode(ledPin, OUTPUT);
 }
 
-// Clignotement lent tant que l'appareil est sur le firmware de secours.
+// Slow blink while the device runs the rescue firmware.
 static void ledLoop() {
   static uint32_t last = 0;
   static bool on = false;
@@ -665,9 +665,9 @@ static void ledLoop() {
 
 void setup() {
   Serial.begin(115200);
-  // Seul usage d'INSTALL_TAG : sans lui, l'éditeur de liens retirerait la balise de l'image, et ni le
-  // firmware principal ni le catalogue ne reconnaîtraient plus ce firmware.
-  Serial.printf("\n[INSTALL] Firmware de secours %s\n", INSTALL_TAG);
+  // Only use of INSTALL_TAG: without it the linker would drop the tag from the image, and neither the
+  // main firmware nor the catalogue would recognise this firmware any more.
+  Serial.printf("\n[INSTALL] Rescue firmware %s\n", INSTALL_TAG);
   loadSettings();
   ledBegin();
   inspectMainApp();
@@ -675,7 +675,7 @@ void setup() {
   static const char *headers[] = {"apikey", "Origin", "Host", "Sec-Fetch-Site", "X-Firmware-SHA256"};
   server.collectHeaders(headers, sizeof(headers) / sizeof(headers[0]));
   server.on("/", HTTP_GET, []() { touch(); server.send_P(200, "text/html", PAGE); });
-  // Portail captif, pour les seuls clients du point d'acces : toute autre adresse renvoie vers la page.
+  // Captive portal, for access point clients only: any other address redirects to the page.
   server.onNotFound([]() {
     if(apOpen && server.client().localIP() == WiFi.softAPIP() && server.hostHeader() != WiFi.softAPIP().toString()) {
       server.sendHeader("Location", String("http://") + WiFi.softAPIP().toString() + "/");
@@ -691,14 +691,14 @@ void setup() {
   server.begin();
 }
 
-// Retour seul au firmware installe apres IDLE_TIMEOUT_MS sans client, s'il est intact : une entree
-// involontaire (bouton, coupures accidentelles) ne laisse pas l'appareil hors service.
+// Back to the installed firmware on its own after IDLE_TIMEOUT_MS without a client, if it is intact:
+// an unintended entry (button, accidental power cuts) does not leave the device out of service.
 static void loopIdle() {
   if(apOpen && cfg.byCycles && WiFi.softAPgetStationNum() > 0) touch();
   if(!mainApp.valid || (uint32_t)(millis() - lastSeen) < IDLE_TIMEOUT_MS) return;
   const esp_partition_t *app = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_0, nullptr);
   if(app && esp_ota_set_boot_partition(app) == ESP_OK) {
-    Serial.println("[INSTALL] inactif : retour au firmware installe");
+    Serial.println("[INSTALL] idle: back to the installed firmware");
     ESP.restart();
   }
   touch();

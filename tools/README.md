@@ -51,7 +51,7 @@ filesystem image (used by the release job), `ESBUILD` points to an esbuild binar
 
 | Message | Cause | Fix |
 |---|---|---|
-| `[install] firmware de secours modifié : passer install/VERSION au-delà de X avec l'empreinte Y` | `install/src`, its `platformio.ini`, `partitions_common_4mb.csv` or a shared define changed | write the next version and fingerprint `Y` in `install/VERSION`; local builds only warn, CI fails |
+| `[install] rescue firmware changed: set install/VERSION above X with fingerprint Y` | `install/src`, its `platformio.ini`, `partitions_common_4mb.csv` or a shared define changed | write the next version and fingerprint `Y` in `install/VERSION`; local builds only warn, CI fails |
 | `[install] BUILD STOPPED -- n mismatch(es) with the rescue firmware` | an NVS key, type, enum or token format differs between `src/` and `install/` | change both sides together |
 | `[partitions] BUILD STOPPED` | a `partitions_*.csv` changed | increment `FW_PARTITION_LAYOUT`, then add the printed fingerprint to `KNOWN_LAYOUTS` |
 | `[config] BUILD STOPPED` | a `shades.cfg` / `schedules.cfg` field was added on one side only, or a `*_REC_SIZE` is wrong | write and read the same fields in the same order; copy the computed size into the macro |
