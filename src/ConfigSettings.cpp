@@ -291,8 +291,7 @@ bool ConfigSettings::load() {
 
 bool ConfigSettings::getAppVersion() {
   // The UI is compiled into the firmware (src/web/WebAssets.h), so its version IS the firmware
-  // version. Must never be 0.0.0: useNVS() would switch to pre-1.4 storage.
-  // Without the "v" prefix: the UI shows "v" + appVersion.name.
+  // version. Stored without the "v" prefix: the UI shows "v" + appVersion.name.
   const char *ver = FW_VERSION;
   this->appVersion.parse((ver[0] == 'v' || ver[0] == 'V') ? ver + 1 : ver);
   return true;
@@ -820,29 +819,6 @@ void WifiSettings::print() {
     Serial.print('*');
   }
   Serial.println("]");
-}
-void WifiSettings::printNetworks() {
-  if(!settings.enableDebugLogs) return;
-  // BLOCKING inventory scan (see WIFI_SCAN_MS_PER_CHAN_INVENTORY, NetManager.h) just for a
-  // diagnostic printout.
-  int n = WiFi.scanNetworks(false, false, false, WIFI_SCAN_MS_PER_CHAN_INVENTORY);
-  Serial.print("Scanned ");
-  Serial.print(n);
-  Serial.println(" Networks...");
-  for(int i = 0; i < n; i++) {
-    if(WiFi.SSID(i).compareTo(this->ssid) == 0) Serial.print("*");
-    else Serial.print(" ");
-    Serial.print(i);
-    Serial.print(": ");
-    Serial.print(WiFi.SSID(i));
-    Serial.print(" (");
-    Serial.print(WiFi.RSSI(i));
-    Serial.print("dBm) CH:");
-    Serial.print(WiFi.channel(i));
-    Serial.print(" MAC:");
-    Serial.print(WiFi.BSSIDstr(i));
-    Serial.println();
-  }
 }
 // BLOCKING scan (2 to 6 s) run from handleConnectWifi(), i.e. on async_tcp, like /scanaps. The
 // NetManager scan lock is shared by every scan user: without it, two /connectwifi, or one during a

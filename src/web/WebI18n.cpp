@@ -299,6 +299,13 @@ namespace WebI18n {
   // then be served by /lang with `Content-Encoding: gzip` and the browser fails to decode it.
   struct UploadState { bool success = false; bool rejected = false; bool writeFailed = false; bool full = false; bool factory = false; uint32_t written = 0; };
 
+  // Lock busy: the temporary file belongs to whoever holds it, leave it alone.
+  static void removeUploadTemp(const char *path) {
+    if(!fsLockTake()) return;
+    LittleFS.remove(path);
+    fsLockGive();
+  }
+
   static void handleUploadLang(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
 
@@ -315,18 +322,18 @@ namespace WebI18n {
     }
     if(!state || !state->success) {
       // Rejected = never written: the temporary file then belongs to another upload in progress.
-      if(state && !state->rejected) LittleFS.remove(tempPath);
+      if(state && !state->rejected) removeUploadTemp(tempPath);
       webServer.sendError(request, 500, "Upload failed");
       return;
     }
     if(!request->hasArg("code")) {
-      LittleFS.remove(tempPath);
+      removeUploadTemp(tempPath);
       request->send(400, _encoding_json, "{\"error\":\"missing code\"}");
       return;
     }
     String code = request->arg("code");
     if(!isValidLangCode(code)) {
-      LittleFS.remove(tempPath);
+      removeUploadTemp(tempPath);
       request->send(400, _encoding_json, "{\"error\":\"invalid code\"}");
       return;
     }

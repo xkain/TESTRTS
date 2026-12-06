@@ -170,7 +170,6 @@ class WifiSettings: BaseSettings {
     bool fromJSON(JsonObject &obj);
     void toJSON(JsonFormatter &json);
     bool ssidExists(const char *ssid);
-    void printNetworks();
     bool save();
     bool load();
     void print();

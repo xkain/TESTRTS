@@ -25,6 +25,10 @@ import sys
 READ_ONLY_LEGACY = {
     ("CFG", "language"): "old language index, still read by src/ to migrate to langCode",
 }
+# Erased by install/ but no longer opened by src/: each entry says why it is still erased.
+ERASE_ONLY_LEGACY = {
+    "Shades": "device storage of firmware before 1.4, may still sit in NVS; src/Recovery.cpp erases it too",
+}
 PUT_FOR = {"getString": "putString", "getChar": "putChar", "getUChar": "putUChar",
            "getBool": "putBool", "getInt": "putInt", "readIp": "putString"}
 
@@ -83,7 +87,7 @@ def check(root):
 
     # /reset erases by name: a namespace or key renamed in src/ would leave its checkbox without effect.
     for ns in re.findall(r'clearNs\("([A-Za-z0-9_]+)"\)', inst):
-        if not re.search(r'begin\("%s"' % re.escape(ns), main):
+        if ns not in ERASE_ONLY_LEGACY and not re.search(r'begin\("%s"' % re.escape(ns), main):
             errors.append('NVS namespace "%s" erased by install/ but never opened by src/' % ns)
     legacy = {k for (_, k) in READ_ONLY_LEGACY}
     for keys, ns in re.findall(r'static const char \*k\[\] = \{(.*?)\};\s*removeKeys\("([A-Za-z0-9_]+)"', inst, re.S):

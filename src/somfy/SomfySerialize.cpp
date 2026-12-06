@@ -55,7 +55,7 @@ int8_t SomfyShade::validateJSON(JsonObject &obj) {
         type = shade_types::drycontact;
     }
     else {
-      this->shadeType = toShadeType(obj["shadeType"].as<uint8_t>());
+      type = toShadeType(obj["shadeType"].as<uint8_t>());
     }
   }
   {
@@ -110,8 +110,6 @@ int8_t SomfyShade::validateJSON(JsonObject &obj) {
   return ret;
 }
 int8_t SomfyShade::fromJSON(JsonObject &obj) {
-  // Captured before validateJSON(): its numeric shadeType branch (above) already mutates
-  // this->shadeType as a side effect, too early for the comparison after the shadeType block below.
   shade_types oldType = this->shadeType;
   int8_t err = this->validateJSON(obj);
   if(err == 0) {
@@ -146,9 +144,7 @@ int8_t SomfyShade::fromJSON(JsonObject &obj) {
     jget(obj, "tiltFirstOnOpen", this->tiltFirstOnOpen);
     jget(obj, "tiltFirstOnClose", this->tiltFirstOnClose);
     jget(obj, "stepSize", this->stepSize);
-    // true = the device HAS tilt, the meaning SomfyShade::save() writes
-    // (`putBool("hasTilt", tiltType != none)`). SomfyShade::load() reads it inverted, but it sits under
-    // #ifdef USE_NVS, a macro defined nowhere: dead code, left as is.
+    // true = the device HAS tilt.
     if(obj.containsKey("hasTilt")) this->tiltType = static_cast<bool>(obj["hasTilt"]) ? tilt_types::tiltmotor : tilt_types::none;
     // The only values the codec can produce (0 = "inherit from the transceiver", see
     // SomfyRemote::sendCommand). Any other value would make Transceiver::sendFrame() read

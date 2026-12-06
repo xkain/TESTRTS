@@ -142,7 +142,6 @@ bool SomfyRemote::setRemoteModel(const char *id) {
   return true;
 }
 int8_t SomfyShade::linkRemote(uint32_t address, uint16_t rollingCode) {
-  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
   // Check to see if the remote is already linked. If it is
   // just return true after setting the rolling code
   for(uint8_t i = 0; i < SOMFY_MAX_LINKED_REMOTES; i++) {
@@ -155,22 +154,6 @@ int8_t SomfyShade::linkRemote(uint32_t address, uint16_t rollingCode) {
     if(this->linkedRemotes[i].getRemoteAddress() == 0) {
       this->linkedRemotes[i].setRemoteAddress(address);
       this->linkedRemotes[i].setRollingCode(rollingCode);
-      #ifdef USE_NVS
-      if(somfy.useNVS()) {
-        uint32_t linkedAddresses[SOMFY_MAX_LINKED_REMOTES];
-        memset(linkedAddresses, 0x00, sizeof(linkedAddresses));
-        uint8_t j = 0;
-        for(uint8_t i = 0; i < SOMFY_MAX_LINKED_REMOTES; i++) {
-          SomfyLinkedRemote lremote = this->linkedRemotes[i];
-          if(lremote.getRemoteAddress() != 0) linkedAddresses[j++] = lremote.getRemoteAddress();
-        }
-        char shadeKey[15];
-        snprintf(shadeKey, sizeof(shadeKey), "SomfyShade%u", this->getShadeId());
-        pref.begin(shadeKey);
-        pref.putBytes("linkedAddr", linkedAddresses, sizeof(uint32_t) * SOMFY_MAX_LINKED_REMOTES);
-        pref.end();
-      }
-      #endif
       this->commit();
       this->publishRemotes();
       return 0;
@@ -197,73 +180,19 @@ bool SomfyGroup::linkShade(uint8_t shadeId) {
 }
 void SomfyShade::commit() { somfy.commit(); }
 void SomfyShade::commitShadePosition() {
-  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
   somfy.isDirty = true;
-  #ifdef USE_NVS
-  char shadeKey[15];
-  if(somfy.useNVS()) {
-    snprintf(shadeKey, sizeof(shadeKey), "SomfyShade%u", this->shadeId);
-    Serial.print("Writing current shade position: ");
-    Serial.println(this->currentPos, 4);
-    pref.begin(shadeKey);
-    pref.putFloat("currentPos", this->currentPos);
-    pref.end();
-  }
-  #endif
 }
 void SomfyShade::commitMyPosition() {
-  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
   somfy.isDirty = true;
-  #ifdef USE_NVS
-  if(somfy.useNVS()) {
-    char shadeKey[15];
-    snprintf(shadeKey, sizeof(shadeKey), "SomfyShade%u", this->shadeId);
-    Serial.print("Writing my shade position:");
-    Serial.print(this->myPos);
-    Serial.println("%");
-    pref.begin(shadeKey);
-    pref.putUShort("myPos", this->myPos);
-    pref.end();
-  }
-  #endif
 }
 void SomfyShade::commitTiltPosition() {
-  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
   somfy.isDirty = true;
-  #ifdef USE_NVS
-  if(somfy.useNVS()) {
-    char shadeKey[15];
-    snprintf(shadeKey, sizeof(shadeKey), "SomfyShade%u", this->shadeId);
-    Serial.print("Writing current shade tilt position: ");
-    Serial.println(this->currentTiltPos, 4);
-    pref.begin(shadeKey);
-    pref.putFloat("currentTiltPos", this->currentTiltPos);
-    pref.end();
-  }
-  #endif
 }
 bool SomfyShade::unlinkRemote(uint32_t address) {
-  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
   for(uint8_t i = 0; i < SOMFY_MAX_LINKED_REMOTES; i++) {
     if(this->linkedRemotes[i].getRemoteAddress() == address) {
       // Fresh slot: the next remote linked here inherits neither the RSSI nor the rolling code.
       this->linkedRemotes[i] = SomfyLinkedRemote();
-      #ifdef USE_NVS
-      if(somfy.useNVS()) {
-        char shadeKey[15];
-        snprintf(shadeKey, sizeof(shadeKey), "SomfyShade%u", this->getShadeId());
-        uint32_t linkedAddresses[SOMFY_MAX_LINKED_REMOTES];
-        memset(linkedAddresses, 0x00, sizeof(linkedAddresses));
-        uint8_t j = 0;
-        for(uint8_t i = 0; i < SOMFY_MAX_LINKED_REMOTES; i++) {
-          SomfyLinkedRemote lremote = this->linkedRemotes[i];
-          if(lremote.getRemoteAddress() != 0) linkedAddresses[j++] = lremote.getRemoteAddress();
-        }
-        pref.begin(shadeKey);
-        pref.putBytes("linkedAddr", linkedAddresses, sizeof(uint32_t) * SOMFY_MAX_LINKED_REMOTES);
-        pref.end();
-      }
-      #endif
       this->commit();
       this->publishRemotes();
       return true;
@@ -347,76 +276,6 @@ bool SomfyShade::isInGroup() {
   }
   return false;
 }
-#ifdef USE_NVS
-void SomfyShade::load() {
-  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
-    char shadeKey[15];
-    uint32_t linkedAddresses[SOMFY_MAX_LINKED_REMOTES];
-    memset(linkedAddresses, 0x00, sizeof(uint32_t) * SOMFY_MAX_LINKED_REMOTES);
-    snprintf(shadeKey, sizeof(shadeKey), "SomfyShade%u", this->shadeId);
-    // Now load up each of the shades into memory.
-    
-    pref.begin(shadeKey, !somfy.useNVS());
-    pref.getString("name", this->name, sizeof(this->name));
-    this->paired = pref.getBool("paired", false);
-    if(pref.isKey("upTime") && pref.getType("upTime") != PreferenceType::PT_U32) {
-      // We need to convert these to 32 bits because earlier versions did not support this.
-      this->upTime = static_cast<uint32_t>(pref.getUShort("upTime", 1000));
-      this->downTime = static_cast<uint32_t>(pref.getUShort("downTime", 1000));
-      // Legacy single tiltTime (NVS key never renamed): starting value for both directions until a
-      // separate calibration is saved.
-      uint32_t legacyTiltTime = static_cast<uint32_t>(pref.getUShort("tiltTime", 7000));
-      this->tiltTimeUp = pref.getUInt("tiltTimeUp", legacyTiltTime);
-      this->tiltTimeDown = pref.getUInt("tiltTimeDown", legacyTiltTime);
-      if(somfy.useNVS()) {
-        pref.remove("upTime");
-        pref.putUInt("upTime", this->upTime);
-        pref.remove("downTime");
-        pref.putUInt("downTime", this->downTime);
-        pref.remove("tiltTime");
-        pref.putUInt("tiltTimeUp", this->tiltTimeUp);
-        pref.putUInt("tiltTimeDown", this->tiltTimeDown);
-      }
-    }
-    else {
-      this->upTime = pref.getUInt("upTime", this->upTime);
-      this->downTime = pref.getUInt("downTime", this->downTime);
-      this->tiltTimeUp = pref.getUInt("tiltTimeUp", this->tiltTimeUp);
-      this->tiltTimeDown = pref.getUInt("tiltTimeDown", this->tiltTimeDown);
-    }
-    // Dead zone: keys absent from older configs, so the default 0 applies -- no migration needed in
-    // the 16-bit branch above.
-    this->slackUp = pref.getUInt("slackUp", this->slackUp);
-    this->slackDown = pref.getUInt("slackDown", this->slackDown);
-    this->upMidTime = pref.getUInt("upMidTime", this->upMidTime);
-    this->downMidTime = pref.getUInt("downMidTime", this->downMidTime);
-    this->setRemoteAddress(pref.getUInt("remoteAddress", 0));
-    this->currentPos = pref.getFloat("currentPos", 0);
-    this->target = floor(this->currentPos);
-    this->myPos = static_cast<float>(pref.getUShort("myPos", this->myPos));
-    this->tiltType = pref.getBool("hasTilt", false) ? tilt_types::none : tilt_types::tiltmotor;
-    this->shadeType = static_cast<shade_types>(pref.getChar("shadeType", static_cast<uint8_t>(this->shadeType)));
-    this->currentTiltPos = pref.getFloat("currentTiltPos", 0);
-    this->tiltTarget = floor(this->currentTiltPos);
-    pref.getBytes("linkedAddr", linkedAddresses, sizeof(linkedAddresses));
-    pref.end();
-    Serial.print("shadeId:");
-    Serial.print(this->getShadeId());
-    Serial.print(" name:");
-    Serial.print(this->name);
-    Serial.print(" address:");
-    Serial.print(this->getRemoteAddress());
-    Serial.print(" position:");
-    Serial.print(this->currentPos);
-    Serial.print(" myPos:");
-    Serial.println(this->myPos);
-    pref.begin("ShadeCodes");
-    this->lastRollingCode = pref.getUShort(this->m_remotePrefId, 0);
-    for(uint8_t j = 0; j < SOMFY_MAX_LINKED_REMOTES; j++)
-      this->linkedRemotes[j].setRemoteAddress(linkedAddresses[j]);
-    pref.end();
-}
-#endif
 // State Setters
 float SomfyShade::p_currentPos(float pos) {
   float old = this->currentPos;
@@ -648,41 +507,6 @@ bool SomfyShade::isIdle() {
   return this->isAtTarget() && this->direction == 0 && this->tiltDirection == 0; 
 }
 bool SomfyShade::save() {
-  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
-  #ifdef USE_NVS
-  if(somfy.useNVS()) {
-    char shadeKey[15];
-    snprintf(shadeKey, sizeof(shadeKey), "SomfyShade%u", this->getShadeId());
-    pref.begin(shadeKey);
-    pref.clear();
-    pref.putChar("shadeType", static_cast<uint8_t>(this->shadeType));
-    pref.putUInt("remoteAddress", this->getRemoteAddress());
-    pref.putString("name", this->name);
-    pref.putBool("hasTilt", this->tiltType != tilt_types::none);
-    pref.putBool("paired", this->paired);
-    pref.putUInt("upTime", this->upTime);
-    pref.putUInt("downTime", this->downTime);
-    pref.putUInt("tiltTimeUp", this->tiltTimeUp);
-    pref.putUInt("tiltTimeDown", this->tiltTimeDown);
-    pref.putUInt("slackUp", this->slackUp);
-    pref.putUInt("slackDown", this->slackDown);
-    pref.putUInt("upMidTime", this->upMidTime);
-    pref.putUInt("downMidTime", this->downMidTime);
-    pref.putFloat("currentPos", this->currentPos);
-    pref.putFloat("currentTiltPos", this->currentTiltPos);
-    pref.putUShort("myPos", this->myPos);
-    uint32_t linkedAddresses[SOMFY_MAX_LINKED_REMOTES];
-    memset(linkedAddresses, 0x00, sizeof(linkedAddresses));
-    uint8_t j = 0;
-    for(uint8_t i = 0; i < SOMFY_MAX_LINKED_REMOTES; i++) {
-      SomfyLinkedRemote lremote = this->linkedRemotes[i];
-      if(lremote.getRemoteAddress() != 0) linkedAddresses[j++] = lremote.getRemoteAddress();
-    }
-    pref.remove("linkedAddr");
-    pref.putBytes("linkedAddr", linkedAddresses, sizeof(uint32_t) * SOMFY_MAX_LINKED_REMOTES);
-    pref.end();
-  }
-  #endif
   this->commit();
   this->publish();
   // The config routes (/saveShade, /shade, /setPaired, /unpairShade) answer only the caller: this

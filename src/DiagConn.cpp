@@ -14,10 +14,9 @@
 extern ConfigSettings settings;
 extern SocketEmitter sockEmit;
 
-// 80 = UI, 8081 = REST API (second AsyncWebServer), 8080 = WebSocket (Sockets.cpp); 8082 has no
-// listener in the firmware. An open UI tab uses several of them, a total SOCK_MAX_CLIENTS does
-// not show.
-const uint16_t DiagConn::ports[DIAGCONN_PORTS] = {80, 8081, 8082, 8080};
+// 80 = UI, 8081 = REST API (second AsyncWebServer), 8080 = WebSocket (Sockets.cpp). An open UI
+// tab uses several of them, a total SOCK_MAX_CLIENTS does not show.
+const uint16_t DiagConn::ports[DIAGCONN_PORTS] = {80, 8081, 8080};
 
 // 1 s: fine enough to catch the connection burst of a page load (1-3 s), coarse enough for the
 // round trip to the tcpip task to stay negligible.

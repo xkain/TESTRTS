@@ -12,7 +12,7 @@
 // SAFETY: tcp_active_pcbs/tcp_tw_pcbs belong to the tcpip task, which mutates them WITHOUT a lock
 // (CONFIG_LWIP_TCPIP_CORE_LOCKING is off on this core). Walking them from loopTask would read a
 // linked list mid-mutation, so the walk runs ON the tcpip task via tcpip_api_call(), as AsyncTCP does.
-#define DIAGCONN_PORTS 4
+#define DIAGCONN_PORTS 3
 
 struct conn_census_t {
   // Indexed like DiagConn::ports[].

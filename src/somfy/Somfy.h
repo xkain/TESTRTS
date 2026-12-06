@@ -245,9 +245,6 @@ class SomfyShade : public SomfyRemote {
     bool flipPosition = false;
     shade_types shadeType = shade_types::roller;
     tilt_types tiltType = tilt_types::none;
-    #ifdef USE_NVS
-    void load();
-    #endif
     float currentPos = 0.0f;
     float currentTiltPos = 0.0f;
     int8_t lastMovement = 0;
@@ -504,7 +501,6 @@ class SomfyShadeController {
     uint32_t lastCommit = 0;
     TaskHandle_t ownerTask = nullptr;   // loopTask, the only writer of shades.cfg (see commit())
   public:
-    bool useNVS();
     bool isDirty = false;
     uint32_t startingAddress = 0;  // actual value set by begin(), see SomfyRegistry.cpp
     uint8_t getNextRoomId();
@@ -552,7 +548,6 @@ class SomfyShadeController {
     // Same mechanism for /updateShadeConfig: loop() reloads /shades.tmp, no reboot.
     std::atomic<bool> loadPending{false};
     void requestLoadShadesFile() { this->loadPending = true; }
-    bool isAnyShadeMoving();
     void compressRepeaters();
     uint32_t repeaters[SOMFY_MAX_REPEATERS] = {0};
     // Same index as repeaters[]: compressRepeaters() moves both together.
@@ -618,9 +613,6 @@ class SomfyShadeController {
     // false if the write failed: /backup must then refuse rather than serve a stale file.
     bool writeBackup();
     bool loadShadesFile(const char *filename);
-    #ifdef USE_NVS
-    bool loadLegacy();
-    #endif
 };
 
 // Whether a pin is already taken by the transceiver or a device relay; fills `owner` with a label

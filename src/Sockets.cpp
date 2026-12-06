@@ -213,9 +213,6 @@ uint8_t room_t::activeClients() {
 /*********************************************************************
  * SocketEmitter class members
  ********************************************************************/
-void SocketEmitter::startup() {
-  
-}
 void SocketEmitter::openListener() { wsHttp.begin(); }
 void SocketEmitter::begin() {
   for(uint8_t i = 0; i < SOCK_MAX_ROOMS; i++) this->rooms[i].clear();

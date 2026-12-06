@@ -285,7 +285,6 @@ bool MQTTClass::disconnect() {
     this->unsubscribe("shades/+/windy/set");
     this->unsubscribe("shades/+/position/set");
     this->unsubscribe("shades/+/tiltPosition/set");
-    this->unsubscribe("groups/+/direction/set");
     this->unsubscribe("groups/+/target/set");
     this->unsubscribe("groups/+/sunFlag/set");
     this->unsubscribe("groups/+/sunny/set");

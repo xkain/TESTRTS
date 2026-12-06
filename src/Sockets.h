@@ -70,7 +70,6 @@ class SocketEmitter {
     // SOCK_MAX_CLIENTS (see DiagConn.h).
     uint8_t connectedClients();
     void initClients();
-    void startup();
     void begin();
     void openListener();
     void loop();

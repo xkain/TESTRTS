@@ -934,6 +934,7 @@ namespace WebRadioCommands {
         return;
       }
     }
+    else webServer.rejectMethod(request);
   }
 
   static void handleLinkRemote(AsyncWebServerRequest *request) {
@@ -992,6 +993,7 @@ namespace WebRadioCommands {
         return;
       }
     }
+    else webServer.rejectMethod(request);
   }
 
   // Validate before applying: transceiver_config_t::fromJSON rejects a pin silently (no error

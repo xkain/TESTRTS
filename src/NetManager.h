@@ -27,7 +27,7 @@
 // by default) and would miss networks. Both callers are guarded by !settings.WIFI.hidden.
 #define WIFI_SCAN_MS_PER_CHAN 120
 
-// Per-channel time of the INVENTORY scans (/scanaps, ssidExists(), printNetworks()). 120 ms was
+// Per-channel time of the INVENTORY scans (/scanaps, ssidExists()). 120 ms was
 // measured on hardware to be almost TWICE AS SLOW (7.8 s vs 4.3 s average on /scanaps) for the same
 // APs. Cause not established; one lead is scanNetworks() hard-wiring scan_time.active.min to 100 ms,
 // so a 100-120 window keeps the driver from cutting an empty channel short. Do not lower it without

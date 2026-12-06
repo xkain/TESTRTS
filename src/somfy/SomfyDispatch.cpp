@@ -66,10 +66,6 @@ void SomfyShade::processWaitingFrame() {
             this->lastFrame.processed = true;
             this->emitCommand(cmd, "remote", this->lastFrame.remoteAddress);
           }
-          if(this->lastFrame.repeats > TILT_REPEATS + 2) {
-            this->lastFrame.processed = true;
-            this->emitCommand(cmd, "remote", this->lastFrame.remoteAddress);
-          }
         }
         else if(this->tiltType == tilt_types::euromode) {
           if(this->lastFrame.repeats >= TILT_REPEATS) {
@@ -89,10 +85,6 @@ void SomfyShade::processWaitingFrame() {
             int8_t dir = this->lastFrame.cmd == somfy_commands::Up ? -1 : 1;
             this->p_tiltTarget(dir > 0 ? 100 : 0);
             this->setTiltMovement(dir);
-            this->lastFrame.processed = true;
-            this->emitCommand(cmd, "remote", this->lastFrame.remoteAddress);
-          }
-          if(this->lastFrame.repeats > TILT_REPEATS + 2) {
             this->lastFrame.processed = true;
             this->emitCommand(cmd, "remote", this->lastFrame.remoteAddress);
           }
