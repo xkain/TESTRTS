@@ -271,7 +271,6 @@ static bool checkAuth() {
   if(!server.hasHeader("apikey")) return false;
   char expected[65];
   if(!tokenFor(server.client().remoteIP(), cfg.username, cfg.password, cfg.pin, expected)) return false;
-  if(expected[0] == '\0') return false;
   return secureEquals(expected, server.header("apikey").c_str());
 }
 
@@ -364,6 +363,8 @@ static void reject(const char *why) {
   if(!up.rejected) Serial.printf("[INSTALL] upload denied: %s\n", why);
   up.rejected = true;
   up.error = why;
+  // On the classic ESP32 the context holds the hardware SHA engine until freed.
+  if(up.hasDigest) { mbedtls_sha256_free(&up.sha); up.hasDigest = false; }
   Update.abort();
   if(up.begun) { up.begun = false; mainApp = {}; inspectMainApp(); }
 }
@@ -395,6 +396,7 @@ static void handleUploadChunk() {
       uint8_t got[32];
       SHA_FINISH(&up.sha, got);
       mbedtls_sha256_free(&up.sha);
+      up.hasDigest = false;
       if(memcmp(got, up.expected, 32) != 0) { reject("sha256"); return; }
     }
     if(!Update.end(true)) reject("end");
