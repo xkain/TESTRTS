@@ -1,4 +1,4 @@
-# --- Fichiers et dossiers spécifiques à PlatformIO ---
+# --- PlatformIO ---
 .pio/
 .pioenvs/
 .piolibdeps/
@@ -8,10 +8,10 @@ install/src/idf_component.yml*
 .gcc-flags.json
 extdata/
 
-# --- Dossiers de build et fichiers de sortie ---
+# --- Build output ---
 build/
 data/
-# Interface compilée dans le firmware, régénérée à chaque build par tools/build_data_image.py
+# Web UI compiled into the firmware, regenerated on each build by tools/build_data_image.py
 src/web/WebAssets.h
 .cache/
 *.bin
@@ -19,7 +19,7 @@ src/web/WebAssets.h
 *.map
 dist_langs/
 
-# --- Fichiers d'environnement ---
+# --- Editors and IDEs ---
 .vscode/
 .theia/
 .idea/
@@ -31,17 +31,17 @@ debug.cfg
 
 __pycache__/
 
-# --- Fichiers temporaires d'éditeurs ---
+# --- Editor temporary files ---
 *.kate-swp
 *.swp
 
-# --- Outillage Claude Code (contient des worktrees git complets, ~200 Mo) ---
+# --- Claude Code tooling (holds full git worktrees, ~200 MB) ---
 .claude/
 
-# Installeur PlatformIO récupéré à part, pas une source du projet
+# PlatformIO installer fetched separately, not a project source
 get-platformio.py
 
-# --- Site de documentation (docs/, bâti par Zensical) ---
+# --- Documentation site (docs/, built by Zensical) ---
 docs/.venv/
 docs/.cache/
 docs/site/
