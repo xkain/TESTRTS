@@ -73,6 +73,7 @@ overrides/
   main.html             bandeau d'annonce, en haut de toutes les pages
   home.html             gabarit du hero de l'accueil
   .icons/espsomfy/      logo de l'en-tête (SVG en ligne, suit la couleur du thème)
+tools/cablage_cc1101.py schémas de câblage ESP32 ↔ CC1101 (SVG générés)
 verifier.sh             contrôle strict et service local
 ```
 
@@ -99,6 +100,13 @@ une image par son chemin **depuis la racine de `content/`**, sans compter les
 Nommage : le nom de base, puis `-clair` ou `-sombre`, en `.webp`. Une image
 partagée entre lignées se range dans `commun/img/` ; ne pas mettre d'accent ni
 d'espace dans un nom de fichier (GitHub Pages distingue les majuscules).
+
+Les schémas de câblage de *Composants* (`commun/img/cablage-*.svg`) sont générés :
+ne pas les retoucher à la main. Ils lisent les GPIO dans les préréglages radio
+(`data-dev/js/70-somfy.js`) ; après un changement de préréglage ou du dessin d'une
+carte, relancer `python3 docs/tools/cablage_cc1101.py`. L'option `--check` dit si une
+image n'est plus à jour. Ces SVG valent pour les deux thèmes : pas de paire
+`-clair`/`-sombre`.
 
 ## Avant la mise en ligne (dépôt officiel)
 

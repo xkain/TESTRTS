@@ -97,6 +97,12 @@ ESPSomfy-RTS permet d'utiliser une seule et même broche pour l'émission (TX) e
 
     Cette configuration simplifiée fonctionne avec tous les modèles de cartes listés dans cette documentation.
 
+Les schémas ci-dessous montrent, pour chaque carte, où brancher les huit fils. Chaque étiquette porte le numéro de la broche du CC1101 (le chiffre dans le rond) et, au-dessus du trait, le GPIO à saisir dans la page Radio.
+
+![Brochage du module CC1101 E07-M1101D](commun/img/cablage-cc1101.svg)
+
+<sup>Module E07-M1101D vu de dessus : broche 1 en haut à gauche, antenne à droite. Le module D-SUN, déconseillé, a un autre ordre : 1 GND, 2 VCC, 3 MOSI, 4 SCK, 5 MISO, 6 GDO0, 7 GDO2, 8 CSN.</sup>
+
 ## ESP-WROOM-32 / ESP32S
 C'est l'option la plus simple, la plus fiable et la plus économique pour une connexion Wi-Fi. Ces cartes intègrent généralement un port USB, ce qui facilite grandement la programmation initiale.
 
@@ -118,7 +124,7 @@ Conseils d'installation :
 * **Broches Tactiles** : Ne choisissez pas de broches "Touch" (capacitives) pour les signaux radio (comme GDO0), car elles sont extrêmement sensibles aux interférences électromagnétiques dès que vous approchez la main du boîtier.
 * **Flexibilité** : Vous pouvez modifier ces assignations prédifinies dans l'interface logicielle, mais le schéma ci-dessus est testé et validé pour fonctionner sans conflit.
 
-![image](img/composants-2.png)
+![Câblage du CC1101 sur un ESP32 DevKit](commun/img/cablage-devkit.svg)
 
 
 ## ESP32 D1 mini
@@ -137,10 +143,21 @@ Cette variante miniature de l'ESP32 combine la compacité de l'ancien format D1 
 
 <sup>Note : Schéma basé sur le module E07-M1101D. Si vous utilisez un autre modèle, fiez-vous aux fonctions de la colonne centrale.</sup>
 
+![Câblage du CC1101 sur un ESP32 D1 mini](commun/img/cablage-d1mini.svg)
+
+Les huit fils vont sur les deux rangées intérieures. La broche « VCC » de droite est le 5 V : prenez le 3V3 à gauche.
+
 
 
 ## WT32-ETH01
 Le modèle WT32-ETH01 permet une connexion via câble Ethernet ou Wi-Fi. Attention : le port Ethernet mobilise une grande partie des broches de l'ESP32, ce qui réduit considérablement le nombre de ports disponibles pour le transmetteur.
+
+!!! important "Important"
+
+    Sur cette carte, utilisez **impérativement** le brochage ci-dessous (en v3, le préréglage
+    « WT32-ETH01 » de la page Radio) plutôt que les broches par défaut. Les broches par
+    défaut (SCK=18, MOSI=23) entrent directement en conflit avec les broches fixes de la
+    puce Ethernet (MDC=23, MDIO=18) : les garder empêcherait l'Ethernet de fonctionner.
 
 | Pin | Description | ESP32 Pin |
 | --- | ----------- | ------- |
@@ -154,6 +171,8 @@ Le modèle WT32-ETH01 permet une connexion via câble Ethernet ou Wi-Fi. Attenti
 | 8 | GDO2 - c'est la broche RX | GPIO 35 |
 
 <sup>Note : Schéma basé sur le module E07-M1101D. Si vous utilisez un autre modèle, fiez-vous aux fonctions de la colonne centrale.</sup>
+
+![Câblage du CC1101 sur un WT32-ETH01](commun/img/cablage-wt32-eth01.svg)
 
 ## Olimex ESP32-PoE/EVB
 Ces cartes supportent le Power over Ethernet (PoE), permettant d'alimenter l'appareil et de transmettre les données via un seul câble réseau. Elles offrent plus de flexibilité que le modèle WT32-ETH01 grâce au connecteur UEXT.
@@ -171,9 +190,16 @@ Ces cartes supportent le Power over Ethernet (PoE), permettant d'alimenter l'app
 
 <sup>Note : Schéma basé sur le module E07-M1101D. Si vous utilisez un autre modèle, fiez-vous aux fonctions de la colonne centrale.</sup>
 
+![Câblage du CC1101 sur un Olimex ESP32-PoE](commun/img/cablage-olimex-esp32-poe.svg)
+
+Les mêmes GPIO sortent aussi sur le connecteur UEXT : branchez sur les barrettes latérales **ou** sur l'UEXT, pas les deux.
+
+![Câblage du CC1101 sur le connecteur UEXT Olimex](commun/img/cablage-olimex-uext.svg)
+
 Conseils et Sécurité :
 
 * **Simplicité** : Toutes les broches suggérées sont regroupées sur le connecteur UEXT. Vous pouvez fabriquer un adaptateur direct sans utiliser de plaque d'essai (breadboard).
+* **Lecteur microSD** : GPIO 14 et 15 servent aussi au lecteur microSD. Laissez-le vide.
 * **Flashage** : La carte possède un port micro-USB intégré, facilitant la programmation initiale sans convertisseur externe.
 * **Attention (Modèles non-ISO)** : Si vous ne possédez pas la version isolée (ISO), ne connectez jamais simultanément le câble Ethernet PoE et le câble USB sous peine d'endommager la carte.
     
@@ -181,9 +207,9 @@ Conseils et Sécurité :
 ## LilyGO T-Internet POE
 Une autre option compacte supportant l'alimentation par Ethernet (PoE). Bien que le nombre de broches disponibles soit limité, il reste suffisant pour connecter le transmetteur CC1101.
 
-![image](img/composants-3.png)
+![Câblage du CC1101 sur une LilyGO T-Internet-POE](commun/img/cablage-lilygo-t-internet-poe.svg)
 
-<sup><sub>Merci à Oliver pour ce schéma.</sub></sup>
+GPIO 14 et 15 servent aussi au lecteur microSD : laissez-le vide.
 
 | Pin | Description | ESP32 Pin |
 | --- | ----------- | ------- |
@@ -194,7 +220,7 @@ Une autre option compacte supportant l'alimentation par Ethernet (PoE). Bien que
 | 5 | SCK | GPIO 14 |
 | 6 | MOSI | GPIO 15 |
 | 7 | MISO | GPIO 16 |
-| 8 | GDO2 - c'est la broche | GPIO 35 |
+| 8 | GDO2 - c'est la broche RX | GPIO 35 |
 
 <sup>Note : Schéma basé sur le module E07-M1101D. Si vous utilisez un autre modèle, fiez-vous aux fonctions de la colonne centrale.</sup>
 
@@ -219,6 +245,10 @@ Cette carte est intéressante car elle offre un nombre de broches disponibles pl
 
 <sup><sub>Note : Schéma basé sur le module E07-M1101D. Si vous utilisez un autre modèle, fiez-vous aux fonctions de la colonne centrale.</sub></sup>
 
+![Câblage du CC1101 sur un wESP32](commun/img/cablage-wesp32.svg)
+
+Tout se branche sur le connecteur JP1. La broche 20 (V+) porte la tension d'alimentation de la carte, pas 3,3 V : n'y branchez jamais le CC1101.
+
 !!! note "Note"
 
     **Programmation** : Comme pour d'autres modèles compacts, vous devrez utiliser un convertisseur série (dongle USB) pour le flashage initial du firmware. Les mises à jour suivantes pourront être effectuées via le réseau (OTA).
@@ -226,7 +256,7 @@ Cette carte est intéressante car elle offre un nombre de broches disponibles pl
 ## ESP-PoE-32
 Une solution robuste pour une connexion Ethernet filaire avec support PoE. Voici la configuration recommandée pour les broches :
 
-![image](img/composants-4.png)
+![Câblage du CC1101 sur un EST-PoE-32](commun/img/cablage-est-poe-32.svg)
 
 | Pin | Description | ESP32 Pin |
 | --- | ----------- | ------- |
@@ -247,7 +277,7 @@ This is a tiny little postage stamp sized board.  Visit the following [wiki](htt
 
 Cette carte est idéale pour les projets [(voir exemple)](https://github.com/rstrouse/ESPSomfy-RTS/wiki/Mini-ESP32s3-Device-Build) de miniaturisation extrême (format "timbre-poste"). Malgré sa taille réduite, elle offre d'excellentes performances.
 
-![image](img/composants-5.png)
+![Câblage du CC1101 sur un XIAO ESP32-S3](commun/img/cablage-xiao-esp32s3.svg)
 
 | Pin | Description | ESP32 Pin |
 | --- | ----------- | ------- |
@@ -270,19 +300,6 @@ Cette partie ne vaut que pour le firmware **v3.x et suivants**. Les versions 2.x
 
 La plupart des brochages décrits plus haut sont directement disponibles comme préréglages dans le sélecteur de carte de la page **Configurer la Radio** : plus besoin de les saisir broche par broche, un choix dans le menu déroulant suffit.
 
-!!! important "Important"
-
-    Sur cette carte, utilisez **impérativement** le brochage ci-dessous (ou le préréglage
-    « WT32-ETH01 » de la page Radio) plutôt que les broches par défaut. Les broches par
-    défaut (SCK=18, MOSI=23) entrent directement en conflit avec les broches fixes de la
-    puce Ethernet (MDC=23, MDIO=18) : les garder empêcherait l'Ethernet de fonctionner.
-
-!!! note "Note"
-
-    Le support de l'ESP32-C6 est récent : toutes les cartes de 4 Mo de flash ou plus
-    conviennent, avec la même table de partitions que les autres puces. À réserver aux
-    utilisateurs avertis pour le moment.
-
 ## XIAO ESP32-C3
 
 Autre format très compact. Préréglage disponible directement dans le sélecteur de carte
@@ -301,13 +318,15 @@ de la page Radio.
 
 <sup><sub>Note : Schéma basé sur le module E07-M1101D. Si vous utilisez un autre modèle, fiez-vous aux fonctions de la colonne centrale.</sub></sup>
 
-## XIAO ESP32-C6 — expérimental
+![Câblage du CC1101 sur un XIAO ESP32-C3](commun/img/cablage-xiao-esp32c3.svg)
+
+## XIAO ESP32-C6
 
 !!! note "Note"
 
-    Le support de l'ESP32-C6 est encore en chantier (voir la note ci-dessus). Ce
-    brochage est déjà préréglé dans l'interface, mais réservez cette carte à des tests, pas
-    à une installation de production.
+    Carte nouvellement prise en charge : la réception et l'émission radio fonctionnent, mais
+    nous n'avons pas encore de recul (retours d'utilisateurs) sur cette carte. Préréglage
+    disponible dans le sélecteur de carte de la page Radio.
 
 | Pin | Description | ESP32 Pin |
 | --- | ----------- | ------- |
@@ -321,4 +340,29 @@ de la page Radio.
 | 8 | GDO2 - c'est la broche RX | GPIO 02 |
 
 <sup><sub>Note : Schéma basé sur le module E07-M1101D. Si vous utilisez un autre modèle, fiez-vous aux fonctions de la colonne centrale.</sub></sup>
+
+![Câblage du CC1101 sur un XIAO ESP32-C6](commun/img/cablage-xiao-esp32c6.svg)
+
+## Waveshare ESP32-C6-Zero
+
+!!! note "Note"
+
+    Carte de 8 Mo, nouvellement prise en charge : la réception et l'émission radio
+    fonctionnent, mais nous n'avons pas encore de recul (retours d'utilisateurs) sur cette
+    carte. Préréglage « ESP32-C6-Zero » disponible dans le sélecteur de carte de la page Radio.
+
+| Pin | Description | ESP32 Pin |
+| --- | ----------- | ------- |
+| 1 | GND | GND |
+| 2 | VCC | 3v3 |
+| 3 | GDO0 - c'est la broche TX | GPIO 22 |
+| 4 | CSN | GPIO 21 |
+| 5 | SCK | GPIO 19 |
+| 6 | MOSI | GPIO 04 |
+| 7 | MISO | GPIO 20 |
+| 8 | GDO2 - c'est la broche RX | GPIO 05 |
+
+<sup><sub>Note : Schéma basé sur le module E07-M1101D. Si vous utilisez un autre modèle, fiez-vous aux fonctions de la colonne centrale.</sub></sup>
+
+![Câblage du CC1101 sur un ESP32-C6-Zero](commun/img/cablage-esp32-c6-zero.svg)
 
