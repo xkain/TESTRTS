@@ -81,7 +81,7 @@ void JsonSockEvent::endEvent(uint8_t num) {
   if(this->_overflowed) {
     // The event payload would not fit in the buffer: sending it would produce truncated/invalid
     // JSON on the client. Drop the whole event instead of corrupting the socket stream.
-    Serial.printf("Dropping WebSocket event: exceeded buffer size %d\n", this->buffSize);
+    Serial.printf("Dropping WebSocket event: exceeded buffer size %u\n", (unsigned)this->buffSize);
     return;
   }
   sockSendFrame(num, this->buff);
@@ -94,7 +94,7 @@ void JsonSockEvent::_safecat(const char *val, bool escape) {
   size_t len = (escape ? this->calcEscapedLength(val) : strlen(val)) + this->_cursor;
   if(escape) len += 2;
   if(len >= this->buffSize) {
-    Serial.printf("Socket exceeded buffer size %d - %d\n", this->buffSize, len);
+    Serial.printf("Socket exceeded buffer size %u - %u\n", (unsigned)this->buffSize, (unsigned)len);
     this->_overflowed = true;
     return;
   }

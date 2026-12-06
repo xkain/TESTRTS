@@ -17,8 +17,8 @@
 // Only `/controller.backup` uses this file; `shades.cfg` stays positional (ConfigFile.cpp).
 // ShadeConfigFile::restore() tells the formats apart by the first byte (`{` vs a digit).
 //
-// Stack: restore runs on async_tcp (~1.9 KB free under TLS), so the line buffer and the JSON
-// document live on the HEAP, allocated once and freed at the end.
+// Stack: restore runs from loop() on loopTask, whose 8 KB stack is shared with everything else, so
+// the line buffer and the JSON document live on the HEAP, allocated once and freed at the end.
 
 #define NDJSON_LINE_BUF 2048
 #define NDJSON_DOC_SIZE 3072
@@ -513,11 +513,16 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
     line[n] = '\0';
     if(n == 0) continue;
     if(n == NDJSON_LINE_BUF - 1) {
-      // Longer than the buffer: truncated it would be invalid JSON, so drop it and resync on the
-      // end of line.
-      Serial.println("[CFG] NDJSON line longer than the buffer -- skipped");
-      this->seekChar(CFG_REC_END);
-      continue;
+      // A full buffer stops before the end of line: a line of exactly this length ends here.
+      int next = this->file.peek();
+      if(next == '\n') this->file.read();
+      else if(next >= 0) {
+        // Longer than the buffer: truncated it would be invalid JSON, so drop it and resync on the
+        // end of line.
+        Serial.println("[CFG] NDJSON line longer than the buffer -- skipped");
+        this->seekChar(CFG_REC_END);
+        continue;
+      }
     }
     DeserializationError err = deserializeJson(*doc, line, n);
     if(err) {

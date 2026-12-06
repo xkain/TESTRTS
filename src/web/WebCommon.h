@@ -82,6 +82,8 @@ void fsUploadLockRelease();
 // writer holds it; give it back with fsLockGive() as soon as the operation is done.
 bool fsLockTake();
 void fsLockGive();
+// Removes an upload's temporary file under the lock; lock busy = the file belongs to its holder.
+void fsRemoveTemp(const char *path);
 bool asyncHasBody(AsyncWebServerRequest *request);
 String asyncGetBody(AsyncWebServerRequest *request);
 // Body captured by asyncBodyHandler, for deserializeJson(doc, ptr, len): in-place zero-copy parse,

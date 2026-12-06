@@ -300,9 +300,6 @@ void SomfyShade::checkMovement() {
       int32_t msFrom100 = tiltTimeUp - (int32_t)floor((this->startTiltPos/100) * tiltTimeUp);
       msFrom100 += (curTime - this->tiltStart);
       msFrom100 = min(tiltTimeUp, msFrom100);
-      if(msFrom100 >= tiltTimeUp) {
-        this->p_currentTiltPos(0.0f);
-      }
       float fpos = ((float)1.0 - min(max((float)0.0, (float)msFrom100 / (float)tiltTimeUp), (float)1.0)) * 100;
       if(fpos <= 0.0f) {
         this->p_currentTiltPos(0.0f);

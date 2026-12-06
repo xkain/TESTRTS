@@ -135,6 +135,7 @@ class ScheduleController {
     // Guards schedules[]/isDirty/schedules.cfg between async_tcp (HTTP handlers /addSchedule,
     // /saveSchedule...) and loop() on loopTask. See lock()/unlock().
     SemaphoreHandle_t _mutex = nullptr;
+    TaskHandle_t _ownerTask = nullptr;  // loopTask, the only writer of schedules.cfg (see commit())
   public:
     bool isDirty = false;
     ScheduleRule schedules[SOMFY_MAX_SCHEDULES];

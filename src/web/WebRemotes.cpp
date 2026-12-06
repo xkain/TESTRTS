@@ -30,19 +30,19 @@ namespace WebRemotes {
     if(!webServer.isAuthenticated(request, true)) return;
     UploadState *state = (UploadState *)request->_tempObject;
     if(state && state->tooBig) {
-      if(!state->rejected) LittleFS.remove(REMOTE_PACK_TMP);
+      if(!state->rejected) fsRemoveTemp(REMOTE_PACK_TMP);
       char buf[64];
       snprintf(buf, sizeof(buf), "{\"error\":\"remote pack too large\",\"max\":%d}", MAX_REMOTE_PACK_SIZE);
       request->send(413, _encoding_json, buf);
       return;
     }
     if(!state || !state->success) {
-      if(state && !state->rejected) LittleFS.remove(REMOTE_PACK_TMP);
+      if(state && !state->rejected) fsRemoveTemp(REMOTE_PACK_TMP);
       webServer.sendError(request, 500, "Upload failed");
       return;
     }
     if(!fsLockTake()) {
-      webServer.sendError(request, 500, "Filesystem update in progress");
+      webServer.sendError(request, 503, "Filesystem update in progress");
       return;
     }
     File check = LittleFS.open(REMOTE_PACK_TMP, "r");

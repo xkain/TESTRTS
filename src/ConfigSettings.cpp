@@ -79,10 +79,7 @@ void appver_t::parse(const char *ver) {
     char ch = ver[i++];
     if(ch == '.') break;
     if(!isdigit(ch)) continue;
-    if(ch != '.')
-      num[j++] = ch;
-    else
-      break;
+    num[j++] = ch;
   }
   this->major = static_cast<uint8_t>(atoi(num) & 0xFF);
   memset(num, 0x00, sizeof(num));
@@ -98,10 +95,7 @@ void appver_t::parse(const char *ver) {
   for(uint8_t j = 0; j < sizeof(num) - 1 && i < strlen(ver);) {
     char ch = ver[i++];
     if(!isdigit(ch)) break;
-    if(ch != '.')
-      num[j++] = ch;
-    else
-      break;
+    num[j++] = ch;
   }
   this->build = static_cast<uint8_t>(atoi(num) & 0xFF);
   if(i < strlen(ver)) {

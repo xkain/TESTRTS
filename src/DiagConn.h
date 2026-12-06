@@ -32,7 +32,7 @@ namespace DiagConn {
   // call from the main task only.
   bool snapshot(conn_census_t *census);
   // Prints connections, heap, and peaks since the last resetPeaks().
-  void report(const char *label, bool force = false);
+  void report(const char *label);
   void resetPeaks();
   // Also handles the measurement commands received on the serial link.
   void loop();

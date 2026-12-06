@@ -181,6 +181,11 @@ bool fsLockTake() {
   return fsLocked.compare_exchange_strong(expected, true);
 }
 void fsLockGive() { fsLocked = false; }
+void fsRemoveTemp(const char *path) {
+  if(!fsLockTake()) return;
+  LittleFS.remove(path);
+  fsLockGive();
+}
 bool asyncHasBody(AsyncWebServerRequest *request) {
   return request->_tempObject != nullptr;
 }

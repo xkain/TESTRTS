@@ -131,8 +131,7 @@ static void printHeapLine(const char *label) {
     (unsigned)info.allocated_blocks, (unsigned)info.free_blocks);
 }
 
-void DiagConn::report(const char *label, bool force) {
-  (void)force;
+void DiagConn::report(const char *label) {
   conn_census_t c;
   if(!DiagConn::snapshot(&c)) {
     Serial.printf("[CONN] %s: network stack not started, nothing to report\n", label);
@@ -152,10 +151,10 @@ static void handleSerialCommands() {
     int ch = Serial.read();
     switch(ch) {
       case 'm':
-        DiagConn::report("MARK", true);
+        DiagConn::report("MARK");
         break;
       case 'M':
-        DiagConn::report("MARK+DUMP", true);
+        DiagConn::report("MARK+DUMP");
         // ~140 lines; gated by enableDebugLogs inside.
         ConfigSettings::dumpHeapBlocks("step mark");
         break;

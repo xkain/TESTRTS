@@ -26,25 +26,6 @@ extern rebootDelay_t rebootDelay;
 SomfyShadeController::SomfyShadeController() {
   memset(this->m_shadeIds, 255, sizeof(this->m_shadeIds));
 }
-SomfyShade *SomfyShadeController::findShadeByRemoteAddress(uint32_t address) {
-  for(uint8_t i = 0; i < SOMFY_MAX_SHADES; i++) {
-    SomfyShade &shade = this->shades[i];
-    if(shade.getRemoteAddress() == address) return &shade;
-    else {
-      for(uint8_t j = 0; j < SOMFY_MAX_LINKED_REMOTES; j++) {
-        if(shade.linkedRemotes[j].getRemoteAddress() == address) return &shade;
-      }
-    }
-  }
-  return nullptr;
-}
-SomfyGroup *SomfyShadeController::findGroupByRemoteAddress(uint32_t address) {
-  for(uint8_t i = 0; i < SOMFY_MAX_GROUPS; i++) {
-    SomfyGroup &group = this->groups[i];
-    if(group.getRemoteAddress() == address) return &group;
-  }
-  return nullptr;
-}
 void SomfyShadeController::updateGroupFlags() {
   for(uint8_t i = 0; i < SOMFY_MAX_GROUPS; i++) {
     SomfyGroup *group = &this->groups[i];
@@ -601,7 +582,6 @@ bool SomfyShadeController::deleteShade(uint8_t shadeId) {
   for(uint8_t i = 0; i < SOMFY_MAX_GROUPS; i++) {
     if(this->groups[i].getGroupId() != 255 && this->groups[i].hasShadeId(shadeId)) {
       this->groups[i].unlinkShade(shadeId);
-      this->groups[i].emitState();
     }
   }
   if(schedule.deleteSchedulesForTarget(schedule_target_t::SHADE, shadeId) > 0) schedule.commit();

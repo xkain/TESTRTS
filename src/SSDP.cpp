@@ -363,7 +363,7 @@ void SSDPClass::_parsePacket(ssdp_packet_t *pkt, AsyncUDPPacket &p) {
         if(strlen(pkt->host) == 0) pkt->valid = false;
       }
       else if(pkt->type == MULTICAST) {
-        if(pkt->mx == 0 || isnan(pkt->mx)) pkt->valid = false;
+        if(pkt->mx == 0) pkt->valid = false;
       }
     }
     else if(pkt->method == NOTIFY) {
@@ -742,8 +742,8 @@ void SSDPClass::schema(Print &client) {
         r->manufacturerURL,
         settings.fwVersion.name,
         r->uuid );
-  char *devList = strstr(buff, "</device>") - strlen("</deviceList>");
-  devList[0] = '\0';
+  char *devEnd = strstr(buff, "</device>");
+  if(devEnd) (devEnd - strlen("</deviceList>"))[0] = '\0';
   client.print(buff);
   for(uint8_t i = 1; i < this->m_cdeviceTypes; i++) {
     UPNPDeviceType *dev = &this->deviceTypes[i];

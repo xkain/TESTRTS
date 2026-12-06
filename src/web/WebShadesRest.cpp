@@ -946,8 +946,7 @@ namespace WebShadesRest {
           if (obj.containsKey("id")) {
             // Locked while reading, mutating AND committing the ScheduleRule: otherwise
             // checkSchedules()/checkVerifications() (loopTask, every ~5-30 s) could read the rule
-            // halfway through fromJSON() (e.g. timeRef written, sunOffset not yet), or commit() could
-            // write schedules.cfg at the same time as the explicit commit() below.
+            // halfway through fromJSON() (e.g. timeRef written, sunOffset not yet).
             schedule.lock();
             ScheduleRule *rule = schedule.getScheduleById(obj["id"]);
             if (rule) {

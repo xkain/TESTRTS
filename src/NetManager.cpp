@@ -136,7 +136,6 @@ bool NetManager::setup() {
   this->disconnectTime = millis();
   if(WiFi.status() == WL_CONNECTED) WiFi.disconnect(true, true);
   if(settings.connType == conn_types_t::wifi || settings.connType == conn_types_t::unset) {
-    WiFi.persistent(false);
     if(settings.hostname[0] != '\0') WiFi.setHostname(settings.hostname);
     TRACEF("WiFi Mode: %d\n", (int)WiFi.getMode());
     WiFi.mode(WIFI_STA);
@@ -276,7 +275,6 @@ bool NetManager::changeAP(const uint8_t *bssid, const int32_t channel) {
   this->_connecting = true;
   this->connectStart = millis();
   WiFi.begin(settings.WIFI.ssid, settings.WIFI.passphrase, channel, bssid);
-  this->connectStart = millis();
   return false;
 }
 void NetManager::emitSockets() {
@@ -676,7 +674,6 @@ bool NetManager::connected() {
   else if(this->connType == conn_types_t::wifi) return WiFi.status() == WL_CONNECTED;
   else if(this->connType == conn_types_t::ethernet) return ETH.linkUp();
   else return this->connType != conn_types_t::unset;
-  return false;
 }
 bool NetManager::connecting() {
   if(this->_connecting && (int32_t)(millis() - this->connectStart) >= (int32_t)CONNECT_TIMEOUT) this->_connecting = false;
@@ -766,7 +763,6 @@ void NetManager::emitHeap(uint8_t num) {
   bool bRoomEmit = false;
   bool bValEmit = false;
   if(num != 255 || this->needsBroadcast) bEmit = true;
-  if(millis() - _lastHeapEmit > 15000) bTimeEmit = true;
   uint32_t freeHeap = ESP.getFreeHeap();
   uint32_t maxHeap = ESP.getMaxAllocHeap();
   uint32_t minHeap = ESP.getMinFreeHeap();

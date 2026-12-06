@@ -417,13 +417,13 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
         }
       }
       else if(this->tiltType == tilt_types::tiltonly) {
-        if(this->tiltTimeUp == 0 || this->stepSize == 0) return;
+        if(this->tiltTimeUp == 0) return;
         this->p_tiltTarget(max(0.0f, this->currentTiltPos - (100.0f/(static_cast<float>(this->tiltTimeUp/static_cast<float>(this->stepSize * this->lastFrame.stepSize))))));
       }
       else if(this->currentPos > 0.0f) {
         // Guard on upTime, the divisor when going up: with upTime = 0, 100.0f/0.0f gives +inf and
         // max(0.0f, -inf) sends the device to the top instead of one step.
-        if(this->upTime == 0 || this->stepSize == 0) return;
+        if(this->upTime == 0) return;
         this->p_target(max(0.0f, this->currentPos - (100.0f/(static_cast<float>(this->usefulUpTime()/static_cast<float>(this->stepSize * this->lastFrame.stepSize))))));
       }
       this->emitCommand(cmd, internal ? "internal" : "remote", frame.remoteAddress);
@@ -460,11 +460,11 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
       }
       else if(this->tiltType == tilt_types::tiltonly) {
         // This value is a tilt, so it goes through p_tiltTarget(), not p_target() (the lift target).
-        if(this->tiltTimeDown == 0 || this->stepSize == 0) return;
+        if(this->tiltTimeDown == 0) return;
         this->p_tiltTarget(min(100.0f, this->currentTiltPos + (100.0f/(static_cast<float>(this->tiltTimeDown/static_cast<float>(this->stepSize * this->lastFrame.stepSize))))));
       }
       else if(this->currentPos < 100.0f) {
-        if(this->downTime == 0 || this->stepSize == 0) return;
+        if(this->downTime == 0) return;
         this->p_target(min(100.0f, this->currentPos + (100.0f/(static_cast<float>(this->usefulDownTime()/static_cast<float>(this->stepSize * this->lastFrame.stepSize))))));
       }
       this->emitCommand(cmd, internal ? "internal" : "remote", frame.remoteAddress);
@@ -625,11 +625,11 @@ void SomfyShade::processInternalCommand(somfy_commands cmd, uint8_t repeat) {
         }
       }
       else if(this->tiltType == tilt_types::tiltonly) {
-        if(this->tiltTimeDown == 0 || this->stepSize == 0 || this->currentTiltPos >= 100.0f) return;
+        if(this->tiltTimeDown == 0 || this->currentTiltPos >= 100.0f) return;
         this->p_tiltTarget(min(100.0f, this->currentTiltPos + (100.0f/(static_cast<float>(this->tiltTimeDown/static_cast<float>(this->stepSize))))));
       }
       else if(this->currentPos < 100.0f) {
-        if(this->downTime == 0 || this->stepSize == 0) return;
+        if(this->downTime == 0) return;
         this->p_target(min(100.0f, this->currentPos + (100.0f/(static_cast<float>(this->usefulDownTime()/static_cast<float>(this->stepSize))))));
       }
       break;

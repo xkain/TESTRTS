@@ -602,8 +602,6 @@ class SomfyShadeController {
     SomfyShade * getShadeById(uint8_t shadeId);
     SomfyRoom * getRoomById(uint8_t roomId);
     SomfyGroup * getGroupById(uint8_t groupId);
-    SomfyShade * findShadeByRemoteAddress(uint32_t address);
-    SomfyGroup * findGroupByRemoteAddress(uint32_t address);
     void sendFrame(somfy_frame_t &frame, uint8_t repeats = 0);
     void processFrame(somfy_frame_t &frame, bool internal = false);
     void emitState(uint8_t num = 255);

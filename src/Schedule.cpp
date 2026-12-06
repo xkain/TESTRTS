@@ -223,6 +223,7 @@ void ScheduleController::lock() { if(this->_mutex) xSemaphoreTakeRecursive(this-
 void ScheduleController::unlock() { if(this->_mutex) xSemaphoreGiveRecursive(this->_mutex); }
 bool ScheduleController::begin() {
   if(!this->_mutex) this->_mutex = xSemaphoreCreateRecursiveMutex();
+  this->_ownerTask = xTaskGetCurrentTaskHandle();
   for(uint8_t i = 0; i < SOMFY_MAX_SCHEDULES; i++) this->schedules[i].clear();
   if(ScheduleConfigFile::exists()) {
     DBG_PRINTLN("Schedules: schedules.cfg found, loading...");
@@ -251,8 +252,9 @@ bool ScheduleController::begin() {
   return true;
 }
 void ScheduleController::commit() {
-  // Called from loop() (loopTask) and from HTTP handlers (async_tcp,
-  // WebShadesRest::handleSaveSchedule): without the lock both could write schedules.cfg at once.
+  // loopTask is the only writer of schedules.cfg, like shades.cfg: from async_tcp (HTTP handlers,
+  // deleteShade/deleteGroup) isDirty is already set and loop() writes within a second.
+  if(this->_ownerTask && xTaskGetCurrentTaskHandle() != this->_ownerTask) return;
   this->lock();
   // Rechecked UNDER the lock: loop() tests isDirty without it, so an explicit commit and the
   // deferred one could both pass and write the file twice in a row.

@@ -125,7 +125,6 @@ struct rebootDelay_t {
   // Wipe before reboot: 0 none, 1 everything except network and radio, 2 factory.
   // Written before reboot=true, like rebootTime.
   uint8_t wipe = 0;
-  bool closed = false;
 };
 [[maybe_unused]] static bool toBoolean(const char *str, bool def) {
   if(!str) return def;
