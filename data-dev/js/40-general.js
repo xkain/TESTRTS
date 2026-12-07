@@ -162,16 +162,22 @@ class General {
     }
     _renderHero() {
         const set = (id, v) => { const el = get(id); if (el) el.textContent = v; };
-        // The hostname is set in Network > Connection: show the saved value.
-        const host = (this._lastSettings && this._lastSettings.hostname) || window.__currentHostname || '';
-        set('genHeroHost', host);
-        set('genHeroUrl', host ? `http://${host.toLowerCase()}.local` : '');
         set('genChipLang', get('currentLangDisplay')?.textContent || '');
         const tz = get('selTimeZone');
         set('genChipTz', tz && tz.selectedIndex >= 0 ? tz.options[tz.selectedIndex].text : '');
         const theme = document.querySelector('input[name="genTheme"]:checked');
         set('genChipTheme', theme ? theme.nextElementSibling.textContent : '');
-        set('genHeroSum', ['genChipLang', 'genChipTz', 'genChipTheme'].map(id => get(id)?.textContent).filter(Boolean).join(' · '));
+        set('genHeroSum', ['genChipLang', 'genChipTheme'].map(id => get(id)?.textContent).filter(Boolean).join(' · '));
+        this._renderClock();
+        if (!this._clockTimer) this._clockTimer = setInterval(() => this._renderClock(), 15000);
+    }
+    _renderClock() {
+        const zone = get('genChipTz')?.textContent || undefined, lang = document.documentElement.lang || undefined, now = new Date();
+        const fmt = (o) => { try { return new Intl.DateTimeFormat(lang, Object.assign({ timeZone: zone }, o)).format(now); } catch (e) { return new Intl.DateTimeFormat(lang, o).format(now); } };
+        const day = fmt({ weekday: 'long', day: 'numeric', month: 'long' });
+        const clock = get('genHeroClock'), date = get('genHeroDate');
+        if (clock) clock.textContent = fmt({ hour: '2-digit', minute: '2-digit' });
+        if (date) date.textContent = [day.charAt(0).toUpperCase() + day.slice(1), zone].filter(Boolean).join(' · ');
     }
     readAccent() {
         const v = getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim();

@@ -2326,42 +2326,16 @@ label.gen-row {
     }
 }
 
+.gen-clock {
+    font-variant-numeric: tabular-nums;
+}
+
 /* --- Device page (#divFirmware): same template as General, nothing to save --- */
 .fw-hero[data-state="off"] {
     --hc: #64748b;
 }
 .fw-hero[data-state="error"] {
     --hc: #c2410c;
-}
-.fw-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 6px;
-    padding: 6px 12px;
-    border-radius: var(--r-pill);
-    background: var(--ok-bg);
-    color: var(--ok);
-    font-size: var(--fs-2);
-    font-weight: 700;
-}
-.fw-hero[data-state="new"] .fw-badge {
-    background: var(--info-bg);
-    color: var(--info);
-}
-.fw-hero[data-state="off"] .fw-badge {
-    background: var(--surface-2);
-    color: var(--text-3);
-}
-.fw-hero[data-state="error"] .fw-badge {
-    background: var(--warn-bg);
-    color: var(--warn);
-}
-.fw-badge svg {
-    width: 14px;
-    height: 14px;
-    flex: none;
-    fill: currentColor;
 }
 .fw-facts {
     width: 100%;

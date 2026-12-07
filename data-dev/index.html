@@ -290,8 +290,8 @@
                                 <span class="hero-media"><svg><use href="#svg-tabSystem"></use></svg></span>
                                 <div class="hero-head">
                                     <span class="hero-eyebrow" tr="SUBTAB_PREFERENCES"></span>
-                                    <h2 id="genHeroHost" class="hero-title"></h2>
-                                    <span id="genHeroUrl" class="hero-sub"></span>
+                                    <h2 id="genHeroClock" class="hero-title gen-clock"></h2>
+                                    <span id="genHeroDate" class="hero-sub"></span>
                                     <p class="hero-desc" tr="GENERAL_DESC"></p>
                                 </div>
                                 <div class="hero-data">
@@ -485,16 +485,15 @@
                             <section id="fwHero" class="hero fw-hero" data-state="idle" data-sys>
                                 <span class="hero-media"><svg><use href="#svg-navFirmware"></use></svg></span>
                                 <div class="hero-head">
-                                    <span class="hero-eyebrow">ESPSomfy-RTS</span>
-                                    <h2 class="hero-title fw-version">v-.--</h2>
-                                    <span class="fw-badge"><svg><use href="#svg-check"></use></svg><span id="fwHeroBadge"></span></span>
+                                    <h2 id="fwHeroTitle" class="hero-title"></h2>
+                                    <span class="hero-sub"><span class="fw-version">v-.--</span> · <span class="fw-channel-short"></span></span>
                                 </div>
                                 <div class="hero-act" data-mobile="hide">
                                     <button type="button" class="gen-btn gen-btn-primary fw-check-btn" onclick="firmware.checkNow();"><svg><use href="#svg-refresh"></use></svg><span tr="FW_CHECK_NOW"></span></button>
                                 </div>
                                 <div class="hero-data">
                                     <div class="hero-fold">
-                                        <button type="button" class="hero-fold-btn" onclick="this.parentNode.classList.toggle('is-open');"><b tr="DETAILS"></b><span><span class="fw-channel-short"></span> · <span class="uptime-display">--</span> · <span class="fw-free-mem">--</span> <span tr="UNIT_KO"></span></span><svg><use href="#svg-arrowRight"></use></svg></button>
+                                        <button type="button" class="hero-fold-btn" onclick="this.parentNode.classList.toggle('is-open');"><b tr="DETAILS"></b><span><span tr="FW_UPTIME_SINCE"></span> <span class="uptime-short">--</span> · <span class="info-reset">---</span></span><svg><use href="#svg-arrowRight"></use></svg></button>
                                         <div class="hero-fold-body">
                                             <dl class="hero-facts">
                                                 <div><dt tr="CHANNEL"></dt><dd class="fw-channel-short"></dd></div>

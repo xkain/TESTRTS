@@ -621,9 +621,7 @@ class Firmware {
             get('spanFwLatest').innerText = latest.version.name;
             get('spanFwInstall').innerText = tr('FW_INSTALL_VER').replace('%1', latest.version.name);
         }
-        get('fwHeroBadge').innerText = state === 'new' ? tr('FW_BADGE_NEW').replace('%1', latest.version.name)
-            : tr({ idle: 'FW_BADGE_UPTODATE', off: 'FW_BADGE_OFF', error: 'FW_UPDATE_CHECK_FAIL' }[state]);
-        get('fwHero').querySelector('.fw-badge use').setAttribute('href', { idle: '#svg-check', new: '#svg-download', off: '#svg-info', error: '#svg-warning' }[state]);
+        get('fwHeroTitle').innerText = tr({ new: 'FW_UPDATE_AVAILABLE', idle: 'FW_BADGE_UPTODATE', off: 'FW_BADGE_OFF', error: 'FW_UPDATE_CHECK_FAIL' }[state]);
         const title = get('gitUpdateDesc'), sub = get('gitUpdateChecked');
         title.innerText = tr({ new: 'FW_UPDATE_AVAILABLE', idle: 'FW_UPDATE_UPTODATE', off: 'FW_UPDATE_CHECK_OFF', error: 'FW_UPDATE_CHECK_FAIL' }[state]);
         if (state === 'error') { sub.innerText = tr('FW_UPDATE_CHECK_FAIL_DESC'); return; }
