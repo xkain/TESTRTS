@@ -2146,6 +2146,7 @@ label.gen-row {
         gap: 0;
         padding: 0 16px 140px;
     }
+    .gen-layout:not(:has(.gen-tabs)) .gen-body { padding-top: 16px; }
     /* One tab at a time, as on desktop. All tabs on one scrolling line, the current one brought
        into view; the segmented bar below shows the position. Stuck under the header (.is-min),
        the band shrinks to that bar, edge to edge. */
@@ -6091,7 +6092,6 @@ body.dash-house-off .mobile-house { display: none !important; }
 }
 @media (max-width: 767px) {
     .cfg-list { position: relative; }
-    .cfg-list .gen-body { padding-top: 16px; }
     .cfg-list .hero { grid-template-columns: auto minmax(0, 1fr) auto; }
     .cfg-list .hero-head { display: none; }
     .cfg-list .gen-cap { grid-column: 2; gap: 12px; }
