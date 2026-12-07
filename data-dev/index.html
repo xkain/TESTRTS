@@ -1745,7 +1745,6 @@
                 <div id="divRadioSettings" style="display:none;">
                     <div id="subtabContainer-divRadioSettings" class="subtab-container">
                         <span class="selected" data-grpid="divTransceiverSettings" tr="SUBTAB_RADIO"></span>
-                        <span data-grpid="divScanFrequency" tr="SCANFREQ_TITLE"></span>
                     </div>
                     <div id="divTransceiverSettings" class="subtab-content">
                         <div class="gen-layout rdc-page">
@@ -1834,7 +1833,7 @@
                                             <h3 class="gen-tile-title" tr="RADIO_SCAN_TITLE"></h3>
                                             <p class="gen-tile-desc" tr="RADIO_SCAN_HINT_DESC"></p>
                                             <p class="gen-tile-desc is-info" tr="RADIO_SCAN_RX_ONLY"></p>
-                                            <button id="btnScanFrequency" type="button" class="gen-btn" onclick="somfy.scanFrequency(true);"><svg><use href="#svg-scan"></use></svg><span tr="RADIO_SCAN_BTN"></span></button>
+                                            <button id="btnScanFrequency" type="button" class="gen-btn" onclick="somfy.scanFrequency();"><svg><use href="#svg-scan"></use></svg><span tr="RADIO_SCAN_BTN"></span></button>
                                         </div>
                                         <div class="gen-tile rdc-sliders rdc-manual" hidden>
                                             <h3 class="gen-tile-title" tr="RADIO_GROUP_RX"></h3>
@@ -2196,7 +2195,6 @@
                             </div>
                         </div>
                     </div>
-                    <div id="divScanFrequency" class="subtab-content" style="display:none;"></div>
                 </div>
             </div>
 

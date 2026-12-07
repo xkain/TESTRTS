@@ -1124,8 +1124,6 @@
 
 "INDEX_OVERLAY_SCANFREQ": "OVERLAY SCANFREQ",
     "SCANFREQ_TITLE": "Skanowanie pasma",
-    "SCANFREQ_SCAN_DESC": "Przytrzymaj przycisk pilota: ESPSomfy-RTS zapamięta częstotliwość, na której słyszy go najlepiej.",
-    "SCANFREQ_CURRENT": "Obecny nasłuch",
     "SCANFREQ_LEGEND": "Jak odczytać sygnał",
     "SCANFREQ_RSSI_EXCELLENT": "−30 do −60 dBm",
     "SCANFREQ_RSSI_EXCELLENT_DESC": "Doskonały",
@@ -1133,8 +1131,7 @@
     "SCANFREQ_RSSI_WEAK_DESC": "Słaby",
     "SCANFREQ_RSSI_NOISE": "Poniżej −90 dBm",
     "SCANFREQ_RSSI_NOISE_DESC": "Szum",
-    "SCANFREQ_RUNNING": "Trwa skanowanie · 433.00 – 434.00 MHz",
-    "SCANFREQ_DONE": "Skanowanie zakończone",
+    "SCANFREQ_RUNNING": "Trwa skanowanie",
     "SCANFREQ_HOLD_DESC": "Trzymaj przycisk wciśnięty, z odległości około metra. Jeśli przestanie nadawać, puść i naciśnij ponownie.",
     "SCANFREQ_FOUND_TITLE": "Najlepiej słyszany na {f} MHz",
     "SCANFREQ_FOUND_DESC": "Sygnał odebrany z siłą {rssi} dBm.",
@@ -1147,7 +1144,6 @@
     "SCANFREQ_WINDOW": "Obecne okno nasłuchu",
     "SCANFREQ_CURSOR": "Pozycja skanowania",
     "SCANFREQ_BEST": "Wybrana częstotliwość",
-    "SCANFREQ_HINT_RUN": "Zamknięcie przerywa skanowanie.",
     "SCANFREQ_HINT_FOUND": "Ustawia tylko nasłuch, nie nadawanie.",
 
 "INDEX_PAGE_REPEATER": "PAGE REPEATER",

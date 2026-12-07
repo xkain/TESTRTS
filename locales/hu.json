@@ -1124,8 +1124,6 @@
 
 "INDEX_OVERLAY_SCANFREQ": "OVERLAY SCANFREQ",
     "SCANFREQ_TITLE": "Sávpásztázás",
-    "SCANFREQ_SCAN_DESC": "Tarts lenyomva egy gombot a távirányítódon: az ESPSomfy-RTS azt a frekvenciát jegyzi meg, amelyen a legjobban hallja.",
-    "SCANFREQ_CURRENT": "Jelenlegi vétel",
     "SCANFREQ_LEGEND": "A jel értelmezése",
     "SCANFREQ_RSSI_EXCELLENT": "−30 – −60 dBm",
     "SCANFREQ_RSSI_EXCELLENT_DESC": "Kiváló",
@@ -1133,8 +1131,7 @@
     "SCANFREQ_RSSI_WEAK_DESC": "Gyenge",
     "SCANFREQ_RSSI_NOISE": "−90 dBm alatt",
     "SCANFREQ_RSSI_NOISE_DESC": "Zaj",
-    "SCANFREQ_RUNNING": "Pásztázás folyamatban · 433.00 – 434.00 MHz",
-    "SCANFREQ_DONE": "Pásztázás befejezve",
+    "SCANFREQ_RUNNING": "Pásztázás folyamatban",
     "SCANFREQ_HOLD_DESC": "Tartsd lenyomva a gombot, körülbelül egy méterről. Ha leáll, engedd fel és nyomd meg újra.",
     "SCANFREQ_FOUND_TITLE": "Legjobb vétel: {f} MHz",
     "SCANFREQ_FOUND_DESC": "Vételi szint: {rssi} dBm.",
@@ -1147,7 +1144,6 @@
     "SCANFREQ_WINDOW": "Jelenlegi vételi ablak",
     "SCANFREQ_CURSOR": "Pásztázási pozíció",
     "SCANFREQ_BEST": "Kiválasztott frekvencia",
-    "SCANFREQ_HINT_RUN": "A bezárás leállítja a pásztázást.",
     "SCANFREQ_HINT_FOUND": "Csak a vételt állítja, az adást nem.",
 
 "INDEX_PAGE_REPEATER": "PAGE REPEATER",

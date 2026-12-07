@@ -1124,8 +1124,6 @@
 
 "INDEX_OVERLAY_SCANFREQ": "OVERLAY SCANFREQ",
     "SCANFREQ_TITLE": "Barrido de la banda",
-    "SCANFREQ_SCAN_DESC": "Mantenga pulsado un botón del mando: ESPSomfy-RTS retiene la frecuencia en la que mejor lo oye.",
-    "SCANFREQ_CURRENT": "Escucha actual",
     "SCANFREQ_LEGEND": "Leer la señal",
     "SCANFREQ_RSSI_EXCELLENT": "−30 a −60 dBm",
     "SCANFREQ_RSSI_EXCELLENT_DESC": "Excelente",
@@ -1133,8 +1131,7 @@
     "SCANFREQ_RSSI_WEAK_DESC": "Débil",
     "SCANFREQ_RSSI_NOISE": "Bajo −90 dBm",
     "SCANFREQ_RSSI_NOISE_DESC": "Ruido",
-    "SCANFREQ_RUNNING": "Barrido en curso · 433.00 – 434.00 MHz",
-    "SCANFREQ_DONE": "Barrido terminado",
+    "SCANFREQ_RUNNING": "Barrido en curso",
     "SCANFREQ_HOLD_DESC": "Mantenga el botón pulsado, a un metro aproximadamente. Si se detiene, suelte y vuelva a pulsar.",
     "SCANFREQ_FOUND_TITLE": "Mejor recibida en {f} MHz",
     "SCANFREQ_FOUND_DESC": "Señal recibida a {rssi} dBm.",
@@ -1147,7 +1144,6 @@
     "SCANFREQ_WINDOW": "Ventana de escucha actual",
     "SCANFREQ_CURSOR": "Posición del barrido",
     "SCANFREQ_BEST": "Frecuencia retenida",
-    "SCANFREQ_HINT_RUN": "Cerrar detiene el barrido.",
     "SCANFREQ_HINT_FOUND": "Solo ajusta la escucha, no la emisión.",
 
 "INDEX_PAGE_REPEATER": "PAGE REPEATER",

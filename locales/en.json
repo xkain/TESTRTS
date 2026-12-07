@@ -1124,8 +1124,6 @@
 
 "INDEX_OVERLAY_SCANFREQ": "OVERLAY SCANFREQ",
     "SCANFREQ_TITLE": "Band scan",
-    "SCANFREQ_SCAN_DESC": "Hold a button on your remote: ESPSomfy-RTS keeps the frequency where it hears it best.",
-    "SCANFREQ_CURRENT": "Current listening",
     "SCANFREQ_LEGEND": "Reading the signal",
     "SCANFREQ_RSSI_EXCELLENT": "−30 to −60 dBm",
     "SCANFREQ_RSSI_EXCELLENT_DESC": "Excellent",
@@ -1133,8 +1131,7 @@
     "SCANFREQ_RSSI_WEAK_DESC": "Weak",
     "SCANFREQ_RSSI_NOISE": "Below −90 dBm",
     "SCANFREQ_RSSI_NOISE_DESC": "Noise",
-    "SCANFREQ_RUNNING": "Scanning · 433.00 – 434.00 MHz",
-    "SCANFREQ_DONE": "Scan finished",
+    "SCANFREQ_RUNNING": "Scanning",
     "SCANFREQ_HOLD_DESC": "Keep the button pressed, about one metre away. If it stops, release and press again.",
     "SCANFREQ_FOUND_TITLE": "Heard best at {f} MHz",
     "SCANFREQ_FOUND_DESC": "Signal received at {rssi} dBm.",
@@ -1147,7 +1144,6 @@
     "SCANFREQ_WINDOW": "Current listening window",
     "SCANFREQ_CURSOR": "Scan position",
     "SCANFREQ_BEST": "Selected frequency",
-    "SCANFREQ_HINT_RUN": "Closing stops the scan.",
     "SCANFREQ_HINT_FOUND": "Sets listening only, not transmission.",
 
 "INDEX_PAGE_REPEATER": "PAGE REPEATER",

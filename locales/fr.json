@@ -1124,8 +1124,6 @@
 
 "INDEX_OVERLAY_SCANFREQ": "OVERLAY SCANFREQ",
     "SCANFREQ_TITLE": "Balayage de la bande",
-    "SCANFREQ_SCAN_DESC": "Maintenez un bouton de votre télécommande : ESPSomfy-RTS retient la fréquence où il l'entend le mieux.",
-    "SCANFREQ_CURRENT": "Écoute actuelle",
     "SCANFREQ_LEGEND": "Lire le signal",
     "SCANFREQ_RSSI_EXCELLENT": "−30 à −60 dBm",
     "SCANFREQ_RSSI_EXCELLENT_DESC": "Excellent",
@@ -1133,8 +1131,7 @@
     "SCANFREQ_RSSI_WEAK_DESC": "Faible",
     "SCANFREQ_RSSI_NOISE": "Sous −90 dBm",
     "SCANFREQ_RSSI_NOISE_DESC": "Bruit",
-    "SCANFREQ_RUNNING": "Balayage en cours · 433.00 – 434.00 MHz",
-    "SCANFREQ_DONE": "Balayage terminé",
+    "SCANFREQ_RUNNING": "Balayage en cours",
     "SCANFREQ_HOLD_DESC": "Gardez le bouton enfoncé, à un mètre environ. S'il s'arrête, relâchez et réappuyez.",
     "SCANFREQ_FOUND_TITLE": "Entendue au mieux à {f} MHz",
     "SCANFREQ_FOUND_DESC": "Signal reçu à {rssi} dBm.",
@@ -1147,7 +1144,6 @@
     "SCANFREQ_WINDOW": "Fenêtre d'écoute actuelle",
     "SCANFREQ_CURSOR": "Position du balayage",
     "SCANFREQ_BEST": "Fréquence retenue",
-    "SCANFREQ_HINT_RUN": "Fermer arrête le balayage.",
     "SCANFREQ_HINT_FOUND": "Règle seulement l'écoute, pas l'émission.",
 
 "INDEX_PAGE_REPEATER": "PAGE REPEATER",

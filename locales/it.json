@@ -1124,8 +1124,6 @@
 
 "INDEX_OVERLAY_SCANFREQ": "OVERLAY SCANFREQ",
     "SCANFREQ_TITLE": "Scansione della banda",
-    "SCANFREQ_SCAN_DESC": "Tieni premuto un tasto del telecomando: ESPSomfy-RTS memorizza la frequenza su cui lo sente meglio.",
-    "SCANFREQ_CURRENT": "Ascolto attuale",
     "SCANFREQ_LEGEND": "Leggere il segnale",
     "SCANFREQ_RSSI_EXCELLENT": "da −30 a −60 dBm",
     "SCANFREQ_RSSI_EXCELLENT_DESC": "Eccellente",
@@ -1133,8 +1131,7 @@
     "SCANFREQ_RSSI_WEAK_DESC": "Debole",
     "SCANFREQ_RSSI_NOISE": "Sotto −90 dBm",
     "SCANFREQ_RSSI_NOISE_DESC": "Rumore",
-    "SCANFREQ_RUNNING": "Scansione in corso · 433.00 – 434.00 MHz",
-    "SCANFREQ_DONE": "Scansione terminata",
+    "SCANFREQ_RUNNING": "Scansione in corso",
     "SCANFREQ_HOLD_DESC": "Tieni premuto il tasto, a circa un metro. Se smette, rilascia e premi di nuovo.",
     "SCANFREQ_FOUND_TITLE": "Sentito meglio a {f} MHz",
     "SCANFREQ_FOUND_DESC": "Segnale ricevuto a {rssi} dBm.",
@@ -1147,7 +1144,6 @@
     "SCANFREQ_WINDOW": "Finestra di ascolto attuale",
     "SCANFREQ_CURSOR": "Posizione della scansione",
     "SCANFREQ_BEST": "Frequenza scelta",
-    "SCANFREQ_HINT_RUN": "Chiudere interrompe la scansione.",
     "SCANFREQ_HINT_FOUND": "Regola solo l'ascolto, non la trasmissione.",
 
 "INDEX_PAGE_REPEATER": "PAGE REPEATER",

@@ -1124,8 +1124,6 @@
 
 "INDEX_OVERLAY_SCANFREQ": "OVERLAY SCANFREQ",
     "SCANFREQ_TITLE": "Bandsökning",
-    "SCANFREQ_SCAN_DESC": "Håll ned en knapp på din fjärrkontroll: ESPSomfy-RTS sparar frekvensen där den hörs bäst.",
-    "SCANFREQ_CURRENT": "Nuvarande lyssning",
     "SCANFREQ_LEGEND": "Läsa signalen",
     "SCANFREQ_RSSI_EXCELLENT": "−30 till −60 dBm",
     "SCANFREQ_RSSI_EXCELLENT_DESC": "Utmärkt",
@@ -1133,8 +1131,7 @@
     "SCANFREQ_RSSI_WEAK_DESC": "Svag",
     "SCANFREQ_RSSI_NOISE": "Under −90 dBm",
     "SCANFREQ_RSSI_NOISE_DESC": "Brus",
-    "SCANFREQ_RUNNING": "Söker · 433.00 – 434.00 MHz",
-    "SCANFREQ_DONE": "Sökningen är klar",
+    "SCANFREQ_RUNNING": "Söker",
     "SCANFREQ_HOLD_DESC": "Håll knappen nedtryckt, på ungefär en meters avstånd. Om den slutar sända, släpp och tryck igen.",
     "SCANFREQ_FOUND_TITLE": "Hörs bäst på {f} MHz",
     "SCANFREQ_FOUND_DESC": "Signal mottagen med {rssi} dBm.",
@@ -1147,7 +1144,6 @@
     "SCANFREQ_WINDOW": "Nuvarande lyssningsfönster",
     "SCANFREQ_CURSOR": "Sökposition",
     "SCANFREQ_BEST": "Vald frekvens",
-    "SCANFREQ_HINT_RUN": "Att stänga avbryter sökningen.",
     "SCANFREQ_HINT_FOUND": "Ställer bara in lyssningen, inte sändningen.",
 
 "INDEX_PAGE_REPEATER": "PAGE REPEATER",

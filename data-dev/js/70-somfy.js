@@ -542,9 +542,8 @@ class Somfy {
         }
         // Leftover frames of a scan just stopped: ignored until the device sends scanning:false.
         if (this._scanStopping) { if (!scan.scanning) this._scanStopping = false; return; }
-        if (currentLeafId !== 'divScanFrequency') { this.scanToast(scan.scanning); return; }
-        const div = this.scanPage();
-        if (!div) return;
+        const div = get('divScanWindow');
+        if (!div) { this.scanToast(scan.scanning); return; }
         if (scan.scanning && !this._scanRunning) { this._scanRunning = true; this.scanSetMode(div, 'run'); }
         const s = this._scan || (this._scan = { pts: Array(100).fill(null), max: {}, idx: -1, pass: 1 });
         const f = parseFloat(scan.testFreq), r = parseInt(scan.testRSSI, 10);
@@ -604,24 +603,26 @@ class Somfy {
             + row('ok', 'SCANFREQ_RSSI_EXCELLENT') + row('weak', 'SCANFREQ_RSSI_WEAK') + row('noise', 'SCANFREQ_RSSI_NOISE');
     }
     // run: scan in progress; found: a frequency kept; none: nothing above the noise;
-    // idle: page opened without a scan (direct link).
+    // idle: window opened, no scan yet.
     scanSetMode(div, mode) {
         // toggleAttribute rather than .hidden: the SVG elements of the chart lack that property.
         const show = (sel, on) => { const e = div.querySelector(sel); if (e) e.toggleAttribute('hidden', !on); };
-        show('#scanIntro', mode === 'run' || mode === 'idle');
-        show('#scanFound', mode === 'found');
-        show('#scanNone', mode === 'none');
-        show('#scanReadCur', mode === 'run');
+        div.querySelectorAll('[data-st]').forEach(e => e.classList.toggle('is-off', e.dataset.st !== mode));
+        div.querySelector('#scanReadCur').classList.toggle('is-off', mode !== 'run');
+        if (mode !== 'run') {
+            div.querySelector('#spanTestFreq').textContent = '---.--';
+            div.querySelector('#spanTestRSSI').textContent = '--';
+            div.querySelector('#scanTestQ').textContent = '';
+        }
         show('#scanCursor', mode === 'run');
-        show('#scanLegCursor', mode === 'run');
         show('#scanBestMark', mode === 'found');
-        show('#scanLegBest', mode === 'found');
+        show('#btnScanClose', mode !== 'found');
         show('#btnStopScanning', mode === 'run');
         show('#btnRestartScanning', mode !== 'run');
         show('#btnCopyFrequency', mode === 'found');
-        div.querySelector('#btnRestartScanning').textContent = tr(mode === 'idle' ? 'BT_BEGIN' : 'BT_RESTART');
-        div.querySelector('#scanHeadTitle').textContent = tr({ run: 'SCANFREQ_RUNNING', idle: 'SCANFREQ_TITLE' }[mode] || 'SCANFREQ_DONE');
-        div.querySelector('#scanWinHint').textContent = mode === 'run' ? tr('SCANFREQ_HINT_RUN') : mode === 'found' ? tr('SCANFREQ_HINT_FOUND') : '';
+        const restart = div.querySelector('#btnRestartScanning');
+        restart.textContent = tr(mode === 'idle' ? 'BT_BEGIN' : 'BT_RESTART');
+        restart.classList.toggle('gen-btn-primary', mode !== 'found');
         if (mode !== 'found') return;
         const f = parseFloat(div.getAttribute('data-frequency')), r = div.getAttribute('data-rssi');
         div.querySelector('#scanFoundTitle').textContent = tr('SCANFREQ_FOUND_TITLE').replace('{f}', f.toFixed(3));
@@ -630,38 +631,33 @@ class Somfy {
         const x = Math.min(99, Math.max(0, Math.round((f - 433) * 100))) * 6 + 3;
         div.querySelector('#scanBestMark').setAttribute('d', `M${x - 7} 0h14l-7 9z`);
     }
-    // Scan page, sub-page of Radio: built on the first visit, then reused.
-    scanPage() {
-        const page = get('divScanFrequency');
-        if (!page || page.firstElementChild) return page;
+    scanWindow() {
+        let div = get('divScanWindow');
+        if (div) return div;
         const axis = [['433.00', 0, 'start'], ['433.25', 150, 'middle'], ['433.50', 300, 'middle'], ['433.75', 450, 'middle'], ['434.00 MHz', 600, 'end']]
             .map(([t, x, a]) => `<text x="${x}" y="190" text-anchor="${a}">${t}</text>`).join('');
         const read = (id, key, best) => `<div class="scan-read${best ? ' is-best' : ''}" id="${id}">
             <span class="genmod-state-key">${tr(key)}</span>
             <span class="scan-read-val"><b id="span${best ? 'Best' : 'Test'}Freq">---.--</b><small>${tr('UNIT_MHZ')}</small></span>
             <span class="scan-read-sig"><span id="span${best ? 'Best' : 'Test'}RSSI">--</span> ${tr('UNIT_DBM')} <span class="scan-q" id="scan${best ? 'Best' : 'Test'}Q"></span></span></div>`;
-        const note = (id, cls, ico, title, desc) => `<div class="genmod-note ${cls}" id="${id}" hidden><svg><use href="#svg-${ico}"></use></svg>
-            <div><b${title ? '' : ` id="${id}Title"`}>${title}</b><span${desc ? '' : ` id="${id}Desc"`}>${desc}</span></div></div>`;
-        page.innerHTML = `<div class="gen-layout scan-page">
-            <section class="hero" data-obj="radio" data-sys>
-            <span class="hero-media"><svg><use href="#svg-scan"></use></svg></span>
-            <div class="hero-head"><span class="hero-eyebrow">${tr('SUBTAB_RADIO')}</span><h2 class="hero-title">${tr('SCANFREQ_TITLE')}</h2><p class="hero-desc">${tr('SCANFREQ_SCAN_DESC')}</p></div>
-            <div class="hero-data"><div class="rx-stats"><div class="rx-stat"><b id="scanRx">—</b><span>${tr('SCANFREQ_CURRENT')} (${tr('UNIT_MHZ')})</span></div>
-            <div class="rx-stat"><b id="scanBw">—</b><span>${tr('SCANFREQ_WINDOW')} (${tr('UNIT_KHZ')})</span></div></div>
-            <div class="scan-legend">${this.scanLegend()}</div></div>
-            </section>
-            <div class="gen-body">
-            <header class="rx-head scan-head">
-            <button type="button" class="genmod-close" aria-label="${escAttr(tr('BT_CLOSE'))}" onclick="activateGrpid('divTransceiverSettings');"><svg><use href="#svg-closeOverlay"></use></svg></button>
-            <h2 class="rx-head-title" id="scanHeadTitle"></h2><p class="rx-head-desc" id="scanWinHint"></p>
-            <div class="scan-actions">
-            <button id="btnStopScanning" type="button" class="gen-btn gen-btn-danger" onclick="somfy.stopScanningFrequency();">${tr('BT_STOP_SCAN')}</button>
-            <button id="btnRestartScanning" type="button" class="gen-btn" onclick="somfy.scanFrequency(true);" hidden>${tr('BT_RESTART')}</button>
-            <button id="btnCopyFrequency" type="button" class="gen-btn gen-btn-primary" onclick="somfy.setScannedFrequency();" hidden></button>
-            </div></header>
-            <p class="scan-intro" id="scanIntro">${tr('SCANFREQ_HOLD_DESC')}</p>
-            ${note('scanFound', 'is-ok', 'succes', '', '')}
-            ${note('scanNone', 'is-warn', 'warning', tr('SCANFREQ_NO_SIGNAL'), tr('SCANFREQ_NO_SIGNAL_DESC'))}
+        const status = (st, cls, ico, title, desc) => `<div class="genmod-note ${cls}" data-st="${st}"><svg><use href="#svg-${ico}"></use></svg>
+            <div>${title}<span>${desc}</span></div></div>`;
+        div = document.createElement('div');
+        div.id = 'divScanWindow';
+        div.className = 'modal-overlay genmod-overlay wiz-overlay';
+        div.innerHTML = `<div class="message-content wiz-window scan-window">${wizCloseHtml('close')}
+            <aside class="wiz-side hero-skin" data-obj="radio" data-sys>
+            <div class="wiz-sum"><span class="wiz-sum-icon"><svg><use href="#svg-scan"></use></svg></span><span class="wiz-sum-text"><h2 class="wiz-title">${tr('SCANFREQ_TITLE')}</h2>
+            <b id="scanWinVal">—</b><span>${tr('SCANFREQ_WINDOW')}</span></span></div>
+            <div class="scan-legend">${this.scanLegend()}</div>
+            </aside>
+            <section class="wiz-main"><div class="rw-body">
+            <div class="scan-stack scan-status">
+            ${status('idle', 'is-info', 'info', '', tr('SCANFREQ_HOLD_DESC'))}
+            ${status('run', 'is-info', 'scan', `<b>${tr('SCANFREQ_RUNNING')}</b>`, tr('SCANFREQ_HOLD_DESC'))}
+            ${status('found', 'is-ok', 'succes', '<b id="scanFoundTitle"></b>', `<span id="scanFoundDesc"></span> ${tr('SCANFREQ_HINT_FOUND')}`)}
+            ${status('none', 'is-warn', 'warning', `<b>${tr('SCANFREQ_NO_SIGNAL')}</b>`, tr('SCANFREQ_NO_SIGNAL_DESC'))}
+            </div>
             <div class="scan-reads">${read('scanReadCur', 'SCANFREQ_SCAN', false)}${read('scanReadBest', 'SCANFREQ_FREQUENCY', true)}</div>
             <div class="scan-chart">
             <div class="scan-chart-head"><span class="genmod-state-key">${tr('SCANFREQ_GRAPH_TITLE')}</span><span id="scanPass"></span></div>
@@ -674,19 +670,21 @@ class Somfy {
             <g class="scan-ticks">${axis}</g>
             </svg>
             <div class="scan-chart-leg"><span><i class="scan-leg-win"></i>${tr('SCANFREQ_WINDOW')}</span>
-            <span id="scanLegCursor"><i class="scan-leg-cur"></i>${tr('SCANFREQ_CURSOR')}</span>
-            <span id="scanLegBest" hidden><i class="scan-leg-cur"></i>${tr('SCANFREQ_BEST')}</span></div>
+            <span class="scan-stack"><span data-st="run"><i class="scan-leg-cur"></i>${tr('SCANFREQ_CURSOR')}</span>
+            <span data-st="found"><i class="scan-leg-cur"></i>${tr('SCANFREQ_BEST')}</span></span></div>
             </div>
             <div class="scan-legend scan-legend-mob">${this.scanLegend()}</div>
-            </div></div>`;
-        return page;
-    }
-    // Entering the page (route): without a scan in progress it goes back to idle.
-    scanEnter() {
-        const page = this.scanPage();
-        if (!page) return;
-        this.scanWin(page);
-        this.scanSetMode(page, this._scanRunning ? 'run' : 'idle');
+            </div></section>
+            <footer class="wiz-foot">
+            <button id="btnScanClose" type="button" class="gen-btn" onclick="requestCloseOverlay(get('divScanWindow'));">${tr('BT_CLOSE')}</button>
+            <span class="wiz-foot-gap"></span>
+            <button id="btnRestartScanning" type="button" class="gen-btn" onclick="somfy.scanFrequency(true);" hidden>${tr('BT_RESTART')}</button>
+            <button id="btnStopScanning" type="button" class="gen-btn gen-btn-danger" onclick="somfy.stopScanningFrequency();">${tr('BT_STOP_SCAN')}</button>
+            <button id="btnCopyFrequency" type="button" class="gen-btn gen-btn-primary" onclick="somfy.setScannedFrequency();" hidden></button>
+            </footer></div>`;
+        div._onClosed = () => this.scanLeave();
+        shOverlay(div);
+        return div;
     }
     // Listening settings of the Radio page, re-read on each start: they may have changed between visits.
     scanWin(page) {
@@ -696,33 +694,26 @@ class Somfy {
         const winX = X(rx - bw / 2000), r = page.querySelector('#scanWinRect');
         r.setAttribute('x', winX.toFixed(1));
         r.setAttribute('width', Math.max(3, X(rx + bw / 2000) - winX).toFixed(1));
-        page.querySelector('#scanRx').textContent = rx.toFixed(3);
-        page.querySelector('#scanBw').textContent = '± ' + Math.round(bw / 2);
+        page.querySelector('#scanWinVal').textContent = `${rx.toFixed(3)} ${tr('UNIT_MHZ')} ± ${Math.round(bw / 2)} ${tr('UNIT_KHZ')}`;
     }
-    // Scan button of the Radio page (initScan); without an argument, only opens the page.
+    // Scan button of the Radio page: opens the window idle; initScan starts (or restarts) the scan.
     scanFrequency(initScan) {
         // Same guard as the test and the wizard: the scan NEEDS the radio.
-        if (initScan && !this.radioPrete()) return;
-        const go = () => {
-            const page = this.scanPage();
-            if (!page) return;
-            this.scanWin(page);
-            if (currentLeafId !== 'divScanFrequency') activateGrpid('divScanFrequency');
-            if (!initScan) return;
-            // EXPLICIT request: overrides any leftover of the wizard or of a stop in flight.
-            this.wizStopping = this._scanStopping = false;
-            page.removeAttribute('data-frequency');
-            this._scan = { pts: Array(100).fill(null), max: {}, idx: -1, pass: 1 };
-            ['spanTestFreq', 'spanBestFreq'].forEach(id => { page.querySelector('#' + id).textContent = '---.--'; });
-            ['Test', 'Best'].forEach(w => { page.querySelector(`#span${w}RSSI`).textContent = '--'; page.querySelector(`#scan${w}Q`).textContent = ''; });
-            this.scanDraw(page);
-            this.scanSetMode(page, 'run');
-            putJSONSync('/beginFrequencyScan', {}, (err) => { if (!err) this._scanRunning = true; });
-        };
-        if (initScan && currentLeafId !== 'divScanFrequency') confirmDiscardChanges(go);
-        else go();
+        if (!this.radioPrete()) return;
+        const div = this.scanWindow();
+        this.scanWin(div);
+        if (!initScan) { this.scanSetMode(div, this._scanRunning ? 'run' : 'idle'); return; }
+        // EXPLICIT request: overrides any leftover of the wizard or of a stop in flight.
+        this.wizStopping = this._scanStopping = false;
+        div.removeAttribute('data-frequency');
+        this._scan = { pts: Array(100).fill(null), max: {}, idx: -1, pass: 1 };
+        ['spanTestFreq', 'spanBestFreq'].forEach(id => { div.querySelector('#' + id).textContent = '---.--'; });
+        ['Test', 'Best'].forEach(w => { div.querySelector(`#span${w}RSSI`).textContent = '--'; div.querySelector(`#scan${w}Q`).textContent = ''; });
+        this.scanDraw(div);
+        this.scanSetMode(div, 'run');
+        putJSONSync('/beginFrequencyScan', {}, (err) => { if (!err) this._scanRunning = true; });
     }
-    // Off the page, a scan started elsewhere (or abandoned) makes the radio deaf: say so without
+    // Window closed, a scan started elsewhere (or abandoned) makes the radio deaf: say so without
     // taking over the screen.
     scanToast(on) {
         const t = ui.findToast('scan');
@@ -733,7 +724,7 @@ class Somfy {
             { label: tr('BT_STOP'), onClick: (x) => { x.close(); this._scanStopping = true; putJSONSync('/endFrequencyScan', {}, () => {}); } },
         ] });
     }
-    // Leaving the page: the scan must not outlive the screen that shows it.
+    // Closing the window or leaving the page: the scan must not outlive the screen that shows it.
     scanLeave() {
         if (!this._scanRunning) return;
         this._scanRunning = false;
@@ -742,11 +733,16 @@ class Somfy {
     }
     // The scan measures a remote: it sets RECEPTION, never transmission (see refreshRadio).
     setScannedFrequency() {
-        this._scanCopy = parseFloat(get('divScanFrequency').getAttribute('data-frequency'));
-        activateGrpid('divTransceiverSettings');
+        const div = get('divScanWindow');
+        if (!div) return;
+        this._scanCopy = parseFloat(div.getAttribute('data-frequency'));
+        closeOverlay(div);
+        if (currentLeafId === 'divTransceiverSettings') this.refreshRadio();
+        else activateGrpid('divTransceiverSettings');
     }
     stopScanningFrequency() {
-        const page = get('divScanFrequency');
+        const page = get('divScanWindow');
+        if (!page) return;
         this._scanStopping = true;
         putJSONSync('/endFrequencyScan', {}, (err) => {
             if (err) { ui.serviceError(err); return; }
@@ -2510,7 +2506,7 @@ class Somfy {
     // data-bind expects. On a network failure touch NOTHING: dated values beat an empty form.
     refreshRadio() {
         getJSON('/getRadio', (err, res) => {
-            // Frequency brought back from the Scan page: applied AFTER the form is reset to the board's state.
+            // Frequency brought back from the Scan window: applied AFTER the form is reset to the board's state.
             const copy = () => {
                 if (this._scanCopy > 0) {
                     const slid = get('slidRxFrequency');

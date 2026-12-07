@@ -1124,8 +1124,6 @@
 
 "INDEX_OVERLAY_SCANFREQ": "OVERLAY SCANFREQ",
     "SCANFREQ_TITLE": "Skenování pásma",
-    "SCANFREQ_SCAN_DESC": "Podržte tlačítko ovladače: ESPSomfy-RTS si zapamatuje frekvenci, na které ho slyší nejlépe.",
-    "SCANFREQ_CURRENT": "Aktuální příjem",
     "SCANFREQ_LEGEND": "Jak číst signál",
     "SCANFREQ_RSSI_EXCELLENT": "−30 až −60 dBm",
     "SCANFREQ_RSSI_EXCELLENT_DESC": "Výborný",
@@ -1133,8 +1131,7 @@
     "SCANFREQ_RSSI_WEAK_DESC": "Slabý",
     "SCANFREQ_RSSI_NOISE": "Pod −90 dBm",
     "SCANFREQ_RSSI_NOISE_DESC": "Šum",
-    "SCANFREQ_RUNNING": "Probíhá skenování · 433.00 – 434.00 MHz",
-    "SCANFREQ_DONE": "Skenování dokončeno",
+    "SCANFREQ_RUNNING": "Probíhá skenování",
     "SCANFREQ_HOLD_DESC": "Držte tlačítko stisknuté, asi metr od jednotky. Pokud přestane vysílat, pusťte a stiskněte znovu.",
     "SCANFREQ_FOUND_TITLE": "Nejlépe slyšet na {f} MHz",
     "SCANFREQ_FOUND_DESC": "Signál přijat s {rssi} dBm.",
@@ -1147,7 +1144,6 @@
     "SCANFREQ_WINDOW": "Aktuální okno příjmu",
     "SCANFREQ_CURSOR": "Pozice skenování",
     "SCANFREQ_BEST": "Zvolená frekvence",
-    "SCANFREQ_HINT_RUN": "Zavřením skenování zastavíte.",
     "SCANFREQ_HINT_FOUND": "Nastavuje jen příjem, ne vysílání.",
 
 "INDEX_PAGE_REPEATER": "PAGE REPEATER",

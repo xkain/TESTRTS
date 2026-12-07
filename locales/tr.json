@@ -1124,8 +1124,6 @@
 
 "INDEX_OVERLAY_SCANFREQ": "OVERLAY SCANFREQ",
     "SCANFREQ_TITLE": "Bant taraması",
-    "SCANFREQ_SCAN_DESC": "Kumandanızın bir düğmesini basılı tutun: ESPSomfy-RTS onu en iyi duyduğu frekansı saklar.",
-    "SCANFREQ_CURRENT": "Geçerli dinleme",
     "SCANFREQ_LEGEND": "Sinyali okumak",
     "SCANFREQ_RSSI_EXCELLENT": "−30 ile −60 dBm",
     "SCANFREQ_RSSI_EXCELLENT_DESC": "Mükemmel",
@@ -1133,8 +1131,7 @@
     "SCANFREQ_RSSI_WEAK_DESC": "Zayıf",
     "SCANFREQ_RSSI_NOISE": "−90 dBm altı",
     "SCANFREQ_RSSI_NOISE_DESC": "Gürültü",
-    "SCANFREQ_RUNNING": "Taranıyor · 433.00 – 434.00 MHz",
-    "SCANFREQ_DONE": "Tarama tamamlandı",
+    "SCANFREQ_RUNNING": "Taranıyor",
     "SCANFREQ_HOLD_DESC": "Yaklaşık bir metre uzaktan düğmeyi basılı tutun. Durursa bırakıp yeniden basın.",
     "SCANFREQ_FOUND_TITLE": "En iyi duyulduğu frekans: {f} MHz",
     "SCANFREQ_FOUND_DESC": "Sinyal {rssi} dBm ile alındı.",
@@ -1147,7 +1144,6 @@
     "SCANFREQ_WINDOW": "Geçerli dinleme penceresi",
     "SCANFREQ_CURSOR": "Tarama konumu",
     "SCANFREQ_BEST": "Seçilen frekans",
-    "SCANFREQ_HINT_RUN": "Kapatmak taramayı durdurur.",
     "SCANFREQ_HINT_FOUND": "Yalnızca dinlemeyi ayarlar, gönderimi değil.",
 
 "INDEX_PAGE_REPEATER": "PAGE REPEATER",

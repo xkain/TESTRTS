@@ -1124,8 +1124,6 @@
 
 "INDEX_OVERLAY_SCANFREQ": "OVERLAY SCANFREQ",
     "SCANFREQ_TITLE": "Сканування діапазону",
-    "SCANFREQ_SCAN_DESC": "Утримуйте кнопку на своєму пульті: ESPSomfy-RTS запам’ятає частоту, на якій чує його найкраще.",
-    "SCANFREQ_CURRENT": "Поточне прослуховування",
     "SCANFREQ_LEGEND": "Як читати сигнал",
     "SCANFREQ_RSSI_EXCELLENT": "−30 до −60 dBm",
     "SCANFREQ_RSSI_EXCELLENT_DESC": "Відмінний",
@@ -1133,8 +1131,7 @@
     "SCANFREQ_RSSI_WEAK_DESC": "Слабкий",
     "SCANFREQ_RSSI_NOISE": "Нижче −90 dBm",
     "SCANFREQ_RSSI_NOISE_DESC": "Шум",
-    "SCANFREQ_RUNNING": "Триває сканування · 433.00 – 434.00 MHz",
-    "SCANFREQ_DONE": "Сканування завершено",
+    "SCANFREQ_RUNNING": "Триває сканування",
     "SCANFREQ_HOLD_DESC": "Тримайте кнопку натиснутою на відстані приблизно метра. Якщо він перестане передавати, відпустіть і натисніть знову.",
     "SCANFREQ_FOUND_TITLE": "Найкраще чути на {f} MHz",
     "SCANFREQ_FOUND_DESC": "Сигнал отримано на рівні {rssi} dBm.",
@@ -1147,7 +1144,6 @@
     "SCANFREQ_WINDOW": "Поточне вікно прослуховування",
     "SCANFREQ_CURSOR": "Позиція сканування",
     "SCANFREQ_BEST": "Вибрана частота",
-    "SCANFREQ_HINT_RUN": "«Закрити» зупиняє сканування.",
     "SCANFREQ_HINT_FOUND": "Налаштовує лише прослуховування, не передавання.",
 
 "INDEX_PAGE_REPEATER": "PAGE REPEATER",

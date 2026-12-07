@@ -1124,8 +1124,6 @@
 
 "INDEX_OVERLAY_SCANFREQ": "OVERLAY SCANFREQ",
     "SCANFREQ_TITLE": "Scan van de band",
-    "SCANFREQ_SCAN_DESC": "Houd een knop van je afstandsbediening ingedrukt: ESPSomfy-RTS onthoudt de frequentie waarop hij haar het best hoort.",
-    "SCANFREQ_CURRENT": "Huidige luisterfrequentie",
     "SCANFREQ_LEGEND": "Het signaal lezen",
     "SCANFREQ_RSSI_EXCELLENT": "−30 tot −60 dBm",
     "SCANFREQ_RSSI_EXCELLENT_DESC": "Uitstekend",
@@ -1133,8 +1131,7 @@
     "SCANFREQ_RSSI_WEAK_DESC": "Zwak",
     "SCANFREQ_RSSI_NOISE": "Onder −90 dBm",
     "SCANFREQ_RSSI_NOISE_DESC": "Ruis",
-    "SCANFREQ_RUNNING": "Bezig met scannen · 433.00 – 434.00 MHz",
-    "SCANFREQ_DONE": "Scan voltooid",
+    "SCANFREQ_RUNNING": "Bezig met scannen",
     "SCANFREQ_HOLD_DESC": "Houd de knop ingedrukt, op ongeveer een meter afstand. Stopt ze, laat dan los en druk opnieuw.",
     "SCANFREQ_FOUND_TITLE": "Het best gehoord op {f} MHz",
     "SCANFREQ_FOUND_DESC": "Signaal ontvangen met {rssi} dBm.",
@@ -1147,7 +1144,6 @@
     "SCANFREQ_WINDOW": "Huidig luistervenster",
     "SCANFREQ_CURSOR": "Scanpositie",
     "SCANFREQ_BEST": "Gekozen frequentie",
-    "SCANFREQ_HINT_RUN": "Sluiten stopt de scan.",
     "SCANFREQ_HINT_FOUND": "Stelt alleen het luisteren in, niet het zenden.",
 
 "INDEX_PAGE_REPEATER": "PAGE REPEATER",

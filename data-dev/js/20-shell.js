@@ -585,7 +585,6 @@ const ROUTE_LEAF_PARENT = {
     divSomfySchedules: 'divSomfySettings',
     divTransceiverSettings: 'divRadioSettings',
     divListener: 'divIntegrationSettings',
-    divScanFrequency: 'divRadioSettings',
 };
 const ROUTE_SLUGS = {
     divHomePnl: 'dashboard',
@@ -601,7 +600,6 @@ const ROUTE_SLUGS = {
     divListener: 'listeners',
     divSomfySchedules: 'schedules',
     divTransceiverSettings: 'radio',
-    divScanFrequency: 'radio-scan',
     divSettingsPnl: 'settings',
 };
 const ROUTE_SLUG_TO_GRPID = Object.fromEntries(Object.entries(ROUTE_SLUGS).map(([id, slug]) => [slug, id]));
@@ -823,9 +821,8 @@ const BREADCRUMB_PARENT = {
     divSomfyMotors: 'divSomfyRooms', divSomfyGroups: 'divSomfyRooms',
     divHomeAssistant: 'sec-domotique', divMQTT: 'sec-domotique', divListener: 'sec-domotique',
     divNetAdapter: 'sec-systeme', divTransceiverSettings: 'sec-systeme', divSecurity: 'sec-systeme', divSystemOptions: 'sec-systeme', divFirmware: 'sec-systeme',
-    divScanFrequency: 'divTransceiverSettings',
 };
-const SIDEBAR_OWNER = { divScanFrequency: 'divTransceiverSettings', divSomfyMotors: 'divSomfyRooms', divSomfyGroups: 'divSomfyRooms' };
+const SIDEBAR_OWNER = { divSomfyMotors: 'divSomfyRooms', divSomfyGroups: 'divSomfyRooms' };
 const DOC_PAGES = {
     divHomePnl: 'tableau-de-bord/',
     divSomfyMotors: 'habitation/equipements/fiche-equipement/',
@@ -837,7 +834,6 @@ const DOC_PAGES = {
     divListener: 'domotique/declencheurs/',
     divNetAdapter: 'appareil/reseau/',
     divTransceiverSettings: 'appareil/radio/',
-    divScanFrequency: 'appareil/radio/balayage-frequence/',
     divSecurity: 'appareil/securite/',
     divSystemOptions: 'appareil/preferences/',
     divFirmware: 'appareil/systeme/',
@@ -1017,8 +1013,7 @@ function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '', rep
         // show a value the board does not run.
         if (leafId === 'divTransceiverSettings') somfy.refreshRadio();
         somfy.syncFrameLogVisible();
-        if (leafId === 'divScanFrequency') somfy.scanEnter();
-        else somfy.scanLeave();
+        somfy.scanLeave();
     }
     currentEditor = activeEditor;
     const slug = _routeSlug(leafId, activeEditor, activeEditor != null ? routeEditorTab : ROUTE_TABS[leafId] ? _routeTabSlug(leafId, null) : routePageTab);

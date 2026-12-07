@@ -1124,8 +1124,6 @@
 
 "INDEX_OVERLAY_SCANFREQ": "OVERLAY SCANFREQ",
     "SCANFREQ_TITLE": "Varrimento da banda",
-    "SCANFREQ_SCAN_DESC": "Mantenha premida uma tecla do seu telecomando: o ESPSomfy-RTS retém a frequência em que melhor o ouve.",
-    "SCANFREQ_CURRENT": "Escuta atual",
     "SCANFREQ_LEGEND": "Ler o sinal",
     "SCANFREQ_RSSI_EXCELLENT": "−30 a −60 dBm",
     "SCANFREQ_RSSI_EXCELLENT_DESC": "Excelente",
@@ -1133,8 +1131,7 @@
     "SCANFREQ_RSSI_WEAK_DESC": "Fraco",
     "SCANFREQ_RSSI_NOISE": "Abaixo de −90 dBm",
     "SCANFREQ_RSSI_NOISE_DESC": "Ruído",
-    "SCANFREQ_RUNNING": "Varrimento em curso · 433.00 – 434.00 MHz",
-    "SCANFREQ_DONE": "Varrimento concluído",
+    "SCANFREQ_RUNNING": "Varrimento em curso",
     "SCANFREQ_HOLD_DESC": "Mantenha a tecla premida, a cerca de um metro. Se ele parar, solte e prima de novo.",
     "SCANFREQ_FOUND_TITLE": "Melhor ouvido a {f} MHz",
     "SCANFREQ_FOUND_DESC": "Sinal recebido a {rssi} dBm.",
@@ -1147,7 +1144,6 @@
     "SCANFREQ_WINDOW": "Janela de escuta atual",
     "SCANFREQ_CURSOR": "Posição do varrimento",
     "SCANFREQ_BEST": "Frequência retida",
-    "SCANFREQ_HINT_RUN": "Fechar interrompe o varrimento.",
     "SCANFREQ_HINT_FOUND": "Define apenas a escuta, não a emissão.",
 
 "INDEX_PAGE_REPEATER": "PAGE REPEATER",

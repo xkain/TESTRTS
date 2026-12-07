@@ -1097,15 +1097,15 @@ button.is-busy::before {
 }
 
 /* =======================================================================
- *  BAND SCAN PAGE (#divScanFrequency, scanPage() in 70-somfy.js)
- *  Radio sub-page: page hero and body; the close button returns to Radio.
+ *  BAND SCAN WINDOW (#divScanWindow, scanWindow() in 70-somfy.js)
+ *  wiz- shell opened from Radio, like the remote test.
  *  ======================================================================= */
-#divScanFrequency [hidden] { display: none; }
-.scan-head { position: relative; padding-right: 56px; }
-.scan-head > .genmod-close { display: flex; position: absolute; top: 0; right: 0; }
-.scan-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-/* On the page, not in a tile: one step above the background (--surface), or it blends in. */
-.scan-actions .gen-btn:not(.gen-btn-primary, .gen-btn-danger) { background: var(--surface); }
+#divScanWindow [hidden] { display: none; }
+.scan-stack { display: grid; }
+.scan-stack > * { grid-area: 1 / 1; }
+.scan-stack > .is-off { visibility: hidden; }
+.scan-read.is-off { opacity: .5; }
+.scan-window .wiz-foot .gen-btn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .scan-legend {
     display: flex;
     flex-direction: column;
@@ -1128,7 +1128,6 @@ button.is-busy::before {
 .scan-leg-row i.is-noise,
 .scan-bar.is-noise { background: var(--border); fill: var(--border); }
 .scan-legend-mob { display: none; max-width: none; background: var(--surface-2); }
-.scan-intro { margin: 0; font-size: var(--fs-4); line-height: 1.55; color: var(--text-2); }
 .genmod-note { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--r-4); font-size: var(--fs-3); line-height: 1.5; }
 .genmod-note svg { width: 22px; height: 22px; flex: none; fill: currentColor; }
 .genmod-note b { display: block; font-size: var(--fs-4); }
@@ -1143,7 +1142,8 @@ button.is-busy::before {
 .scan-read.is-best .scan-read-val b { color: var(--info); }
 .scan-read-sig { display: flex; align-items: center; gap: 8px; font-size: var(--fs-3); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .scan-q { padding: 3px 9px; border-radius: var(--r-pill); font-size: var(--fs-1); font-weight: 700; }
-.scan-q:empty { display: none; }
+.scan-q:empty { visibility: hidden; }
+.scan-q:empty::before { content: "\00a0"; }
 .scan-q.is-ok { background: var(--ok-bg); color: var(--ok); }
 .scan-q.is-weak { background: var(--warn-bg); color: var(--warn); }
 .scan-q.is-noise { background: var(--surface-2); color: var(--text-3); }
@@ -1162,7 +1162,7 @@ button.is-busy::before {
 .scan-leg-win { background: color-mix(in srgb, var(--ok) 18%, transparent); box-shadow: inset 0 0 0 1px var(--ok); }
 .scan-leg-cur { background: var(--color-accent); }
 @media (max-width: 999px) {
-    .scan-page .hero .scan-legend { display: none; }
+    .scan-window .wiz-side .scan-legend { display: none; }
     .scan-legend-mob { display: flex; }
 }
 @media (max-width: 767px) {
