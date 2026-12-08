@@ -2536,6 +2536,8 @@ class Somfy {
             // Frequency brought back from the Scan window: applied AFTER the form is reset to the board's state.
             const copy = () => {
                 if (this._scanCopy > 0) {
+                    const btn = document.querySelector('#rdcPanels .rd-manual-btn:not([data-tx])');
+                    if (btn && btn.getAttribute('aria-expanded') !== 'true') this.toggleRadioManual(btn);
                     const slid = get('slidRxFrequency');
                     slid.value = Math.round(this._scanCopy * 1000);
                     this.rxFrequencyChanged(slid);

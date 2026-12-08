@@ -2,8 +2,8 @@
 
 Le balayage parcourt la bande 433 MHz pendant que vous maintenez un bouton de votre télécommande,
 et retient la fréquence où ESPSomfy-RTS l'entend le mieux. Il s'ouvre depuis l'onglet
-[Réception](index.md#reception) de la page Radio : `Réglages manuels`, puis
-`Ouvrir le balayage…` dans la tuile **Balayage en direct**. Il ne change que la **fréquence
+[Réception](index.md#reception) de la page Radio : `Tester mes télécommandes physiques`, puis
+le lien `Balayer la bande sans assistant` sous les conseils. Il ne change que la **fréquence
 d'écoute**, jamais celle d'émission.
 
 ![Balayage de la bande](v3/img/radio-balayage){ .on-glb }

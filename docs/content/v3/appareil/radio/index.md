@@ -41,7 +41,6 @@ ouvre ces informations dans un panneau, et **Aide sur cette page**.
 | Tuile | Ce qu'elle montre ou permet |
 |---|---|
 | **Assistant de réception** | l'état de vos télécommandes, voir [ci-dessous](#assistant) ; `Réglages manuels` déplie les tuiles suivantes |
-| **Balayage en direct** *(réglages manuels)* | `Ouvrir le balayage…` mesure la fréquence de vos télécommandes, voir [Balayage de fréquence](balayage-frequence.md). Il ne change que la fréquence d'écoute |
 | **Réception — de vos télécommandes** *(réglages manuels)* | **Fréquence d'écoute** (433,000 à 434,399 MHz) et **Largeur bande RX** (58,03 à 812,50 kHz), réglées d'ordinaire par l'assistant ou le balayage |
 | **Comprendre la réception** | ce que font ces réglages et le décodage |
 | **Décodage** | **Protocole** (`RTS`, `RTW` ou `RTV`) et **Bit** (`56-BIT` ou `80-BIT`) : ce que la radio attend de vos télécommandes, et le réglage proposé à tout nouvel équipement |

@@ -59,8 +59,8 @@ dérive un peu de la valeur nominale de 433,42 MHz — rien d'anormal, le standa
 * Le [test des télécommandes](assistant-de-reglages.md) (recommandé) : mesure chaque
     télécommande et calcule lui-même la fréquence centrale et la largeur de bande qui les couvre
     toutes.
-* Le [balayage](balayage-frequence.md) (tuile **Balayage en direct**, dans les réglages manuels
-    de l'onglet Réception) : affiche en direct le signal sur toute la bande 433 MHz pendant que vous
+* Le [balayage](balayage-frequence.md) (lien `Balayer la bande sans assistant`, à la première
+    étape de l'assistant) : affiche en direct le signal sur toute la bande 433 MHz pendant que vous
     maintenez un bouton enfoncé, et recopie la fréquence la plus forte dans la **Fréquence
     d'écoute**. Plus brut, utile si vous voulez comprendre ce qui se
     passe plutôt que laisser l'assistant calculer à votre place.
