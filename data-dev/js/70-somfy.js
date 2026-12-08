@@ -2478,12 +2478,11 @@ class Somfy {
     get radioDefaults() {
         return { frequency: 433.42, rxFrequency: 433.42, rxBandwidth: 99.97, txPower: 10, txGap: 100 };
     }
-    // CONFIRM BEFORE ACTING: the effect is invisible unless one looks at the sliders, so a stray click
-    // would reset four values with nothing on screen to show it. The prompt says exactly what happens,
-    // including that NOTHING is written to the device: leaving without saving undoes it.
+    // CONFIRM BEFORE ACTING: confirming writes to the device at once, like the wizard does.
     async resetRadioSettings() {
-        if (await ui.confirm({ title: tr('PROMPT_RADIO_RESET_TITLE'), desc: `<p>${tr('PROMPT_RADIO_RESET_MSG')}</p>`, confirm: tr('BT_RESET') }))
-            this.applyRadioDefaults();
+        if (!await ui.confirm({ title: tr('PROMPT_RADIO_RESET_TITLE'), desc: `<p>${tr('PROMPT_RADIO_RESET_MSG')}</p>`, confirm: tr('BT_RESET') })) return;
+        this.applyRadioDefaults();
+        this.saveRadio();
     }
     applyRadioDefaults() {
         const d = this.radioDefaults;
@@ -2514,7 +2513,6 @@ class Somfy {
 
         this.updateRadioGraph();
 
-        // NOT saved: the button fills the sliders, the user sees what changes and confirms with Save.
         const st = get('divRadioEnableStatus');
         if (st) st.textContent = tr('RADIO_SAVE_REQUIRED');
     }

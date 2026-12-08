@@ -1928,7 +1928,7 @@
     "PROMPT_RADIO_MANUAL_TITLE": "Save manually entered pins?",
     "PROMPT_RADIO_MANUAL_WARNING": "Incorrect GPIO pins can cause your ESP32 to crash or bootloop.",
     "PROMPT_RADIO_RESET_TITLE": "Restore the default settings?",
-    "PROMPT_RADIO_RESET_MSG": "The radio settings will return to their default values. As a reminder, nothing is saved until you click Save.",
+    "PROMPT_RADIO_RESET_MSG": "The radio settings will return to their default values and be saved at once, along with any other pending change on this page. The board type and the pins do not change.",
     "PROMPT_UNSAVED_TITLE": "Unsaved changes",
     "PROMPT_UNSAVED_MSG": "If you leave now, your changes will be lost.",
     "PROMPT_ACTION_IN_PROGRESS_TITLE": "Action in progress",

@@ -1928,7 +1928,7 @@
     "PROMPT_RADIO_MANUAL_TITLE": "Spara manuellt angivna stift?",
     "PROMPT_RADIO_MANUAL_WARNING": "Felaktiga GPIO-stift kan få din ESP32 att krascha eller starta om i en slinga.",
     "PROMPT_RADIO_RESET_TITLE": "Återställa standardinställningarna?",
-    "PROMPT_RADIO_RESET_MSG": "Radioinställningarna återgår till standardvärdena. Kom ihåg att inget sparas förrän du klickar på Spara.",
+    "PROMPT_RADIO_RESET_MSG": "Radioinställningarna återgår till standardvärdena och sparas direkt, tillsammans med alla andra osparade ändringar på den här sidan. Korttyp och stift ändras inte.",
     "PROMPT_UNSAVED_TITLE": "Osparade ändringar",
     "PROMPT_UNSAVED_MSG": "Om du lämnar nu går dina ändringar förlorade.",
     "PROMPT_ACTION_IN_PROGRESS_TITLE": "Åtgärd pågår",

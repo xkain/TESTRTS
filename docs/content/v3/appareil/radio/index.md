@@ -44,7 +44,7 @@ ouvre ces informations dans un panneau, et **Aide sur cette page**.
 | **Réception — de vos télécommandes** *(réglages manuels)* | **Fréquence d'écoute** (433,000 à 434,399 MHz) et **Largeur bande RX** (58,03 à 812,50 kHz), réglées d'ordinaire par l'assistant ou le balayage |
 | **Comprendre la réception** | ce que font ces réglages et le décodage |
 | **Décodage** | **Protocole** (`RTS`, `RTW` ou `RTV`) et **Bit** (`56-BIT` ou `80-BIT`) : ce que la radio attend de vos télécommandes, et le réglage proposé à tout nouvel équipement |
-| **Retour aux valeurs d'origine** | `Réinitialiser` remet les réglages radio d'origine, sauf les broches, après confirmation ; rien n'est écrit avant `Enregistrer`. La mesure du balayage est effacée |
+| **Retour aux valeurs d'origine** | `Réinitialiser` remet les réglages radio d'origine, sauf les broches, après confirmation ; les valeurs sont enregistrées aussitôt. La mesure du balayage est effacée |
 
 ![Radio, onglet Réception, réglages manuels dépliés](v3/img/radio-reception-manuel){ .on-glb }
 

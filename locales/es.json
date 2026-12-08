@@ -1928,7 +1928,7 @@
     "PROMPT_RADIO_MANUAL_TITLE": "¿Guardar pines introducidos a mano?",
     "PROMPT_RADIO_MANUAL_WARNING": "El uso de pines GPIO incorrectos puede provocar el bloqueo o el reinicio en bucle de su ESP32.",
     "PROMPT_RADIO_RESET_TITLE": "¿Restablecer los ajustes predeterminados?",
-    "PROMPT_RADIO_RESET_MSG": "Los ajustes de radio volverán a sus valores predeterminados. Recuerde que no se guarda nada hasta que haga clic en Guardar.",
+    "PROMPT_RADIO_RESET_MSG": "Los ajustes de radio volverán a sus valores predeterminados y se guardarán de inmediato, junto con cualquier otro cambio pendiente en esta página. El tipo de placa y los pines no cambian.",
     "PROMPT_UNSAVED_TITLE": "Cambios sin guardar",
     "PROMPT_UNSAVED_MSG": "Si sale ahora, se perderán sus cambios.",
     "PROMPT_ACTION_IN_PROGRESS_TITLE": "Acción en curso",

@@ -1928,7 +1928,7 @@
     "PROMPT_RADIO_MANUAL_TITLE": "Zapisać ręcznie wpisane piny?",
     "PROMPT_RADIO_MANUAL_WARNING": "Nieprawidłowe piny GPIO mogą spowodować awarię lub ciągłe restarty Twojego ESP32.",
     "PROMPT_RADIO_RESET_TITLE": "Przywrócić ustawienia domyślne?",
-    "PROMPT_RADIO_RESET_MSG": "Ustawienia radia wrócą do wartości domyślnych. Przypominamy: nic nie zostanie zapisane, dopóki nie klikniesz Zapisz.",
+    "PROMPT_RADIO_RESET_MSG": "Ustawienia radia wrócą do wartości domyślnych i zostaną od razu zapisane, razem z innymi niezapisanymi zmianami na tej stronie. Typ płytki i piny się nie zmienią.",
     "PROMPT_UNSAVED_TITLE": "Niezapisane zmiany",
     "PROMPT_UNSAVED_MSG": "Jeśli teraz wyjdziesz, zmiany zostaną utracone.",
     "PROMPT_ACTION_IN_PROGRESS_TITLE": "Trwa operacja",

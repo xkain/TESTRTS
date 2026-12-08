@@ -1928,7 +1928,7 @@
     "PROMPT_RADIO_MANUAL_TITLE": "Guardar pinos introduzidos manualmente?",
     "PROMPT_RADIO_MANUAL_WARNING": "Pinos GPIO incorretos podem fazer o seu ESP32 falhar ou reiniciar em ciclo.",
     "PROMPT_RADIO_RESET_TITLE": "Repor as definições predefinidas?",
-    "PROMPT_RADIO_RESET_MSG": "As definições de rádio voltarão aos valores predefinidos. Lembre-se de que nada é guardado enquanto não clicar em Guardar.",
+    "PROMPT_RADIO_RESET_MSG": "As definições de rádio voltarão aos valores predefinidos e serão guardadas de imediato, juntamente com qualquer outra alteração pendente nesta página. O tipo de placa e os pinos não mudam.",
     "PROMPT_UNSAVED_TITLE": "Alterações não guardadas",
     "PROMPT_UNSAVED_MSG": "Se sair agora, as suas alterações serão perdidas.",
     "PROMPT_ACTION_IN_PROGRESS_TITLE": "Ação em curso",

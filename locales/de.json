@@ -1928,7 +1928,7 @@
     "PROMPT_RADIO_MANUAL_TITLE": "Manuell eingegebene Pins speichern?",
     "PROMPT_RADIO_MANUAL_WARNING": "Falsche GPIO-Pins können dazu führen, dass Ihr ESP32 abstürzt oder in einer Bootschleife (Bootloop) landet.",
     "PROMPT_RADIO_RESET_TITLE": "Standardeinstellungen wiederherstellen?",
-    "PROMPT_RADIO_RESET_MSG": "Die Funkeinstellungen kehren zu ihren Standardwerten zurück. Zur Erinnerung: nichts wird gespeichert, solange Sie nicht auf Speichern klicken.",
+    "PROMPT_RADIO_RESET_MSG": "Die Funkeinstellungen kehren zu ihren Standardwerten zurück und werden sofort gespeichert, zusammen mit allen anderen offenen Änderungen auf dieser Seite. Kartentyp und Pins bleiben unverändert.",
     "PROMPT_UNSAVED_TITLE": "Nicht gespeicherte Änderungen",
     "PROMPT_UNSAVED_MSG": "Wenn Sie jetzt gehen, gehen Ihre Änderungen verloren.",
     "PROMPT_ACTION_IN_PROGRESS_TITLE": "Aktion läuft",

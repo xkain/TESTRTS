@@ -1928,7 +1928,7 @@
     "PROMPT_RADIO_MANUAL_TITLE": "Mented a kézzel megadott lábakat?",
     "PROMPT_RADIO_MANUAL_WARNING": "A hibás GPIO-lábak az ESP32 összeomlását vagy folyamatos újraindulását okozhatják.",
     "PROMPT_RADIO_RESET_TITLE": "Visszaállítod az alapértelmezett beállításokat?",
-    "PROMPT_RADIO_RESET_MSG": "A rádióbeállítások visszaállnak az alapértelmezett értékekre. Emlékeztetőül: semmi sem kerül mentésre, amíg nem kattintasz a Mentésre.",
+    "PROMPT_RADIO_RESET_MSG": "A rádióbeállítások visszaállnak az alapértelmezett értékekre, és azonnal mentésre kerülnek az oldal többi függőben lévő módosításával együtt. A kártya típusa és a lábak nem változnak.",
     "PROMPT_UNSAVED_TITLE": "Nem mentett módosítások",
     "PROMPT_UNSAVED_MSG": "Ha most kilépsz, a módosításaid elvesznek.",
     "PROMPT_ACTION_IN_PROGRESS_TITLE": "Művelet folyamatban",

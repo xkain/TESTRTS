@@ -1928,7 +1928,7 @@
     "PROMPT_RADIO_MANUAL_TITLE": "Salvare i pin inseriti a mano?",
     "PROMPT_RADIO_MANUAL_WARNING": "Pin GPIO errati possono provocare il crash o il riavvio continuo del tuo ESP32.",
     "PROMPT_RADIO_RESET_TITLE": "Ripristinare le impostazioni predefinite?",
-    "PROMPT_RADIO_RESET_MSG": "Le impostazioni radio torneranno ai valori predefiniti. Ricorda: non viene salvato nulla finché non clicchi su Salva.",
+    "PROMPT_RADIO_RESET_MSG": "Le impostazioni radio torneranno ai valori predefiniti e verranno salvate subito, insieme a ogni altra modifica in corso su questa pagina. Il tipo di scheda e i pin non cambiano.",
     "PROMPT_UNSAVED_TITLE": "Modifiche non salvate",
     "PROMPT_UNSAVED_MSG": "Se esci ora, le tue modifiche andranno perse.",
     "PROMPT_ACTION_IN_PROGRESS_TITLE": "Azione in corso",
