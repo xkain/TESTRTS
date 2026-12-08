@@ -547,7 +547,8 @@ class Somfy {
         if (isFinite(f) && isFinite(r)) {
             this.scanStep(f, r);
             const k = Math.round(f * 100);
-            s.max[k] = Math.max(s.max[k] ?? -100, r);
+            this.scanPas(s.max, k, r, s.prec);
+            s.prec = [...(s.prec || []).slice(-1), { k, r }];
             div.querySelector('#spanTestFreq').textContent = f.toFixed(2);
             this.scanRead(div, 'Test', r);
         }
@@ -567,6 +568,16 @@ class Somfy {
     }
     // Legend levels: excellent above -60 dBm, weak down to -90, noise below.
     scanLevel(r) { return r >= -60 ? 'ok' : r >= -90 ? 'weak' : 'noise'; }
+    // Max per 10 kHz step. Steps visited before the remote was first heard are dropped: they would close the
+    // window on its first strong step (seen on the .42: 433.170 instead of 433.220).
+    scanPas(pas, k, r, prec) {
+        const seuil = this.wizConst.seuil;
+        if (r > seuil && !Object.values(pas).some(v => v > seuil)) {
+            for (const j in pas) delete pas[j];
+            (prec || []).forEach(q => { if (k - q.k === 1 || k - q.k === 2) pas[q.k] = q.r; });
+        }
+        pas[k] = Math.max(pas[k] ?? -100, r);
+    }
     scanReset() { return (this._scan = { pts: Array(100).fill(null), max: {}, idx: -1, pass: 1 }); }
     scanStep(f, r) {
         const s = this._scan, i = Math.min(99, Math.max(0, Math.round((f - 433) * 100)));
@@ -2936,7 +2947,7 @@ class Somfy {
     wizEcouter() {
         const w = this.wiz;
         if (!w) return;
-        w.etat = 'ecoute'; w.pas = {}; w.meilleur = -100; w.depuis = Date.now();
+        w.etat = 'ecoute'; w.pas = {}; w.prec = []; w.meilleur = -100; w.depuis = Date.now();
         this.scanReset();
         this.wizRender();
         if (this._wizTick) clearInterval(this._wizTick);
@@ -2985,7 +2996,8 @@ class Somfy {
         const f = parseFloat(scan.testFreq), r = parseInt(scan.testRSSI, 10);
         if (!isFinite(f) || !isFinite(r)) return;
         const k = Math.round(f * 100); // 10 kHz grid, in hundredths of MHz
-        w.pas[k] = Math.max(w.pas[k] === undefined ? -100 : w.pas[k], r);
+        this.scanPas(w.pas, k, r, w.prec);
+        w.prec = [...w.prec.slice(-1), { k, r }];
         if (r > w.meilleur) w.meilleur = r;
         this.scanStep(f, r);
         const body = get('wizBody');
@@ -3023,9 +3035,10 @@ class Somfy {
         // CLOSED ON BOTH SIDES: the step before and the step after must have been VISITED and found below
         // the threshold. Otherwise we would measure the middle of a window still opening, and the center
         // would be off by half of what is missing.
-        const avant = pas[p.debut - 1], apres = pas[p.fin + 1];
-        if (avant === undefined || apres === undefined) return null;
-        if (avant > C.seuil || apres > C.seuil) return null;
+        // TWO quiet steps on each side, as the merge above tolerates one: a single -100 can be a gap
+        // between two frames (seen on the .42: -58 then -100 mid-plateau, 433.190 instead of ~433.22).
+        const calme = (k) => pas[k] !== undefined && pas[k] <= C.seuil;
+        if (![p.debut - 1, p.debut - 2, p.fin + 1, p.fin + 2].every(calme)) return null;
         return { freq: (p.debut + p.fin) / 200, rssi: pic(p), min: p.debut / 100, max: p.fin / 100 };
     }
     wizMesureFinie(m) {
