@@ -12,7 +12,6 @@
 #include "mbedtls/version.h"
 #include <memory>            // std::make_shared
 #include <esp_task_wdt.h>
-#include <esp_heap_caps.h>   // heap_caps_get_largest_free_block()
 #include "ConfigSettings.h"
 #include "ConfigFile.h"
 #include "Utils.h"
@@ -386,9 +385,6 @@ namespace WebSystem {
         j->addElem("free", ESP.getFreeHeap());
         j->addElem("min", ESP.getMinFreeHeap());
         j->addElem("total", ESP.getHeapSize());
-        // Same field as the memStatus socket event (NetManager::emitHeap), so both surfaces report
-        // the same state, fragmentation included.
-        j->addElem("largest", (uint32_t)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
         j->endObject();
         // See CTL_HEAD: the root brace goes with the item.
         st->abortTail = "{\"truncated\":true}";

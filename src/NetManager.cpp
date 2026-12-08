@@ -5,7 +5,6 @@
 #include <WiFi.h>
 #include <ESPmDNS.h>
 #include <esp_task_wdt.h>
-#include <esp_heap_caps.h>   // heap_caps_get_largest_free_block() -- cf. emitHeap()
 #include <esp_wifi.h>
 #include <esp_attr.h>
 #include "lwip/raw.h"
@@ -818,8 +817,6 @@ void NetManager::emitHeap(uint8_t num) {
     json->addElem("free", freeHeap);
     json->addElem("min", minHeap);
     json->addElem("total", ESP.getHeapSize());
-    // Largest CONTIGUOUS free block; the gap between `free` and `largest` measures fragmentation.
-    json->addElem("largest", (uint32_t)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
     json->endObject();
     if(num == 255 && bTimeEmit && bValEmit) {
       sockEmit.endEmit(num);

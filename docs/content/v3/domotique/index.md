@@ -165,9 +165,8 @@ l'appareil sans télécharger toute sa configuration radio.
 * `connType` — `"Wifi"`, `"Ethernet"`, ou `"Unknown"` (point d'accès / pas encore connecté).
     C'est la connexion **réellement active**, pas la préférence configurée : un appareil réglé
     en « Ethernet préféré » mais actuellement replié sur le Wi-Fi renverra `"Wifi"`.
-* `memory` — `max`/`free`/`min`/`total` (octets de tas) et `largest` (plus grand bloc
-    contigu disponible — un indicateur de fragmentation mémoire, absent des versions
-    antérieures).
+* `memory` — `max` (plus grand bloc contigu disponible), `free`, `min` et `total`, en
+    octets de mémoire interne ; l'écart entre `free` et `max` mesure la fragmentation.
 
 <details markdown="1">
 <summary>Exemple de retour</summary>
@@ -184,7 +183,7 @@ l'appareil sans télécharger toute sa configuration radio.
   "chipModel": "",
   "connType": "Wifi",
   "checkForUpdate": true,
-  "memory": { "max": 110580, "free": 164008, "min": 110924, "total": 266040, "largest": 98304 },
+  "memory": { "max": 110580, "free": 164008, "min": 110924, "total": 266040 },
   "rooms": [],
   "shades": [],
   "groups": []

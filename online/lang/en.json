@@ -249,7 +249,7 @@
     "installer_trait_psram": "PSRAM",
     "installer_hw_rating_aria": "Network reliability: {score} out of 5",
     "installer_hw_rating_link": "Understanding the score",
-    "installer_hw_rating_intro": "The score combines four hardware traits: the number of cores and internal RAM (network connection stability), native USB (driver-free installation), and PSRAM (extra memory, not currently used by the firmware but available).",
+    "installer_hw_rating_intro": "The score combines four hardware traits: the number of cores and internal RAM (network connection stability), native USB (driver-free installation), and PSRAM (Wi-Fi buffers and large blocks are placed there, freeing internal RAM).",
     "installer_hw_rating_tier_good": "Recommended",
     "installer_hw_rating_tier_good_desc": "Dual-core with full RAM: the network stack runs on its own core, with a comfortable margin. An extra edge (native USB or PSRAM) pushes the score to 5/5.",
     "installer_hw_rating_tier_mid": "Workable",

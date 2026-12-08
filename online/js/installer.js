@@ -54,13 +54,13 @@ const SITE_ROOT = new URL('../', import.meta.url);
 // cores/ramKB/nativeUsb/psram feed coreReliability() (boards only):
 //   - ramKB is INTERNAL RAM, never the external PSRAM (the `psram` field);
 //   - nativeUsb/psram describe THIS project's builds, not the chip: psram comes from
-//     -D BOARD_HAS_PSRAM, set only on [env:esp32wrover]; the C3 build uses esp32-c3-devkitm-1,
-//     the variant with a CP2102N bridge, hence nativeUsb false.
+//     -D BOARD_HAS_PSRAM, set only on [env:esp32wrover] (S2/S3 builds ignore their PSRAM); the C3
+//     build uses esp32-c3-devkitm-1, the variant with a CP2102N bridge, hence nativeUsb false.
 const HARDWARE = [
     { kind: 'box', id: 'box_wifi', titleKey: 'installer_box_wifi_title', image: new URL('img/box-wifi.webp', SITE_ROOT).href, alt: 'ESPSomfy-RTS BOX-Wifi' },
     { kind: 'box', id: 'box_eth', titleKey: 'installer_box_eth_title', image: new URL('img/box-eth.webp', SITE_ROOT).href, alt: 'ESPSomfy-RTS BOX-Wifi & Ethernet' },
     { kind: 'diy', id: 'esp32', label: 'ESP32', cores: 2, ramKB: 520, nativeUsb: false, psram: false },
-    { kind: 'diy', id: 'esp32wrover', label: 'ESP32-Wrover', cores: 2, ramKB: 520, nativeUsb: false, psram: true },
+    { kind: 'diy', id: 'esp32wrover', label: 'ESP32 + PSRAM', cores: 2, ramKB: 520, nativeUsb: false, psram: true },
     { kind: 'diy', id: 'esp32c3', label: 'ESP32-C3', cores: 1, ramKB: 400, nativeUsb: false, psram: false },
     { kind: 'diy', id: 'esp32s2', label: 'ESP32-S2', cores: 1, ramKB: 320, nativeUsb: true, psram: false },
     { kind: 'diy', id: 'esp32s3', label: 'ESP32-S3', cores: 2, ramKB: 512, nativeUsb: true, psram: false },
@@ -73,8 +73,8 @@ const HARDWARE = [
 //   - internal RAM (2 pts): heap margin with several web/WebSocket clients;
 //   - native USB (1 pt): no CP2102/CH340 driver, the usual cause of #noPortHint. Install comfort
 //     only, not network stability;
-//   - PSRAM (1 pt): the firmware does not allocate in it (psramFound() only picks the OTA image
-//     and reserves GPIO16/17), so it counts as a neutral hardware asset.
+//   - PSRAM (1 pt): the core places Wi-Fi/lwIP buffers and mallocs above 4 KB there, which frees
+//     internal RAM (+20 to +30 KB measured on an S3 N16R8).
 // Cores and RAM alone cap at 4/5: a plain ESP32 is "mid", 5/5 needs native USB or PSRAM on top.
 // Math.min() is only a guard: no board in the list reaches 6.
 function coreReliability(item) {

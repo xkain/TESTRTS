@@ -85,7 +85,7 @@ Chaque carte du catalogue s'affiche avec une courte description et une **note su
 | Carte | Particularité | Note |
 |---|---|---|
 | ESP32 | double cœur, 520 Ko de mémoire vive | 4/5 — Fonctionnel |
-| ESP32-Wrover | double cœur, avec PSRAM | 5/5 — Recommandé |
+| ESP32 + PSRAM | double cœur, avec PSRAM | 5/5 — Recommandé |
 | ESP32-S3 | double cœur, USB natif | 5/5 — Recommandé |
 | ESP32-C6 | cœur unique, USB natif | 3/5 — Fonctionnel |
 | ESP32-C3 | cœur unique | 1/5 — Limité |
@@ -104,7 +104,7 @@ même explication. La note additionne quatre caractéristiques matérielles :
 | Double cœur | 2 | la pile réseau tourne sur son propre cœur ; sur un cœur unique, elle partage celui de l'application et supporte moins bien la charge |
 | Mémoire vive interne | 2 (512 Ko ou plus), 1 (400 Ko ou plus) | la marge avant fragmentation quand plusieurs navigateurs sont connectés |
 | USB natif | 1 | installation sans pilote USB-série ; **n'agit pas sur la stabilité du réseau**, seulement sur le confort d'installation |
-| PSRAM | 1 | mémoire supplémentaire réelle, mais que le firmware n'exploite pas aujourd'hui : un atout neutre |
+| PSRAM | 1 | le Wi-Fi et les gros blocs y sont placés, ce qui laisse plus de mémoire interne à la pile réseau ; seule l'entrée ESP32 + PSRAM l'active, les firmwares S2 et S3 ignorent la PSRAM que portent certaines de ces cartes |
 
 Trois zones en découlent :
 
@@ -122,7 +122,7 @@ l'appareil est très sollicité.
 
     Les cartes ESP32 coûtent peu : mieux vaut investir un peu plus dans une carte bien
     notée, sur laquelle ESPSomfy-RTS fonctionnera **confortablement**, plutôt que de
-    chercher la moins chère et de composer avec ses limites. Une **ESP32-Wrover**
+    chercher la moins chère et de composer avec ses limites. Une **ESP32 avec PSRAM (WROVER)**
     ou une **ESP32-S3** (5/5) est le meilleur choix ; une **ESP32** classique (4/5) reste
     un très bon compromis.
 
