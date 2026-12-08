@@ -61,9 +61,9 @@ dérive un peu de la valeur nominale de 433,42 MHz — rien d'anormal, le standa
     toutes.
 * Le [balayage](balayage-frequence.md) (lien `Balayer la bande sans assistant`, à la première
     étape de l'assistant) : affiche en direct le signal sur toute la bande 433 MHz pendant que vous
-    maintenez un bouton enfoncé, et recopie la fréquence la plus forte dans la **Fréquence
-    d'écoute**. Plus brut, utile si vous voulez comprendre ce qui se
-    passe plutôt que laisser l'assistant calculer à votre place.
+    maintenez un bouton enfoncé, et retient le milieu de la plage où la télécommande est entendue ;
+    `Écouter à …` le recopie dans la **Fréquence d'écoute**. Plus brut, utile si vous voulez
+    comprendre ce qui se passe plutôt que laisser l'assistant calculer à votre place.
 
 !!! tip "Astuce"
 

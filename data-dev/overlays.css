@@ -2601,6 +2601,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .wiz-window > .wiz-close { position: absolute; top: 22px; right: 24px; z-index: 2; }
 @media (min-width: 1000px) {
     .wiz-window:has(> .wiz-close) .wiz-head { padding-right: 48px; }
+    .wiz-window:has(> .wiz-close) .rw-body > :first-child { margin-right: 48px; }
 }
 .wiz-steps { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .wiz-step { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 0; color: var(--text-3); }
