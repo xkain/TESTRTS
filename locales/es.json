@@ -1075,6 +1075,7 @@
     "RADIO_WIZ_INTRO_B_DESC": "El asistente mide su frecuencia: mantenga entonces el botón.",
     "RADIO_WIZ_INTRO_C": "Ajustes propuestos",
     "RADIO_WIZ_INTRO_C_DESC": "No se guarda nada sin su acuerdo.",
+    "RADIO_WIZ_FREE_SCAN": "Barrer la banda sin asistente",
     "RADIO_WIZ_DUP_TITLE": "Este mando ya se ha probado",
     "RADIO_WIZ_DUP_DESC": "Es el mando {n} (ID {id}). Pulse un mando que aún no haya probado.",
     "RADIO_WIZ_DECODE_TITLE": "Mando {n} — pulse un botón",

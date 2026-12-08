@@ -1075,6 +1075,7 @@
     "RADIO_WIZ_INTRO_B_DESC": "Guiden måler dens frekvens: hold så tasten nede.",
     "RADIO_WIZ_INTRO_C": "Foreslåede indstillinger",
     "RADIO_WIZ_INTRO_C_DESC": "Intet gemmes uden dit samtykke.",
+    "RADIO_WIZ_FREE_SCAN": "Skan båndet uden guiden",
     "RADIO_WIZ_DUP_TITLE": "Denne fjernbetjening er allerede testet",
     "RADIO_WIZ_DUP_DESC": "Det er fjernbetjening {n} (ID {id}). Tryk på en fjernbetjening, du ikke har testet endnu.",
     "RADIO_WIZ_DECODE_TITLE": "Fjernbetjening {n} — tryk på en tast",

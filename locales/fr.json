@@ -1075,6 +1075,7 @@
     "RADIO_WIZ_INTRO_B_DESC": "L'assistant mesure sa fréquence : maintenez alors le bouton.",
     "RADIO_WIZ_INTRO_C": "Réglages proposés",
     "RADIO_WIZ_INTRO_C_DESC": "Rien n'est enregistré sans votre accord.",
+    "RADIO_WIZ_FREE_SCAN": "Balayer la bande sans assistant",
     "RADIO_WIZ_DUP_TITLE": "Cette télécommande a déjà été testée",
     "RADIO_WIZ_DUP_DESC": "C'est la télécommande {n} (ID {id}). Appuyez sur une télécommande que vous n'avez pas encore testée.",
     "RADIO_WIZ_DECODE_TITLE": "Télécommande {n} — appuyez sur un bouton",

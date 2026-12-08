@@ -1075,6 +1075,7 @@
     "RADIO_WIZ_INTRO_B_DESC": "Assistenten mäter dess frekvens: håll då ned knappen.",
     "RADIO_WIZ_INTRO_C": "Föreslagna inställningar",
     "RADIO_WIZ_INTRO_C_DESC": "Inget sparas utan ditt godkännande.",
+    "RADIO_WIZ_FREE_SCAN": "Skanna bandet utan guiden",
     "RADIO_WIZ_DUP_TITLE": "Den här fjärrkontrollen har redan testats",
     "RADIO_WIZ_DUP_DESC": "Det är fjärrkontroll {n} (ID {id}). Tryck på en fjärrkontroll som du inte har testat än.",
     "RADIO_WIZ_DECODE_TITLE": "Fjärrkontroll {n} — tryck på en knapp",

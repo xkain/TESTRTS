@@ -1075,6 +1075,7 @@
     "RADIO_WIZ_INTRO_B_DESC": "De wizard meet haar frequentie: houd dan de knop ingedrukt.",
     "RADIO_WIZ_INTRO_C": "Voorgestelde instellingen",
     "RADIO_WIZ_INTRO_C_DESC": "Er wordt niets opgeslagen zonder jouw akkoord.",
+    "RADIO_WIZ_FREE_SCAN": "De band scannen zonder assistent",
     "RADIO_WIZ_DUP_TITLE": "Deze afstandsbediening is al getest",
     "RADIO_WIZ_DUP_DESC": "Dit is afstandsbediening {n} (ID {id}). Druk op een afstandsbediening die je nog niet hebt getest.",
     "RADIO_WIZ_DECODE_TITLE": "Afstandsbediening {n} — druk op een knop",

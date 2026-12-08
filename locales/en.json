@@ -1075,6 +1075,7 @@
     "RADIO_WIZ_INTRO_B_DESC": "The assistant measures its frequency: hold the button then.",
     "RADIO_WIZ_INTRO_C": "Suggested settings",
     "RADIO_WIZ_INTRO_C_DESC": "Nothing is saved without your consent.",
+    "RADIO_WIZ_FREE_SCAN": "Scan the band without the wizard",
     "RADIO_WIZ_DUP_TITLE": "This remote has already been tested",
     "RADIO_WIZ_DUP_DESC": "It is remote {n} (ID {id}). Press a remote you have not tested yet.",
     "RADIO_WIZ_DECODE_TITLE": "Remote {n} — press a button",

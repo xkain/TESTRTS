@@ -1075,6 +1075,7 @@
     "RADIO_WIZ_INTRO_B_DESC": "L'assistente misura la sua frequenza: in quel caso tieni premuto il tasto.",
     "RADIO_WIZ_INTRO_C": "Impostazioni proposte",
     "RADIO_WIZ_INTRO_C_DESC": "Non viene salvato nulla senza il tuo consenso.",
+    "RADIO_WIZ_FREE_SCAN": "Scansiona la banda senza assistente",
     "RADIO_WIZ_DUP_TITLE": "Questo telecomando è già stato provato",
     "RADIO_WIZ_DUP_DESC": "È il telecomando {n} (ID {id}). Premi un telecomando che non hai ancora provato.",
     "RADIO_WIZ_DECODE_TITLE": "Telecomando {n} — premi un tasto",

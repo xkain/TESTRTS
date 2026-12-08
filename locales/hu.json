@@ -1075,6 +1075,7 @@
     "RADIO_WIZ_INTRO_B_DESC": "A segéd megméri a frekvenciáját: ekkor tartsd lenyomva a gombot.",
     "RADIO_WIZ_INTRO_C": "Javasolt beállítások",
     "RADIO_WIZ_INTRO_C_DESC": "Semmi sem kerül mentésre a beleegyezésed nélkül.",
+    "RADIO_WIZ_FREE_SCAN": "Sáv pásztázása varázsló nélkül",
     "RADIO_WIZ_DUP_TITLE": "Ezt a távirányítót már tesztelted",
     "RADIO_WIZ_DUP_DESC": "Ez a(z) {n}. távirányító (azonosító: {id}). Nyomd meg egy még nem tesztelt távirányító gombját.",
     "RADIO_WIZ_DECODE_TITLE": "{n}. távirányító — nyomj meg egy gombot",

@@ -1075,6 +1075,7 @@
     "RADIO_WIZ_INTRO_B_DESC": "Kreator mierzy jego częstotliwość: wtedy przytrzymaj przycisk.",
     "RADIO_WIZ_INTRO_C": "Proponowane ustawienia",
     "RADIO_WIZ_INTRO_C_DESC": "Nic nie zostanie zapisane bez Twojej zgody.",
+    "RADIO_WIZ_FREE_SCAN": "Skanuj pasmo bez kreatora",
     "RADIO_WIZ_DUP_TITLE": "Ten pilot był już testowany",
     "RADIO_WIZ_DUP_DESC": "To pilot nr {n} (ID {id}). Naciśnij pilota, którego jeszcze nie testowano.",
     "RADIO_WIZ_DECODE_TITLE": "Pilot nr {n} — naciśnij przycisk",

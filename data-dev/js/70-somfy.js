@@ -542,13 +542,10 @@ class Somfy {
         const div = get('divScanWindow');
         if (!div) { this.scanToast(scan.scanning); return; }
         if (scan.scanning && !this._scanRunning) { this._scanRunning = true; this.scanSetMode(div, 'run'); }
-        const s = this._scan || (this._scan = { pts: Array(100).fill(null), max: {}, idx: -1, pass: 1 });
+        const s = this._scan || this.scanReset();
         const f = parseFloat(scan.testFreq), r = parseInt(scan.testRSSI, 10);
         if (isFinite(f) && isFinite(r)) {
-            const i = Math.min(99, Math.max(0, Math.round((f - 433) * 100)));
-            if (i < s.idx) s.pass++;
-            s.idx = i;
-            s.pts[i] = r;
+            this.scanStep(f, r);
             const k = Math.round(f * 100);
             s.max[k] = Math.max(s.max[k] ?? -100, r);
             div.querySelector('#spanTestFreq').textContent = f.toFixed(2);
@@ -560,6 +557,7 @@ class Somfy {
         if (fen) s.ferme = true;
         const m = fen || (scan.RSSI !== -100 && !s.ferme ? { freq: parseFloat(scan.frequency), rssi: scan.RSSI } : null);
         if (m) {
+            s.best = m;
             div.setAttribute('data-frequency', m.freq);
             div.setAttribute('data-rssi', m.rssi);
             div.querySelector('#spanBestFreq').textContent = m.freq.toFixed(3);
@@ -569,6 +567,13 @@ class Somfy {
     }
     // Legend levels: excellent above -60 dBm, weak down to -90, noise below.
     scanLevel(r) { return r >= -60 ? 'ok' : r >= -90 ? 'weak' : 'noise'; }
+    scanReset() { return (this._scan = { pts: Array(100).fill(null), max: {}, idx: -1, pass: 1 }); }
+    scanStep(f, r) {
+        const s = this._scan, i = Math.min(99, Math.max(0, Math.round((f - 433) * 100)));
+        if (i < s.idx) s.pass++;
+        s.idx = i;
+        s.pts[i] = r;
+    }
     scanRead(div, which, r) {
         const lvl = this.scanLevel(r);
         div.querySelector(`#span${which}RSSI`).textContent = r;
@@ -613,6 +618,7 @@ class Somfy {
         }
         show('#scanCursor', mode === 'run');
         show('#scanBestMark', mode === 'found');
+        show('#scanBestBand', false);
         show('#btnScanClose', mode !== 'found');
         show('#btnStopScanning', mode === 'run');
         show('#btnRestartScanning', mode !== 'run');
@@ -625,14 +631,53 @@ class Somfy {
         div.querySelector('#scanFoundTitle').textContent = tr('SCANFREQ_FOUND_TITLE').replace('{f}', f.toFixed(3));
         div.querySelector('#scanFoundDesc').textContent = tr('SCANFREQ_FOUND_DESC').replace('{rssi}', r);
         div.querySelector('#btnCopyFrequency').textContent = tr('BT_COPY_FREQUENCY').replace('{f}', f.toFixed(3));
-        const x = Math.min(99, Math.max(0, Math.round((f - 433) * 100))) * 6 + 3;
-        div.querySelector('#scanBestMark').setAttribute('d', `M${x - 7} 0h14l-7 9z`);
+        this.scanMark(div, this._scan?.best || { freq: f });
+    }
+    // Label over the kept frequency; band = steps above the threshold, known only from wizFenetre().
+    scanMark(box, m) {
+        const X = (f) => Math.min(99, Math.max(0, Math.round((f - 433) * 100))) * 6 + 3;
+        const x = X(m.freq), lx = Math.min(560, Math.max(40, x)), g = box.querySelector('#scanBestMark');
+        const line = g.querySelector('line'), t = g.querySelector('text');
+        line.setAttribute('x1', x); line.setAttribute('x2', x);
+        g.querySelector('rect').setAttribute('x', lx - 40);
+        t.setAttribute('x', lx);
+        t.textContent = m.freq.toFixed(3);
+        g.querySelector('path').setAttribute('d', `M${x - 6} 28h12l-6 7z`);
+        const band = box.querySelector('#scanBestBand');
+        band.toggleAttribute('hidden', !m.min);
+        if (m.min) {
+            band.setAttribute('x', X(m.min) - 3);
+            band.setAttribute('width', X(m.max) - X(m.min) + 6);
+        }
+    }
+    // Live sweep chart: scan window and wizard measuring step. leg = what follows the window in the legend.
+    scanChartHtml(leg) {
+        const axis = [['433.00', 0, 'start'], ['433.25', 150, 'middle'], ['433.50', 300, 'middle'], ['433.75', 450, 'middle'], ['434.00 MHz', 600, 'end']]
+            .map(([t, x, a]) => `<text x="${x}" y="190" text-anchor="${a}">${t}</text>`).join('');
+        return `<div class="scan-chart">
+            <div class="scan-chart-head"><span class="genmod-state-key">${tr('SCANFREQ_GRAPH_TITLE')}</span><span id="scanPass"></span></div>
+            <svg viewBox="0 0 600 196" role="img" aria-label="${escAttr(tr('SCANFREQ_GRAPH_TITLE'))}">
+            <rect id="scanWinRect" class="scan-win" y="6" height="164" rx="6"></rect>
+            <path class="scan-grid" d="M0 50H600M0 110H600"></path><path class="scan-axis" d="M0 170H600"></path>
+            <rect id="scanBestBand" class="scan-best-band" y="38" height="132" rx="4" hidden></rect>
+            <path id="scanBarsN" class="scan-bar is-noise"></path><path id="scanBarsW" class="scan-bar is-weak"></path><path id="scanBarsG" class="scan-bar is-ok"></path>
+            <line id="scanCursor" class="scan-cursor" x1="0" y1="2" x2="0" y2="172"></line>
+            <g id="scanBestMark" class="scan-best" hidden><line y1="35" y2="170"></line><rect y="4" width="80" height="24" rx="12"></rect>
+            <text y="21" text-anchor="middle"></text><path></path></g>
+            <g class="scan-ticks">${axis}</g>
+            </svg>
+            <div class="scan-chart-leg"><span><i class="scan-leg-win"></i>${tr('SCANFREQ_WINDOW')}</span>${leg}</div>
+            </div>`;
+    }
+    scanWinRect(box, min, max) {
+        const X = (f) => Math.min(600, Math.max(0, (f - 433) * 600));
+        const r = box.querySelector('#scanWinRect');
+        r.setAttribute('x', X(min).toFixed(1));
+        r.setAttribute('width', Math.max(3, X(max) - X(min)).toFixed(1));
     }
     scanWindow() {
         let div = get('divScanWindow');
         if (div) return div;
-        const axis = [['433.00', 0, 'start'], ['433.25', 150, 'middle'], ['433.50', 300, 'middle'], ['433.75', 450, 'middle'], ['434.00 MHz', 600, 'end']]
-            .map(([t, x, a]) => `<text x="${x}" y="190" text-anchor="${a}">${t}</text>`).join('');
         const read = (id, key, best) => `<div class="scan-read${best ? ' is-best' : ''}" id="${id}">
             <span class="genmod-state-key">${tr(key)}</span>
             <span class="scan-read-val"><b id="span${best ? 'Best' : 'Test'}Freq">---.--</b><small>${tr('UNIT_MHZ')}</small></span>
@@ -656,20 +701,8 @@ class Somfy {
             ${status('none', 'is-warn', 'warning', `<b>${tr('SCANFREQ_NO_SIGNAL')}</b>`, tr('SCANFREQ_NO_SIGNAL_DESC'))}
             </div>
             <div class="scan-reads">${read('scanReadCur', 'SCANFREQ_SCAN', false)}${read('scanReadBest', 'SCANFREQ_FREQUENCY', true)}</div>
-            <div class="scan-chart">
-            <div class="scan-chart-head"><span class="genmod-state-key">${tr('SCANFREQ_GRAPH_TITLE')}</span><span id="scanPass"></span></div>
-            <svg viewBox="0 0 600 196" role="img" aria-label="${escAttr(tr('SCANFREQ_GRAPH_TITLE'))}">
-            <rect id="scanWinRect" class="scan-win" y="6" height="164" rx="6"></rect>
-            <path class="scan-grid" d="M0 50H600M0 110H600"></path><path class="scan-axis" d="M0 170H600"></path>
-            <path id="scanBarsN" class="scan-bar is-noise"></path><path id="scanBarsW" class="scan-bar is-weak"></path><path id="scanBarsG" class="scan-bar is-ok"></path>
-            <line id="scanCursor" class="scan-cursor" x1="0" y1="2" x2="0" y2="172"></line>
-            <path id="scanBestMark" class="scan-best" hidden></path>
-            <g class="scan-ticks">${axis}</g>
-            </svg>
-            <div class="scan-chart-leg"><span><i class="scan-leg-win"></i>${tr('SCANFREQ_WINDOW')}</span>
-            <span class="scan-stack"><span data-st="run"><i class="scan-leg-cur"></i>${tr('SCANFREQ_CURSOR')}</span>
-            <span data-st="found"><i class="scan-leg-cur"></i>${tr('SCANFREQ_BEST')}</span></span></div>
-            </div>
+            ${this.scanChartHtml(`<span class="scan-stack"><span data-st="run"><i class="scan-leg-cur"></i>${tr('SCANFREQ_CURSOR')}</span>
+            <span data-st="found"><i class="scan-leg-best"></i>${tr('SCANFREQ_BEST')}</span></span>`)}
             <div class="scan-legend scan-legend-mob">${this.scanLegend()}</div>
             </div></section>
             <footer class="wiz-foot">
@@ -687,10 +720,7 @@ class Somfy {
     scanWin(page) {
         const rx = (parseFloat(get('slidRxFrequency')?.value) || 433420) / 1000;
         const bw = (parseFloat(get('slidRxBandwidth')?.value) || 9997) / 100;
-        const X = (f) => Math.min(600, Math.max(0, (f - 433) * 600));
-        const winX = X(rx - bw / 2000), r = page.querySelector('#scanWinRect');
-        r.setAttribute('x', winX.toFixed(1));
-        r.setAttribute('width', Math.max(3, X(rx + bw / 2000) - winX).toFixed(1));
+        this.scanWinRect(page, rx - bw / 2000, rx + bw / 2000);
         page.querySelector('#scanWinVal').textContent = `${rx.toFixed(3)} ${tr('UNIT_MHZ')} ± ${Math.round(bw / 2)} ${tr('UNIT_KHZ')}`;
     }
     // Scan button of the Radio page: opens the window idle; initScan starts (or restarts) the scan.
@@ -703,7 +733,7 @@ class Somfy {
         // EXPLICIT request: overrides any leftover of the wizard or of a stop in flight.
         this.wizStopping = this._scanStopping = false;
         div.removeAttribute('data-frequency');
-        this._scan = { pts: Array(100).fill(null), max: {}, idx: -1, pass: 1 };
+        this.scanReset();
         ['spanTestFreq', 'spanBestFreq'].forEach(id => { div.querySelector('#' + id).textContent = '---.--'; });
         ['Test', 'Best'].forEach(w => { div.querySelector(`#span${w}RSSI`).textContent = '--'; div.querySelector(`#scan${w}Q`).textContent = ''; });
         this.scanDraw(div);
@@ -2725,7 +2755,8 @@ class Somfy {
                 step = 0;
                 const conseil = (k) => `<li><b>${tr(k)}</b><span>${tr(k + '_DESC')}</span></li>`;
                 body.innerHTML = titre(tr('RADIO_WIZ_STEP1_TITLE'), tr('RADIO_WIZ_STEP1_DESC'))
-                    + `<ul class="rw-tips">${conseil('RADIO_WIZ_INTRO_A')}${conseil('RADIO_WIZ_INTRO_B')}${conseil('RADIO_WIZ_INTRO_C')}</ul>`;
+                    + `<ul class="rw-tips">${conseil('RADIO_WIZ_INTRO_A')}${conseil('RADIO_WIZ_INTRO_B')}${conseil('RADIO_WIZ_INTRO_C')}</ul>`
+                    + `<button type="button" class="rd-link rw-scan-link" onclick="somfy.wizFermer();somfy.scanFrequency();"><svg><use href="#svg-scan"></use></svg>${tr('RADIO_WIZ_FREE_SCAN')}</button>`;
                 foot.innerHTML = btn('btnWizCancel', 'BT_CANCEL', '', 'wizFermer();')
                                + btn('btnWizGo', 'BT_BEGIN', 'gen-btn-primary', 'wizDecoder();');
                 break;
@@ -2751,12 +2782,17 @@ class Somfy {
                 foot.innerHTML = btn('btnWizRetry', 'BT_RETRY', '', 'wizDecoder();')
                                + btn('btnWizMeasure', 'BT_MEASURE_FREQ', 'gen-btn-primary', 'wizEcouter();');
                 break;
-            case 'ecoute':
+            case 'ecoute': {
                 body.innerHTML = titre(tr('RADIO_WIZ_PRESS_TITLE').replace('{n}', n + 1), tr('RADIO_WIZ_PRESS_DESC'))
-                    + listen(false, tr('RADIO_WIZ_LISTENING'), '0 s', 0);
+                    + listen(false, tr('RADIO_WIZ_LISTENING'), '0 s', 0)
+                    + this.scanChartHtml(`<span id="wizScanLeg"><i class="scan-leg-cur"></i>${tr('SCANFREQ_CURSOR')}</span>`);
+                const win = this.radioWindow;
+                if (win) this.scanWinRect(body, win.min, win.max);
+                this.scanDraw(body);
                 foot.innerHTML = btn('btnWizStop', 'BT_CANCEL', '', 'wizFermer();');
                 hint = tr('RADIO_WIZ_LISTEN_HINT');
                 break;
+            }
             case 'mesuree': {
                 const win = this.radioWindow;
                 const texte = (dernier.kind === 'shift' ? tr('RADIO_WIZ_SHIFT_DESC') : tr('RADIO_WIZ_INWIN_DESC'))
@@ -2899,6 +2935,7 @@ class Somfy {
         const w = this.wiz;
         if (!w) return;
         w.etat = 'ecoute'; w.pas = {}; w.meilleur = -100; w.depuis = Date.now();
+        this.scanReset();
         this.wizRender();
         if (this._wizTick) clearInterval(this._wizTick);
         this._wizTick = setInterval(() => this.wizMajEcoute(), 250);
@@ -2948,6 +2985,9 @@ class Somfy {
         const k = Math.round(f * 100); // 10 kHz grid, in hundredths of MHz
         w.pas[k] = Math.max(w.pas[k] === undefined ? -100 : w.pas[k], r);
         if (r > w.meilleur) w.meilleur = r;
+        this.scanStep(f, r);
+        const body = get('wizBody');
+        if (body) this.scanDraw(body);
         const m = this.wizFenetre();
         if (m) this.wizMesureFinie(m);
         else this.wizVerifierDelai();
@@ -2984,15 +3024,27 @@ class Somfy {
         const avant = pas[p.debut - 1], apres = pas[p.fin + 1];
         if (avant === undefined || apres === undefined) return null;
         if (avant > C.seuil || apres > C.seuil) return null;
-        return { freq: (p.debut + p.fin) / 200, rssi: pic(p) };
+        return { freq: (p.debut + p.fin) / 200, rssi: pic(p), min: p.debut / 100, max: p.fin / 100 };
     }
     wizMesureFinie(m) {
         this.wizArreterBalayage();
         const win = this.radioWindow;
         const dedans = !!win && m.freq >= win.min && m.freq <= win.max;
         this.radioFleet.remotes.push({ kind: dedans ? 'other' : 'shift', freq: m.freq, rssi: m.rssi });
-        this.wiz.etat = 'mesuree';
-        this.wizRender();
+        const w = this.wiz, body = get('wizBody');
+        w.etat = 'pose';
+        this.wizMajVerrou();
+        if (body) {
+            this.scanMark(body, m);
+            body.querySelector('#scanBestMark').removeAttribute('hidden');
+            body.querySelector('#scanCursor').setAttribute('hidden', '');
+            get('wizScanLeg').innerHTML = `<i class="scan-leg-best"></i>${tr('SCANFREQ_BEST')}`;
+        }
+        setTimeout(() => {
+            if (this.wiz !== w || w.etat !== 'pose') return;
+            w.etat = 'mesuree';
+            this.wizRender();
+        }, 2000);
     }
     wizSilence() {
         this.wizArreterBalayage();

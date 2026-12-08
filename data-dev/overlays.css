@@ -1154,13 +1154,18 @@ button.is-busy::before {
 .scan-grid { stroke: var(--divider); stroke-width: 1; }
 .scan-axis { stroke: var(--border); stroke-width: 1; }
 .scan-cursor { stroke: var(--color-accent); stroke-width: 2; }
-.scan-best { fill: var(--color-accent); }
+.scan-best-band { fill: color-mix(in srgb, var(--text) 14%, transparent); }
+.scan-best line { stroke: var(--text); stroke-width: 2; }
+.scan-best rect, .scan-best path { fill: var(--text); }
+.scan-best text { font-size: 14px; font-weight: 700; fill: var(--surface); }
+.scan-chart [hidden] { display: none; }
 .scan-ticks text { font-size: 11px; fill: var(--text-3); }
 .scan-chart-leg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: var(--fs-2); color: var(--text-2); }
 .scan-chart-leg span { display: inline-flex; align-items: center; gap: 7px; }
 .scan-chart-leg i { width: 14px; height: 10px; border-radius: 3px; }
 .scan-leg-win { background: color-mix(in srgb, var(--ok) 18%, transparent); box-shadow: inset 0 0 0 1px var(--ok); }
 .scan-leg-cur { background: var(--color-accent); }
+.scan-leg-best { background: color-mix(in srgb, var(--text) 14%, transparent); }
 @media (max-width: 999px) {
     .scan-window .wiz-side .scan-legend { display: none; }
     .scan-legend-mob { display: flex; }
@@ -1331,6 +1336,8 @@ button.is-busy::before {
 .rw-tips li { display: flex; flex-direction: column; gap: 2px; padding-left: 14px; border-left: 3px solid var(--divider); }
 .rw-tips b { font-size: var(--fs-4); color: var(--text); }
 .rw-tips span { font-size: var(--fs-3); line-height: 1.5; color: var(--text-2); }
+.rw-scan-link { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; }
+.rw-scan-link svg { width: 18px; height: 18px; fill: currentColor; }
 .rw-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--divider); font-size: var(--fs-3); }
 .genmod-state-key + .rw-row { border-top: 0; }
 .rw-row b { flex: 1; min-width: 0; color: var(--text); }

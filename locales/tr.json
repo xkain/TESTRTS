@@ -1075,6 +1075,7 @@
     "RADIO_WIZ_INTRO_B_DESC": "Sihirbaz frekansını ölçer: bu sırada düğmeyi basılı tutun.",
     "RADIO_WIZ_INTRO_C": "Önerilen ayarlar",
     "RADIO_WIZ_INTRO_C_DESC": "Onayınız olmadan hiçbir şey kaydedilmez.",
+    "RADIO_WIZ_FREE_SCAN": "Bandı sihirbaz olmadan tara",
     "RADIO_WIZ_DUP_TITLE": "Bu kumanda zaten test edildi",
     "RADIO_WIZ_DUP_DESC": "Bu, {n} numaralı kumanda (kimlik {id}). Henüz test etmediğiniz bir kumandaya basın.",
     "RADIO_WIZ_DECODE_TITLE": "Kumanda {n} — bir düğmeye basın",

@@ -1075,6 +1075,7 @@
     "RADIO_WIZ_INTRO_B_DESC": "Der Assistent misst ihre Frequenz: Halten Sie dann die Taste gedrückt.",
     "RADIO_WIZ_INTRO_C": "Vorgeschlagene Einstellungen",
     "RADIO_WIZ_INTRO_C_DESC": "Nichts wird ohne Ihre Zustimmung gespeichert.",
+    "RADIO_WIZ_FREE_SCAN": "Band ohne Assistent abtasten",
     "RADIO_WIZ_DUP_TITLE": "Diese Fernbedienung wurde bereits getestet",
     "RADIO_WIZ_DUP_DESC": "Es ist Fernbedienung {n} (ID {id}). Drücken Sie eine noch nicht getestete Fernbedienung.",
     "RADIO_WIZ_DECODE_TITLE": "Fernbedienung {n} — drücken Sie eine Taste",

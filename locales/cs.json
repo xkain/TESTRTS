@@ -1075,6 +1075,7 @@
     "RADIO_WIZ_INTRO_B_DESC": "Průvodce změří jeho frekvenci: tlačítko pak podržte.",
     "RADIO_WIZ_INTRO_C": "Navržené nastavení",
     "RADIO_WIZ_INTRO_C_DESC": "Bez vašeho souhlasu se nic neuloží.",
+    "RADIO_WIZ_FREE_SCAN": "Prohledat pásmo bez průvodce",
     "RADIO_WIZ_DUP_TITLE": "Tento ovladač už byl otestován",
     "RADIO_WIZ_DUP_DESC": "Je to ovladač č. {n} (ID {id}). Stiskněte ovladač, který jste ještě netestovali.",
     "RADIO_WIZ_DECODE_TITLE": "Ovladač č. {n} — stiskněte tlačítko",
