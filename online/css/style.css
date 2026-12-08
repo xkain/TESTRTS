@@ -1891,7 +1891,6 @@ select.ui option {
     border: 1px solid var(--border);
     border-radius: 16px;
     box-shadow: var(--home-shadow);
-    overflow: hidden;
 }
 
 .home-frame img {
@@ -1906,6 +1905,7 @@ select.ui option {
     padding: 10px 12px;
     background: var(--surface-2);
     border-bottom: 1px solid var(--border);
+    border-radius: 15px 15px 0 0;
 }
 
 .home-frame-top span {
@@ -1930,6 +1930,7 @@ select.ui option {
     position: relative;
     aspect-ratio: 1440 / 985;
     background: var(--sunken);
+    border-radius: 0 0 15px 15px;
     outline: none;
 }
 
@@ -1952,26 +1953,31 @@ select.ui option {
     height: 100%;
     object-fit: cover;
     object-position: top left;
+    border-radius: 0 0 15px 15px;
 }
 
-.home-slide.is-phone {
-    display: grid;
-    place-items: center;
-    background: radial-gradient(circle at 50% 40%, var(--hero-a), var(--panel));
+/* The phone overhangs the frame's bottom right corner, hence no overflow: hidden on .home-frame. */
+.home-tel {
+    position: absolute;
+    right: -3%;
+    bottom: -9%;
+    width: 19%;
+    aspect-ratio: 390 / 844;
+    padding: 0.7%;
+    background: #0b0d12;
+    border-radius: 14% / 6.5%;
+    box-shadow: -8px 14px 34px rgba(10, 30, 70, 0.35), inset 0 0 0 1.5px #39414e;
 }
 
-.home-slide.is-phone img {
-    width: auto;
-    height: 92%;
-    object-fit: contain;
-    border-radius: 22px;
-    border: 6px solid #141619;
-    box-shadow: var(--home-shadow);
+.home-tel img {
+    border-radius: 11% / 5%;
+    object-position: top;
 }
 
 .home-car-nav {
     position: absolute;
-    top: 50%;
+    z-index: 1;
+    top: 32%;
     transform: translateY(-50%);
     width: 40px;
     height: 40px;
@@ -2045,6 +2051,7 @@ select.ui option {
 }
 
 .home-car-line {
+    padding-right: 19%;
     display: flex;
     align-items: center;
     gap: 14px;

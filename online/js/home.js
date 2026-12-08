@@ -52,9 +52,7 @@
         x0 = null;
     });
 
-    // Desktop screenshots are tiny on a phone: start on the phone slide.
-    const phone = slides.findIndex((s) => s.classList.contains('is-phone'));
-    go(window.matchMedia && window.matchMedia('(max-width: 600px)').matches && phone >= 0 ? phone : 0);
+    go(0);
     document.addEventListener('i18n:changed', () => go(cur));
 
     // Same catalogue as the installer, published by pages.yml: missing locally, so the badge
