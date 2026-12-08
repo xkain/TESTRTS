@@ -1868,8 +1868,6 @@
     "SAVEBAR_DIRTY_MANY": "{N} unsaved changes",
     "SAVEBAR_DIRTY_LIST": "{N} unsaved changes: {LIST}",
     "SAVEBAR_DETAIL": "{LABEL}: {FROM} → {TO}",
-    "SAVEBAR_SHORT_ONE": "1 change",
-    "SAVEBAR_SHORT_MANY": "{N} changes",
     "SAVEBAR_SHOW_LIST": "Show changes",
     "SAVEBAR_PENDING_DESC": "They are not applied to the device yet.",
     "SAVEBAR_EMPTY": "(empty)",

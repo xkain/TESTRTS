@@ -1868,8 +1868,6 @@
     "SAVEBAR_DIRTY_MANY": "{N} alterações não guardadas",
     "SAVEBAR_DIRTY_LIST": "{N} alterações não guardadas: {LIST}",
     "SAVEBAR_DETAIL": "{LABEL}: {FROM} → {TO}",
-    "SAVEBAR_SHORT_ONE": "1 alteração",
-    "SAVEBAR_SHORT_MANY": "{N} alterações",
     "SAVEBAR_SHOW_LIST": "Ver as alterações",
     "SAVEBAR_PENDING_DESC": "Ainda não foram aplicadas ao controlador.",
     "SAVEBAR_EMPTY": "(vazio)",

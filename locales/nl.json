@@ -1868,8 +1868,6 @@
     "SAVEBAR_DIRTY_MANY": "{N} niet-opgeslagen wijzigingen",
     "SAVEBAR_DIRTY_LIST": "{N} niet-opgeslagen wijzigingen: {LIST}",
     "SAVEBAR_DETAIL": "{LABEL}: {FROM} → {TO}",
-    "SAVEBAR_SHORT_ONE": "1 wijziging",
-    "SAVEBAR_SHORT_MANY": "{N} wijzigingen",
     "SAVEBAR_SHOW_LIST": "Wijzigingen bekijken",
     "SAVEBAR_PENDING_DESC": "Ze zijn nog niet op de controller toegepast.",
     "SAVEBAR_EMPTY": "(leeg)",

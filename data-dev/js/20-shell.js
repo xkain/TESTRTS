@@ -424,7 +424,6 @@ class SaveBar {
         el.innerHTML = `
     <button type="button" class="save-bar-list-btn"><svg><use href="#svg-list"></use></svg><i class="save-bar-badge"></i></button>
     <span class="save-bar-text"></span>
-    <span class="save-bar-short"></span>
     <button type="button" class="save-bar-revert-btn"></button>
     <button type="button" class="save-bar-save-btn"><svg><use href="#svg-save"></use></svg><span></span></button>`;
         host.appendChild(el);
@@ -456,7 +455,6 @@ class SaveBar {
         el.querySelector('.save-bar-text').textContent = n === 1 ? SaveBar.detail(diffs[0])
             : n === 2 ? tr('SAVEBAR_DIRTY_LIST').replace('{N}', n).replace('{LIST}', diffs.map(d => d.label).join(', '))
             : SaveBar.count(n);
-        el.querySelector('.save-bar-short').textContent = n === 1 ? tr('SAVEBAR_SHORT_ONE') : tr('SAVEBAR_SHORT_MANY').replace('{N}', n);
         el.querySelector('.save-bar-revert-btn').textContent = tr('BT_CANCEL');
         el.querySelector('.save-bar-save-btn span').textContent = tr('BT_SAVE');
     }

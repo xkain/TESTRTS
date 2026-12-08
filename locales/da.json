@@ -1868,8 +1868,6 @@
     "SAVEBAR_DIRTY_MANY": "{N} ændringer ikke gemt",
     "SAVEBAR_DIRTY_LIST": "{N} ændringer ikke gemt: {LIST}",
     "SAVEBAR_DETAIL": "{LABEL}: {FROM} → {TO}",
-    "SAVEBAR_SHORT_ONE": "1 ændring",
-    "SAVEBAR_SHORT_MANY": "{N} ændringer",
     "SAVEBAR_SHOW_LIST": "Vis ændringerne",
     "SAVEBAR_PENDING_DESC": "De er endnu ikke anvendt på controlleren.",
     "SAVEBAR_EMPTY": "(tom)",

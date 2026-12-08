@@ -1868,8 +1868,6 @@
     "SAVEBAR_DIRTY_MANY": "{N} modifications non enregistrées",
     "SAVEBAR_DIRTY_LIST": "{N} modifications non enregistrées : {LIST}",
     "SAVEBAR_DETAIL": "{LABEL} : {FROM} → {TO}",
-    "SAVEBAR_SHORT_ONE": "1 modification",
-    "SAVEBAR_SHORT_MANY": "{N} modifications",
     "SAVEBAR_SHOW_LIST": "Voir les modifications",
     "SAVEBAR_PENDING_DESC": "Elles ne sont pas encore appliquées à l'appareil.",
     "SAVEBAR_EMPTY": "(vide)",

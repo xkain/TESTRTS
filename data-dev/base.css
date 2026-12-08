@@ -1288,8 +1288,7 @@ button:where(.btn):disabled:active {
     font-weight: 700;
     font-style: normal;
 }
-.save-bar-text,
-.save-bar-short {
+.save-bar-text {
     flex: 1;
     min-width: 0;
     font-size: 14px;
@@ -1297,9 +1296,6 @@ button:where(.btn):disabled:active {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-.save-bar-short {
-    display: none;
 }
 .save-bar-revert-btn,
 .save-bar-save-btn {
@@ -1344,17 +1340,13 @@ button:where(.btn):disabled:active {
     }
     .save-bar-list-btn {
         display: inline-flex;
+        margin-right: auto;
         border-radius: var(--radius-row);
         background: color-mix(in srgb, var(--on-fill-text) 12%, transparent);
         color: inherit;
     }
     .save-bar-text {
         display: none;
-    }
-    .save-bar-short {
-        display: block;
-        font-size: 13px;
-        font-weight: 700;
     }
     .save-bar-revert-btn,
     .save-bar-save-btn {

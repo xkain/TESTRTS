@@ -1868,8 +1868,6 @@
     "SAVEBAR_DIRTY_MANY": "Незбережених змін: {N}",
     "SAVEBAR_DIRTY_LIST": "Незбережених змін: {N} — {LIST}",
     "SAVEBAR_DETAIL": "{LABEL}: {FROM} → {TO}",
-    "SAVEBAR_SHORT_ONE": "1 зміна",
-    "SAVEBAR_SHORT_MANY": "Змін: {N}",
     "SAVEBAR_SHOW_LIST": "Переглянути зміни",
     "SAVEBAR_PENDING_DESC": "Їх ще не застосовано на контролері.",
     "SAVEBAR_EMPTY": "(порожньо)",

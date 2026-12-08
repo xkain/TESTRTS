@@ -1868,8 +1868,6 @@
     "SAVEBAR_DIRTY_MANY": "{N} nem mentett módosítás",
     "SAVEBAR_DIRTY_LIST": "{N} nem mentett módosítás: {LIST}",
     "SAVEBAR_DETAIL": "{LABEL}: {FROM} → {TO}",
-    "SAVEBAR_SHORT_ONE": "1 módosítás",
-    "SAVEBAR_SHORT_MANY": "{N} módosítás",
     "SAVEBAR_SHOW_LIST": "Módosítások megtekintése",
     "SAVEBAR_PENDING_DESC": "Még nincsenek alkalmazva a vezérlőn.",
     "SAVEBAR_EMPTY": "(üres)",

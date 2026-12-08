@@ -1868,8 +1868,6 @@
     "SAVEBAR_DIRTY_MANY": "Osparade ändringar: {N}",
     "SAVEBAR_DIRTY_LIST": "Osparade ändringar ({N}): {LIST}",
     "SAVEBAR_DETAIL": "{LABEL}: {FROM} → {TO}",
-    "SAVEBAR_SHORT_ONE": "1 ändring",
-    "SAVEBAR_SHORT_MANY": "{N} ändringar",
     "SAVEBAR_SHOW_LIST": "Visa ändringarna",
     "SAVEBAR_PENDING_DESC": "De har ännu inte tillämpats på styrenheten.",
     "SAVEBAR_EMPTY": "(tomt)",

@@ -1868,8 +1868,6 @@
     "SAVEBAR_DIRTY_MANY": "Kaydedilmemiş değişiklik: {N}",
     "SAVEBAR_DIRTY_LIST": "Kaydedilmemiş değişiklik: {N} — {LIST}",
     "SAVEBAR_DETAIL": "{LABEL}: {FROM} → {TO}",
-    "SAVEBAR_SHORT_ONE": "1 değişiklik",
-    "SAVEBAR_SHORT_MANY": "{N} değişiklik",
     "SAVEBAR_SHOW_LIST": "Değişiklikleri gör",
     "SAVEBAR_PENDING_DESC": "Henüz denetleyiciye uygulanmadılar.",
     "SAVEBAR_EMPTY": "(boş)",

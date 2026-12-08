@@ -1868,8 +1868,6 @@
     "SAVEBAR_DIRTY_MANY": "Niezapisane zmiany: {N}",
     "SAVEBAR_DIRTY_LIST": "Niezapisane zmiany ({N}): {LIST}",
     "SAVEBAR_DETAIL": "{LABEL}: {FROM} → {TO}",
-    "SAVEBAR_SHORT_ONE": "1 zmiana",
-    "SAVEBAR_SHORT_MANY": "Zmiany: {N}",
     "SAVEBAR_SHOW_LIST": "Pokaż zmiany",
     "SAVEBAR_PENDING_DESC": "Nie zostały jeszcze zastosowane w sterowniku.",
     "SAVEBAR_EMPTY": "(puste)",

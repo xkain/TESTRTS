@@ -1868,8 +1868,6 @@
     "SAVEBAR_DIRTY_MANY": "Neuložené změny: {N}",
     "SAVEBAR_DIRTY_LIST": "Neuložené změny ({N}): {LIST}",
     "SAVEBAR_DETAIL": "{LABEL}: {FROM} → {TO}",
-    "SAVEBAR_SHORT_ONE": "1 změna",
-    "SAVEBAR_SHORT_MANY": "Změny: {N}",
     "SAVEBAR_SHOW_LIST": "Zobrazit změny",
     "SAVEBAR_PENDING_DESC": "Na jednotku zatím nebyly použity.",
     "SAVEBAR_EMPTY": "(prázdné)",
