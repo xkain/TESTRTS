@@ -147,7 +147,7 @@ ouvert à rejoindre (le nom de l'appareil, ou `ESPSomfyRTS` après **Tout efface
 | **Radio** | module, broches, fréquence, puissance |
 | **Réglages système** | MQTT, heure, nom de l'appareil et toutes les préférences, y compris celles du [témoin LED](led-de-statut.md) |
 | **Équipements, groupes et pièces** | avec les plannings, les répéteurs et les télécommandes écoutées |
-| **Langues téléchargées** | la langue d'origine reste ; efface aussi un stockage devenu illisible |
+| **Langues et modèles téléchargés** | langues et modèles de télécommande téléchargés ; la langue d'origine et les modèles intégrés restent. Efface aussi un stockage devenu illisible |
 | **Tout effacer** | retour à l'état d'usine, codes tournants compris : vos moteurs devront être réappairés |
 
 !!! important "Sans code : après les trois coupures seulement"

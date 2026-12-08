@@ -1926,7 +1926,7 @@
     "PROMPT_FACTORY_SUB": "Non si potrà annullare nulla: solo un backup permette di tornare indietro. Vengono cancellati:",
     "PROMPT_FACTORY_CONS_DEVICES": "i dispositivi, i gruppi, le stanze, le programmazioni e i telecomandi collegati",
     "PROMPT_FACTORY_CONS_SETTINGS": "le impostazioni, la sicurezza (PIN, password, token API) e MQTT",
-    "PROMPT_FACTORY_CONS_LANGS": "le lingue scaricate: resta solo la lingua originale",
+    "PROMPT_FACTORY_CONS_LANGS": "le lingue e i modelli di telecomando scaricati: restano solo la lingua originale e i modelli integrati",
     "PROMPT_FACTORY_CONS_MOTORS": "l'abbinamento con i motori: non risponderanno più finché non verranno abbinati di nuovo o non verrà ripristinato un backup",
     "PROMPT_FACTORY_CHECK": "Ho capito che questa cancellazione è definitiva",
     "PROMPT_DOC_TITLE": "Aprire la documentazione?",

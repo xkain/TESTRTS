@@ -1926,7 +1926,7 @@
     "PROMPT_FACTORY_SUB": "Nada poderá ser anulado: só uma cópia de segurança permite voltar atrás. São apagados:",
     "PROMPT_FACTORY_CONS_DEVICES": "os equipamentos, grupos, divisões, agendamentos e telecomandos associados",
     "PROMPT_FACTORY_CONS_SETTINGS": "as definições, a segurança (PIN, palavra-passe, token de API) e o MQTT",
-    "PROMPT_FACTORY_CONS_LANGS": "os idiomas transferidos: só o idioma original permanece",
+    "PROMPT_FACTORY_CONS_LANGS": "os idiomas e modelos de telecomando transferidos: só o idioma original e os modelos integrados permanecem",
     "PROMPT_FACTORY_CONS_MOTORS": "o emparelhamento com os motores: deixarão de responder até serem emparelhados novamente ou até ser restaurada uma cópia de segurança",
     "PROMPT_FACTORY_CHECK": "Compreendi que este apagamento é definitivo",
     "PROMPT_DOC_TITLE": "Abrir a documentação?",

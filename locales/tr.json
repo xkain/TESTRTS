@@ -1926,7 +1926,7 @@
     "PROMPT_FACTORY_SUB": "Hiçbir şey geri alınamaz: yalnızca bir yedek geri dönmeyi sağlar. Silinecekler:",
     "PROMPT_FACTORY_CONS_DEVICES": "cihazlar, gruplar, odalar, zamanlamalar ve bağlı kumandalar",
     "PROMPT_FACTORY_CONS_SETTINGS": "ayarlar, güvenlik (PIN, parola, API jetonu) ve MQTT",
-    "PROMPT_FACTORY_CONS_LANGS": "indirilen diller: yalnızca özgün dil kalır",
+    "PROMPT_FACTORY_CONS_LANGS": "indirilen diller ve kumanda modelleri: yalnızca özgün dil ve yerleşik modeller kalır",
     "PROMPT_FACTORY_CONS_MOTORS": "motorlarla eşleştirme: yeniden eşleştirilene ya da bir yedek geri yüklenene kadar motorlar yanıt vermez",
     "PROMPT_FACTORY_CHECK": "Bu silme işleminin kalıcı olduğunu anladım",
     "PROMPT_DOC_TITLE": "Belgeler açılsın mı?",

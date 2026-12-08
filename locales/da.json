@@ -1926,7 +1926,7 @@
     "PROMPT_FACTORY_SUB": "Intet kan fortrydes: kun en sikkerhedskopi gør det muligt at gå tilbage. Følgende slettes:",
     "PROMPT_FACTORY_CONS_DEVICES": "enheder, grupper, rum, tidsplaner og tilknyttede fjernbetjeninger",
     "PROMPT_FACTORY_CONS_SETTINGS": "indstillinger, sikkerhed (PIN, adgangskode, API-token) og MQTT",
-    "PROMPT_FACTORY_CONS_LANGS": "hentede sprog: kun det indbyggede sprog bliver tilbage",
+    "PROMPT_FACTORY_CONS_LANGS": "hentede sprog og fjernbetjeningsmodeller: kun det indbyggede sprog og de indbyggede modeller bliver tilbage",
     "PROMPT_FACTORY_CONS_MOTORS": "parringen med motorerne: de svarer ikke, før de er parret igen, eller en sikkerhedskopi er gendannet",
     "PROMPT_FACTORY_CHECK": "Jeg forstår, at denne sletning er endelig",
     "PROMPT_DOC_TITLE": "Åbn dokumentationen?",

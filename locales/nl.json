@@ -1926,7 +1926,7 @@
     "PROMPT_FACTORY_SUB": "Niets kan ongedaan worden gemaakt: alleen een back-up laat je teruggaan. Gewist worden:",
     "PROMPT_FACTORY_CONS_DEVICES": "de apparaten, groepen, ruimtes, schema's en gekoppelde afstandsbedieningen",
     "PROMPT_FACTORY_CONS_SETTINGS": "de instellingen, de beveiliging (pincode, wachtwoord, API-token) en MQTT",
-    "PROMPT_FACTORY_CONS_LANGS": "de gedownloade talen: alleen de oorspronkelijke taal blijft",
+    "PROMPT_FACTORY_CONS_LANGS": "de gedownloade talen en afstandsbedieningsmodellen: alleen de oorspronkelijke taal en de ingebouwde modellen blijven",
     "PROMPT_FACTORY_CONS_MOTORS": "de koppeling met de motoren: ze reageren niet meer tot ze opnieuw zijn gekoppeld of een back-up is hersteld",
     "PROMPT_FACTORY_CHECK": "Ik begrijp dat dit wissen definitief is",
     "PROMPT_DOC_TITLE": "De documentatie openen?",

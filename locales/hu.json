@@ -1926,7 +1926,7 @@
     "PROMPT_FACTORY_SUB": "Semmi sem vonható vissza: csak egy mentés teszi lehetővé a visszatérést. Törlődnek:",
     "PROMPT_FACTORY_CONS_DEVICES": "az eszközök, csoportok, helyiségek, ütemezések és kapcsolt távirányítók",
     "PROMPT_FACTORY_CONS_SETTINGS": "a beállítások, a biztonság (PIN, jelszó, API-token) és az MQTT",
-    "PROMPT_FACTORY_CONS_LANGS": "a letöltött nyelvek: csak az eredeti nyelv marad meg",
+    "PROMPT_FACTORY_CONS_LANGS": "a letöltött nyelvek és távirányító-típusok: csak az eredeti nyelv és a beépített típusok maradnak meg",
     "PROMPT_FACTORY_CONS_MOTORS": "a motorokkal való párosítás: nem fognak reagálni, amíg újra nem párosítod őket, vagy vissza nem állítasz egy mentést",
     "PROMPT_FACTORY_CHECK": "Tudomásul veszem, hogy a törlés végleges",
     "PROMPT_DOC_TITLE": "Megnyitod a dokumentációt?",

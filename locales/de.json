@@ -1926,7 +1926,7 @@
     "PROMPT_FACTORY_SUB": "Das kann nicht rückgängig gemacht werden: Nur eine Sicherung stellt den Zustand wieder her. Gelöscht werden:",
     "PROMPT_FACTORY_CONS_DEVICES": "Geräte, Gruppen, Räume, Zeitpläne und verknüpfte Fernbedienungen",
     "PROMPT_FACTORY_CONS_SETTINGS": "Einstellungen, Sicherheit (PIN, Passwort, API-Token) und MQTT",
-    "PROMPT_FACTORY_CONS_LANGS": "heruntergeladene Sprachen: nur die eingebaute Sprache bleibt",
+    "PROMPT_FACTORY_CONS_LANGS": "heruntergeladene Sprachen und Fernbedienungsmodelle: nur die eingebaute Sprache und die integrierten Modelle bleiben",
     "PROMPT_FACTORY_CONS_MOTORS": "die Kopplung mit den Motoren: Sie reagieren erst wieder nach erneutem Anlernen oder dem Wiederherstellen einer Sicherung",
     "PROMPT_FACTORY_CHECK": "Ich habe verstanden, dass das Löschen endgültig ist",
     "PROMPT_DOC_TITLE": "Dokumentation öffnen?",

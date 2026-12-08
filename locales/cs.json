@@ -1926,7 +1926,7 @@
     "PROMPT_FACTORY_SUB": "Nic nepůjde vrátit: zpět vás dostane jen záloha. Smaže se:",
     "PROMPT_FACTORY_CONS_DEVICES": "zařízení, skupiny, místnosti, plány a propojené ovladače",
     "PROMPT_FACTORY_CONS_SETTINGS": "nastavení, zabezpečení (PIN, heslo, token API) a MQTT",
-    "PROMPT_FACTORY_CONS_LANGS": "stažené jazyky: zůstane jen vestavěný jazyk",
+    "PROMPT_FACTORY_CONS_LANGS": "stažené jazyky a modely ovladačů: zůstane jen vestavěný jazyk a vestavěné modely",
     "PROMPT_FACTORY_CONS_MOTORS": "párování s motory: nebudou reagovat, dokud nebudou znovu spárovány nebo dokud nebude obnovena záloha",
     "PROMPT_FACTORY_CHECK": "Rozumím, že toto smazání je nevratné",
     "PROMPT_DOC_TITLE": "Otevřít dokumentaci?",

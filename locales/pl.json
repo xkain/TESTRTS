@@ -1926,7 +1926,7 @@
     "PROMPT_FACTORY_SUB": "Tego nie można cofnąć: przywrócić wszystko może tylko kopia zapasowa. Zostaną usunięte:",
     "PROMPT_FACTORY_CONS_DEVICES": "urządzenia, grupy, pomieszczenia, harmonogramy i powiązane piloty",
     "PROMPT_FACTORY_CONS_SETTINGS": "ustawienia, zabezpieczenia (PIN, hasło, token API) i MQTT",
-    "PROMPT_FACTORY_CONS_LANGS": "pobrane języki: zostaje tylko język wbudowany",
+    "PROMPT_FACTORY_CONS_LANGS": "pobrane języki i modele pilotów: zostają tylko język i modele wbudowane",
     "PROMPT_FACTORY_CONS_MOTORS": "sparowanie z silnikami: nie będą reagować, dopóki nie zostaną ponownie sparowane albo nie zostanie przywrócona kopia zapasowa",
     "PROMPT_FACTORY_CHECK": "Rozumiem, że tego usunięcia nie można cofnąć",
     "PROMPT_DOC_TITLE": "Otworzyć dokumentację?",

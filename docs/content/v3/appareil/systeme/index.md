@@ -72,7 +72,7 @@ ceux de l'appareil sur lequel vous restaurez.
 
 La remise à zéro ouvre une fenêtre qui liste ce qui sera effacé : les équipements, groupes, pièces,
 plannings et télécommandes liées ; les réglages, la sécurité (PIN, mot de passe, jeton d'API) et
-MQTT ; les langues téléchargées ; l'appairage avec les moteurs, qui ne répondront plus tant qu'ils ne
+MQTT ; les langues et modèles de télécommande téléchargés ; l'appairage avec les moteurs, qui ne répondront plus tant qu'ils ne
 sont pas appairés à nouveau ou qu'une sauvegarde n'est pas restaurée. Elle propose une sauvegarde,
 puis deux boutons, actifs une fois la case de confirmation cochée :
 
