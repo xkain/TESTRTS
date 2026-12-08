@@ -89,7 +89,6 @@ Chaque carte du catalogue s'affiche avec une courte description et une **note su
 | ESP32-S3 | double cœur, USB natif | 5/5 — Recommandé |
 | ESP32-C6 | cœur unique, USB natif | 3/5 — Fonctionnel |
 | ESP32-C3 | cœur unique | 1/5 — Limité |
-| ESP32-S2 | cœur unique, USB natif | 1/5 — Limité |
 
 !!! note "ESP32-C6"
 
@@ -104,7 +103,7 @@ même explication. La note additionne quatre caractéristiques matérielles :
 | Double cœur | 2 | la pile réseau tourne sur son propre cœur ; sur un cœur unique, elle partage celui de l'application et supporte moins bien la charge |
 | Mémoire vive interne | 2 (512 Ko ou plus), 1 (400 Ko ou plus) | la marge avant fragmentation quand plusieurs navigateurs sont connectés |
 | USB natif | 1 | installation sans pilote USB-série ; **n'agit pas sur la stabilité du réseau**, seulement sur le confort d'installation |
-| PSRAM | 1 | le Wi-Fi et les gros blocs y sont placés, ce qui laisse plus de mémoire interne à la pile réseau ; seule l'entrée ESP32 + PSRAM l'active, les firmwares S2 et S3 ignorent la PSRAM que portent certaines de ces cartes |
+| PSRAM | 1 | le Wi-Fi et les gros blocs y sont placés, ce qui laisse plus de mémoire interne à la pile réseau ; seule l'entrée ESP32 + PSRAM l'active, le firmware S3 ignore la PSRAM que portent certaines de ces cartes |
 
 Trois zones en découlent :
 
@@ -184,7 +183,7 @@ ESPSomfyRTS_[1]_factory_[2]_[3].zip
 ```
 
 1. **Version** de l'image, par exemple `v3.0.0` ;
-2. **Carte** : `esp32`, `esp32wrover`, `esp32c3`, `esp32s2` ou `esp32s3` ;
+2. **Carte** : `esp32`, `esp32wrover`, `esp32c3`, `esp32c6` ou `esp32s3` ;
 3. **Option** : `BOX_wifi` ou `BOX_eth`, réservé à mes boîtiers. Cette partie est
    **absente** des images pour cartes génériques, et une future variante matérielle
    pourra occuper cette même position.

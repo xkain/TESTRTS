@@ -281,7 +281,7 @@
     "installer_tok_board": "[bord]",
     "installer_tok_box": "[optie]",
     "installer_manual_v3_leg1": "De versie van de image, bijvoorbeeld: v3.0.0.",
-    "installer_manual_v3_leg2": "Het bordmodel: esp32, esp32wrover, esp32c3, esp32c6, esp32s2 of esp32s3.",
+    "installer_manual_v3_leg2": "Het bordmodel: esp32, esp32wrover, esp32c3, esp32c6 of esp32s3.",
     "installer_manual_v3_leg3": "BOX_wifi of BOX_eth: alleen voor bezitters van een van mijn behuizingen (FR). Dit deel ontbreekt in images voor generieke borden; een toekomstige hardwarevariant kan deze plek innemen.",
     "installer_manual_example": "Voorbeeld:",
     "installer_manual_v2_intro": "Alleen volledige images zijn geschikt (bootloader, partitietabel, firmware en interface): die bestanden bevatten het woord \"onboard\". Geef de .zip zoals hij is, uitpakken is niet nodig.",

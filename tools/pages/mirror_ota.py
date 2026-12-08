@@ -48,7 +48,7 @@ RE_MARKER = re.compile(rb"ESPSomfyRTS-PART/(\d+)/")
 # with the id embedded in the image (hash of its sources, see install/main_contract.py).
 RE_INSTALL = re.compile(r"^ESPSomfyRTS_.+_rescue_(.+)\.bin$")
 RE_INSTALL_ID = re.compile(rb"ESPSomfyRTS-INSTALL/([0-9a-f]{12})(?:/([0-9.]+\+?))?")
-BOARDS = {"esp32", "esp32wrover", "esp32c3", "esp32s2", "esp32s3", "esp32c6"}
+BOARDS = {"esp32", "esp32wrover", "esp32c3", "esp32s3", "esp32c6"}
 
 
 def board(name, pattern=RE_FIRMWARE):

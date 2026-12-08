@@ -1031,7 +1031,6 @@
     "RADIO_OFF_UNSAVED": "Ha activado la radio pero el cambio aún no está guardado. Haga clic en Guardar y vuelva a intentarlo.",
     "BOARD_DEFAULT_ESP32": "ESP32",
     "BOARD_DEFAULT_S3": "ESP32-S3",
-    "BOARD_DEFAULT_S2": "ESP32-S2",
     "BOARD_DEFAULT_C3": "ESP32-C3",
     "BOARD_DEFAULT_C6": "ESP32-C6",
     "RADIO_GROUP_TX": "Emisión — hacia sus equipos",

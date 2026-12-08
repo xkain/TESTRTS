@@ -613,7 +613,7 @@ fetch('/install').then(r=>r.json()).then(j=>{
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);document.title='ESPSomfy-RTS · '+T.title;
  host=j.host||'';$('host').textContent='v'+j.ver+' · '+(j.host?j.host+' · ':'')+location.host;sec=j.security;cuts=j.cuts;$('lp').textContent=sec==2?T.pass:T.pin;auth();
  $('rows').innerHTML=K.map(k=>`<label class="row${k=='factory'?' dgr':''}"><input type=checkbox id=r_${k}><span><b>${T[k][0]}</b><small>${T[k][1]}</small></span></label>`).join('');
- $('st').classList.toggle('bad',!j.main.valid);$('stt').textContent=j.main.valid?T.ok+(j.main.version||'?'):T.none+T.none2;$('dev').textContent=j.board||{'ESP32-C3':'esp32c3','ESP32-S2':'esp32s2','ESP32-S3':'esp32s3','ESP32-C6':'esp32c6'}[j.chip]||'esp32';$('bb').disabled=!j.main.valid});
+ $('st').classList.toggle('bad',!j.main.valid);$('stt').textContent=j.main.valid?T.ok+(j.main.version||'?'):T.none+T.none2;$('dev').textContent=j.board||{'ESP32-C3':'esp32c3','ESP32-S3':'esp32s3','ESP32-C6':'esp32c6'}[j.chip]||'esp32';$('bb').disabled=!j.main.valid});
 const pickf=x=>{if(x){file=x;$('fn').textContent=x.name}};
 $('f').onchange=e=>pickf(e.target.files[0]);
 ['dragover','dragenter'].forEach(v=>$('dz').addEventListener(v,e=>{e.preventDefault();$('dz').classList.add('ov')}));

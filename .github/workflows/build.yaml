@@ -250,16 +250,6 @@ jobs:
             obname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32c3.bin
             obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32c3.zip
             fsname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_filesystem.bin
-          - env: esp32s2
-            install: esp32s2
-            name: ESP32S2
-            chip: ESP32-S2
-            addr_bootloader: "0x1000"
-            addr_littlefs: "0x3B0000"
-            fwname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_ota_esp32s2.bin
-            obname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32s2.bin
-            obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32s2.zip
-            fsname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_filesystem.bin
           - env: esp32s3
             install: esp32s3
             name: ESP32S3

@@ -281,7 +281,7 @@
     "installer_tok_board": "[placa]",
     "installer_tok_box": "[opção]",
     "installer_manual_v3_leg1": "A versão da imagem, por exemplo: v3.0.0.",
-    "installer_manual_v3_leg2": "O modelo da placa: esp32, esp32wrover, esp32c3, esp32c6, esp32s2 ou esp32s3.",
+    "installer_manual_v3_leg2": "O modelo da placa: esp32, esp32wrover, esp32c3, esp32c6 ou esp32s3.",
     "installer_manual_v3_leg3": "BOX_wifi ou BOX_eth: apenas para quem possui uma das minhas caixas (FR). Esta parte não existe nas imagens para placas genéricas; uma futura variante de hardware poderá ocupar esta mesma posição.",
     "installer_manual_example": "Exemplo:",
     "installer_manual_v2_intro": "Só servem imagens completas (bootloader, tabela de partições, firmware e interface): esses ficheiros contêm a palavra \"onboard\". Entregue o .zip tal como está, não é preciso extraí-lo.",

@@ -216,7 +216,7 @@ ESPSomfyRTS_[1: vX.X.X]_ota_[2: carte][3: suffixe].bin
 
 1. **Version** — par exemple `v3.0.1`.
 2. **Carte** — la puce détectée : `esp32`, `esp32wrover` (ESP32 d'origine avec PSRAM),
-    `esp32s3`, `esp32s2`, `esp32c3` ou `esp32c6`.
+    `esp32s3`, `esp32c3` ou `esp32c6`.
 3. **Suffixe** *(absent sur une carte générique courante)* — `_BOX_wifi` ou `_BOX_eth` pour
     un boîtier officiel ; une variante technique (ex. taille de flash) pour certaines cartes
     qui en ont plusieurs déclinaisons.

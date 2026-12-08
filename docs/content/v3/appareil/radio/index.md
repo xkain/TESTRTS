@@ -158,7 +158,6 @@ les six broches, rappelées en dessous. Elle ne montre que les modèles de la pu
 | Carte | SCK | CSN | MOSI | MISO | TX | RX |
 |---|---|---|---|---|---|---|
 | ESP32 *(par défaut)* | 18 | 5 | 23 | 19 | 13 | 12 |
-| ESP32-S2 *(par défaut)* | 36 | 34 | 35 | 37 | 15 | 14 |
 | ESP32-S3 *(par défaut)* | 12 | 10 | 11 | 13 | 15 | 14 |
 | ESP32-C3 *(par défaut)* | 15 | 14 | 16 | 17 | 13 | 12 |
 | ESP32-C6 *(par défaut)* | 19 | 21 | 4 | 20 | 22 | 5 |

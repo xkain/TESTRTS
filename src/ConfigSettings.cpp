@@ -169,9 +169,6 @@ bool ConfigSettings::begin() {
     case esp_chip_model_t::CHIP_ESP32S3:
       strcpy(this->chipModel, "s3");
       break;
-    case esp_chip_model_t::CHIP_ESP32S2:
-      strcpy(this->chipModel, "s2");
-      break;
     case esp_chip_model_t::CHIP_ESP32C3:
       strcpy(this->chipModel, "c3");
       break;

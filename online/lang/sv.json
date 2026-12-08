@@ -281,7 +281,7 @@
     "installer_tok_board": "[kort]",
     "installer_tok_box": "[tillval]",
     "installer_manual_v3_leg1": "Avbildens version, till exempel: v3.0.0.",
-    "installer_manual_v3_leg2": "Kortmodellen: esp32, esp32wrover, esp32c3, esp32c6, esp32s2 eller esp32s3.",
+    "installer_manual_v3_leg2": "Kortmodellen: esp32, esp32wrover, esp32c3, esp32c6 eller esp32s3.",
     "installer_manual_v3_leg3": "BOX_wifi eller BOX_eth: endast för dig som äger en av mina lådor (FR). Den delen saknas i avbilder för generiska kort; en framtida hårdvaruvariant kan ta samma plats.",
     "installer_manual_example": "Exempel:",
     "installer_manual_v2_intro": "Endast kompletta avbilder fungerar (bootloader, partitionstabell, firmware och gränssnitt): de filerna har ordet ”onboard” i namnet. Ge .zip-arkivet som det är, du behöver inte packa upp det.",

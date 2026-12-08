@@ -646,14 +646,6 @@ void transceiver_config_t::load() {
         this->SCKPin = 12;
         this->CSNPin = 10;
         break;
-      case esp_chip_model_t::CHIP_ESP32S2:
-        this->TXPin = 15;
-        this->RXPin = 14;
-        this->MOSIPin = 35;
-        this->MISOPin = 37;
-        this->SCKPin = 36;
-        this->CSNPin = 34;
-        break;
       case esp_chip_model_t::CHIP_ESP32C3:
         this->TXPin = 13;
         this->RXPin = 12;

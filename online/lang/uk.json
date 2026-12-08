@@ -281,7 +281,7 @@
     "installer_tok_board": "[плата]",
     "installer_tok_box": "[опція]",
     "installer_manual_v3_leg1": "Версія образу, наприклад: v3.0.0.",
-    "installer_manual_v3_leg2": "Модель плати: esp32, esp32wrover, esp32c3, esp32c6, esp32s2 або esp32s3.",
+    "installer_manual_v3_leg2": "Модель плати: esp32, esp32wrover, esp32c3, esp32c6 або esp32s3.",
     "installer_manual_v3_leg3": "BOX_wifi або BOX_eth: лише для власників одного з моїх корпусів (FR). У образах для звичайних плат цієї частини немає; згодом цю позицію може зайняти інший апаратний варіант.",
     "installer_manual_example": "Приклад:",
     "installer_manual_v2_intro": "Підходять лише повні образи (завантажувач, таблиця розділів, прошивка й інтерфейс): у назві цих файлів є слово «onboard». Архів .zip подається як є, розпаковувати його не потрібно.",

@@ -25,7 +25,6 @@ void FwInfo::boardToken(char *out, size_t len) {
   char carte[24] = "esp32";
   switch(ci.model) {
     case esp_chip_model_t::CHIP_ESP32S3: strlcpy(carte, "esp32s3", sizeof(carte)); break;
-    case esp_chip_model_t::CHIP_ESP32S2: strlcpy(carte, "esp32s2", sizeof(carte)); break;
     case esp_chip_model_t::CHIP_ESP32C3: strlcpy(carte, "esp32c3", sizeof(carte)); break;
     // The enumerator does not exist in the core 2.x SDK. Without this case a C6 would ask for the
     // "esp32" image, an Xtensa binary that cannot boot on RISC-V.
