@@ -12,6 +12,9 @@ suffisent.
 
 Les deux s'essaient d'abord sur votre propre appareil, sans rien flasher.
 
+Pour modifier le firmware lui-même, [Compiler le firmware](compiler.md) explique comment le construire
+et l'installer depuis les sources.
+
 ## Proposer votre travail { #proposer }
 
 Le dépôt de la v3 est [xkain/TESTRTS](https://github.com/xkain/TESTRTS). Une contribution s'y

@@ -214,6 +214,7 @@ nav:
           - v3/contribuer/index.md
           - Créer un pack de langue: v3/contribuer/pack-de-langue.md
           - Dessiner une télécommande virtuelle: v3/contribuer/telecommande-virtuelle.md
+          - Compiler le firmware: v3/contribuer/compiler.md
 
   - Intégration Home Assistant:
       - home-assistant/index.md
