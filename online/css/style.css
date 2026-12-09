@@ -1153,6 +1153,11 @@ select.ui option {
     color: var(--border);
 }
 
+.hw-card-rating.tier-good svg:not(.is-empty) { color: var(--ok); }
+.hw-card-rating.tier-mid svg:not(.is-empty) { color: var(--warn); }
+.hw-card-rating.tier-low svg:not(.is-empty) { color: var(--error); }
+.hw-rating-zone .hw-rating-sample svg:not(.is-empty) { color: inherit; }
+
 .inline-icon {
     width: 1.1em;
     height: 1.1em;
