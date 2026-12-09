@@ -36,7 +36,7 @@ void SomfyShadeController::updateGroupFlags() {
 bool SomfyShadeController::begin() {
   // Read here, not in the constructor: `somfy` is a global built before setup(), and calling `ESP`
   // (a global of another translation unit) from there is the static initialization order fiasco.
-  this->startingAddress = ESP.getEfuseMac() & 0x0FFFFF;
+  this->startingAddress = (ESP.getEfuseMac() >> 24) & 0x0FFFFF;
   this->ownerTask = xTaskGetCurrentTaskHandle();
   // Load up all the configuration data.
   Serial.printf("App Version:%u.%u.%u\n", settings.appVersion.major, settings.appVersion.minor, settings.appVersion.build);
