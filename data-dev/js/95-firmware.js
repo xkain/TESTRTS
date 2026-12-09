@@ -268,12 +268,14 @@ class Firmware {
         const fil = [f.shade.length, f.group.length, f.room.length, f.schedule.length, f.repeater.length, f.listener.length];
         const diff = i => tr('RESTORE_DIFF').replace('%1', fil[i]).replace('%2', cur[i]);
         const emptied = i => !fil[i] && cur[i] && [tr('RESTORE_EMPTIED').replace('%s', cur[i]), 'is-warn'];
+        const wipes = !old && !fil[0] && !fil[1] && !fil[2] && (cur[0] || cur[1] || cur[2]);
         const names = new Set(f.schedule.map(x => x.name));
         const lost = (somfy.schedules || []).filter(x => !names.has(x.name)).map(x => h(x.name));
         const conn = [, 'CONNEXION_WIFI', 'CONNEXION_ETHERNET', 'CONNEXION_ETHERNET'][net.connType];
         const rows = [
             ['shades', 'RESTORE_DEVICES_GROUPS', [
                 !old && tr('RESTORE_DEVICES_DIFF').replace(/%(\d)/g, (m, i) => i < 4 ? fil[i - 1] : cur[i - 4]),
+                wipes && [tr('RESTORE_EMPTIED').replace('%s', cur.slice(0, 3).join(', ')), 'is-warn'],
                 tr('RESTORE_ROLLING')]],
             ['', 'SUBTAB_SCHEDULES', [
                 !old && diff(3),
@@ -294,7 +296,7 @@ class Firmware {
         ];
         // Migration (setup wizard): everything but the network, which the wizard configures right
         // after; the connType of other hardware could lock the device out.
-        const on = b => b === 'shades' || (this._rstMigrate && b !== 'network');
+        const on = b => b === 'shades' ? !wipes : this._rstMigrate && b !== 'network';
         const seg = (b, c) => `<span class="gen-seg gen-seg-bool"><input type="checkbox" ${b ? `data-bind="${b}"` : 'disabled'}${c ? ' checked' : ''}><span class="gen-seg-yes">${tr('BT_YES')}</span><span class="gen-seg-no">${tr('BT_NO')}</span></span>`;
         const chip = (t, c = '') => `<span class="rst-chip ${c}">${t}</span>`;
         body.innerHTML = `
