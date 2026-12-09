@@ -67,11 +67,14 @@ void SomfyShadeController::commit() {
   // Same when an upload holds the filesystem.
   if(xTaskGetCurrentTaskHandle() != this->ownerTask || fsLocked) { this->isDirty = true; return; }
   wdtReset(); // Make sure we don't reset inadvertently.
+  // Cleared BEFORE writing: an HTTP route that changes the model during the write sets it again,
+  // and the next pass writes that change instead of losing it.
+  this->isDirty = false;
   ShadeConfigFile file;
   bool ok = file.begin() && file.save(this);
   ok = file.end() && ok;
-  // On failure the flag stays set: retry on the next pass rather than a silent loss.
-  this->isDirty = !ok;
+  // On failure the flag is set again: retry on the next pass rather than a silent loss.
+  if(!ok) this->isDirty = true;
   this->lastCommit = millis();
   if(!ok) Serial.println("[CFG] shades.cfg not written, retrying next loop");
 }
