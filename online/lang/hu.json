@@ -281,7 +281,7 @@
     "installer_tok_board": "[panel]",
     "installer_tok_box": "[opció]",
     "installer_manual_v3_leg1": "A képfájl verziója, például: v3.0.0.",
-    "installer_manual_v3_leg2": "A panel típusa: esp32, esp32wrover, esp32c3, esp32c6 vagy esp32s3.",
+    "installer_manual_v3_leg2": "A panel típusa: esp32, esp32psram, esp32c3, esp32c6 vagy esp32s3.",
     "installer_manual_v3_leg3": "BOX_wifi vagy BOX_eth: kizárólag az általam készített dobozok (FR) tulajdonosainak. Ez a rész hiányzik az általános panelekhez készült képfájlokból; egy jövőbeli hardverváltozat foglalhatja el ugyanezt a helyet.",
     "installer_manual_example": "Példa:",
     "installer_manual_v2_intro": "Csak a teljes képfájlok megfelelőek (rendszerbetöltő, partíciós tábla, firmware és felület): ezeknek a fájloknak a nevében szerepel az „onboard” szó. A .zip archívumot úgy add meg, ahogy van, nem kell kicsomagolni.",

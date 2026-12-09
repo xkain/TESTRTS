@@ -230,15 +230,15 @@ jobs:
             obname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32.bin
             obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32.zip
             fsname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_filesystem.bin
-          - env: esp32wrover
+          - env: esp32psram
             install: esp32
-            name: ESP32-Wrover
+            name: ESP32 + PSRAM
             chip: ESP32
             addr_bootloader: "0x1000"
             addr_littlefs: "0x3B0000"
-            fwname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_ota_esp32wrover.bin
-            obname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32wrover.bin
-            obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32wrover.zip
+            fwname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_ota_esp32psram.bin
+            obname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32psram.bin
+            obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32psram.zip
             fsname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_filesystem.bin
           - env: esp32c3
             install: esp32c3

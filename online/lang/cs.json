@@ -281,7 +281,7 @@
     "installer_tok_board": "[deska]",
     "installer_tok_box": "[volba]",
     "installer_manual_v3_leg1": "Verze obrazu, například: v3.0.0.",
-    "installer_manual_v3_leg2": "Model desky: esp32, esp32wrover, esp32c3, esp32c6 nebo esp32s3.",
+    "installer_manual_v3_leg2": "Model desky: esp32, esp32psram, esp32c3, esp32c6 nebo esp32s3.",
     "installer_manual_v3_leg3": "BOX_wifi nebo BOX_eth: jen pro majitele některé z mých krabiček (FR). Tato část v obrazech pro obecné desky chybí; budoucí hardwarová varianta může obsadit stejné místo.",
     "installer_manual_example": "Příklad:",
     "installer_manual_v2_intro": "Vhodné jsou jen úplné obrazy (zavaděč, tabulka oddílů, firmware a rozhraní): tyto soubory nesou označení „onboard“. Archiv .zip předejte tak, jak je, není třeba ho rozbalovat.",

@@ -281,7 +281,7 @@
     "installer_tok_board": "[kart]",
     "installer_tok_box": "[seçenek]",
     "installer_manual_v3_leg1": "Görüntünün sürümü, örneğin: v3.0.0.",
-    "installer_manual_v3_leg2": "Kart modeli: esp32, esp32wrover, esp32c3, esp32c6 ya da esp32s3.",
+    "installer_manual_v3_leg2": "Kart modeli: esp32, esp32psram, esp32c3, esp32c6 ya da esp32s3.",
     "installer_manual_v3_leg3": "BOX_wifi ya da BOX_eth: kutularımdan birine sahip olanlara ayrılmıştır (FR). Bu kısım genel kart görüntülerinde yoktur; gelecekteki bir donanım varyantı aynı konumu kullanabilir.",
     "installer_manual_example": "Örnek:",
     "installer_manual_v2_intro": "Yalnızca tam görüntüler uygundur (önyükleyici, bölüm tablosu, ürün yazılımı ve arayüz): bu dosyaların adında “onboard” terimi geçer. .zip arşivi olduğu gibi verilir, açmanıza gerek yoktur.",

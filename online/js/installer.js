@@ -54,13 +54,13 @@ const SITE_ROOT = new URL('../', import.meta.url);
 // cores/ramKB/nativeUsb/psram feed coreReliability() (boards only):
 //   - ramKB is INTERNAL RAM, never the external PSRAM (the `psram` field);
 //   - nativeUsb/psram describe THIS project's builds, not the chip: psram comes from
-//     -D BOARD_HAS_PSRAM, set only on [env:esp32wrover] (S3 builds ignore their PSRAM); the C3
+//     -D BOARD_HAS_PSRAM, set only on [env:esp32psram] (S3 builds ignore their PSRAM); the C3
 //     build uses esp32-c3-devkitm-1, the variant with a CP2102N bridge, hence nativeUsb false.
 const HARDWARE = [
     { kind: 'box', id: 'box_wifi', titleKey: 'installer_box_wifi_title', image: new URL('img/box-wifi.webp', SITE_ROOT).href, alt: 'ESPSomfy-RTS BOX-Wifi' },
     { kind: 'box', id: 'box_eth', titleKey: 'installer_box_eth_title', image: new URL('img/box-eth.webp', SITE_ROOT).href, alt: 'ESPSomfy-RTS BOX-Wifi & Ethernet' },
     { kind: 'diy', id: 'esp32', label: 'ESP32', cores: 2, ramKB: 520, nativeUsb: false, psram: false },
-    { kind: 'diy', id: 'esp32wrover', label: 'ESP32 + PSRAM', cores: 2, ramKB: 520, nativeUsb: false, psram: true },
+    { kind: 'diy', id: 'esp32psram', label: 'ESP32 + PSRAM', cores: 2, ramKB: 520, nativeUsb: false, psram: true },
     { kind: 'diy', id: 'esp32c3', label: 'ESP32-C3', cores: 1, ramKB: 400, nativeUsb: false, psram: false },
     { kind: 'diy', id: 'esp32s3', label: 'ESP32-S3', cores: 2, ramKB: 512, nativeUsb: true, psram: false },
     { kind: 'diy', id: 'esp32c6', label: 'ESP32-C6', cores: 1, ramKB: 512, nativeUsb: true, psram: false },

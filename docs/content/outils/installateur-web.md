@@ -183,7 +183,7 @@ ESPSomfyRTS_[1]_factory_[2]_[3].zip
 ```
 
 1. **Version** de l'image, par exemple `v3.0.0` ;
-2. **Carte** : `esp32`, `esp32wrover`, `esp32c3`, `esp32c6` ou `esp32s3` ;
+2. **Carte** : `esp32`, `esp32psram`, `esp32c3`, `esp32c6` ou `esp32s3` ;
 3. **Option** : `BOX_wifi` ou `BOX_eth`, réservé à mes boîtiers. Cette partie est
    **absente** des images pour cartes génériques, et une future variante matérielle
    pourra occuper cette même position.

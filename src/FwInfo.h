@@ -17,7 +17,7 @@
 extern std::atomic<bool> fsLocked;
 
 namespace FwInfo {
-  // Board token of the asset names (esp32, esp32wrover, esp32c6, esp32_BOX_eth...): the relay
+  // Board token of the asset names (esp32, esp32psram, esp32c6, esp32_BOX_eth...): the relay
   // uses it to pick the image to send.
   void boardToken(char *out, size_t len);
   // Copies the token to NVS (CFG/fwBoard) when it changed: install mode cannot recompute it (box

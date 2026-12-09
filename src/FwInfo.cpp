@@ -32,7 +32,7 @@ void FwInfo::boardToken(char *out, size_t len) {
     case esp_chip_model_t::CHIP_ESP32C6: strlcpy(carte, "esp32c6", sizeof(carte)); break;
 #endif
     case esp_chip_model_t::CHIP_ESP32:
-      strlcpy(carte, psramFound() ? "esp32wrover" : "esp32", sizeof(carte));
+      strlcpy(carte, psramFound() ? "esp32psram" : "esp32", sizeof(carte));
       break;
     default: strlcpy(carte, "esp32", sizeof(carte)); break;
   }

@@ -39,13 +39,16 @@ from datetime import datetime, timezone
 # in online/js/installer.js AND of matrix.env in build.yaml: all three must stay aligned.
 CHIPS = {
     "esp32": "ESP32",
-    "esp32wrover": "ESP32",
+    "esp32psram": "ESP32",
     "esp32c3": "ESP32-C3",
     "esp32s3": "ESP32-S3",
     "esp32c6": "ESP32-C6",
     "box_wifi": "ESP32",
     "box_eth": "ESP32",
 }
+
+# Board renamed after publication: v2 and v3 assets up to beta.3 carry the old token.
+RENAMED = {"esp32wrover": "esp32psram"}
 
 # v3: ESPSomfyRTS_<tag>_factory_<board>.zip. The BOX marker may come before or after the board
 # name: both forms exist in published releases.
@@ -66,6 +69,7 @@ def board_v3(name):
         return "box_wifi"
     if "BOX_eth" in rest:
         return "box_eth"
+    rest = RENAMED.get(rest, rest)
     return rest if rest in CHIPS else None
 
 
@@ -76,6 +80,7 @@ def board_v2(name):
     board = m.group(1)
     # esp32s3_4mb and esp32s3_8mb target the same site board with two flash sizes, and nothing
     # tells which one is connected: the 2.x ESP32-S3 stays on manual upload.
+    board = RENAMED.get(board, board)
     return board if board in CHIPS else None
 
 

@@ -281,7 +281,7 @@
     "installer_tok_board": "[płytka]",
     "installer_tok_box": "[opcja]",
     "installer_manual_v3_leg1": "Wersja obrazu, na przykład: v3.0.0.",
-    "installer_manual_v3_leg2": "Model płytki: esp32, esp32wrover, esp32c3, esp32c6 lub esp32s3.",
+    "installer_manual_v3_leg2": "Model płytki: esp32, esp32psram, esp32c3, esp32c6 lub esp32s3.",
     "installer_manual_v3_leg3": "BOX_wifi lub BOX_eth: tylko dla posiadaczy jednej z moich obudów (FR). Tej części nie ma w obrazach dla płytek ogólnych; w przyszłości to samo miejsce może zająć inny wariant sprzętu.",
     "installer_manual_example": "Przykład:",
     "installer_manual_v2_intro": "Nadają się tylko pełne obrazy (bootloader, tablica partycji, firmware i interfejs): te pliki mają w nazwie słowo „onboard”. Przekaż plik .zip bez zmian, nie trzeba go rozpakowywać.",
