@@ -352,8 +352,8 @@ namespace WebRadioCommands {
     if(shadeId != 255) {
       SomfyShade *shade = somfy.getShadeById(shadeId);
       if(shade) {
-        if(pos >= 0) shade->target = shade->currentPos = pos;
-        if(tiltPos >= 0 && shade->tiltType != tilt_types::none) shade->tiltTarget = shade->currentTiltPos = tiltPos;
+        if(pos >= 0) shade->target = shade->currentPos = shade->transformPosition(constrain(pos, 0, 100));
+        if(tiltPos >= 0 && shade->tiltType != tilt_types::none) shade->tiltTarget = shade->currentTiltPos = shade->transformPosition(constrain(tiltPos, 0, 100));
         shade->emitState();
         JsonAsyncResponse resp;
         resp.beginResponse(request);
@@ -488,7 +488,8 @@ namespace WebRadioCommands {
       if (shade) {
         // Falls back to myTiltPos, never myPos: a /setMyPosition without `tilt` would otherwise
         // store the favorite height as the favorite tilt. -1 keeps the "not set" meaning.
-        if(tilt < 0) tilt = shade->myTiltPos;
+        // myTiltPos is already internal, only a supplied tilt goes through transformPosition().
+        tilt = tilt >= 0 ? shade->transformPosition(tilt) : static_cast<int8_t>(shade->myTiltPos);
         if(shade->tiltType == tilt_types::none) tilt = -1;
         if(pos < 0 || pos > 100) {
           webServer.sendError(request, 500, "A position between 0 and 100 is required.");
@@ -501,12 +502,12 @@ namespace WebRadioCommands {
         // learn: the motor already has its My position and the device is stopped there; it is
         // stored without transmitting (see SomfyShade::learnMyPosition).
         if(learn) {
-          if(!shade->learnMyPosition(shade->transformPosition(pos), tilt >= 0 ? shade->transformPosition(tilt) : -1)) {
+          if(!shade->learnMyPosition(shade->transformPosition(pos), tilt)) {
             webServer.sendError(request, 500, "The my position can only be learned on an idle shade without simulated my.");
             return;
           }
         }
-        else shade->setMyPosition(shade->transformPosition(pos), shade->transformPosition(tilt));
+        else shade->setMyPosition(shade->transformPosition(pos), tilt);
         {
           JsonAsyncResponse resp;
           resp.beginResponse(request);
