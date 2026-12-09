@@ -650,10 +650,14 @@ void SomfyShade::processInternalCommand(somfy_commands cmd, uint8_t repeat) {
         if (!isWindy)
         {
           const bool isSunny = this->flags & static_cast<uint8_t>(somfy_flags_t::Sunny);
-          if (isSunny && this->sunDone)
-            this->p_target(this->myPos >= 0 ? this->myPos : 100.0f);
-          else if (!isSunny && this->noSunDone)
-            this->p_target(0.0f);
+          if (isSunny && this->sunDone) {
+            if(this->tiltType == tilt_types::tiltonly) this->p_tiltTarget(this->myTiltPos >= 0 ? this->myTiltPos : 100.0f);
+            else this->p_target(this->myPos >= 0 ? this->myPos : 100.0f);
+          }
+          else if (!isSunny && this->noSunDone) {
+            if(this->tiltType == tilt_types::tiltonly) this->p_tiltTarget(0.0f);
+            else this->p_target(0.0f);
+          }
         }
         somfy.isDirty = true;
         this->emitState();
