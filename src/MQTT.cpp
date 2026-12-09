@@ -124,20 +124,21 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
       // Explicit clamp per command: the value comes from the network and the downstream setters
       // all assume a validated range.
       if(strcmp(command, "target") == 0) radioJobs.shadeTarget(shade->getShadeId(), shade->transformPosition(constrain(val, 0, 100)));
-      else if(strcmp(command, "tiltTarget") == 0) radioJobs.shadeTiltTarget(shade->getShadeId(), constrain(val, 0, 100));
+      else if(strcmp(command, "tiltTarget") == 0) radioJobs.shadeTiltTarget(shade->getShadeId(), shade->transformPosition(constrain(val, 0, 100)));
       else if(strcmp(command, "direction") == 0) {
         radioJobs.shadeCommand(shade->getShadeId(), val < 0 ? somfy_commands::Up : val > 0 ? somfy_commands::Down : somfy_commands::My);
       }
       // -1 is the conventional "no My position set" value, hence the lower bound.
-      else if(strcmp(command, "mypos") == 0) shade->setMyPosition(constrain(val, -1, 100));
-      else if(strcmp(command, "myTiltPos") == 0) shade->setMyPosition(shade->myPos, constrain(val, -1, 100));
+      else if(strcmp(command, "mypos") == 0) shade->setMyPosition(shade->transformPosition(constrain(val, -1, 100)),
+        shade->tiltType == tilt_types::none ? -1 : static_cast<int8_t>(shade->myTiltPos));
+      else if(strcmp(command, "myTiltPos") == 0) shade->setMyPosition(shade->myPos, shade->transformPosition(constrain(val, -1, 100)));
       else if(strcmp(command, "sunFlag") == 0) radioJobs.shadeCommand(shade->getShadeId(), val > 0 ? somfy_commands::SunFlag : somfy_commands::Flag);
       else if(strcmp(command, "position") == 0) {
         shade->target = shade->currentPos = shade->transformPosition((float)constrain(val, 0, 100));
         shade->emitState();
       }
       else if(strcmp(command, "tiltPosition") == 0) {
-        shade->tiltTarget = shade->currentTiltPos = (float)constrain(val, 0, 100);
+        shade->tiltTarget = shade->currentTiltPos = shade->transformPosition((float)constrain(val, 0, 100));
         shade->emitState();
       }
       else if(strcmp(command, "sunny") == 0) radioJobs.shadeSensor(shade->getShadeId(), -1, constrain(val, 0, 1), shade->repeats);
@@ -192,7 +193,7 @@ bool MQTTClass::connect() {
   MqttLockGuard lock;
   wdtReset();
   if(mqttClient.connected()) return true;
-  if(!settings.MQTT.enabled || this->suspended || ((int32_t)(millis() - this->lastConnect) < 10000)) return false;
+  if(!settings.MQTT.enabled || this->suspended || (millis() - this->lastConnect < 10000)) return false;
 
   // The user's client id if set (some brokers key their ACLs on it), else one derived from the MAC:
   // unique per device, so two devices on the same broker never kick each other off.
