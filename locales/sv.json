@@ -2145,6 +2145,8 @@
     "ERR_RADIO_PIN_IN_USE": "GPIO{pin} ({line}) används redan av {owner}.",
     "ERR_CLEAR_ACTIVE_PASSWORD": "Lösenordet kan inte tas bort medan lösenordsskyddet är aktivt.",
     "ERR_CLEAR_ACTIVE_PIN": "PIN-koden kan inte tas bort medan PIN-skyddet är aktivt.",
+    "ERR_SECURITY_TYPE_INVALID": "Okänd säkerhetstyp.",
+    "ERR_SECURITY_SAVE_FAILED": "Säkerhetsinställningarna kunde inte sparas: den tidigare konfigurationen behålls.",
     "ERR_PASSWORD_TOO_LONG": "Lösenordet får inte vara längre än 32 tecken.",
     "ERR_USERNAME_TOO_LONG": "Användarnamnet får inte vara längre än 32 tecken.",
     "ERR_LED_PIN_FIXED": "Statuslampan är fast kopplad i hårdvaran på den här styrenheten.",

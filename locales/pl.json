@@ -2145,6 +2145,8 @@
     "ERR_RADIO_PIN_IN_USE": "GPIO{pin} ({line}) jest już zajęty, używa go: {owner}.",
     "ERR_CLEAR_ACTIVE_PASSWORD": "Nie można usunąć hasła, dopóki ochrona hasłem jest aktywna.",
     "ERR_CLEAR_ACTIVE_PIN": "Nie można usunąć kodu PIN, dopóki ochrona kodem PIN jest aktywna.",
+    "ERR_SECURITY_TYPE_INVALID": "Nieznany typ zabezpieczeń.",
+    "ERR_SECURITY_SAVE_FAILED": "Nie udało się zapisać ustawień zabezpieczeń: zachowano poprzednią konfigurację.",
     "ERR_PASSWORD_TOO_LONG": "Hasło nie może przekraczać 32 znaków.",
     "ERR_USERNAME_TOO_LONG": "Login nie może przekraczać 32 znaków.",
     "ERR_LED_PIN_FIXED": "Dioda LED stanu jest na stałe podłączona w tym sterowniku.",

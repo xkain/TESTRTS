@@ -701,13 +701,12 @@ void SecuritySettings::toJSON(JsonFormatter &json) {
 bool SecuritySettings::save() {
   Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("SEC");
-  pref.clear();
   bool ok = true;  // invariant 2, ConfigSettings.h
-  ok &= nvsPutOk(pref.putChar("type", static_cast<uint8_t>(this->type)));
   ok &= nvsPutOk(pref.putString("username", this->username), this->username);
   ok &= nvsPutOk(pref.putString("password", this->password), this->password);
   ok &= nvsPutOk(pref.putString("pin", this->pin), this->pin);
   ok &= nvsPutOk(pref.putChar("permissions", this->permissions));
+  if(ok) ok &= nvsPutOk(pref.putChar("type", static_cast<uint8_t>(this->type)));
   pref.end();
   if(!ok) Serial.println("[NVS] SecuritySettings::save: at least one value was NOT persisted");
   return ok;

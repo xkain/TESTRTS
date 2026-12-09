@@ -2145,6 +2145,8 @@
     "ERR_RADIO_PIN_IN_USE": "GPIO{pin} ({line}) zaten kullanımda: {owner}.",
     "ERR_CLEAR_ACTIVE_PASSWORD": "Parola güvenliği etkin olduğu sürece parola silinemez.",
     "ERR_CLEAR_ACTIVE_PIN": "PIN kodu güvenliği etkin olduğu sürece PIN kodu silinemez.",
+    "ERR_SECURITY_TYPE_INVALID": "Bilinmeyen güvenlik türü.",
+    "ERR_SECURITY_SAVE_FAILED": "Güvenlik ayarları kaydedilemedi: önceki yapılandırma korunuyor.",
     "ERR_PASSWORD_TOO_LONG": "Parola 32 karakteri aşamaz.",
     "ERR_USERNAME_TOO_LONG": "Kullanıcı adı 32 karakteri aşamaz.",
     "ERR_LED_PIN_FIXED": "LED ışığı bu denetleyicide sabit olarak kablolanmıştır.",

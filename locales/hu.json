@@ -2145,6 +2145,8 @@
     "ERR_RADIO_PIN_IN_USE": "GPIO{pin} ({line}) már foglalt, használja: {owner}.",
     "ERR_CLEAR_ACTIVE_PASSWORD": "A jelszó nem törölhető, amíg a jelszavas védelem aktív.",
     "ERR_CLEAR_ACTIVE_PIN": "A PIN-kód nem törölhető, amíg a PIN-kódos védelem aktív.",
+    "ERR_SECURITY_TYPE_INVALID": "Ismeretlen biztonsági típus.",
+    "ERR_SECURITY_SAVE_FAILED": "A biztonsági beállításokat nem sikerült menteni: az előző konfiguráció megmarad.",
     "ERR_PASSWORD_TOO_LONG": "A jelszó legfeljebb 32 karakter lehet.",
     "ERR_USERNAME_TOO_LONG": "A felhasználónév legfeljebb 32 karakter lehet.",
     "ERR_LED_PIN_FIXED": "Ezen a vezérlőn a LED-jelzőfény fixen be van kötve.",

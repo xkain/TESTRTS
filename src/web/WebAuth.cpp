@@ -400,11 +400,34 @@ namespace WebAuth {
         webServer.sendError(request, 400, "The pin cannot be cleared while pin security is active.", "CLEAR_ACTIVE_PIN");
         return;
       }
+      if(static_cast<uint8_t>(newType) > static_cast<uint8_t>(security_types::Password)) {
+        webServer.sendError(request, 400, "Unknown security type.", "SECURITY_TYPE_INVALID");
+        return;
+      }
+      if(newType == security_types::PinEntry && strlen(inPin) == 0 && strlen(settings.Security.pin) == 0) {
+        webServer.sendError(request, 400, "Pin security needs a pin.", "PIN_INVALID");
+        return;
+      }
+      if(newType == security_types::Password) {
+        const char *userAfter = obj.containsKey("username") ? inUser : settings.Security.username;
+        if(strlen(userAfter) == 0) {
+          webServer.sendError(request, 400, "Password security needs a username.", "USERNAME_MISSING");
+          return;
+        }
+        if(strlen(inPass) == 0 && strlen(settings.Security.password) == 0) {
+          webServer.sendError(request, 400, "Password security needs a password.", "PASSWORD_MISSING");
+          return;
+        }
+      }
       settings.Security.fromJSON(obj);
       // After fromJSON: a clear request wins over a new value in the same body, regardless of key order.
       if(clearPassword) settings.Security.password[0] = '\0';
       if(clearPin) settings.Security.pin[0] = '\0';
-      settings.Security.save();
+      if(!settings.Security.save()) {
+        settings.Security.load();
+        webServer.sendError(request, 500, "The security settings could not be saved.", "SECURITY_SAVE_FAILED");
+        return;
+      }
       // HTTP tokens are recomputed per request, so a new secret invalidates them at once; WebSocket
       // sessions are only authenticated at handshake and must be revoked. The browser reconnects by
       // itself with its new key (socket.onclose in 20-shell.js).

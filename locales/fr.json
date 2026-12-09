@@ -2145,6 +2145,8 @@
     "ERR_RADIO_PIN_IN_USE": "GPIO{pin} ({line}) est déjà utilisée par {owner}.",
     "ERR_CLEAR_ACTIVE_PASSWORD": "Le mot de passe ne peut pas être supprimé tant que la sécurité par mot de passe est active.",
     "ERR_CLEAR_ACTIVE_PIN": "Le code PIN ne peut pas être supprimé tant que la sécurité par code PIN est active.",
+    "ERR_SECURITY_TYPE_INVALID": "Type de sécurité inconnu.",
+    "ERR_SECURITY_SAVE_FAILED": "Les réglages de sécurité n'ont pas pu être enregistrés : l'ancienne configuration est conservée.",
     "ERR_PASSWORD_TOO_LONG": "Le mot de passe ne peut pas dépasser 32 caractères.",
     "ERR_USERNAME_TOO_LONG": "Le nom d'utilisateur ne peut pas dépasser 32 caractères.",
     "ERR_LED_PIN_FIXED": "Le témoin lumineux est câblé en dur sur cet appareil.",

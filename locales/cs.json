@@ -2145,6 +2145,8 @@
     "ERR_RADIO_PIN_IN_USE": "GPIO{pin} ({line}) už používá: {owner}.",
     "ERR_CLEAR_ACTIVE_PASSWORD": "Heslo nelze smazat, dokud je aktivní zabezpečení heslem.",
     "ERR_CLEAR_ACTIVE_PIN": "Kód PIN nelze smazat, dokud je aktivní zabezpečení kódem PIN.",
+    "ERR_SECURITY_TYPE_INVALID": "Neznámý typ zabezpečení.",
+    "ERR_SECURITY_SAVE_FAILED": "Nastavení zabezpečení se nepodařilo uložit: zůstává zachována předchozí konfigurace.",
     "ERR_PASSWORD_TOO_LONG": "Heslo nesmí být delší než 32 znaků.",
     "ERR_USERNAME_TOO_LONG": "Uživatelské jméno nesmí být delší než 32 znaků.",
     "ERR_LED_PIN_FIXED": "Stavová LED je v této jednotce pevně zapojena.",

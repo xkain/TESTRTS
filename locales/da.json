@@ -2145,6 +2145,8 @@
     "ERR_RADIO_PIN_IN_USE": "GPIO{pin} ({line}) bruges allerede af {owner}.",
     "ERR_CLEAR_ACTIVE_PASSWORD": "Adgangskoden kan ikke slettes, så længe adgangskodebeskyttelsen er aktiv.",
     "ERR_CLEAR_ACTIVE_PIN": "PIN-koden kan ikke slettes, så længe PIN-beskyttelsen er aktiv.",
+    "ERR_SECURITY_TYPE_INVALID": "Ukendt sikkerhedstype.",
+    "ERR_SECURITY_SAVE_FAILED": "Sikkerhedsindstillingerne kunne ikke gemmes: den tidligere konfiguration bevares.",
     "ERR_PASSWORD_TOO_LONG": "Adgangskoden må ikke være på mere end 32 tegn.",
     "ERR_USERNAME_TOO_LONG": "Brugernavnet må ikke være på mere end 32 tegn.",
     "ERR_LED_PIN_FIXED": "LED-indikatoren er fast forbundet på denne controller.",

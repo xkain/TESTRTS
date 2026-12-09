@@ -2145,6 +2145,8 @@
     "ERR_RADIO_PIN_IN_USE": "GPIO{pin} ({line}) wird bereits von {owner} verwendet.",
     "ERR_CLEAR_ACTIVE_PASSWORD": "Das Passwort kann nicht gelöscht werden, solange die Passwortsicherung aktiv ist.",
     "ERR_CLEAR_ACTIVE_PIN": "Die PIN kann nicht gelöscht werden, solange die PIN-Sicherung aktiv ist.",
+    "ERR_SECURITY_TYPE_INVALID": "Unbekannter Sicherheitstyp.",
+    "ERR_SECURITY_SAVE_FAILED": "Die Sicherheitseinstellungen konnten nicht gespeichert werden: Die bisherige Konfiguration bleibt erhalten.",
     "ERR_PASSWORD_TOO_LONG": "Das Passwort darf 32 Zeichen nicht überschreiten.",
     "ERR_USERNAME_TOO_LONG": "Der Benutzername darf 32 Zeichen nicht überschreiten.",
     "ERR_LED_PIN_FIXED": "Die Status-LED ist auf diesem Gerät fest verdrahtet.",

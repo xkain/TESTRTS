@@ -2145,6 +2145,8 @@
     "ERR_RADIO_PIN_IN_USE": "GPIO{pin} ({line}) wordt al gebruikt door {owner}.",
     "ERR_CLEAR_ACTIVE_PASSWORD": "Het wachtwoord kan niet worden verwijderd zolang beveiliging met wachtwoord actief is.",
     "ERR_CLEAR_ACTIVE_PIN": "De pincode kan niet worden verwijderd zolang beveiliging met pincode actief is.",
+    "ERR_SECURITY_TYPE_INVALID": "Onbekend beveiligingstype.",
+    "ERR_SECURITY_SAVE_FAILED": "De beveiligingsinstellingen konden niet worden opgeslagen: de vorige configuratie blijft behouden.",
     "ERR_PASSWORD_TOO_LONG": "Het wachtwoord mag niet langer zijn dan 32 tekens.",
     "ERR_USERNAME_TOO_LONG": "De gebruikersnaam mag niet langer zijn dan 32 tekens.",
     "ERR_LED_PIN_FIXED": "De status-LED is op deze controller vast bedraad.",
