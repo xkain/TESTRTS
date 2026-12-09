@@ -1723,6 +1723,7 @@
     "RESTORE_MQTT_SUM": "Broker %s",
     "RESTORE_RADIO_SETTINGS": "Funkeinstellungen",
     "RESTORE_RADIO_BOARD": "Sicherung einer anderen Platine (%s): prüfen Sie danach die Pins unter Funk.",
+    "RESTORE_RADIO_CHIP": "Sicherung eines anderen Chips (%s): Die Funkverdrahtung dieses Geräts bleibt erhalten, nur die Einstellungen (Frequenzen, Leistung …) werden übernommen.",
     "RESTORE_OLD_RADIO": "Datei älter als v2.5.0: die Funk-Pins werden nicht korrekt übernommen, unter Funk prüfen.",
     "RESTORE_NEVER_TITLE": "Nie in einer Sicherung",
     "RESTORE_NEVER": "WLAN-Name und -Passwort, MQTT-Benutzer und -Passwort, PIN oder Passwort der Oberfläche, Sprachpakete. Sie bleiben die dieses Geräts.",

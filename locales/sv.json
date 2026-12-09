@@ -1723,6 +1723,7 @@
     "RESTORE_MQTT_SUM": "Broker %s",
     "RESTORE_RADIO_SETTINGS": "Radioinställningar",
     "RESTORE_RADIO_BOARD": "Säkerhetskopia från ett annat kort (%s): kontrollera stiften under Radio efteråt.",
+    "RESTORE_RADIO_CHIP": "Säkerhetskopia från ett annat chip (%s): enhetens radiokoppling behålls, bara inställningarna (frekvenser, effekt …) återställs.",
     "RESTORE_OLD_RADIO": "Fil från före v2.5.0: radiostiften återställs inte korrekt, kontrollera dem under Radio.",
     "RESTORE_NEVER_TITLE": "Aldrig i en säkerhetskopia",
     "RESTORE_NEVER": "Wi-Fi-namn och lösenord, MQTT-användarnamn och lösenord, gränssnittets PIN-kod eller lösenord, språkpaket. De förblir den här styrenhetens.",

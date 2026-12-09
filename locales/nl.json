@@ -1723,6 +1723,7 @@
     "RESTORE_MQTT_SUM": "Broker %s",
     "RESTORE_RADIO_SETTINGS": "Radio-instellingen",
     "RESTORE_RADIO_BOARD": "Back-up van een ander bord (%s): controleer daarna de pinnen in Radio.",
+    "RESTORE_RADIO_CHIP": "Back-up van een andere chip (%s): de radiobedrading van dit apparaat blijft behouden, alleen de instellingen (frequenties, vermogen…) worden teruggezet.",
     "RESTORE_OLD_RADIO": "Bestand van vóór v2.5.0: de radiopinnen worden niet correct overgenomen, controleer ze in Radio.",
     "RESTORE_NEVER_TITLE": "Nooit in een back-up",
     "RESTORE_NEVER": "Naam en wachtwoord van de Wi-Fi, gebruikersnaam en wachtwoord van MQTT, pincode of wachtwoord van de interface, taalpakketten. Die blijven die van deze controller.",

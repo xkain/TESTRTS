@@ -1723,6 +1723,7 @@
     "RESTORE_MQTT_SUM": "Broker %s",
     "RESTORE_RADIO_SETTINGS": "Parâmetros de rádio",
     "RESTORE_RADIO_BOARD": "Cópia de segurança de outra placa (%s): verifique depois os pinos em Rádio.",
+    "RESTORE_RADIO_CHIP": "Cópia de segurança de outro chip (%s): a ligação do rádio deste dispositivo é mantida, só as definições (frequências, potência…) são restauradas.",
     "RESTORE_OLD_RADIO": "Ficheiro anterior à v2.5.0: os pinos de rádio não serão repostos corretamente, verifique-os em Rádio.",
     "RESTORE_NEVER_TITLE": "Nunca numa cópia de segurança",
     "RESTORE_NEVER": "Nome e palavra-passe do Wi-Fi, nome de utilizador e palavra-passe MQTT, código PIN ou palavra-passe da interface, pacotes de idioma. Mantêm-se os deste controlador.",

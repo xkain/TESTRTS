@@ -1723,6 +1723,7 @@
     "RESTORE_MQTT_SUM": "Broker %s",
     "RESTORE_RADIO_SETTINGS": "Radio settings",
     "RESTORE_RADIO_BOARD": "Backup from another board (%s): check the pins in Radio afterwards.",
+    "RESTORE_RADIO_CHIP": "Backup from another chip (%s): this device's radio wiring is kept, only the settings (frequencies, power…) are restored.",
     "RESTORE_OLD_RADIO": "File older than v2.5.0: the radio pins will not be restored correctly, check them in Radio.",
     "RESTORE_NEVER_TITLE": "Never in a backup",
     "RESTORE_NEVER": "Wi-Fi name and password, MQTT username and password, the interface PIN or password, language packs. They stay those of this device.",

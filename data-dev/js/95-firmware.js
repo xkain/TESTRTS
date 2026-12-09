@@ -259,6 +259,9 @@ class Firmware {
         const same = !old && meta.serverId === window.__serverId;
         const profile = get('divContainer').getAttribute('data-hardwareprofile') || '';
         const otherBoard = !old && meta.profile && meta.profile !== profile;
+        const fam = c => c === 'wrover' ? '' : (c || '');
+        const otherChip = !old && 'chip' in meta && fam(meta.chip) !== fam(get('divContainer').getAttribute('data-chipmodel'));
+        const chipName = c => fam(c) ? `ESP32-${fam(c).toUpperCase()}` : 'ESP32';
         const d = !old && new Date(meta.created), date = d && d.getFullYear() > 2020 ? d.toLocaleDateString() : '';
         const cur = [(somfy.shades || []).length, (somfy.groups || []).length, _rooms.filter(r => r.roomId).length,
             (somfy.schedules || []).length, (somfy.repeaters || []).length, (somfy.listeners || []).length];
@@ -285,7 +288,8 @@ class Firmware {
             ['mqtt', 'RESTORE_MQTT_SETTINGS', [!old && (mq.enabled ? tr('RESTORE_MQTT_SUM').replace('%s', h(`${mq.hostname}:${mq.port}`)) : tr('IS_DISABLED'))]],
             ['transceiver', 'RESTORE_RADIO_SETTINGS', [
                 !old && rd.frequency && `${(+rd.frequency).fmt('#,##0.00')} ${tr('UNIT_MHZ')}`,
-                otherBoard && [tr('RESTORE_RADIO_BOARD').replace('%s', h(tr(meta.profile))), 'is-warn'],
+                otherChip ? [tr('RESTORE_RADIO_CHIP').replace('%s', h(chipName(meta.chip))), 'is-warn']
+                    : otherBoard && [tr('RESTORE_RADIO_BOARD').replace('%s', h(tr(meta.profile))), 'is-warn'],
                 old && parseInt(txt) < 25 && [tr('RESTORE_OLD_RADIO'), 'is-warn']]]
         ];
         // Migration (setup wizard): everything but the network, which the wizard configures right
@@ -300,7 +304,7 @@ class Firmware {
         <span class="rst-file-sub">${(file.size / 1024).fmt('#,##0.0')} ${tr('UNIT_KO')} · ${old ? tr('RESTORE_OLD_READ') : tr('RESTORE_CREATED').replace('%s', date || '—')}</span>
         <label for="fileName" class="gen-btn">${tr('BT_CHANGE')}</label>
         <div class="rst-meta">${old ? chip(tr('RESTORE_OLD_FORMAT'), 'is-info') : chip(tr(same ? 'RESTORE_SAME_DEVICE' : 'RESTORE_OTHER_DEVICE'), same ? 'is-ok' : 'is-info')
-            + chip(h(meta.fw)) + chip(h([meta.chip, meta.profile && tr(meta.profile)].filter(Boolean).join(' · ')), otherBoard ? 'is-warn' : '')}</div>
+            + chip(h(meta.fw)) + chip(h([meta.chip, meta.profile && tr(meta.profile)].filter(Boolean).join(' · ')), otherBoard || otherChip ? 'is-warn' : '')}</div>
         </div>
         <div class="icon-pack-label"><span>${tr('RESTORE_WHAT')}</span><span id="restoreCount"></span></div>
         <div id="jsUniRestore" class="rst-checks">${rows.map(([b, k, l]) => `

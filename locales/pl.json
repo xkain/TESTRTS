@@ -1723,6 +1723,7 @@
     "RESTORE_MQTT_SUM": "Broker %s",
     "RESTORE_RADIO_SETTINGS": "Ustawienia radia",
     "RESTORE_RADIO_BOARD": "Kopia z innej płytki (%s): sprawdź potem piny w zakładce Radio.",
+    "RESTORE_RADIO_CHIP": "Kopia z innego układu (%s): okablowanie radia tego urządzenia zostaje zachowane, przywracane są tylko ustawienia (częstotliwości, moc…).",
     "RESTORE_OLD_RADIO": "Plik sprzed v2.5.0: piny radia nie zostaną poprawnie przeniesione, sprawdź je w zakładce Radio.",
     "RESTORE_NEVER_TITLE": "Nigdy nie trafia do kopii",
     "RESTORE_NEVER": "Nazwa i hasło Wi-Fi, login i hasło MQTT, kod PIN lub hasło interfejsu, pakiety językowe. Pozostają takie, jak w tym sterowniku.",

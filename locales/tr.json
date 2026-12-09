@@ -1723,6 +1723,7 @@
     "RESTORE_MQTT_SUM": "Aracı %s",
     "RESTORE_RADIO_SETTINGS": "Radyo ayarları",
     "RESTORE_RADIO_BOARD": "Başka bir karta ait yedek (%s): ardından Radyo bölümünde pinleri kontrol edin.",
+    "RESTORE_RADIO_CHIP": "Başka bir yongaya ait yedek (%s): bu cihazın radyo bağlantıları korunur, yalnızca ayarlar (frekanslar, güç…) geri yüklenir.",
     "RESTORE_OLD_RADIO": "v2.5.0 öncesi dosya: radyo pinleri doğru alınmayacak, Radyo bölümünde kontrol edin.",
     "RESTORE_NEVER_TITLE": "Bir yedekte asla bulunmayanlar",
     "RESTORE_NEVER": "Wi-Fi adı ve parolası, MQTT kullanıcı adı ve parolası, arayüzün PIN kodu ya da parolası, dil paketleri. Bunlar bu denetleyicininkiler olarak kalır.",

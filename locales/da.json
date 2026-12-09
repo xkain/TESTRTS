@@ -1723,6 +1723,7 @@
     "RESTORE_MQTT_SUM": "Broker %s",
     "RESTORE_RADIO_SETTINGS": "Radioindstillinger",
     "RESTORE_RADIO_BOARD": "Sikkerhedskopi fra et andet board (%s): kontrollér benene under Radio bagefter.",
+    "RESTORE_RADIO_CHIP": "Sikkerhedskopi fra en anden chip (%s): denne enheds radioforbindelser bevares, kun indstillingerne (frekvenser, effekt …) gendannes.",
     "RESTORE_OLD_RADIO": "Fil fra før v2.5.0: radioens ben overføres ikke korrekt, kontrollér dem under Radio.",
     "RESTORE_NEVER_TITLE": "Aldrig i en sikkerhedskopi",
     "RESTORE_NEVER": "Wi-Fi-navn og -adgangskode, MQTT-brugernavn og -adgangskode, grænsefladens PIN-kode eller adgangskode, sprogpakker. De forbliver denne controllers.",

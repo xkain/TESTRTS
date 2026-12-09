@@ -1723,6 +1723,7 @@
     "RESTORE_MQTT_SUM": "Courtier %s",
     "RESTORE_RADIO_SETTINGS": "Paramètres radio",
     "RESTORE_RADIO_BOARD": "Sauvegarde d'une autre carte (%s) : vérifiez les broches dans Radio après coup.",
+    "RESTORE_RADIO_CHIP": "Sauvegarde d'une autre puce (%s) : le câblage radio de cet appareil est conservé, seuls les réglages (fréquences, puissance…) sont repris.",
     "RESTORE_OLD_RADIO": "Fichier d'avant la v2.5.0 : les broches radio ne seront pas reprises correctement, à vérifier dans Radio.",
     "RESTORE_NEVER_TITLE": "Jamais dans une sauvegarde",
     "RESTORE_NEVER": "Nom et mot de passe du Wi-Fi, identifiant et mot de passe MQTT, code PIN ou mot de passe de l'interface, packs de langue. Ils restent ceux de cet appareil.",

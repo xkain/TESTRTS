@@ -1723,6 +1723,7 @@
     "RESTORE_MQTT_SUM": "Bróker %s",
     "RESTORE_RADIO_SETTINGS": "Configuración de radio",
     "RESTORE_RADIO_BOARD": "Copia de otra placa (%s): compruebe después los pines en Radio.",
+    "RESTORE_RADIO_CHIP": "Copia de otro chip (%s): se conserva el cableado de radio de este dispositivo; solo se restauran los ajustes (frecuencias, potencia…).",
     "RESTORE_OLD_RADIO": "Archivo anterior a la v2.5.0: los pines de radio no se restaurarán correctamente, compruébelos en Radio.",
     "RESTORE_NEVER_TITLE": "Nunca en una copia de seguridad",
     "RESTORE_NEVER": "Nombre y contraseña del Wi-Fi, usuario y contraseña MQTT, PIN o contraseña de la interfaz, paquetes de idioma. Siguen siendo los de este dispositivo.",

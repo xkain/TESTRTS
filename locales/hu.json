@@ -1723,6 +1723,7 @@
     "RESTORE_MQTT_SUM": "Bróker: %s",
     "RESTORE_RADIO_SETTINGS": "Rádióbeállítások",
     "RESTORE_RADIO_BOARD": "Mentés egy másik panelről (%s): utána ellenőrizd a lábakat a Rádió alatt.",
+    "RESTORE_RADIO_CHIP": "Mentés egy másik chipről (%s): az eszköz rádióbekötése megmarad, csak a beállítások (frekvenciák, teljesítmény…) állnak vissza.",
     "RESTORE_OLD_RADIO": "v2.5.0 előtti fájl: a rádió lábai nem kerülnek helyesen átvételre, ellenőrizd őket a Rádió alatt.",
     "RESTORE_NEVER_TITLE": "Soha nincs a mentésben",
     "RESTORE_NEVER": "A Wi-Fi neve és jelszava, az MQTT felhasználóneve és jelszava, a felület PIN-kódja vagy jelszava, a nyelvi csomagok. Ezek a vezérlő sajátjai maradnak.",

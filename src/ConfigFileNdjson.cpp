@@ -480,13 +480,18 @@ static void ndjsonApplySettings(JsonObject &obj) {
   settings.NTP.fromJSON(obj);
 }
 
+static bool sameChipFamily(const char *a, const char *b) {
+  auto fam = [](const char *c) { return strcmp(c, "wrover") == 0 ? "" : c; };
+  return strcmp(fam(a), fam(b)) == 0;
+}
+
 bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &opts) {
   char *line = (char *)malloc(NDJSON_LINE_BUF);
   if(!line) return false;
   DynamicJsonDocument *doc = new DynamicJsonDocument(NDJSON_DOC_SIZE);
   if(!doc || doc->capacity() == 0) { free(line); delete doc; return false; }
 
-  bool metaSeen = false, failed = false;
+  bool metaSeen = false, failed = false, otherChip = false;
   char metaServerId[10] = "";
   uint8_t roomIdx = 0, shadeIdx = 0, groupIdx = 0, schedIdx = 0;
 
@@ -536,6 +541,7 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
       // The only hard format check: the first line is a readable meta record.
       if(strcmp(rec, "meta") != 0) { failed = true; break; }
       strlcpy(metaServerId, obj["serverId"] | "", sizeof(metaServerId));
+      otherChip = obj.containsKey("chip") && !sameChipFamily(obj["chip"] | "", settings.chipModel);
       metaSeen = true;
       // Listeners, read after the devices, are checked against the restored content only.
       if(opts.shades) {
@@ -568,7 +574,13 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
       if(opts.mqtt) settings.MQTT.fromJSON(obj);
     }
     else if(strcmp(rec, "radio") == 0) {
-      if(opts.transceiver) s->transceiver.config.fromJSON(obj);
+      if(opts.transceiver) {
+        if(otherChip) {
+          for(const char *k : {"CSNPin", "MISOPin", "MOSIPin", "RXPin", "SCKPin", "TXPin", "radioBoardType"}) obj.remove(k);
+          Serial.println("[CFG] backup from another chip: radio pins and board kept");
+        }
+        s->transceiver.config.fromJSON(obj);
+      }
     }
     else if(strcmp(rec, "room") == 0) {
       if(opts.shades && roomIdx < SOMFY_MAX_ROOMS) {

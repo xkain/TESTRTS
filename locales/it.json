@@ -1723,6 +1723,7 @@
     "RESTORE_MQTT_SUM": "Broker %s",
     "RESTORE_RADIO_SETTINGS": "Impostazioni radio",
     "RESTORE_RADIO_BOARD": "Backup di un'altra scheda (%s): verifica poi i pin in Radio.",
+    "RESTORE_RADIO_CHIP": "Backup di un altro chip (%s): il cablaggio radio di questo dispositivo viene mantenuto, vengono ripristinate solo le impostazioni (frequenze, potenza…).",
     "RESTORE_OLD_RADIO": "File precedente alla v2.5.0: i pin radio non verranno ripresi correttamente, da verificare in Radio.",
     "RESTORE_NEVER_TITLE": "Mai in un backup",
     "RESTORE_NEVER": "Nome e password del Wi-Fi, nome utente e password MQTT, codice PIN o password dell'interfaccia, pacchetti di lingua. Restano quelli di questo apparecchio.",

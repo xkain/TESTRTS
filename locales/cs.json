@@ -1723,6 +1723,7 @@
     "RESTORE_MQTT_SUM": "Broker %s",
     "RESTORE_RADIO_SETTINGS": "Nastavení rádia",
     "RESTORE_RADIO_BOARD": "Záloha z jiné desky (%s): poté zkontrolujte piny v sekci Rádio.",
+    "RESTORE_RADIO_CHIP": "Záloha z jiného čipu (%s): zapojení rádia tohoto zařízení zůstane zachováno, obnoví se jen nastavení (frekvence, výkon…).",
     "RESTORE_OLD_RADIO": "Soubor starší než v2.5.0: rádiové piny se nepřevezmou správně, zkontrolujte je v sekci Rádio.",
     "RESTORE_NEVER_TITLE": "Nikdy v záloze",
     "RESTORE_NEVER": "Název a heslo Wi-Fi, uživatelské jméno a heslo MQTT, kód PIN nebo heslo rozhraní, jazykové balíčky. Zůstávají ty z této jednotky.",
