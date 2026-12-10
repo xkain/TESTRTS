@@ -125,6 +125,7 @@
     "home_c_peethiplatsch": "Behovet av en lamellvinkel som skiljer sig efter körriktning, och tester på egen hårdvara.",
     "home_c_jcrespoc": "Två sammanslagna rättelser: sökkriterierna för åtkomstpunkten och särskiljningen i MQTT-upptäckten; en tredje om systemtiden togs med i v2.6.2.",
     "home_c_sledwina": "Mätningarna på en 80-bitars persienn som gjorde det möjligt att rätta stegningen utan upprepningar.",
+    "home_c_olliemaller": "MQTT-städningen vid återanslutning begränsad till borttagna enheter, diagnosen av omstarterna orsakade av SSDP-sökningar och en rättning av Home Assistant-integrationen.",
     "home_tag_code": "Kod",
     "home_tag_trad": "Översättning",
     "home_tag_tests": "Tester",

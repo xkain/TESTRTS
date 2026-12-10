@@ -125,6 +125,7 @@
     "home_c_peethiplatsch": "Hareket yönüne göre farklı lamel eğimi ihtiyacı ve kendi donanımındaki denemeler.",
     "home_c_jcrespoc": "İki düzeltme eklendi: erişim noktası arama ölçütleri ve MQTT keşfinin belirsizliğinin giderilmesi; sistem saatine ilişkin üçüncüsü v2.6.2'ye alındı.",
     "home_c_sledwina": "Tekrarsız adım adım hareketin düzeltilmesini sağlayan, 80 bitlik bir jaluzi üzerindeki ölçümler.",
+    "home_c_olliemaller": "Yeniden bağlanmada yalnızca silinen cihazlarla sınırlanan MQTT temizliği, SSDP aramalarının yol açtığı yeniden başlatmaların teşhisi ve Home Assistant entegrasyonu için bir düzeltme.",
     "home_tag_code": "Kod",
     "home_tag_trad": "Çeviri",
     "home_tag_tests": "Testler",

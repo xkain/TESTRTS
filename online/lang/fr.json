@@ -125,6 +125,7 @@
     "home_c_peethiplatsch": "Le besoin d'une inclinaison des lames différente selon le sens de marche, et les essais sur son matériel.",
     "home_c_jcrespoc": "Deux correctifs intégrés : les critères de recherche du point d'accès et la désambiguïsation de la découverte MQTT ; un troisième sur le temps système repris dans la v2.6.2.",
     "home_c_sledwina": "Les mesures sur un store vénitien 80 bits qui ont permis de corriger le pas à pas sans répétition.",
+    "home_c_olliemaller": "Le nettoyage MQTT à la reconnexion réduit aux seuls équipements supprimés, le diagnostic des redémarrages dus aux recherches SSDP et un correctif de l'intégration Home Assistant.",
     "home_tag_code": "Code",
     "home_tag_trad": "Traduction",
     "home_tag_tests": "Tests",

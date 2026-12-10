@@ -125,6 +125,7 @@
     "home_c_peethiplatsch": "Behovet for en lamelvinkel, der afhænger af kørselsretningen, og test på egen hardware.",
     "home_c_jcrespoc": "To integrerede rettelser: søgekriterierne for adgangspunktet og entydiggørelse af MQTT-registreringen; en tredje om systemtiden, der kom med i v2.6.2.",
     "home_c_sledwina": "Målingerne på en 80-bit persienne, der gjorde det muligt at rette trinvis kørsel uden gentagelser.",
+    "home_c_olliemaller": "MQTT-oprydningen ved genforbindelse begrænset til fjernede enheder, diagnosen af genstarterne forårsaget af SSDP-søgninger og en rettelse til Home Assistant-integrationen.",
     "home_tag_code": "Kode",
     "home_tag_trad": "Oversættelse",
     "home_tag_tests": "Test",

@@ -125,6 +125,7 @@
     "home_c_peethiplatsch": "Potřeba různého natočení lamel podle směru pohybu a testy na vlastním hardwaru.",
     "home_c_jcrespoc": "Dvě začleněné opravy: kritéria hledání přístupového bodu a rozlišení zjišťování MQTT; třetí, týkající se systémového času, převzata do v2.6.2.",
     "home_c_sledwina": "Měření na 80bitové venkovní žaluzii, díky nimž se podařilo opravit krokování bez opakování.",
+    "home_c_olliemaller": "Úklid MQTT při opětovném připojení omezený na odebraná zařízení, diagnostika restartů způsobených vyhledáváním SSDP a oprava integrace Home Assistant.",
     "home_tag_code": "Kód",
     "home_tag_trad": "Překlad",
     "home_tag_tests": "Testy",

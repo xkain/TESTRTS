@@ -125,6 +125,7 @@
     "home_c_peethiplatsch": "Potrzeba nachylenia lameli zależnego od kierunku ruchu oraz testy na własnym sprzęcie.",
     "home_c_jcrespoc": "Dwie scalone poprawki: kryteria wyszukiwania punktu dostępowego i ujednoznacznienie wykrywania MQTT; trzecia, dotycząca czasu systemowego, weszła do v2.6.2.",
     "home_c_sledwina": "Pomiary na 80-bitowej żaluzji fasadowej, które pozwoliły poprawić sterowanie krokowe bez powtórzeń.",
+    "home_c_olliemaller": "Czyszczenie MQTT po ponownym połączeniu ograniczone do usuniętych urządzeń, diagnoza restartów wywoływanych przez wyszukiwania SSDP oraz poprawka integracji Home Assistant.",
     "home_tag_code": "Kod",
     "home_tag_trad": "Tłumaczenie",
     "home_tag_tests": "Testy",

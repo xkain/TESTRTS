@@ -125,6 +125,7 @@
     "home_c_peethiplatsch": "A mozgásiránytól függő lamelladöntés igénye, és tesztek a saját hardverén.",
     "home_c_jcrespoc": "Két beolvasztott javítás: a hozzáférési pont keresési feltételei és az MQTT-felderítés egyértelműsítése; egy harmadik, a rendszeridőről, bekerült a v2.6.2-be.",
     "home_c_sledwina": "Mérések egy 80 bites velencei redőnyön, amelyek lehetővé tették az ismétlés nélküli léptetés javítását.",
+    "home_c_olliemaller": "Az újracsatlakozáskori MQTT-takarítás a törölt eszközökre szűkítve, az SSDP-keresések okozta újraindulások diagnózisa és egy javítás a Home Assistant-integrációhoz.",
     "home_tag_code": "Kód",
     "home_tag_trad": "Fordítás",
     "home_tag_tests": "Tesztelés",

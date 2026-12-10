@@ -125,6 +125,7 @@
     "home_c_peethiplatsch": "De behoefte aan een lamelkanteling die per looprichting verschilt, en tests op zijn eigen hardware.",
     "home_c_jcrespoc": "Twee samengevoegde correcties: de zoekcriteria voor het toegangspunt en het onderscheiden bij MQTT-discovery; een derde over de systeemtijd opgenomen in v2.6.2.",
     "home_c_sledwina": "De metingen op een 80-bits lamellenjaloezie waarmee stapsgewijs bewegen zonder herhalingen gecorrigeerd kon worden.",
+    "home_c_olliemaller": "Het MQTT-opruimen bij herverbinden beperkt tot verwijderde apparaten, de diagnose van de herstarts door SSDP-zoekopdrachten en een fix voor de Home Assistant-integratie.",
     "home_tag_code": "Code",
     "home_tag_trad": "Vertaling",
     "home_tag_tests": "Tests",
