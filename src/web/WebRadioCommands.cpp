@@ -1140,8 +1140,10 @@ namespace WebRadioCommands {
         }
       }
       if (frame.remoteAddress > 0 && frame.rollingCode > 0) {
-        somfy.sendFrame(frame, repeats);
-        request->send(200, _encoding_json, "{\"status\":\"SUCCESS\",\"desc\":\"Command Sent\"}");
+        if (radioJobs.rawFrame(frame.remoteAddress, frame.cmd, frame.rollingCode, frame.encKey, repeats))
+          request->send(200, _encoding_json, "{\"status\":\"SUCCESS\",\"desc\":\"Command Queued\"}");
+        else
+          webServer.sendError(request, 503, "Radio queue full.");
       }
       else
         webServer.sendError(request, 500, "No address or rolling code provided");

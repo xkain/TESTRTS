@@ -86,6 +86,7 @@ bool RadioJobQueue::push(const radio_job &src) {
 
 uint32_t RadioJobQueue::nextAddress(radio_job &job, uint8_t &member) {
   member = 255;
+  if(job.kind == radio_job_t::RawFrame) return job.address;
   if(!isGroupJob(job)) {
     SomfyShade *shade = somfy.getShadeById(job.id);
     if(!shade || (job.kind == radio_job_t::ShadeHalt && shade->isIdle())) return 0;
@@ -106,6 +107,15 @@ uint32_t RadioJobQueue::nextAddress(radio_job &job, uint8_t &member) {
 }
 
 void RadioJobQueue::run(radio_job &job, uint8_t member) {
+  if(job.kind == radio_job_t::RawFrame) {
+    somfy_frame_t frame;
+    frame.remoteAddress = job.address;
+    frame.cmd = job.cmd;
+    frame.rollingCode = job.rcode;
+    frame.encKey = job.encKey;
+    somfy.sendFrame(frame, job.repeat);
+    return;
+  }
   if(!isGroupJob(job)) {
     SomfyShade *shade = somfy.getShadeById(job.id);
     if(!shade) return;
@@ -202,6 +212,10 @@ bool RadioJobQueue::groupTiltOnly(uint8_t id, float tilt) {
 }
 bool RadioJobQueue::groupSensor(uint8_t id, int8_t windy, int8_t sunny, uint8_t repeat) {
   radio_job j; j.kind = radio_job_t::GroupSensor; j.id = id; j.windy = windy; j.sunny = sunny; j.repeat = repeat;
+  return this->push(j);
+}
+bool RadioJobQueue::rawFrame(uint32_t address, somfy_commands cmd, uint16_t rcode, uint8_t encKey, uint8_t repeat) {
+  radio_job j; j.kind = radio_job_t::RawFrame; j.address = address; j.cmd = cmd; j.rcode = rcode; j.encKey = encKey; j.repeat = repeat;
   return this->push(j);
 }
 
