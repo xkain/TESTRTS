@@ -110,6 +110,9 @@ au premier équipement associé.
     à se réveiller. Pendant qu'il émet, l'appareil n'écoute pas : chaque répétition inutile est du
     temps d'écoute perdu.
 
+    Une répétition prolonge la même trame, comme une touche maintenue : sur un store vénitien ou un
+    BSO, plus d'une répétition peut changer la course en petit pas d'orientation des lames.
+
 ### La zone de visualisation
 
 <img width="445" src="../img/groupes-groups-3-clair.webp#only-light" /><img width="445" src="../img/groupes-groups-3-sombre.webp#only-dark" />

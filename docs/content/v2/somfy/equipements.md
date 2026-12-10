@@ -171,6 +171,9 @@ secondes.
     répétition inutile est du temps d'écoute perdu, et vos télécommandes physiques passent par cette
     écoute.
 
+    Une répétition prolonge la même trame, comme une touche maintenue : sur un store vénitien ou un
+    BSO, plus d'une répétition peut changer la course en petit pas d'orientation des lames.
+
 ## 5. Appairer le moteur
 
 L'appairage écrit l'adresse d'ESPSomfy-RTS dans la mémoire du moteur. C'est exactement ce que vous

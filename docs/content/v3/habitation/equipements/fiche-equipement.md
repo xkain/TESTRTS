@@ -178,14 +178,19 @@ Pour un interrupteur seulement :
 | **Commandes inversées** | `Oui` / `Non` : *Inverse la direction des commandes*. La ligne **Sens de rotation** de la mise en service règle la même chose |
 | **Position inversée** | `Oui` / `Non` : *Inverser la position (% d'ouverture)*. Par défaut, 100 % veut dire fermé. Pour un interrupteur : **État inversé** |
 | **Capteur solaire** | `Oui` / `Non` : *Active le capteur solaire du moteur*. Pas pour les portes de garage, les portails et les interrupteurs |
-| **Répéter commandes** | de *1 fois* à *20 fois* : le nombre d'émissions de chaque commande. À augmenter si l'équipement, éloigné ou derrière un mur épais, ne répond pas toujours |
+| **Répétitions de trame** | de *1 fois* à *20 fois* : combien de fois la trame de chaque commande est réémise d'affilée, comme une touche tenue plus longtemps. À augmenter si l'équipement, éloigné ou lent à réagir, ne répond pas toujours ; à laisser à *1 fois* sur un store vénitien (voir ci-dessous) |
 | **Retour lumineux** | `Oui` / `Non` : *Fait clignoter la LED de statut à chaque commande envoyée à cet équipement.* Présent seulement si une LED de statut est configurée sur l'appareil |
 | **Taille du pas** | de 1 à 1 000 (100 par défaut) : la part de course qu'ESPSomfy-RTS compte pour un pas, quand l'équipement reçoit une commande par pas. Équipements en 80 bits seulement, hors garage, portail à une touche et relais |
 
-!!! tip "Répétitions"
+!!! warning "Répétitions et lames orientables"
 
-    Chaque répétition retarde d'autant la commande suivante : l'appareil n'écoute pas pendant
-    qu'il émet. Restez raisonnable.
+    Une répétition n'envoie pas une seconde commande : elle prolonge la même, et le moteur
+    l'entend comme une touche maintenue. Sur un moteur qui oriente les lames à l'appui long,
+    l'équipement ne bouge alors que de quelques centimètres, alors que la position affichée
+    indique une course complète. Gardez *1 fois*.
+
+    Chaque répétition retarde aussi d'autant la commande suivante : l'appareil n'écoute pas
+    pendant qu'il émet.
 
 ### Position "My" { #my }
 

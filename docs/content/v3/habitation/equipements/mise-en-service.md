@@ -168,7 +168,7 @@ rappellera, et vous pourrez les reprendre depuis la liste des équipements.*
 | **Votre moteur a-t-il une position favorite réglée (touche My) ?** | `Oui`, `Non`, `Je ne sais pas` : voir ci-dessous. Pas pour les types sans position favorite |
 | **Un capteur soleil est-il associé à ce moteur ?** | `Oui`, `Non` : *Un petit capteur posé près de l'équipement, qui le commande selon l'ensoleillement.* Pas pour les portes de garage, les portails et les interrupteurs |
 | **Que doit afficher 100 % ?** | `Fermé` ou `Ouvert` : *La position de l'équipement s'affiche en pourcentage, dans le sens de votre choix.* Pas pour un type à une touche |
-| **Portée radio** | de *1 fois* à *20 fois* : *Chaque répétition renvoie la commande : augmentez-les pour un équipement éloigné ou derrière un mur épais. Dans le doute, gardez « 1 fois » : vous pourrez changer ce réglage depuis sa fiche.* |
+| **Portée radio** | de *1 fois* à *20 fois* : *Chaque répétition prolonge l'émission, comme une touche tenue un peu plus longtemps : utile pour un moteur éloigné ou lent à réagir. Sur un équipement à lames orientables, elle peut changer un trajet complet en petit pas. Dans le doute, gardez « 1 fois » : vous pourrez changer ce réglage depuis sa fiche.* |
 | **Faire clignoter la LED d'état à chaque commande ?** | `Oui`, `Non`. Seulement si une LED est configurée ; sur un boîtier officiel, la question parle de la **LED bleue** (édition Wi-Fi) ou **verte** (édition Ethernet) |
 
 La position favorite et le capteur soleil demandent une réponse : *Une réponse est nécessaire pour

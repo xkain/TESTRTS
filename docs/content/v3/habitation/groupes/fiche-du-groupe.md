@@ -57,7 +57,7 @@ retrait ou planning est enregistré à sa propre confirmation.
 | Tuile | Ce qu'elle montre ou permet |
 |---|---|
 | **Nom et pièce** | **Nom** (20 caractères au plus) et **Pièce**. `Ajouter Pièce` crée une pièce sans quitter la fiche et la choisit (voir [Pièces](../pieces.md#depuis-une-fiche)). Puis la **Télécommande virtuelle** et **Afficher sur le tableau de bord** |
-| **Comportement** | **Commandes inversées**, **Répéter commandes**, **Retour lumineux** |
+| **Comportement** | **Commandes inversées**, **Répétitions de trame**, **Retour lumineux** |
 | **Communication** | **Protocole**, **Bit**, **ID Groupe** |
 | **Zone sensible** | **Code Tournant** et la suppression du groupe |
 
@@ -73,7 +73,7 @@ retrait ou planning est enregistré à sa propre confirmation.
 | Réglage | Effet |
 |---|---|
 | **Commandes inversées** | `Oui` / `Non` : *Inverse la direction des commandes*. Haut et Bas sont échangés dans la trame du groupe, pour tous ses membres à la fois |
-| **Répéter commandes** | de *1 fois* à *7 fois* : le nombre d'émissions de chaque commande du groupe. À augmenter si un membre éloigné ne répond pas toujours |
+| **Répétitions de trame** | de *1 fois* à *7 fois* : combien de fois la trame de chaque commande du groupe est réémise d'affilée, comme une touche tenue plus longtemps. À augmenter si un membre éloigné ne répond pas toujours ; à laisser à *1 fois* si le groupe contient un store vénitien, qui prendrait l'appui long pour une orientation des lames |
 | **Retour lumineux** | `Oui` / `Non` : *Fait clignoter la LED de statut une fois par commande de groupe*, et non une fois par membre. Présent seulement si une LED d'état est configurée sur l'appareil |
 
 ### Communication

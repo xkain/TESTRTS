@@ -403,7 +403,7 @@ variable. Chaque champ ajouté n'est lu que si la longueur annoncée l'inclut.
 | Position actuelle d'inclinaison | 12 | 5 décimales, 0-100 | 1+ |
 | Inverser commandes | 5 | Haut devient Bas et inversement | 9+ |
 | Inverser position | 5 | 0% devient fermé ou ouvert | 10+ |
-| Répétitions | 3 | Nombre de répétitions par commande envoyée | 12+ |
+| Répétitions | 3 | Répétitions de la trame de chaque commande (appui prolongé) | 12+ |
 | Ordre d'affichage | 3 | | 13+ |
 | GPIO Haut | 3 | Si protocole GP_* — voir [Contrôle des moteurs avec GPIO](../../materiel/controle-moteurs-gpio.md) | 15+ |
 | GPIO Bas | 3 | Si protocole GP_* | 15+ |
