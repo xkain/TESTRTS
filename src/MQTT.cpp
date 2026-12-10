@@ -8,6 +8,9 @@
 #include <esp_task_wdt.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
+#include <lwip/dns.h>
+#include <lwip/sockets.h>
+#include <lwip/tcpip.h>
 #include "ConfigSettings.h"
 #include "MQTT.h"
 #include "somfy/Somfy.h"
@@ -21,6 +24,31 @@ PubSubClient mqttClient(tcpClient);
 
 #define MQTT_MAX_RESPONSE 2048
 static char g_content[MQTT_MAX_RESPONSE];
+
+#define MQTT_RETRY_MS 10000
+#define MQTT_DNS_TIMEOUT_MS 15000
+#define MQTT_TCP_TIMEOUT_MS 5000
+enum : uint8_t { CONN_IDLE, CONN_DNS, CONN_TCP };
+
+static char s_dnsHost[65];
+static volatile uint32_t s_dnsIp = 0;
+static volatile uint8_t s_dnsGen = 0;
+static volatile int8_t s_dnsState = 0;
+
+static void dnsFound(const char *, const ip_addr_t *addr, void *arg) {
+  if((uint8_t)(uintptr_t)arg != s_dnsGen) return;
+  if(addr && IP_IS_V4(addr)) {
+    s_dnsIp = ip_2_ip4(addr)->addr;
+    s_dnsState = 1;
+  }
+  else s_dnsState = -1;
+}
+static void dnsStart(void *arg) {
+  ip_addr_t addr;
+  err_t err = dns_gethostbyname(s_dnsHost, &addr, dnsFound, arg);
+  if(err == ERR_OK) dnsFound(nullptr, &addr, arg);
+  else if(err != ERR_INPROGRESS) dnsFound(nullptr, nullptr, arg);
+}
 
 extern ConfigSettings settings;
 extern SomfyShadeController somfy;
@@ -193,7 +221,69 @@ bool MQTTClass::connect() {
   MqttLockGuard lock;
   wdtReset();
   if(mqttClient.connected()) return true;
-  if(!settings.MQTT.enabled || this->suspended || (millis() - this->lastConnect < 10000)) return false;
+  if(!settings.MQTT.enabled || this->suspended) {
+    this->abortConnect();
+    return false;
+  }
+  if(this->connStep == CONN_IDLE) {
+    if(millis() - this->lastConnect < MQTT_RETRY_MS) return false;
+    // Set BEFORE the attempt, not only on success: otherwise `lastConnect` stays 0 until a first
+    // success, the 10 s guard above blocks nothing, and a new attempt starts on EVERY pass.
+    this->lastConnect = this->connStepStart = millis();
+    IPAddress ip;
+    if(ip.fromString(settings.MQTT.hostname)) return this->openSocket((uint32_t)ip);
+    strlcpy(s_dnsHost, settings.MQTT.hostname, sizeof(s_dnsHost));
+    s_dnsState = 0;
+    s_dnsGen = s_dnsGen + 1;
+    if(tcpip_try_callback(dnsStart, (void *)(uintptr_t)s_dnsGen) != ERR_OK) return this->failConnect(MQTT_CONNECT_FAILED);
+    this->connStep = CONN_DNS;
+    return false;
+  }
+  if(this->connStep == CONN_DNS) {
+    if(s_dnsState > 0) return this->openSocket(s_dnsIp);
+    if(s_dnsState < 0 || millis() - this->connStepStart >= MQTT_DNS_TIMEOUT_MS) return this->failConnect(MQTT_CONNECT_FAILED);
+    return false;
+  }
+  fd_set wset;
+  FD_ZERO(&wset);
+  FD_SET(this->connFd, &wset);
+  struct timeval tv = {0, 0};
+  int res = lwip_select(this->connFd + 1, nullptr, &wset, nullptr, &tv);
+  if(res == 0) {
+    if(millis() - this->connStepStart >= MQTT_TCP_TIMEOUT_MS) return this->failConnect(MQTT_CONNECT_FAILED);
+    return false;
+  }
+  int sockErr = 0;
+  socklen_t len = sizeof(sockErr);
+  if(res < 0 || lwip_getsockopt(this->connFd, SOL_SOCKET, SO_ERROR, &sockErr, &len) < 0 || sockErr != 0)
+    return this->failConnect(MQTT_CONNECT_FAILED);
+  return this->finishConnect();
+}
+
+bool MQTTClass::openSocket(uint32_t ip) {
+  this->connIp = ip;
+  this->connFd = lwip_socket(AF_INET, SOCK_STREAM, 0);
+  if(this->connFd < 0) return this->failConnect(MQTT_CONNECT_FAILED);
+  lwip_fcntl(this->connFd, F_SETFL, lwip_fcntl(this->connFd, F_GETFL, 0) | O_NONBLOCK);
+  struct sockaddr_in addr = {};
+  addr.sin_family = AF_INET;
+  addr.sin_addr.s_addr = ip;
+  addr.sin_port = htons(settings.MQTT.port);
+  if(lwip_connect(this->connFd, (struct sockaddr *)&addr, sizeof(addr)) < 0 && errno != EINPROGRESS)
+    return this->failConnect(MQTT_CONNECT_FAILED);
+  this->connStep = CONN_TCP;
+  this->connStepStart = millis();
+  return false;
+}
+
+bool MQTTClass::finishConnect() {
+  struct timeval tv = {3, 0};
+  lwip_setsockopt(this->connFd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
+  lwip_setsockopt(this->connFd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+  lwip_fcntl(this->connFd, F_SETFL, lwip_fcntl(this->connFd, F_GETFL, 0) & ~O_NONBLOCK);
+  tcpClient = WiFiClient(this->connFd);
+  this->connFd = -1;
+  this->connStep = CONN_IDLE;
 
   // The user's client id if set (some brokers key their ACLs on it), else one derived from the MAC:
   // unique per device, so two devices on the same broker never kick each other off.
@@ -204,18 +294,13 @@ bool MQTTClass::connect() {
     snprintf(this->clientId, sizeof(this->clientId), "client-%08x%08x", (uint32_t)((mac >> 32) & 0xFFFFFFFF), (uint32_t)(mac & 0xFFFFFFFF));
   }
 
-  mqttClient.setServer(settings.MQTT.hostname, settings.MQTT.port);
+  mqttClient.setServer(IPAddress(this->connIp), settings.MQTT.port);
   // PubSubClient's default MQTT_SOCKET_TIMEOUT is 15 SECONDS -- exactly the task watchdog panic
   // threshold (WDT_TIMEOUT_SEC). mqttClient.connect() below AND mqttClient.loop() (main task, via
   // NetManager::loop()) wait up to that limit without feeding the watchdog, so a broker that stops
   // answering mid-exchange would reboot the device. 2 s is far above a normal LAN round trip and
   // well below the watchdog. Set here rather than in begin() so every reconnection reapplies it.
   mqttClient.setSocketTimeout(2);
-  // Set BEFORE the attempt, not only on success: otherwise `lastConnect` stays 0 until a first
-  // success, the 10 s guard above blocks nothing, and loop() retries connect() on EVERY pass
-  // (up to the 2 s socket timeout plus DNS each), blocking RF, scheduling and position tracking
-  // on loopTask while the broker is down.
-  this->lastConnect = millis();
   if(mqttClient.connect(this->clientId, settings.MQTT.username, settings.MQTT.password, makeTopic("status"), 0, true, "offline")) {
     this->publish("status", "online", true);
     this->publish("ipAddress", settings.IP.ip.toString().c_str(), true);
@@ -259,7 +344,11 @@ bool MQTTClass::connect() {
   // plain MQTT), -4 = broker accepted but did not answer in time, 4 = bad credentials, 5 = not
   // authorized.
   // Logged once per REASON, not on every attempt (one every 10 s), so the serial log is not flooded.
-  int st = mqttClient.state();
+  return this->failConnect(mqttClient.state());
+}
+
+bool MQTTClass::failConnect(int st) {
+  this->abortConnect();
   if(st != this->lastConnState) {
     this->lastConnState = st;
     Serial.printf("MQTT: connection to %s:%u failed (state=%d)%s\n",
@@ -270,6 +359,12 @@ bool MQTTClass::connect() {
       (st == MQTT_CONNECT_UNAUTHORIZED) ? " -- not authorized by the broker" : "");
   }
   return false;
+}
+
+void MQTTClass::abortConnect() {
+  if(this->connFd >= 0) lwip_close(this->connFd);
+  this->connFd = -1;
+  this->connStep = CONN_IDLE;
 }
 
 bool MQTTClass::disconnect() {
@@ -294,6 +389,7 @@ bool MQTTClass::disconnect() {
     this->unsubscribe("home/+/direction/set");
     mqttClient.disconnect();
   }
+  this->abortConnect();
   this->pubIp = 0;
   return true;
 }

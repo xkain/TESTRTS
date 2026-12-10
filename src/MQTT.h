@@ -11,6 +11,14 @@
 class MQTTClass {
 private:
   const char* makeTopic(const char* topic);
+  uint8_t connStep = 0;
+  int connFd = -1;
+  uint32_t connIp = 0;
+  uint32_t connStepStart = 0;
+  bool openSocket(uint32_t ip);
+  bool finishConnect();
+  bool failConnect(int st);
+  void abortConnect();
 
 public:
   uint32_t lastConnect = 0;
