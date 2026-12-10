@@ -126,6 +126,7 @@ class Somfy {
         this.bindCarouselNavFeedback();
         this.bindVRKeyboard();
         initMultiClickToggle('#rdcTitle', 'show-expert-gpio', 5);
+        initMultiClickToggle('#rdcHalo', () => this.revealTxTest(), 5);
         initMultiClickToggle('.sidebar-brand', () => this.screenShade(), 5);
         this.initialized = true;
     }
@@ -1931,6 +1932,51 @@ class Somfy {
         const btn = get('btnLogValidOnly');
         if (btn) btn.setAttribute('aria-pressed', this.frameValidOnly);
         this.renderFrameLog();
+    }
+    revealTxTest() {
+        const tile = get('divTxTest');
+        if (!tile || !tile.hidden) return;
+        this.openRadioTab(3);
+        tile.hidden = false;
+        ui.toast(tr('MSG_TXTEST_SHOWN'));
+        if (window.innerWidth < 1000) tile.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    txTestAddress() {
+        const fld = get('fldTxTestAddr'), v = fld.value.trim();
+        const n = /^0x[0-9a-f]{1,6}$/i.test(v) ? parseInt(v, 16) : /^\d{1,8}$/.test(v) ? parseInt(v, 10) : 0;
+        const ok = n > 0 && n <= 0xFFFFFF;
+        fld.closest('.gen-input-box').classList.toggle('is-invalid', !ok);
+        return ok ? n : 0;
+    }
+    resetTxTest() {
+        const fld = get('fldTxTestAddr');
+        fld.value = fld.defaultValue;
+        this.txTestAddress();
+    }
+    sendTxTest(count) {
+        const address = this.txTestAddress();
+        if (!address || this._txTestBusy || !this.radioPrete()) return;
+        const first = 1 + Math.floor(Math.random() * (65535 - count));
+        const dt = new Date(), time = `${dt.getHours().fmt('00')}:${dt.getMinutes().fmt('00')}:${dt.getSeconds().fmt('00')}`;
+        const addr = `${address} (0x${address.toString(16).toUpperCase().padStart(6, '0')})`;
+        const btns = [get('btnTxTestOne'), get('btnTxTestSeries')];
+        const result = get('pTxTestResult');
+        this._txTestBusy = true;
+        btns.forEach(b => b.disabled = true);
+        let sent = 0;
+        const next = () => putJSON('/sendRemoteCommand', { address, command: 'My', rcode: first + sent, repeats: 1 }, (err) => {
+            if (!err && ++sent < count) return setTimeout(next, 1500);
+            this._txTestBusy = false;
+            btns.forEach(b => b.disabled = false);
+            if (err) ui.serviceError(err);
+            if (!sent) return;
+            result.textContent = (sent === 1
+                ? tr('LOG_TX_SENT').replace('{code}', first)
+                : tr('LOG_TX_SENT_SERIES').replace('{n}', sent).replace('{first}', first).replace('{last}', first + sent - 1))
+                .replace('{time}', time).replace('{addr}', addr);
+            result.hidden = false;
+        });
+        next();
     }
     toggleFrameLogPause() {
         this.frameLogPaused = !this.frameLogPaused;

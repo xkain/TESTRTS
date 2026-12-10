@@ -2161,6 +2161,22 @@
                                             </div>
                                             <p class="gen-tile-desc is-info" tr="LOG_TIP"></p>
                                         </div>
+                                        <div id="divTxTest" class="gen-tile" hidden>
+                                            <h3 class="gen-tile-title" tr="LOG_TX_TITLE"></h3>
+                                            <p class="gen-tile-desc" tr="LOG_TX_DESC"></p>
+                                            <div class="gen-field">
+                                                <label class="gen-field-label" for="fldTxTestAddr" tr="LOG_TX_ADDR"></label>
+                                                <div class="gen-input-box">
+                                                    <input id="fldTxTestAddr" class="gen-input" type="text" value="15066597" maxlength="8" autocomplete="off" spellcheck="false" oninput="event.stopPropagation(); somfy.txTestAddress();" onchange="event.stopPropagation();">
+                                                    <button type="button" class="lg-tx-reset" tr="LOG_TX_ADDR_DEFAULT" title="" onclick="somfy.resetTxTest();"><svg><use href="#svg-refresh"></use></svg></button>
+                                                </div>
+                                            </div>
+                                            <div class="gen-btn-row lg-tx-btns">
+                                                <button id="btnTxTestOne" type="button" class="gen-btn gen-btn-primary" onclick="somfy.sendTxTest(1);"><svg><use href="#svg-antenna"></use></svg><span tr="BT_TRANSMIT"></span></button>
+                                                <button id="btnTxTestSeries" type="button" class="gen-btn" onclick="somfy.sendTxTest(10);"><svg><use href="#svg-refresh"></use></svg><span tr="BT_TRANSMIT_SERIES"></span></button>
+                                            </div>
+                                            <p id="pTxTestResult" class="gen-tile-desc is-info" hidden></p>
+                                        </div>
                                         <div class="gen-tile">
                                             <h3 class="gen-tile-title" tr="LOG_SRC_TITLE"></h3>
                                             <p class="gen-tile-desc" tr="LOG_SRC_DESC"></p>

@@ -3751,6 +3751,20 @@ body.show-expert-gpio [data-hardwareprofile="BOX-ETH"] #divETHConfigBlock {
     margin-top: auto;
 }
 
+#rdcHalo { position: relative; }
+#rdcHalo::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * clamp(4px, 1vw, 12px));
+    border-radius: 50%;
+}
+@media (max-width: 999px) {
+    #rdcHalo::after { inset: -14px; }
+}
+@media (max-width: 767px) {
+    #rdcHalo::after { inset: -12px; }
+}
+
 /* --- Log (.lg-), Radio tab 4: frames, activity, transmitters heard --- */
 /* Three tiles, the first already spanning the row: the stretched-last-odd-block rule would put
    the transmitters alone on theirs. */
@@ -3781,6 +3795,18 @@ body.show-expert-gpio [data-hardwareprofile="BOX-ETH"] #divETHConfigBlock {
 }
 .lg-live[data-state="paused"] { color: var(--warn); }
 .lg-live[data-state="offline"] { color: var(--text-3); }
+.lg-tx-reset {
+    display: grid;
+    place-items: center;
+    padding: 0 10px;
+    border: 0;
+    background: none;
+    color: var(--text-3);
+    cursor: pointer;
+}
+.lg-tx-reset:hover { color: var(--accent); }
+.lg-tx-reset svg { width: 18px; height: 18px; }
+.lg-tx-btns .gen-btn { flex: 1 1 0; justify-content: center; }
 /* Inside a tile (--surface), the pills switch to --surface-2. */
 :is(.rdc-log, .rdc-rep) .rx-stat,
 .rdc-log .lg-src-item,
