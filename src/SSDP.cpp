@@ -385,6 +385,15 @@ IPAddress SSDPClass::localIP() {
 }
 void SSDPClass::_sendResponse(IPAddress addr, uint16_t port, UPNPDeviceType *d, const char *st, response_types_t responseType) {
   char buffer[1460];
+  char stBuff[SSDP_UUID_SIZE + 5];
+  if(strcmp(st, "ssdp:all") == 0) {
+    if(responseType == response_types_t::root) st = "upnp:rootdevice";
+    else if(responseType == response_types_t::uuid) {
+      snprintf(stBuff, sizeof(stBuff), "uuid:%s", d->uuid);
+      st = stBuff;
+    }
+    else st = d->deviceType;
+  }
   IPAddress ip = this->localIP();
   char *pbuff = (char *)malloc(strlen_P(_ssdp_response_template)+1);
   if(!pbuff) {
@@ -550,7 +559,7 @@ void SSDPClass::_addToSendQueue(IPAddress addr, uint16_t port, UPNPDeviceType *d
     if(this->sendQueue[i].waiting) {
       // A response to the same destination is already queued.
       ssdp_response_t *q = &this->sendQueue[i];
-      if(q->address == addr && q->port == port && q->responseType == responseType) {
+      if(q->address == addr && q->port == port && q->responseType == responseType && strcmp(q->st, st) == 0) {
         #ifdef DEBUG_SSDP
         DEBUG_SSDP.printf("There is already a response to this query in slot %u\n", i);
         #endif
@@ -664,6 +673,9 @@ void SSDPClass::_processRequest(AsyncUDPPacket &p) {
       #endif
       return;
     }
+    IPAddress addr = p.remoteIP();
+    uint16_t port = p.remotePort();
+    uint8_t wait = (pkt.type == MULTICAST) ? pkt.mx : 0;
     if(strcmp("ssdp:all", pkt.st) == 0) {
       #ifdef DEBUG_SSDP
       DEBUG_SSDP.println("---------------   ALL   ---------------------");
@@ -672,28 +684,24 @@ void SSDPClass::_processRequest(AsyncUDPPacket &p) {
       for(uint8_t i = 0; i < this->m_cdeviceTypes; i++) {
         UPNPDeviceType *dev = &this->deviceTypes[i];
         if(strlen(this->deviceTypes[i].deviceType) > 0) {
-          this->_addToSendQueue(p.remoteIP(), p.remotePort(), dev, pkt.st, response_types_t::root, pkt.mx);
-          this->_addToSendQueue(p.remoteIP(), p.remotePort(), dev, pkt.st, response_types_t::uuid, pkt.mx);
-          this->_addToSendQueue(p.remoteIP(), p.remotePort(), dev, pkt.st, response_types_t::deviceType, pkt.mx);
+          this->_addToSendQueue(addr, port, dev, pkt.st, response_types_t::root, wait);
+          this->_addToSendQueue(addr, port, dev, pkt.st, response_types_t::uuid, wait);
+          this->_addToSendQueue(addr, port, dev, pkt.st, response_types_t::deviceType, wait);
         }
       }
     }
     else if(strcmp("upnp:rootdevice", pkt.st) == 0) {
-      UPNPDeviceType *dev = &this->deviceTypes[0];
       #ifdef DEBUG_SSDP
       DEBUG_SSDP.println("---------------   ROOT   ---------------------");
       this->_printPacket(&pkt);
       #endif
-      if(pkt.type == MULTICAST) 
-        this->_addToSendQueue(IPAddress(SSDP_MULTICAST_ADDR), SSDP_PORT, dev, pkt.st, response_types_t::root, pkt.mx);
-      else 
-        this->_sendResponse(p.remoteIP(), p.remotePort(), dev, pkt.st, response_types_t::root);
+      this->_addToSendQueue(addr, port, &this->deviceTypes[0], pkt.st, response_types_t::root, wait);
     }
     else {
       UPNPDeviceType *dev = nullptr;
       bool useUUID = false;
       if(this->_startsWith("uuid:", pkt.st)) {
-        dev = this->findDeviceByUUID(pkt.st);
+        dev = this->findDeviceByUUID(pkt.st + 5);
         useUUID = true;
       }
       else if(this->_startsWith("urn:", pkt.st)) { dev = this->findDeviceByType(pkt.st); }
@@ -702,11 +710,7 @@ void SSDPClass::_processRequest(AsyncUDPPacket &p) {
         this->_printPacket(&pkt);
         DEBUG_SSDP.println("--------------   ACCEPT   --------------------");
         #endif
-        if(pkt.type == MULTICAST)
-          this->_addToSendQueue(IPAddress(SSDP_MULTICAST_ADDR), SSDP_PORT, dev, pkt.st, useUUID ? response_types_t::uuid : response_types_t::root, pkt.mx);
-        else {
-          this->_sendResponse(p.remoteIP(), p.remotePort(), dev, pkt.st, useUUID ? response_types_t::uuid : response_types_t::root);
-        }
+        this->_addToSendQueue(addr, port, dev, pkt.st, useUUID ? response_types_t::uuid : response_types_t::deviceType, wait);
       }
     }
   }
