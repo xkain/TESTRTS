@@ -2247,7 +2247,7 @@ class Somfy {
         if (isDry) add(tr('DEVICE_OUTPUT_MODE_DESC'), opt('selShadeOutputMode', shade.outputMode ?? 0));
         if (st.fpos) add(tr(isDry ? 'DEVICE_FLIP_STATE' : 'DEVICE_FLIP_POSITION'), yn(shade.flipPosition));
         if (st.sun) add(tr('DEVICE_SUN_SENSOR'), yn(shade.sunSensor));
-        add(tr('REPEAT_COMMANDS'), opt('selRepeatCommands', shade.repeats ?? 1));
+        add(tr('FRAME_REPEATS'), opt('selRepeatCommands', shade.repeats ?? 1));
         if (typeof window.__ledPin === 'number' && window.__ledPin >= 0) add(tr('LED_FEEDBACK'), yn(shade.ledFeedback));
         add(tr('SUBTAB_REMOTES'), `${(shade.linkedRemotes || []).length}/${this.maxLinkedRemotes || 15}`);
         add(tr('SUBTAB_SCHEDULES'), String((this.schedules || []).filter(sc => sc.targetType === 'shade' && sc.targetId === shade.shadeId).length));
@@ -4960,7 +4960,7 @@ class Somfy {
         const LB = { name: 'NAME', shadeType: 'DEVICE_TYPE', tiltType: 'DEVICE_TILT_TYPE', roomId: 'ROOM', proto: 'PROTOCOL', bitLength: 'BIT', remoteAddress: 'DEVICE_ID',
             gpioUp: 'DEVICE_GPIO_UP', gpioMy: 'DEVICE_GPIO_MY', gpioDown: 'DEVICE_GPIO_DOWN', gpioLLTrigger: 'DEVICE_LL_TRIGGER', sunSensor: 'DEVICE_SUN_SENSOR',
             flipCommands: 'DEVICE_FLIP_COMMANDS', flipPosition: 'DEVICE_FLIP_POSITION', simMy: 'DEVICE_FAVORITE_POSITION', outputMode: 'DEVICE_OUTPUT_MODE_DESC',
-            pulseTime: 'DEVICE_PULSE_TIME_DESC', stateVocab: 'DEVICE_STATE_VOCAB_DESC', repeats: 'REPEAT_COMMANDS', stepSize: 'DEVICE_STEP_SIZE_MIN', ledFeedback: 'LED_FEEDBACK', dashShow: 'DASH_SHOW' };
+            pulseTime: 'DEVICE_PULSE_TIME_DESC', stateVocab: 'DEVICE_STATE_VOCAB_DESC', repeats: 'FRAME_REPEATS', stepSize: 'DEVICE_STEP_SIZE_MIN', ledFeedback: 'LED_FEEDBACK', dashShow: 'DASH_SHOW' };
         const { now, diffs } = this._dirtyDiffs(page, LB, this._shdLoaded);
         const times = this.changedShadeTimes();
         times.forEach(({ el }) => {
@@ -5429,7 +5429,7 @@ class Somfy {
     updateGroupDirty() {
         const page = get('somfyGroup');
         if (!this._grpSaveBar || !this._grpLoaded || page.style.display === 'none') return;
-        const LB = { name: 'NAME', roomId: 'ROOM', proto: 'PROTOCOL', bitLength: 'BIT', remoteAddress: 'GROUP_ID', flipCommands: 'DEVICE_FLIP_COMMANDS', repeats: 'REPEAT_COMMANDS', ledFeedback: 'LED_FEEDBACK', dashShow: 'DASH_SHOW' };
+        const LB = { name: 'NAME', roomId: 'ROOM', proto: 'PROTOCOL', bitLength: 'BIT', remoteAddress: 'GROUP_ID', flipCommands: 'DEVICE_FLIP_COMMANDS', repeats: 'FRAME_REPEATS', ledFeedback: 'LED_FEEDBACK', dashShow: 'DASH_SHOW' };
         this._dirtyBar(this._grpSaveBar, this._dirtyDiffs(page, LB, this._grpLoaded, (el) => el.closest('.ledFeedbackRow')?.style.display === 'none').diffs);
         this.renderGroupHero();
     }

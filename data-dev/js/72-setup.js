@@ -1515,7 +1515,7 @@ class ShadeSetup {
             ${(() => {
                 // Device: the exact count (1 to 20) rather than Normal/Reinforced.
                 const opts = Array.from({ length: 20 }, (_, i) => i + 1).map(v => `<option value="${v}"${s.rep === v ? ' selected' : ''}>${tr(`OPT_${v}TIME`)}</option>`).join('');
-                const sel = `<select class="${wiz ? 'gen-input' : 'inputAndSelect'}" aria-label="${escAttr(tr('REPEAT_COMMANDS'))}" onchange="shadeSetup.setRep(parseInt(this.value, 10))">${opts}</select>`;
+                const sel = `<select class="${wiz ? 'gen-input' : 'inputAndSelect'}" aria-label="${escAttr(tr('FRAME_REPEATS'))}" onchange="shadeSetup.setRep(parseInt(this.value, 10))">${opts}</select>`;
                 return wiz ? `<div class="gen-input-box">${sel}</div>` : sel;
             })()}</div>`;
         if (this.hasLed()) h += `<div class="setup-optq"><div class="setup-q2">${tr({ 'BOX-WIFI': 'SETUP_LED_Q_BOX_WIFI', 'BOX-ETH': 'SETUP_LED_Q_BOX_ETH' }[window.__hardwareProfile] || 'SETUP_LED_Q')}</div>
