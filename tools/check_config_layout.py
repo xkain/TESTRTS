@@ -39,7 +39,7 @@ import re
 import sys
 
 SOURCE = os.path.join("src", "ConfigFile.cpp")
-HEADERS = [os.path.join("src", "somfy", "Somfy.h"), os.path.join("src", "Schedule.h")]
+HEADERS = [os.path.join("src", "somfy", "Somfy.h"), os.path.join("src", "Schedule.h"), os.path.join("src", "Scene.h")]
 
 # Width written by each primitive, separator included (see ConfigFile::writeXxx).
 FIXED = {"UInt8": 4, "Int8": 5, "Int16": 7, "UInt16": 6, "UInt32": 11, "Bool": 6}
@@ -52,6 +52,7 @@ RECORDS = [
     ("ROOM_REC_SIZE", "writeRoomRecord", "readRoomRecord", "SHADE_HDR_VER"),
     ("GROUP_REC_SIZE", "writeGroupRecord", "readGroupRecord", "SHADE_HDR_VER"),
     ("SCHEDULE_REC_SIZE", "writeScheduleRecord", "readScheduleRecord", "SCHEDULE_HDR_VER"),
+    ("SCENE_REC_SIZE", "writeSceneRecord", "readSceneRecord", "SCENE_HDR_VER"),
 ]
 
 

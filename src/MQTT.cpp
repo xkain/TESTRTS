@@ -16,6 +16,7 @@
 #include "somfy/Somfy.h"
 #include "somfy/RadioJobs.h"
 #include "Schedule.h"
+#include "Scene.h"
 #include "NetManager.h"
 #include "Utils.h"
 
@@ -54,6 +55,7 @@ extern ConfigSettings settings;
 extern SomfyShadeController somfy;
 extern NetManager net;
 extern ScheduleController schedule;
+extern SceneController scenes;
 extern rebootDelay_t rebootDelay;
 
 // Guards mqttClient / g_content / the static buffer of makeTopic(): web handlers call
@@ -188,6 +190,15 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
       else if(strcmp(command, "windy") == 0) radioJobs.groupSensor(group->getGroupId(), constrain(val, 0, 1), -1, group->repeats);
     }
   }
+  else if(strcmp(entityType, "scenes") == 0) {
+    uint8_t id = (uint8_t)atoi(entityId);
+    if(strcmp(command, "apply") == 0 && val > 0) {
+      scenes.lock();
+      bool found = scenes.getSceneById(id) != nullptr;
+      scenes.unlock();
+      if(found) radioJobs.sceneApply(id);
+    }
+  }
   else if(strcmp(entityType, "home") == 0) {
     if(strcmp(command, "direction") == 0) {
       uint8_t roomId = (uint8_t)atoi(entityId);
@@ -313,6 +324,7 @@ bool MQTTClass::finishConnect() {
     this->lastUptimePub = millis();
     somfy.publish();
     schedule.markMqttResync();
+    scenes.markMqttResync();
 
     this->subscribe("shades/+/target/set");
     this->subscribe("shades/+/tiltTarget/set");
@@ -330,6 +342,7 @@ bool MQTTClass::finishConnect() {
     this->subscribe("groups/+/sunny/set");
     this->subscribe("groups/+/windy/set");
     this->subscribe("schedules/+/enabled/set");
+    this->subscribe("scenes/+/apply/set");
     this->subscribe("home/+/direction/set");
 
     mqttClient.setCallback(MQTTClass::receive);
@@ -386,6 +399,7 @@ bool MQTTClass::disconnect() {
     this->unsubscribe("groups/+/sunny/set");
     this->unsubscribe("groups/+/windy/set");
     this->unsubscribe("schedules/+/enabled/set");
+    this->unsubscribe("scenes/+/apply/set");
     this->unsubscribe("home/+/direction/set");
     mqttClient.disconnect();
   }

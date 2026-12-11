@@ -441,6 +441,7 @@ JS_CHUNKS = (
     "75-cover-ctl.js",    # coverCtl (interactive drawing of the device sheet)
     "76-remotes.js",      # remotePacks (virtual remote shells)
     "77-habitation.js",   # habitation (rooms, groups and devices page)
+    "78-scenes.js",       # scene methods added to Somfy.prototype (list page, record, launch)
     "90-mqtt.js",         # class MQTT
     "95-firmware.js",     # class Firmware
 )

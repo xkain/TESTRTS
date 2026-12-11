@@ -19,6 +19,7 @@
 #include "FwInfo.h"
 #include "Recovery.h"
 #include "Schedule.h"
+#include "Scene.h"
 #include "StatusLed.h"
 #include "DiagConn.h"
 #include "SysDiag.h"
@@ -31,6 +32,7 @@ rebootDelay_t rebootDelay;
 SomfyShadeController somfy;
 MQTTClass mqtt;
 ScheduleController schedule;
+SceneController scenes;
 
 uint32_t oldheap = 0;
 
@@ -76,6 +78,7 @@ void setup() {
   net.setup();
   somfy.begin();
   schedule.begin();
+  scenes.begin();
   // After somfy.begin(): the LED pin is refused if the radio or a device relay already uses it,
   // which requires their configuration to be loaded.
   statusLed.begin();
@@ -120,6 +123,7 @@ static void rebootNow() {
     // Commits are deferred on loopTask: flush what is still pending before restarting.
     if(somfy.isDirty) somfy.commit();
     schedule.commit();
+    scenes.commit();
     net.end();
   }
   ESP.restart();
@@ -164,6 +168,7 @@ void loop() {
   // Independent of network connectivity: depends only on the local clock (synced by NTP, then
   // kept by the RTC between syncs).
   schedule.loop();
+  scenes.loop();
 
   if (millis() - timing > 100) {
     DBG_PRINTF("Timing Schedule: %ldms\n", millis() - timing);

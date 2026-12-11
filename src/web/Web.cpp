@@ -28,6 +28,7 @@
 #include "WebNetwork.h"
 #include "WebSystem.h"
 #include "WebShadesRest.h"
+#include "WebScenes.h"
 #include "WebRadioCommands.h"
 
 extern ConfigSettings settings;
@@ -420,6 +421,9 @@ void Web::begin() {
   apiServer.on("/shade", AsyncHttp::GET, WebShadesRest::handleShade);
   apiServer.on("/group", AsyncHttp::GET, WebShadesRest::handleGroup);
   apiServer.on("/schedule", AsyncHttp::GET, WebShadesRest::handleSchedule);
+  apiServer.on("/scenes", AsyncHttp::ANY, WebScenes::handleGetScenes);
+  apiServer.on("/scene", AsyncHttp::GET, WebScenes::handleScene);
+  apiServer.on("/applyScene", AsyncHttp::ANY, WebScenes::handleApplyScene, nullptr, asyncBodyHandler);
   // /saveSchedule on the API port too: REST clients such as the Home Assistant integration only
   // talk to port 8081.
   apiServer.on("/saveSchedule", AsyncHttp::ANY, WebShadesRest::handleSaveSchedule, nullptr, asyncBodyHandler);
@@ -436,6 +440,7 @@ void Web::begin() {
   WebSystem::registerRoutes(server);
   server.onNotFound([](AsyncWebServerRequest *request) { webServer.handleNotFound(request); });
   WebShadesRest::registerRoutes(server);
+  WebScenes::registerRoutes(server);
   WebRadioCommands::registerRoutes(server);
   WebNetwork::registerRoutes(server);
 }

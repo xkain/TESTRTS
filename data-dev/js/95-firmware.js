@@ -247,7 +247,7 @@ class Firmware {
         const w = get('divUploadFile'), body = w && w.querySelector('#rstBody');
         if (!body) return;
         const h = escHtml;
-        const f = { shade: [], group: [], room: [], schedule: [], repeater: [], listener: [] };
+        const f = { shade: [], group: [], room: [], schedule: [], repeater: [], listener: [], scene: [] };
         const old = txt[0] !== '{';
         if (!old) txt.split('\n').forEach(l => {
             try { const x = JSON.parse(l); if (Array.isArray(f[x.rec])) f[x.rec].push(x); else f[x.rec] = x; } catch (e) { }
@@ -264,8 +264,8 @@ class Firmware {
         const chipName = c => fam(c) ? `ESP32-${fam(c).toUpperCase()}` : 'ESP32';
         const d = !old && new Date(meta.created), date = d && d.getFullYear() > 2020 ? d.toLocaleDateString() : '';
         const cur = [(somfy.shades || []).length, (somfy.groups || []).length, _rooms.filter(r => r.roomId).length,
-            (somfy.schedules || []).length, (somfy.repeaters || []).length, (somfy.listeners || []).length];
-        const fil = [f.shade.length, f.group.length, f.room.length, f.schedule.length, f.repeater.length, f.listener.length];
+            (somfy.schedules || []).length, (somfy.repeaters || []).length, (somfy.listeners || []).length, (somfy.scenes || []).length];
+        const fil = [f.shade.length, f.group.length, f.room.length, f.schedule.length, f.repeater.length, f.listener.length, f.scene.length];
         const diff = i => tr('RESTORE_DIFF').replace('%1', fil[i]).replace('%2', cur[i]);
         const emptied = i => !fil[i] && cur[i] && [tr('RESTORE_EMPTIED').replace('%s', cur[i]), 'is-warn'];
         const wipes = !old && !fil[0] && !fil[1] && !fil[2] && (cur[0] || cur[1] || cur[2]);
@@ -281,6 +281,11 @@ class Firmware {
                 !old && diff(3),
                 !old && lost.length && [tr('RESTORE_SCHED_LOST').replace('%s', lost.join(', ')), 'is-warn'],
                 [tr('RESTORE_SCHED_DEP'), 'rst-dep-note']]],
+            ['', 'SUBTAB_SCENES', [
+                !old && diff(6),
+                !old && emptied(6),
+                old && cur[6] && [tr('RESTORE_SCENES_OLD').replace('%s', cur[6]), 'is-warn'],
+                [tr('RESTORE_SCENES_DEP'), 'rst-dep-note']]],
             ['repeaters', 'RESTORE_REPEATERS', [!old && diff(4), !old && emptied(4)]],
             ['listeners', 'RESTORE_LISTENERS', [!old && diff(5), !old && emptied(5)]],
             ['settings', 'RESTORE_SYSTEM_SETTINGS', [!old && tr('RESTORE_SYSTEM_SUM').replace('%s', `<em>${h(s.hostname)}</em>`)]],
@@ -321,7 +326,7 @@ class Firmware {
     // Schedules have no option of their own in the firmware (they follow opts.shades): their Yes/No mirrors it.
     syncRestore(w) {
         const ins = [...w.querySelectorAll('#jsUniRestore input[data-bind]')], n = ins.filter(c => c.checked).length;
-        w.querySelector('.rst-dep input').checked = ins[0].checked;
+        w.querySelectorAll('.rst-dep input').forEach(c => { c.checked = ins[0].checked; });
         w.querySelector('#restoreCount').textContent = tr('RESTORE_COUNT').replace('%1', n).replace('%2', ins.length);
         const btn = w.querySelector('#btnUploadFile');
         btn.disabled = !n;

@@ -177,6 +177,7 @@
     --cat-groupe: #6d28d9;
     --cat-piece: #0f766e;
     --cat-planning: #c2410c;
+    --cat-scene: #be185d;
 }
 :root[data-theme="light"] {
     /* Contrast targets: tile/page and control/tile >= 1.25, field border >= 3:1. */
@@ -1567,10 +1568,12 @@ button:where(.btn):disabled:active {
 :is(.hero, .hero-skin, .hero-media, .genmod-side, .home-step-card)[data-obj="equipement"] { --hc: var(--cat-equipement); }
 :is(.hero, .hero-skin, .hero-media, .genmod-side)[data-obj="groupe"] { --hc: var(--cat-groupe); }
 :is(.hero, .hero-skin, .hero-media, .genmod-side, .home-step-card)[data-obj="planning"] { --hc: var(--cat-planning); }
+:is(.hero, .hero-skin, .hero-media, .genmod-side)[data-obj="scene"] { --hc: var(--cat-scene); }
 :is(.hero, .hero-skin)[data-obj="equipement"] { --g: #1a5fb4; }
 :is(.hero, .hero-skin)[data-obj="groupe"] { --g: #654bad; }
 :is(.hero, .hero-skin)[data-obj="piece"] { --g: #08736b; }
 :is(.hero, .hero-skin)[data-obj="planning"] { --g: #8e3b1f; }
+:is(.hero, .hero-skin)[data-obj="scene"] { --g: #8f1d4f; }
 :is(.hero, .hero-skin)[data-sys], .hero-skin[data-obj="fw"], .hero[data-obj="habitation"] { --g: #2f343c; }
 
 .hero-media {

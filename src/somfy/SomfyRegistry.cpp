@@ -11,6 +11,7 @@
 #include "ConfigFile.h"
 #include "FwInfo.h"
 #include "Schedule.h"
+#include "Scene.h"
 #include "RadioJobs.h"
 
 // Controller lifecycle and CRUD: config file load/save (begin/commit/writeBackup), creation and
@@ -21,6 +22,7 @@
 extern SomfyShadeController somfy;
 extern ConfigSettings settings;
 extern ScheduleController schedule;
+extern SceneController scenes;
 extern rebootDelay_t rebootDelay;
 
 SomfyShadeController::SomfyShadeController() {
@@ -588,6 +590,7 @@ bool SomfyShadeController::deleteShade(uint8_t shadeId) {
     }
   }
   if(schedule.deleteSchedulesForTarget(schedule_target_t::SHADE, shadeId) > 0) schedule.commit();
+  if(scenes.removeShade(shadeId) > 0) scenes.commit();
   settings.clearDashHide(false, shadeId);
   this->commit();
   return true;
@@ -607,6 +610,7 @@ bool SomfyShadeController::deleteRoom(uint8_t roomId) {
           groups[j].emitState();
         }
       }
+      scenes.clearRoom(roomId);
       // ORDER MATTERS: SomfyRoom::emitState() ends with this->publish(), so unpublish() must come
       // AFTER it or "roomRemoved" would republish the topics just cleared. Same order as deleteShade()
       // and deleteGroup().

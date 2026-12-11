@@ -5,13 +5,14 @@
 #define SOMFY_RADIO_JOBS_H
 #include <Arduino.h>
 #include "SomfyRadioCodec.h"
+#include "Scene.h"
 
 #define RADIO_JOBS_MAX 32
 #define RADIO_REPEAT_DEFAULT 255
 
 enum class radio_job_t : uint8_t {
   ShadeCmd, ShadeTarget, ShadeTilt, ShadeTiltTarget, ShadeSensor, ShadeHalt, RawFrame,
-  GroupCmd, GroupTarget, GroupTiltOnly, GroupSensor
+  GroupCmd, GroupTarget, GroupTiltOnly, GroupSensor, SceneApply
 };
 
 struct radio_job {
@@ -44,6 +45,7 @@ class RadioJobQueue {
     bool groupTiltOnly(uint8_t id, float tilt);
     bool groupSensor(uint8_t id, int8_t windy, int8_t sunny, uint8_t repeat);
     uint8_t homeCommand(somfy_commands cmd, uint8_t roomId);
+    bool sceneApply(uint8_t id);
     bool rawFrame(uint32_t address, somfy_commands cmd, uint16_t rcode, uint8_t encKey, uint8_t repeat);
     void loop();
     uint8_t pending();
@@ -56,6 +58,7 @@ class RadioJobQueue {
     uint32_t droppedCount = 0;
     uint32_t rxWaitSince = 0;
     uint16_t nextSeq = 1;
+    scene_step_t sceneStep;
     portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
     bool push(const radio_job &job);
     void insertAt(uint8_t at, const radio_job &job);
@@ -63,6 +66,7 @@ class RadioJobQueue {
     int8_t indexOf(uint16_t seq);
     uint32_t nextAddress(radio_job &job, uint8_t &member);
     void run(radio_job &job, uint8_t member);
+    void emitSceneProgress(uint8_t id, uint8_t step, bool done);
 };
 
 extern RadioJobQueue radioJobs;

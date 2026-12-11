@@ -134,7 +134,7 @@ connecte après coup lit immédiatement le dernier état, sans attendre un proch
 | Sujet | Contenu |
 |---|---|
 | `scheduleId`, `name`, `enabled` | Identité et état d'activation |
-| `targetType` | `shade` ou `group` |
+| `targetType` | `shade`, `group` ou `scene` |
 | `targetId`, `targetPos`, `targetTilt` | Cible et position visée |
 | `dayMask` | Masque de jours (voir [Anatomie du fichier de sauvegarde](../../appareil/systeme/anatomie-sauvegarde.md#bloc-plannings)) |
 | `timeRef` | `clock`, `sunrise` ou `sunset` |
@@ -143,6 +143,18 @@ connecte après coup lit immédiatement le dernier état, sans attendre un proch
 | `retries` | Tentatives de relance configurées |
 | `nextTime` | Heure effective du prochain déclenchement (`HH:MM`) — absent si elle n'est pas calculable (ex. lever/coucher du soleil sans [position géographique](../../appareil/preferences/index.md#position) configurée) |
 | `lastRun` | Horodatage ISO 8601 du dernier déclenchement effectif |
+
+### Scènes (`[racine]/scenes/[sceneId]/…`) { #scenes }
+
+| Sujet | Contenu |
+|---|---|
+| `[racine]/scenes` | La liste des numéros de scènes existantes, par exemple `[1,2]` |
+| `sceneId`, `name` | Identité |
+| `roomId` | Pièce de rangement, `0` pour **Toute la maison** |
+| `steps` | Nombre d'équipements de la scène |
+
+Ces sujets sont publiés avec l'indicateur « retain » et retirés quand la scène est supprimée. Les
+consignes de chaque équipement ne sont pas publiées.
 
 ## Sujets d'abonnement (pilotage)
 
@@ -184,6 +196,12 @@ ignoré plutôt que mal interprété.
 |---|---|---|
 | `enabled/set` | `0`, `1` | Désactive/active le planning à distance, sans passer par l'interface |
 
+### Scènes (`[racine]/scenes/[sceneId]/apply/set`)
+
+| Sujet | Valeur | Effet |
+|---|---|---|
+| `apply/set` | `1` | Lance la scène, comme son bouton `Appliquer` (voir [Scènes](../../habitation/scenes.md#principe)). `0` et les scènes inexistantes sont ignorés |
+
 ## Exemples de commandes
 
 En reprenant l'exemple ci-dessus (sujet racine `espsomfy-a1b2c3`, équipement n°4 « Volet
@@ -209,6 +227,9 @@ mosquitto_pub -h 192.168.1.10 -t 'espsomfy-a1b2c3/groups/1/target/set' -m '100'
 # Désactiver le planning n°2 sans toucher à l'interface
 mosquitto_pub -h 192.168.1.10 -t 'espsomfy-a1b2c3/schedules/2/enabled/set' -m '0'
 
+# Lancer la scène n°1
+mosquitto_pub -h 192.168.1.10 -t 'espsomfy-a1b2c3/scenes/1/apply/set' -m '1'
+
 # Simuler du vent sur le Volet Salon (le rétracte s'il est équipé du capteur Eolis)
 mosquitto_pub -h 192.168.1.10 -t 'espsomfy-a1b2c3/shades/4/windy/set' -m '1'
 ```
@@ -226,8 +247,9 @@ Si **Publier découverte** est activée, l'appareil publie automatiquement des f
 configuration reconnues par les plateformes domotiques compatibles (dont Home Assistant,
 sous le sujet choisi en **Sujet de découverte**) : chaque équipement apparaît comme un volet
 roulant (`cover`) ou un interrupteur (`switch`) selon son type, chaque télécommande liée comme
-un capteur, et chaque planning comme un interrupteur d'activation accompagné de deux capteurs
-(prochain déclenchement, dernier déclenchement).
+un capteur, chaque planning comme un interrupteur d'activation accompagné de deux capteurs
+(prochain déclenchement, dernier déclenchement), et chaque scène comme une scène (`scene`) à
+lancer, sous `[sujet de découverte]/scene/[serverId]/scene[sceneId]/config`.
 
 !!! tip "Astuce"
 

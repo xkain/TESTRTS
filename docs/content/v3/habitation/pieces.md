@@ -71,7 +71,8 @@ crée la pièce et la sélectionne.
 
 Par `Supprimer la pièce`, dans le menu ⋮ de la pièce sur la page Habitation, ou par le bouton
 `Supprimer` de sa fenêtre. La confirmation le rappelle : *Les équipements et groupes qu'elle
-contient se retrouvent sans pièce.* Rien d'autre n'est supprimé.
+contient se retrouvent sans pièce.* Rien d'autre n'est supprimé. Une [scène](scenes.md) rangée dans
+cette pièce passe dans **Toute la maison**.
 
 ## Pages liées
 

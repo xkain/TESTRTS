@@ -106,6 +106,9 @@ async function initSockets() {
                         case 'listenerEvent':
                             somfy.procListenerEvent(msg);
                             break;
+                        case 'sceneProgress':
+                            somfy.procSceneProgress(msg);
+                            break;
                     }
                 } catch (err) {
                     logger.error('Error processing socket event', eventName, err);
@@ -581,6 +584,7 @@ const ROUTE_LEAF_PARENT = {
     divSomfyMotors: 'divSomfySettings',
     divSomfyGroups: 'divSomfySettings',
     divSomfySchedules: 'divSomfySettings',
+    divSomfyScenes: 'divSomfySettings',
     divTransceiverSettings: 'divRadioSettings',
     divListener: 'divIntegrationSettings',
 };
@@ -597,6 +601,7 @@ const ROUTE_SLUGS = {
     divSomfyGroups: 'groups',
     divListener: 'listeners',
     divSomfySchedules: 'schedules',
+    divSomfyScenes: 'scenes',
     divTransceiverSettings: 'radio',
     divSettingsPnl: 'settings',
 };
@@ -623,6 +628,14 @@ const ROUTE_EDITORS = {
         label: (editorId) => {
             if (editorId === 'new') return tr('SCHEDULE_CREATE_TITLE');
             return somfy.scheduleGroupLabel(somfy.getScheduleGroup(editorId));
+        },
+    },
+    divSomfyScenes: {
+        open: (editorId, opts) => somfy._openEditScene(editorId === 'new' ? undefined : editorId, opts),
+        label: (editorId) => {
+            if (editorId === 'new') return tr('SCENE_ADD');
+            const scene = (somfy.scenes || []).find(x => x.id === editorId);
+            return scene ? scene.name : '';
         },
     },
 };
@@ -791,6 +804,7 @@ const mobileNav = {
             ['shade', 'svg-indicShutter', 'SUBTAB_DEVICES', 'BT_ADD_DEVICE', 'divSomfyMotors'],
             ['group', 'svg-group', 'SUBTAB_GROUPS', 'BT_ADD_GROUP', 'divSomfyGroups'],
             ['room', 'svg-navRoom', 'SUBTAB_ROOMS', 'BT_ADD_ROOM', 'divSomfyRooms'],
+            ['scene', 'svg-scene', 'SUBTAB_SCENES', 'SCENE_ADD', 'divSomfyScenes'],
             ['schedule', 'svg-navSchedule', 'SUBTAB_SCHEDULES', 'SCHEDULE_ADD', 'divSomfySchedules'],
         ];
         const tile = ([kind, icon, title, addKey, page]) => {
@@ -810,7 +824,7 @@ const mobileNav = {
             if (!add && !page) return;
             requestCloseOverlay(div);
             if (page) return activateGrpid(page.getAttribute('data-page'));
-            ({ shade: () => shadeSetup.open(), group: () => groupSetup.open(), room: () => somfy.openEditRoom(), schedule: () => somfy.openEditScheduleGroup() })[add.getAttribute('data-add')]();
+            ({ shade: () => shadeSetup.open(), group: () => groupSetup.open(), room: () => somfy.openEditRoom(), scene: () => somfy.openEditScene(), schedule: () => somfy.openEditScheduleGroup() })[add.getAttribute('data-add')]();
         });
         shOverlay(div);
     },
@@ -827,6 +841,7 @@ const DOC_PAGES = {
     divSomfyGroups: 'habitation/groupes/fiche-du-groupe/',
     divSomfyRooms: 'habitation/',
     divSomfySchedules: 'habitation/plannings/',
+    divSomfyScenes: 'habitation/scenes/',
     divHomeAssistant: 'domotique/home-assistant/',
     divMQTT: 'domotique/mqtt/',
     divListener: 'domotique/declencheurs/',
@@ -945,6 +960,7 @@ function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '', rep
         general.setSecurityConfig({ type: 0, username: '', password: '', pin: '', permissions: 0 });
         somfy.showEditShade(false);
         somfy.showEditGroup(false);
+        somfy.showEditScene(false);
 
         document.querySelectorAll('.nav-item[data-grpid], .nav-dash[data-grpid]').forEach(i => i.classList.toggle('active', i.getAttribute('data-grpid') === 'divHomePnl'));
         document.querySelectorAll('.nav-section[data-section]').forEach(s => s.classList.remove('active'));
@@ -976,6 +992,7 @@ function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '', rep
         if (typeof somfy !== 'undefined') {
             somfy.showEditShade(false);
             somfy.showEditGroup(false);
+            somfy.showEditScene(false);
         }
         if (topId === 'divNetworkSettings' && typeof wifi !== 'undefined') wifi.loadNetwork();
 

@@ -483,7 +483,8 @@ class General {
                 dashCompact: (parseInt(settings.dashCompact, 10) || 0) & 3,
                 dashLayout: (parseInt(settings.dashLayout, 10) || 0) & 1,
                 dashMobile: (parseInt(settings.dashLayout, 10) || 0) >> 1 & 1,
-                dashSky: (parseInt(settings.dashLayout, 10) || 0) >> 2 & 1
+                dashSky: (parseInt(settings.dashLayout, 10) || 0) >> 2 & 1,
+                dashScenes: (parseInt(settings.dashLayout, 10) || 0) >> 3 & 1
             };
             this.applyDashboardPrefs(this._dashboardPrefs);
             this._homeName = (settings.homeName || '').trim();
@@ -698,6 +699,7 @@ class General {
             const wasCompact = homePnl.classList.contains('dash-compact-shades');
             homePnl.classList.toggle('dash-compact-shades', !!(p.dashCompact & 2));
             if (wasCompact !== !!(p.dashCompact & 2) && typeof somfy !== 'undefined' && somfy.shades) somfy.setShadesList(somfy.shades);
+            if (typeof somfy !== 'undefined' && typeof somfy.placeDashScenes === 'function') somfy.placeDashScenes();
         }
         clearInterval(this._skyTimer);
         if (p.dashSky) this._skyTimer = setInterval(() => this.applySky(), 60000);
@@ -716,7 +718,7 @@ class General {
         else document.documentElement.removeAttribute('data-sky');
     }
     _dashPrefs() {
-        return this._dashboardPrefs || { headerMobileDisplay: 0, reverseDashboardColumns: false, showRadioActivity: false, showMovementIndicator: true, dashCompact: 0, dashLayout: 0, dashMobile: 0, dashSky: 1 };
+        return this._dashboardPrefs || { headerMobileDisplay: 0, reverseDashboardColumns: false, showRadioActivity: false, showMovementIndicator: true, dashCompact: 0, dashLayout: 0, dashMobile: 0, dashSky: 1, dashScenes: 0 };
     }
     _dashChoice(name, opts, val) {
         return `<span class="dp-lay">${opts.map(([v, k]) => `<label><input type="radio" name="${name}" value="${v}"${v === val ? ' checked' : ''}><svg viewBox="0 0 56 38" aria-hidden="true"></svg><span>${tr(k)}</span></label>`).join('')}</span>`;
@@ -742,6 +744,12 @@ class General {
         const gy = rev ? 28 : 2, ty = rev ? 2 : 13;
         return r(2, gy, 52, 8, 1) + [[2, 0], [30, 0], [2, 12], [30, 12]].map(([x, y]) => r(x, ty + y, 24, 10)).join('');
     }
+    _dashScnIco(groups) {
+        const r = (x, y, w, h, k) => `<rect${k ? ` class="${k}"` : ''} x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/>`;
+        return groups
+            ? [2, 8, 14, 20, 26].map(y => r(2, y, 12, 4)).join('') + r(18, 2, 36, 5, 's') + r(18, 10, 36, 7, 'g') + [[18, 20], [37, 20], [18, 29], [37, 29]].map(([x, y]) => r(x, y, 17, 7)).join('')
+            : r(2, 2, 12, 5, 's') + r(2, 9, 12, 5, 's') + [17, 23, 29].map(y => r(2, y, 12, 4)).join('') + r(18, 2, 36, 8, 'g') + [[18, 13], [37, 13], [18, 26], [37, 26]].map(([x, y]) => r(x, y, 17, 10)).join('');
+    }
     dashPrefsBody(flat) {
         const p = this._dashPrefs();
         const bool = (id, on) => `<span class="gen-seg gen-seg-bool"><input id="${id}" type="checkbox"${on ? ' checked' : ''}>
@@ -760,6 +768,7 @@ class General {
             ${row('DASHB_PREFS_MOBILE', 'DASHB_PREFS_MOBILE_DESC', this._dashChoice('dashMobile', [['0', 'DASHB_PREFS_MOBILE_TABS'], ['1', 'DASHB_PREFS_LAYOUT_STACK']], String(p.dashMobile || 0)))}
             ${row('DASHB_PREFS_FIRST', p.dashLayout ? 'DASHB_PREFS_FIRST_DESC_SIDE' : 'DASHB_PREFS_FIRST_DESC_STACK', this._dashChoice('dashFirst', [['groups', 'SUBTAB_GROUPS'], ['devices', 'SUBTAB_DEVICES']], p.reverseDashboardColumns ? 'devices' : 'groups'))}
             ${row('DASH_ORDER_BY_ROOM', flat ? 'DASH_ORDER_BY_ROOM_OFF' : 'DASH_ORDER_BY_ROOM_ON', bool('cbDordRooms', !flat))}
+            ${row('DASHB_PREFS_SCENES', 'DASHB_PREFS_SCENES_DESC', this._dashChoice('dashScenes', [['0', 'DASHB_PREFS_SCENES_ROOMS'], ['1', 'DASHB_PREFS_SCENES_GROUPS']], String(p.dashScenes || 0)))}
             <h3 class="dp-sec">${tr('DASHB_PREFS_SECTION_HEADER')}</h3>
             ${row('DASHB_PREFS_RADIO_ACTIVITY', 'DASHB_PREFS_RADIO_ACTIVITY_DESC', bool('cbShowRadioActivity', p.showRadioActivity))}`;
     }
@@ -774,7 +783,7 @@ class General {
         const side = div.querySelector('input[name="dashLayout"]:checked')?.value === '1';
         const rev = div.querySelector('input[name="dashFirst"]:checked')?.value === 'devices';
         div.querySelectorAll('.dp-lay input').forEach(i => {
-            i.nextElementSibling.innerHTML = i.name === 'dashLayout' ? this._dashIco(i.value === '1', rev) : i.name === 'dashMobile' ? this._dashMobIco(i.value === '1', rev) : this._dashIco(side, i.value === 'devices');
+            i.nextElementSibling.innerHTML = i.name === 'dashLayout' ? this._dashIco(i.value === '1', rev) : i.name === 'dashMobile' ? this._dashMobIco(i.value === '1', rev) : i.name === 'dashScenes' ? this._dashScnIco(i.value === '1') : this._dashIco(side, i.value === 'devices');
         });
         div.querySelector('input[name="dashFirst"]').closest('.gen-row').querySelector('.gen-row-text > span').textContent = tr(side ? 'DASHB_PREFS_FIRST_DESC_SIDE' : 'DASHB_PREFS_FIRST_DESC_STACK');
         prev.classList.toggle('is-stack', !side);
@@ -788,7 +797,7 @@ class General {
             // No longer edited in the UI: send the stored value back unchanged.
             headerMobileDisplay: this._dashPrefs().headerMobileDisplay,
             reverseDashboardColumns: div.querySelector('input[name="dashFirst"]:checked')?.value === 'devices',
-            dashLayout: (parseInt(div.querySelector('input[name="dashLayout"]:checked')?.value, 10) || 0) | (div.querySelector('input[name="dashMobile"]:checked')?.value === '1' ? 2 : 0) | (div.querySelector('#cbDashSky').checked ? 4 : 0),
+            dashLayout: (parseInt(div.querySelector('input[name="dashLayout"]:checked')?.value, 10) || 0) | (div.querySelector('input[name="dashMobile"]:checked')?.value === '1' ? 2 : 0) | (div.querySelector('#cbDashSky').checked ? 4 : 0) | (div.querySelector('input[name="dashScenes"]:checked')?.value === '1' ? 8 : 0),
             showRadioActivity: div.querySelector('#cbShowRadioActivity').checked,
             showMovementIndicator: div.querySelector('#cbShowMovementIndicator').checked,
             dashCompact: parseInt(div.querySelector('#selDashCompact').value, 10) || 0,
@@ -796,7 +805,7 @@ class General {
         };
     }
     dashPrefsSaved(payload) {
-        this._dashboardPrefs = Object.assign({}, payload, { dashLayout: payload.dashLayout & 1, dashMobile: payload.dashLayout >> 1 & 1, dashSky: payload.dashLayout >> 2 & 1 });
+        this._dashboardPrefs = Object.assign({}, payload, { dashLayout: payload.dashLayout & 1, dashMobile: payload.dashLayout >> 1 & 1, dashSky: payload.dashLayout >> 2 & 1, dashScenes: payload.dashLayout >> 3 & 1 });
         this.applyDashboardPrefs(this._dashboardPrefs);
         this._homeName = payload.homeName;
         if (typeof somfy !== 'undefined') somfy.applyHomeName();

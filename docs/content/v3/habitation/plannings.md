@@ -1,8 +1,8 @@
 # Plannings
 
 Les plannings sont les commandes que l'appareil envoie seul, à heure fixe ou au lever et au
-coucher du soleil, les jours de la semaine que vous choisissez. Chacun pilote un équipement ou un
-groupe. La page se lit en un bandeau, une liste de tuiles et deux fenêtres : la
+coucher du soleil, les jours de la semaine que vous choisissez. Chacun pilote un équipement, un
+groupe ou une [scène](scenes.md). La page se lit en un bandeau, une liste de tuiles et deux fenêtres : la
 **programmation** et l'**horaire**.
 
 ![Page Plannings](v3/img/plannings-page){ .on-glb }
@@ -26,7 +26,7 @@ les jours d'une programmation sont donc recopiés sur chacun de ses horaires à 
     plus qu'une : l'interface le signale avant d'enregistrer (voir
     [Enregistrer](#enregistrer)).
 
-**30 horaires** au plus, tous équipements et groupes confondus.
+**30 horaires** au plus, toutes cibles confondues.
 
 ## Le bandeau
 
@@ -110,7 +110,7 @@ Un clic sur la tuile ouvre la [fenêtre de programmation](#programmation).
 
 | Zone | Contenu |
 |---|---|
-| **Icône** | celle du type de l'équipement visé, ou l'icône des groupes |
+| **Icône** | celle du type de l'équipement visé, l'icône des groupes ou celle des scènes |
 | **Menu ⋮** (**Options**) | `Pause` (ou `Reprendre`) et `Supprimer` |
 | **Titre** | le nom de la programmation, ou à défaut l'heure de son premier horaire ; badge **Désactivée** si aucun de ses horaires n'est actif |
 | **Horaires** | une ligne par horaire, dans l'ordre de la journée. Au-delà de deux horaires, seul le premier est montré, suivi de *+n autres horaires* |
@@ -118,10 +118,10 @@ Un clic sur la tuile ouvre la [fenêtre de programmation](#programmation).
 
 Chaque ligne d'horaire montre :
 
-- une icône d'action (flèche haute, flèche basse, cible, **My** ou lames) ;
+- une icône d'action (flèche haute, flèche basse, cible, **My**, lames, ou l'icône des scènes) ;
 - l'heure, effective du jour pour un horaire au soleil ;
-- l'action en clair : `Ouvrir`, `Fermer`, un pourcentage, **Ma position**, ou **Inclinaison seule**
-  suivie du pourcentage ; complétée de *· inclinaison n %* quand une inclinaison s'ajoute à la
+- l'action en clair : `Ouvrir`, `Fermer`, un pourcentage, **Ma position**, **Inclinaison seule**
+  suivie du pourcentage, ou **Appliquer la scène** ; complétée de *· inclinaison n %* quand une inclinaison s'ajoute à la
   position ;
 - dessous, le déclenchement : *Heure fixe*, ou l'icône soleil ou lune suivie de *Lever* ou
   *Coucher* et du décalage entre parenthèses (*(+30m)*, *(-15m)*) ;
@@ -143,10 +143,10 @@ La cible y est alors **imposée** : la fenêtre de programmation l'affiche sans 
 
 | Endroit | Ce qu'on y trouve |
 |---|---|
-| Onglet **Plannings** de la fiche d'un [équipement](equipements/index.md) ou d'un [groupe](groupes/index.md) | les tuiles des programmations de cette cible, précédées de la tuile `Ajouter une programmation` avec le nombre d'horaires restants. La fiche reste ouverte derrière la fenêtre, ses modifications en cours sont conservées |
+| Onglet **Plannings** de la fiche d'un [équipement](equipements/index.md), d'un [groupe](groupes/index.md) ou d'une [scène](scenes.md#schedules) | les tuiles des programmations de cette cible, précédées de la tuile `Ajouter une programmation` avec le nombre d'horaires restants. La fiche reste ouverte derrière la fenêtre, ses modifications en cours sont conservées |
 | Onglet **Options** de la [fenêtre de commande](../tableau-de-bord/fiche-de-commande.md#options) du tableau de bord | un bloc **Plannings** en lecture seule (heure, initiales des jours, action, icône soleil ou lune ; *Aucune programmation pour l'instant* s'il n'y en a pas) et un lien `+ Ajouter`, qui ferme la fenêtre de commande et ouvre la fenêtre de programmation |
 
-Supprimer un équipement ou un groupe supprime aussi les horaires qui le visent.
+Supprimer un équipement, un groupe ou une scène supprime aussi les horaires qui le visent.
 
 ## Créer une programmation, pas à pas { #pas-a-pas }
 
@@ -187,7 +187,7 @@ et porte un badge **Désactivée** quand aucun horaire n'est actif.
 
 | Champ | Contenu |
 |---|---|
-| **Cible** | liste déroulante en deux sections, **Équipements** et **Groupes**. Une nouvelle programmation propose d'abord le premier équipement. Ouverte depuis une fiche ou une fenêtre de commande, la cible est affichée sans pouvoir être changée |
+| **Cible** | liste déroulante en sections, **Équipements**, **Groupes** et, s'il en existe, **Scènes**. Une nouvelle programmation propose d'abord le premier équipement. Ouverte depuis une fiche ou une fenêtre de commande, la cible est affichée sans pouvoir être changée |
 | **Nom** | facultatif, 20 caractères au plus (*Entrer un nom de programmation*). Sans nom, la tuile prend l'heure du premier horaire |
 | **Jours de répétition** | sept boutons, un par jour, de lundi à dimanche, et le lien `Tous les jours`, qui coche les sept, ou les décoche s'ils l'étaient tous |
 | **Horaires** | la liste des horaires, avec à droite du titre un interrupteur `Oui` / `Non` qui active ou désactive tous les horaires d'un coup (grisé tant qu'il n'y en a aucun) ; puis le bouton `Ajouter un horaire` |
@@ -197,7 +197,7 @@ Une nouvelle programmation démarre **sans horaire** et **sans jour** coché.
 Chaque horaire de la liste, rangé dans l'ordre de la journée, montre son heure, une icône
 d'action, l'action en clair (avec **Désactivée** s'il est coupé) et une phrase : *S'ouvrira à
 08:00*, *Se fermera à 21:15*, *Se positionnera à 40 % à 12:00*, *Se positionnera sur Ma position à
-…*, *Inclinera ses lames à 30 % à …* ; pour un horaire au soleil, suivie de *· Lever* ou *· Coucher*
+…*, *Inclinera ses lames à 30 % à …*, *Appliquera la scène à 07:30* ; pour un horaire au soleil, suivie de *· Lever* ou *· Coucher*
 et du décalage.
 
 | Geste | Effet |
@@ -307,6 +307,16 @@ Pour un groupe, deux avertissements peuvent apparaître sous les choix :
 Pour un groupe visé en pourcentage, chaque membre reçoit sa propre commande et rejoint la cible
 de son côté. `Ma position` envoie au contraire une seule commande **My** au groupe.
 
+### Une scène pour cible { #scene }
+
+Quand la cible est une scène, la section **Position** et **Répéter commandes** disparaissent :
+*Chaque équipement va à la position réglée dans la scène. La répétition des commandes ne
+s'applique pas à une scène.* L'horaire n'a donc qu'un moment, et l'interrupteur **Horaire**.
+L'action s'affiche **Appliquer la scène**.
+
+Pour changer ce que fait l'horaire, modifiez la scène elle-même : l'horaire lance toujours sa
+version enregistrée au moment du déclenchement.
+
 ### Options
 
 | Réglage | Contenu |
@@ -333,6 +343,7 @@ d'être ouverts.
 | **Horaire manqué** | un horaire dont la minute est passée pendant que l'appareil était éteint ou redémarrait n'est pas rattrapé |
 | **Redémarrage** | les horaires sont conservés et reprennent dès que l'heure est connue |
 | **Cible supprimée** | ses horaires sont supprimés avec elle |
+| **Scène** | l'horaire lance la scène comme son bouton, dans la file d'émission (voir [Scènes](scenes.md#principe)) ; aucun renvoi ne suit |
 
 **Répéter commandes** fiabilise l'envoi radio, le protocole RTS n'ayant aucun retour du moteur :
 les renvois sont répartis sur les deux minutes qui suivent le déclenchement. Pour un équipement
@@ -343,8 +354,8 @@ renvois partent sans condition.
 !!! note "Ce que les plannings ne font pas"
 
     Pas de déclenchement unique ni de plage de dates : un horaire se répète chaque semaine, les
-    jours cochés. Pas de condition (météo, état d'un capteur, position actuelle) ni de scène qui
-    croise plusieurs cibles : un horaire vise un seul équipement ou un seul groupe. Pour aller
+    jours cochés. Pas de condition (météo, état d'un capteur, position actuelle) : un horaire vise
+    un équipement, un groupe ou une scène, et part à l'heure dite quoi qu'il arrive. Pour aller
     au-delà, un système domotique comme [Home Assistant](../../home-assistant/index.md) fait
     mieux.
 
@@ -358,6 +369,7 @@ chemins voient des **horaires**, chacun avec son numéro, et non des programmati
 * [Tableau de bord](../tableau-de-bord/index.md)
 * [Équipements](equipements/index.md)
 * [Groupes](groupes/index.md)
+* [Scènes](scenes.md)
 * [Préférences › Position géographique](../appareil/preferences/index.md#position)
 * [Topics MQTT](../domotique/mqtt/topics.md)
 * [Plannings dans Home Assistant](../../home-assistant/plannings.md)

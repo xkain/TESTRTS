@@ -205,6 +205,8 @@ void Recovery::_apply(const RecoveryTargets &t) {
     removeFile("/shades.cfg.bak");
     removeFile("/shades.tmp");
     removeFile("/controller.backup");
+    removeFile("/scenes.cfg");
+    removeFile("/scenes.cfg.bak");
   }
   // The .bak too: ScheduleConfigFile::load() falls back to it when schedules.cfg is missing, and
   // the erased schedules would come back on next boot.
@@ -239,6 +241,8 @@ void Recovery::_apply(const RecoveryTargets &t) {
     removeFile("/controller.backup");
     removeFile("/schedules.cfg");
     removeFile("/schedules.cfg.bak");
+    removeFile("/scenes.cfg");
+    removeFile("/scenes.cfg.bak");
   }
   if(t.shades || t.factory) removeFile("/remotes/pack.json.gz");
   // Written LAST: otherwise an earlier factory erase would wipe the value the user just asked for.

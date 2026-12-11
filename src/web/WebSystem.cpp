@@ -23,6 +23,7 @@
 #include "FwInfo.h"
 #include "NetManager.h"
 #include "Schedule.h"
+#include "Scene.h"
 #include "WebCommon.h"
 #include "WebChunkedJson.h"
 #include "WebSystem.h"
@@ -39,6 +40,7 @@ extern Web webServer;
 extern MQTTClass mqtt;
 extern NetManager net;
 extern ScheduleController schedule;
+extern SceneController scenes;
 
 namespace WebSystem {
   // Sub-phases of a group being emitted. A group does NOT fit in one item (WebChunkedJson.h): its
@@ -59,7 +61,7 @@ namespace WebSystem {
     CTL_HEAD = 0,     // "{" + scalars + "transceiver"
     CTL_VERSION,      // ,"version":{...}   -- split from CTL_HEAD so two nested objects do not
                       // share one item buffer
-    CTL_ROOMS, CTL_SHADES, CTL_GROUPS, CTL_REPEATERS, CTL_SCHEDULES,
+    CTL_ROOMS, CTL_SHADES, CTL_GROUPS, CTL_REPEATERS, CTL_SCHEDULES, CTL_SCENES,
     CTL_LISTENERS,
     CTL_REPEATER_NAMES, // same indexes as `repeaters` (same reps[] snapshot)
     CTL_EPILOGUE,     // "}"
@@ -90,6 +92,7 @@ namespace WebSystem {
     uint8_t groups[SOMFY_MAX_GROUPS];     uint8_t nGroups = 0;
     uint8_t reps[SOMFY_MAX_REPEATERS];    uint8_t nReps = 0;
     uint8_t scheds[SOMFY_MAX_SCHEDULES];  uint8_t nScheds = 0;
+    uint8_t scns[SOMFY_MAX_SCENES];  uint8_t nScns = 0;
     uint8_t lsts[SOMFY_MAX_LISTENERS];    uint8_t nLsts = 0;
   };
 
@@ -108,6 +111,7 @@ namespace WebSystem {
         j->addElem("maxListeners", (uint8_t)SOMFY_MAX_LISTENERS);
         j->addElem("maxRepeaters", (uint8_t)SOMFY_MAX_REPEATERS);
         j->addElem("maxSchedules", (uint8_t)SOMFY_MAX_SCHEDULES);
+        j->addElem("maxScenes", (uint8_t)SOMFY_MAX_SCENES);
         j->addElem("startingAddress", (uint32_t)somfy.startingAddress);
         j->beginObject("transceiver");
         somfy.transceiver.toJSON(*j);
@@ -231,6 +235,24 @@ namespace WebSystem {
           break;
         }
         st->em.emitRaw("]");
+        st->phase = CTL_SCENES; st->openEmitted = false; st->firstItem = true; st->idx = 0;
+        return true;
+      case CTL_SCENES:
+        if(!st->openEmitted) { st->em.emitRaw(",\"scenes\":["); st->openEmitted = true; return true; }
+        if(st->idx < st->nScns) {
+          scenes.lock();
+          SomfyScene &scene = scenes.scenes[st->scns[st->idx]];
+          if(scene.getId() == 255) { scenes.unlock(); st->idx++; return true; }
+          JsonFormatter *j = st->em.beginItem(!st->firstItem);
+          j->beginObject();
+          scene.toJSON(*j);
+          j->endObject();
+          scenes.unlock();
+          st->idx++; st->firstItem = false;
+          st->abortTail = ABORT_IN_ARRAY;
+          break;
+        }
+        st->em.emitRaw("]");
         st->phase = CTL_LISTENERS; st->openEmitted = false; st->firstItem = true; st->idx = 0;
         return true;
       case CTL_LISTENERS:
@@ -308,6 +330,10 @@ namespace WebSystem {
       for(uint8_t i = 0; i < SOMFY_MAX_SCHEDULES; i++)
         if(schedule.schedules[i].getId() != 255) st->scheds[st->nScheds++] = i;
       schedule.unlock();
+      scenes.lock();
+      for(uint8_t i = 0; i < SOMFY_MAX_SCENES; i++)
+        if(scenes.scenes[i].getId() != 255) st->scns[st->nScns++] = i;
+      scenes.unlock();
 
       // State captured by shared_ptr: lives exactly as long as the filler std::function, i.e. the
       // response.

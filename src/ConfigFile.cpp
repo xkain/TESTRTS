@@ -16,6 +16,8 @@
 #define GROUP_REC_SIZE 239
 #define SCHEDULE_HDR_VER 1
 #define SCHEDULE_REC_SIZE 79   // dayMask..enabled (60) + retries (4) + positionMode (4) + timeRef (4) + sunOffset (7)
+#define SCENE_HDR_VER 1
+#define SCENE_REC_SIZE 577   // id, name, roomId (29) + 32 steps of 17 + flags (4)
 #define ROOM_REC_SIZE 29
 #define REPEATER_REC_SIZE 77
 #define LISTENER_HDR_VER 1
@@ -27,6 +29,7 @@
 
 extern ConfigSettings settings;
 extern ScheduleController schedule;
+extern SceneController scenes;
 
 // Mount point distinct from LittleFS ("/littlefs"): the VFS refuses two mounts on one path.
 // Paths passed to open()/exists() stay relative ("/shades.cfg").
@@ -46,7 +49,8 @@ bool CfgStore::mounted() { return cfgMounted; }
 bool CfgStore::isConfigPath(const char *path) {
   // By prefix: the .bak and .tmp files of ConfigFile::end() must stay on the same file system as
   // the original, rename() does not cross partitions.
-  return path && (strncmp(path, "/shades.cfg", 11) == 0 || strncmp(path, "/schedules.cfg", 14) == 0);
+  return path && (strncmp(path, "/shades.cfg", 11) == 0 || strncmp(path, "/schedules.cfg", 14) == 0
+                  || strncmp(path, "/scenes.cfg", 11) == 0);
 }
 fs::FS &CfgStore::fsFor(const char *path) {
   if(cfgMounted && isConfigPath(path)) return cfgFS;
@@ -87,7 +91,7 @@ bool ConfigFile::end() {
     this->path[0] = '\0';
     return false;
   }
-  // For shades.cfg and schedules.cfg the previous copy becomes .bak (metadata-only rename) before
+  // For the config files the previous copy becomes .bak (metadata-only rename) before
   // the temp file takes its place: a readable file always exists, and the loader tries both.
   if(CfgStore::isConfigPath(this->path)) {
     char bak[36];
@@ -631,8 +635,15 @@ bool ShadeConfigFile::restore(SomfyShadeController *s, const char *filename, res
   if(file.begin(filename, true)) {
     // The first byte tells the formats apart: `{` = NDJSON (fmt 1), a digit = positional
     // (generations 25 to 27).
-    bool success = file.file.peek() == '{' ? file.restoreNdjson(s, opts)
-                                           : file.restoreFile(s, filename, opts);
+    bool ndjson = file.file.peek() == '{';
+    bool success = ndjson ? file.restoreNdjson(s, opts) : file.restoreFile(s, filename, opts);
+    if(success && !ndjson && opts.shades) {
+      scenes.lock();
+      for(uint8_t i = 0; i < SOMFY_MAX_SCENES; i++) scenes.scenes[i].clear();
+      scenes.isDirty = true;
+      scenes.unlock();
+      scenes.commit();
+    }
     file.end();
     if(success) s->fixRemoteAddresses();
     return success;
@@ -1366,6 +1377,71 @@ bool ScheduleConfigFile::load(ScheduleController *s, const char *filename) {
   Serial.println("[CFG] schedules.cfg unreadable, falling back to schedules.cfg.bak");
   ScheduleConfigFile bak;
   bool success = bak.loadFile(s, "/schedules.cfg.bak");
+  if(success) s->isDirty = true;
+  return success;
+}
+
+bool SceneConfigFile::begin(bool readOnly) { return ConfigFile::begin("/scenes.cfg", readOnly); }
+bool SceneConfigFile::exists() {
+  fs::FS &fs = CfgStore::fsFor("/scenes.cfg");
+  return fs.exists("/scenes.cfg") || fs.exists("/scenes.cfg.bak");
+}
+bool ConfigFile::writeSceneRecord(SomfyScene *scene) {
+  this->writeUInt8(scene->getId());
+  this->writeString(scene->name, sizeof(scene->name));
+  this->writeUInt8(scene->roomId);
+  for(uint8_t j = 0; j < SCENE_MAX_STEPS; j++) {
+    this->writeUInt8(scene->steps[j].shadeId);
+    this->writeUInt8(static_cast<uint8_t>(scene->steps[j].mode));
+    this->writeUInt8(scene->steps[j].pos);
+    this->writeInt8(scene->steps[j].tilt);
+  }
+  this->writeUInt8(scene->flags, CFG_REC_END);
+  return true;
+}
+bool ConfigFile::readSceneRecord(SomfyScene *scene) {
+  uint32_t startPos = this->file.position();
+  scene->setId(this->readUInt8(255));
+  this->readString(scene->name, sizeof(scene->name));
+  scene->roomId = this->readUInt8(0);
+  for(uint8_t j = 0; j < SCENE_MAX_STEPS; j++) {
+    scene->steps[j].shadeId = this->readUInt8(0);
+    scene->steps[j].mode = static_cast<scene_step_mode_t>(this->readUInt8(0));
+    scene->steps[j].pos = this->readUInt8(0);
+    scene->steps[j].tilt = this->readInt8(-1);
+  }
+  scene->flags = this->readUInt8(SCENE_FLAG_DASH);
+  if(this->file.position() != startPos + SCENE_REC_SIZE) this->seekChar(CFG_REC_END);
+  if(scene->getId() == 0 || scene->getId() >= SOMFY_MAX_SCENES) scene->clear();
+  else scene->sanitize();
+  return true;
+}
+bool SceneConfigFile::save(SceneController *s) {
+  this->writeUInt8(SCENE_HDR_VER);
+  this->writeUInt16(SCENE_REC_SIZE);
+  this->writeUInt8(s->sceneCount(), CFG_REC_END);
+  for(uint8_t i = 0; i < SOMFY_MAX_SCENES; i++) {
+    if(s->scenes[i].getId() != 255) this->writeSceneRecord(&s->scenes[i]);
+  }
+  return true;
+}
+bool SceneConfigFile::loadFile(SceneController *s, const char *filename) {
+  if(!ConfigFile::begin(filename, true)) return false;
+  uint8_t version = this->readUInt8(0);
+  this->readUInt16(0);
+  uint8_t recCount = this->readUInt8(0);
+  if(version < 1 || version > SCENE_HDR_VER) { this->end(); return false; }
+  for(uint8_t i = 0; i < recCount && i < SOMFY_MAX_SCENES; i++) this->readSceneRecord(&s->scenes[i]);
+  this->end();
+  return true;
+}
+bool SceneConfigFile::load(SceneController *s, const char *filename) {
+  SceneConfigFile file;
+  if(file.loadFile(s, filename)) return true;
+  Serial.println("[CFG] scenes.cfg unreadable, falling back to scenes.cfg.bak");
+  for(uint8_t i = 0; i < SOMFY_MAX_SCENES; i++) s->scenes[i].clear();
+  SceneConfigFile bak;
+  bool success = bak.loadFile(s, "/scenes.cfg.bak");
   if(success) s->isDirty = true;
   return success;
 }

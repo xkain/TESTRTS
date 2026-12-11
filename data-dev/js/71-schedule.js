@@ -22,7 +22,7 @@ class _SomfySchedule {
     // extra is stored. Changing target or days therefore moves a rule to another group.
     groupKeyOf(sc) {
         if (!sc) return '';
-        return `${sc.targetType === 'group' ? 'g' : 's'}${sc.targetId}-${sc.dayMask || 0}`;
+        return `${sc.targetType === 'group' ? 'g' : sc.targetType === 'scene' ? 'c' : 's'}${sc.targetId}-${sc.dayMask || 0}`;
     }
     _groupSchedules(list) {
         const byKey = new Map();
@@ -85,6 +85,7 @@ class _SomfySchedule {
     // Same icon as the target's type (shadeTypes[].indic), as on the device and group cards.
     _scheduleTargetIcon(group) {
         if (group.targetType === 'group') return '#svg-group';
+        if (group.targetType === 'scene') return '#svg-scene';
         const shade = (this.shades || []).find(s => s.shadeId === group.targetId);
         const st = shade ? this.shadeTypes.find(x => x.type === shade.shadeType) : null;
         return `#${st ? st.indic : 'svg-indicShutter'}`;
@@ -101,6 +102,7 @@ class _SomfySchedule {
     // Same Open/Close thresholds as setPosChoice in ScheduleHourOverlay: both must name a position
     // the same way.
     _scheduleActionText(sc) {
+        if (sc.targetType === 'scene') return tr('SCENE_LABEL');
         if (sc.positionMode === 'my') return 'MY';
         if (sc.positionMode === 'tiltonly') return `${sc.targetTilt}%`;
         if (sc.targetPos === 0) return tr('BT_OPEN');
@@ -149,7 +151,7 @@ class _SomfySchedule {
         const list = (this.schedules || []).filter(sc => sc.targetType === targetType && sc.targetId === targetId);
         // Global quota (SOMFY_MAX_SCHEDULES), shared by every target.
         const max = this.maxSchedules || 30, left = Math.max(0, max - (this.schedules || []).length);
-        container.innerHTML = `<button type="button" class="cfg-tile cfg-tile-add" onclick="somfy.openAddScheduleInline('${targetType}', ${targetId});"${left ? '' : ' disabled'}><svg><use href="#svg-add"></use></svg><span>${tr('SCHEDULE_ADD')}</span><small id="${targetType === 'group' ? 'spanScheduleSlotsGroup' : 'spanScheduleSlotsShade'}">${tr('SCHEDULE_SLOTS_REMAINING').replace('{n}', left)}</small></button>`
+        container.innerHTML = `<button type="button" class="cfg-tile cfg-tile-add" onclick="somfy.openAddScheduleInline('${targetType}', ${targetId});"${left ? '' : ' disabled'}><svg><use href="#svg-add"></use></svg><span>${tr('SCHEDULE_ADD')}</span><small id="${{ group: 'spanScheduleSlotsGroup', scene: 'spanScheduleSlotsScene' }[targetType] || 'spanScheduleSlotsShade'}">${tr('SCHEDULE_SLOTS_REMAINING').replace('{n}', left)}</small></button>`
             + this._groupSchedules(list).map(g => this.scheduleTileHtml(g, 'openEditScheduleGroupInline')).join('');
     }
     refreshOpenTargetScheduleBadges() {
@@ -166,6 +168,11 @@ class _SomfySchedule {
             const groupId = parseInt(get('spanGroupId').innerText, 10);
             if (!isNaN(groupId)) this.renderScheduleBadges('divGroupScheduleBadges', 'group', groupId);
         }
+        const sceneForm = get('somfyScene');
+        if (sceneForm && sceneForm.style.display !== 'none') {
+            const sceneId = parseInt(get('spanSceneId').innerText, 10);
+            if (!isNaN(sceneId)) this.renderScheduleBadges('divSceneScheduleBadges', 'scene', sceneId);
+        }
     }
     scheduleGroupLabel(group) {
         if (!group) return '';
@@ -177,6 +184,10 @@ class _SomfySchedule {
         if (sc.targetType === 'group') {
             const grp = (this.groups || []).find(x => x.groupId === sc.targetId);
             return grp ? grp.name : `${tr('SUBTAB_GROUPS')} #${sc.targetId}`;
+        }
+        if (sc.targetType === 'scene') {
+            const scn = (this.scenes || []).find(x => x.id === sc.targetId);
+            return scn ? scn.name : `${tr('SUBTAB_SCENES')} #${sc.targetId}`;
         }
         const shd = (this.shades || []).find(x => x.shadeId === sc.targetId);
         return shd ? shd.name : `${tr('SUBTAB_DEVICES')} #${sc.targetId}`;
@@ -237,13 +248,23 @@ class _SomfySchedule {
         });
         if (groupGrp.children.length > 0) sel.appendChild(groupGrp);
 
+        const sceneGrp = document.createElement('optgroup');
+        sceneGrp.setAttribute('label', tr('SUBTAB_SCENES'));
+        (this.scenes || []).forEach(scn => {
+            const opt = document.createElement('option');
+            opt.value = `scene:${scn.id}`;
+            opt.text = scn.name;
+            sceneGrp.appendChild(opt);
+        });
+        if (sceneGrp.children.length > 0) sel.appendChild(sceneGrp);
+
         if (selectedType && typeof selectedId !== 'undefined') sel.value = `${selectedType}:${selectedId}`;
     }
     // Without any device or group the save would only fail at the end (ERR_SCHEDULE_NO_TARGET), so
     // the add button explains instead of opening the editor; it stays enabled on purpose. An empty
     // group is still a valid target for the firmware.
     hasScheduleTarget() {
-        return (this.shades || []).length > 0 || (this.groups || []).length > 0;
+        return (this.shades || []).length > 0 || (this.groups || []).length > 0 || (this.scenes || []).length > 0;
     }
     // From the Schedules page: the target stays selectable.
     openEditScheduleGroup(key) {
@@ -322,6 +343,7 @@ class _SomfySchedule {
     }
     // Longer than _scheduleActionText (compact list badge): used in the editor rows.
     _scheduleActionMain(step) {
+        if (step.targetType === 'scene') return tr('BT_APPLY_SCENE');
         if (step.positionMode === 'my') return tr('SCHEDULE_POS_MY');
         if (step.positionMode === 'tiltonly') return `${tr('SCHEDULE_POS_TILT_ONLY')} ${step.targetTilt} %`;
         if (step.targetPos === 0) return tr('BT_OPEN');
@@ -341,6 +363,7 @@ class _SomfySchedule {
         return this._scheduleActionMain(step) + (suffix ? ` · ${suffix}` : '');
     }
     _scheduleHourIcon(step) {
+        if (step.targetType === 'scene') return '#svg-scene';
         if (step.positionMode === 'my') return '#svg-my';
         if (step.positionMode === 'tiltonly') return '#svg-indicblind';
         if (step.targetPos === 0) return '#svg-up';
@@ -350,7 +373,8 @@ class _SomfySchedule {
     // No subject in the sentence: the target is already named at the top of the editor.
     _scheduleHourSummary(step, timeMain) {
         let key = 'SCHEDULE_HOUR_SUMMARY_POS';
-        if (step.positionMode === 'my') key = 'SCHEDULE_HOUR_SUMMARY_MY';
+        if (step.targetType === 'scene') key = 'SCHEDULE_HOUR_SUMMARY_SCENE';
+        else if (step.positionMode === 'my') key = 'SCHEDULE_HOUR_SUMMARY_MY';
         else if (step.positionMode === 'tiltonly') key = 'SCHEDULE_HOUR_SUMMARY_TILT';
         else if (step.targetPos === 0) key = 'SCHEDULE_HOUR_SUMMARY_OPEN';
         else if (step.targetPos === 100) key = 'SCHEDULE_HOUR_SUMMARY_CLOSE';
@@ -451,6 +475,7 @@ class _SomfySchedule {
                 div.setAttribute('data-targetid', tIdStr);
                 div.querySelector('#schedWinState .genmod-state-val').textContent =
                     this.scheduleTargetName({ targetType: tType, targetId: parseInt(tIdStr, 10) });
+                renderHours();
             });
         }
         div.querySelector('#fldScheduleName').value = model.name;
@@ -487,7 +512,7 @@ class _SomfySchedule {
             const ordered = model.steps
                 .map((step, i) => ({ step: step, index: i, eff: this._effectiveMinutesOf(step, sunTimes) }))
                 .sort((a, b) => (a.eff ?? 9999) - (b.eff ?? 9999));
-            listEl.innerHTML = ordered.map(x => this._scheduleHourRowHtml(x.step, x.index, x.eff)).join('');
+            listEl.innerHTML = ordered.map(x => this._scheduleHourRowHtml(Object.assign({ targetType: div.getAttribute('data-targettype') }, x.step), x.index, x.eff)).join('');
             const used = (this.schedules || []).length - (group.steps || []).length + model.steps.length;
             div.querySelector('#schedWinHint').textContent = tr('SCHEDULE_SLOTS_REMAINING').replace('{n}', Math.max(0, max - used));
             syncEnabledBadge();
@@ -586,24 +611,25 @@ class _SomfySchedule {
         <p id="divScheduleSunOffsetSummary" class="gen-tile-desc"></p>
         </div>
         </div>
-        <div class="sw-sec"><span>${tr('IS_POSITION')}</span></div>
-        <div class="schedule-position-quick sw-chips">
+        <p class="gen-tile-desc is-info sw-scene-only">${tr('SCHEDULE_SCENE_NOTE')}</p>
+        <div class="sw-sec sw-not-scene"><span>${tr('IS_POSITION')}</span></div>
+        <div class="schedule-position-quick sw-chips sw-not-scene">
         <button type="button" id="btnSchedulePosOpen" class="schedule-quickpos-btn"><svg><use href="#svg-up"></use></svg><span>${tr('BT_OPEN')}</span></button>
         <button type="button" id="btnSchedulePosClose" class="schedule-quickpos-btn"><svg><use href="#svg-down"></use></svg><span>${tr('BT_CLOSE')}</span></button>
         <button type="button" id="btnSchedulePosCustom" class="schedule-quickpos-btn"><svg><use href="#svg-target"></use></svg><span>${tr('SCHEDULE_POS_CUSTOM')}</span></button>
         <button type="button" id="btnSchedulePosTiltOnly" class="schedule-quickpos-btn" style="display:none;"><svg><use href="#svg-indicblind"></use></svg><span>${tr('SCHEDULE_POS_TILT_ONLY')}</span></button>
         <button type="button" id="btnSchedulePosMy" class="schedule-quickpos-btn"><svg><use href="#svg-my"></use></svg><span>${tr('SCHEDULE_POS_MY')}</span></button>
         </div>
-        <p id="divScheduleMyGroupNote" class="gen-tile-desc is-warning schedule-my-note" style="display:none;"></p>
+        <p id="divScheduleMyGroupNote" class="gen-tile-desc is-warning schedule-my-note sw-not-scene" style="display:none;"></p>
         <input type="hidden" id="fldSchedulePositionMode" value="position">
-        <div id="divScheduleSliderGroup" class="sw-col">
+        <div id="divScheduleSliderGroup" class="sw-col sw-not-scene">
         <div class="sw-slh"><span class="gen-field-label">${tr('SETMYPOS_TARGET_POS')}</span><b><span id="spanScheduleTargetPos">0</span> %</b></div>
         <div class="slider-wrapper">
         <div class="slider-progress"><div class="slider-thumb-line"></div></div>
         <input id="slidScheduleTargetPos" class="md3-range-input" type="range" min="0" max="100" step="1" value="0" oninput="syncSliderProgress(this); get('spanScheduleTargetPos').innerText = this.value;">
         </div>
         </div>
-        <div id="divScheduleTiltSliderGroup" class="sw-col" style="display:none;">
+        <div id="divScheduleTiltSliderGroup" class="sw-col sw-not-scene" style="display:none;">
         <div class="sw-slh"><span class="gen-field-label">${tr('SETMYPOS_TARGET_TILT_POS')}</span><b><span id="spanScheduleTargetTilt">0</span> %</b></div>
         <div class="slider-wrapper tilt-slider">
         <div class="slider-progress"><div class="slider-thumb-line"></div></div>
@@ -611,7 +637,7 @@ class _SomfySchedule {
         </div>
         </div>
         <div class="sw-sec"><span>${tr('OPTION')}</span></div>
-        <div class="gen-field"><label class="gen-field-label" for="selScheduleRetries">${tr('REPEAT_COMMANDS')}</label>
+        <div class="gen-field sw-not-scene"><label class="gen-field-label" for="selScheduleRetries">${tr('REPEAT_COMMANDS')}</label>
         <div class="gen-input-box dirty-target"><select id="selScheduleRetries" class="gen-input">
         ${[0,1,2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}">${tr(n === 0 ? 'OPT_NO_REPEAT' : 'OPT_' + n + 'TIME')}</option>`).join('')}
         </select></div></div>
@@ -624,6 +650,7 @@ class _SomfySchedule {
         </div></div>
         </div>`;
 
+        div.classList.toggle('is-scene', targetType === 'scene');
         get('divContainer').appendChild(div);
         shOverlay(div);
 
@@ -804,7 +831,7 @@ class _SomfySchedule {
                 const full = (this.shades || []).find(s => s.shadeId === ls.shadeId);
                 return full && full.tiltType === TILT_TYPE_TILTONLY;
             });
-        } else {
+        } else if (targetType !== 'scene') {
             let shadeType, tiltType;
             if (lockedTarget) {
                 // Opened from the device form, which is shown behind: read its LIVE values, not
@@ -890,6 +917,7 @@ class _SomfySchedule {
                 : -1;
             step.retries = parseInt(div.querySelector('#selScheduleRetries').value, 10) || 0;
             step.enabled = div.querySelector('#cbScheduleEnabled').checked;
+            if (targetType === 'scene') Object.assign(step, { positionMode: 'position', targetPos: 0, targetTilt: -1, retries: 0 });
         };
 
         div.querySelector('#btnScheduleHourCancel').onclick = () => requestCloseOverlay(div);

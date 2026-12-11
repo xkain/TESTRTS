@@ -352,6 +352,8 @@ class Somfy {
                 this.maxLinkedRemotes = somfy.maxLinkedRemotes || 15;
                 this.setListenerList(somfy.listeners);
                 this.setScheduleList(somfy.schedules);
+                this.maxScenes = somfy.maxScenes;
+                this.setSceneList(somfy.scenes);
                 if (typeof somfy.version !== 'undefined') {
                     firmware.procFwStatus(somfy.version);
                 }
@@ -984,6 +986,9 @@ class Somfy {
         // whether there is none at all or none in this room.
         if (divHomePnl) divHomePnl.classList.toggle('no-groups', visibleGroupsCount === 0);
         if (divHomePnl) divHomePnl.classList.toggle('no-shades', visibleShadesCount === 0 && visibleGroupsCount > 0);
+        if (typeof this.placeDashScenes === 'function') this.placeDashScenes();
+        const fallback = { groups: visibleGroupsCount ? null : 'devices', devices: visibleShadesCount ? null : 'groups' }[this._mobileTab];
+        if (fallback && divHomePnl?.classList.contains('has-scenes')) { this._mobileTab = fallback; this._markMobileTab(fallback); }
         this.syncColumnSummary();
     }
 
@@ -1260,25 +1265,19 @@ class Somfy {
     // it chains both gestures. Automatic calls (initial tab on load, after Save in openDashOrder()) pass
     // nothing and cause no surprise scroll.
     switchMobileTab(tab, fromUser) {
-        const container = get('dashboardContainer');
-        const btnGroups = get('tabGroups');
-        const btnDevices = get('tabDevices');
         this._mobileTab = tab;
         this.initMobileSwipe();
         this.scrollMobileTab(fromUser);
-
-        if (tab === 'devices') {
-            container?.classList.add('show-devices');
-            btnDevices?.classList.add('active');
-            btnGroups?.classList.remove('active');
-        } else {
-            container?.classList.remove('show-devices');
-            btnGroups?.classList.add('active');
-            btnDevices?.classList.remove('active');
-        }
+        this._markMobileTab(tab);
         // After switching: the target column must be displayed for its size to be measurable
         // (scrollToMovingCard reads getBoundingClientRect).
-        if (fromUser) this.scrollToMovingCard(tab === 'devices' ? 'shade' : 'group');
+        if (fromUser && tab !== 'scenes') this.scrollToMovingCard(tab === 'devices' ? 'shade' : 'group');
+    }
+    _markMobileTab(tab) {
+        get('tabGroups')?.classList.toggle('active', tab === 'groups');
+        get('tabDevices')?.classList.toggle('active', tab === 'devices');
+        get('tabScenes')?.classList.toggle('active', tab === 'scenes');
+        get('dashboardContainer')?.classList.toggle('show-devices', tab === 'devices');
     }
     // Under 1000 px the Groups and Equipment columns sit side by side in a horizontally scrolling
     // container (main.css): the tab brings the column, swiping updates the tab.
@@ -1286,7 +1285,7 @@ class Somfy {
     scrollMobileTab(smooth) {
         const c = get('dashboardContainer');
         if (!c || !this.isMobileSwipe()) return;
-        const col = c.querySelector(this._mobileTab === 'devices' ? '.column-shades' : '.column-groups');
+        const col = c.querySelector({ devices: '.column-shades', scenes: '.column-scenes' }[this._mobileTab] || '.column-groups');
         if (!col || col.offsetParent === null) return;
         const left = col.getBoundingClientRect().left - c.getBoundingClientRect().left + c.scrollLeft;
         c.scrollTo({ left, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
@@ -1307,14 +1306,12 @@ class Somfy {
                 // The most visible column becomes the active tab once the gesture settles.
                 clearTimeout(settle);
                 settle = setTimeout(() => {
-                    const shades = c.querySelector('.column-shades');
-                    const r = shades.getBoundingClientRect(), cr = c.getBoundingClientRect();
-                    const tab = Math.abs(r.left - cr.left) < cr.width / 2 ? 'devices' : 'groups';
+                    const cl = c.getBoundingClientRect().left, dist = x => Math.abs(x.getBoundingClientRect().left - cl);
+                    const col = [...c.querySelectorAll(':scope > .dashboard-column')].filter(x => x.offsetParent !== null).reduce((a, x) => dist(x) < dist(a) ? x : a);
+                    const tab = col.classList.contains('column-scenes') ? 'scenes' : col.classList.contains('column-shades') ? 'devices' : 'groups';
                     if (tab === this._mobileTab) return;
                     this._mobileTab = tab;
-                    get('tabDevices')?.classList.toggle('active', tab === 'devices');
-                    get('tabGroups')?.classList.toggle('active', tab === 'groups');
-                    c.classList.toggle('show-devices', tab === 'devices');
+                    this._markMobileTab(tab);
                 }, 90);
             });
         }, { passive: true });
@@ -3507,9 +3504,9 @@ class Somfy {
     }
 
     // =====================================================================
-    // SECTION: LIST PAGES (Equipment, Groups, Rooms, Schedules)
+    // SECTION: LIST PAGES (Equipment, Groups, Rooms, Schedules, Scenes)
     // =====================================================================
-    // List page engine, only used by Schedules (the other kinds are rendered by habitation): the
+    // List page engine, only used by Schedules and Scenes (the other kinds are rendered by habitation): the
     // items come from _cfgItems; filter, search and sort apply, then the identity column (capacity,
     // filters) is filled. _cfgConf().max and _cfgUsed() also feed the capacity of every kind in the
     // Settings tiles and the add menu (20-shell.js).
@@ -3518,7 +3515,8 @@ class Somfy {
             shade: { max: this.maxShades ? this.maxShades - 2 : 0 },
             group: { max: this.maxGroups ? this.maxGroups - 2 : 0 },
             room: { max: this.maxRooms ? this.maxRooms - 2 : 0 },
-            schedule: { root: 'divScheduleListContainer', list: 'divScheduleList', max: this.maxSchedules || 30, modes: ['az', 'time'] }
+            schedule: { root: 'divScheduleListContainer', list: 'divScheduleList', max: this.maxSchedules || 30, modes: ['az', 'time'] },
+            scene: { root: 'divSceneListContainer', list: 'divSceneList', max: this.maxScenes ? this.maxScenes - 2 : 0, modes: ['az', 'room'] }
         }[kind];
     }
     _cfgStateOf(kind) {
@@ -3529,6 +3527,7 @@ class Somfy {
         return (_rooms.find(r => r.roomId === roomId) || { name: tr('NO_ROOM') }).name;
     }
     _cfgItems(kind) {
+        if (kind === 'scene') return this._sceneItems();
         return this._groupSchedules(this.schedules).map(g => {
             const target = this.scheduleTargetName(g);
             return {
@@ -3540,14 +3539,16 @@ class Somfy {
         });
     }
     _cfgUsed(kind, items) {
-        return kind === 'schedule' ? (this.schedules || []).length : kind === 'room' ? _rooms.length - 1 : ((kind === 'group' ? this.groups : this.shades) || []).length;
+        return kind === 'schedule' ? (this.schedules || []).length : kind === 'scene' ? (this.scenes || []).length : kind === 'room' ? _rooms.length - 1 : ((kind === 'group' ? this.groups : this.shades) || []).length;
     }
     _cfgFilters(kind, items) {
+        if (kind === 'scene') return [{ key: 'all', n: items.length }];
         const count = (key) => items.filter(it => it.filters.includes(key)).length;
         return [{ key: 'all', label: tr('LIST_FILTER_ALL_M'), n: items.length }, { key: 'time', label: tr('SCHEDULE_TIME_REF_CLOCK'), n: count('time'), dot: 'accent' }, { key: 'sun', label: tr('VR_SUN'), n: count('sun'), dot: 'sun' }];
     }
     _cfgBody(kind, items, mode) {
         const head = (label, n, icon, roomId) => `<div class="cfg-tiles-title"${roomId == null ? '' : ` data-roomid="${roomId}"`}>${icon ? `<svg><use href="${icon}"></use></svg>` : ''}${escHtml(label)}<span>${n}</span></div>`;
+        if (kind === 'scene') return this._sceneBody(items, mode);
         if (mode === 'time') return items.map(it => it.html(true)).join('');
         const byTarget = new Map();
         items.forEach(it => { if (!byTarget.has(it.name)) byTarget.set(it.name, []); byTarget.get(it.name).push(it); });
@@ -3557,8 +3558,8 @@ class Somfy {
         }).join('');
     }
     renderCfgPage(kind) {
-        if (kind !== 'schedule') { if (typeof habitation !== 'undefined') habitation.render(); return; }
-        document.querySelectorAll('[data-sched-sub]').forEach(el => { el.textContent = tr('N_SCHEDULES').replace('{n}', (this.schedules || []).length); });
+        if (kind !== 'schedule' && kind !== 'scene') { if (typeof habitation !== 'undefined') habitation.render(); return; }
+        if (kind === 'schedule') document.querySelectorAll('[data-sched-sub]').forEach(el => { el.textContent = tr('N_SCHEDULES').replace('{n}', (this.schedules || []).length); });
         const conf = this._cfgConf(kind);
         const root = get(conf.root), list = get(conf.list);
         if (!root || !list) return;
@@ -3582,11 +3583,11 @@ class Somfy {
         root.querySelector('.gen-cap-left').textContent = max ? tr(left === 1 ? 'LIST_CAP_FREE_ONE' : 'LIST_CAP_FREE_MANY').replace('{N}', left) : '';
         root.querySelector('.gen-cap').classList.toggle('is-full', !!max && left === 0);
         root.querySelector('.gen-meter i').style.width = max ? `${Math.min(100, Math.round(used / max * 100))}%` : '0';
-        root.querySelector('.gen-filters-list').innerHTML = filters.map(f => `<button type="button" class="gen-filter${f.warn ? ' is-warn' : ''}${st.filter === f.key ? ' on' : ''}" data-dot="${f.key === 'all' ? 'all' : f.dot || ''}" aria-pressed="${st.filter === f.key}" onclick="somfy.setCfgFilter('${kind}', '${f.key}');"><i class="gen-filter-dot"></i>${escHtml(f.label)}<span class="gen-filter-n">${f.n}</span></button>`).join('');
+        if (kind === 'schedule') root.querySelector('.gen-filters-list').innerHTML = filters.map(f => `<button type="button" class="gen-filter${f.warn ? ' is-warn' : ''}${st.filter === f.key ? ' on' : ''}" data-dot="${f.key === 'all' ? 'all' : f.dot || ''}" aria-pressed="${st.filter === f.key}" onclick="somfy.setCfgFilter('${kind}', '${f.key}');"><i class="gen-filter-dot"></i>${escHtml(f.label)}<span class="gen-filter-n">${f.n}</span></button>`).join('');
         // Schedules: the note only matters while the location is missing.
         if (kind === 'schedule') root.querySelector('.gen-hero-note').hidden = !!this._sunTimesToday();
         root.querySelector('.gen-hero-menu').classList.toggle('has-query', !!q || st.filter !== 'all');
-        root.querySelector('.tools-more-btn').classList.toggle('has-query', st.filter !== 'all');
+        root.querySelector('.tools-more-btn')?.classList.toggle('has-query', st.filter !== 'all');
     }
     setCfgFilter(kind, key) {
         const st = this._cfgStateOf(kind);
@@ -3691,7 +3692,8 @@ class Somfy {
     }
     cfgAddTileHtml(kind, full) {
         const conf = {
-            schedule: ['somfy.openEditScheduleGroup();', `<span tr="SCHEDULE_ADD">${tr('SCHEDULE_ADD')}</span><small tr="LIST_ADD_SCHEDULE_DESC">${tr('LIST_ADD_SCHEDULE_DESC')}</small>`]
+            schedule: ['somfy.openEditScheduleGroup();', `<span tr="SCHEDULE_ADD">${tr('SCHEDULE_ADD')}</span><small tr="LIST_ADD_SCHEDULE_DESC">${tr('LIST_ADD_SCHEDULE_DESC')}</small>`],
+            scene: ['somfy.openEditScene();', `<span tr="SCENE_ADD">${tr('SCENE_ADD')}</span><small tr="LIST_ADD_SCENE_DESC">${tr('LIST_ADD_SCENE_DESC')}</small>`]
         }[kind];
         return `<button type="button" class="cfg-tile cfg-tile-add" onclick="${conf[0]}"${full ? ' disabled' : ''}><svg><use href="#svg-add"></use></svg>${conf[1]}</button>`;
     }
@@ -3722,6 +3724,7 @@ class Somfy {
 
         get('selShadeRoom').innerHTML = divOpts;
         get('selGroupRoom').innerHTML = divOpts;
+        get('selSceneRoom').innerHTML = divOpts;
 
         this.checkEmptyState();
         this.updateRoomCounts();
@@ -4032,8 +4035,9 @@ class Somfy {
                         desc: `<p>${tr('PROMPT_DELETE_ROOM_WARNING')}</p>`, confirm: tr('BT_DELETE_ROOM') }).then(ok => {
                         if (!ok) return;
                         putJSONSync('/deleteRoom', { roomId: roomId }, (err) => {
-                            if (err) ui.serviceError(err);
-                            else this.updateRoomsList();
+                            if (err) return ui.serviceError(err);
+                            this.updateRoomsList();
+                            if ((this.scenes || []).some(sc => sc.roomId === roomId)) this.updateSceneList();
                         });
                     });
                 }
@@ -5273,7 +5277,9 @@ class Somfy {
                 else if (shade.inGroup) ui.errorMessage(tr('ERR_DEVICE_IN_GROUP'));
                 else this.updateScheduleList(async () => {
                     const scheduleCount = (this.schedules || []).filter(sc => sc.targetType === 'shade' && sc.targetId === shadeId).length;
+                    const sceneCount = (this.scenes || []).filter(sc => sc.steps.some(st => st.shadeId === shadeId)).length;
                     const cons = scheduleCount > 0 ? [tr('PROMPT_DELETE_TARGET_SCHEDULES').replace('{n}', scheduleCount)] : [];
+                    if (sceneCount > 0) cons.push(tr('PROMPT_DELETE_SHADE_SCENES').replace('{n}', sceneCount));
                     cons.push(tr('PROMPT_DELETE_DEVICE_WARNING'));
                     if (!await ui.confirm({ level: 'danger', icon: 'svg-trash', title: tr('PROMPT_DELETE_NAMED').replace('{name}', shade.name),
                         desc: `<p>${tr('PROMPT_IRREVERSIBLE')}</p>`, cons, confirm: tr('BT_DELETE_DEVICE') })) return;
@@ -5282,6 +5288,7 @@ class Somfy {
                         else if (get('spanShadeId').innerText === String(shadeId)) this.showEditShade(false);
                         this.updateShadeList();
                         if (scheduleCount > 0) this.updateScheduleList();
+                        if (sceneCount > 0) this.updateSceneList();
                     });
                 });
             });

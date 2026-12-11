@@ -1244,12 +1244,19 @@ body.is-home-welcome .container {
     position: absolute;
     bottom: -1px;
     left: 0;
-    width: 50%;
+    width: calc(100% / var(--tab-n, 2));
     height: 3px;
     border-radius: 3px 3px 0 0;
     background: var(--accent);
-    transform: translateX(calc(var(--tab-p, 0) * 100%));
+    transform: translateX(calc(var(--tab-p, 0) * (var(--tab-n, 2) - 1) * 100%));
 }
+#divHomePnl.has-scenes:not(.no-groups):not(.no-shades) .mobile-tabs { --tab-n: 3; }
+#divHomePnl.no-groups #tabGroups,
+#divHomePnl.no-shades #tabDevices,
+#divHomePnl:not(.has-scenes) #tabScenes,
+#divHomePnl:not(.has-scenes) .dashboard-column.column-scenes { display: none; }
+#divHomePnl.reverse-columns #tabScenes { order: -1; }
+.scene-tab-count { margin-left: 6px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 
 /* --- Two-column container --- */
 .dashboard-split-container {
@@ -1404,7 +1411,7 @@ body.is-home-welcome .container {
 /* .no-groups is toggled on #divHomePnl by checkEmptyState() (70-somfy.js) on each list render
    and room change. The markup carries it from the start so an empty Groups column does not
    flash before the data arrives. */
-#divHomePnl.no-groups .mobile-tabs,
+#divHomePnl.no-groups:not(.has-scenes) .mobile-tabs,
 #divHomePnl.no-groups .dashboard-column.column-groups {
     display: none;
 }
@@ -1418,7 +1425,7 @@ body.is-home-welcome .container {
     justify-content: center !important;
 }
 
-#divHomePnl.no-shades .mobile-tabs,
+#divHomePnl.no-shades:not(.has-scenes) .mobile-tabs,
 #divHomePnl.no-shades .dashboard-column.column-shades {
     display: none;
 }
@@ -1463,7 +1470,8 @@ body.is-home-welcome .container {
     }
     .dashboard-split-container::-webkit-scrollbar { display: none; }
     .dashboard-column.column-groups,
-    .dashboard-column.column-shades {
+    .dashboard-column.column-shades,
+    .dashboard-column.column-scenes {
         display: flex;
         flex: 0 0 100%;
         width: 100%;
@@ -1471,6 +1479,9 @@ body.is-home-welcome .container {
         scroll-snap-stop: always;
     }
     #divHomePnl.reverse-columns .dashboard-column.column-groups { order: 2; }
+    .dashboard-column.column-scenes { order: 3; overflow-y: auto; }
+    #divHomePnl.has-scenes:not(.dash-mlist):is(.no-groups, .no-shades) .dashboard-column:is(.column-groups, .column-shades) { flex: 0 0 100%; }
+    #divHomePnl.dash-mlist .dashboard-column.column-scenes { overflow: visible; }
     .column-header {
         display: none;
     }
@@ -1478,8 +1489,8 @@ body.is-home-welcome .container {
        and .no-shades also hide the tabs: the remaining column's header takes the role back, or
        the summary and movement indicator would be lost on mobile. More specific than the rule
        above (one id + two classes). */
-    #divHomePnl.no-groups .dashboard-column.column-shades .column-header,
-    #divHomePnl.no-shades .dashboard-column.column-groups .column-header {
+    #divHomePnl.no-groups:not(.has-scenes) .dashboard-column.column-shades .column-header,
+    #divHomePnl.no-shades:not(.has-scenes) .dashboard-column.column-groups .column-header {
         display: flex;
     }
     .dashboard-split-container {
@@ -4931,7 +4942,8 @@ body.fw-update .set-fw-new {
     }
     #divSomfyRooms,
     #divSomfyMotors,
-    #divSomfyGroups {
+    #divSomfyGroups,
+    #divSomfyScenes {
         padding-bottom: 95px;
     }
     #divNetworkSettings,
@@ -5493,6 +5505,52 @@ input.gen-input.mqtt-mono {
     }
 }
 @keyframes rdpulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+/* Dashboard scenes: pills in a block (desktop: above the rooms or at the top of the groups),
+   cards in their own column (mobile tab). The progress fills the background. */
+#divHomePnl .dash-scenes { --cat: var(--cat-scene); display: flex; flex-direction: column; gap: 8px; }
+#divHomePnl .dash-scenes[hidden] { display: none; }
+#divHomePnl .dash-scenes-head { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 1.05rem; font-weight: 750; }
+#divHomePnl .dash-scenes[data-at="rooms"] { margin-top: 10px; }
+#divHomePnl .dash-scenes[data-at="rooms"] .dash-scenes-head { margin-left: 5px; }
+#divHomePnl .dash-scenes[data-at="groups"] { margin: 12px 0 14px; }
+#divHomePnl .dash-scene-list { display: flex; flex-wrap: wrap; gap: 6px; }
+#divHomePnl :is(.dash-scenes-head, .column-scenes) .column-icon svg { fill: currentColor; }
+.column-scenes { --cat: var(--cat-scene); }
+:is(.dash-scene-btn, .dash-scene-card) { position: relative; isolation: isolate; overflow: hidden; cursor: pointer; font: inherit; color: var(--text); }
+:is(.dash-scene-btn, .dash-scene-card)::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--cat-scene) 14%, transparent); transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform .4s ease; }
+:is(.dash-scene-btn, .dash-scene-card).is-running { pointer-events: none; }
+:is(.dash-scene-btn, .dash-scene-card).is-done { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+:is(.dash-scene-btn, .dash-scene-card).is-done::before { background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.dash-scene-btn { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; height: 38px; padding: 0 14px 0 5px; border: 1px solid var(--border); border-radius: var(--r-pill); background: var(--surface); font-size: var(--fs-3); font-weight: 700; }
+.dash-scene-btn:hover { background: var(--surface-2); }
+.dash-scene-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-scene-ic { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--cat-scene) 15%, var(--surface)); color: var(--cat-scene); }
+:root[data-theme="dark"] :is(.dash-scene-ic, #divHomePnl .dash-scenes-head .column-icon, .column-scenes .column-icon) { color: oklch(from var(--cat-scene) max(l, 0.72) c h); }
+.dash-scene-ic > * { grid-area: 1 / 1; }
+.dash-scene-ic svg { width: 14px; height: 14px; fill: currentColor; }
+.dash-scene-ic svg:last-child, .dash-scene-ic i { display: none; }
+.dash-scene-ic i { width: 12px; height: 12px; box-sizing: border-box; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: dashSceneSpin .8s linear infinite; }
+.is-running .dash-scene-ic svg:first-child { visibility: hidden; }
+.is-running .dash-scene-ic i { display: block; }
+.is-done .dash-scene-ic { background: var(--ok); color: #fff; }
+.is-done .dash-scene-ic svg:first-child { display: none; }
+.is-done .dash-scene-ic svg:last-child { display: block; }
+@keyframes dashSceneSpin { to { transform: rotate(1turn); } }
+#divSceneCards { display: flex; flex-direction: column; gap: 8px; padding: 14px 12px 8px; }
+#divHomePnl.dash-mlist #divSceneCards { padding-top: 8px; }
+.dash-scene-card { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-4); background: var(--surface); text-align: left; }
+.dash-scene-card .dash-scene-ic { width: 44px; height: 44px; }
+.dash-scene-card .dash-scene-ic svg { width: 20px; height: 20px; }
+.dash-scene-card .dash-scene-ic i { width: 18px; height: 18px; }
+.dash-scene-card-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dash-scene-card-txt b { overflow: hidden; font-size: var(--fs-4); text-overflow: ellipsis; white-space: nowrap; }
+.dash-scene-card-txt small { overflow: hidden; color: var(--text-3); font-size: var(--fs-2); text-overflow: ellipsis; white-space: nowrap; }
+.dash-scene-card-go { min-width: 72px; padding: 8px 6px; box-sizing: border-box; border-radius: var(--r-pill); background: var(--surface-2); font-size: var(--fs-2); font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+.dash-scene-card.is-done .dash-scene-card-go { background: var(--ok-bg); color: var(--ok); }
+.dash-scene-cards-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 12px 24px; color: var(--text-3); font-size: var(--fs-2); }
+.dash-scene-cards-foot .gen-btn svg { fill: currentColor; }
+@media (max-width: 1000px) { #divHomePnl .dash-scenes { display: none; } }
+@media (min-width: 1001px) { #divHomePnl .dashboard-column.column-scenes { display: none; } }
 /* Top of page: "Home" rooms column (desktop) or row of chips (tablet, mobile), whole-house
    commands, movement message. */
 #divHomePnl .dash-rooms { display: flex; flex-direction: column; gap: 10px; min-width: 0; box-sizing: border-box; padding: 12px 15px 8px; }
@@ -5846,17 +5904,20 @@ body.dash-house-off .mobile-house { display: none !important; }
     #divHomePnl.dash-mlist.reverse-columns:not(.no-groups) .column-shades .dash-foot { display: none; }
     #divHomePnl.dash-mlist:not(.reverse-columns) .column-shades,
     #divHomePnl.dash-mlist.reverse-columns .column-groups { flex: 1 0 auto; }
+    #divHomePnl.dash-mlist.has-scenes :is(.column-groups, .column-shades) .dash-foot { display: none; }
+    #divHomePnl.dash-mlist.has-scenes .dashboard-column:is(.column-groups, .column-shades) { flex: none; }
+    #divHomePnl.dash-mlist.has-scenes .column-scenes { flex: 1 0 auto; }
     #divHomePnl .dash-foot-btn { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: transparent; color: var(--color-text-secondary); font-size: .85em; font-weight: 600; }
     #divHomePnl .dash-foot-btn:hover { background: color-mix(in srgb, var(--color-text-main) 5%, transparent); color: var(--color-text-main); }
     #divHomePnl .dash-foot-btn svg { width: 18px; height: 18px; }
 }
 /* =======================================================================
- *  SOMFY PAGES - LISTS (Devices, Groups, Rooms, Schedules)
+ *  SOMFY PAGES - LISTS (Devices, Groups, Rooms, Schedules, Scenes)
  *  General template (.gen-layout, .hero, .gen-body) plus capacity, filters (⋮ menu right of
  *  the sort), tools (⋮ menu on mobile) and tiles.
  *  ======================================================================= */
 /* A device or group sheet shares the sub-tab: only the list takes the template. */
-:is(#divSomfyMotors, #divSomfyGroups, #divSomfyRooms, #divSomfySchedules).subtab-content:has(> :is(.cfg-list, .ed-page):not([style*="none"])) { max-width: none; margin: 0; padding: 0; gap: 0; background: var(--bg); color: var(--text); font-size: 16px; }
+:is(#divSomfyMotors, #divSomfyGroups, #divSomfyRooms, #divSomfySchedules, #divSomfyScenes).subtab-content:has(> :is(.cfg-list, .ed-page):not([style*="none"])) { max-width: none; margin: 0; padding: 0; gap: 0; background: var(--bg); color: var(--text); font-size: 16px; }
 .container:has(#divConfigPnl:not([style*="none"]) > #divSomfySettings:not([style*="none"]) > .subtab-content:not([style*="none"]) > :is(.cfg-list, .ed-page):not([style*="none"])) { background: var(--bg); }
 .cfg-list [hidden] { display: none; }
 
@@ -5906,7 +5967,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .ed-slat, .ed-cmds-row[data-tmode="tilt"] svg:has(+ .ed-slat) { display: none; }
 .ed-cmds-row[data-tmode="tilt"] .ed-slat { display: block; }
 #divSomfyGroupButtons.disabled { opacity: .5; pointer-events: none; }
-.ed-page.ed-new :is(#blocPairGroup, #blocShadeCmds, .gen-tabs, #grpPanels > [data-tab="1"], #grpPanels > [data-tab="2"], #shdPanels > :is([data-tab="1"], [data-tab="3"]), #shdSummaryTile, #grpDangerTile, #grpRcRow) { display: none; }
+.ed-page.ed-new :is(#blocPairGroup, #blocShadeCmds, .gen-tabs, #grpPanels > [data-tab="1"], #grpPanels > [data-tab="2"], #scnPanels > [data-tab="2"], #shdPanels > :is([data-tab="1"], [data-tab="3"]), #shdSummaryTile, #grpDangerTile, #grpRcRow) { display: none; }
 /* Blank sheet: protocol and ID, kept in Settings, are still needed to create. Both tabs become
    display: contents so Communication joins the General grid. */
 .ed-page.ed-new #shdPanels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(340px, calc((100% - 3 * 16px) / 4)), 100%), 1fr)); gap: 16px; }
@@ -6027,6 +6088,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .cfg-list[data-kind="group"] { --cat: var(--cat-groupe); }
 .cfg-list[data-kind="room"] { --cat: var(--cat-piece); }
 .cfg-list[data-kind="schedule"] { --cat: var(--cat-planning); }
+.cfg-list[data-kind="scene"] { --cat: var(--cat-scene); }
 .cfg-list[data-kind] { --cat-c: var(--cat); }
 :root[data-theme="dark"] .cfg-list[data-kind] { --cat-c: color-mix(in srgb, var(--cat), #ffffff 45%); --cat-c: oklch(from var(--cat) max(l, 0.72) c h); }
 .cfg-list[data-kind] .cfg-tile-icon { background: color-mix(in srgb, var(--cat-c) 15%, var(--surface)); color: var(--cat-c); }
@@ -6120,6 +6182,60 @@ body.dash-house-off .mobile-house { display: none !important; }
     .sched-tiles .cfg-tile { --tile-minh: 0; }
     .sched-tiles .cfg-tile-add { flex-direction: row; min-height: 72px; }
     .cfg-empty-title { font-size: var(--fs-5); }
+}
+
+/* =====================================================================
+   SCENES (#divSomfyScenes, rendered by 78-scenes.js): list tiles and record
+   ===================================================================== */
+.scene-tile-steps { display: flex; flex-direction: column; gap: 6px; }
+.scene-tile-step { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--fs-2); }
+.scene-tile-step svg { flex: none; width: 16px; height: 16px; fill: currentColor; color: var(--text-3); }
+.scene-tile-step span { flex: 1; min-width: 0; overflow: hidden; color: var(--text-2); text-overflow: ellipsis; white-space: nowrap; }
+.scene-tile-step b { flex: none; font-weight: 700; color: var(--text); }
+.scene-tile-more span { color: var(--text-3); }
+:is(.scene-apply, .scene-run) { position: relative; isolation: isolate; overflow: hidden; }
+:is(.scene-apply, .scene-run)::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--cat-scene) 18%, transparent); transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform .4s ease; }
+:is(.scene-apply, .scene-run).is-running { pointer-events: none; font-variant-numeric: tabular-nums; }
+:is(.scene-apply, .scene-run).is-done::before { background: color-mix(in srgb, var(--ok) 22%, transparent); }
+.scene-apply { margin-left: auto; }
+.scene-apply svg, .scene-run svg { fill: currentColor; }
+.scene-hero-act { display: flex; align-items: center; }
+.scene-steps-tile { min-width: 0; }
+@container (min-width: 696px) { .scene-steps-tile { grid-column: span 2; } }
+.scene-steps { display: flex; flex-direction: column; }
+.scene-steps-empty { margin: 0; padding: 12px 0; font-size: var(--fs-3); color: var(--text-3); }
+.scene-step { --cat-c: var(--cat-equipement); display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 18px; align-items: center; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--divider); cursor: pointer; }
+:root[data-theme="dark"] :is(.scene-step, .scene-add-row) { --cat-c: oklch(from var(--cat-equipement) max(l, 0.72) c h); }
+.scene-step:first-child { border-top: 0; padding-top: 4px; }
+.scene-step-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--cat-c) 15%, var(--surface)); color: var(--cat-c); }
+.scene-step-icon svg { width: 22px; height: 22px; fill: currentColor; }
+.scene-step-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.scene-step-txt b { overflow: hidden; font-size: var(--fs-4); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.scene-step-txt small { font-size: var(--fs-2); color: var(--text-3); }
+.scene-step-vals { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.scene-step-val { padding: 4px 10px; border-radius: var(--r-pill); background: var(--surface-2); font-size: var(--fs-2); font-weight: 700; white-space: nowrap; }
+.scene-step-val.is-tilt { display: inline-flex; align-items: center; gap: 4px; }
+.scene-step-val.is-tilt svg { width: 14px; height: 14px; fill: currentColor; color: var(--text-3); }
+.scene-step-chev { width: 18px; height: 18px; fill: currentColor; color: var(--text-3); transform: rotate(90deg); transition: transform .2s ease; }
+.scene-step.open .scene-step-chev { transform: rotate(-90deg); }
+.scene-step-ctl { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px 14px; border-radius: var(--r-4); background: var(--surface-2); cursor: default; }
+.scene-step:not(.open) .scene-step-ctl { display: none; }
+.scene-step-seg { align-self: flex-start; }
+.scene-step-slider { margin: 0; }
+.scene-step-mynote { margin: 0; font-size: var(--fs-2); color: var(--text-3); }
+.scene-step-ctl-foot { display: flex; justify-content: flex-end; }
+.scene-step-del { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: none; color: var(--text-3); font-size: var(--fs-2); font-weight: 700; cursor: pointer; }
+.scene-step-del:hover { background: var(--surface); color: var(--danger); }
+.scene-step-del svg { width: 18px; height: 18px; fill: currentColor; }
+.scene-steps-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--divider); }
+@media (max-width: 767px) {
+    .scene-steps-foot .gen-btn { flex: 1 1 0; justify-content: center; }
+}
+@media (max-width: 599px) {
+    .scene-tile-steps { display: none; }
+    .scene-tile .cfg-tile-sub { white-space: normal; }
+    .scene-tile .scene-apply { flex: 1 1 auto; justify-content: center; margin-left: 0; }
+    .scene-step-vals { flex-direction: column; align-items: flex-end; }
 }
 
 /* =====================================================================

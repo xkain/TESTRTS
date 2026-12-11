@@ -25,6 +25,7 @@
 
 extern ConfigSettings settings;
 extern ScheduleController schedule;
+extern SceneController scenes;
 
 /* ------------------------------------------------------------------ Writing */
 
@@ -292,6 +293,17 @@ bool ShadeConfigFile::backupNdjson(SomfyShadeController *s) {
   }
   schedule.unlock();
 
+  scenes.lock();
+  for(uint8_t i = 0; i < SOMFY_MAX_SCENES; i++) {
+    SomfyScene *scene = &scenes.scenes[i];
+    if(scene->getId() == 255) continue;
+    open();
+    fmt.addElem("rec", "scene");
+    scene->toJSON(fmt);
+    ok &= this->writeNdjsonLine(fmt, buff, "scene");
+  }
+  scenes.unlock();
+
   free(buff);
   return ok;
 }
@@ -493,7 +505,7 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
 
   bool metaSeen = false, failed = false, otherChip = false;
   char metaServerId[10] = "";
-  uint8_t roomIdx = 0, shadeIdx = 0, groupIdx = 0, schedIdx = 0;
+  uint8_t roomIdx = 0, shadeIdx = 0, groupIdx = 0, schedIdx = 0, sceneIdx = 0;
 
   // The file is authoritative for optional collections: an NDJSON backup describes the full
   // state, so no lines means "none", not "unknown".
@@ -511,6 +523,9 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
     schedule.lock();
     for(uint8_t i = 0; i < SOMFY_MAX_SCHEDULES; i++) schedule.schedules[i].clear();
     schedule.unlock();
+    scenes.lock();
+    for(uint8_t i = 0; i < SOMFY_MAX_SCENES; i++) scenes.scenes[i].clear();
+    scenes.unlock();
   }
 
   while(this->file.available()) {
@@ -636,6 +651,21 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
         schedule.unlock();
       }
     }
+    else if(strcmp(rec, "scene") == 0) {
+      uint8_t id = obj["id"] | (uint8_t)255;
+      if(opts.shades && sceneIdx < SOMFY_MAX_SCENES && id != 0 && id != 255) {
+        scenes.lock();
+        SomfyScene *scene = &scenes.scenes[sceneIdx];
+        scene->setId(id);
+        int8_t rc = scene->fromJSON(obj);
+        if(rc != 0) {
+          Serial.printf("[CFG] scene %u rejected (code %d) -- skipped\n", id, rc);
+          scene->clear();
+        }
+        else sceneIdx++;
+        scenes.unlock();
+      }
+    }
     // Unknown `rec`: silently ignored, this rule replaces version checks.
   }
 
@@ -654,6 +684,8 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
     s->commit();
     schedule.isDirty = true;
     schedule.commit();
+    scenes.isDirty = true;
+    scenes.commit();
   }
   if(opts.listeners || opts.repeaters) s->isDirty = true;
   if(opts.transceiver) s->transceiver.save();

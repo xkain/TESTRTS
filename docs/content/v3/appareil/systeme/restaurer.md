@@ -16,12 +16,14 @@ Réinstalle tout ou partie d'une configuration à partir d'un fichier `.backup` 
 
 ## Ce qu'on peut restaurer
 
-Des cases à cocher choisissent précisément quoi réinstaller depuis le fichier — seule
-**Équipements, groupes, pièces et plannings** est cochée par défaut :
+Une ligne `Oui` / `Non` par partie du fichier choisit précisément quoi réinstaller — seules les
+trois premières sont à `Oui` par défaut :
 
-| Case | Contenu restauré |
+| Ligne | Contenu restauré |
 |---|---|
-| Équipements, groupes, pièces et plannings | Tous vos équipements déclarés, leur organisation en groupes et pièces, et vos programmations horaires |
+| Équipements, groupes et pièces | Tous vos équipements déclarés et leur organisation en groupes et pièces |
+| Plannings | Vos programmations horaires |
+| Scènes | Vos [scènes](../../habitation/scenes.md) |
 | Répéteurs | La liste des répéteurs radio enregistrés |
 | Télécommandes écoutées | Les télécommandes et capteurs que l'appareil écoute, avec leur nom |
 | Paramètres système | Nom d'hôte, NTP, préférences d'affichage, témoin LED, sécurité… |
@@ -40,13 +42,17 @@ Au moins une case doit être cochée pour que le bouton **Téléverser** accepte
 
 !!! warning "Avertissement"
 
-    Cocher **Équipements, groupes, pièces et plannings** efface d'abord systématiquement tous
-    les plannings actuellement sur l'appareil, puis ne les recharge que si le fichier en
-    contient effectivement. Une sauvegarde faite avant que vos plannings n'existent (ou un
-    fichier tronqué) les supprime donc, même si vous ne cherchiez qu'à récupérer vos
-    équipements — voir [Anatomie du fichier de sauvegarde](anatomie-sauvegarde.md#règles-de-lecture)
-    pour le détail technique. Il en va de même des répéteurs et des télécommandes écoutées
-    quand leur case est cochée.
+    **Plannings** et **Scènes** suivent **Équipements, groupes et pièces** : un planning ou une
+    scène vise ses équipements par numéro, il ne peut être restauré sans eux. Restaurer les
+    équipements efface d'abord tous les plannings et toutes les scènes actuellement sur
+    l'appareil, puis ne recharge que ceux du fichier. Une sauvegarde faite avant que vos plannings
+    ou vos scènes n'existent (ou un fichier tronqué) les supprime donc, même si vous ne cherchiez
+    qu'à récupérer vos équipements : la fenêtre le signale par *Absents du fichier : Oui vide la
+    liste actuelle (n).* Un fichier à l'ancien format v2 n'a jamais de scènes : *Ancien format,
+    sans scènes : Oui efface les scènes actuelles (n).* Il en va de même des répéteurs et des
+    télécommandes écoutées quand leur ligne est à `Oui`. Voir
+    [Anatomie du fichier de sauvegarde](anatomie-sauvegarde.md#règles-de-lecture) pour le détail
+    technique.
 
 ## Fichier accepté
 

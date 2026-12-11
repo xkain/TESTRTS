@@ -15,11 +15,30 @@
 #include "FwInfo.h"
 #include "SunCalc.h"
 #include "JsonHelpers.h"
+#include "Scene.h"
 
 extern SomfyShadeController somfy;
 extern ConfigSettings settings;
 extern MQTTClass mqtt;
 extern SocketEmitter sockEmit;
+extern SceneController scenes;
+
+static const char *targetTypeName(schedule_target_t t) {
+  return t == schedule_target_t::GROUP ? "group" : t == schedule_target_t::SCENE ? "scene" : "shade";
+}
+static schedule_target_t parseTargetType(const char *t) {
+  if(strncmp(t, "group", 5) == 0) return schedule_target_t::GROUP;
+  if(strncmp(t, "scene", 5) == 0) return schedule_target_t::SCENE;
+  return schedule_target_t::SHADE;
+}
+static bool targetExists(schedule_target_t t, uint8_t id) {
+  if(t == schedule_target_t::SHADE) return somfy.getShadeById(id) != nullptr;
+  if(t == schedule_target_t::GROUP) return somfy.getGroupById(id) != nullptr;
+  scenes.lock();
+  bool found = scenes.getSceneById(id) != nullptr;
+  scenes.unlock();
+  return found;
+}
 
 #define SCHEDULE_MQTT_NAMESPACE "mqttpub"
 static const char * const SCHEDULE_MQTT_TOPICS[] = {
@@ -88,7 +107,7 @@ void ScheduleRule::sanitize() {
   if(this->minute > 59) this->minute = 59;
   if(this->targetPos > 100) this->targetPos = 100;
   if(this->targetTilt > 100 || this->targetTilt < -1) this->targetTilt = -1;
-  if(this->targetType > schedule_target_t::GROUP) this->targetType = schedule_target_t::SHADE;
+  if(this->targetType > schedule_target_t::SCENE) this->targetType = schedule_target_t::SHADE;
   if(this->positionMode > schedule_position_mode_t::TILT_ONLY) this->positionMode = schedule_position_mode_t::POSITION;
   if(this->timeRef > schedule_time_ref_t::SUNSET) this->timeRef = schedule_time_ref_t::CLOCK;
   if(this->sunOffset > 720) this->sunOffset = 720;
@@ -122,18 +141,10 @@ int8_t ScheduleRule::validateJSON(JsonObject &obj) {
     // A non-string value would make obj["targetType"] return nullptr and crash strncmp.
     if(!obj["targetType"].is<const char *>()) return -1;
     const char *t = obj["targetType"];
-    if(strncmp(t, "shade", 5) != 0 && strncmp(t, "group", 5) != 0) return -1;
-    type = (strncmp(t, "group", 5) == 0) ? schedule_target_t::GROUP : schedule_target_t::SHADE;
+    if(strncmp(t, "shade", 5) != 0 && strncmp(t, "group", 5) != 0 && strncmp(t, "scene", 5) != 0) return -1;
+    type = parseTargetType(t);
   }
-  if(obj.containsKey("targetId")) {
-    uint8_t tid = obj["targetId"];
-    if(type == schedule_target_t::SHADE) {
-      if(!somfy.getShadeById(tid)) return -1;
-    }
-    else {
-      if(!somfy.getGroupById(tid)) return -1;
-    }
-  }
+  if(obj.containsKey("targetId") && !targetExists(type, obj["targetId"].as<uint8_t>())) return -1;
   return 0;
 }
 int8_t ScheduleRule::fromJSON(JsonObject &obj) {
@@ -144,8 +155,7 @@ int8_t ScheduleRule::fromJSON(JsonObject &obj) {
   jget(obj, "hour", this->hour);
   jget(obj, "minute", this->minute);
   if(obj.containsKey("targetType")) {
-    const char *t = obj["targetType"];
-    this->targetType = (strncmp(t, "group", 5) == 0) ? schedule_target_t::GROUP : schedule_target_t::SHADE;
+    this->targetType = parseTargetType(obj["targetType"]);
   }
   jget(obj, "targetId", this->targetId);
   jget(obj, "targetPos", this->targetPos);
@@ -175,10 +185,11 @@ int8_t ScheduleRule::fromJSON(JsonObject &obj) {
       SomfyShade *shade = somfy.getShadeById(this->targetId);
       if(shade) targetName = shade->name;
     }
-    else {
+    else if(this->targetType == schedule_target_t::GROUP) {
       SomfyGroup *group = somfy.getGroupById(this->targetId);
       if(group) targetName = group->name;
     }
+    else targetName = "scene";
     char actionBuf[24];
     if(this->positionMode == schedule_position_mode_t::MY) strcpy(actionBuf, "MY");
     else if(this->positionMode == schedule_position_mode_t::TILT_ONLY) snprintf(actionBuf, sizeof(actionBuf), "tilt only=%d%%", this->targetTilt);
@@ -189,7 +200,7 @@ int8_t ScheduleRule::fromJSON(JsonObject &obj) {
       this->timeRef == schedule_time_ref_t::SUNSET ? "sunset" : "clock";
     Serial.printf(
       "Schedule saved: id=%u name='%s' target=%s #%u ('%s') action=%s time=%02u:%02u ref=%s offset=%dmin dayMask=%u enabled=%s retries=%u\n",
-      this->id, this->name, this->targetType == schedule_target_t::GROUP ? "group" : "shade",
+      this->id, this->name, targetTypeName(this->targetType),
       this->targetId, targetName, actionBuf, this->hour, this->minute, timeRefStr, this->sunOffset,
       this->dayMask, this->enabled ? "yes" : "no", this->retries);
   }
@@ -201,7 +212,7 @@ void ScheduleRule::toJSON(JsonFormatter &json) {
   json.addElem("dayMask", this->dayMask);
   json.addElem("hour", this->hour);
   json.addElem("minute", this->minute);
-  json.addElem("targetType", this->targetType == schedule_target_t::GROUP ? "group" : "shade");
+  json.addElem("targetType", targetTypeName(this->targetType));
   json.addElem("targetId", this->targetId);
   json.addElem("targetPos", this->targetPos);
   json.addElem("targetTilt", this->targetTilt);
@@ -244,7 +255,7 @@ bool ScheduleController::begin() {
       else snprintf(posBuf, sizeof(posBuf), "%u%%", rule->targetPos);
       Serial.printf("Schedules:  #%u '%s' dayMask=%u %02u:%02u -> %s %u @ %s enabled=%s retries=%u\n",
         rule->getId(), rule->name, rule->dayMask, rule->hour, rule->minute,
-        rule->targetType == schedule_target_t::GROUP ? "group" : "shade",
+        targetTypeName(rule->targetType),
         rule->targetId, posBuf, rule->enabled ? "yes" : "no", rule->retries);
     }
   }
@@ -468,7 +479,7 @@ void ScheduleController::_publishRule(const mqtt_rule_t &snap) {
   schedulePublish(snap.id, "scheduleId", (int32_t)snap.id);
   schedulePublish(snap.id, "name", snap.name);
   schedulePublish(snap.id, "enabled", (int32_t)(snap.enabled ? 1 : 0));
-  schedulePublish(snap.id, "targetType", snap.targetType == schedule_target_t::GROUP ? "group" : "shade");
+  schedulePublish(snap.id, "targetType", targetTypeName(snap.targetType));
   schedulePublish(snap.id, "targetId", (int32_t)snap.targetId);
   schedulePublish(snap.id, "dayMask", (int32_t)snap.dayMask);
   schedulePublish(snap.id, "timeRef",
@@ -502,7 +513,7 @@ void ScheduleController::_emitScheduleState(uint8_t id) {
     json->addElem("id", snap.id);
     json->addElem("name", snap.name);
     json->addElem("enabled", snap.enabled);
-    json->addElem("targetType", snap.targetType == schedule_target_t::GROUP ? "group" : "shade");
+    json->addElem("targetType", targetTypeName(snap.targetType));
     json->addElem("targetId", snap.targetId);
     // Absent (not null/empty) when no solar time can be computed today (hasEffective,
     // _getEffectiveTime): clients only test whether the key exists.
@@ -779,14 +790,11 @@ void ScheduleController::checkSchedules() {
     rule->lastTriggeredMinuteKey = minuteKey;
     DBG_PRINTF("Schedule %u (%s): triggering at %02u:%02u\n", rule->getId(), rule->name, effHour, effMinute);
     // Target existence is checked HERE, under the lock, because it gates resend scheduling.
-    bool targetExists = (rule->targetType == schedule_target_t::SHADE)
-      ? (somfy.getShadeById(rule->targetId) != nullptr)
-      : (somfy.getGroupById(rule->targetId) != nullptr);
-    if(!targetExists) {
+    if(!targetExists(rule->targetType, rule->targetId)) {
       DBG_PRINTF("Schedule %u: target %u not found, skipped\n", rule->getId(), rule->targetId);
       continue;
     }
-    if(rule->retries > 0) {
+    if(rule->retries > 0 && rule->targetType != schedule_target_t::SCENE) {
       rule->verifyAttemptsLeft = rule->retries;
       rule->verifyWindowStart = millis();
       rule->lastVerifyAt = millis();
@@ -814,7 +822,11 @@ void ScheduleController::executeAction(const pending_action_t &act) {
   this->_emitScheduleState(act.ruleId);
   bool isMy = (act.positionMode == schedule_position_mode_t::MY);
   bool isTiltOnly = (act.positionMode == schedule_position_mode_t::TILT_ONLY);
-  if(act.targetType == schedule_target_t::SHADE) {
+  if(act.targetType == schedule_target_t::SCENE) {
+    DBG_PRINTF("Schedule %u: scene %u\n", act.ruleId, act.targetId);
+    if(!radioJobs.sceneApply(act.targetId)) DBG_PRINTF("Schedule %u: scene %u refused (radio queue full or scene gone)\n", act.ruleId, act.targetId);
+  }
+  else if(act.targetType == schedule_target_t::SHADE) {
     SomfyShade *shade = somfy.getShadeById(act.targetId);
     if(!shade) {
       DBG_PRINTF("Schedule %u: shade %u gone before sending, skipped\n", act.ruleId, act.targetId);

@@ -7,6 +7,7 @@
 #include "somfy/Somfy.h"
 #include "ConfigSettings.h"
 #include "Schedule.h"
+#include "Scene.h"
 
 #ifndef configfile_h
 #define configfile_h
@@ -19,7 +20,7 @@ class Preferences;
 #define CFG_TOK_NONE 0x00
 #define CFG_TOK_QUOTE '"'
 
-// "cfg" partition (partitions_common_4mb.csv) holds shades.cfg and schedules.cfg, apart from the
+// "cfg" partition (partitions_common_4mb.csv) holds shades.cfg, schedules.cfg and scenes.cfg, apart from the
 // main filesystem where language packs and /controller.backup are written, so a language pack
 // cannot eat the space commit() needs. No update writes either partition.
 // Without a cfg partition (older table), fsFor() returns the main filesystem for every path.
@@ -71,6 +72,8 @@ class ConfigFile {
     bool drainToSeparator(uint8_t quotes = 2);
     bool writeScheduleRecord(ScheduleRule *rule);
     bool readScheduleRecord(ScheduleRule *rule);
+    bool writeSceneRecord(SomfyScene *scene);
+    bool readSceneRecord(SomfyScene *scene);
   public:
     config_header_t header;
     // True if everything was written and, when writing, the temp file replaced the target.
@@ -165,5 +168,13 @@ class ScheduleConfigFile : public ConfigFile {
     bool save(ScheduleController *schedule);
     bool loadFile(ScheduleController *schedule, const char *filename = "/schedules.cfg");
     bool end();
+};
+class SceneConfigFile : public ConfigFile {
+  public:
+    static bool exists();
+    static bool load(SceneController *scenes, const char *filename = "/scenes.cfg");
+    bool begin(bool readOnly = false);
+    bool save(SceneController *scenes);
+    bool loadFile(SceneController *scenes, const char *filename = "/scenes.cfg");
 };
 #endif

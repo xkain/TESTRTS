@@ -11,7 +11,7 @@
 
 #define SOMFY_MAX_SCHEDULES 32
 
-enum class schedule_target_t : uint8_t { SHADE = 0, GROUP = 1 };
+enum class schedule_target_t : uint8_t { SHADE = 0, GROUP = 1, SCENE = 2 };
 // POSITION: go to targetPos (%) and targetTilt if any. MY: send the real RTS "My" command (favorite
 // position stored in the receiver), so it follows a later change of that favorite. TILT_ONLY: only
 // targetTilt; moveToTarget() is given the CURRENT position, so it picks Up/Down from the tilt alone.

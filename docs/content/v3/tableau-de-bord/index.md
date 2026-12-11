@@ -14,7 +14,7 @@ La page se réorganise selon la largeur de l'écran :
 | Écran | Pièces et maison | Groupes et équipements |
 |---|---|---|
 | **Ordinateur** (1000 px et plus) | une **colonne** à gauche : le nom du logement, les touches de toute la maison, la liste des pièces, puis `Personnaliser` et `Aide sur cette page` en bas | un seul bloc qui défile, les groupes au-dessus des équipements |
-| **Tablette** (768 à 999 px) | en haut : le nom du logement, le bouton **+**, le crayon (**Personnaliser**) et **?** (aide) sur une ligne, les touches `Ouvrir` / `Arrêter` / `Fermer` dessous, puis une rangée de puces de pièces | deux **onglets**, **Groupes** et **Équipements**, chacun avec son nombre de cartes ; on passe de l'un à l'autre en touchant l'onglet ou en glissant |
+| **Tablette** (768 à 999 px) | en haut : le nom du logement, le bouton **+**, le crayon (**Personnaliser**) et **?** (aide) sur une ligne, les touches `Ouvrir` / `Arrêter` / `Fermer` dessous, puis une rangée de puces de pièces | deux **onglets**, **Groupes** et **Équipements**, chacun avec son nombre de cartes, et un troisième, **Scènes**, s'il y en a à afficher ; on passe de l'un à l'autre en touchant l'onglet ou en glissant |
 | **Téléphone** (moins de 768 px) | les touches de toute la maison et le résumé passent dans l'**en-tête** de l'application ; il ne reste dans la page que la rangée de puces | les mêmes onglets ; `Aide sur cette page` en bas de la liste |
 
 ![Tableau de bord sur tablette](v3/img/tableau-de-bord-tablette){ .on-glb }
@@ -75,10 +75,36 @@ Le bouton **+** (sur téléphone : `Ajouter` dans le menu **⋯** de l'en-tête)
 | **Équipements** | l'assistant [Ajouter un équipement](../habitation/equipements/mise-en-service.md) | la page [Habitation](../habitation/index.md), filtrée sur les équipements |
 | **Groupes** | l'assistant [Créer un groupe](../habitation/groupes/creer-un-groupe.md) | la page Habitation, filtrée sur les groupes |
 | **Pièces** | la fenêtre [Ajouter une pièce](../habitation/pieces.md#fenetre) | la page Habitation |
+| **Scènes** | la fiche d'une [nouvelle scène](../habitation/scenes.md#fiche) | la page [Scènes](../habitation/scenes.md) |
 | **Plannings** | la fenêtre [Créer une programmation](../habitation/plannings.md#programmation) | la page [Plannings](../habitation/plannings.md) |
 
 Chaque tuile indique combien d'éléments existent sur le maximum (*16 sur 30*). Une tuile pleine
 affiche *Plus de place* et ne crée plus rien.
+
+## Les scènes { #scenes }
+
+Une [scène](../habitation/scenes.md) apparaît au tableau de bord si elle a au moins un équipement
+et que son option **Afficher sur le tableau de bord** est à `Oui`. Les scènes y sont rangées de A
+à Z, quel que soit l'ordre des cartes.
+
+| Écran | Où | Ce qu'on touche |
+|---|---|---|
+| **Ordinateur** (plus de 1000 px) | un bloc **Scènes**, avec leur nombre, dans la colonne de gauche au-dessus des pièces, ou en tête de la colonne des groupes (réglage **Scènes sur grand écran** de [Personnaliser](personnaliser.md#affichage)) | une pastille par scène, à son nom |
+| **Tablette et téléphone** | un onglet **Scènes**, après **Groupes** et **Équipements**, avec leur nombre | une carte par scène : son nom, sa pièce et *n équipement(s)*, et `Appliquer` |
+
+![Onglet Scènes du tableau de bord sur téléphone](v3/img/tableau-de-bord-scenes-telephone){ .on-glb width="390" }
+
+Sans groupe, le bloc reste au-dessus des pièces. Avec l'affichage **Empilées** sur écran étroit,
+les cartes de scènes viennent sous les deux autres blocs.
+
+Sous les cartes, *n scène(s) hors du tableau de bord* rappelle les scènes masquées, et
+`Toutes les scènes` ouvre la page [Scènes](../habitation/scenes.md).
+
+Toucher une scène la lance. Si son option **Demander confirmation** est à `Oui`, le tableau de
+bord demande d'abord **Appliquer « nom » ?**, avec sa pièce et son nombre d'équipements, et
+`Appliquer la scène`. Pendant l'envoi, la pastille ou la carte se remplit au fil des commandes ;
+la carte les compte (*2/4*) puis affiche *Envoyée*, la pastille finit sur une coche (voir
+[Le lancement](../habitation/scenes.md#lancer)).
 
 ## Les cartes d'équipement { #cartes-equipement }
 
@@ -160,3 +186,4 @@ sont masquées du tableau de bord.*) et propose `Personnaliser`.
 * [Télécommande virtuelle](telecommande-virtuelle.md)
 * [Habitation](../habitation/index.md)
 * [Plannings](../habitation/plannings.md)
+* [Scènes](../habitation/scenes.md)

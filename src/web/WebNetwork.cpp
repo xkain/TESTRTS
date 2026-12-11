@@ -10,6 +10,7 @@
 #include "Utils.h"
 #include "somfy/Somfy.h"
 #include "Schedule.h"
+#include "Scene.h"
 #include "WResp.h"
 #include "Web.h"
 #include "MQTT.h"
@@ -28,6 +29,7 @@ extern MQTTClass mqtt;
 extern NetManager net;
 extern SomfyShadeController somfy;
 extern ScheduleController schedule;
+extern SceneController scenes;
 
 namespace WebNetwork {
   // Blocking scan (WiFi.scanNetworks(false, ...), 2-6 s) right in the handler: one HTTP call, full
@@ -500,6 +502,7 @@ namespace WebNetwork {
         if(discoTurnedOff || strcmp(newDiscoTopic, settings.MQTT.discoTopic) != 0) {
           somfy.unpublishDisco();
           schedule.unpublishDisco();
+          scenes.unpublishDisco();
         }
         if(!settings.MQTT.fromJSON(obj)) {
           webServer.sendError(request, 400, "Invalid MQTT root topic");

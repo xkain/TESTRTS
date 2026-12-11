@@ -52,7 +52,7 @@
       window.__jsFallbackLoaded = true;
       var files = ['js/00-bootstrap.js', 'js/10-core-utils.js', 'js/20-shell.js', 'js/30-ui-binder.js',
        'js/35-security.js', 'js/40-general.js', 'js/50-wifi.js', 'js/60-onboarding.js',
-       'js/70-somfy.js', 'js/71-schedule.js', 'js/72-setup.js', 'js/73-group-setup.js', 'js/74-dash-scene.js', 'js/75-cover-ctl.js', 'js/76-remotes.js', 'js/77-habitation.js', 'js/90-mqtt.js', 'js/95-firmware.js'];
+       'js/70-somfy.js', 'js/71-schedule.js', 'js/72-setup.js', 'js/73-group-setup.js', 'js/74-dash-scene.js', 'js/75-cover-ctl.js', 'js/76-remotes.js', 'js/77-habitation.js', 'js/78-scenes.js', 'js/90-mqtt.js', 'js/95-firmware.js'];
       var remaining = files.length;
       var onSettled = function(){ if (--remaining === 0) window.__resolveJsReady(); };
       files.forEach(function(f){
@@ -198,6 +198,11 @@
                 <b tr="TAB_HABITATION">Habitation</b>
                 <small data-hab-sub></small>
             </a>
+            <a class="nav-dash" data-grpid="divSomfyScenes">
+                <span class="nav-dash-icon"><svg><use href="#svg-scene"></use></svg></span>
+                <b tr="SUBTAB_SCENES">Scènes</b>
+                <small data-scene-sub></small>
+            </a>
             <a class="nav-dash" data-grpid="divSomfySchedules">
                 <span class="nav-dash-icon"><svg><use href="#svg-navSchedule"></use></svg></span>
                 <b tr="SUBTAB_SCHEDULES">Plannings</b>
@@ -264,6 +269,7 @@
                         </a>
                         <div class="set-sec" tr="TAB_HABITATION"></div>
                         <a class="set-tile" data-grpid="divSomfyRooms"><span class="set-tile-icon"><svg><use href="#svg-tabHome"></use></svg></span><b tr="TAB_HABITATION"></b><span class="set-tile-val" data-cap="shade"></span></a>
+                        <a class="set-tile" data-grpid="divSomfyScenes"><span class="set-tile-icon"><svg><use href="#svg-scene"></use></svg></span><b tr="SUBTAB_SCENES"></b><span class="set-tile-val" data-cap="scene"></span></a>
                         <a class="set-tile" data-grpid="divSomfySchedules"><span class="set-tile-icon"><svg><use href="#svg-navSchedule"></use></svg></span><b tr="SUBTAB_SCHEDULES"></b><span class="set-tile-val" data-cap="schedule"></span></a>
                         <div class="set-sec" tr="TAB_DOMOTIQUE"></div>
                         <a class="set-tile set-wide" data-grpid="divHomeAssistant"><span class="set-tile-icon"><svg><use href="#svg-homeAssistant0"></use></svg></span><span class="set-state-text"><b tr="MARKETP"></b><span class="set-tile-val" tr="SETTINGS_DESC_HA"></span></span><svg class="set-state-chev"><use href="#svg-arrowRight"></use></svg></a>
@@ -1220,6 +1226,7 @@
                 <div id="divSomfySettings" style="display:none;">
                     <div id="subtabContainer-divSomfySettings" class="subtab-container"><span class="selected" data-grpid="divSomfyMotors" tr="SUBTAB_DEVICES"></span><span data-grpid="divSomfyGroups" tr="SUBTAB_GROUPS"></span><span data-grpid="divSomfyRooms" tr="TAB_HABITATION"></span>
 
+                        <span data-grpid="divSomfyScenes" tr="SUBTAB_SCENES"></span>
                         <span data-grpid="divSomfySchedules" tr="SUBTAB_SCHEDULES"></span></div>
 
                     <div id="divSomfyMotors" class="subtab-content" style="display:none;">
@@ -1709,6 +1716,117 @@
                         </div>
                     </div>
 
+                    <div id="divSomfyScenes" style="display:none;" class="subtab-content">
+                        <div id="divSceneListContainer" class="gen-layout cfg-list" data-kind="scene">
+                            <section class="hero" data-obj="scene" data-kind="list">
+                                <span class="hero-media"><svg><use href="#svg-scene"></use></svg></span>
+                                <div class="hero-head">
+                                    <h2 class="hero-title" tr="SUBTAB_SCENES"></h2>
+                                    <p class="hero-desc" tr="PAGE_SCENES_DESC"></p>
+                                </div>
+                                <button type="button" class="gen-hero-menu" onclick="somfy.toggleCfgTools('scene');" tr="LIST_SEARCH_SORT" title="" aria-expanded="false"><svg><use href="#svg-menuVertical"></use></svg><i></i></button>
+                                <div class="hero-data">
+                                    <div class="gen-cap"><div class="gen-cap-line"><span class="gen-cap-n"></span><span class="gen-cap-left"></span></div><div class="gen-meter"><i></i></div></div>
+                                </div>
+                            </section>
+                            <div class="gen-body">
+                                <div class="gen-tools">
+                                    <label class="gen-search"><svg><use href="#svg-search"></use></svg><input type="search" class="gen-search-input" oninput="somfy.setCfgSearch('scene', this.value);" tr="LIST_SEARCH_SCENES"></label>
+                                    <span class="gen-tools-label" tr="LIST_SORT"></span>
+                                    <div class="cfg-sort" data-kind="scene" role="group">
+                                        <button class="btn" type="button" data-sort="az" aria-pressed="false" onclick="somfy.setCfgSort('scene', 'az');" tr="SORT_AZ"></button>
+                                        <button class="btn" type="button" data-sort="room" aria-pressed="false" onclick="somfy.setCfgSort('scene', 'room');" tr="SORT_BY_ROOM"></button>
+                                    </div>
+                                </div>
+                                <div class="cfg-empty"><h3 class="cfg-empty-title" tr="EMPTY_SCENE_TITLE"></h3><p class="cfg-empty-desc" tr="EMPTY_SCENE_DESC"></p></div>
+                                <div id="divSceneList" class="cfg-tiles scene-tiles"></div>
+                            </div>
+                        </div>
+                        <div id="somfyScene" class="gen-layout ed-page" style="display:none;">
+                            <span id="spanSceneId" hidden>*</span>
+                            <section class="hero" data-obj="scene" data-kind="fiche">
+                                <span class="hero-media"><svg><use href="#svg-scene"></use></svg></span>
+                                <div class="hero-head">
+                                    <h2 id="sceneHeaderTitle" class="hero-title"></h2>
+                                    <span id="sceneHeaderDesc" class="hero-sub"></span>
+                                </div>
+                                <div class="hero-act scene-hero-act">
+                                    <button type="button" id="btnSceneRun" class="gen-btn gen-btn-primary scene-run" onclick="somfy.applyScene(parseInt(document.getElementById('spanSceneId').innerText, 10));"><svg><use href="#svg-play"></use></svg><span class="scene-run-lbl" tr="BT_APPLY_SCENE"></span></button>
+                                </div>
+                                <div class="hero-data" data-mobile="hide"><div class="hero-chips"><span class="gen-chip"><svg><use href="#svg-navRoom"></use></svg><span id="sceneChipRoom"></span></span></div></div>
+                            </section>
+                            <div class="gen-body">
+                                <nav id="scnTabs" class="gen-tabs" role="tablist">
+                                    <button type="button" class="gen-tab selected" role="tab" data-tab="0" data-slug="devices" tr="SUBTAB_DEVICES"></button>
+                                    <button type="button" class="gen-tab" role="tab" data-tab="1" data-slug="general" tr="SUBTAB_GENERAL"></button>
+                                    <button type="button" class="gen-tab" role="tab" data-tab="2" data-slug="schedules" tr="SUBTAB_SCHEDULES"></button>
+                                </nav>
+                                <div id="scnPanels" class="gen-panels">
+                                    <div class="gen-grid" role="tabpanel" data-tab="0">
+                                        <div class="gen-tile scene-steps-tile">
+                                            <h3 class="gen-tile-title" tr="SCENE_STEPS_TITLE"></h3>
+                                            <p class="gen-tile-desc" tr="SCENE_STEPS_DESC"></p>
+                                            <div id="divSceneSteps" class="scene-steps dirty-target"></div>
+                                            <div class="scene-steps-foot">
+                                                <button type="button" class="gen-btn" onclick="somfy.openSceneAddPanel();"><svg><use href="#svg-add"></use></svg><span tr="BT_ADD_DEVICES"></span></button>
+                                                <button type="button" id="btnSceneCapture" class="gen-btn" onclick="somfy.captureSceneSteps();"><svg><use href="#svg-target"></use></svg><span tr="BT_CAPTURE_POSITIONS"></span></button>
+                                            </div>
+                                        </div>
+                                        <div class="gen-tile">
+                                            <h3 class="gen-tile-title" tr="SETUP_TIP_TITLE"></h3>
+                                            <p class="gen-tile-desc" tr="SCENE_TIP_CAPTURE"></p>
+                                            <p class="gen-tile-desc" tr="SCENE_TIP_ORDER"></p>
+                                        </div>
+                                    </div>
+                                    <div class="gen-grid" role="tabpanel" data-tab="1" hidden>
+                                        <div class="gen-tile">
+                                            <h3 class="gen-tile-title" tr="NAME_AND_ROOM"></h3>
+                                            <div class="gen-field">
+                                                <label class="gen-field-label" for="fldSceneName" tr="NAME"></label>
+                                                <div class="gen-input-box dirty-target"><input id="fldSceneName" class="gen-input" data-bind="name" type="text" maxlength="20" tr="ENTER_NAME" placeholder=" "></div>
+                                            </div>
+                                            <div class="gen-field">
+                                                <label class="gen-field-label" for="selSceneRoom" tr="ROOM"></label>
+                                                <div class="gen-input-box dirty-target"><select id="selSceneRoom" class="gen-input" data-bind="roomId" data-datatype="int"></select></div>
+                                            </div>
+                                        </div>
+                                        <div class="gen-tile">
+                                            <h3 class="gen-tile-title" tr="TILE_BEHAVIOUR"></h3>
+                                            <div class="gen-row dirty-target">
+                                                <span class="gen-row-text"><b tr="DASH_SHOW"></b><span tr="SCENE_DASH_DESC"></span></span>
+                                                <span class="gen-seg gen-seg-bool">
+                                                    <input type="checkbox" data-bind="dash">
+                                                    <span class="gen-seg-yes" tr="BT_YES"></span>
+                                                    <span class="gen-seg-no" tr="BT_NO"></span>
+                                                </span>
+                                            </div>
+                                            <div class="gen-row dirty-target">
+                                                <span class="gen-row-text"><b tr="SCENE_CONFIRM"></b><span tr="SCENE_CONFIRM_DESC"></span></span>
+                                                <span class="gen-seg gen-seg-bool">
+                                                    <input type="checkbox" data-bind="confirm">
+                                                    <span class="gen-seg-yes" tr="BT_YES"></span>
+                                                    <span class="gen-seg-no" tr="BT_NO"></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="gen-tile">
+                                            <h3 class="gen-tile-title" tr="MARKETP"></h3>
+                                            <p class="gen-tile-desc" tr="SCENE_HA_DESC"></p>
+                                        </div>
+                                    </div>
+                                    <div class="gen-grid ed-wide" role="tabpanel" data-tab="2" hidden>
+                                        <div class="ed-section">
+                                            <div id="divSceneScheduleBadges" class="cfg-tiles sched-tiles"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <nav id="scnPager" class="gen-pager" hidden>
+                                    <button type="button" id="btnScnPrev" class="gen-btn gen-pager-btn"><svg><use href="#svg-arrowLeft"></use></svg><span></span></button>
+                                    <button type="button" id="btnScnNext" class="gen-btn gen-pager-btn gen-pager-next"><span></span><svg><use href="#svg-arrowRight"></use></svg></button>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
                     <div id="divSomfySchedules" style="display:none;" class="subtab-content">
                         <div id="divScheduleListContainer" class="gen-layout cfg-list" data-kind="schedule">
                             <section class="hero" data-obj="planning" data-kind="list">
@@ -2224,6 +2342,10 @@
                             <button type="button" class="cmd-seg-btn" onclick="somfy.houseCommand('down');" tr="DASH_CLOSE_ALL" title=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="dash-house-lbl" tr="BT_CLOSE">Fermer</span></button>
                         </div>
                     </div>
+                    <div id="divDashScenes" class="dash-scenes" data-at="rooms" hidden>
+                        <div class="dash-scenes-head"><span class="column-icon"><svg><use href="#svg-scene"></use></svg></span><span tr="SUBTAB_SCENES"></span><span class="dash-rooms-count"></span></div>
+                        <div class="dash-scene-list"></div>
+                    </div>
                     <div class="dash-rooms-label"><span class="column-icon"><svg><use href="#svg-navRoom"></use></svg></span><span tr="SUBTAB_ROOMS">Pièces</span><span class="dash-rooms-count"></span></div>
                     <div class="dash-rooms-row">
                         <div class="room-nav-container">
@@ -2243,6 +2365,9 @@
                     </button>
                     <button class="tab-btn" id="tabDevices" onclick="somfy.switchMobileTab('devices', true)">
                         <span tr="SUBTAB_DEVICES">Équipements</span><span class="tab-count" data-count="shade"></span>
+                    </button>
+                    <button class="tab-btn" id="tabScenes" onclick="somfy.switchMobileTab('scenes', true)">
+                        <span tr="SUBTAB_SCENES"></span><span class="scene-tab-count"></span>
                     </button>
                 </div>
 
@@ -2284,6 +2409,16 @@
                         </div>
                         <div id="divShadeControls"></div>
                         <button type="button" class="column-hidden-toggle" data-col="shade" hidden onclick="somfy.openDashOrder();"><svg><use href="#svg-eyeOff"></use></svg><span></span></button>
+                        <div class="dash-foot"><button type="button" class="dash-foot-btn" onclick="openPageHelp();"><svg><use href="#svg-navHelp"></use></svg><span tr="HELP_THIS_PAGE"></span></button></div>
+                    </section>
+
+                    <section class="dashboard-column column-scenes">
+                        <div class="column-header">
+                            <span class="column-icon"><svg><use href="#svg-scene"></use></svg></span>
+                            <span class="column-title" tr="SUBTAB_SCENES"></span>
+                        </div>
+                        <div id="divSceneCards"></div>
+                        <div class="dash-scene-cards-foot"><span id="spanDashScenesHidden"></span><button type="button" class="gen-btn" onclick="activateGrpid('divSomfyScenes');"><svg><use href="#svg-scene"></use></svg><span tr="BT_ALL_SCENES"></span></button></div>
                         <div class="dash-foot"><button type="button" class="dash-foot-btn" onclick="openPageHelp();"><svg><use href="#svg-navHelp"></use></svg><span tr="HELP_THIS_PAGE"></span></button></div>
                     </section>
 
@@ -2857,6 +2992,12 @@
         </symbol>
         <symbol id="svg-indicGate" viewBox="0 0 24 24">
             <path fill="currentColor" d="M9 6v5H7V7H5v4H3V9H1v12h2v-2h2v2h2v-2h2v2h2v-2h2v2h2v-2h2v2h2v-2h2v2h2V9h-2v2h-2V7h-2v4h-2V6h-2v5h-2V6zm-6 7h2v4H3zm4 0h2v4H7zm4 0h2v4h-2zm4 0h2v4h-2zm4 0h2v4h-2z" />
+        </symbol>
+        <symbol id="svg-scene" viewBox="0 0 24 24">
+            <path fill="currentColor" d="M17.5,12A1.5,1.5 0 0,1 16,10.5A1.5,1.5 0 0,1 17.5,9A1.5,1.5 0 0,1 19,10.5A1.5,1.5 0 0,1 17.5,12M14.5,8A1.5,1.5 0 0,1 13,6.5A1.5,1.5 0 0,1 14.5,5A1.5,1.5 0 0,1 16,6.5A1.5,1.5 0 0,1 14.5,8M9.5,8A1.5,1.5 0 0,1 8,6.5A1.5,1.5 0 0,1 9.5,5A1.5,1.5 0 0,1 11,6.5A1.5,1.5 0 0,1 9.5,8M6.5,12A1.5,1.5 0 0,1 5,10.5A1.5,1.5 0 0,1 6.5,9A1.5,1.5 0 0,1 8,10.5A1.5,1.5 0 0,1 6.5,12M12,3A9,9 0 0,0 3,12A9,9 0 0,0 12,21A1.5,1.5 0 0,0 13.5,19.5C13.5,19.11 13.35,18.76 13.11,18.5C12.88,18.23 12.73,17.88 12.73,17.5A1.5,1.5 0 0,1 14.23,16H16A5,5 0 0,0 21,11C21,6.58 16.97,3 12,3Z" />
+        </symbol>
+        <symbol id="svg-tilt" viewBox="0 0 24 24">
+            <path fill="currentColor" d="M3 4h18v2H3zm1 4.5 16 3v2l-16-3zm0 5 16 3v2l-16-3z" />
         </symbol>
         <symbol id="svg-play" viewBox="0 0 24 24">
             <path fill="currentColor" d="M21.409 9.353a2.998 2.998 0 0 1 0 5.294L8.597 21.614C6.534 22.737 4 21.277 4 18.968V5.033c0-2.31 2.534-3.769 4.597-2.648z" />

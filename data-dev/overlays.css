@@ -1205,6 +1205,8 @@ button.is-busy::before {
 .dp-lay rect { fill: color-mix(in srgb, var(--text) 14%, transparent); }
 .dp-lay rect.g { fill: color-mix(in srgb, var(--accent) 26%, transparent); }
 .dp-lay label:has(input:checked) rect.g { fill: color-mix(in srgb, var(--accent) 55%, transparent); }
+.dp-lay rect.s { fill: color-mix(in srgb, var(--cat-scene) 45%, transparent); }
+.dp-lay label:has(input:checked) rect.s { fill: var(--cat-scene); }
 @media (max-width: 999px) {
     .dp-prev { display: none; }
 }
@@ -2836,6 +2838,9 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .sw-chips .schedule-quickpos-btn svg { width: 20px; height: 20px; fill: currentColor; }
 .sw-chips .schedule-quickpos-btn.active { border-color: var(--on-fill); background: var(--on-fill); color: var(--on-fill-text); }
 .sw-hour .schedule-sun-offset-field { flex: 0 0 110px; height: auto; padding: 0 12px; }
+.sw-hour .sw-scene-only { display: none; }
+#divEditScheduleHourOverlay.is-scene .sw-scene-only { display: block; }
+#divEditScheduleHourOverlay.is-scene .sw-not-scene { display: none !important; }
 @media (max-width: 767px) {
     .sw-hr { gap: 10px; padding: 10px 12px; }
     .sw-hr-time { min-width: 52px; font-size: var(--fs-5); }
@@ -3268,9 +3273,8 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     display: flex;
     min-width: 0;
 }
-/* Devices and Schedules take the full line; Groups and Rooms share one. */
-.add-tile-shade,
-.add-tile-schedule {
+/* Devices take the full line; Groups and Rooms, then Scenes and Schedules, share one. */
+.add-tile-shade {
     grid-column: 1 / -1;
 }
 .add-tile .set-tile {
@@ -3296,6 +3300,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .add-tile-group { --cat: var(--cat-groupe); }
 .add-tile-room { --cat: var(--cat-piece); }
 .add-tile-schedule { --cat: var(--cat-planning); }
+.add-tile-scene { --cat: var(--cat-scene); }
 .add-tile { --cat-c: var(--cat); }
 :root[data-theme="dark"] .add-tile { --cat-c: color-mix(in srgb, var(--cat), #ffffff 45%); --cat-c: oklch(from var(--cat) max(l, 0.72) c h); }
 .add-tile .set-tile-icon {
@@ -3392,3 +3397,14 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     height: 12px;
     opacity: .8;
 }
+
+/* =======================================================================
+ *  SCENE RECORD - "ADD DEVICES" PANEL (somfy.openSceneAddPanel, 78-scenes.js)
+ *  ======================================================================= */
+.scene-add .side-panel-body { max-height: 60vh; overflow-y: auto; }
+.scene-add-room { margin: 14px 0 4px; font-size: var(--fs-1); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
+.scene-add-room:first-child { margin-top: 0; }
+.scene-add-row { --cat-c: var(--cat-equipement); display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 0; cursor: pointer; }
+.scene-add-row.is-in { opacity: .55; cursor: default; }
+.scene-add-row input { width: 20px; height: 20px; accent-color: var(--accent); }
+.scene-add .genmod-foot { padding: 12px 20px 16px; }

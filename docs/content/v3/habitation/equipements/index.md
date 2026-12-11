@@ -20,7 +20,7 @@ fiche.
 | Cas | Ce qui se passe |
 |---|---|
 | L'équipement est membre d'un groupe | refus : *Impossible de supprimer cet équipement car il appartient à un groupe.* Retirez-le d'abord du [groupe](../groupes/fiche-du-groupe.md#retirer) |
-| Sinon | **Supprimer « nom » ?** — *Cette action est définitive.* —, avec *n horaire(s) qui le visent seront aussi supprimés.* s'il est la cible de plannings, et le rappel *S'il est appairé à un moteur, désappairez-le d'abord : sinon son adresse reste dans la mémoire du moteur.* `Supprimer l'équipement` le supprime |
+| Sinon | **Supprimer « nom » ?** — *Cette action est définitive.* —, avec *n horaire(s) qui le visent seront aussi supprimés.* s'il est la cible de plannings, *Il sera retiré de n scène(s).* s'il fait partie de [scènes](../scenes.md), et le rappel *S'il est appairé à un moteur, désappairez-le d'abord : sinon son adresse reste dans la mémoire du moteur.* `Supprimer l'équipement` le supprime |
 
 !!! tip "Désappairer avant de supprimer"
 

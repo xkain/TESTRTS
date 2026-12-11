@@ -181,6 +181,7 @@ nav:
               - v3/habitation/groupes/index.md
               - Créer un groupe: v3/habitation/groupes/creer-un-groupe.md
               - La fiche d'un groupe: v3/habitation/groupes/fiche-du-groupe.md
+      - Scènes: v3/habitation/scenes.md
       - Plannings: v3/habitation/plannings.md
       - Domotique:
           - v3/domotique/index.md

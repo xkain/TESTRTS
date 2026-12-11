@@ -73,6 +73,7 @@ L'appareil écrit les lignes dans cet ordre, de haut en bas :
 | `repeater` | 0 à 7 | Répéteurs | Répéteurs |
 | `listener` | 0 à 14 | Télécommandes écoutées | Télécommandes écoutées |
 | `schedule` | 0 à 30 | Plannings | Plannings, qui suivent les équipements |
+| `scene` | 0 à 14 | Scènes | Scènes, qui suivent les équipements |
 
 ### Ligne `meta`
 
@@ -101,7 +102,8 @@ fichier ? ».
 | `remoteName` | `address`, `name` : une ligne par télécommande liée qui porte un nom |
 | `repeater` | `address`, `name` (seulement si le répéteur est nommé) |
 | `listener` | `address`, `name` |
-| `schedule` | `scheduleId`, `name`, `dayMask`, `hour`, `minute`, `targetType` (0 = équipement, 1 = groupe), `targetId`, `targetPos`, `targetTilt` (-1 = aucune), `enabled`, `retries`, `positionMode` (0 = position, 1 = My, 2 = inclinaison seule), `timeRef` (0 = heure fixe, 1 = lever, 2 = coucher du soleil), `sunOffset` (minutes) |
+| `schedule` | `scheduleId`, `name`, `dayMask`, `hour`, `minute`, `targetType` (0 = équipement, 1 = groupe, 2 = scène), `targetId`, `targetPos`, `targetTilt` (-1 = aucune), `enabled`, `retries`, `positionMode` (0 = position, 1 = My, 2 = inclinaison seule), `timeRef` (0 = heure fixe, 1 = lever, 2 = coucher du soleil), `sunOffset` (minutes) |
+| `scene` | `id`, `name`, `roomId` (0 = Toute la maison), `dash` (bouton au tableau de bord), `confirm` (confirmation au tableau de bord), `steps` : tableau d'objets `shadeId`, `mode` (`position`, `my` ou `tiltonly`), `pos` (0 à 100), `tilt` (-1 = aucune, sinon 0 à 100) |
 
 Le sens de chaque valeur d'un équipement ou d'un groupe (types, protocoles, masques de bits) est
 le même que dans l'ancien format : voir
@@ -123,14 +125,16 @@ le même que dans l'ancien format : voir
 * **Une clé absente laisse la valeur en place.** Retirer une clé d'une ligne ne remet pas le
   réglage à zéro ; pour le changer, il faut écrire la nouvelle valeur.
 * **Le fichier fait foi pour les listes.** Si la case correspondante est cochée, les répéteurs,
-  les télécommandes écoutées, les noms de télécommandes et les plannings de l'appareil sont
-  d'abord vidés, puis remplis avec les lignes du fichier : aucune ligne `schedule` veut dire
-  « aucun planning ».
+  les télécommandes écoutées, les noms de télécommandes, les plannings et les scènes de l'appareil
+  sont d'abord vidés, puis remplis avec les lignes du fichier : aucune ligne `schedule` veut dire
+  « aucun planning », aucune ligne `scene` « aucune scène ».
 * **La configuration Ethernet** (`eth…`) n'est restaurée que si `serverId` est celui de
   l'appareil : des broches propres à une autre carte rendraient le réseau muet.
 * **Un code tournant ne recule jamais.** L'appareil garde le plus grand des deux : celui du
   fichier ou celui qu'il a en mémoire. Restaurer une vieille sauvegarde ne désynchronise donc pas
   les moteurs.
+* **Une scène qui ne tient pas est écartée** : pièce inconnue, équipement inconnu ou présent deux
+  fois, consigne hors bornes. Les autres scènes sont lues.
 * `repeats` est ramené à 1 au moins.
 
 ### Ce qui n'est pas dans le fichier

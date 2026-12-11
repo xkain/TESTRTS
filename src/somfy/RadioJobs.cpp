@@ -3,13 +3,18 @@
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 #include "RadioJobs.h"
 #include "Somfy.h"
+#include "Sockets.h"
 
 extern SomfyShadeController somfy;
+extern SceneController scenes;
+extern SocketEmitter sockEmit;
 RadioJobQueue radioJobs;
 
 #define RX_WAIT_MAX_MS 300
 
-static bool isGroupJob(const radio_job &j) { return j.kind >= radio_job_t::GroupCmd; }
+static bool isGroupJob(const radio_job &j) { return j.kind >= radio_job_t::GroupCmd && j.kind <= radio_job_t::GroupSensor; }
+static bool isSceneJob(const radio_job &j) { return j.kind == radio_job_t::SceneApply; }
+static uint32_t shadeBit(uint8_t id) { return id >= 1 && id <= 32 ? 1UL << (id - 1) : 0; }
 static bool isStop(const radio_job &j) {
   if(j.kind == radio_job_t::ShadeHalt) return true;
   return (j.kind == radio_job_t::ShadeCmd || j.kind == radio_job_t::GroupCmd || j.kind == radio_job_t::ShadeTilt) && j.cmd == somfy_commands::My;
@@ -22,7 +27,7 @@ static bool isTiltMove(const radio_job &j) {
   if(j.kind == radio_job_t::ShadeTiltTarget || j.kind == radio_job_t::GroupTiltOnly) return true;
   return j.kind == radio_job_t::ShadeTilt && (j.cmd == somfy_commands::Up || j.cmd == somfy_commands::Down);
 }
-static bool sameEntity(const radio_job &a, const radio_job &b) { return a.id == b.id && isGroupJob(a) == isGroupJob(b); }
+static bool sameEntity(const radio_job &a, const radio_job &b) { return a.id == b.id && isGroupJob(a) == isGroupJob(b) && isSceneJob(a) == isSceneJob(b); }
 
 void RadioJobQueue::insertAt(uint8_t at, const radio_job &job) {
   for(uint8_t i = this->len; i > at; i--) this->items[i] = this->items[i - 1];
@@ -61,6 +66,10 @@ bool RadioJobQueue::push(const radio_job &src) {
         SomfyGroup *g = somfy.getGroupById(it.id);
         if(g) for(uint8_t k = 0; k < SOMFY_MAX_GROUPED_SHADES; k++) if(g->linkedShades[k] == job.id) it.skipMask |= (1UL << k);
       }
+      if(isSceneJob(it)) {
+        if(!isGroupJob(job)) it.skipMask |= shadeBit(job.id);
+        else if(grp) for(uint8_t k = 0; k < SOMFY_MAX_GROUPED_SHADES; k++) it.skipMask |= shadeBit(grp->linkedShades[k]);
+      }
     }
     uint8_t at = 0;
     while(at < this->len && isStop(this->items[at])) at++;
@@ -70,7 +79,7 @@ bool RadioJobQueue::push(const radio_job &src) {
   }
   else {
     int8_t same = -1;
-    if(isMove(job) || isTiltMove(job)) {
+    if(isMove(job) || isTiltMove(job) || isSceneJob(job)) {
       for(uint8_t i = 0; i < this->len; i++) {
         const radio_job &it = this->items[i];
         if(sameEntity(it, job) && isMove(it) == isMove(job) && isTiltMove(it) == isTiltMove(job)) { same = i; break; }
@@ -87,6 +96,23 @@ bool RadioJobQueue::push(const radio_job &src) {
 uint32_t RadioJobQueue::nextAddress(radio_job &job, uint8_t &member) {
   member = 255;
   if(job.kind == radio_job_t::RawFrame) return job.address;
+  if(isSceneJob(job)) {
+    uint32_t addr = 0;
+    scenes.lock();
+    SomfyScene *scene = scenes.getSceneById(job.id);
+    for(uint8_t k = job.cursor; scene && k < SCENE_MAX_STEPS && scene->steps[k].shadeId != 0; k++) {
+      const scene_step_t &st = scene->steps[k];
+      if(job.skipMask & shadeBit(st.shadeId)) continue;
+      SomfyShade *shade = somfy.getShadeById(st.shadeId);
+      if(!shade) continue;
+      this->sceneStep = st;
+      member = k;
+      addr = shade->getRemoteAddress();
+      break;
+    }
+    scenes.unlock();
+    return addr;
+  }
   if(!isGroupJob(job)) {
     SomfyShade *shade = somfy.getShadeById(job.id);
     if(!shade || (job.kind == radio_job_t::ShadeHalt && shade->isIdle())) return 0;
@@ -114,6 +140,15 @@ void RadioJobQueue::run(radio_job &job, uint8_t member) {
     frame.rollingCode = job.rcode;
     frame.encKey = job.encKey;
     somfy.sendFrame(frame, job.repeat);
+    return;
+  }
+  if(isSceneJob(job)) {
+    const scene_step_t &st = this->sceneStep;
+    SomfyShade *shade = somfy.getShadeById(st.shadeId);
+    if(!shade) return;
+    if(st.mode == scene_step_mode_t::MY) shade->sendCommand(somfy_commands::My, shade->repeats);
+    else if(st.mode == scene_step_mode_t::TILT_ONLY) { if(st.tilt >= 0) shade->moveToTarget(shade->currentPos, st.tilt); }
+    else shade->moveToTarget(st.pos, shade->tiltType != tilt_types::none && st.tilt >= 0 ? st.tilt : -1.0f);
     return;
   }
   if(!isGroupJob(job)) {
@@ -158,21 +193,23 @@ void RadioJobQueue::loop() {
   this->rxWaitSince = 0;
   uint8_t member;
   uint32_t addr = this->nextAddress(job, member);
-  bool groupFanOut = job.kind == radio_job_t::GroupTarget || job.kind == radio_job_t::GroupTiltOnly;
+  bool fanOut = job.kind == radio_job_t::GroupTarget || job.kind == radio_job_t::GroupTiltOnly || isSceneJob(job);
   if(addr != 0) {
     if(addr != this->lastAddr && millis() - this->lastEndMs < somfy.transceiver.config.txGap) return;
     this->run(job, member);
     this->lastAddr = addr;
     this->lastEndMs = millis();
+    if(isSceneJob(job)) this->emitSceneProgress(job.id, member + 1, false);
   }
-  else if(groupFanOut) {
+  else if(isSceneJob(job)) this->emitSceneProgress(job.id, 0, true);
+  else if(fanOut) {
     SomfyGroup *group = somfy.getGroupById(job.id);
     if(group) { group->updateFlags(); group->emitState(); }
   }
   portENTER_CRITICAL(&this->mux);
   int8_t i = this->indexOf(job.seq);
   if(i >= 0) {
-    if(groupFanOut && addr != 0) this->items[i].cursor = member + 1;
+    if(fanOut && addr != 0) this->items[i].cursor = member + 1;
     else this->removeAt(i);
   }
   portEXIT_CRITICAL(&this->mux);
@@ -213,6 +250,24 @@ bool RadioJobQueue::groupTiltOnly(uint8_t id, float tilt) {
 bool RadioJobQueue::groupSensor(uint8_t id, int8_t windy, int8_t sunny, uint8_t repeat) {
   radio_job j; j.kind = radio_job_t::GroupSensor; j.id = id; j.windy = windy; j.sunny = sunny; j.repeat = repeat;
   return this->push(j);
+}
+bool RadioJobQueue::sceneApply(uint8_t id) {
+  radio_job j; j.kind = radio_job_t::SceneApply; j.id = id;
+  return this->push(j);
+}
+void RadioJobQueue::emitSceneProgress(uint8_t id, uint8_t step, bool done) {
+  scenes.lock();
+  SomfyScene *scene = scenes.getSceneById(id);
+  uint8_t steps = scene ? scene->stepCount() : 0;
+  scenes.unlock();
+  JsonSockEvent *json = sockEmit.beginEmit("sceneProgress");
+  json->beginObject();
+  json->addElem("sceneId", id);
+  json->addElem("step", done ? steps : step);
+  json->addElem("steps", steps);
+  json->addElem("done", done);
+  json->endObject();
+  sockEmit.endEmit();
 }
 bool RadioJobQueue::rawFrame(uint32_t address, somfy_commands cmd, uint16_t rcode, uint8_t encKey, uint8_t repeat) {
   radio_job j; j.kind = radio_job_t::RawFrame; j.address = address; j.cmd = cmd; j.rcode = rcode; j.encKey = encKey; j.repeat = repeat;

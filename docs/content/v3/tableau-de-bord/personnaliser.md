@@ -66,6 +66,7 @@ fiche).
 | **Sur écran étroit** | téléphone et tablette en portrait : **Onglets** (un bloc à la fois) ou **Empilées** (l'un sous l'autre) |
 | **En premier** | **Groupes** ou **Équipements** : le bloc du haut (ou de gauche), et sur mobile le premier onglet |
 | **Équipements groupés par pièce** | `Oui` : un titre par pièce, les équipements rangés dessous. `Non` : tous les équipements à la suite. |
+| **Scènes sur grand écran** | *Dans la colonne de gauche au-dessus des pièces, ou en tête des groupes. Sur téléphone, elles ont leur propre onglet.* **Au-dessus des pièces** ou **Au-dessus des groupes**. Voir [Les scènes](index.md#scenes) |
 | **Activité radio** | *La case Radio s'illumine à chaque signal* ; sur téléphone, c'est le bas de l'en-tête qui s'anime. `Oui` / `Non` |
 
 ## Pages liées
