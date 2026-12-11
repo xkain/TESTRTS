@@ -479,7 +479,7 @@ class ShadeSetup {
             this.$('.wiz-main').innerHTML = html;
             wizScrollTop(w, this.$('.wiz-main'), created ? `t${s.cur}` : 'create');
             this._famRO?.disconnect();
-            this._famRO = new ResizeObserver(l => l.forEach(e => somfy.dashDrawArt(e.target, { shadeType: +e.target.dataset.type, position: this.FAM_POS })));
+            this._famRO = new ResizeObserver(l => l.forEach(e => somfy.dashDrawArt(e.target, { shadeType: +e.target.dataset.type, position: this.FAM_POS }, 0, e.contentRect)));
             this.$('.wiz-main').querySelectorAll('.wiz-fam-icon > .dcard-art').forEach(el => this._famRO.observe(el));
             this.paintRc();
         }

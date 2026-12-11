@@ -4094,12 +4094,17 @@ class Somfy {
         let shadeControls = get('divShadeControls');
         shadeControls.innerHTML = divCtl;
         this._artRO?.disconnect();
-        this._artRO = new ResizeObserver(list => list.forEach(e => {
-            const el = e.target;
-            if (el.classList.contains('shadectl-name')) return this.ccMarquee(el);
-            const id = parseInt(el.closest('[data-shadeid]').dataset.shadeid, 10), sh = (this.shades || []).find(s => s.shadeId === id);
-            if (sh) this.dashDrawArt(el, sh);
-        }));
+        this._artRO = new ResizeObserver(list => {
+            const names = list.filter(e => e.target.classList.contains('shadectl-name'));
+            const over = names.map(e => e.target.firstElementChild.scrollWidth - e.target.clientWidth);
+            names.forEach((e, i) => this.ccMarquee(e.target, over[i]));
+            list.forEach(e => {
+                const el = e.target;
+                if (el.classList.contains('shadectl-name')) return;
+                const id = parseInt(el.closest('[data-shadeid]').dataset.shadeid, 10), sh = (this.shades || []).find(s => s.shadeId === id);
+                if (sh) this.dashDrawArt(el, sh, 0, e.contentRect);
+            });
+        });
         shadeControls.querySelectorAll('.dcard-art, .cc-art, :is(.cc, .dcard-name) .shadectl-name').forEach(el => this._artRO.observe(el));
         this.checkEmptyState();
         this.bindShadeCmdButtons(shadeControls);
@@ -4193,13 +4198,12 @@ class Somfy {
         if (art) this.dashDrawArt(art, shade);
     }
     // A card name too long scrolls back and forth instead of being cut.
-    ccMarquee(el) {
-        const d = el.firstElementChild.scrollWidth - el.clientWidth;
+    ccMarquee(el, d = el.firstElementChild.scrollWidth - el.clientWidth) {
         el.classList.toggle('mq', d > 2);
         if (d > 2) { el.style.setProperty('--mqx', `${-d - 4}px`); el.style.setProperty('--mqd', `${Math.max(3, d / 25)}s`); }
     }
-    dashDrawArt(art, shade, again) {
-        const W = art.clientWidth, H = art.clientHeight, fx = art.querySelector('svg.cover-fx');
+    dashDrawArt(art, shade, again, box) {
+        const W = box ? Math.round(box.width) : art.clientWidth, H = box ? Math.round(box.height) : art.clientHeight, fx = art.querySelector('svg.cover-fx');
         if (!fx) return;
         if (!W || !H) { if (!again) requestAnimationFrame(() => this.dashDrawArt(art, shade, 1)); return; }
         fx.outerHTML = `<svg class="cover-fx" viewBox="0 0 ${W} ${H}" aria-hidden="true">${dashScene.paint(shade, W, H, { a: { dpos: coverCtl.disp(shade), wv: 0, ph: 0 }, slats: shade.tiltType ? shade.tiltPosition : 0 })}</svg>`;
@@ -5389,7 +5393,7 @@ class Somfy {
         this._gcRO?.disconnect();
         this._gcRO = new ResizeObserver(list => list.forEach(e => {
             const sh = (this.shades || []).find(x => x.shadeId === +e.target.dataset.shadeid);
-            if (sh) this.dashDrawArt(e.target, sh);
+            if (sh) this.dashDrawArt(e.target, sh, 0, e.contentRect);
         }));
         groupControls.querySelectorAll('.gc-art').forEach(el => this._gcRO.observe(el));
         groupControls.onclick = (e) => this.dashCardClick(e, 'group');
