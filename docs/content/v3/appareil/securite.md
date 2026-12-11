@@ -30,7 +30,7 @@ Trois choix, chacun avec sa description sous le sélecteur :
 |---|---|
 | `Désactivé` | rien : toute personne sur votre réseau local peut piloter les équipements et modifier la configuration. La description s'affiche en avertissement |
 | `Code Pin` | un code de **4 chiffres**, saisi case par case. Rapide, y compris depuis un téléphone |
-| `Mot de passe` | un **Identifiant** et un **Mot de passe**, saisi deux fois (**Confirmer le mot de passe**), 32 caractères au plus chacun. Plus robuste, recommandé si l'appareil est joignable au-delà de votre réseau local |
+| `Mot de passe` | un **Identifiant** et un **Mot de passe**, saisi deux fois (**Confirmer le mot de passe**), 32 caractères au plus chacun. Plus robuste. Pour un accès hors de chez vous, voir [Piloter hors de chez moi](../../faq/acces-distant.md) |
 
 ![Mode de protection, Code Pin](v3/img/securite-mode-pin){ .on-glb }
 

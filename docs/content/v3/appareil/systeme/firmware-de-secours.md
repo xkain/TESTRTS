@@ -51,11 +51,13 @@ pas ou plus de Wi-Fi : voir [la comparaison plus bas](#point-d-acces).
 Débranchez et rebranchez l'appareil **trois fois de suite**, chaque coupure dans les 5 secondes qui
 suivent le démarrage précédent. C'est un geste physique, pas un bouton à maintenir.
 
-<p align="center">
-  <img alt="Séquence des trois coupures d'alimentation" src="../../img/mode-recuperation-2.gif" />
-  <br />
-  <em>Les trois coupures doivent s'enchaîner rapidement, chacune dans la fenêtre de 5 secondes qui suit le redémarrage précédent.</em>
-</p>
+<figure>
+  <iframe src="../../img/trois-coupures/index.html" title="Séquence des trois coupures d'alimentation" loading="lazy"
+    style="width:340px; max-width:100%; aspect-ratio:2/3; border:0;"></iframe>
+  <figcaption>Les trois coupures doivent s'enchaîner rapidement, chacune dans la fenêtre de 5 secondes
+  qui suit le redémarrage précédent. Animation en accéléré : la lueur rouge est le voyant
+  d'alimentation de la carte, la lueur bleue la LED de statut décrite ci-dessous.</figcaption>
+</figure>
 
 | Démarrage | LED |
 | :--- | :--- |

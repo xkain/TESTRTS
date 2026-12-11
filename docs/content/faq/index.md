@@ -65,6 +65,12 @@ mène à une page qui détaille et renvoie vers la bonne documentation.
 
     Reprendre la main sur un appareil injoignable.
 
+-   **[Piloter mes équipements hors de chez moi&nbsp;?](acces-distant.md)**
+
+    ---
+
+    Par Home Assistant ou le VPN de votre box, jamais en ouvrant l'appareil sur Internet.
+
 </div>
 
 Une question absente&nbsp;? La page [Aide](../aide/index.md) dit où la poser.

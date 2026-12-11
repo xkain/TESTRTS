@@ -27,32 +27,27 @@ démarrer pour de bon. Débrancher pendant ce délai compte un cycle. Laisser pa
 secondes ne fait pas que rater le cycle : **le compteur repart de zéro**, et il faut tout
 reprendre au début.
 
-<table>
-  <tr>
-    <td width="60%" valign="top">
-      <strong>Procédures de Power Cycle (v2.5.1+) :</strong>
-      <ol>
-        <li>
-          <strong>Réinitialisation Réseau & Sécurité (3 Cycles) :</strong>
-          Débranchez puis rebranchez 3 fois, chaque fois dans les cinq secondes. 
-          <br><em>Résultat : Wi-Fi effacé et sécurité désactivée. Vos équipements et MQTT sont conservés.  L'appareil redémarrera en mode Access Point (SSID: ESPSomfyRTS).</em>
-        </li>
-        <br>
-        <li>
-          <strong>Factory Reset Complet (6 Cycles) :</strong>
-          Continuez au même rythme jusqu'au 6ème branchement.
-          <br><em>Résultat : Retour à l'état "out-of-the-box". Toutes les configurations sont perdues. L'appareil redémarrera en mode Access Point (SSID: ESPSomfyRTS).</em>
-        </li>
-      </ol>
-    </td>
-    <td width="40%" align="center" valign="middle">
-    <img alt="Hard Reset Process" src="../img/factory-reset.gif" />
-      <br />
-      <em>Animation de la séquence de reset. <b>La LED bleue qu'elle montre n'existe pas sur les
-      versions v2.x.x</b> : ne retenez que le rythme.</em>
-    </td>
-  </tr>
-</table>
+### Les deux paliers (v2.5.1+)
+
+1. **Réinitialisation réseau et sécurité : 3 cycles.**
+   Débranchez puis rebranchez 3 fois, chaque fois dans les cinq secondes.
+
+    *Résultat : Wi-Fi effacé et sécurité désactivée. Vos équipements et MQTT sont conservés.
+    L'appareil redémarre en mode Access Point (SSID : `ESPSomfyRTS`).*
+
+2. **Réinitialisation complète : 6 cycles.**
+   Continuez au même rythme jusqu'au 6ème branchement.
+
+    *Résultat : retour à l'état « out-of-the-box », toutes les configurations sont perdues.
+    L'appareil redémarre en mode Access Point (SSID : `ESPSomfyRTS`).*
+
+<figure>
+  <iframe src="../img/factory-reset/index.html" title="Animation de la séquence de reset" loading="lazy"
+    style="width:340px; max-width:100%; aspect-ratio:2/3; border:0;"></iframe>
+  <figcaption>Animation de la séquence de reset, en accéléré. La lueur rouge est le voyant
+  d'alimentation de la carte, quand elle en a un : il s'allume dès qu'elle est branchée, le
+  firmware n'y est pour rien.</figcaption>
+</figure>
 
 ### Le minutage, cycle par cycle
 
