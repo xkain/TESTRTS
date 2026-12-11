@@ -583,7 +583,9 @@ class General {
                         this._savedTheme = String(obj.themeMode);
                         localStorage.setItem('themeMode', this._savedTheme);
                     }
-                    this._geoSettings = geo;
+                    const r2 = (v) => Math.round(v * 100) / 100;
+                    this._geoSettings = geo.geoLat === 99 ? geo : { geoLat: r2(geo.geoLat), geoLon: r2(geo.geoLon) };
+                    this._renderGeo();
                     this._lastSettings = Object.assign(this._lastSettings || {}, obj);
                     this.setFeedbackPrefs(this._readFeedback());
                     this._clearPageDirty();
