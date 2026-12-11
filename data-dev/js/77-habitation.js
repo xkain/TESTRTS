@@ -63,6 +63,7 @@ const habitation = {
         const subIcons = [['svg-navRoom', m.rooms.length, 'SUBTAB_ROOMS'], ['svg-group', m.groups.length, 'SUBTAB_GROUPS'], ['svg-indicShutter', m.shades.length, 'SUBTAB_DEVICES']]
             .filter(([, n], i) => n || i).map(([ic, n, key]) => `<span title="${escAttr(tr(key))}"><svg><use href="#${ic}"></use></svg>${n}</span>`).join('');
         document.querySelectorAll('[data-hab-sub]').forEach(el => { el.innerHTML = subIcons; el.setAttribute('aria-label', sub); });
+        sidebar.habSync();
         root.querySelector('.hab-full').innerHTML = [['shade', 'svg-indicShutter', 'SUBTAB_DEVICES'], ['group', 'svg-group', 'SUBTAB_GROUPS'], ['room', 'svg-navRoom', 'SUBTAB_ROOMS']]
             .filter(([k]) => !m.free[k]).map(([, ic, key]) => `<span><svg><use href="#${ic}"></use></svg>${tr(key)} · ${tr('HAB_COMPLETE')}</span>`).join('');
         const blank = !m.shades.length && !m.groups.length && !m.rooms.length;

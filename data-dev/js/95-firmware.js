@@ -603,7 +603,7 @@ class Firmware {
         if (!latest) return this.setUpdateState('idle');
         const name = latest.version.name, msg = tr('FW_BADGE_NEW').replace('%1', name);
         document.querySelector('.sub-nav-item[data-grpid="divFirmware"]').dataset.upd = name;
-        document.querySelectorAll('.set-fw-new').forEach(e => { e.textContent = msg; });
+        document.querySelector('.sb-upd-ver').textContent = msg;
         document.body.classList.add('fw-update');
         this.setUpdateState('new', latest);
         if (force || document.body.classList.contains('onboarding-active')) return;

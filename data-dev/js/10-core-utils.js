@@ -455,11 +455,7 @@ function setSidebarRadioState(on) {
     get('sidebarRadioDot')?.classList.toggle('is-up', on);
     get('sidebarRadioDot')?.classList.toggle('is-down', !on);
     cell.title = tr(on ? 'RADIO_ACTIVITY_TOOLTIP' : 'RADIO_DISABLED');
-    const val = get('setValRadio');
-    if (!val) return;
-    val.classList.toggle('is-warn', !on);
-    val.setAttribute('tr', on ? 'LANG_MODAL_ACTIVE' : 'RADIO_DISABLED');
-    val.textContent = tr(val.getAttribute('tr'));
+    cell.querySelector('.sb-foot-val').textContent = tr(on ? 'LANG_MODAL_ACTIVE' : 'DISABLED_F');
 }
 var errors = [
     { code: -10, key: 'ERR_PIN_TRANSCEIVER' },

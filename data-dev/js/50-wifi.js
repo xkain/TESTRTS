@@ -339,26 +339,8 @@ class Wifi {
     }
     updateNetBanner(type) {
         const st = this.netBannerState(type);
-        // State card and menu Network tile use the same computation as the banner.
-        const label = this.netLabel(type);
-        const card = get('setStateTile');
-        if (card) {
-            card.dataset.tone = st ? st.tone : 'ok';
-            get('setStateMsg').hidden = !st;
-            if (st) get('setStateMsg').textContent = st.text;
-            get('setStateHost').textContent = window.__currentHostname || 'ESPSomfy RTS';
-            get('setStateAddr').textContent = location.hostname;
-            get('setStateNet').textContent = label;
-            const onWifi = this._onWifi(type);
-            get('setStateSigBox').hidden = !onWifi;
-            if (onWifi) get('setStateSig').textContent = `${this._wifiRssi} ${tr('UNIT_DBM')}`;
-        }
-        const v = get('setValNet');
-        if (v) {
-            v.removeAttribute('tr');
-            v.textContent = label;
-            v.classList.toggle('is-warn', !!st && st.tone === 'warn');
-        }
+        document.querySelector('.sb-did-name').textContent = window.__currentHostname || 'ESPSomfy-RTS';
+        document.querySelector('#sidebarNetStatus .sb-foot-lbl').textContent = tr(this._onWifi(type) ? 'CONNEXION_WIFI' : 'CONNEXION_ETHERNET');
         const b = get('netBanner');
         if (!b) return;
         b.hidden = !st;

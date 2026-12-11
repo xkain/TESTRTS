@@ -3408,3 +3408,30 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .scene-add-row.is-in { opacity: .55; cursor: default; }
 .scene-add-row input { width: 20px; height: 20px; accent-color: var(--accent); }
 .scene-add .genmod-foot { padding: 12px 20px 16px; }
+
+/* =======================================================================
+ *  SIDEBAR: elements built by 80-sidebar.js
+ *  ======================================================================= */
+.sb-tip {
+    position: fixed;
+    z-index: 10000;
+    padding: 6px 10px;
+    border-radius: var(--r-1);
+    background: #262b33;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .35);
+    color: #fff;
+    font-size: .82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity .12s, transform .12s;
+}
+.sb-tip.show { opacity: 1; transform: none; }
+.sb-tip small { display: block; font-size: .74rem; font-weight: 400; color: #aab0ba; }
+.sb-ghost { visibility: hidden !important; pointer-events: none !important; }
+.sb-ghost-root { position: fixed !important; inset: 0 !important; z-index: 1999 !important; overflow: hidden !important; }
+:is(.sb-ghost-root #divHomePnl, #divHomePnl.sb-ghost-root) > .side-panel-overlay { visibility: visible; pointer-events: auto; }
+@keyframes sbFlash { 0%, 60% { box-shadow: 0 0 0 3px var(--color-accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+.sb-flash { animation: sbFlash 1.6s ease-out; }

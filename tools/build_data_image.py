@@ -442,6 +442,7 @@ JS_CHUNKS = (
     "76-remotes.js",      # remotePacks (virtual remote shells)
     "77-habitation.js",   # habitation (rooms, groups and devices page)
     "78-scenes.js",       # scene methods added to Somfy.prototype (list page, record, launch)
+    "80-sidebar.js",      # sidebar (rail, search, Habitation tree, mobile drawer)
     "90-mqtt.js",         # class MQTT
     "95-firmware.js",     # class Firmware
 )

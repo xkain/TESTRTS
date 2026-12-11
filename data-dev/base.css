@@ -5,6 +5,8 @@
 :root {
     color-scheme:light dark;
     --sidebar-width:248px;
+    --sb-dur: 180ms;
+    --sb-ease: cubic-bezier(.2, 0, 0, 1);
     --topbar-height:56px;
     --mobile-header-height:52px;
     --color-accent:#1a5fb4;

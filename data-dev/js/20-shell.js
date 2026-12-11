@@ -603,7 +603,6 @@ const ROUTE_SLUGS = {
     divSomfySchedules: 'schedules',
     divSomfyScenes: 'scenes',
     divTransceiverSettings: 'radio',
-    divSettingsPnl: 'settings',
 };
 const ROUTE_SLUG_TO_GRPID = Object.fromEntries(Object.entries(ROUTE_SLUGS).map(([id, slug]) => [slug, id]));
 const ROUTE_EDITORS = {
@@ -739,19 +738,19 @@ const mobileNav = {
     pushing: false,
     tab: 'divHomePnl',
     state: { topId: 'divHomePnl', leafId: 'divHomePnl', editor: false },
-    tabOf(topId) { return topId === 'divHomePnl' ? 'divHomePnl' : 'divSettingsPnl'; },
+    tabOf(topId) { return topId === 'divHomePnl' ? 'divHomePnl' : ''; },
     // Called before each location.hash set by the app.
     willPush(fromSlug) { if (!this.pushing && fromSlug) this.stack.push(fromSlug); },
     // hashchange from the browser: a one-step Back pops the stack.
     onBrowserNav(slug) { if (this.stack[this.stack.length - 1] === slug) this.stack.pop(); },
     parentOf() {
         const { leafId, editor } = this.state;
-        return editor ? leafId : 'divSettingsPnl';
+        return editor ? leafId : 'divHomePnl';
     },
     isRoot() {
         const { topId, leafId, editor } = this.state;
         if (editor) return false;
-        return topId === 'divHomePnl' || leafId === 'divSettingsPnl';
+        return topId === 'divHomePnl';
     },
     back() {
         confirmDiscardChanges(() => {
@@ -781,22 +780,14 @@ const mobileNav = {
         const title = get('mobileTitle');
         if (title) {
             const leafLabel = document.querySelector(`.subtab-container > span[data-grpid="${leafId}"]`)?.textContent.trim()
-                || document.querySelector(`.set-tile[data-grpid="${leafId}"] b`)?.textContent.trim() || '';
-            const ROOT_TITLES = { divHomePnl: 'TAB_DASHBOARD', divSettingsPnl: 'MENU_TITLE' };
-            title.textContent = root ? tr(ROOT_TITLES[this.tab]) : (detailLabel || leafLabel);
+                || document.querySelector(`.sidebar-nav [data-grpid="${leafId}"] :is(b, span:not(.nav-dash-icon))`)?.textContent.trim() || '';
+            title.textContent = root ? tr('TAB_DASHBOARD') : (detailLabel || leafLabel);
             document.title = (title.textContent ? title.textContent + ' · ' : '') + 'ESPSomfy-RTS';
         }
     },
     bind() {
         document.querySelectorAll('#mobileNav [data-tab-root]').forEach(b =>
             b.addEventListener('click', () => this.goTab(b.getAttribute('data-tab-root'))));
-    },
-    syncMenu() {
-        if (typeof somfy === 'undefined') return;
-        document.querySelectorAll('#divSettingsPnl [data-cap]').forEach(el => {
-            const kind = el.getAttribute('data-cap'), n = somfy._cfgUsed(kind), max = somfy._cfgConf(kind).max;
-            el.textContent = max ? `${n}/${max}` : `${n}`;
-        });
     },
     addMenu() {
         // Tile adds, pen opens the list: sibling buttons, not nested.
@@ -850,7 +841,6 @@ const DOC_PAGES = {
     divSecurity: 'appareil/securite/',
     divSystemOptions: 'appareil/preferences/',
     divFirmware: 'appareil/systeme/',
-    divSettingsPnl: '',
 };
 function openPageHelp(page) {
     const url = DOC_BASE_URL + (page || DOC_PAGES[currentLeafId] || '');
@@ -1003,8 +993,6 @@ function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '', rep
             const panel = get(id);
             if (panel) panel.style.display = (id === topId) ? '' : 'none';
         });
-        get('divSettingsPnl').style.display = (topId === 'divSettingsPnl') ? '' : 'none';
-        if (topId === 'divSettingsPnl') mobileNav.syncMenu();
 
         document.querySelectorAll('.sub-nav-item[data-grpid]').forEach(i => i.classList.toggle('active', i.getAttribute('data-grpid') === (SIDEBAR_OWNER[leafId] || leafId)));
         document.querySelectorAll('.subtab-container > span[data-grpid]').forEach(t => {
@@ -1645,6 +1633,7 @@ async function init() {
 
 
     bindNavigation();
+    sidebar.init();
     bindAppTooltips();
     // replaceState: no extra history entry on first load.
     const initialRoute = _parseRoute(location.hash);

@@ -17,6 +17,8 @@
       let m=t==='1'?'dark':t==='2'?'light':(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
       document.documentElement.setAttribute('data-theme',m);
       if(l)document.documentElement.lang=l;
+      const b=s.getItem('sidebarMode');
+      if(innerWidth>=768&&(b==='mini'||(b!=='open'&&innerWidth<1100)))document.documentElement.classList.add('sb-mini');
     })();
     // Dev server or firmware? build_data_image.py (process_file) replaces {{VERSION}} in .html
     // files only, so the token stays literal when data-dev/ is served as is. The reference value
@@ -52,7 +54,7 @@
       window.__jsFallbackLoaded = true;
       var files = ['js/00-bootstrap.js', 'js/10-core-utils.js', 'js/20-shell.js', 'js/30-ui-binder.js',
        'js/35-security.js', 'js/40-general.js', 'js/50-wifi.js', 'js/60-onboarding.js',
-       'js/70-somfy.js', 'js/71-schedule.js', 'js/72-setup.js', 'js/73-group-setup.js', 'js/74-dash-scene.js', 'js/75-cover-ctl.js', 'js/76-remotes.js', 'js/77-habitation.js', 'js/78-scenes.js', 'js/90-mqtt.js', 'js/95-firmware.js'];
+       'js/70-somfy.js', 'js/71-schedule.js', 'js/72-setup.js', 'js/73-group-setup.js', 'js/74-dash-scene.js', 'js/75-cover-ctl.js', 'js/76-remotes.js', 'js/77-habitation.js', 'js/78-scenes.js', 'js/90-mqtt.js', 'js/80-sidebar.js', 'js/95-firmware.js'];
       var remaining = files.length;
       var onSettled = function(){ if (--remaining === 0) window.__resolveJsReady(); };
       files.forEach(function(f){
@@ -153,39 +155,15 @@
         <div class="sidebar-brand">
             <svg class="sidebar-logo"><use href="#svg-logo"></use></svg>
             <span class="sidebar-title">ESPSomfy-RTS</span>
+            <span class="sb-did" role="button" tabindex="0" onclick="sidebar.openStatus();"><b class="sb-did-name">ESPSomfy-RTS</b></span>
+            <button type="button" class="sb-collapse-btn" onclick="sidebar.toggleMini();"><svg><use href="#svg-arrowLeft"></use></svg></button>
+            <button type="button" class="sb-help-btn" onclick="sidebar.drawer(false); openPageHelp();" tr="HELP_THIS_PAGE" title=""><svg><use href="#svg-navHelp"></use></svg></button>
+            <button type="button" class="sb-close-btn" onclick="sidebar.drawer(false);" tr="BT_CLOSE" title=""><svg><use href="#svg-closeOverlay"></use></svg></button>
         </div>
-        <div class="sidebar-status">
-            <div id="sidebarNetStatus" class="status-cell">
-                <svg class="status-cell-icon"><use id="sidebarNetIcon" href="#svg-wifi"></use></svg>
-                <span class="status-options">
-                    <span class="opt-badge" id="wifiBadge" data-conn="wifi" tr="TOPBAR_TOOLTIP_WIFI" title="">WIFI</span>
-                    <span class="opt-badge" data-conn="lan" tr="TOPBAR_TOOLTIP_LAN" title="">LAN</span>
-                    <span class="opt-badge" data-conn="poe" tr="TOPBAR_TOOLTIP_POE" title="">POE</span>
-                </span>
-                <span id="sidebarNetDot" class="status-cell-dot"></span>
-            </div>
-            <div class="uptime-tooltip-container status-cell status-cell-wide">
-                <svg class="status-cell-icon"><use href="#svg-horloge"></use></svg>
-                <span class="uptime-short">--</span>
-                <div class="uptime-tooltip app-tooltip">
-                    <div class="app-tooltip-title" tr="TOPBAR_UPTIME"></div>
-                    <div class="app-tooltip-row">
-                        <span class="app-tooltip-dot device"></span>
-                        <span class="app-tooltip-label" tr="TOPBAR_DEVICE">Appareil</span>
-                        <span class="uptime-display value">--j --h --m --s</span>
-                    </div>
-                    <div class="app-tooltip-row">
-                        <span class="app-tooltip-dot network"></span>
-                        <span class="app-tooltip-label net-uptime-label" tr="CONNEXION_WIFI_NETWORK">Réseau</span>
-                        <span class="net-display value">--j --h --m --s</span>
-                    </div>
-                </div>
-            </div>
-            <div id="sidebarRadioStatus" class="status-cell">
-                <svg class="status-cell-icon"><use href="#svg-tabRadio"></use></svg>
-                <span class="status-cell-label" tr="TAB_RADIO">Radio</span>
-                <span id="sidebarRadioDot" class="status-cell-dot" aria-hidden="true"></span>
-            </div>
+        <div class="sb-search">
+            <label class="sb-search-box"><svg><use href="#svg-search"></use></svg>
+                <input class="sb-search-input" type="search" autocomplete="off" spellcheck="false" tr="SIDEBAR_SEARCH" placeholder="">
+                <button type="button" class="sb-search-clear-btn" tr="BT_CLEAR" title=""><svg><use href="#svg-close"></use></svg></button><span class="sb-search-kbd">/</span></label>
         </div>
         <nav class="sidebar-nav">
             <a class="nav-dash" data-grpid="divHomePnl">
@@ -197,7 +175,13 @@
                 <span class="nav-dash-icon"><svg><use href="#svg-tabHome"></use></svg></span>
                 <b tr="TAB_HABITATION">Habitation</b>
                 <small data-hab-sub></small>
+                <button type="button" class="sb-tree-btn" onclick="sidebar.toggleTree(event);" tr="TAB_HABITATION" title=""><svg><use href="#svg-arrowDown"></use></svg></button>
             </a>
+            <div class="sb-tree"><div class="sb-tree-in">
+                <a class="sub-nav-item sb-tree-item" data-hab="devices" style="--c: var(--cat-equipement)"><svg class="nav-icon"><use href="#svg-indicShutter"></use></svg><span tr="SUBTAB_DEVICES"></span><em class="sb-tree-n"></em></a>
+                <a class="sub-nav-item sb-tree-item" data-hab="groups" style="--c: var(--cat-groupe)"><svg class="nav-icon"><use href="#svg-group"></use></svg><span tr="SUBTAB_GROUPS"></span><em class="sb-tree-n"></em></a>
+                <a class="sub-nav-item sb-tree-item" data-hab="rooms" style="--c: var(--cat-piece)"><svg class="nav-icon"><use href="#svg-navRoom"></use></svg><span tr="SUBTAB_ROOMS"></span><em class="sb-tree-n"></em></a>
+            </div></div>
             <a class="nav-dash" data-grpid="divSomfyScenes">
                 <span class="nav-dash-icon"><svg><use href="#svg-scene"></use></svg></span>
                 <b tr="SUBTAB_SCENES">Scènes</b>
@@ -222,11 +206,50 @@
                 <a class="sub-nav-item" data-grpid="divSystemOptions"><svg class="nav-icon"><use href="#svg-tabSystem"></use></svg><span tr="SUBTAB_PREFERENCES"></span></a>
                 <a class="sub-nav-item" data-grpid="divFirmware"><svg class="nav-icon"><use href="#svg-navFirmware"></use></svg><span tr="SUBTAB_DEVICE"></span></a>
             </div>
+            <div class="sb-res" role="listbox"></div>
         </nav>
+        <div class="sb-upd">
+            <span class="sb-upd-ic" onclick="activateGrpid('divFirmware');"><svg><use href="#svg-download"></use></svg></span>
+            <span class="sb-upd-txt"><b tr="FW_UPDATE_AVAILABLE"></b><small class="sb-upd-ver"></small></span>
+            <button type="button" class="sb-upd-btn" onclick="activateGrpid('divFirmware');" tr="BT_SEE"></button>
+        </div>
         <div class="sidebar-footer">
+            <div id="sidebarNetStatus" class="status-cell uptime-tooltip-container">
+                <svg class="status-cell-icon"><use id="sidebarNetIcon" href="#svg-wifi"></use></svg>
+                <span class="status-options">
+                    <span class="opt-badge" id="wifiBadge" data-conn="wifi" tr="TOPBAR_TOOLTIP_WIFI" title="">WIFI</span>
+                    <span class="opt-badge" data-conn="lan" tr="TOPBAR_TOOLTIP_LAN" title="">LAN</span>
+                    <span class="opt-badge" data-conn="poe" tr="TOPBAR_TOOLTIP_POE" title="">POE</span>
+                </span>
+                <span id="sidebarNetDot" class="status-cell-dot"></span>
+                <span class="sb-foot-lbl"></span><span class="uptime-short sb-foot-val">--</span>
+                <div class="uptime-tooltip app-tooltip">
+                    <div class="app-tooltip-title" tr="TOPBAR_UPTIME"></div>
+                    <div class="app-tooltip-row">
+                        <span class="app-tooltip-dot device"></span>
+                        <span class="app-tooltip-label" tr="TOPBAR_DEVICE">Appareil</span>
+                        <span class="uptime-display value">--j --h --m --s</span>
+                    </div>
+                    <div class="app-tooltip-row">
+                        <span class="app-tooltip-dot network"></span>
+                        <span class="app-tooltip-label net-uptime-label" tr="CONNEXION_WIFI_NETWORK">Réseau</span>
+                        <span class="net-display value">--j --h --m --s</span>
+                    </div>
+                </div>
+            </div>
+            <div class="status-cell status-cell-wide">
+                <svg class="status-cell-icon"><use href="#svg-horloge"></use></svg>
+                <span class="uptime-short">--</span>
+            </div>
+            <div id="sidebarRadioStatus" class="status-cell">
+                <svg class="status-cell-icon"><use href="#svg-tabRadio"></use></svg>
+                <span class="status-cell-label sb-foot-lbl" tr="TAB_RADIO">Radio</span><span class="sb-foot-val"></span>
+                <span id="sidebarRadioDot" class="status-cell-dot" aria-hidden="true"></span>
+            </div>
             <button class="btn" id="btnReboot" type="button" line onclick="general.rebootDevice();"><svg><use href="#svg-restart"></use></svg><span tr="BT_REBOOT">Redémarrer</span></button>
         </div>
     </aside>
+    <div class="sb-scrim" onclick="sidebar.drawer(false);" hidden></div>
     <div id="divContainer" class="container" data-auth="false">
         <div id="divAuthenticated" style="display:none;">
 
@@ -254,40 +277,12 @@
                     </div>
                     <nav id="mobileNav" class="mobile-nav">
                         <button type="button" class="mobile-menu-btn" data-tab-root="divHomePnl" tr="TAB_DASHBOARD" title=""><svg><use href="#svg-dashboard"></use></svg></button>
-                        <button type="button" class="mobile-menu-btn mobile-nav-settings" data-tab-root="divSettingsPnl" tr="MENU_TITLE" title=""><svg><use href="#svg-navMenu"></use></svg></button>
+                        <button type="button" class="mobile-menu-btn mobile-nav-settings" onclick="sidebar.drawer(true);" tr="MENU_TITLE" title=""><svg><use href="#svg-navMenu"></use></svg></button>
                     </nav>
                 </div>
             </div>
             <button type="button" id="netBanner" class="net-banner" hidden onclick="wifi.onBannerClick();"><svg class="net-banner-icon"><use href="#svg-wifi"></use></svg><span class="net-banner-text"></span><svg class="net-banner-chev"><use href="#svg-arrowRight"></use></svg></button>
             <div id="divConfigPnl" style="display:none;">
-                <div id="divSettingsPnl" style="display:none;">
-                    <div class="set-grid">
-                        <a id="setStateTile" class="set-id hero-skin" onclick="wifi.openStatus();">
-                            <span class="set-id-top"><span class="set-id-logo"><svg><use href="#svg-logo"></use></svg></span><span class="set-state-text"><b id="setStateHost"></b><span class="set-tile-val"><span class="fw-version"></span><span id="setStateAddr"></span></span></span><span class="set-id-pill" tr="NET_STATUS_UP"></span></span>
-                            <span id="setStateMsg" class="set-id-msg" hidden></span>
-                            <span class="set-id-facts"><span><small tr="TAB_NETWORK"></small><b id="setStateNet"></b></span><span id="setStateSigBox"><small tr="M_SIGNAL"></small><b id="setStateSig"></b></span><span><small tr="FW_UPTIME_SINCE"></small><b class="uptime-short">--</b></span></span>
-                        </a>
-                        <div class="set-sec" tr="TAB_HABITATION"></div>
-                        <a class="set-tile" data-grpid="divSomfyRooms"><span class="set-tile-icon"><svg><use href="#svg-tabHome"></use></svg></span><b tr="TAB_HABITATION"></b><span class="set-tile-val" data-cap="shade"></span></a>
-                        <a class="set-tile" data-grpid="divSomfyScenes"><span class="set-tile-icon"><svg><use href="#svg-scene"></use></svg></span><b tr="SUBTAB_SCENES"></b><span class="set-tile-val" data-cap="scene"></span></a>
-                        <a class="set-tile" data-grpid="divSomfySchedules"><span class="set-tile-icon"><svg><use href="#svg-navSchedule"></use></svg></span><b tr="SUBTAB_SCHEDULES"></b><span class="set-tile-val" data-cap="schedule"></span></a>
-                        <div class="set-sec" tr="TAB_DOMOTIQUE"></div>
-                        <a class="set-tile set-wide" data-grpid="divHomeAssistant"><span class="set-tile-icon"><svg><use href="#svg-homeAssistant0"></use></svg></span><span class="set-state-text"><b tr="MARKETP"></b><span class="set-tile-val" tr="SETTINGS_DESC_HA"></span></span><svg class="set-state-chev"><use href="#svg-arrowRight"></use></svg></a>
-                        <a class="set-tile" data-grpid="divMQTT"><span class="set-tile-icon"><svg><use href="#svg-mqtt"></use></svg></span><b tr="SUBTAB_MQTT"></b><span class="set-tile-val" tr="SETTINGS_DESC_MQTT"></span></a>
-                        <a class="set-tile" data-grpid="divListener"><span class="set-tile-icon"><svg><use href="#svg-remote"></use></svg></span><b tr="SUBTAB_LISTENERS"></b><span class="set-tile-val" tr="SETTINGS_DESC_LISTENERS"></span></a>
-                        <div class="set-sec" tr="TAB_SYSTEME"></div>
-                        <a class="set-tile" data-grpid="divNetAdapter"><span class="set-tile-icon"><svg><use href="#svg-tabReseau"></use></svg></span><b tr="TAB_NETWORK"></b><span id="setValNet" class="set-tile-val" tr="SETTINGS_DESC_CONNECTION"></span></a>
-                        <a class="set-tile" data-grpid="divTransceiverSettings"><span class="set-tile-icon"><svg><use href="#svg-antenna"></use></svg></span><b tr="TAB_RADIO"></b><span id="setValRadio" class="set-tile-val" tr="LANG_MODAL_ACTIVE"></span></a>
-                        <a class="set-tile" data-grpid="divSecurity"><span class="set-tile-icon"><svg><use href="#svg-lock"></use></svg></span><b tr="GENERAL_TITLE_SECURITY"></b><span class="set-tile-val" tr="SETTINGS_DESC_SECURITY"></span></a>
-                        <a class="set-tile" data-grpid="divSystemOptions"><span class="set-tile-icon"><svg><use href="#svg-tabSystem"></use></svg></span><b tr="SUBTAB_PREFERENCES"></b><span class="set-tile-val" tr="SETTINGS_DESC_GENERAL"></span></a>
-                        <a class="set-tile" data-grpid="divFirmware"><span class="set-tile-icon"><svg><use href="#svg-navFirmware"></use></svg></span><b tr="SUBTAB_DEVICE"></b><span class="set-tile-val set-fw-idle" tr="SETTINGS_DESC_FIRMWARE"></span><span class="set-tile-val set-fw-new"></span></a>
-                    </div>
-                    <div class="button-container-footerHtml">
-                        <a class="set-help-link" onclick="openPageHelp();"><svg><use href="#svg-navHelp"></use></svg><span tr="FW_TILE_HELP"></span><svg><use href="#svg-linkOut"></use></svg></a>
-                        <button class="btn" type="button" onclick="general.rebootDevice();"><svg><use href="#svg-restart"></use></svg><span tr="BT_REBOOT">Redémarrer</span></button>
-                    </div>
-                </div>
-
                 <div id="divSystemSettings">
                     <div id="subtabContainer-divSystemSettings" class="subtab-container"><span class="selected" data-grpid="divSystemOptions" tr="SUBTAB_PREFERENCES"></span><span data-grpid="divSecurity" tr="GENERAL_TITLE_SECURITY"></span><span data-grpid="divFirmware" tr="SUBTAB_DEVICE"></span></div>
                     <div id="divSystemOptions" class="subtab-content">
