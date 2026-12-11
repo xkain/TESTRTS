@@ -368,6 +368,16 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
    inséré en ligne : il hérite de currentcolor et suit l'en-tête dans les deux
    thèmes. Le favicon (assets/favicon.svg) est un fichier distinct. */
 
+.md-header__button.md-logo {
+  padding: 0.1rem;
+  margin: 0;
+}
+
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+  height: 2.2rem;
+}
+
 [data-md-color-scheme="slate"] .md-typeset .rts-edition {
   background: #0f0f0f;
 }
