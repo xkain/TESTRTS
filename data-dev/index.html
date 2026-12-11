@@ -380,6 +380,20 @@
                                             </div>
                                             <p class="gen-tile-desc" tr="GENERAL_DISPLAY_MODE_DESC"></p>
                                         </div>
+                                        <div id="genSidebarTile" class="gen-tile">
+                                            <h3 class="gen-tile-title" tr="GENERAL_SIDEBAR"></h3>
+                                            <div class="gen-seg dirty-target">
+                                                <label><input type="radio" name="genSidebar" value="0"><span tr="GENERAL_OPT_THEME_AUTO"></span></label>
+                                                <label><input type="radio" name="genSidebar" value="1"><span tr="GENERAL_OPT_SIDEBAR_OPEN"></span></label>
+                                                <label><input type="radio" name="genSidebar" value="2"><span tr="GENERAL_OPT_SIDEBAR_MINI"></span></label>
+                                                <select id="selSidebarMode" hidden data-bind="general.sidebarMode" data-datatype="int">
+                                                    <option value="0" selected></option>
+                                                    <option value="1"></option>
+                                                    <option value="2"></option>
+                                                </select>
+                                            </div>
+                                            <p class="gen-tile-desc" tr="GENERAL_SIDEBAR_DESC"></p>
+                                        </div>
                                         <div class="gen-tile">
                                             <h3 class="gen-tile-title" tr="GENERAL_COLOR"></h3>
                                             <div id="genSwatches" class="gen-swatches dirty-target">

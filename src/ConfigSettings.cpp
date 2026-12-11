@@ -255,6 +255,8 @@ bool ConfigSettings::load() {
   this->showMovementIndicator = pref.getBool("showMoveInd", true);
   this->dashCompact = pref.getUChar("dashCompact", 0) & 0x03;
   this->dashOrder = pref.getUChar("dashOrder", 0) & 0x03;
+  this->sidebarMode = pref.getUChar("sidebarMode", 0);
+  if(this->sidebarMode > 2) this->sidebarMode = 0;
   this->dashLayout = pref.getUChar("dashLayout", 4) & 0x0F;
   this->dashHideS = pref.getULong("dashHideS", 0);
   this->dashHideG = pref.getUShort("dashHideG", 0);
@@ -313,6 +315,7 @@ bool ConfigSettings::save() {
   ok &= nvsPutOk(pref.putBool("showMoveInd", this->showMovementIndicator));
   ok &= nvsPutOk(pref.putUChar("dashCompact", this->dashCompact));
   ok &= nvsPutOk(pref.putUChar("dashOrder", this->dashOrder));
+  ok &= nvsPutOk(pref.putUChar("sidebarMode", this->sidebarMode));
   ok &= nvsPutOk(pref.putUChar("dashLayout", this->dashLayout));
   ok &= nvsPutOk(pref.putULong("dashHideS", this->dashHideS));
   ok &= nvsPutOk(pref.putUShort("dashHideG", this->dashHideG));
@@ -349,6 +352,7 @@ void ConfigSettings::toJSON(JsonFormatter &json) {
   json.addElem("showMovementIndicator", this->showMovementIndicator);
   json.addElem("dashCompact", this->dashCompact);
   json.addElem("dashOrder", this->dashOrder);
+  json.addElem("sidebarMode", this->sidebarMode);
   json.addElem("dashLayout", this->dashLayout);
   json.addElem("dashHideS", this->dashHideS);
   json.addElem("dashHideG", (uint32_t)this->dashHideG);
@@ -400,6 +404,7 @@ bool ConfigSettings::fromJSON(JsonObject &obj) {
     jget(obj, "showMovementIndicator", this->showMovementIndicator);
     if(obj.containsKey("dashCompact")) this->dashCompact = obj["dashCompact"].as<uint8_t>() & 0x03;
     if(obj.containsKey("dashOrder")) this->dashOrder = obj["dashOrder"].as<uint8_t>() & 0x03;
+    if(obj.containsKey("sidebarMode")) { uint8_t m = obj["sidebarMode"].as<uint8_t>(); this->sidebarMode = m > 2 ? 0 : m; }
     if(obj.containsKey("dashLayout")) this->dashLayout = obj["dashLayout"].as<uint8_t>() & 0x0F;
     jget(obj, "dashHideS", this->dashHideS);
     jget(obj, "dashHideG", this->dashHideG);

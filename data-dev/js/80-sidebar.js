@@ -2,6 +2,7 @@ const sidebar = {
     AUTO_W: 1100,
     PER: 4,
     HAB: { rooms: 'SUBTAB_ROOMS', groups: 'SUBTAB_GROUPS', devices: 'SUBTAB_DEVICES' },
+    MODES: ['auto', 'open', 'mini'],
     mode: 'auto',
     treeOpen: true,
     rows: [],
@@ -77,11 +78,16 @@ const sidebar = {
         const anims = els.map(el => el.animate([{ transform: `translateX(${delta}px)` }, { transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.2, 0, 0, 1)' }));
         Promise.all(anims.map(a => a.finished)).finally(() => { H.style.overflowX = ''; });
     },
-    setMode(m) {
-        this.mode = m;
-        try { localStorage.setItem('sidebarMode', m); } catch (e) { /* storage denied */ }
+    useMode(v) {
+        this.mode = this.MODES[v] || 'auto';
+        try { localStorage.setItem('sidebarMode', this.mode); } catch (e) { /* storage denied */ }
         this.hideTip();
         this.apply();
+    },
+    setMode(m) {
+        const v = Math.max(0, this.MODES.indexOf(m));
+        this.useMode(v);
+        putJSON('/setgeneral', { sidebarMode: v }, (err) => { if (err) ui.serviceError(err); else general.sidebarSaved(v); });
     },
     toggleMini() { this.setMode(this.isMini() ? 'open' : 'mini'); },
     openAndFocus() { this.setMode('open'); setTimeout(() => this.input.focus(), 300); },

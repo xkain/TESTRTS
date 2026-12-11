@@ -39,11 +39,12 @@ class General {
     _bindGeneralPage() {
         const page = get('divSystemOptions');
         this._tabs = bindGenTabs({ tabs: 'genTabs', panels: 'genPanels', pager: 'genPager', prev: 'btnGenPrev', next: 'btnGenNext', route: 'divSystemOptions' });
-        [['genTheme', 'selThemeMode']].forEach(([name, id]) => page.querySelectorAll(`input[name="${name}"]`).forEach(r => r.addEventListener('change', () => {
+        [['genTheme', 'selThemeMode'], ['genSidebar', 'selSidebarMode']].forEach(([name, id]) => page.querySelectorAll(`input[name="${name}"]`).forEach(r => r.addEventListener('change', () => {
             const sel = get(id);
             sel.value = r.value;
             sel.dispatchEvent(new Event('change', { bubbles: true }));
         })));
+        get('selSidebarMode').addEventListener('change', (e) => sidebar.useMode(+e.target.value));
         get('genSwatches').addEventListener('click', (e) => {
             const sw = e.target.closest('.gen-swatch');
             if (!sw) return;
@@ -113,6 +114,7 @@ class General {
             field('GEO_LAT', [get('inputGeoLat')], geoSet ? geo.geoLat.toFixed(2) : '', get('inputGeoLat').value.trim(), undefined, (a, b) => num(a) === num(b)),
             field('GEO_LON', [get('inputGeoLon')], geoSet ? geo.geoLon.toFixed(2) : '', get('inputGeoLon').value.trim(), undefined, (a, b) => num(a) === num(b)),
             field('GENERAL_DISPLAY_MODE', [get('selThemeMode'), ...radios('genTheme')], String(this._savedTheme ?? '0'), get('selThemeMode').value, radioText('genTheme')),
+            field('GENERAL_SIDEBAR', [get('selSidebarMode'), ...radios('genSidebar')], String(s.sidebarMode ?? 0), get('selSidebarMode').value, radioText('genSidebar')),
             field('GENERAL_COLOR', [get('fldAccentColor')], (this._savedAccent || '').toLowerCase(), get('fldAccentColor').value.toLowerCase()),
             field('FEEDBACK_VISUAL_COMMANDS', radios('genFbCommands'), fbStyle(fb.visualCommands, fb.styleCommands), radioVal('genFbCommands'), radioText('genFbCommands')),
             field('FEEDBACK_VISUAL_UI', radios('genFbUi'), fbStyle(fb.visualUI, fb.style), radioVal('genFbUi'), radioText('genFbUi')),
@@ -212,9 +214,28 @@ class General {
         if (scope && !(sel && scope.contains(sel))) return;
         this.applyTheme(this._savedTheme);
     }
+    revertSidebarPreview(scope) {
+        const sel = get('selSidebarMode');
+        if (scope && !(sel && scope.contains(sel))) return;
+        const v = (this._lastSettings || {}).sidebarMode || 0;
+        sel.value = v;
+        this._syncSidebarRadios();
+        sidebar.useMode(v);
+    }
+    _syncSidebarRadios() {
+        const v = get('selSidebarMode').value;
+        document.querySelectorAll('input[name="genSidebar"]').forEach(r => { r.checked = r.value === v; });
+    }
+    sidebarSaved(v) {
+        this._lastSettings = Object.assign(this._lastSettings || {}, { sidebarMode: v });
+        get('selSidebarMode').value = v;
+        this._syncSidebarRadios();
+        this.updateDirtyCount();
+    }
     revertClientPreviews(scope) {
         this.revertAccentPreview(scope);
         this.revertThemePreview(scope);
+        this.revertSidebarPreview(scope);
     }
     applyTheme(val) {
         if (val === '1') {

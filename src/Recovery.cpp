@@ -194,7 +194,7 @@ void Recovery::_apply(const RecoveryTargets &t) {
     // spared so each checkbox stays predictable.
     // The LED keys are included: a wrong pin can override a radio output, and this is the only way
     // back short of a full erase.
-    static const char *k[] = {"hostname", "ssdpBroadcast", "checkForUpdate", "accentColor", "themeMode",
+    static const char *k[] = {"hostname", "ssdpBroadcast", "checkForUpdate", "accentColor", "themeMode", "sidebarMode",
                               "swShowGpio", "onboardingDone", "pendingLang", "langCode", "language",
                               "ledPin", "ledActiveLow", "ledAddr", "ledRfBlink"};
     removeKeys("CFG", k, sizeof(k) / sizeof(k[0]));

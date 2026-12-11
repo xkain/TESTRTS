@@ -359,6 +359,7 @@ class ConfigSettings: BaseSettings {
     // Compact dashboard cards: bit 0 = groups (one line), bit 1 = devices (no scene).
     uint8_t dashCompact = 0;
     uint8_t dashOrder = 0;
+    uint8_t sidebarMode = 0;
     uint8_t dashLayout = 4;
     uint32_t dashHideS = 0;
     uint16_t dashHideG = 0;

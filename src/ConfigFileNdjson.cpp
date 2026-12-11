@@ -82,6 +82,7 @@ bool ShadeConfigFile::backupNdjson(SomfyShadeController *s) {
   fmt.addElem("ledRfBlink", settings.ledRfBlink);
   fmt.addElem("dashCompact", settings.dashCompact);
   fmt.addElem("dashOrder", settings.dashOrder);
+  fmt.addElem("sidebarMode", settings.sidebarMode);
   fmt.addElem("dashLayout", settings.dashLayout);
   fmt.addElem("dashHideS", settings.dashHideS);
   fmt.addElem("dashHideG", (uint32_t)settings.dashHideG);
