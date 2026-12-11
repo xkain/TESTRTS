@@ -11,12 +11,14 @@
 #include "WebCommon.h"
 #include "WebChunkedJson.h"
 #include "WebScenes.h"
+#include "Sockets.h"
 #include "../JsonHelpers.h"
 
 extern ConfigSettings settings;
 extern Web webServer;
 extern SceneController scenes;
 extern ScheduleController schedule;
+extern SocketEmitter sockEmit;
 
 namespace WebScenes {
 
@@ -101,6 +103,16 @@ namespace WebScenes {
     resp.endResponse();
   }
 
+  static void emitSceneState(SomfyScene *scene) {
+    JsonSockEvent *json = sockEmit.beginEmit("sceneState");
+    json->beginObject();
+    json->addElem("sceneId", scene->getId());
+    json->addElem("name", scene->name);
+    json->addElem("roomId", scene->roomId);
+    json->endObject();
+    sockEmit.endEmit();
+  }
+
   static uint8_t sceneIdOf(AsyncWebServerRequest *request) {
     if(request->hasArg("sceneId")) return (uint8_t)atoi(request->arg("sceneId").c_str());
     if(!asyncHasBody(request)) return 255;
@@ -149,6 +161,7 @@ namespace WebScenes {
     }
     scenes.isDirty = true;
     sendScene(request, scene);
+    emitSceneState(scene);
     scenes.unlock();
   }
 
@@ -178,6 +191,7 @@ namespace WebScenes {
     }
     scenes.isDirty = true;
     sendScene(request, scene);
+    emitSceneState(scene);
     scenes.unlock();
   }
 
@@ -187,6 +201,11 @@ namespace WebScenes {
     uint8_t id = sceneIdOf(request);
     if(!scenes.deleteScene(id)) { webServer.sendError(request, 404, "Scene not found."); return; }
     schedule.deleteSchedulesForTarget(schedule_target_t::SCENE, id);
+    JsonSockEvent *json = sockEmit.beginEmit("sceneRemoved");
+    json->beginObject();
+    json->addElem("sceneId", id);
+    json->endObject();
+    sockEmit.endEmit();
     request->send(200, _encoding_json, "{\"status\":\"SUCCESS\",\"desc\":\"Scene deleted.\"}");
   }
 
