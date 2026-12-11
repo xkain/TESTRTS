@@ -18,7 +18,7 @@
       document.documentElement.setAttribute('data-theme',m);
       if(l)document.documentElement.lang=l;
       const c=s.getItem('catColors')||'';
-      ['equipement','groupe','piece','scene','planning'].forEach((k,i)=>{if(c.length===35)document.documentElement.style.setProperty('--cat-'+k,c.substr(i*7,7))});
+      if(c.length===35){document.documentElement.classList.add('cat-custom');['equipement','groupe','piece','scene','planning'].forEach((k,i)=>document.documentElement.style.setProperty('--cat-'+k,c.substr(i*7,7)))}
       const b=s.getItem('sidebarMode');
       if(innerWidth>=768&&(b==='mini'||(b!=='open'&&innerWidth<1100)))document.documentElement.classList.add('sb-mini');
     })();

@@ -1576,6 +1576,7 @@ button:where(.btn):disabled:active {
 :is(.hero, .hero-skin)[data-obj="piece"] { --g: #08736b; }
 :is(.hero, .hero-skin)[data-obj="planning"] { --g: #8e3b1f; }
 :is(.hero, .hero-skin)[data-obj="scene"] { --g: #8f1d4f; }
+html.cat-custom :is(.hero, .hero-skin):is([data-obj="equipement"], [data-obj="groupe"], [data-obj="piece"], [data-obj="planning"], [data-obj="scene"]) { --g: var(--hc); }
 :is(.hero, .hero-skin)[data-sys], .hero-skin[data-obj="fw"], .hero[data-obj="habitation"] { --g: #2f343c; }
 
 .hero-media {

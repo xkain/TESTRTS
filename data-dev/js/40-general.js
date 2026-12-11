@@ -244,6 +244,7 @@ class General {
     applyCatColors(str) {
         const st = document.documentElement.style;
         General.CATS.forEach((k, i) => { if (str) st.setProperty('--cat-' + k, this._catColor(str, i)); else st.removeProperty('--cat-' + k); });
+        document.documentElement.classList.toggle('cat-custom', !!str);
     }
     _setCatSaved(str) {
         this._catSaved = str;
