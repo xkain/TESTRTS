@@ -66,6 +66,7 @@ bool ShadeConfigFile::backupNdjson(SomfyShadeController *s) {
   fmt.addElem("ntpServer", settings.NTP.ntpServer);
   fmt.addElem("posixZone", settings.NTP.posixZone);
   fmt.addElem("accentColor", settings.accentColor);
+  fmt.addElem("catColors", settings.catColors);
   fmt.addElem("ssdpBroadcast", settings.ssdpBroadcast);
   fmt.addElem("checkForUpdate", settings.checkForUpdate);
   fmt.addElem("language", settings.language);

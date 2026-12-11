@@ -22,6 +22,7 @@ class General {
             document.documentElement.style.setProperty('--color-accent', savedColor);
         }
         this.bindAccentColor(savedColor || this._defaultAccent);
+        this._initCatColors();
         this.applyFeedbackPrefs();
         this.setAppVersion();
         this.setTimeZones();
@@ -116,6 +117,8 @@ class General {
             field('GENERAL_DISPLAY_MODE', [get('selThemeMode'), ...radios('genTheme')], String(this._savedTheme ?? '0'), get('selThemeMode').value, radioText('genTheme')),
             field('GENERAL_SIDEBAR', [get('selSidebarMode'), ...radios('genSidebar')], String(s.sidebarMode ?? 0), get('selSidebarMode').value, radioText('genSidebar')),
             field('GENERAL_COLOR', [get('fldAccentColor')], (this._savedAccent || '').toLowerCase(), get('fldAccentColor').value.toLowerCase()),
+            field('GENERAL_CAT_CUSTOM', [get('cbCatColors')], !!this._catSaved, get('cbCatColors').checked, yesNo),
+            ...General.CATS.map((k, i) => field(General.CAT_LABELS[i], [this._catInputs()[i]], this._catColor(this._catSaved, i), this._catColor(this._readCatColors(), i))),
             field('FEEDBACK_VISUAL_COMMANDS', radios('genFbCommands'), fbStyle(fb.visualCommands, fb.styleCommands), radioVal('genFbCommands'), radioText('genFbCommands')),
             field('FEEDBACK_VISUAL_UI', radios('genFbUi'), fbStyle(fb.visualUI, fb.style), radioVal('genFbUi'), radioText('genFbUi')),
             field('FEEDBACK_VISUAL_FORMS', [get('cbFeedbackForms')], !!fb.visualForms, get('cbFeedbackForms').checked, yesNo),
@@ -214,6 +217,44 @@ class General {
         if (scope && !(sel && scope.contains(sel))) return;
         this.applyTheme(this._savedTheme);
     }
+    static CATS = ['equipement', 'groupe', 'piece', 'scene', 'planning'];
+    static CAT_LABELS = ['SUBTAB_DEVICES', 'SUBTAB_GROUPS', 'SUBTAB_ROOMS', 'SUBTAB_SCENES', 'SUBTAB_SCHEDULES'];
+    _initCatColors() {
+        const st = document.documentElement.style, cached = General.CATS.map(k => st.getPropertyValue('--cat-' + k));
+        General.CATS.forEach(k => st.removeProperty('--cat-' + k));
+        const cs = getComputedStyle(document.documentElement);
+        this._catDef = General.CATS.map(k => cs.getPropertyValue('--cat-' + k).trim().toLowerCase());
+        General.CATS.forEach((k, i) => { if (cached[i]) st.setProperty('--cat-' + k, cached[i]); });
+        this._catSaved = localStorage.getItem('catColors') || '';
+        this._renderCatColors(this._catSaved);
+        get('cbCatColors').addEventListener('change', (e) => {
+            if (!e.target.checked) this._catInputs().forEach((el, i) => { el.value = this._catDef[i]; });
+            this._renderCatColors(e.target.checked ? this._catInputs().map(el => el.value.toLowerCase()).join('') : '');
+            this.applyCatColors(this._readCatColors());
+        });
+        get('genCatList').addEventListener('input', () => this.applyCatColors(this._readCatColors()));
+    }
+    _catInputs() { return Array.from(document.querySelectorAll('#genCatList input')); }
+    _catColor(str, i) { return str ? str.substr(i * 7, 7) : this._catDef[i]; }
+    _readCatColors() { return get('cbCatColors').checked ? this._catInputs().map(el => el.value.toLowerCase()).join('') : ''; }
+    _renderCatColors(str) {
+        get('cbCatColors').checked = !!str;
+        this._catInputs().forEach((el, i) => { el.value = this._catColor(str, i); el.disabled = !str; });
+    }
+    applyCatColors(str) {
+        const st = document.documentElement.style;
+        General.CATS.forEach((k, i) => { if (str) st.setProperty('--cat-' + k, this._catColor(str, i)); else st.removeProperty('--cat-' + k); });
+    }
+    _setCatSaved(str) {
+        this._catSaved = str;
+        if (str) localStorage.setItem('catColors', str); else localStorage.removeItem('catColors');
+    }
+    revertCatPreview(scope) {
+        const cb = get('cbCatColors');
+        if (scope && !(cb && scope.contains(cb))) return;
+        this._renderCatColors(this._catSaved);
+        this.applyCatColors(this._catSaved);
+    }
     revertSidebarPreview(scope) {
         const sel = get('selSidebarMode');
         if (scope && !(sel && scope.contains(sel))) return;
@@ -236,6 +277,7 @@ class General {
         this.revertAccentPreview(scope);
         this.revertThemePreview(scope);
         this.revertSidebarPreview(scope);
+        this.revertCatPreview(scope);
     }
     applyTheme(val) {
         if (val === '1') {
@@ -550,6 +592,7 @@ class General {
                 this._savedTheme = String(settings.themeMode);
                 localStorage.setItem('themeMode', this._savedTheme);
             }
+            this._setCatSaved(settings.catColors || '');
             this.revertClientPreviews();
 
             watchDirty(pnl);
@@ -588,6 +631,7 @@ class General {
         if (valid) {
             obj.geoLat = geo.geoLat;
             obj.geoLon = geo.geoLon;
+            obj.catColors = this._readCatColors();
             putJSONSync('/setgeneral', obj, (err, response) => {
                 if (err) {
                     if (err.code === 'GEO_LAT_INVALID') ui.fieldError('inputGeoLat', tr('ERR_GEO_LAT_INVALID'));
@@ -604,6 +648,7 @@ class General {
                         this._savedTheme = String(obj.themeMode);
                         localStorage.setItem('themeMode', this._savedTheme);
                     }
+                    this._setCatSaved(obj.catColors);
                     const r2 = (v) => Math.round(v * 100) / 100;
                     this._geoSettings = geo.geoLat === 99 ? geo : { geoLat: r2(geo.geoLat), geoLon: r2(geo.geoLon) };
                     this._renderGeo();

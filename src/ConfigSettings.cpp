@@ -227,6 +227,7 @@ bool ConfigSettings::load() {
   this->ssdpBroadcast = pref.getBool("ssdpBroadcast", true);
   this->checkForUpdate = pref.getBool("checkForUpdate", true);
   pref.getString("accentColor", this->accentColor, sizeof(this->accentColor));
+  pref.getString("catColors", this->catColors, sizeof(this->catColors));
   this->themeMode = static_cast<uint8_t>(pref.getChar("themeMode", 0));
   // "langCode" (string) wins; otherwise the legacy uint8_t "language" key is converted. With
   // neither (first boot), language keeps its per-profile default.
@@ -298,6 +299,7 @@ bool ConfigSettings::save() {
   ok &= nvsPutOk(pref.putChar("connType", static_cast<uint8_t>(this->connType)));
   ok &= nvsPutOk(pref.putBool("checkForUpdate", this->checkForUpdate));
   ok &= nvsPutOk(pref.putString("accentColor", this->accentColor), this->accentColor);
+  ok &= nvsPutOk(pref.putString("catColors", this->catColors), this->catColors);
   ok &= nvsPutOk(pref.putChar("themeMode", static_cast<uint8_t>(this->themeMode)));
   ok &= nvsPutOk(pref.putString("langCode", this->language), this->language);
   ok &= nvsPutOk(pref.putBool("swShowGpio", this->swShowGpio));
@@ -337,6 +339,7 @@ void ConfigSettings::toJSON(JsonFormatter &json) {
   json.addElem("hardwareProfile", this->hardwareProfile);
   json.addElem("checkForUpdate", this->checkForUpdate);
   json.addElem("accentColor", this->accentColor);
+  json.addElem("catColors", this->catColors);
   json.addElem("themeMode", this->themeMode);
   json.addElem("swShowGpio", this->swShowGpio);
   json.addElem("enableDebugLogs", this->enableDebugLogs);
@@ -385,6 +388,13 @@ bool ConfigSettings::fromJSON(JsonObject &obj) {
     if(obj.containsKey("language")) this->parseValueString(obj, "language", this->language, sizeof(this->language));
     jget(obj, "checkForUpdate", this->checkForUpdate);
     if(obj.containsKey("accentColor")) this->parseValueString(obj, "accentColor",this->accentColor, sizeof(this->accentColor));
+    if(obj["catColors"].is<const char *>()) {
+      const char *c = obj["catColors"] | "";
+      size_t n = strlen(c);
+      bool ok = n == 0 || n == sizeof(this->catColors) - 1;
+      for(size_t i = 0; ok && i < n; i++) ok = i % 7 == 0 ? c[i] == '#' : isxdigit((unsigned char)c[i]);
+      if(ok) strlcpy(this->catColors, c, sizeof(this->catColors));
+    }
     jget(obj, "themeMode", this->themeMode);
     jget(obj, "swShowGpio", this->swShowGpio);
     jget(obj, "enableDebugLogs", this->enableDebugLogs);

@@ -17,6 +17,8 @@
       let m=t==='1'?'dark':t==='2'?'light':(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
       document.documentElement.setAttribute('data-theme',m);
       if(l)document.documentElement.lang=l;
+      const c=s.getItem('catColors')||'';
+      ['equipement','groupe','piece','scene','planning'].forEach((k,i)=>{if(c.length===35)document.documentElement.style.setProperty('--cat-'+k,c.substr(i*7,7))});
       const b=s.getItem('sidebarMode');
       if(innerWidth>=768&&(b==='mini'||(b!=='open'&&innerWidth<1100)))document.documentElement.classList.add('sb-mini');
     })();
@@ -406,6 +408,24 @@
                                                 <label class="gen-btn gen-swatch-other"><span tr="GENERAL_COLOR_OTHER"></span><input id="fldAccentColor" class="general-accent-color" name="accentColor" type="color" data-bind="general.accentColor"></label>
                                             </div>
                                             <p class="gen-tile-desc" tr="GENERAL_COLOR_DESC"></p>
+                                        </div>
+                                        <div id="genCatTile" class="gen-tile">
+                                            <h3 class="gen-tile-title" tr="GENERAL_CAT_COLORS"></h3>
+                                            <div class="gen-row dirty-target">
+                                                <span class="gen-row-text"><b tr="GENERAL_CAT_CUSTOM"></b><span tr="GENERAL_CAT_CUSTOM_DESC"></span></span>
+                                                <span class="gen-seg gen-seg-bool">
+                                                    <input id="cbCatColors" type="checkbox">
+                                                    <span class="gen-seg-yes" tr="BT_YES"></span>
+                                                    <span class="gen-seg-no" tr="BT_NO"></span>
+                                                </span>
+                                            </div>
+                                            <div id="genCatList" class="gen-cat-list dirty-target">
+                                                <label class="gen-cat-row"><input type="color" data-cat="equipement"><span tr="SUBTAB_DEVICES"></span></label>
+                                                <label class="gen-cat-row"><input type="color" data-cat="groupe"><span tr="SUBTAB_GROUPS"></span></label>
+                                                <label class="gen-cat-row"><input type="color" data-cat="piece"><span tr="SUBTAB_ROOMS"></span></label>
+                                                <label class="gen-cat-row"><input type="color" data-cat="scene"><span tr="SUBTAB_SCENES"></span></label>
+                                                <label class="gen-cat-row"><input type="color" data-cat="planning"><span tr="SUBTAB_SCHEDULES"></span></label>
+                                            </div>
                                         </div>
                                         <div id="genFeedbackTile" class="gen-tile">
                                             <h3 class="gen-tile-title" tr="GENERAL_FEEDBACK"></h3>

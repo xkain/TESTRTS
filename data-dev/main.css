@@ -2662,6 +2662,44 @@ label.gen-row {
 .gen-swatch-other {
     position: relative;
 }
+.gen-cat-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+    margin: -4px;
+    padding: 4px;
+    border: 1px solid transparent;
+    border-radius: var(--r-2);
+}
+.gen-cat-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 4px 12px 4px 6px;
+    border-radius: var(--r-2);
+    background: var(--surface-2);
+    font-size: var(--fs-3);
+    font-weight: 700;
+    cursor: pointer;
+}
+.gen-cat-row input {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: none;
+    cursor: pointer;
+}
+.gen-cat-row input::-webkit-color-swatch-wrapper { padding: 0; }
+.gen-cat-row input::-webkit-color-swatch { border: 0; border-radius: var(--r-pill); }
+.gen-cat-row input::-moz-color-swatch { border: 0; border-radius: var(--r-pill); }
+.gen-cat-list:has(input:disabled) {
+    opacity: 0.45;
+    pointer-events: none;
+}
 .gen-btn-row {
     display: flex;
     flex-wrap: wrap;
