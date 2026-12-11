@@ -1,5 +1,5 @@
-<svg version="1.1" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
- <path d="m24 2-22 14v8l22-14 22 14v-8z"/>
- <path d="m14 40v-22l-6 4v24h38v-6z"/>
- <path d="m24 24v2h22v-2zm0 4v2h22v-2zm0 4v2h22v-2zm0-12v2h21.32v-2zm0 16v2h22v-2z"/>
+<svg version="1.1" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+ <path fill-rule="evenodd" d="M0 32.5V15.6q0-1.5 1.2-2.5L13.6 3l5.5 6L8 19.9v12.6q0 1.5-1.5 1.5h-5Q0 34 0 32.5zM13.6 3l5.5 6-1.2 1.2-5.6-6.2z"/>
+ <path d="M13.6 3q1.2-1 2.6-1h3.9q1.3 0 2.3.8L36 14.2v6.7L19.1 9z"/>
+ <path d="M16 17h12.5l3 2H16zM16 21h19v2H16zM16 25h19v2H16zM16 29h19v2H16z"/>
 </svg>
