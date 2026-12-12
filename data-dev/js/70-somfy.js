@@ -4281,10 +4281,17 @@ class Somfy {
         if (d > 2) { el.style.setProperty('--mqx', `${-d - 4}px`); el.style.setProperty('--mqd', `${Math.max(3, d / 25)}s`); }
     }
     dashDrawArt(art, shade, again, box) {
-        const W = box ? Math.round(box.width) : art.clientWidth, H = box ? Math.round(box.height) : art.clientHeight, fx = art.querySelector('svg.cover-fx');
+        if (box) art._box = box;
+        const bx = art._box?.width ? art._box : null;
+        const W = bx ? Math.round(bx.width) : art.clientWidth, H = bx ? Math.round(bx.height) : art.clientHeight, fx = art.querySelector('svg.cover-fx');
         if (!fx) return;
         if (!W || !H) { if (!again) requestAnimationFrame(() => this.dashDrawArt(art, shade, 1)); return; }
-        fx.outerHTML = `<svg class="cover-fx" viewBox="0 0 ${W} ${H}" aria-hidden="true">${dashScene.paint(shade, W, H, { a: { dpos: coverCtl.disp(shade), wv: 0, ph: 0 }, slats: shade.tiltType ? shade.tiltPosition : 0 })}</svg>`;
+        const a = (this.shades || []).includes(shade) && coverCtl.anim[shade.shadeId];
+        fx.outerHTML = `<svg class="cover-fx" viewBox="0 0 ${W} ${H}" aria-hidden="true">${dashScene.paint(shade, W, H, { a: { dpos: a ? a.dpos : coverCtl.disp(shade), wv: 0, ph: 0 }, slats: shade.tiltType ? (a ? a.dtilt : shade.tiltPosition) : 0 })}</svg>`;
+    }
+    drawLiveArts(sh) {
+        const id = sh.shadeId;
+        document.querySelectorAll(`.somfyShadeCtl.dcard[data-shadeid="${id}"] :is(.dcard-art, .cc-art), .gc-art[data-shadeid="${id}"], .card-sheet[data-groupid] .sheet-mem[data-shadeid="${id}"] .sheet-mem-art`).forEach(art => this.dashDrawArt(art, sh));
     }
     drawShadeHeroArt() {
         const g = get, art = g('artShade'), id = parseInt(g('spanShadeId').innerText, 10);

@@ -255,6 +255,27 @@ const coverCtl = {
         }
         return true;
     },
+    follow(a, sh, now) {
+        const rep = this.disp(sh), lim = this.target(sh), dir = lim === null ? 0 : Math.sign(lim - rep);
+        if (!(parseInt(sh.direction, 10) || 0) || !dir) { a.rep = null; return false; }
+        const step = ((parseInt(sh.direction, 10) < 0 ? sh.upTime : sh.downTime) || 20000) / 100;
+        if (a.rep == null) { a.iv = step; a.repT = now; }
+        else if (a.rep !== rep) { a.iv = Math.min(2 * step, Math.max(step / 2, a.iv * .7 + (now - a.repT) * .3)); a.repT = now; }
+        a.rep = rep;
+        const ahead = rep + dir * Math.min(1.25, (now - a.repT) / a.iv), goal = dir > 0 ? Math.min(ahead, lim) : Math.max(ahead, lim);
+        a.dpos += (goal - a.dpos) * Math.min(1, 10 * Math.min(.1, (now - (a.at ?? now)) / 1000));
+        a.dposV = 0;
+        return true;
+    },
+    advance(sh, dt, now) {
+        const a = this.state(sh);
+        if (a.at === now) return a.busy;
+        const followed = this.follow(a, sh, now);
+        a.at = now;
+        let busy = followed || this.spring(a, 'dpos', this.disp(sh), dt);
+        busy = this.spring(a, 'dtilt', sh.tiltPosition || 0, dt) || busy;
+        return (a.busy = busy);
+    },
     wave(a, dt) {
         const frames = Math.max(.01, dt * 1000 / 16.7), keep = .9 ** frames, inst = (a.dpos - a.wp) / frames;
         a.wv = a.wv * keep + inst * (1 - keep);
@@ -375,15 +396,15 @@ const coverCtl = {
         return out;
     },
 
-    frame(ctl, dt) {
+    frame(ctl, dt, now) {
         const id = parseInt(ctl.dataset.shadeid, 10), sh = (somfy.shades || []).find(x => x.shadeId === id);
         const draw = ctl.querySelector('.cover-draw');
         if (!sh || !draw) return false;
         const a = this.state(sh), t = sh.shadeType, tilt = this.tiltOnly(sh), h = this.horiz(t) && !tilt;
-        let busy = this.spring(a, 'dpos', this.disp(sh), dt);
-        busy = this.spring(a, 'dtilt', sh.tiltPosition || 0, dt) || busy;
+        let busy = this.advance(sh, dt, now);
         busy = (this.kind(t) === 'drapery' && this.wave(a, dt)) || busy || this.moving(sh) || draw.dataset.dragging === 'true';
-        const W = draw.clientWidth, H = draw.clientHeight;
+        const W = draw.clientWidth, H = draw.clientHeight, rail = ctl.querySelector('.cover-slider');
+        const L = rail && (rail.classList.contains('is-h') ? rail.clientWidth : rail.clientHeight);
         if (!W || !H) return busy;
         const drag = draw._tdrag ?? (tilt ? draw._drag : null), myt = this.myOn(sh) ? this._my.t : null;
         const ball = drag ?? myt ?? a.dtilt;
@@ -423,9 +444,8 @@ const coverCtl = {
         if (ce.textContent !== chip) ce.textContent = chip;
         draw.classList.toggle('is-open', sh.position !== somfy.closedPosition(t, sh.flipPosition));
         if (draw.hasAttribute('aria-valuenow') || this.hasPos(sh)) draw.setAttribute('aria-valuenow', tilt ? sh.tiltPosition : sh.position);
-        const rail = ctl.querySelector('.cover-slider');
         if (rail) {
-            const L = rail.classList.contains('is-h') ? rail.clientWidth : rail.clientHeight, g = draw.querySelector('.cover-grip');
+            const g = draw.querySelector('.cover-grip');
             const pf = v => this.isSym(t) ? v / 100 : this.frac(t, v);
             let fi = pf(a.dpos) * L;
             if (g && !g.hidden && !this.isSym(t)) fi = (h ? parseFloat(g.style.left) / W : parseFloat(g.style.top) / H) * L;
@@ -440,7 +460,7 @@ const coverCtl = {
         return busy;
     },
     kick() {
-        if (this._raf || !document.querySelector('.cover-ctl')) return;
+        if (this._raf) return;
         this._last = performance.now();
         this._raf = requestAnimationFrame(now => this.tick(now));
     },
@@ -448,7 +468,13 @@ const coverCtl = {
         const dt = Math.min(.1, (now - this._last) / 1000);
         this._last = now;
         let busy = false;
-        document.querySelectorAll('.cover-ctl').forEach(c => { busy = this.frame(c, dt) || busy; });
+        document.querySelectorAll('.cover-ctl').forEach(c => { busy = this.frame(c, dt, now) || busy; });
+        (somfy.shades || []).forEach(sh => {
+            const a = this.anim[sh.shadeId];
+            if (!this.moving(sh) && (!a || (a.dpos === this.disp(sh) && a.dtilt === (sh.tiltPosition || 0)))) return;
+            busy = this.advance(sh, dt, now) || busy;
+            somfy.drawLiveArts(sh);
+        });
         this._raf = busy ? requestAnimationFrame(n => this.tick(n)) : null;
     },
 
