@@ -868,11 +868,11 @@ class General {
         const desk = vis.filter(k => !(k === 'S' && rail)), n = desk.length;
         const nm = { S: 'SUBTAB_SCENES', G: 'SUBTAB_GROUPS', E: 'SUBTAB_DEVICES' }, ic = { S: 'svg-scene', G: 'svg-group', E: 'svg-indicShutter' };
         const btn = (a, icon, title, off) => `<button type="button" class="dp-blk-btn" data-blk-act="${a}" title="${escAttr(tr(title))}"${off ? ' disabled' : ''}><svg><use href="#${icon}"></use></svg></button>`;
-        const list = [...st.blocks].map((k, i) => {
+        const list = [...st.blocks].map(k => {
             const off = !vis.includes(k), sub = off ? 'DASHB_PREFS_BLOCK_OFF' : k === 'S' && rail ? 'DASHB_PREFS_BLOCK_RAIL' : '';
             return `<div class="dp-blk${off ? ' is-off' : ''}" data-blk="${k}"><svg class="dp-blk-grip"><use href="#svg-grip"></use></svg><span class="dp-blk-ic"><svg><use href="#${ic[k]}"></use></svg></span>
                 <span class="dp-blk-txt"><b>${tr(nm[k])}</b>${sub ? `<small>${tr(sub)}</small>` : ''}</span>${off ? '' : `<span class="dp-blk-n">${vis.indexOf(k) + 1}</span>`}
-                ${btn('eye', off ? 'svg-eyeOff' : 'svg-eyeOn', off ? 'BT_SHOW' : 'BT_HIDE', !off && vis.length < 2)}${btn('up', 'svg-up', 'DASH_ORDER_BEFORE', !i)}${btn('down', 'svg-down', 'DASH_ORDER_AFTER', i > 1)}</div>`;
+                ${btn('eye', off ? 'svg-eyeOff' : 'svg-eyeOn', off ? 'BT_SHOW' : 'BT_HIDE', !off && vis.length < 2)}</div>`;
         }).join('');
         const lay = (name, opts, val, svg) => `<span class="dp-lay">${opts.map(([v, k]) => `<label><input type="radio" name="${name}" value="${v}"${v === val ? ' checked' : ''}>${svg(v)}<span>${k.includes('|') ? k : tr(k)}</span></label>`).join('')}</span>`;
         const deskOpts = n === 2 ? [[0, 'DASHB_PREFS_LAYOUT_STACK'], [1, 'DASHB_PREFS_LAYOUT_SIDE']] : [[0, 'DASHB_PREFS_LAYOUT_STACK'], [1, '1 | 2'], [2, '2 | 1'], [3, 'DASHB_PREFS_LAYOUT_COLS3']];
@@ -914,15 +914,10 @@ class General {
     dashPrefsClick(div, e) {
         const b = e.target.closest('.dp-blk-btn');
         if (!b || b.disabled) return false;
-        const st = div._dash, k = b.closest('.dp-blk').dataset.blk, a = [...st.blocks], i = a.indexOf(k), act = b.dataset.blkAct;
-        if (act === 'eye') st.hide ^= DASH_HIDE[k];
-        else {
-            a.splice(i, 1);
-            a.splice(act === 'up' ? i - 1 : i + 1, 0, k);
-            st.blocks = a.join('');
-        }
+        const st = div._dash, k = b.closest('.dp-blk').dataset.blk;
+        st.hide ^= DASH_HIDE[k];
         this.dashPrefsPreview(div);
-        div.querySelector(`.dp-blk[data-blk="${k}"] [data-blk-act="${act}"]`)?.focus();
+        div.querySelector(`.dp-blk[data-blk="${k}"] .dp-blk-btn`)?.focus();
         return true;
     }
     dashBlkDrag(div, e, done) {
