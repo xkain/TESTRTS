@@ -61,7 +61,7 @@ const coverCtl = {
         const aria = pos ? `role="slider" tabindex="0" aria-label="${escAttr(tr(tilt ? 'OPT_PAGE_TILT' : 'IS_POSITION'))}" aria-valuemin="0" aria-valuemax="100" aria-orientation="${h && !tilt ? 'horizontal' : 'vertical'}"` : '';
         const sun = `<button type="button" class="cmd-button button-sunflag cover-sun-btn" data-cmd="sunflag" data-shadeid="${id}" data-on="${(sh.flags & 0x01) ? 'true' : 'false'}" title="${escAttr(tr('VR_SUN_FLAG'))}" style="${sh.sunSensor ? '' : 'display:none'}"><svg><use href="#svg-sun"></use></svg></button>`;
         const draw = `<div class="cover-draw${k === 'drapery' || k === 'awning' ? ' is-drape' : ''}" data-shadeid="${id}" ${aria}>${dashScene.tileArt(sh, this.disp(sh))}
-            <span class="cover-chip"></span>${sun}<i class="cover-target${h && !tilt ? ' is-v' : ''}"><span></span></i>
+            <span class="cover-chip"></span>${sun}<i class="cover-target${h && !tilt ? ' is-v' : ''}"><span></span></i>${this.isSym(t) ? '<i class="cover-target is-v is-mirror"></i>' : ''}
             <svg class="cover-dir" viewBox="-20 -20 40 40" aria-hidden="true"><g><path d="M-9 10L0 1L9 10" opacity=".45"/><path d="M-9 -1L0 -10L9 -1"/></g></svg>
             ${tog ? `<p class="cover-hint"><span>${tr(this.disp(sh) >= 50 ? 'CARD_SWIPE_OPEN' : 'CARD_SWIPE_CLOSE')}</span></p>` : ''}</div>`;
         const rail = pos && !tilt ? `<div class="cover-slider${h ? ' is-h' : ''}" data-shadeid="${id}" aria-hidden="true"><i></i><em></em><b></b><span></span></div>` : '';
@@ -427,8 +427,9 @@ const coverCtl = {
             if (p) { g.classList.toggle('is-v', !!p[2]); g.style.left = p[0].toFixed(2) + 'px'; g.style.top = p[1].toFixed(2) + 'px'; }
         });
         const my = this.myOn(sh), myd = my && !tilt ? this.disp({ position: this._my.p, flipPosition: sh.flipPosition }) : null;
-        const tgt = draw._drag ?? myd ?? (tilt ? null : this.target(sh)), mark = draw.querySelector('.cover-target');
+        const tgt = draw._drag ?? myd ?? (tilt ? null : this.target(sh)), mark = draw.querySelector('.cover-target'), mir = draw.querySelector('.cover-target.is-mirror');
         mark.hidden = tgt === null || tilt || !this.hasPos(sh);
+        if (mir) mir.hidden = mark.hidden;
         if (!mark.hidden) {
             const fr = this.frac(t, tgt) * 100;
             if (h) mark.style.left = fr + '%'; else mark.style.top = fr + '%';
@@ -436,6 +437,7 @@ const coverCtl = {
             mark.classList.toggle('is-drag', draw._drag != null);
             mark.classList.toggle('is-my', my);
             mark.firstChild.textContent = (my ? 'my ' : draw._drag != null ? '' : '→ ') + this.real(sh, tgt) + ' %';
+            if (mir) { mir.style.left = (100 - fr) + '%'; mir.classList.toggle('is-drag', draw._drag != null); mir.classList.toggle('is-my', my); }
         }
         const dir = draw.querySelector('.cover-dir'), tg = this.target(sh);
         const on = tg !== null && !tilt && !this.isSym(t) && tg !== Math.round(a.dpos);
@@ -505,10 +507,11 @@ const coverCtl = {
         const tilt = this.tiltOnly(sh) || onGauge, dk = onGauge && this.mix(sh) ? '_tdrag' : '_drag';
         const hz = rail ? el.classList.contains('is-h') : this.horiz(t) && !tilt;
         const fr = p => hz ? (p.clientX - r.left) / r.width : (p.clientY - r.top) / r.height;
-        const side = fr(ev) < .5 ? 'L' : 'R';
+        let side = fr(ev) < .5 ? 'L' : 'R';
         const raw = f => tilt ? this.tiltRaw(f, r.height, sh) : rail && this.isSym(t) ? f * 100 : this.raw(t, f, side);
         const val = f => this.clamp(raw(Math.max(0, Math.min(1, f))));
         const f0 = fr(ev), start = tilt ? sh.tiltPosition || 0 : this.disp(sh), x0 = ev.clientX, y0 = ev.clientY;
+        const meet = !rail && !tilt && this.isSym(t) && Math.abs(f0 - .5) < .08 && this.frac(t, start) > .4;
         const tog = somfy.toggleShadeTypes.includes(t), a = this.state(sh), dir = this.disp(sh) >= 50 ? -1 : 1;
         const prog = m => Math.max(0, (raw(fr(m)) - raw(f0)) * dir);
         const resist = x => 20 * (1 - Math.exp(-Math.max(0, x) / 30));
@@ -517,6 +520,7 @@ const coverCtl = {
         ev.preventDefault();
         const move = m => {
             if (!dragged && Math.hypot(m.clientX - x0, m.clientY - y0) < 6) return;
+            if (!dragged && meet) side = m.clientX < x0 ? 'L' : 'R';
             dragged = true;
             el.dataset.dragging = 'true';
             if (tog) { const p = prog(m); a.swipe = p < 50 ? start + dir * resist(p) : (dir > 0 ? 100 : 0) - dir * resist(100 - p); }
