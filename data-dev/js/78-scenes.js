@@ -41,9 +41,9 @@ class _SomfyScene {
         if (st.mode === 'my') return ['My', null];
         return [st.mode === 'tiltonly' ? null : this._scenePosWord(s, this._sceneFlip(s, st.pos)), s.tiltType && st.tilt >= 0 ? `${this._sceneFlip(s, st.tilt)} %` : null];
     }
-    _sceneStepWord(st) {
+    _sceneStepTile(st) {
         const [a, b] = this._sceneStepParts(st);
-        return [a, b && tr('SCHEDULE_TILT_SHORT').replace('{tilt}', parseInt(b, 10))].filter(Boolean).join(' · ');
+        return [a && escHtml(a), b && `<svg><use href="#svg-tilt"></use></svg>${b}`].filter(Boolean).join(' · ');
     }
     _sceneStepVals(st) {
         const [a, b] = this._sceneStepParts(st);
@@ -73,7 +73,7 @@ class _SomfyScene {
         const shown = sc.steps.slice(0, 3), more = sc.steps.length - shown.length;
         const rows = shown.map(st => {
             const s = this._sceneShade(st.shadeId) || { name: '' };
-            return `<div class="scene-tile-step"><svg><use href="#${this._sceneIcon(s)}"></use></svg><span>${escHtml(s.name)}</span><b>${escHtml(this._sceneStepWord(st))}</b></div>`;
+            return `<div class="scene-tile-step"><svg><use href="#${this._sceneIcon(s)}"></use></svg><span>${escHtml(s.name)}</span><b>${this._sceneStepTile(st)}</b></div>`;
         }).join('') + (more ? `<div class="scene-tile-step scene-tile-more"><svg><use href="#svg-add"></use></svg><span>${tr('SCENE_MORE').replace('{n}', more)}</span></div>` : '');
         const menu = this.cfgTileMenu(`somfy.deleteScene(${sc.id})`,
             `<div class="dropdown-item" onclick="this.parentElement.classList.remove('show'); somfy.duplicateScene(${sc.id});"><svg><use href="#svg-clipboard"></use></svg>${tr('BT_DUPLICATE')}</div>`);

@@ -6658,10 +6658,11 @@ body.dash-house-off .mobile-house { display: none !important; }
    SCENES (#divSomfyScenes, rendered by 78-scenes.js): list tiles and record
    ===================================================================== */
 .scene-tile-steps { display: flex; flex-direction: column; gap: 6px; }
-.scene-tile-step { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--fs-2); }
+.scene-tile-step { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; font-size: var(--fs-2); }
 .scene-tile-step svg { flex: none; width: 16px; height: 16px; fill: currentColor; color: var(--text-3); }
-.scene-tile-step span { flex: 1; min-width: 0; overflow: hidden; color: var(--text-2); text-overflow: ellipsis; white-space: nowrap; }
-.scene-tile-step b { flex: none; font-weight: 700; color: var(--text); }
+.scene-tile-step span { flex: 1 0 auto; max-width: calc(100% - 24px); min-width: 0; overflow: hidden; color: var(--text-2); text-overflow: ellipsis; white-space: nowrap; }
+.scene-tile-step b { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-weight: 700; color: var(--text); white-space: nowrap; }
+.scene-tile-step b svg { width: 14px; height: 14px; }
 .scene-tile-more span { color: var(--text-3); }
 :is(.scene-apply, .scene-run) { position: relative; isolation: isolate; overflow: hidden; }
 :is(.scene-apply, .scene-run)::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--cat-scene) 18%, transparent); transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform .4s ease; }
