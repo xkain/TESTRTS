@@ -1333,7 +1333,7 @@ class General {
         this.onSecurityTypeChanged();
     }
     async rebootDevice() {
-        if (!await ui.confirm({ icon: 'svg-reboot', title: tr('PROMPT_REBOOT_CONFIRM_TITLE'), desc: `<p>${tr('PROMPT_REBOOT_CONFIRM_SUB')}</p>`, confirm: tr('BT_REBOOT') })) return;
+        if (!await ui.confirm({ level: 'danger', icon: 'svg-restart', title: tr('PROMPT_REBOOT_CONFIRM_TITLE'), desc: `<p>${tr('PROMPT_REBOOT_CONFIRM_SUB')}</p>`, confirm: tr('BT_REBOOT') })) return;
         // socket-wait: socket.onopen removes this overlay when the device is back.
         ui.waitMessage(get('divContainer'), 'WAIT_MSG_REBOOTING', {
             steps: [['WAIT_STEP_REBOOT', 'cur'], ['WAIT_STEP_RECONNECT', 'todo']]

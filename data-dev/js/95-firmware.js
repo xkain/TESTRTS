@@ -993,7 +993,7 @@ class Firmware {
         catch (e) { await this.leaveInstallMode(); throw e; }
     }
     async restartInstallMode() {
-        if (!await ui.confirm({ icon: 'svg-reboot', title: tr('PROMPT_INSTALL_MODE_TITLE'), desc: `<p>${tr('PROMPT_INSTALL_MODE_MSG')}</p>`, confirm: tr('BT_REBOOT') })) return;
+        if (!await ui.confirm({ icon: 'svg-restart', title: tr('PROMPT_INSTALL_MODE_TITLE'), desc: `<p>${tr('PROMPT_INSTALL_MODE_MSG')}</p>`, confirm: tr('BT_REBOOT') })) return;
         const wait = ui.waitMessage(get('divContainer'), 'WAIT_MSG_INSTALL_MODE');
         wait.classList.add('socket-wait');
         try {
