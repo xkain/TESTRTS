@@ -899,14 +899,14 @@ html.sb-mini .sb-search-box:hover { background: #1e2228; color: #fff; }
 }
 .sb-tree-btn:hover { background: rgba(255, 255, 255, .1); color: #fff; }
 .sb-tree-btn svg { width: 16px; height: 16px; fill: currentColor; transform: rotate(-90deg); transition: transform var(--sb-dur) var(--sb-ease); }
-.sidebar.sb-tree-open .sb-tree-btn svg { transform: none; }
+html:not(.sb-tree-closed) .sidebar .sb-tree-btn svg { transform: none; }
 .sb-tree {
     display: grid;
     grid-template-rows: 0fr;
     margin: 0;
     transition: grid-template-rows var(--sb-dur) var(--sb-ease), margin var(--sb-dur) var(--sb-ease);
 }
-.sidebar.sb-tree-open .sb-tree { grid-template-rows: 1fr; margin: -4px 0 6px; }
+html:not(.sb-tree-closed) .sidebar .sb-tree { grid-template-rows: 1fr; margin: -4px 0 6px; }
 .sb-tree-in { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .sb-tree-in > :first-child { margin-top: 2px; }
 .sb-tree-item {
@@ -948,16 +948,16 @@ html.sb-mini .sb-search-box:hover { background: #1e2228; color: #fff; }
     font-variant-numeric: tabular-nums;
 }
 .sb-tree-item.active .sb-tree-n { color: #fff; }
-.sidebar.sb-tree-open .nav-dash[data-grpid="divSomfyRooms"] small[data-hab-sub] { display: none; }
-.sidebar:not(.sb-tree-open) .nav-dash small[data-hab-sub] { gap: 4px; margin-left: -6px; }
-.sidebar:not(.sb-tree-open) .nav-dash small[data-hab-sub] > span {
+html:not(.sb-tree-closed) .sidebar .nav-dash[data-grpid="divSomfyRooms"] small[data-hab-sub] { display: none; }
+html.sb-tree-closed .sidebar .nav-dash small[data-hab-sub] { gap: 4px; margin-left: -6px; }
+html.sb-tree-closed .sidebar .nav-dash small[data-hab-sub] > span {
     padding: 2px 6px;
     border-radius: var(--r-1);
     cursor: pointer;
     transition: background .15s, color .15s;
 }
-.sidebar:not(.sb-tree-open) .nav-dash small[data-hab-sub] > span:hover { background: rgba(255, 255, 255, .1); color: #fff; }
-.sidebar:not(.sb-tree-open) .nav-dash small[data-hab-sub] > span.is-on { background: color-mix(in srgb, var(--color-accent) 55%, transparent); color: #fff; }
+html.sb-tree-closed .sidebar .nav-dash small[data-hab-sub] > span:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+html.sb-tree-closed .sidebar .nav-dash small[data-hab-sub] > span.is-on { background: color-mix(in srgb, var(--color-accent) 55%, transparent); color: #fff; }
 .sidebar.sb-hab-filtered .nav-dash[data-grpid="divSomfyRooms"].active { background: color-mix(in srgb, var(--color-accent) 12%, transparent); }
 html.sb-mini .sb-tree-item { margin-left: 0; padding-left: 11px; }
 html.sb-mini .sb-tree-item::before { opacity: 0; }

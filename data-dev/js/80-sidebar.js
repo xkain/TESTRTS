@@ -17,7 +17,7 @@ const sidebar = {
             this.mode = localStorage.getItem('sidebarMode') || 'auto';
             this.treeOpen = localStorage.getItem('sidebarTree') !== '0';
         } catch (e) { /* storage denied */ }
-        side.classList.toggle('sb-tree-open', this.treeOpen);
+        document.documentElement.classList.toggle('sb-tree-closed', !this.treeOpen);
         this.input = side.querySelector('.sb-search-input');
         this.input.addEventListener('input', () => this.run(this.input.value));
         this.input.addEventListener('keydown', (e) => this.onKey(e));
@@ -96,7 +96,7 @@ const sidebar = {
         e.stopPropagation();
         this.treeOpen = !this.treeOpen;
         try { localStorage.setItem('sidebarTree', this.treeOpen ? '1' : '0'); } catch (err) { /* storage denied */ }
-        this.el.classList.toggle('sb-tree-open', this.treeOpen);
+        document.documentElement.classList.toggle('sb-tree-closed', !this.treeOpen);
         this.apply();
     },
     drawer(open) {
