@@ -3588,6 +3588,13 @@ class Somfy {
         if (kind === 'schedule') root.querySelector('.gen-hero-note').hidden = !!this._sunTimesToday();
         root.querySelector('.gen-hero-menu').classList.toggle('has-query', !!q || st.filter !== 'all');
         root.querySelector('.tools-more-btn')?.classList.toggle('has-query', st.filter !== 'all');
+        if (kind === 'scene') {
+            this._sceneFit();
+            if (!this._sceneRo && window.ResizeObserver) {
+                let w = 0;
+                (this._sceneRo = new ResizeObserver(([e]) => { if (e.contentRect.width !== w) { w = e.contentRect.width; this._sceneFit(); } })).observe(list);
+            }
+        }
     }
     setCfgFilter(kind, key) {
         const st = this._cfgStateOf(kind);

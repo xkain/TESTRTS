@@ -69,6 +69,12 @@ class _SomfyScene {
             return `<div class="cfg-tiles-title"><svg><use href="#svg-navRoom"></use></svg>${escHtml(k ? this._cfgRoomName(k) : tr('DASH_HOUSE_ALL'))}<span>${g.length}</span></div>` + g.sort(az).map(it => it.html()).join('');
         }).join('');
     }
+    _sceneFit() {
+        const list = get('divSceneList');
+        if (!list || !list.offsetParent) return;
+        list.classList.remove('is-compact');
+        list.classList.toggle('is-compact', [...list.querySelectorAll('.scene-tile-step span')].some(s => s.scrollWidth > s.clientWidth));
+    }
     sceneTileHtml(sc) {
         const shown = sc.steps.slice(0, 3), more = sc.steps.length - shown.length;
         const rows = shown.map(st => {
