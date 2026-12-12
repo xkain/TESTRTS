@@ -282,7 +282,7 @@ class _SomfyScene {
             <span class="scene-step-icon"><svg><use href="#${this._sceneIcon(s)}"></use></svg></span>
             <span class="scene-step-txt"><b>${escHtml(s.name)}</b><small>${escHtml(this._cfgRoomName(s.roomId || 0))}</small></span>
             <span class="scene-step-vals">${this._sceneStepVals(st)}</span><svg class="scene-step-chev"><use href="#svg-arrowRight"></use></svg>
-            <div class="scene-step-ctl">${seg}${ctl}<div class="scene-step-ctl-foot"><button type="button" class="scene-step-del" data-del="${i}"><svg><use href="#svg-trash"></use></svg><span>${tr('BT_REMOVE_FROM_SCENE')}</span></button></div></div></div>`;
+            <div class="scene-step-ctl"><div class="scene-step-ctl-head">${seg}<button type="button" class="scene-step-del" data-del="${i}" aria-label="${tr('BT_REMOVE_FROM_SCENE')}"><svg><use href="#svg-trash"></use></svg><span>${tr('BT_REMOVE_FROM_SCENE')}</span></button></div>${ctl}</div></div>`;
     }
     renderSceneSteps() {
         const box = get('divSceneSteps');

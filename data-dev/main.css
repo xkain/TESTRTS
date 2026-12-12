@@ -6693,7 +6693,8 @@ body.dash-house-off .mobile-house { display: none !important; }
 .scene-step-seg { align-self: flex-start; }
 .scene-step-slider { margin: 0; }
 .scene-step-mynote { margin: 0; font-size: var(--fs-2); color: var(--text-3); }
-.scene-step-ctl-foot { display: flex; justify-content: flex-end; }
+.scene-step-ctl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
+.scene-step-ctl-head .scene-step-del { margin-left: auto; }
 .scene-step-del { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: none; color: var(--text-3); font-size: var(--fs-2); font-weight: 700; cursor: pointer; }
 .scene-step-del:hover { background: var(--surface); color: var(--danger); }
 .scene-step-del svg { width: 18px; height: 18px; fill: currentColor; }
@@ -6701,6 +6702,8 @@ body.dash-house-off .mobile-house { display: none !important; }
 @media (max-width: 767px) {
     .scene-steps-foot { flex-direction: column; }
     .scene-steps-foot .gen-btn { width: 100%; justify-content: center; }
+    .scene-step-del { width: 36px; padding: 0; justify-content: center; }
+    .scene-step-del span { display: none; }
 }
 @media (max-width: 599px) {
     .scene-tile-steps { display: none; }
