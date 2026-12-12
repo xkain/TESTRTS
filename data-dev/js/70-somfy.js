@@ -4420,7 +4420,13 @@ class Somfy {
     }
     refreshCardSheet(kind, id) {
         const cs = this._cardSheet;
-        if (!cs || cs.kind !== kind || (typeof id !== 'undefined' && cs.id !== id)) return;
+        if (!cs) return;
+        if (cs.kind === 'scene' && kind === 'shade') {
+            const sc = (this.scenes || []).find(x => x.id === cs.id);
+            if (sc && (typeof id === 'undefined' || sc.steps.some(st => st.shadeId === id))) this.renderCardSheet();
+            return;
+        }
+        if (cs.kind !== kind || (typeof id !== 'undefined' && cs.id !== id)) return;
         this.renderCardSheet();
     }
     fitCardSheetHeight(ov) {
@@ -4451,20 +4457,20 @@ class Somfy {
         const ov = document.querySelector('#divHomePnl > .side-panel-overlay:not([data-closing])');
         if (!cs || !ov) return;
         if (ov.querySelector('input[type=range]:active, [data-dragging="true"]')) return;
-        const isShade = cs.kind === 'shade';
-        const item = isShade ? (this.shades || []).find(x => x.shadeId === cs.id) : (this.groups || []).find(x => x.groupId === cs.id);
+        const isShade = cs.kind === 'shade', isScene = cs.kind === 'scene';
+        const item = isShade ? (this.shades || []).find(x => x.shadeId === cs.id) : isScene ? (this.scenes || []).find(x => x.id === cs.id) : (this.groups || []).find(x => x.groupId === cs.id);
         if (!item) { this.closeCardSheet(); return; }
-        const tabs = isShade ? this.shadeSheetTabs(item) : this.groupSheetTabs(item);
+        const tabs = isShade ? this.shadeSheetTabs(item) : isScene ? this.sceneSheetTabs(item) : this.groupSheetTabs(item);
         cs.tab = Math.min(cs.tab, tabs.length - 1);
         const tab = tabs[cs.tab];
         if (!tab.my) coverCtl._my = null;
         else if (!coverCtl.myOn(item)) coverCtl.myInit(item);
         const prev = ov.querySelector('.card-sheet-body');
         const top = prev ? prev.scrollTop : 0;
-        const room = (_rooms.find(r => r.roomId === item.roomId) || { name: '' }).name;
+        const room = isScene ? this._sceneWhere(item) : (_rooms.find(r => r.roomId === item.roomId) || { name: '' }).name;
         const nav = tabs.length > 1 ? `<nav class="gen-tabs vr-tabs" role="tablist">${tabs.map((t, i) => `<button type="button" class="gen-tab${i === cs.tab ? ' selected' : ''}" role="tab" aria-selected="${i === cs.tab}" onclick="somfy.cardSheetTab(${i});"><svg><use href="#${t.icon}"></use></svg><span>${tr(t.label)}</span></button>`).join('')}</nav>` : '';
-        ov.innerHTML = `<aside class="side-panel card-sheet" role="dialog" aria-modal="true" ${isShade ? `data-shadeid="${item.shadeId}" data-tilt="${item.tiltType || 0}" data-direction="${item.direction || 0}"` : `data-groupid="${item.groupId}"`}>
-        ${panelHead({ media: isShade ? false : '<svg><use href="#svg-group"></use></svg>', obj: isShade ? 'equipement' : 'groupe', title: escHtml(item.name), desc: room ? escHtml(room) : '', close: true })}
+        ov.innerHTML = `<aside class="side-panel card-sheet" role="dialog" aria-modal="true" ${isShade ? `data-shadeid="${item.shadeId}" data-tilt="${item.tiltType || 0}" data-direction="${item.direction || 0}"` : isScene ? `data-sceneid="${item.id}"` : `data-groupid="${item.groupId}"`}>
+        ${panelHead({ media: isShade ? false : `<svg><use href="#svg-${isScene ? 'scene' : 'group'}"></use></svg>`, obj: isShade ? 'equipement' : isScene ? 'scene' : 'groupe', title: escHtml(item.name), desc: room ? escHtml(room) : '', close: true })}
         <div class="card-sheet-body"><div class="card-sheet-pane">${tab.html()}</div></div>${nav}
         </aside>`;
         ov.querySelector('.card-sheet-body').scrollTop = top;
@@ -4541,11 +4547,11 @@ class Somfy {
         const meta = tr('N_DEVICES').replace('{n}', members.length) + (moving ? ` · ${tr('IS_SUMMARY_MOVING').replace('{n}', moving)}` : '');
         return `<div class="sheet-mems"><div class="sheet-mems-head"><b>${sum}</b><span>${meta}</span></div>${members.map(m => this.groupSheetMemberHtml(m)).join('')}</div>`;
     }
-    groupSheetMemberHtml(m) {
+    groupSheetMemberHtml(m, val, sub) {
         const p = m.flipPosition ? 100 - m.position : m.position, moving = (parseInt(m.direction, 10) || 0) !== 0;
         const room = (_rooms.find(r => r.roomId === m.roomId && r.roomId !== 0) || { name: '' }).name;
         const sun = m.sunSensor && (m.flags & 0x01) ? `<svg><title>${tr('VR_SUN_FLAG')}</title><use href="#svg-sun"></use></svg>` : '';
-        return `<button type="button" class="sheet-mem${moving ? ' is-move' : ''}" data-shadeid="${m.shadeId}" onclick="somfy.openCardSheet('shade', ${m.shadeId});"><span class="sheet-mem-art${dashScene.tileArtClass(m.shadeType)}" data-open="${this.dashIsOpen(m) ? 'true' : 'false'}">${dashScene.tileArt(m, p)}</span><span class="sheet-mem-txt"><span class="sheet-mem-line"><b>${escHtml(m.name)}</b>${sun}<em>${escHtml(this.shadeStateText(m))}${m.tiltType ? ` · ${m.tiltPosition} %` : ''}</em></span>${room ? `<span class="sheet-mem-room">${escHtml(room)}</span>` : ''}<span class="sheet-mem-bar"><i style="width:${m.position}%"></i></span></span><svg class="sheet-mem-chev"><use href="#svg-arrowRight"></use></svg></button>`;
+        return `<button type="button" class="sheet-mem${moving ? ' is-move' : ''}" data-shadeid="${m.shadeId}" onclick="somfy.openCardSheet('shade', ${m.shadeId});"><span class="sheet-mem-art${dashScene.tileArtClass(m.shadeType)}" data-open="${this.dashIsOpen(m) ? 'true' : 'false'}">${dashScene.tileArt(m, p)}</span><span class="sheet-mem-txt"><span class="sheet-mem-line"><b>${escHtml(m.name)}</b>${sun}<em>${val ?? `${escHtml(this.shadeStateText(m))}${m.tiltType ? ` · ${m.tiltPosition} %` : ''}`}</em></span>${sub ?? (room ? `<span class="sheet-mem-room">${escHtml(room)}</span>` : '')}<span class="sheet-mem-bar"><i style="width:${m.position}%"></i></span></span><svg class="sheet-mem-chev"><use href="#svg-arrowRight"></use></svg></button>`;
     }
     openCardEditor(kind, id, tab) {
         const slug = tab === undefined ? '' : genTabSlug(kind === 'shade' ? 'shdTabs' : 'grpTabs', tab);
@@ -4859,10 +4865,10 @@ class Somfy {
         coverCtl.kick();
         if ((parseInt(state.direction, 10) || 0) === 0 && (parseInt(state.tiltDirection, 10) || 0) === 0) this.refreshCardSheet('shade', sId);
         this.syncGroupMovement(sId);
-        document.querySelectorAll(`.card-sheet .sheet-mem[data-shadeid="${sId}"]`).forEach(row => {
+        document.querySelectorAll(`.card-sheet[data-groupid] .sheet-mem[data-shadeid="${sId}"]`).forEach(row => {
             const sh = cached || state;
             row.outerHTML = this.groupSheetMemberHtml(sh);
-            document.querySelectorAll(`.card-sheet .sheet-mem[data-shadeid="${sId}"] .sheet-mem-art`).forEach(a => this.dashDrawArt(a, sh));
+            document.querySelectorAll(`.card-sheet[data-groupid] .sheet-mem[data-shadeid="${sId}"] .sheet-mem-art`).forEach(a => this.dashDrawArt(a, sh));
         });
         // After syncGroupMovement: the summary reads the data-moving/data-direction it just set on the
         // group cards.

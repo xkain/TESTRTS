@@ -154,6 +154,7 @@
     "NO_DEVICE": "Actualmente no hay dispositivos asignados a esta habitación. Puedes añadir o mover dispositivos en el menú de configuración.",
     "DASH_ALL_HIDDEN": "Todas las tarjetas están ocultas en el panel.",
     "SCENE_DASH_HIDDEN": "{n} escena(s) fuera del panel",
+    "DASH_SCENE_HOLD": "pulsación larga: detalles",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
     "DASH_PERSO_TITLE": "Personalizar el panel",
@@ -243,6 +244,9 @@
     "CARD_INFO": "Información",
     "CARD_HIDDEN_SHOW": "{n} oculto(s)",
     "CARD_CONFIRM_SEND": "¿Enviar la orden a {name}?",
+    "CARD_SCENE_TARGET": "Posición de la escena y ahora",
+    "CARD_SCENE_NOW": "Ahora: {state}",
+    "CARD_SCENE_SAME": "Ya en esta posición",
 
 "INDEX_POPUP_SETMYPOS": "POPUP SET MY POSITION",
     "SETMYPOS_TITLE": "Posición \"My\"",
@@ -2061,7 +2065,6 @@
     "BT_ADD": "Añadir",
     "BT_ADD_N": "Añadir ({n})",
     "BT_APPLY_SCENE": "Aplicar la escena",
-    "BT_ALL_SCENES": "Todas las escenas",
     "BT_ADD_DEVICES": "Añadir equipos",
     "BT_CAPTURE_POSITIONS": "Tomar sus posiciones actuales",
     "BT_REMOVE_FROM_SCENE": "Quitar de la escena",

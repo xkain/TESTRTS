@@ -154,6 +154,7 @@
     "NO_DEVICE": "K této místnosti není momentálně přiřazeno žádné zařízení. Zařízení můžete přidat nebo přesunout v nabídce nastavení",
     "DASH_ALL_HIDDEN": "Všechny karty jsou na přehledu skryté.",
     "SCENE_DASH_HIDDEN": "Scény mimo přehled: {n}",
+    "DASH_SCENE_HOLD": "dlouhý stisk: podrobnosti",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
     "DASH_PERSO_TITLE": "Přizpůsobit přehled",
@@ -243,6 +244,9 @@
     "CARD_INFO": "Informace",
     "CARD_HIDDEN_SHOW": "Skryté: {n}",
     "CARD_CONFIRM_SEND": "Odeslat povel: {name}?",
+    "CARD_SCENE_TARGET": "Poloha scény a teď",
+    "CARD_SCENE_NOW": "Teď: {state}",
+    "CARD_SCENE_SAME": "Již v této poloze",
 
 "INDEX_POPUP_SETMYPOS": "POPUP SET MY POSITION",
     "SETMYPOS_TITLE": "Poloha \"My\"",
@@ -2061,7 +2065,6 @@
     "BT_ADD": "Přidat",
     "BT_ADD_N": "Přidat ({n})",
     "BT_APPLY_SCENE": "Použít scénu",
-    "BT_ALL_SCENES": "Všechny scény",
     "BT_ADD_DEVICES": "Přidat zařízení",
     "BT_CAPTURE_POSITIONS": "Převzít jejich aktuální polohy",
     "BT_REMOVE_FROM_SCENE": "Odebrat ze scény",

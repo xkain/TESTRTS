@@ -154,6 +154,7 @@
     "NO_DEVICE": "Nenhum equipamento está atualmente atribuído a esta divisão. Pode adicionar ou mover equipamentos no menu de definições",
     "DASH_ALL_HIDDEN": "Todos os cartões estão ocultos do painel.",
     "SCENE_DASH_HIDDEN": "{n} cena(s) fora do painel",
+    "DASH_SCENE_HOLD": "toque longo: detalhes",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
     "DASH_PERSO_TITLE": "Personalizar o painel",
@@ -243,6 +244,9 @@
     "CARD_INFO": "Informações",
     "CARD_HIDDEN_SHOW": "{n} oculto(s)",
     "CARD_CONFIRM_SEND": "Enviar o comando para {name}?",
+    "CARD_SCENE_TARGET": "Posição da cena e agora",
+    "CARD_SCENE_NOW": "Agora: {state}",
+    "CARD_SCENE_SAME": "Já nesta posição",
 
 "INDEX_POPUP_SETMYPOS": "POPUP SET MY POSITION",
     "SETMYPOS_TITLE": "Posição \"My\"",
@@ -2061,7 +2065,6 @@
     "BT_ADD": "Adicionar",
     "BT_ADD_N": "Adicionar ({n})",
     "BT_APPLY_SCENE": "Aplicar a cena",
-    "BT_ALL_SCENES": "Todas as cenas",
     "BT_ADD_DEVICES": "Adicionar equipamentos",
     "BT_CAPTURE_POSITIONS": "Retomar as posições atuais",
     "BT_REMOVE_FROM_SCENE": "Retirar da cena",

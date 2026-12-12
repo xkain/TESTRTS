@@ -154,6 +154,7 @@
     "NO_DEVICE": "Nessun dispositivo è attualmente assegnato a questa stanza. Puoi aggiungere o spostare dispositivi nel menu delle impostazioni",
     "DASH_ALL_HIDDEN": "Tutte le schede sono nascoste dalla dashboard.",
     "SCENE_DASH_HIDDEN": "{n} scena/e fuori dalla dashboard",
+    "DASH_SCENE_HOLD": "pressione prolungata: dettagli",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
     "DASH_PERSO_TITLE": "Personalizza la dashboard",
@@ -243,6 +244,9 @@
     "CARD_INFO": "Informazioni",
     "CARD_HIDDEN_SHOW": "{n} nascosto/i",
     "CARD_CONFIRM_SEND": "Inviare il comando a {name}?",
+    "CARD_SCENE_TARGET": "Posizione della scena e ora",
+    "CARD_SCENE_NOW": "Ora: {state}",
+    "CARD_SCENE_SAME": "Già in questa posizione",
 
 "INDEX_POPUP_SETMYPOS": "POPUP SET MY POSITION",
     "SETMYPOS_TITLE": "Posizione \"My\"",
@@ -2061,7 +2065,6 @@
     "BT_ADD": "Aggiungi",
     "BT_ADD_N": "Aggiungi ({n})",
     "BT_APPLY_SCENE": "Applica la scena",
-    "BT_ALL_SCENES": "Tutte le scene",
     "BT_ADD_DEVICES": "Aggiungi dispositivi",
     "BT_CAPTURE_POSITIONS": "Riprendi le posizioni attuali",
     "BT_REMOVE_FROM_SCENE": "Rimuovi dalla scena",

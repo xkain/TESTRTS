@@ -154,6 +154,7 @@
     "NO_DEVICE": "Aucun appareil n'est actuellement assigné à cette pièce. Vous pouvez ajouter ou déplacer des appareils dans le menu des réglages",
     "DASH_ALL_HIDDEN": "Toutes les cartes sont masquées du tableau de bord.",
     "SCENE_DASH_HIDDEN": "{n} scène(s) hors du tableau de bord",
+    "DASH_SCENE_HOLD": "appui long : détails",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
     "DASH_PERSO_TITLE": "Personnaliser le tableau de bord",
@@ -243,6 +244,9 @@
     "CARD_INFO": "Informations",
     "CARD_HIDDEN_SHOW": "{n} masqué(s)",
     "CARD_CONFIRM_SEND": "Envoyer la commande à {name} ?",
+    "CARD_SCENE_TARGET": "Position de la scène, et maintenant",
+    "CARD_SCENE_NOW": "Maintenant : {state}",
+    "CARD_SCENE_SAME": "Déjà dans cette position",
 
 "INDEX_POPUP_SETMYPOS": "POPUP SET MY POSITION",
     "SETMYPOS_TITLE": "Position \"My\"",
@@ -2061,7 +2065,6 @@
     "BT_ADD": "Ajouter",
     "BT_ADD_N": "Ajouter ({n})",
     "BT_APPLY_SCENE": "Appliquer la scène",
-    "BT_ALL_SCENES": "Toutes les scènes",
     "BT_ADD_DEVICES": "Ajouter des équipements",
     "BT_CAPTURE_POSITIONS": "Reprendre leurs positions actuelles",
     "BT_REMOVE_FROM_SCENE": "Retirer de la scène",

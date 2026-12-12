@@ -154,6 +154,7 @@
     "NO_DEVICE": "Der er i øjeblikket ingen enheder tildelt dette rum. Du kan tilføje eller flytte enheder i indstillingsmenuen",
     "DASH_ALL_HIDDEN": "Alle kort er skjult på kontrolpanelet.",
     "SCENE_DASH_HIDDEN": "Scener uden for kontrolpanelet: {n}",
+    "DASH_SCENE_HOLD": "langt tryk: detaljer",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
     "DASH_PERSO_TITLE": "Tilpas kontrolpanelet",
@@ -243,6 +244,9 @@
     "CARD_INFO": "Information",
     "CARD_HIDDEN_SHOW": "Skjulte: {n}",
     "CARD_CONFIRM_SEND": "Send kommandoen til {name}?",
+    "CARD_SCENE_TARGET": "Scenens position og nu",
+    "CARD_SCENE_NOW": "Nu: {state}",
+    "CARD_SCENE_SAME": "Allerede i denne position",
 
 "INDEX_POPUP_SETMYPOS": "POPUP SET MY POSITION",
     "SETMYPOS_TITLE": "\"My\"-position",
@@ -2061,7 +2065,6 @@
     "BT_ADD": "Tilføj",
     "BT_ADD_N": "Tilføj ({n})",
     "BT_APPLY_SCENE": "Anvend scene",
-    "BT_ALL_SCENES": "Alle scener",
     "BT_ADD_DEVICES": "Tilføj enheder",
     "BT_CAPTURE_POSITIONS": "Hent deres nuværende positioner",
     "BT_REMOVE_FROM_SCENE": "Fjern fra scenen",

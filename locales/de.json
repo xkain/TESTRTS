@@ -154,6 +154,7 @@
     "NO_DEVICE": "Diesem Raum sind derzeit keine Geräte zugewiesen. Sie können Geräte im Einstellungsmenü hinzufügen oder verschieben.",
     "DASH_ALL_HIDDEN": "Alle Karten sind im Dashboard ausgeblendet.",
     "SCENE_DASH_HIDDEN": "{n} Szene(n) nicht im Dashboard",
+    "DASH_SCENE_HOLD": "lange drücken: Details",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
     "DASH_PERSO_TITLE": "Dashboard anpassen",
@@ -243,6 +244,9 @@
     "CARD_INFO": "Informationen",
     "CARD_HIDDEN_SHOW": "{n} ausgeblendet",
     "CARD_CONFIRM_SEND": "Befehl an {name} senden?",
+    "CARD_SCENE_TARGET": "Position der Szene und jetzt",
+    "CARD_SCENE_NOW": "Jetzt: {state}",
+    "CARD_SCENE_SAME": "Bereits in dieser Position",
 
 "INDEX_POPUP_SETMYPOS": "POPUP SET MY POSITION",
     "SETMYPOS_TITLE": "„My“-Position",
@@ -2061,7 +2065,6 @@
     "BT_ADD": "hinzufügen",
     "BT_ADD_N": "Hinzufügen ({n})",
     "BT_APPLY_SCENE": "Szene anwenden",
-    "BT_ALL_SCENES": "Alle Szenen",
     "BT_ADD_DEVICES": "Geräte hinzufügen",
     "BT_CAPTURE_POSITIONS": "Aktuelle Positionen übernehmen",
     "BT_REMOVE_FROM_SCENE": "Aus der Szene entfernen",

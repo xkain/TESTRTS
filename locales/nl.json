@@ -154,6 +154,7 @@
     "NO_DEVICE": "Er zijn momenteel geen apparaten aan deze ruimte toegewezen. Je kunt apparaten toevoegen of verplaatsen in het instellingenmenu",
     "DASH_ALL_HIDDEN": "Alle kaarten zijn verborgen op het dashboard.",
     "SCENE_DASH_HIDDEN": "{n} scène(s) niet op het dashboard",
+    "DASH_SCENE_HOLD": "lang indrukken: details",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
     "DASH_PERSO_TITLE": "Dashboard aanpassen",
@@ -243,6 +244,9 @@
     "CARD_INFO": "Informatie",
     "CARD_HIDDEN_SHOW": "{n} verborgen",
     "CARD_CONFIRM_SEND": "Het commando naar {name} sturen?",
+    "CARD_SCENE_TARGET": "Positie van de scène en nu",
+    "CARD_SCENE_NOW": "Nu: {state}",
+    "CARD_SCENE_SAME": "Al in deze positie",
 
 "INDEX_POPUP_SETMYPOS": "POPUP SET MY POSITION",
     "SETMYPOS_TITLE": "\"My\"-positie",
@@ -2061,7 +2065,6 @@
     "BT_ADD": "Toevoegen",
     "BT_ADD_N": "Toevoegen ({n})",
     "BT_APPLY_SCENE": "Scène toepassen",
-    "BT_ALL_SCENES": "Alle scènes",
     "BT_ADD_DEVICES": "Apparaten toevoegen",
     "BT_CAPTURE_POSITIONS": "Huidige posities overnemen",
     "BT_REMOVE_FROM_SCENE": "Uit de scène verwijderen",

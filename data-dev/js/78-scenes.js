@@ -101,13 +101,76 @@ class _SomfyScene {
         blk.hidden = !list.length;
         blk.querySelector('.dash-rooms-count').textContent = list.length;
         const ic = '<span class="dash-scene-ic"><svg><use href="#svg-play"></use></svg><i></i><svg><use href="#svg-check"></use></svg></span>';
-        blk.querySelector('.dash-scene-list').innerHTML = list.map(sc => `<button type="button" class="dash-scene-btn" data-scene-run="${sc.id}" title="${escAttr(sc.name)}" onclick="somfy.runDashScene(${sc.id});">${ic}<span class="dash-scene-name">${escHtml(sc.name)}</span></button>`).join('');
-        get('divSceneCards').innerHTML = pnl.classList.contains('dash-compact-scenes') ? blk.querySelector('.dash-scene-list').innerHTML : list.map(sc => `<button type="button" class="dash-scene-card" data-scene-run="${sc.id}" onclick="somfy.runDashScene(${sc.id});">${ic}
-            <span class="dash-scene-card-txt"><b>${escHtml(sc.name)}</b><small>${escHtml(this._sceneWhere(sc))} · ${tr('N_DEVICES').replace('{n}', sc.steps.length)}</small></span><span class="dash-scene-card-go scene-run-lbl is-short">${tr('BT_APPLY')}</span></button>`).join('');
+        const hold = escAttr(tr('DASH_SCENE_HOLD')), apply = escAttr(tr('BT_APPLY'));
+        blk.querySelector('.dash-scene-list').innerHTML = list.map(sc => `<button type="button" class="dash-scene-btn" data-scene-id="${sc.id}" data-scene-run="${sc.id}" title="${escAttr(sc.name)} · ${hold}">${ic}<span class="dash-scene-name">${escHtml(sc.name)}</span></button>`).join('');
+        get('divSceneCards').innerHTML = pnl.classList.contains('dash-compact-scenes') ? blk.querySelector('.dash-scene-list').innerHTML : list.map(sc => `<div class="dash-scene-card" role="button" tabindex="0" data-scene-id="${sc.id}" data-scene-run="${sc.id}">
+            <span class="dash-scene-card-txt"><b>${escHtml(sc.name)}</b><small>${tr('N_DEVICES').replace('{n}', sc.steps.length)}</small></span><button type="button" class="dash-scene-go" data-scene-go aria-label="${apply}" title="${apply}">${ic}</button></div>`).join('');
+        this._bindDashScenes(pnl);
         const off = this.scenes.length - list.length;
         get('spanDashScenesHidden').textContent = off ? tr('SCENE_DASH_HIDDEN').replace('{n}', off) : '';
         document.querySelectorAll('.scene-tab-count').forEach(el => { el.textContent = list.length || ''; });
         this.layoutDash();
+    }
+    // Card: the body opens the sheet, only the button applies. Pill: a tap applies, a long press opens the sheet.
+    _bindDashScenes(pnl) {
+        if (this._dashScnBound) return;
+        this._dashScnBound = true;
+        let hold = null, mute = 0;
+        const idOf = (el) => parseInt(el.dataset.sceneId, 10);
+        const drop = () => { if (!hold) return; clearTimeout(hold.t); hold.el.classList.remove('is-hold'); hold = null; };
+        // The click ending a long press lands on the sheet's backdrop and would close it straight away.
+        document.addEventListener('click', (e) => { if (Date.now() < mute) { e.stopPropagation(); e.preventDefault(); } }, true);
+        pnl.addEventListener('click', (e) => {
+            const pill = e.target.closest('.dash-scene-btn[data-scene-id]'), card = e.target.closest('.dash-scene-card');
+            if (pill) this.runDashScene(idOf(pill));
+            else if (card) e.target.closest('[data-scene-go]') ? this.runDashScene(idOf(card)) : this.openCardSheet('scene', idOf(card));
+        });
+        pnl.addEventListener('keydown', (e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('dash-scene-card')) { e.preventDefault(); this.openCardSheet('scene', idOf(e.target)); }
+        });
+        pnl.addEventListener('pointerdown', (e) => {
+            const el = e.target.closest('.dash-scene-btn[data-scene-id]');
+            if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
+            drop();
+            el.classList.add('is-hold');
+            hold = { el, x: e.clientX, y: e.clientY, t: setTimeout(() => { mute = Date.now() + 600; drop(); navigator.vibrate?.(12); this.openCardSheet('scene', idOf(el)); }, 500) };
+        });
+        pnl.addEventListener('pointermove', (e) => { if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 10) drop(); });
+        ['pointerup', 'pointercancel'].forEach(t => pnl.addEventListener(t, drop));
+        pnl.addEventListener('contextmenu', (e) => { if (e.target.closest('.dash-scene-btn[data-scene-id]')) e.preventDefault(); });
+    }
+    _sceneTarget(st) {
+        const s = this._sceneShade(st.shadeId);
+        if (!s) return null;
+        const pos = st.mode === 'position' ? this._sceneFlip(s, st.pos) : st.mode === 'my' ? s.myPos : s.position;
+        if (pos < 0) return null;
+        return Object.assign({}, s, { position: pos, tiltPosition: st.tilt >= 0 ? this._sceneFlip(s, st.tilt) : s.tiltPosition, direction: 0, tiltDirection: 0 });
+    }
+    sceneSheetTabs(sc) {
+        return [{ icon: 'svg-scene', label: 'SCENE_LABEL', html: () => this.sceneSheetStepsHtml(sc), bind: (pane) => this.drawSceneSheetSteps(pane, sc) },
+            { icon: 'svg-tabSettings', label: 'OPTION', html: () => this.sceneSheetOptionsHtml(sc) }];
+    }
+    drawSceneSheetSteps(pane, sc) {
+        const ms = sc.steps.filter(st => this._sceneShade(st.shadeId)).map(st => this._sceneTarget(st) || this._sceneShade(st.shadeId));
+        pane.querySelectorAll('.sheet-mem-art').forEach((a, i) => { if (ms[i]) this.dashDrawArt(a, ms[i]); });
+    }
+    sceneSheetStepsHtml(sc) {
+        const rows = sc.steps.map(st => {
+            const s = this._sceneShade(st.shadeId);
+            if (!s) return '';
+            const t = this._sceneTarget(st), m = t || Object.assign({}, s, { direction: 0, tiltDirection: 0 });
+            const same = !!t && m.position === s.position && (!s.tiltType || m.tiltPosition === s.tiltPosition);
+            const now = same ? `<span class="sheet-mem-room scene-now is-same">${tr('CARD_SCENE_SAME')}</span>`
+                : `<span class="sheet-mem-room scene-now">${tr('CARD_SCENE_NOW').replace('{state}', `<b>${escHtml(this.shadeStateText(s))}${s.tiltType ? ` · ${s.tiltPosition} %` : ''}</b>`)}</span>`;
+            return this.groupSheetMemberHtml(m, this._sceneStepTile(st), now);
+        }).join('');
+        return `<div class="cover-btns"><button type="button" class="cmd-button cover-btn scene-sheet-go" data-scene-run="${sc.id}" onclick="somfy.runDashScene(${sc.id});"><svg><use href="#svg-play"></use></svg><span class="scene-run-lbl">${tr('BT_APPLY_SCENE')}</span></button></div>
+        <div class="sheet-mems"><div class="sheet-mems-head"><b>${tr('N_DEVICES').replace('{n}', sc.steps.length)}</b><span>${tr('CARD_SCENE_TARGET')}</span></div>${rows}</div>`;
+    }
+    sceneSheetOptionsHtml(sc) {
+        const edit = (t) => `somfy.closeCardSheet(); somfy.openEditScene(${sc.id}, { tab: '${t}' });`, row = this.sheetStateRowHtml, yn = (v) => tr(v ? 'BT_YES' : 'BT_NO');
+        return `<div class="card-block"><div class="card-block-head"><span>${tr('CARD_INFO')}</span></div><div class="sheet-state">${row(tr('NAME_AND_ROOM'), escHtml(this._sceneWhere(sc)), edit('general'))}${row(tr('SUBTAB_DEVICES'), String(sc.steps.length), edit('devices'))}${row(tr('SCENE_CONFIRM'), yn(sc.confirm), edit('general'))}${row(tr('DASH_SHOW'), yn(sc.dash), edit('general'))}</div></div>
+        ${this.cardSchedulesHtml('scene', sc.id)}`;
     }
     async runDashScene(id) {
         const sc = (this.scenes || []).find(x => x.id === id);
