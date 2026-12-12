@@ -1265,7 +1265,7 @@ class Somfy {
     switchMobileTab(tab, fromUser) {
         this._mobileTab = this._wantTab = tab;
         this.initMobileSwipe();
-        this.scrollMobileTab(fromUser);
+        this.scrollMobileTab();
         this._markMobileTab(tab);
         // After switching: the target column must be displayed for its size to be measurable
         // (scrollToMovingCard reads getBoundingClientRect).
@@ -1280,13 +1280,13 @@ class Somfy {
     // Under 1000 px the Groups and Equipment columns sit side by side in a horizontally scrolling
     // container (main.css): the tab brings the column, swiping updates the tab.
     isMobileSwipe() { return matchMedia('(max-width: 1000px)').matches && !get('divHomePnl')?.classList.contains('dash-mlist'); }
-    scrollMobileTab(smooth) {
+    scrollMobileTab() {
         const c = get('dashboardContainer');
         if (!c || !this.isMobileSwipe()) return;
         const col = c.querySelector({ devices: '.column-shades', scenes: '.column-scenes' }[this._mobileTab] || '.column-groups');
         if (!col || col.offsetParent === null) return;
         const left = col.getBoundingClientRect().left - c.getBoundingClientRect().left + c.scrollLeft;
-        c.scrollTo({ left, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+        c.scrollTo({ left, behavior: 'auto' });
     }
     initMobileSwipe() {
         const c = get('dashboardContainer');
@@ -1314,7 +1314,7 @@ class Somfy {
             });
         }, { passive: true });
         // Panel shown later, rotation, width change: the active tab's column stays in place, unanimated.
-        if (typeof ResizeObserver === 'function') new ResizeObserver(() => this.scrollMobileTab(false)).observe(c);
+        if (typeof ResizeObserver === 'function') new ResizeObserver(() => this.scrollMobileTab()).observe(c);
     }
     dashFirstTab() {
         return { S: 'scenes', G: 'groups', E: 'devices' }[general.dashBlocks()[0]] || 'groups';
@@ -1370,7 +1370,7 @@ class Somfy {
         if (show && show !== this._mobileTab) {
             this._mobileTab = show;
             this._markMobileTab(this._mobileTab);
-            this.scrollMobileTab(false);
+            this.scrollMobileTab();
         }
     }
     _byName(a, b) {
