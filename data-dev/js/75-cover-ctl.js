@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 const coverCtl = {
-    ROLL: 1 / 18, VEN0: 29 / 180, AW0: 8 / 180, DRAPE: .09, SLIDE: 70, SWING0: .08, GAUGE: 22,
+    ROLL: 1 / 18, VEN0: 29 / 180, AW0: 8 / 180, DRAPE: .09, SLIDE: 70, SWING0: .08, SWINGD: .3, GAUGE: 22,
     anim: {},
     kind(t) { return dashScene.kind(t); },
     isSym(t) { return t === 8 || t === 12 || t === 15; },
@@ -20,13 +20,19 @@ const coverCtl = {
     awEdge(p) { return this.AW0 + (.9 - this.AW0) * p / 100; },
     slideP(p) { return 1 - (1 - p / 100) * this.SLIDE / 92; },
     swingP(p) { return this.SWING0 + (1 - this.SWING0) * p / 100; },
+    swingW(p) { const k = this.swingP(p); return k / (1 + this.SWINGD * Math.sqrt(1 - k * k)); },
+    swingInv(w) {
+        let a = 0, b = 100;
+        for (let i = 0; i < 20; i++) { const m = (a + b) / 2; if (this.swingW(m) < w) a = m; else b = m; }
+        return (a + b) / 2;
+    },
     frac(t, p) {
         const k = this.kind(t), q = p / 100, e = this.DRAPE + (1 - this.DRAPE) * q;
         if (k === 'drapery') return t === 2 ? e : t === 7 ? 1 - e : e / 2;
         if (k === 'awning') return this.awEdge(p);
         if (k === 'blind') return this.venEdge(p);
         if (k === 'gate') {
-            if (t === 12 || t === 15) return (11 + 38.4 * this.swingP(p)) / 100;
+            if (t === 12 || t === 15) return (11 + 38.4 * this.swingW(p)) / 100;
             return (t === 13 || t === 16 ? 11 + (1 - q) * this.SLIDE : 89 - (1 - q) * this.SLIDE) / 100;
         }
         return this.vEdge(p);
@@ -37,7 +43,7 @@ const coverCtl = {
         if (k === 'awning') return (f - this.AW0) / (.9 - this.AW0) * 100;
         if (k === 'blind') return (f - this.VEN0) / (1 - this.VEN0) * 100;
         if (k === 'gate') {
-            if (t === 12 || t === 15) return ((100 * fs - 11) / 38.4 - this.SWING0) / (1 - this.SWING0) * 100;
+            if (t === 12 || t === 15) { const w = (100 * fs - 11) / 38.4; return w <= this.swingW(0) ? (w - this.swingW(0)) * 100 : w >= 1 ? 100 + (w - 1) * 100 : this.swingInv(w); }
             return (t === 13 || t === 16 ? 1 - (100 * f - 11) / this.SLIDE : 1 - (89 - 100 * f) / this.SLIDE) * 100;
         }
         return (f - this.ROLL) / (1 - this.ROLL) * 100;
@@ -299,7 +305,7 @@ const coverCtl = {
         let body = '';
         if (k === 'gate') {
             const sw = t === 12 || t === 15, right = t === 13 || t === 16, gy = H * 43.5 / 76, px = u => u * W / 100;
-            if (sw) { gv(px(11 + 38.4 * this.swingP(pos)), gy); gv(px(89 - 38.4 * this.swingP(pos)), gy); }
+            if (sw) { gv(px(11 + 38.4 * this.swingW(pos)), gy); gv(px(89 - 38.4 * this.swingW(pos)), gy); }
             else gv(px(right ? 11 + (1 - pos / 100) * this.SLIDE : 89 - (1 - pos / 100) * this.SLIDE), gy);
             return { grips, svg: dashScene.gateArt(t, sw ? this.swingP(pos) * 100 : this.slideP(pos) * 100).replace('class="dcard-art-svg"', 'class="cover-fx"').replaceAll('transition:transform .4s ease-in-out', '') };
         }

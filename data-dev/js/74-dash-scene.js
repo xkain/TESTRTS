@@ -27,6 +27,20 @@ const dashScene = {
         return k === 'switch' ? this.sw(c) : k === 'gate' ? this.gate(c) : k === 'garage' ? this.garage(c)
             : k === 'awning' ? this.awning(c) : k === 'drapery' ? this.drape(c) : this.roller(c, k);
     },
+    swingMap(hx, w, k, cy) {
+        const sn = Math.sqrt(Math.max(0, 1 - k * k));
+        return (x, y) => { const s = 1 / (1 + coverCtl.SWINGD * sn * Math.abs(x - hx) / w); return [hx + (x - hx) * k * s, cy + (y - cy) * s]; };
+    },
+    quad(m, x, y, w, h, fill, more = '') {
+        const pts = [m(x, y), m(x + w, y), m(x + w, y + h), m(x, y + h)].map(([a, b]) => `${a.toFixed(2)} ${b.toFixed(2)}`);
+        return `<path d="M${pts.join('L')}Z" fill="${fill}"${more.replace(/ rx="[^"]*"/, '')}/>`;
+    },
+    swingFan(hx, w, side, k, cy, yb) {
+        const pt = kk => this.swingMap(hx, w, kk, cy)(hx + side * w, yb), pts = [[hx, yb]];
+        for (let i = 0; i <= 24; i++) { const kk = 1 - (1 - coverCtl.SWING0) * i / 24; if (kk >= k) pts.push(pt(kk)); }
+        pts.push(pt(k));
+        return `<path d="${pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join('')}Z" fill="#000" opacity=".13"/>`;
+    },
     R(x, y, w, h, fill, more = '') { const f = n => +(+n).toFixed(1); return `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${fill}"${more}/>`; },
     cover(c, w, h) { const r = coverCtl.svg(c.sh, c.o.a, w, h, c.o.ball ?? null, c.o.slats || 0, c.o.want ?? null); this.grips = r.grips; return r.svg.replace(/^<svg[^>]*>|<\/svg>$/g, ''); },
     win(c) {
@@ -93,21 +107,21 @@ const dashScene = {
         let hd = `M0 ${f(H * .68)}`;
         for (let x = 0, i = 0; x < W; x += 26 * u, i++) hd += `Q${f(x + 13 * u)} ${f(H * .56 + (i % 2) * 4 * u)} ${f(x + 26 * u)} ${f(H * .66)}`;
         let s = R(0, 0, W, H, 'url(#dt-glass)') + `<path d="${hd}V${f(gy1)}H0Z" fill="var(--dt-hedge)"/>` + R(0, H * .76, W, gy1 - H * .76, 'var(--dt-lawn)')
-            + `<path d="M${f(W / 2 - 22 * u)} ${f(gy1)}L${f(W / 2 - 9 * u)} ${f(H * .76)}H${f(W / 2 + 9 * u)}L${f(W / 2 + 22 * u)} ${f(gy1)}Z" fill="var(--dt-path)"/>` + R(0, gy1, W, H - gy1, 'var(--dt-ground)') + R(L, gy1 - 3 * u, Wg, 6 * u, '#000', ' opacity=".14"');
-        const leaf = (x, w) => {
+            + `<path d="M${f(W / 2 - 22 * u)} ${f(gy1)}L${f(W / 2 - 9 * u)} ${f(H * .76)}H${f(W / 2 + 9 * u)}L${f(W / 2 + 22 * u)} ${f(gy1)}Z" fill="var(--dt-path)"/>` + R(0, gy1, W, H - gy1, 'var(--dt-ground)');
+        const leaf = (x, w, Q = R) => {
             const h = gy1 - gy0 - 3 * u, st = 3 * u, lx = x + w * .38, lw = w * .62 - st - u;
-            let o = R(x, gy0, w, h, 'var(--dt-panel)') + R(x, gy0, w, Math.max(.6, .8 * u), '#fff', ' opacity=".22"') + R(x, gy0, w, Math.min(14 * u, h), 'url(#dt-dn)', ' opacity=".5"')
-                + R(x, gy0, st, h, 'var(--dt-stile)') + R(x + w - st, gy0, st, h, 'var(--dt-stile)');
+            let o = Q(x, gy0, w, h, 'var(--dt-panel)') + Q(x, gy0, w, Math.max(.6, .8 * u), '#fff', ' opacity=".22"') + Q(x, gy0, w, Math.min(14 * u, h), 'url(#dt-dn)', ' opacity=".5"')
+                + Q(x, gy0, st, h, 'var(--dt-stile)') + Q(x + w - st, gy0, st, h, 'var(--dt-stile)');
             for (const r of [.3, .45, .6]) {
                 const y = gy0 + h * r;
-                o += R(lx - 2 * u, y - 2 * u, lw + 4 * u, 4.4 * u, 'var(--dt-led)', ' rx="2" style="opacity:var(--dt-glow)"') + R(lx, y - .5 * u, lw, 1.2 * u, 'var(--dt-led)');
+                o += Q(lx - 2 * u, y - 2 * u, lw + 4 * u, 4.4 * u, 'var(--dt-led)', ' rx="2" style="opacity:var(--dt-glow)"') + Q(lx, y - .5 * u, lw, 1.2 * u, 'var(--dt-led)');
             }
             return o;
         };
         if (t === 12 || t === 15) {
-            const k = +coverCtl.swingP(p).toFixed(4), hw = Wg / 2 - .6;
-            s += `<g transform="translate(${f(L)} 0) scale(${k} 1) translate(${f(-L)} 0)">${leaf(L, hw)}</g><g transform="translate(${f(W - L)} 0) scale(${k} 1) translate(${f(L - W)} 0)">${leaf(W - L - hw, hw)}</g>`;
-        } else s += `<g transform="translate(${f((t === 13 || t === 16 ? 1 : -1) * (1 - coverCtl.slideP(p)) * (Wg + 2 * L))} 0)">${leaf(L, Wg)}</g>`;
+            const k = coverCtl.swingP(p), hw = Wg / 2 - .6, yb = gy1 - 3 * u, cy = (gy0 + yb) / 2, mL = this.swingMap(L, hw, k, cy), mR = this.swingMap(W - L, hw, k, cy);
+            s += this.swingFan(L, hw, 1, k, cy, yb) + this.swingFan(W - L, hw, -1, k, cy, yb) + leaf(L, hw, (...a) => this.quad(mL, ...a)) + leaf(W - L - hw, hw, (...a) => this.quad(mR, ...a));
+        } else s += R(L, gy1 - 3 * u, Wg, 6 * u, '#000', ' opacity=".14"') + `<g transform="translate(${f((t === 13 || t === 16 ? 1 : -1) * (1 - coverCtl.slideP(p)) * (Wg + 2 * L))} 0)">${leaf(L, Wg)}</g>`;
         const pil = x => R(x, top, PIL, gy1 - top, 'var(--dt-wall)') + R(x - 1, top - 3 * u, PIL + 2, 4 * u, 'var(--dt-wall2)', ' rx="1"') + R(x, top + 1, PIL, 4 * u, 'url(#dt-dn)');
         return s + pil(0) + pil(W - PIL) + R(PIL, gy0 - 3 * u, POST, gy1 - gy0 + 3 * u, 'var(--dt-stile)', ' rx="1"') + R(W - L, gy0 - 3 * u, POST, gy1 - gy0 + 3 * u, 'var(--dt-stile)', ' rx="1"')
             + R(PIL, top, 5 * u, gy1 - top, 'url(#dt-rt)') + R(W - PIL - 5 * u, top, 5 * u, gy1 - top, 'url(#dt-lt)');
@@ -142,15 +156,17 @@ const dashScene = {
     gateArt(type, pos) {
         const p = pos / 100, swing = type === 12 || type === 15, right = type === 13 || type === 16;
         const tr = 'transition:transform .4s ease-in-out', ns = 'vector-effect="non-scaling-stroke"';
-        const leaf = (x, w) => {
-            const y = 19, h = 51, lx = x + w * .38, lw = w * .62 - 3.2, n = v => +v.toFixed(2);
-            return `<rect x="${n(x)}" y="${y}" width="${n(w)}" height="${h}" fill="var(--dt-panel)"/><rect x="${n(x)}" y="${y}" width="${n(w)}" height=".6" fill="#fff" opacity=".22"/><rect x="${n(x)}" y="${y}" width="${n(w)}" height="9" fill="url(#dt-dn)" opacity=".5"/>`
-                + `<rect x="${n(x)}" y="${y}" width="2.2" height="${h}" fill="var(--dt-stile)"/><rect x="${n(x + w - 2.2)}" y="${y}" width="2.2" height="${h}" fill="var(--dt-stile)"/>`
-                + [.3, .45, .6].map(r => `<rect x="${n(lx - 1)}" y="${n(y + h * r - 1.1)}" width="${n(lw + 2)}" height="2.2" rx="1" fill="var(--dt-led)" style="opacity:var(--dt-glow)"/><rect x="${n(lx)}" y="${n(y + h * r - .4)}" width="${n(lw)}" height=".8" fill="var(--dt-led)"/>`).join('');
+        const y = 19, h = 51, cy = y + h / 2, n = v => +v.toFixed(2);
+        const rect = (x, ry, w, rh, fill, more = '') => `<rect x="${n(x)}" y="${n(ry)}" width="${n(w)}" height="${n(rh)}" fill="${fill}"${more}/>`;
+        const leaf = (x, w, Q = rect) => {
+            const lx = x + w * .38, lw = w * .62 - 3.2;
+            return Q(x, y, w, h, 'var(--dt-panel)') + Q(x, y, w, .6, '#fff', ' opacity=".22"') + Q(x, y, w, 9, 'url(#dt-dn)', ' opacity=".5"')
+                + Q(x, y, 2.2, h, 'var(--dt-stile)') + Q(x + w - 2.2, y, 2.2, h, 'var(--dt-stile)')
+                + [.3, .45, .6].map(r => Q(lx - 1, y + h * r - 1.1, lw + 2, 2.2, 'var(--dt-led)', ' rx="1" style="opacity:var(--dt-glow)"') + Q(lx, y + h * r - .4, lw, .8, 'var(--dt-led)')).join('');
         };
-        const L = 11, W = 78, mid = L + W / 2;
+        const L = 11, W = 78, hw = W / 2 - .6, mL = this.swingMap(L, hw, p, cy), mR = this.swingMap(L + W, hw, p, cy);
         const leaves = swing
-            ? `<g style="transform-box:fill-box;transform-origin:left center;transform:scaleX(${p});${tr}">${leaf(L, W / 2 - .6)}</g><g style="transform-box:fill-box;transform-origin:right center;transform:scaleX(${p});${tr}">${leaf(mid + .6, W / 2 - .6)}</g>`
+            ? this.swingFan(L, hw, 1, p, cy, y + h) + this.swingFan(L + W, hw, -1, p, cy, y + h) + leaf(L, hw, (...a) => this.quad(mL, ...a)) + leaf(L + W - hw, hw, (...a) => this.quad(mR, ...a))
             : `<g style="transform:translateX(${((right ? 1 : -1) * (1 - p) * (W + 14)).toFixed(1)}px);${tr}">${leaf(L, W)}</g>`;
         const wall = (x) => `<rect x="${x}" y="11" width="7.6" height="59" fill="var(--dt-wall)"/><rect x="${x}" y="11" width="7.6" height="1.6" fill="var(--dt-wall2)"/>`;
         return `<svg class="dcard-art-svg" viewBox="0 0 100 76" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="76" fill="url(#dt-glass)"/><path d="M0 52Q8 44 16 50Q24 43 33 49Q42 42 52 48Q61 41 70 48Q80 42 88 49Q95 44 100 48V70H0Z" fill="var(--dt-hedge)"/><rect y="58" width="100" height="12" fill="var(--dt-lawn)"/><path d="M40 70L46 58H54L60 70Z" fill="var(--dt-path)"/><rect y="70" width="100" height="6" fill="var(--dt-ground)"/><path d="M0 72.6H100" stroke="var(--dt-wall2)" stroke-width="1" ${ns}/>`
