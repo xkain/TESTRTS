@@ -105,7 +105,7 @@ const dashScene = {
             return o;
         };
         if (t === 12 || t === 15) {
-            const k = f(coverCtl.swingP(p)), hw = Wg / 2 - .6;
+            const k = +coverCtl.swingP(p).toFixed(4), hw = Wg / 2 - .6;
             s += `<g transform="translate(${f(L)} 0) scale(${k} 1) translate(${f(-L)} 0)">${leaf(L, hw)}</g><g transform="translate(${f(W - L)} 0) scale(${k} 1) translate(${f(L - W)} 0)">${leaf(W - L - hw, hw)}</g>`;
         } else s += `<g transform="translate(${f((t === 13 || t === 16 ? 1 : -1) * (1 - coverCtl.slideP(p)) * (Wg + 2 * L))} 0)">${leaf(L, Wg)}</g>`;
         const pil = x => R(x, top, PIL, gy1 - top, 'var(--dt-wall)') + R(x - 1, top - 3 * u, PIL + 2, 4 * u, 'var(--dt-wall2)', ' rx="1"') + R(x, top + 1, PIL, 4 * u, 'url(#dt-dn)');
