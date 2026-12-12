@@ -96,28 +96,18 @@ class _SomfyScene {
         if (!pnl || !blk) return;
         const list = (this.scenes || []).filter(sc => sc.dash && sc.steps.length);
         const az = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
-        list.sort(az);
+        list.sort((a, b) => general._dashOrder & 1 ? az(a, b) : a.sortOrder - b.sortOrder || az(a, b));
         pnl.classList.toggle('has-scenes', list.length > 0);
         blk.hidden = !list.length;
         blk.querySelector('.dash-rooms-count').textContent = list.length;
         const ic = '<span class="dash-scene-ic"><svg><use href="#svg-play"></use></svg><i></i><svg><use href="#svg-check"></use></svg></span>';
         blk.querySelector('.dash-scene-list').innerHTML = list.map(sc => `<button type="button" class="dash-scene-btn" data-scene-run="${sc.id}" title="${escAttr(sc.name)}" onclick="somfy.runDashScene(${sc.id});">${ic}<span class="dash-scene-name">${escHtml(sc.name)}</span></button>`).join('');
-        get('divSceneCards').innerHTML = list.map(sc => `<button type="button" class="dash-scene-card" data-scene-run="${sc.id}" onclick="somfy.runDashScene(${sc.id});">${ic}
+        get('divSceneCards').innerHTML = pnl.classList.contains('dash-compact-scenes') ? blk.querySelector('.dash-scene-list').innerHTML : list.map(sc => `<button type="button" class="dash-scene-card" data-scene-run="${sc.id}" onclick="somfy.runDashScene(${sc.id});">${ic}
             <span class="dash-scene-card-txt"><b>${escHtml(sc.name)}</b><small>${escHtml(this._sceneWhere(sc))} · ${tr('N_DEVICES').replace('{n}', sc.steps.length)}</small></span><span class="dash-scene-card-go scene-run-lbl is-short">${tr('BT_APPLY')}</span></button>`).join('');
         const off = this.scenes.length - list.length;
         get('spanDashScenesHidden').textContent = off ? tr('SCENE_DASH_HIDDEN').replace('{n}', off) : '';
         document.querySelectorAll('.scene-tab-count').forEach(el => { el.textContent = list.length || ''; });
-        this.placeDashScenes();
-        if (!list.length && this._mobileTab === 'scenes') this.switchMobileTab('groups');
-    }
-    placeDashScenes() {
-        const pnl = get('divHomePnl'), blk = get('divDashScenes');
-        if (!pnl || !blk) return;
-        const at = general._dashPrefs().dashScenes && !pnl.classList.contains('no-groups') ? 'groups' : 'rooms';
-        if (blk.dataset.at === at && blk.parentElement) return;
-        blk.dataset.at = at;
-        if (at === 'groups') pnl.querySelector('.column-groups').prepend(blk);
-        else pnl.querySelector('.dash-rooms-label').before(blk);
+        this.layoutDash();
     }
     async runDashScene(id) {
         const sc = (this.scenes || []).find(x => x.id === id);

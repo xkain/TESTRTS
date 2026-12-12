@@ -349,8 +349,6 @@ class ConfigSettings: BaseSettings {
     // and devices, so they live in NVS via /setgeneral, not in localStorage.
     // Header items at mobile width: see header_mobile_display_t.
     uint8_t headerMobileDisplay = 0;
-    // Swaps the Devices/Groups dashboard columns (and the mobile tab order).
-    bool reverseDashboardColumns = false;
     // Header dot showing RTS radio activity or a device/group moving -- on-screen counterpart of
     // the ledRfBlink LED, for devices without one or in addition to it.
     bool showRadioActivity = false;

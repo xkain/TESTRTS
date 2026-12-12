@@ -32,6 +32,7 @@ void SomfyScene::clear() {
   this->name[0] = '\0';
   this->roomId = 0;
   this->flags = SCENE_FLAG_DASH;
+  this->sortOrder = 0;
   for(uint8_t i = 0; i < SCENE_MAX_STEPS; i++) this->steps[i] = scene_step_t();
 }
 void SomfyScene::sanitize() {
@@ -77,6 +78,7 @@ int8_t SomfyScene::fromJSON(JsonObject &obj) {
   }
   bool b;
   if(jget(obj, "dash", b)) tmp.flags = b ? (tmp.flags | SCENE_FLAG_DASH) : (tmp.flags & ~SCENE_FLAG_DASH);
+  jget(obj, "sortOrder", tmp.sortOrder);
   if(jget(obj, "confirm", b)) tmp.flags = b ? (tmp.flags | SCENE_FLAG_CONFIRM) : (tmp.flags & ~SCENE_FLAG_CONFIRM);
   if(obj.containsKey("steps")) {
     if(!obj["steps"].is<JsonArray>()) return -2;
@@ -116,6 +118,7 @@ void SomfyScene::toJSON(JsonFormatter &json) {
   json.addElem("roomId", this->roomId);
   json.addElem("dash", (bool)(this->flags & SCENE_FLAG_DASH));
   json.addElem("confirm", (bool)(this->flags & SCENE_FLAG_CONFIRM));
+  json.addElem("sortOrder", this->sortOrder);
   json.beginArray("steps");
   for(uint8_t i = 0; i < SCENE_MAX_STEPS && this->steps[i].shadeId != 0; i++) {
     json.beginObject();
@@ -258,11 +261,15 @@ SomfyScene *SceneController::addScene() {
   this->lock();
   SomfyScene *scene = nullptr;
   uint8_t id = this->getNextSceneId();
+  uint8_t last = 0;
+  for(uint8_t i = 0; i < SOMFY_MAX_SCENES; i++)
+    if(this->scenes[i].getId() != 255 && this->scenes[i].sortOrder >= last) last = this->scenes[i].sortOrder + 1;
   for(uint8_t i = 0; id != 255 && i < SOMFY_MAX_SCENES; i++) {
     if(this->scenes[i].getId() != 255) continue;
     scene = &this->scenes[i];
     scene->clear();
     scene->setId(id);
+    scene->sortOrder = last;
     this->isDirty = true;
     break;
   }

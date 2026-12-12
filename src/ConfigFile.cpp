@@ -17,7 +17,7 @@
 #define SCHEDULE_HDR_VER 1
 #define SCHEDULE_REC_SIZE 79   // dayMask..enabled (60) + retries (4) + positionMode (4) + timeRef (4) + sunOffset (7)
 #define SCENE_HDR_VER 1
-#define SCENE_REC_SIZE 577   // id, name, roomId (29) + 32 steps of 17 + flags (4)
+#define SCENE_REC_SIZE 581   // id, name, roomId (29) + 32 steps of 17 + flags, sortOrder (8)
 #define ROOM_REC_SIZE 29
 #define REPEATER_REC_SIZE 77
 #define LISTENER_HDR_VER 1
@@ -901,7 +901,7 @@ bool ShadeConfigFile::readSettingsRecord() {
     }
     if(this->header.version >= 27) {
       settings.headerMobileDisplay = this->readUInt8(0);
-      settings.reverseDashboardColumns = this->readBool(false);
+      this->readBool(false);
       char unusedTab[8];
       this->readVarString(unusedTab, sizeof(unusedTab));
       settings.showRadioActivity = this->readBool(false);
@@ -930,7 +930,7 @@ bool ShadeConfigFile::readSettingsRecord() {
       if(!this->atRecordEnd()) settings.ledRfBlink = this->readBool(false);
       // Unused slot (former icon pack id), read to keep the alignment.
       if(!this->atRecordEnd()) { char skip[33]; this->readVarString(skip, sizeof(skip)); }
-      if(!this->atRecordEnd()) settings.dashCompact = this->readUInt8(0) & 0x03;
+      if(!this->atRecordEnd()) settings.dashCompact = this->readUInt8(0) & 0x07;
     }
     // v2.5.1 to v2.6.1 declare a size that is too short: drain only if the record end was not read
     // yet, or the network record is swallowed and the radio never read.
@@ -1396,7 +1396,8 @@ bool ConfigFile::writeSceneRecord(SomfyScene *scene) {
     this->writeUInt8(scene->steps[j].pos);
     this->writeInt8(scene->steps[j].tilt);
   }
-  this->writeUInt8(scene->flags, CFG_REC_END);
+  this->writeUInt8(scene->flags);
+  this->writeUInt8(scene->sortOrder, CFG_REC_END);
   return true;
 }
 bool ConfigFile::readSceneRecord(SomfyScene *scene) {
@@ -1411,6 +1412,7 @@ bool ConfigFile::readSceneRecord(SomfyScene *scene) {
     scene->steps[j].tilt = this->readInt8(-1);
   }
   scene->flags = this->readUInt8(SCENE_FLAG_DASH);
+  if(!this->atRecordEnd()) scene->sortOrder = this->readUInt8(0);
   if(this->file.position() != startPos + SCENE_REC_SIZE) this->seekChar(CFG_REC_END);
   if(scene->getId() == 0 || scene->getId() >= SOMFY_MAX_SCENES) scene->clear();
   else scene->sanitize();

@@ -209,6 +209,24 @@ namespace WebScenes {
     request->send(200, _encoding_json, "{\"status\":\"SUCCESS\",\"desc\":\"Scene deleted.\"}");
   }
 
+  static void handleSceneSortOrder(AsyncWebServerRequest *request) {
+    if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
+    if(!webServer.isAuthenticated(request, true)) return;
+    if(request->method() != AsyncHttp::POST && request->method() != AsyncHttp::PUT) { webServer.rejectMethod(request); return; }
+    DynamicJsonDocument doc(512);
+    DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
+    if(err) { webServer.handleDeserializationError(request, err); return; }
+    uint8_t order = 0;
+    scenes.lock();
+    for(JsonVariant v : doc.as<JsonArray>()) {
+      SomfyScene *scene = scenes.getSceneById(v.as<uint8_t>());
+      if(scene) scene->sortOrder = order++;
+    }
+    scenes.isDirty = true;
+    scenes.unlock();
+    request->send(200, _encoding_json, "{\"status\":\"SUCCESS\"}");
+  }
+
   void handleApplyScene(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, false)) return;
@@ -229,6 +247,7 @@ namespace WebScenes {
     server.on("/addScene", AsyncHttp::ANY, handleAddScene, nullptr, asyncBodyHandler);
     server.on("/saveScene", AsyncHttp::ANY, handleSaveScene, nullptr, asyncBodyHandler);
     server.on("/deleteScene", AsyncHttp::ANY, handleDeleteScene, nullptr, asyncBodyHandler);
+    server.on("/sceneSortOrder", AsyncHttp::ANY, handleSceneSortOrder, nullptr, asyncBodyHandler);
     server.on("/applyScene", AsyncHttp::ANY, handleApplyScene, nullptr, asyncBodyHandler);
   }
 }

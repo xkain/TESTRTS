@@ -245,7 +245,7 @@ namespace WebNetwork {
             || obj.containsKey("ledAddressable")
             || obj.containsKey("ledColorActivity")
             || obj.containsKey("ledColorOrder")
-            || obj.containsKey("headerMobileDisplay") || obj.containsKey("reverseDashboardColumns")
+            || obj.containsKey("headerMobileDisplay")
             || obj.containsKey("showRadioActivity")
             || obj.containsKey("showMovementIndicator") || obj.containsKey("dashCompact") || obj.containsKey("dashOrder") || obj.containsKey("sidebarMode") || obj.containsKey("dashLayout") || obj.containsKey("dashHideS") || obj.containsKey("dashHideG") || obj.containsKey("homeName")
             || obj.containsKey("accentColor") || obj.containsKey("catColors") || obj.containsKey("themeMode") || obj.containsKey("swShowGpio")

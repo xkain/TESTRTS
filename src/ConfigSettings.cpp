@@ -251,14 +251,14 @@ bool ConfigSettings::load() {
   pref.getString("ledColAct", this->ledColorActivity, sizeof(this->ledColorActivity));
   this->ledColorOrder = static_cast<uint8_t>(pref.getUChar("ledColOrder", 0));
   this->headerMobileDisplay = pref.getUChar("hdrMobileDisp", 0);
-  this->reverseDashboardColumns = pref.getBool("revDashCols", false);
   this->showRadioActivity = pref.getBool("showRadioAct", false);
   this->showMovementIndicator = pref.getBool("showMoveInd", true);
-  this->dashCompact = pref.getUChar("dashCompact", 0) & 0x03;
-  this->dashOrder = pref.getUChar("dashOrder", 0) & 0x03;
+  this->dashCompact = pref.getUChar("dashCompact", 0) & 0x07;
+  this->dashOrder = pref.getUChar("dashOrder", 0) & 0x1F;
   this->sidebarMode = pref.getUChar("sidebarMode", 0);
   if(this->sidebarMode > 2) this->sidebarMode = 0;
-  this->dashLayout = pref.getUChar("dashLayout", 4) & 0x0F;
+  this->dashLayout = pref.getUChar("dashLayout", 4);
+  if((this->dashLayout >> 5) > 5) this->dashLayout &= 0x1F;
   this->dashHideS = pref.getULong("dashHideS", 0);
   this->dashHideG = pref.getUShort("dashHideG", 0);
   pref.getString("homeName", this->homeName, sizeof(this->homeName));
@@ -312,7 +312,6 @@ bool ConfigSettings::save() {
   ok &= nvsPutOk(pref.putUChar("ledColOrder", this->ledColorOrder));
   // Same shortened keys as load().
   ok &= nvsPutOk(pref.putUChar("hdrMobileDisp", this->headerMobileDisplay));
-  ok &= nvsPutOk(pref.putBool("revDashCols", this->reverseDashboardColumns));
   ok &= nvsPutOk(pref.putBool("showRadioAct", this->showRadioActivity));
   ok &= nvsPutOk(pref.putBool("showMoveInd", this->showMovementIndicator));
   ok &= nvsPutOk(pref.putUChar("dashCompact", this->dashCompact));
@@ -350,7 +349,6 @@ void ConfigSettings::toJSON(JsonFormatter &json) {
   json.addElem("ledColorActivity", this->ledColorActivity);
   json.addElem("ledColorOrder", this->ledColorOrder);
   json.addElem("headerMobileDisplay", this->headerMobileDisplay);
-  json.addElem("reverseDashboardColumns", this->reverseDashboardColumns);
   json.addElem("showRadioActivity", this->showRadioActivity);
   json.addElem("showMovementIndicator", this->showMovementIndicator);
   json.addElem("dashCompact", this->dashCompact);
@@ -409,13 +407,15 @@ bool ConfigSettings::fromJSON(JsonObject &obj) {
     jget(obj, "ledColorOrder", this->ledColorOrder);
     // Range 0..3 validated upstream in /setgeneral.
     jget(obj, "headerMobileDisplay", this->headerMobileDisplay);
-    jget(obj, "reverseDashboardColumns", this->reverseDashboardColumns);
     jget(obj, "showRadioActivity", this->showRadioActivity);
     jget(obj, "showMovementIndicator", this->showMovementIndicator);
-    if(obj.containsKey("dashCompact")) this->dashCompact = obj["dashCompact"].as<uint8_t>() & 0x03;
-    if(obj.containsKey("dashOrder")) this->dashOrder = obj["dashOrder"].as<uint8_t>() & 0x03;
+    if(obj.containsKey("dashCompact")) this->dashCompact = obj["dashCompact"].as<uint8_t>() & 0x07;
+    if(obj.containsKey("dashOrder")) this->dashOrder = obj["dashOrder"].as<uint8_t>() & 0x1F;
     if(obj.containsKey("sidebarMode")) { uint8_t m = obj["sidebarMode"].as<uint8_t>(); this->sidebarMode = m > 2 ? 0 : m; }
-    if(obj.containsKey("dashLayout")) this->dashLayout = obj["dashLayout"].as<uint8_t>() & 0x0F;
+    if(obj.containsKey("dashLayout")) {
+      this->dashLayout = obj["dashLayout"].as<uint8_t>();
+      if((this->dashLayout >> 5) > 5) this->dashLayout &= 0x1F;
+    }
     jget(obj, "dashHideS", this->dashHideS);
     jget(obj, "dashHideG", this->dashHideG);
     if(obj.containsKey("homeName")) this->parseValueString(obj, "homeName", this->homeName, sizeof(this->homeName));

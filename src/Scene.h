@@ -33,6 +33,7 @@ class SomfyScene {
     char name[21] = "";
     uint8_t roomId = 0;
     uint8_t flags = SCENE_FLAG_DASH;
+    uint8_t sortOrder = 0;
     scene_step_t steps[SCENE_MAX_STEPS];
 
     void setId(uint8_t v) { this->id = v; }
