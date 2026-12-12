@@ -738,7 +738,8 @@ html.sb-mini .sb-upd::after { opacity: 1; }
     white-space: nowrap;
 }
 #btnReboot:hover { background: color-mix(in srgb, var(--color-danger) 16%, transparent); color: #fff; }
-#btnReboot svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
+#btnReboot svg { flex: none; width: 16px; height: 16px; fill: currentColor; transition: width var(--sb-dur) var(--sb-ease), height var(--sb-dur) var(--sb-ease), margin var(--sb-dur) var(--sb-ease); }
+html.sb-mini #btnReboot svg { width: 26px; height: 26px; margin-left: -5px; }
 
 /* =======================================================================
  *  SIDEBAR RAIL: collapse, search, Habitation tree, collapsed tooltips
