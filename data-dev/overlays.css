@@ -1964,6 +1964,7 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
     box-sizing: border-box;
     padding: clamp(14px, 1.4vw, 24px);
     border-radius: 50%;
+    overflow: visible;
     background: color-mix(in srgb, var(--hc) 12%, #ffffff);
     color: var(--hc);
     fill: currentColor;
