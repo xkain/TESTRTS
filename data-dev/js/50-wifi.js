@@ -306,6 +306,7 @@ class Wifi {
         get('sidebarNetIcon')?.setAttribute('href', ICONS[live] || '#svg-wifi');
         get('sidebarNetDot')?.classList.toggle('is-up', up);
         get('sidebarNetDot')?.classList.toggle('is-down', !up);
+        document.querySelector('#sidebarNetStatus .sb-foot-lbl').textContent = tr(live === 'lan' || live === 'poe' ? 'CONNEXION_ETHERNET' : 'CONNEXION_WIFI');
         this.updateNetBanner(type);
         if (!use || !dot) return;
         use.setAttribute('href', ICONS[live] || '#svg-wifi');
@@ -340,7 +341,6 @@ class Wifi {
     updateNetBanner(type) {
         const st = this.netBannerState(type);
         document.querySelector('.sb-did-name').textContent = window.__currentHostname || 'ESPSomfy-RTS';
-        document.querySelector('#sidebarNetStatus .sb-foot-lbl').textContent = tr(this._onWifi(type) ? 'CONNEXION_WIFI' : 'CONNEXION_ETHERNET');
         const b = get('netBanner');
         if (!b) return;
         b.hidden = !st;
