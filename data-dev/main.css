@@ -2169,7 +2169,8 @@ body.is-home-welcome .container {
 #divListener [hidden],
 #divRadioSettings [hidden],
 #somfyGroup [hidden],
-#somfyShade [hidden] {
+#somfyShade [hidden],
+#somfyScene [hidden] {
     display: none;
 }
 /* Otherwise the background stops under the last tile when the shown tab is short (mobile). */
@@ -6440,6 +6441,8 @@ body.dash-house-off .mobile-house { display: none !important; }
 .ed-page.ed-new #shdPanels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(340px, calc((100% - 3 * 16px) / 4)), 100%), 1fr)); gap: 16px; }
 .ed-page.ed-new #shdPanels > :is([data-tab="0"], [data-tab="2"]) { display: contents; }
 .ed-page.ed-new #shdPanels .gen-tile { grid-column: auto; }
+.ed-page.ed-new #scnPanels { display: flex; flex-direction: column; gap: 16px; }
+.ed-page.ed-new #scnPanels > [data-tab="1"] { display: grid; order: -1; }
 /* !important: onShadeTypeChanged sets an inline display on these tiles. */
 .ed-page.ed-new #shdPanels > [data-tab="2"] > :not(#shdCommTile) { display: none !important; }
 .ed-add-room { align-self: flex-start; }
@@ -6696,7 +6699,8 @@ body.dash-house-off .mobile-house { display: none !important; }
 .scene-step-del svg { width: 18px; height: 18px; fill: currentColor; }
 .scene-steps-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--divider); }
 @media (max-width: 767px) {
-    .scene-steps-foot .gen-btn { flex: 1 1 0; justify-content: center; }
+    .scene-steps-foot { flex-direction: column; }
+    .scene-steps-foot .gen-btn { width: 100%; justify-content: center; }
 }
 @media (max-width: 599px) {
     .scene-tile-steps { display: none; }
