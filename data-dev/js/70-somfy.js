@@ -3798,7 +3798,7 @@ class Somfy {
         const roomsRow = document.querySelector('.dash-rooms-row');
         if (roomsRow) roomsRow.hidden = rooms.length === 0;
         get('divHomePnl').classList.toggle('no-rooms', rooms.length === 0);
-        document.querySelector('.dash-rooms-count').textContent = tr('N_ROOMS').replace('{n}', rooms.length);
+        document.querySelector('.dash-rooms-label .dash-rooms-count').textContent = tr('N_ROOMS').replace('{n}', rooms.length);
 
         get('selShadeRoom').innerHTML = divOpts;
         get('selGroupRoom').innerHTML = divOpts;
