@@ -1400,7 +1400,7 @@ bool ConfigFile::writeSceneRecord(SomfyScene *scene) {
   this->writeUInt8(scene->sortOrder, CFG_REC_END);
   return true;
 }
-bool ConfigFile::readSceneRecord(SomfyScene *scene) {
+bool ConfigFile::readSceneRecord(SomfyScene *scene, uint16_t recSize) {
   uint32_t startPos = this->file.position();
   scene->setId(this->readUInt8(255));
   this->readString(scene->name, sizeof(scene->name));
@@ -1413,7 +1413,7 @@ bool ConfigFile::readSceneRecord(SomfyScene *scene) {
   }
   scene->flags = this->readUInt8(SCENE_FLAG_DASH);
   if(!this->atRecordEnd()) scene->sortOrder = this->readUInt8(0);
-  if(this->file.position() != startPos + SCENE_REC_SIZE) this->seekChar(CFG_REC_END);
+  if(this->file.position() != startPos + recSize) this->seekChar(CFG_REC_END);
   if(scene->getId() == 0 || scene->getId() >= SOMFY_MAX_SCENES) scene->clear();
   else scene->sanitize();
   return true;
@@ -1430,10 +1430,10 @@ bool SceneConfigFile::save(SceneController *s) {
 bool SceneConfigFile::loadFile(SceneController *s, const char *filename) {
   if(!ConfigFile::begin(filename, true)) return false;
   uint8_t version = this->readUInt8(0);
-  this->readUInt16(0);
+  uint16_t recSize = this->readUInt16(0);
   uint8_t recCount = this->readUInt8(0);
   if(version < 1 || version > SCENE_HDR_VER) { this->end(); return false; }
-  for(uint8_t i = 0; i < recCount && i < SOMFY_MAX_SCENES; i++) this->readSceneRecord(&s->scenes[i]);
+  for(uint8_t i = 0; i < recCount && i < SOMFY_MAX_SCENES; i++) this->readSceneRecord(&s->scenes[i], recSize);
   this->end();
   return true;
 }

@@ -73,7 +73,7 @@ class ConfigFile {
     bool writeScheduleRecord(ScheduleRule *rule);
     bool readScheduleRecord(ScheduleRule *rule);
     bool writeSceneRecord(SomfyScene *scene);
-    bool readSceneRecord(SomfyScene *scene);
+    bool readSceneRecord(SomfyScene *scene, uint16_t recSize);
   public:
     config_header_t header;
     // True if everything was written and, when writing, the temp file replaced the target.
