@@ -248,7 +248,7 @@ const coverCtl = {
     },
 
     state(sh) {
-        const a = this.anim[sh.shadeId] || (this.anim[sh.shadeId] = { dpos: this.disp(sh), dposV: 0, dtilt: sh.tiltPosition || 0, dtiltV: 0, wv: 0, ph: 0, wp: this.disp(sh) });
+        const a = this.anim[sh.shadeId] || (this.anim[sh.shadeId] = { dpos: this.disp(sh), dposV: 0, dtilt: sh.tiltPosition || 0, dtiltV: 0, wv: 0, ph: 0, wp: this.disp(sh), cmp: this.disp(sh) >= 100 ? 1 : 0, low: this.disp(sh) >= 100, pk: 0, dir: parseInt(sh.direction, 10) || 0 });
         return a;
     },
     spring(a, key, goal, dt) {
@@ -261,10 +261,24 @@ const coverCtl = {
         }
         return true;
     },
+    pack(a, sh, now) {
+        const d = parseInt(sh.direction, 10) || 0, was = a.dir, low = this.disp(sh) >= 100;
+        a.dir = d;
+        if (!low) { a.cmp = 0; a.pk = 0; a.low = false; return; }
+        if (!a.low && !d && was <= 0) a.cmp = 1;
+        a.low = true;
+        if (d !== was && (d < 0 || (!d && was > 0))) { a.pk = d < 0 ? -1 : 1; a.t0 = now; a.c0 = a.cmp; }
+        else if (a.pk < 0 && !d) a.pk = 0;
+        if (!a.pk) return;
+        const dur = (a.pk < 0 ? sh.slackUp : sh.slackDown) || 0, end = a.pk > 0 ? 1 : 0;
+        a.cmp = dur ? Math.max(0, Math.min(1, a.c0 + a.pk * (now - a.t0) / dur)) : end;
+        if (a.cmp === end) a.pk = 0;
+    },
     follow(a, sh, now) {
         const rep = this.disp(sh), lim = this.target(sh), dir = lim === null ? 0 : Math.sign(lim - rep);
         if (!(parseInt(sh.direction, 10) || 0) || !dir) { a.rep = null; return false; }
-        const step = ((parseInt(sh.direction, 10) < 0 ? sh.upTime : sh.downTime) || 20000) / 100;
+        if (a.pk < 0) { a.dpos = 100; a.dposV = 0; a.rep = null; return true; }
+        const step = (Math.max(0, parseInt(sh.direction, 10) < 0 ? sh.upTime - (sh.slackUp || 0) : sh.downTime - (sh.slackDown || 0)) || 20000) / 100;
         if (a.rep == null) { a.iv = step; a.repT = now; }
         else if (a.rep !== rep) { a.iv = Math.min(2 * step, Math.max(step / 2, a.iv * .7 + (now - a.repT) * .3)); a.repT = now; }
         a.rep = rep;
@@ -276,11 +290,12 @@ const coverCtl = {
     advance(sh, dt, now) {
         const a = this.state(sh);
         if (a.at === now) return a.busy;
+        this.pack(a, sh, now);
         const followed = this.follow(a, sh, now);
         a.at = now;
         let busy = followed || this.spring(a, 'dpos', this.disp(sh), dt);
         busy = this.spring(a, 'dtilt', sh.tiltPosition || 0, dt) || busy;
-        return (a.busy = busy);
+        return (a.busy = busy || !!a.pk);
     },
     wave(a, dt) {
         const frames = Math.max(.01, dt * 1000 / 16.7), keep = .9 ** frames, inst = (a.dpos - a.wp) / frames;
@@ -367,9 +382,10 @@ const coverCtl = {
             const BAR = 5 * q, bottom = H * this.vEdge(pos);
             if (t === 0) body += `<rect class="cover-fab" width="${W}" height="${f(bottom)}"/>`;
             else {
-                const P = 12 * q, aj = Math.max(0, Math.min(1, (100 - pos) / 8));
+                const P = 12 * q, n = Math.ceil((bottom - BAR) / P), pk = pos < 100 ? 0 : a.cmp ?? 1;
                 body += `<rect class="cover-slat cover-under" width="${W}" height="${f(bottom)}"/>`;
-                for (let y = bottom - BAR - P; y > -P; y -= P) {
+                for (let y = bottom - BAR - P, i = 0; y > -P; y -= P, i++) {
+                    const aj = Math.max(0, Math.min(1, i + 1 - pk * n));
                     body += `<rect class="cover-slat" y="${f(y)}" width="${W}" height="${f(P)}"/><rect class="cover-seam" y="${f(y + P - .9 * q)}" width="${W}" height="${f(.9 * q)}"/>`;
                     if (aj > 0) for (let x = 8 * q; x < W - 12 * q; x += 16 * q)
                         body += `<rect class="cover-slot" x="${f(x)}" y="${f(y + P - 1.2 * q - 1.3 * q * aj)}" width="${f(7 * q)}" height="${f(2.6 * q * aj)}" rx="${f(1.2 * q * aj)}" opacity="${f(.35 + .65 * aj)}"/>`;
@@ -479,7 +495,7 @@ const coverCtl = {
         document.querySelectorAll('.cover-ctl').forEach(c => { busy = this.frame(c, dt, now) || busy; });
         (somfy.shades || []).forEach(sh => {
             const a = this.anim[sh.shadeId];
-            if (!this.moving(sh) && (!a || (a.dpos === this.disp(sh) && a.dtilt === (sh.tiltPosition || 0)))) return;
+            if (!this.moving(sh) && (!a || (a.dpos === this.disp(sh) && a.dtilt === (sh.tiltPosition || 0) && !a.pk && !a.dir))) return;
             busy = this.advance(sh, dt, now) || busy;
             somfy.drawLiveArts(sh);
         });

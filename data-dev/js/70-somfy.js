@@ -4287,7 +4287,7 @@ class Somfy {
         if (!fx) return;
         if (!W || !H) { if (!again) requestAnimationFrame(() => this.dashDrawArt(art, shade, 1)); return; }
         const a = (this.shades || []).includes(shade) && coverCtl.anim[shade.shadeId];
-        fx.outerHTML = `<svg class="cover-fx" viewBox="0 0 ${W} ${H}" aria-hidden="true">${dashScene.paint(shade, W, H, { a: { dpos: a ? a.dpos : coverCtl.disp(shade), wv: 0, ph: 0 }, slats: shade.tiltType ? (a ? a.dtilt : shade.tiltPosition) : 0 })}</svg>`;
+        fx.outerHTML = `<svg class="cover-fx" viewBox="0 0 ${W} ${H}" aria-hidden="true">${dashScene.paint(shade, W, H, { a: { dpos: a ? a.dpos : coverCtl.disp(shade), cmp: a ? a.cmp : undefined, wv: 0, ph: 0 }, slats: shade.tiltType ? (a ? a.dtilt : shade.tiltPosition) : 0 })}</svg>`;
     }
     drawLiveArts(sh) {
         const id = sh.shadeId;
