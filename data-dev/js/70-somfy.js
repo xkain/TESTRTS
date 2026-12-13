@@ -4989,6 +4989,9 @@ class Somfy {
             }
             g('lblShadeTiltUp').textContent = tr('SETUP_TILT_OPEN');
             g('lblShadeTiltDown').textContent = tr('SETUP_TILT_CLOSE');
+            [['SlackUp', 'DEVICE_DEADZONE_UP'], ['SlackDown', 'DEVICE_DEADZONE_DOWN'], ['MidUp', 'DEVICE_MIDCOURSE_UP'], ['MidDown', 'DEVICE_MIDCOURSE_DOWN']]
+                .forEach(([n, k]) => { g('lblShade' + n).textContent = tr(k).replace(/\s*\(s\)$/, ''); });
+            this.showShadeExtraTimes();
             disp('divSunSensor', st.sun);
             disp('divFlipPosition', st.fpos);
             disp('divFlipCommands', st.fcmd);
@@ -5040,9 +5043,16 @@ class Somfy {
     }
     // Travel times: milliseconds in the firmware, seconds in the record. Outside ui.toElement/fromElement,
     // hence tracked separately in the save bar and at save time.
-    static SHADE_TIMES = [['fldShadeUpTime', 'upTime'], ['fldShadeDownTime', 'downTime'], ['fldShadeTiltUp', 'tiltTimeUp'], ['fldShadeTiltDown', 'tiltTimeDown']];
+    static SHADE_TIMES = [['fldShadeUpTime', 'upTime'], ['fldShadeDownTime', 'downTime'], ['fldShadeTiltUp', 'tiltTimeUp'], ['fldShadeTiltDown', 'tiltTimeDown'],
+        ['fldShadeSlackUp', 'slackUp'], ['fldShadeSlackDown', 'slackDown'], ['fldShadeMidUp', 'upMidTime'], ['fldShadeMidDown', 'downMidTime']];
     fillShadeTimes(shade) {
         Somfy.SHADE_TIMES.forEach(([id, k]) => { get(id).value = typeof shade[k] === 'number' && shade[k] > 0 ? shade[k] / 1000 : ''; });
+        this.showShadeExtraTimes();
+    }
+    showShadeExtraTimes() {
+        const d = this._shdData || {}, lift = get('shdTravelTimes').style.display !== 'none' && String(d.shadeType) === get('selShadeType').value;
+        get('shdSlackTimes').style.display = lift && (d.slackUp || d.slackDown) ? 'grid' : 'none';
+        get('shdMidTimes').style.display = lift && (d.upMidTime || d.downMidTime) ? 'grid' : 'none';
     }
     // Visible fields whose value differs from the loaded one.
     changedShadeTimes() {
@@ -5143,7 +5153,7 @@ class Somfy {
     }
     // Setting by hand what a commissioning step sets counts as that step: it shows 'done' in the tile
     // at once, and the mask goes with the save (see saveShade).
-    static STEP_OF_FIELD = { flipCommands: 'dir', upTime: 'cal', downTime: 'cal', tiltTimeUp: 'tilt', tiltTimeDown: 'tilt',
+    static STEP_OF_FIELD = { flipCommands: 'dir', upTime: 'cal', downTime: 'cal', slackUp: 'cal', slackDown: 'cal', upMidTime: 'cal', downMidTime: 'cal', tiltTimeUp: 'tilt', tiltTimeDown: 'tilt',
         flipPosition: 'opts', sunSensor: 'opts', repeats: 'opts', ledFeedback: 'opts', simMy: 'opts' };
     previewSetupSteps(now, times) {
         const d = this._shdData;
@@ -5279,7 +5289,7 @@ class Somfy {
             // Creating goes through the wizard; a blank record stays reachable by URL (see .ed-new).
             g('somfyShade').classList.toggle('ed-new', isNew);
 
-            // Dead times and slat order have no field: their commissioning tasks set them.
+            // Slat order has no field: its commissioning task sets it.
             shade.dashShow = isNew || !this.dashHidden('shade', shadeId);
             ui.toElement(g('somfyShade'), shade);
             if (g('selShadeBitLength')) g('somfyShade').setAttribute('data-bitlength', g('selShadeBitLength').value);
@@ -5332,8 +5342,7 @@ class Somfy {
         sId = parseInt(g('spanShadeId').innerText, 10),
         obj = ui.fromElement(g('somfyShade'));
 
-        // Dead times and slat order are not sent from here: absent from the request, they stay as their
-        // tasks saved them.
+        // Slat order is not sent from here: absent from the request, it stays as its task saved it.
         // Emptied pulse duration field: ui.fromElement returns `null`, which the firmware would clamp to its
         // lower bound (50 ms), too short for many relays and substituted silently. Drop the key instead:
         // absent from a request, it leaves the stored value unchanged, like the rest of fromJSON.
@@ -5342,9 +5351,18 @@ class Somfy {
         // Only modified times are sent: the others stay as the wizard measured them.
         const times = this.changedShadeTimes();
         for (const { el, k } of times) {
-            const v = parseFloat(el.value);
-            if (isNaN(v) || v < 0.5 || v > 180) return ui.fieldError(el, tr(k.startsWith('tilt') ? 'SETUP_ERR_TILT_TIMES' : 'SETUP_ERR_TIMES'));
+            const slack = k.startsWith('slack'), mid = k.endsWith('MidTime'), v = el.value === '' && (slack || mid) ? 0 : parseFloat(el.value);
+            if (isNaN(v) || v < (slack || mid ? 0 : 0.5) || v > 180)
+                return ui.fieldError(el, tr(slack ? 'ERR_DEADZONE_INVALID' : mid ? 'ERR_MIDCOURSE_INVALID' : k.startsWith('tilt') ? 'SETUP_ERR_TILT_TIMES' : 'SETUP_ERR_TIMES'));
             obj[k] = Math.round(v * 1000);
+        }
+        if (times.some(t => !t.k.startsWith('tilt'))) {
+            const T = Object.assign({}, this._shdData, obj), su = T.slackUp || 0, sd = T.slackDown || 0, mu = T.upMidTime || 0, md = T.downMidTime || 0;
+            const vis = id => get(id).offsetParent !== null ? id : null;
+            if (T.upTime - su < SETUP_MIN_MS) return ui.fieldError(vis('fldShadeSlackUp') || 'fldShadeUpTime', tr('ERR_DEADZONE_TOO_LONG'));
+            if (T.downTime - sd < SETUP_MIN_MS) return ui.fieldError(vis('fldShadeSlackDown') || 'fldShadeDownTime', tr('ERR_DEADZONE_TOO_LONG'));
+            if (mu && !(mu > su && mu < T.upTime)) return ui.fieldError(vis('fldShadeMidUp') || 'fldShadeUpTime', tr('ERR_MIDCOURSE_INVALID'));
+            if (md && !(md < T.downTime - sd)) return ui.fieldError(vis('fldShadeMidDown') || 'fldShadeDownTime', tr('ERR_MIDCOURSE_INVALID'));
         }
 
         if (!obj.name || obj.name.length > 20) return ui.fieldError('fldShadeName', tr('ERR_DEVICE_NAME_INVALID'));
