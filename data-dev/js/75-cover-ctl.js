@@ -308,7 +308,7 @@ const coverCtl = {
 
     svg(sh, a, W, H, ball, slats, want) {
         const t = sh.shadeType, k = this.kind(t), q = H / 180, f = n => n.toFixed(2), grips = [];
-        const pos = a.swipe ?? a.dpos, open = sh.tiltType ? 1 - slats / 100 : 0, tgt = this.target(sh);
+        const pos = a.swipe ?? a.dpos, open = sh.tiltType ? 1 - slats / 100 : 0;
         const gh = y => grips.push([W / 2, y, 0]), gv = (x, y) => grips.push([x, y, 1]);
         const slat = (y, th) => {
             const face = Math.max(.4 * q, th * .114);
@@ -316,7 +316,6 @@ const coverCtl = {
                 ? `<rect class="cover-seam" y="${f(y + th - face)}" width="${W}" height="${f(face)}"/><rect class="cover-lift" y="${f(y)}" width="${W}" height="${f(face * .55)}"/>` : '');
         };
         const bar = (y, h) => `<rect class="cover-bar" y="${f(y)}" width="${W}" height="${f(h)}"/>`;
-        const ghost = h => tgt === null ? '' : `<rect class="cover-ghost" width="${W}" height="${f(h)}"/>`;
         let body = '';
         if (k === 'gate') {
             const sw = t === 12 || t === 15, right = t === 13 || t === 16, gy = H * 43.5 / 76, px = u => u * W / 100;
@@ -351,10 +350,6 @@ const coverCtl = {
             if (t === 8) body += mirror(W / 2, W / 2);
             body += `<rect class="cover-rod" width="${W}" height="${f(4.5 * q)}"/>`;
             if (t === 7) gv(W - hx, H / 2); else { gv(hx, H / 2); if (t === 8) gv(W - hx, H / 2); }
-            if (tgt !== null) {
-                const tw = this.DRAPE * Wc + (1 - this.DRAPE) * Wc * tgt / 100, g = x => `<rect class="cover-ghost" x="${f(x)}" width="${f(tw)}" height="${H}"/>`;
-                body += t === 7 ? g(W - tw) : g(0) + (t === 8 ? g(W - tw) : '');
-            }
         }
         else if (k === 'awning') {
             const N = 8, sw = W / N, hy = H * this.awEdge(pos), sc = 6 * q;
@@ -363,7 +358,6 @@ const coverCtl = {
             body += `<path class="cover-aw1" d="M0,0 H${W} V${f(hy)}${sca} Z"/>`;
             for (let i = 1; i < N; i += 2) body += `<rect class="cover-aw2" x="${f(i * sw)}" width="${f(sw)}" height="${f(hy)}"/><path class="cover-aw2" d="M${f(i * sw)},${f(hy)} Q${f((i + .5) * sw)},${f(hy + sc)} ${f((i + 1) * sw)},${f(hy)} Z"/>`;
             body += `<rect class="cover-awshade" width="${W}" height="${f(hy)}"/>${bar(hy - 2.4 * q, 2.4 * q)}<rect class="cover-rod" width="${W}" height="${f(10 * q)}"/>`;
-            body += ghost(H * this.awEdge(tgt ?? 0));
             gh(hy - 1.2 * q);
         }
         else if (k === 'garage') {
@@ -375,7 +369,7 @@ const coverCtl = {
                     + [.33, .66].map(g => `<rect class="cover-seam cover-groove" y="${f(y + ph * g)}" width="${W}" height="${f(.8 * q)}"/>`).join('')
                     + `<rect class="cover-seam" y="${f(y + ph - 1.4 * q)}" width="${W}" height="${f(1.4 * q)}"/>`;
             }
-            body += bar(bottom - 2.6 * q, 2.6 * q) + ghost(H * this.vEdge(tgt ?? 0));
+            body += bar(bottom - 2.6 * q, 2.6 * q);
             gh(bottom - 1.3 * q);
         }
         else {
@@ -391,7 +385,7 @@ const coverCtl = {
                         body += `<rect class="cover-slot" x="${f(x)}" y="${f(y + P - 1.2 * q - 1.3 * q * aj)}" width="${f(7 * q)}" height="${f(2.6 * q * aj)}" rx="${f(1.2 * q * aj)}" opacity="${f(.35 + .65 * aj)}"/>`;
                 }
             }
-            body += bar(bottom - BAR, BAR) + ghost(H * this.vEdge(tgt ?? 0));
+            body += bar(bottom - BAR, BAR);
             gh(bottom - BAR / 2);
         }
         const g = (id, x2, a1, a2) => `<linearGradient id="${id}" x2="${x2}" y2="${1 - x2}"><stop offset="0" style="stop-color:var(${a1})"/><stop offset="1" style="stop-color:var(${a2})"/></linearGradient>`;

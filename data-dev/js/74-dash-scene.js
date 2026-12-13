@@ -81,7 +81,7 @@ const dashScene = {
         return s + `</g>${R(0, 0, W, 5 * u, 'var(--dt-rod)')}${R(0, 0, W, 5 * u, 'url(#dt-bar)')}<circle cx="${5 * u}" cy="${2.5 * u}" r="${r}" fill="var(--dt-rod)"/><circle cx="${W - 5 * u}" cy="${2.5 * u}" r="${r}" fill="var(--dt-rod)"/>${R(0, 5 * u, W, 4 * u, 'url(#dt-dn)')}`;
     },
     awning(c) {
-        const { sh, W, H, u, p } = c, R = this.R, N = Math.max(4, Math.round(W / (22 * u))), sw = W / N, sc = 6 * H / 180, hy = H * coverCtl.awEdge(p), tgt = coverCtl.target(sh);
+        const { sh, W, H, u, p } = c, R = this.R, N = Math.max(4, Math.round(W / (22 * u))), sw = W / N, sc = 6 * H / 180, hy = H * coverCtl.awEdge(p);
         const f = n => +n.toFixed(1);
         let s = this.win(c) + R(0, hy, W, Math.min(26 * u, H - hy), 'url(#dt-dn)'), sca = '';
         this.grips = [[W / 2, hy - 1.2 * H / 180, 0]];
@@ -89,7 +89,6 @@ const dashScene = {
         s += `<path class="cover-aw1" d="M0,0H${W}V${f(hy)}${sca}Z"/>`;
         for (let i = 1; i < N; i += 2) s += `<rect class="cover-aw2" x="${f(i * sw)}" width="${f(sw)}" height="${f(hy)}"/><path class="cover-aw2" d="M${f(i * sw)},${f(hy)}Q${f((i + .5) * sw)},${f(hy + sc)} ${f((i + 1) * sw)},${f(hy)}Z"/>`;
         s += R(0, 0, W, hy, 'url(#dt-dn)', ' opacity=".55"') + R(0, hy - 3 * u, W, 3 * u, 'var(--cv-bar)') + R(0, hy - 3 * u, W, 3 * u, 'url(#dt-bar)');
-        if (tgt !== null) s += `<rect class="cover-ghost" width="${W}" height="${f(H * coverCtl.awEdge(tgt))}"/>`;
         return s + R(0, 0, W, 10 * u, 'var(--dt-rod)') + R(0, 0, W, 10 * u, 'url(#dt-bar)') + R(0, 10 * u, W, 5 * u, 'url(#dt-dn)');
     },
     garage(c) {
