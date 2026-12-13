@@ -1019,6 +1019,7 @@ bool ShadeConfigFile::readShadeRecord(SomfyShade *shade) {
   Preferences pref;  // LOCAL instance, see the invariant in ConfigSettings.h
   pref.begin("ShadeCodes");
   uint32_t startPos = this->file.position();
+  shade->clear();
   shade->setShadeId(this->readUInt8(255));
   shade->paired = this->readBool(false);
   shade->shadeType = toShadeType(this->readUInt8(0));
@@ -1038,8 +1039,6 @@ bool ShadeConfigFile::readShadeRecord(SomfyShade *shade) {
   shade->tiltTimeUp = legacyTiltTime;
   shade->tiltTimeDown = legacyTiltTime;
   if(this->header.version > 5) shade->stepSize = this->readUInt16(100);
-  // A shorter record lacks some slots: without this reset a restore would keep the in-memory ones.
-  for(uint8_t j = 0; j < SOMFY_MAX_LINKED_REMOTES; j++) shade->linkedRemotes[j] = SomfyLinkedRemote();
   for(uint8_t j = 0; j < SOMFY_LEGACY_LINKED_REMOTES; j++) {
     shade->linkedRemotes[j].setRemoteAddress(this->readUInt32(0));
     if(this->header.version < 5 && j == 4) break; // Prior to version 5 we only supported 5 linked remotes.
@@ -1112,19 +1111,16 @@ bool ShadeConfigFile::readShadeRecord(SomfyShade *shade) {
       }
     }
     if(this->header.shadeRecordSize >= 477) this->readString(shade->remoteModel, sizeof(shade->remoteModel));
-    else shade->remoteModel[0] = '\0';
     if(this->header.shadeRecordSize >= 499) {
       shade->upMidTime = this->readUInt32(0);
       shade->downMidTime = this->readUInt32(0);
     }
-    else shade->upMidTime = shade->downMidTime = 0;
     if(this->header.shadeRecordSize >= 524) {
       char favs[25];
       this->readString(favs, 25);
       cfgFavDecode(shade, favs);
     }
   }
-  else shade->remoteModel[0] = '\0';
   if(this->file.position() != startPos + this->header.shadeRecordSize) {
     DBG_PRINTLN("Reading to end of shade record");
     this->seekChar(CFG_REC_END);
