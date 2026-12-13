@@ -217,33 +217,30 @@ div.wait-overlay .wait-overlay-inner > .wait-spinner {
 @media (prefers-reduced-motion: reduce) {
     :root { --ui-pulse-speed: 0s; --ui-pulse-rest: 1; }
 }
-/* Travel in TWO segments rather than one curve, which would accelerate all the way while a
- * tubular motor reaches its speed in a fraction of a second and then stays constant: a short
- * ramp, then linear to the end stop. The speeds match at the joint because the ramp covers
- * 4.17 % of the travel in 8 % of the time, which requires an exit slope twice its mean slope,
- * hence cubic-bezier(.5,0,.6,.2). Changing one of these numbers without the other brings back
- * the jolt at the joint. */
-@keyframes rts-close {
-    0% { transform: translateY(-100%); --rts-l: 30px; --rts-j: 5px;
+/* Two segments, a short ramp then linear: the speeds match at the joint because the ramp covers
+ * 4.17 % in 8 % of the time, hence cubic-bezier(.5,0,.6,.2). Change one number without the
+ * other and the jolt at the joint comes back. */
+@keyframes vw-a {
+    0% { transform: translateY(-100%); --vw-l: 30px; --vw-j: 5px;
          animation-timing-function: cubic-bezier(.5, 0, .6, .2); }
     6.6% { transform: translateY(-95.83%);
            animation-timing-function: linear; }
-    /* End stop: the curtain keeps unrolling, the slats close up. */
-    82% { transform: translateY(0); --rts-l: 30px; --rts-j: 5px;
+    82% { transform: translateY(0); --vw-l: 30px; --vw-j: 5px;
           animation-timing-function: ease-out; }
-    100% { transform: translateY(0); --rts-l: 26px; --rts-j: 0px; }
+    100% { transform: translateY(0); --vw-l: 26px; --vw-j: 0px; }
 }
-@keyframes rts-raise {
-    /* The slats spread apart under their weight before the travel starts. */
-    0% { transform: translateY(0); --rts-l: 26px; --rts-j: 0px;
+@keyframes vw-b {
+    0% { transform: translateY(0); --vw-l: 26px; --vw-j: 0px;
          animation-timing-function: ease-in; }
-    15% { transform: translateY(0); --rts-l: 30px; --rts-j: 5px;
+    15% { transform: translateY(0); --vw-l: 30px; --vw-j: 5px;
           animation-timing-function: cubic-bezier(.5, 0, .6, .2); }
     21.8% { transform: translateY(-4.17%);
             animation-timing-function: linear; }
-    100% { transform: translateY(-100%); --rts-l: 30px; --rts-j: 5px; }
+    100% { transform: translateY(-100%); --vw-l: 30px; --vw-j: 5px; }
 }
-@keyframes rts-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vw-c { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vw-d { 50% { transform: translateY(6px); } }
+@keyframes vw-e { 0% { opacity: 1; rotate: 0deg; } 20% { rotate: 4deg; } 45% { rotate: -3deg; } 70% { rotate: 1.5deg; } 100% { opacity: 1; rotate: 0deg; } }
 /* Used by base.css and main.css. */
 @keyframes fbFormPulseScale {
     0%   { transform: scale(0.99); }
@@ -3152,122 +3149,138 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     }
 }
 /* =======================================================================
- *  FULL-SCREEN SHADE CURTAIN (.rts-shade)
+ *  VIEW LAYER (.vw-layer)
  *  ======================================================================= */
 
-/* Slats are painted by a repeating gradient (background-size = one slat height) rather than
- * N stacked nodes: a single composited layer, so the travel only animates `transform`, and
- * the slats closing up is just a background-size interpolation. That interpolates custom
- * properties, hence their registration below; where @property is unsupported they switch
- * at once, the end state staying correct. */
-@property --rts-l { syntax: '<length>'; inherits: false; initial-value: 26px; }
-@property --rts-j { syntax: '<length>'; inherits: false; initial-value: 0px; }
+/* Registered so that they interpolate; where @property is unsupported they switch at once,
+ * the end state staying correct. */
+@property --vw-l { syntax: '<length>'; inherits: false; initial-value: 26px; }
+@property --vw-j { syntax: '<length>'; inherits: false; initial-value: 0px; }
 
 .sidebar-brand {
     user-select: none;
 }
+.sidebar-logo {
+    pointer-events: auto;
+}
 
-.rts-shade {
+.vw-layer {
     position: fixed;
     inset: 0;
     z-index: 99999;
-    /* At rest: curtain at its end stop, slats closed up. */
-    --rts-l: 26px;  /* slat height */
-    --rts-j: 0px;   /* gap between slats */
-    --rts-face: #b4b8bd;
-    --rts-hi: #dcdfe2;
-    --rts-lo: #7e8388;
+    --vw-l: 26px;
+    --vw-j: 0px;
+    --vw-1: #b4b8bd;
+    --vw-2: #dcdfe2;
+    --vw-3: #7e8388;
     background-image: linear-gradient(
-        transparent 0 var(--rts-j),
-        var(--rts-hi) var(--rts-j) calc(var(--rts-j) + 1px),
-        var(--rts-face) calc(var(--rts-j) + 1px) calc(100% - 4px),
-        var(--rts-lo) calc(100% - 4px) 100%);
-    background-size: 100% var(--rts-l);
-    /* Bottom anchor: the slats close up from the bottom slat. */
+        transparent 0 var(--vw-j),
+        var(--vw-2) var(--vw-j) calc(var(--vw-j) + 1px),
+        var(--vw-1) calc(var(--vw-j) + 1px) calc(100% - 4px),
+        var(--vw-3) calc(100% - 4px) 100%);
+    background-size: 100% var(--vw-l);
     background-position: 0 100%;
-    animation: rts-close 2.6s both;
+    animation: vw-a 2.6s both;
 }
-.rts-shade::after {
+.vw-layer::after {
     content: '';
     position: absolute;
     inset: auto 0 0 0;
     height: 16px;
-    background: linear-gradient(var(--rts-hi), var(--rts-face) 45%, var(--rts-lo));
+    background: linear-gradient(var(--vw-2), var(--vw-1) 45%, var(--vw-3));
     box-shadow: 0 8px 18px rgba(0, 0, 0, .38);
 }
-.rts-shade.rts-open {
-    animation: rts-raise 2.2s both;
+.vw-layer.is-free {
+    animation: none;
+    transform: translateY(0);
+    --vw-l: 30px;
+    --vw-j: 5px;
+    transition: transform .45s cubic-bezier(.3, 1.4, .5, 1), --vw-l .3s, --vw-j .3s;
+}
+.vw-layer.is-drag {
+    transition: --vw-l .3s, --vw-j .3s;
+}
+.vw-layer.is-up {
+    transition: transform 1.6s cubic-bezier(.4, 0, .6, 1);
+}
+.vw-layer.is-open {
+    animation: vw-b 2.2s both;
 }
 
-/* The delay follows the rts-close duration: keep them in sync. */
-.rts-msg {
+/* The delay follows the vw-a duration: keep them in sync. */
+.vw-band {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: min(92%, 430px);
-    text-align: center;
+    top: 0;
+    right: max(9%, 34px);
+    width: 14px;
+    height: calc(56vh + var(--vw-p, 0px));
+    touch-action: none;
+    cursor: grab;
+    background: repeating-linear-gradient(#8f8a7c 0 2px, #a7a293 2px 4px);
+    box-shadow: inset 3px 0 2px -1px rgba(0, 0, 0, .2), inset -3px 0 2px -1px rgba(0, 0, 0, .2), 2px 0 4px rgba(0, 0, 0, .25);
+    transform-origin: 50% 0;
+    transition: height .45s cubic-bezier(.3, 1.6, .5, 1), transform .45s cubic-bezier(.3, 1.6, .5, 1);
+    animation: vw-c .5s 2.6s both;
+}
+.vw-band.is-nudge {
+    animation: vw-e .9s ease-out both;
+}
+.vw-layer.is-drag .vw-band {
+    transition: none;
+    cursor: grabbing;
+}
+.vw-layer:is(.is-open, .is-up) .vw-band {
+    animation: vw-c .2s reverse both;
+}
+.vw-grip {
+    position: absolute;
+    left: -10px;
+    right: -10px;
+    bottom: 0;
+    height: 40px;
+    border-radius: 8px 8px 14px 14px;
+    background: linear-gradient(90deg, var(--vw-1), var(--vw-2) 40%, var(--vw-3));
+    box-shadow: 0 6px 12px rgba(0, 0, 0, .35), inset 0 -3px 0 rgba(0, 0, 0, .08);
+}
+.vw-grip::after {
+    content: '';
+    position: absolute;
+    left: 9px;
+    right: 9px;
+    top: 12px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--vw-3);
+    box-shadow: 0 6px 0 var(--vw-3), 0 12px 0 var(--vw-3);
+}
+.vw-hint {
+    position: absolute;
+    right: 28px;
+    bottom: 10px;
+    white-space: nowrap;
     color: #2f3438;
     text-shadow: 0 1px 0 rgba(255, 255, 255, .45);
-    animation: rts-fade .5s 2.6s both;
+    animation: vw-d 1.6s 3.2s ease-in-out infinite;
 }
-.rts-shade.rts-open .rts-msg {
-    animation: rts-fade .2s reverse both;
-}
-.rts-msg p {
-    margin: 0;
-}
-.rts-msg .rts-t1 {
-    font-weight: 700;
-    letter-spacing: .04em;
-}
-.rts-msg .rts-t2 {
-    font-style: italic;
-    margin: 10px 0 20px;
-}
-.rts-msg .rts-t3 {
-    font-size: .8em;
-    opacity: .65;
-    margin-top: 14px;
-}
-.rts-btn {
-    font: inherit;
-    padding: 9px 22px;
-    color: #2f3438;
-    cursor: pointer;
-    border: 1px solid #6f7479;
-    border-radius: var(--radius-sm);
-    background: linear-gradient(#e9ebed, #c6cace);
-}
-.rts-btn:active {
-    background: linear-gradient(#c6cace, #e9ebed);
+.vw-layer.is-drag .vw-hint {
+    opacity: 0;
 }
 
-:root[data-theme="dark"] .rts-shade {
-    --rts-face: #3b4046;
-    --rts-hi: #565c63;
-    --rts-lo: #22262a;
+:root[data-theme="dark"] .vw-layer {
+    --vw-1: #3b4046;
+    --vw-2: #565c63;
+    --vw-3: #22262a;
 }
-:root[data-theme="dark"] .rts-msg {
+:root[data-theme="dark"] .vw-hint {
     color: #d5d8db;
     text-shadow: 0 1px 0 rgba(0, 0, 0, .5);
 }
-:root[data-theme="dark"] .rts-btn {
-    color: #d5d8db;
-    border-color: #6b7178;
-    background: linear-gradient(#4a5057, #333940);
-}
-:root[data-theme="dark"] .rts-btn:active {
-    background: linear-gradient(#333940, #4a5057);
-}
-/* No travel or closing up: the curtain is already at its end stop and only fades in. The
- * script timers test the same media query and shorten accordingly, otherwise the exit would
- * sit idle for an animation that does not happen. */
+
 @media (prefers-reduced-motion: reduce) {
-    .rts-shade { animation: rts-fade .3s both; }
-    .rts-shade.rts-open { animation: rts-fade .3s reverse both; }
-    /* The message hide rule is more specific and wins. */
-    .rts-msg { animation: rts-fade .3s .3s both; }
+    .vw-layer { animation: vw-c .3s both; }
+    .vw-layer.is-open { animation: vw-c .3s reverse both; }
+    .vw-band { animation: vw-c .3s .3s both; }
+    .vw-hint { animation: none; }
 }
 
 /* =======================================================================

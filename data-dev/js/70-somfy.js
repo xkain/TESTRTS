@@ -127,7 +127,7 @@ class Somfy {
         this.bindVRKeyboard();
         initMultiClickToggle('#rdcTitle', 'show-expert-gpio', 5);
         initMultiClickToggle('#rdcHalo', () => this.revealTxTest(), 5);
-        initMultiClickToggle('.sidebar-brand', () => this.screenShade(), 5);
+        initMultiClickToggle('.sidebar-logo', () => this.vwLayer(), 5);
         this.initialized = true;
     }
     initPins() {
@@ -4637,44 +4637,69 @@ class Somfy {
         <div class="card-block"><div class="card-block-head"><span>${tr('CARD_INFO')}</span></div><div class="sheet-state">${rows.join('')}</div></div>
         ${this.cardSchedulesHtml('shade', id)}`;
     }
-    screenShade() {
-        // Never over an install in progress (hard-locked overlay) nor during onboarding, and
-        // never twice.
-        if (document.querySelector('.rts-shade, [data-lock-mode="hard"]')) return;
+    vwLayer() {
+        if (document.querySelector('.vw-layer, [data-lock-mode="hard"]')) return;
         if (document.body.classList.contains('onboarding-active')) return;
-        // Durations match rts-close / rts-raise (overlays.css), reduced-motion fallback included.
+        // Durations match vw-a / vw-b (overlays.css), reduced-motion fallback included.
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const downMs = reduced ? 300 : 2600;
         const upMs = reduced ? 300 : 2200;
+        const MAX = 190;
 
         const el = document.createElement('div');
-        el.className = 'rts-shade';
-        el.innerHTML = `<div class="rts-msg">
-            <p class="rts-t1">${tr('ERR_RTSDEVICE_0')}</p>
-            <p class="rts-t2">${tr('ERR_RTSDEVICE_1')}</p>
-            <button type="button" class="rts-btn">${tr('ERR_RTSDEVICE_2')}</button>
-            <p class="rts-t3">${tr('ERR_RTSDEVICE_3')}</p></div>`;
+        el.className = 'vw-layer';
+        el.innerHTML = `<div class="vw-band"><i class="vw-grip"></i><b class="vw-hint">${tr('ERR_RTSDEVICE_0')}</b></div>`;
+        const band = el.firstChild;
 
-        let running = true, asked = false, done = false;
-        const raise = () => {
+        let running = true, asked = false, done = false, y0 = null, dy = 0;
+        const raise = (pulled) => {
             if (done) return;
-            // Request received before the end of the travel: deferred to the stop rather than cutting the
-            // running animation, which would visibly jump.
+            // Asked before the end of vw-a: deferred, cutting the animation would visibly jump.
             if (running) { asked = true; return; }
             done = true;
             clearTimeout(safety);
             document.removeEventListener('keydown', onKey, true);
-            el.classList.add('rts-open');
-            setTimeout(() => el.remove(), upMs);
+            if (pulled === true) {
+                el.classList.add('is-up');
+                el.style.transform = 'translateY(-100%)';
+            } else el.classList.add('is-open');
+            setTimeout(() => el.remove(), pulled === true ? 1600 : upMs);
         };
-        // A modifier key pressed alone does not count.
         const onKey = (e) => {
             if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
             raise();
         };
-        // Listener on the element, not on document: document would also get the click that just
-        // created it.
-        el.addEventListener('click', raise);
+        const nudge = () => {
+            if (running) return;
+            band.classList.remove('is-nudge');
+            void band.offsetWidth;
+            band.classList.add('is-nudge');
+        };
+        const pull = (d) => {
+            dy = Math.max(0, Math.min(MAX, d));
+            band.style.setProperty('--vw-p', dy + 'px');
+            el.style.transform = `translateY(${-dy / MAX * 25}%)`;
+            band.style.transform = `translateY(${dy / MAX * 25}vh)`;
+        };
+        const release = () => {
+            if (y0 === null) return;
+            y0 = null;
+            el.classList.remove('is-drag');
+            if (dy >= MAX * .63) raise(true);
+            else if (dy) pull(0);
+            else nudge();
+        };
+        band.addEventListener('pointerdown', (e) => {
+            if (running || done) return;
+            band.setPointerCapture(e.pointerId);
+            y0 = e.clientY;
+            el.classList.add('is-free', 'is-drag');
+        });
+        band.addEventListener('pointermove', (e) => { if (y0 !== null) pull(e.clientY - y0); });
+        band.addEventListener('pointerup', release);
+        band.addEventListener('pointercancel', release);
+        // On the element, not on document: document would also get the click that just created it.
+        el.addEventListener('click', (e) => { if (!band.contains(e.target)) nudge(); });
         document.addEventListener('keydown', onKey, true);
         const safety = setTimeout(raise, downMs + 30000);
         setTimeout(() => { running = false; if (asked) raise(); }, downMs);

@@ -51,7 +51,7 @@ const sidebar = {
             if (++taps < 5) return;
             taps = 0;
             e.target.closest('.modal-overlay').querySelector('[data-close]')?.click();
-            setTimeout(() => somfy.screenShade(), 250);
+            setTimeout(() => somfy.vwLayer(), 250);
         });
         this.bindTips();
         this.apply();
