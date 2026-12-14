@@ -106,8 +106,6 @@ class _SomfyScene {
         get('divSceneCards').innerHTML = pnl.classList.contains('dash-compact-scenes') ? blk.querySelector('.dash-scene-list').innerHTML : list.map(sc => `<div class="dash-scene-card" role="button" tabindex="0" data-scene-id="${sc.id}" data-scene-run="${sc.id}">
             <span class="dash-scene-card-txt"><b>${escHtml(sc.name)}</b><small>${tr('N_DEVICES').replace('{n}', sc.steps.length)}</small></span><button type="button" class="dash-scene-go" data-scene-go aria-label="${apply}" title="${apply}">${ic}</button></div>`).join('');
         this._bindDashScenes(pnl);
-        const off = this.scenes.length - list.length;
-        get('spanDashScenesHidden').textContent = off ? tr('SCENE_DASH_HIDDEN').replace('{n}', off) : '';
         document.querySelectorAll('.scene-tab-count').forEach(el => { el.textContent = list.length || ''; });
         this.layoutDash();
     }

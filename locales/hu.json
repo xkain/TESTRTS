@@ -153,7 +153,6 @@
     "CARD_DISPLAY": "Megjelenítés",
     "NO_DEVICE": "Ehhez a helyiséghez jelenleg nincs eszköz rendelve. Eszközöket a beállítások menüben adhatsz hozzá vagy helyezhetsz át",
     "DASH_ALL_HIDDEN": "Minden kártya el van rejtve az irányítópultról.",
-    "SCENE_DASH_HIDDEN": "{n} jelenet nincs az irányítópulton",
     "DASH_SCENE_HOLD": "hosszú nyomás: részletek",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
@@ -242,7 +241,6 @@
     "CARD_SENSORS": "Érzékelők",
     "CARD_CALM": "Nyugodt",
     "CARD_INFO": "Információk",
-    "CARD_HIDDEN_SHOW": "Rejtett: {n}",
     "CARD_CONFIRM_SEND": "Elküldöd a parancsot? Cél: {name}",
     "CARD_SCENE_TARGET": "A jelenet pozíciója és most",
     "CARD_SCENE_NOW": "Most: {state}",

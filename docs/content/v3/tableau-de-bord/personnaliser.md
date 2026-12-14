@@ -30,15 +30,18 @@ Fermer la fenêtre avec des changements non enregistrés demande confirmation.
 
 Dessous, chaque élément est un **badge** :
 
+* la rangée **Scènes** fixe l'ordre des scènes au tableau de bord ; une scène barrée d'un œil n'y
+    figure pas (option de sa fiche) ;
 * la rangée **Pièces** fixe l'ordre des pièces dans la colonne (ou la rangée) des pièces ;
 * puis un bloc par pièce, avec ses **groupes** et ses **équipements**. Le premier bloc, **Toute la
     maison**, réunit les groupes sans pièce ; le dernier, **Pas encore rangés**, les équipements
     sans pièce.
 
 *Dans chaque pièce, les groupes restent au-dessus des équipements.* Glisser un badge dans un autre
-bloc **change sa pièce** ; une notification le confirme (*« Fenêtre rue » est maintenant dans
-« Cuisine »*), et rappelle si l'équipement reste commandé par un groupe. Déplacer un groupe ne
-déplace pas les équipements qu'il commande.
+bloc **change sa pièce** (le déposer dans **Pas encore rangés** le sort de sa pièce) ; une
+notification le confirme (*« Fenêtre rue » est maintenant dans « Cuisine »*), et rappelle si
+l'équipement reste commandé par un groupe. Déplacer un groupe ne déplace pas les équipements qu'il
+commande.
 
 Toucher un badge ouvre un petit menu : **En premier**, **En dernier**, **Avant**, **Après** (un
 autre badge), et **Ranger dans** une autre pièce.
@@ -56,17 +59,31 @@ fiche).
 
 ![Personnaliser, onglet Affichage](v3/img/tableau-de-bord-personnaliser-affichage){ .on-glb }
 
+L'onglet se lit en quatre parties.
+
+### Logement et cartes
+
 | Réglage | Ce qu'il fait |
 |---|---|
 | **Nom du logement** | *Remplace « Maison » sur le tableau de bord : appartement, chalet…* 20 caractères au plus ; vide, le nom d'origine revient. |
-| **Cartes compactes** | *Nom, état et boutons seulement* : **Aucune**, **Groupes**, **Équipements** ou **Groupes et équipements**. Une carte de groupe compacte remplace les dessins de ses membres par une barre à un segment par membre. |
+| **Cartes compactes** | *Moins de détails pour faire tenir plus de cartes.* Trois cases, **Scènes**, **Groupes** et **Équipements**, à cocher séparément. Une carte de groupe compacte remplace les dessins de ses membres par une barre à un segment par membre ; une scène compacte devient une pastille. |
 | **Témoin de mouvement** | *Souligne la carte qui bouge.* `Oui` / `Non` |
 | **Ciel jour et nuit** | le ciel dessiné sur les cartes suit le lever et le coucher du soleil. Il faut la position géographique, réglée dans [Préférences › Langue & région](../appareil/preferences/index.md#region). `Oui` / `Non` |
-| **Groupes et équipements** | sur ordinateur : **Empilées** (un bloc sous l'autre) ou **Côte à côte** (deux colonnes qui défilent chacune ; elles se ré-empilent si la place manque) |
-| **Sur écran étroit** | téléphone et tablette en portrait : **Onglets** (un bloc à la fois) ou **Empilées** (l'un sous l'autre) |
-| **En premier** | **Groupes** ou **Équipements** : le bloc du haut (ou de gauche), et sur mobile le premier onglet |
+
+### Disposition { #disposition }
+
+| Réglage | Ce qu'il fait |
+|---|---|
+| **Blocs et leur ordre** | les blocs **Groupes**, **Équipements** et **Scènes**, du premier au dernier : *en haut ou à gauche sur ordinateur, premier onglet sur mobile*. On les réordonne en les faisant glisser ; l'œil retire un bloc du tableau de bord. |
+| **Scènes dans la marge** | `Oui` : sur ordinateur, les scènes passent en pastilles dans la colonne de gauche, au-dessus des pièces. `Non` : un bloc comme les autres. Voir [Les scènes](index.md#scenes) |
+| **Sur ordinateur** | la disposition des blocs, en vignettes : **Empilés** ou **Côte à côte** avec deux blocs ; avec trois, aussi **1 \| 2**, **2 \| 1** et **Trois colonnes**. En colonnes, chacune défile seule. Avec un seul bloc, il prend toute la largeur. |
+| **Sur mobile** | téléphone et tablette en portrait : **Onglets** (un onglet par bloc, dans l'ordre) ou **Empilés** (l'un sous l'autre) |
 | **Équipements groupés par pièce** | `Oui` : un titre par pièce, les équipements rangés dessous. `Non` : tous les équipements à la suite. |
-| **Scènes sur grand écran** | *Dans la colonne de gauche au-dessus des pièces, ou en tête des groupes. Sur téléphone, elles ont leur propre onglet.* **Au-dessus des pièces** ou **Au-dessus des groupes**. Voir [Les scènes](index.md#scenes) |
+
+### En-tête
+
+| Réglage | Ce qu'il fait |
+|---|---|
 | **Activité radio** | *La case Radio s'illumine à chaque signal* ; sur téléphone, c'est le bas de l'en-tête qui s'anime. `Oui` / `Non` |
 
 ## Pages liées

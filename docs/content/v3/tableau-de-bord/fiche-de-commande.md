@@ -1,9 +1,9 @@
 # La fenêtre de commande
 
 Toucher une carte du [tableau de bord](index.md) ouvre sa **fenêtre de commande** : un grand dessin
-à manipuler, les touches, les positions favorites, et un accès rapide aux réglages de l'équipement
-ou du groupe. Sur ordinateur et tablette, elle s'ouvre sur le côté droit, onglets sous le titre ; sur
-téléphone, elle monte du bas de l'écran, onglets en bas.
+à manipuler, les touches, les positions favorites, et un accès rapide aux réglages de l'équipement,
+du groupe ou de la [scène](#scene). Sur ordinateur et tablette, elle s'ouvre sur le côté droit,
+onglets sous le titre ; sur téléphone, elle monte du bas de l'écran, onglets en bas.
 
 ![Fenêtre de commande d'un store vénitien, onglet Commandes](v3/img/fiche-commande-commandes){ .on-glb }
 
@@ -88,9 +88,24 @@ La fenêtre d'un groupe n'a que deux onglets :
 * **Options** : `Télécommande`, puis **Nom et pièce**, le nombre d'**Équipements**, le
     **Protocole**, **Confirmer avant d'envoyer** et les **Plannings** du groupe.
 
+## Une scène { #scene }
+
+![Fenêtre de commande d'une scène](v3/img/fiche-commande-scene){ .on-glb }
+
+La fenêtre d'une [scène](../habitation/scenes.md) s'ouvre en touchant sa carte au tableau de bord,
+ou par un appui long sur sa pastille. Elle a deux onglets :
+
+* **Scène** : `Appliquer la scène`, puis la liste de ses équipements (*n équipement(s)*, *Position
+    de la scène, et maintenant*). Chacun est dessiné à la position que la scène lui donnera, avec
+    son état actuel (*Maintenant : …*) ou *Déjà dans cette position* ;
+* **Options** : le bloc **Informations** (**Nom et pièce**, le nombre d'**Équipements**,
+    **Demander confirmation**, **Afficher sur le tableau de bord**), dont chaque ligne ouvre
+    l'éditeur de la scène, puis les **Plannings** qui la lancent.
+
 ## Pages liées
 
 * [Tableau de bord](index.md)
 * [Télécommande virtuelle](telecommande-virtuelle.md)
 * [La fiche d'un équipement](../habitation/equipements/fiche-equipement.md)
 * [La fiche du groupe](../habitation/groupes/fiche-du-groupe.md)
+* [Scènes](../habitation/scenes.md)

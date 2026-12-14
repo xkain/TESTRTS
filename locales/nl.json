@@ -153,7 +153,6 @@
     "CARD_DISPLAY": "Weergave",
     "NO_DEVICE": "Er zijn momenteel geen apparaten aan deze ruimte toegewezen. Je kunt apparaten toevoegen of verplaatsen in het instellingenmenu",
     "DASH_ALL_HIDDEN": "Alle kaarten zijn verborgen op het dashboard.",
-    "SCENE_DASH_HIDDEN": "{n} scène(s) niet op het dashboard",
     "DASH_SCENE_HOLD": "lang indrukken: details",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
@@ -242,7 +241,6 @@
     "CARD_SENSORS": "Sensoren",
     "CARD_CALM": "Rustig",
     "CARD_INFO": "Informatie",
-    "CARD_HIDDEN_SHOW": "{n} verborgen",
     "CARD_CONFIRM_SEND": "Het commando naar {name} sturen?",
     "CARD_SCENE_TARGET": "Positie van de scène en nu",
     "CARD_SCENE_NOW": "Nu: {state}",

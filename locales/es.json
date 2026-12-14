@@ -153,7 +153,6 @@
     "CARD_DISPLAY": "Visualización",
     "NO_DEVICE": "Actualmente no hay dispositivos asignados a esta habitación. Puedes añadir o mover dispositivos en el menú de configuración.",
     "DASH_ALL_HIDDEN": "Todas las tarjetas están ocultas en el panel.",
-    "SCENE_DASH_HIDDEN": "{n} escena(s) fuera del panel",
     "DASH_SCENE_HOLD": "pulsación larga: detalles",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
@@ -242,7 +241,6 @@
     "CARD_SENSORS": "Sensores",
     "CARD_CALM": "Calma",
     "CARD_INFO": "Información",
-    "CARD_HIDDEN_SHOW": "{n} oculto(s)",
     "CARD_CONFIRM_SEND": "¿Enviar la orden a {name}?",
     "CARD_SCENE_TARGET": "Posición de la escena y ahora",
     "CARD_SCENE_NOW": "Ahora: {state}",

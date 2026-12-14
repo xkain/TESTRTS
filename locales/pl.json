@@ -153,7 +153,6 @@
     "CARD_DISPLAY": "Wyświetlanie",
     "NO_DEVICE": "Do tego pomieszczenia nie jest obecnie przypisane żadne urządzenie. Urządzenia możesz dodać lub przenieść w menu ustawień",
     "DASH_ALL_HIDDEN": "Wszystkie karty są ukryte na pulpicie.",
-    "SCENE_DASH_HIDDEN": "Sceny poza pulpitem: {n}",
     "DASH_SCENE_HOLD": "długie naciśnięcie: szczegóły",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
@@ -242,7 +241,6 @@
     "CARD_SENSORS": "Czujniki",
     "CARD_CALM": "Spokój",
     "CARD_INFO": "Informacje",
-    "CARD_HIDDEN_SHOW": "Ukryte: {n}",
     "CARD_CONFIRM_SEND": "Wysłać polecenie do „{name}”?",
     "CARD_SCENE_TARGET": "Pozycja sceny i teraz",
     "CARD_SCENE_NOW": "Teraz: {state}",

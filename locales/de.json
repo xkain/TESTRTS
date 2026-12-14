@@ -153,7 +153,6 @@
     "CARD_DISPLAY": "Anzeige",
     "NO_DEVICE": "Diesem Raum sind derzeit keine Geräte zugewiesen. Sie können Geräte im Einstellungsmenü hinzufügen oder verschieben.",
     "DASH_ALL_HIDDEN": "Alle Karten sind im Dashboard ausgeblendet.",
-    "SCENE_DASH_HIDDEN": "{n} Szene(n) nicht im Dashboard",
     "DASH_SCENE_HOLD": "lange drücken: Details",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
@@ -242,7 +241,6 @@
     "CARD_SENSORS": "Sensoren",
     "CARD_CALM": "Ruhig",
     "CARD_INFO": "Informationen",
-    "CARD_HIDDEN_SHOW": "{n} ausgeblendet",
     "CARD_CONFIRM_SEND": "Befehl an {name} senden?",
     "CARD_SCENE_TARGET": "Position der Szene und jetzt",
     "CARD_SCENE_NOW": "Jetzt: {state}",

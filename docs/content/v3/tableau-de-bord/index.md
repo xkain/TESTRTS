@@ -13,19 +13,21 @@ La page se réorganise selon la largeur de l'écran :
 
 | Écran | Pièces et maison | Groupes et équipements |
 |---|---|---|
-| **Ordinateur** (1000 px et plus) | une **colonne** à gauche : le nom du logement, les touches de toute la maison, la liste des pièces, puis `Personnaliser` et `Aide sur cette page` en bas | un seul bloc qui défile, les groupes au-dessus des équipements |
-| **Tablette** (768 à 999 px) | en haut : le nom du logement, le bouton **+**, le crayon (**Personnaliser**) et **?** (aide) sur une ligne, les touches `Ouvrir` / `Arrêter` / `Fermer` dessous, puis une rangée de puces de pièces | deux **onglets**, **Groupes** et **Équipements**, chacun avec son nombre de cartes, et un troisième, **Scènes**, s'il y en a à afficher ; on passe de l'un à l'autre en touchant l'onglet ou en glissant |
+| **Ordinateur** (1000 px et plus) | une **colonne** à gauche : le nom du logement et le bouton **+**, le résumé, les touches de toute la maison, les [scènes](#scenes) si elles sont dans la marge, la liste des pièces, puis `Personnaliser` et `Aide sur cette page` en bas | les blocs **Groupes**, **Équipements** et **Scènes**, l'un sous l'autre ou en colonnes |
+| **Tablette** (768 à 999 px) | en haut : le nom du logement, le bouton **+**, le crayon (**Personnaliser**) et **?** (aide) sur une ligne, les touches `Ouvrir` / `Arrêter` / `Fermer` dessous, puis une rangée de puces de pièces | un **onglet** par bloc, avec son nombre de cartes ; toucher un onglet affiche aussitôt son bloc, on peut aussi glisser de l'un à l'autre |
 | **Téléphone** (moins de 768 px) | les touches de toute la maison et le résumé passent dans l'**en-tête** de l'application ; il ne reste dans la page que la rangée de puces | les mêmes onglets ; `Aide sur cette page` en bas de la liste |
 
 ![Tableau de bord sur tablette](v3/img/tableau-de-bord-tablette){ .on-glb }
 
-Sur téléphone, l'en-tête porte les trois touches de toute la maison, le résumé des ouvertures et un
-menu **⋯** qui propose `Ajouter` (la fenêtre [Créer et gérer](#creer-gerer)) et `Personnaliser`.
+Sur téléphone, l'en-tête porte les trois touches de toute la maison, le résumé des ouvertures, un
+menu **⋯** qui propose `Ajouter` (la fenêtre [Créer et gérer](#creer-gerer)) et `Personnaliser`, et
+le bouton **Menu**, qui ouvre la [barre latérale](../accueil.md).
 
 ![Tableau de bord sur téléphone](v3/img/tableau-de-bord-telephone){ .on-glb }
 
-Les onglets peuvent être remplacés par les deux blocs l'un sous l'autre, et les deux blocs placés
-côte à côte sur ordinateur : voir [Personnaliser le tableau de bord](personnaliser.md#affichage).
+L'ordre des blocs, ceux qui s'affichent, leur disposition sur ordinateur (empilés, côte à côte,
+en trois colonnes…) et sur mobile (onglets ou empilés) se règlent dans
+[Personnaliser le tableau de bord](personnaliser.md#disposition).
 
 ## La maison et les pièces { #pieces }
 
@@ -84,26 +86,21 @@ affiche *Plus de place* et ne crée plus rien.
 ## Les scènes { #scenes }
 
 Une [scène](../habitation/scenes.md) apparaît au tableau de bord si elle a au moins un équipement
-et que son option **Afficher sur le tableau de bord** est à `Oui`. Les scènes y sont rangées de A
-à Z, quel que soit l'ordre des cartes.
+et que son option **Afficher sur le tableau de bord** est à `Oui`. Elles suivent l'ordre réglé dans
+[Personnaliser](personnaliser.md#ordre), ou l'ordre alphabétique si le tri y est sur **A → Z**.
 
-| Écran | Où | Ce qu'on touche |
-|---|---|---|
-| **Ordinateur** (plus de 1000 px) | un bloc **Scènes**, avec leur nombre, dans la colonne de gauche au-dessus des pièces, ou en tête de la colonne des groupes (réglage **Scènes sur grand écran** de [Personnaliser](personnaliser.md#affichage)) | une pastille par scène, à son nom |
-| **Tablette et téléphone** | un onglet **Scènes**, après **Groupes** et **Équipements**, avec leur nombre | une carte par scène : son nom, sa pièce et *n équipement(s)*, et `Appliquer` |
+Elles prennent deux formes :
+
+| Forme | Où | Toucher | Lancer |
+|---|---|---|---|
+| ![Pastille de scène](v3/img/tableau-de-bord-scene-pastille){ .on-glb width="110" }<br>**Pastille** : le nom et un bouton lecture | dans la marge de gauche sur ordinateur, au-dessus des pièces (réglage **Scènes dans la marge**) ; partout ailleurs si les scènes sont en **cartes compactes** | lance la scène ; un **appui long** ouvre sa fenêtre | d'un toucher |
+| ![Carte de scène](v3/img/tableau-de-bord-scene-carte){ .on-glb width="260" }<br>**Carte** : le nom, *n équipement(s)* et un grand bouton lecture | dans le bloc ou l'onglet **Scènes** | ouvre la [fenêtre de la scène](fiche-de-commande.md#scene) | par le bouton lecture seulement |
 
 ![Onglet Scènes du tableau de bord sur téléphone](v3/img/tableau-de-bord-scenes-telephone){ .on-glb width="390" }
 
-Sans groupe, le bloc reste au-dessus des pièces. Avec l'affichage **Empilées** sur écran étroit,
-les cartes de scènes viennent sous les deux autres blocs.
-
-Sous les cartes, *n scène(s) hors du tableau de bord* rappelle les scènes masquées, et
-`Toutes les scènes` ouvre la page [Scènes](../habitation/scenes.md).
-
-Toucher une scène la lance. Si son option **Demander confirmation** est à `Oui`, le tableau de
-bord demande d'abord **Appliquer « nom » ?**, avec sa pièce et son nombre d'équipements, et
-`Appliquer la scène`. Pendant l'envoi, la pastille ou la carte se remplit au fil des commandes ;
-la carte les compte (*2/4*) puis affiche *Envoyée*, la pastille finit sur une coche (voir
+Si l'option **Demander confirmation** de la scène est à `Oui`, le lancement demande d'abord
+**Appliquer « nom » ?**, avec sa pièce et son nombre d'équipements, et `Appliquer la scène`.
+Pendant l'envoi, le bouton se remplit au fil des commandes puis finit sur une coche (voir
 [Le lancement](../habitation/scenes.md#lancer)).
 
 ## Les cartes d'équipement { #cartes-equipement }
@@ -121,13 +118,20 @@ Les touches dépendent du type d'équipement :
 
 | Carte | Touches |
 |---|---|
-| ![Carte d'un volet roulant](v3/img/tableau-de-bord-carte-volet){ .on-glb width="200" } | **Volet, store, rideau** : monter, **my**, descendre. Pendant un mouvement, **my** devient un carré qui arrête l'équipement. |
+| ![Carte d'un volet](v3/img/tableau-de-bord-carte-volet){ .on-glb width="200" } | **Volet** : monter, **my**, descendre. Pendant un mouvement, **my** devient un carré qui arrête l'équipement. |
+| ![Carte d'un store enrouleur](v3/img/tableau-de-bord-carte-enrouleur){ .on-glb width="200" } | **Store enrouleur** : les mêmes touches. |
+| ![Carte d'un rideau](v3/img/tableau-de-bord-carte-rideau){ .on-glb width="200" } | **Rideau** (gauche, centre ou droit) : les mêmes touches. |
 | ![Carte d'un store vénitien](v3/img/tableau-de-bord-carte-venitien){ .on-glb width="200" } | **Store vénitien** : les mêmes, plus le bouton **⇅** sur le dessin, qui fait passer la carte en mode inclinaison (les flèches orientent alors les lames). Sans ce mode, un appui de deux secondes sur une flèche oriente aussi les lames. |
 | ![Carte d'un store banne](v3/img/tableau-de-bord-carte-banne){ .on-glb width="200" } | **Store banne** : replier, **my**, déployer. |
 | ![Carte d'un portail](v3/img/tableau-de-bord-carte-portail){ .on-glb width="200" } | **Portail** : ouvrir, **my** (qui l'arrête en mouvement), fermer. |
-| ![Carte d'une porte de garage à un bouton](v3/img/tableau-de-bord-carte-garage){ .on-glb width="200" } | **Équipement à un bouton** (porte de garage, portail 1 bouton, interrupteur 1 bouton) : une seule touche, **Actionner**, qui enchaîne les mouvements. |
+| ![Carte d'une porte de garage à un bouton](v3/img/tableau-de-bord-carte-garage){ .on-glb width="200" } | **Équipement à un bouton** (porte de garage, portail 1 bouton) : une seule touche, **Actionner**, qui enchaîne les mouvements. |
+| ![Carte d'un interrupteur](v3/img/tableau-de-bord-carte-interrupteur){ .on-glb width="200" } | **Interrupteur 1 bouton** : une seule touche, **Actionner**. Un **interrupteur à deux boutons** a deux touches, **Marche** et **Arrêt**. |
 
-Un **interrupteur à deux boutons** a deux touches, **Marche** et **Arrêt**.
+Une carte **compacte** (réglage **Cartes compactes** de [Personnaliser](personnaliser.md#affichage))
+garde les touches, mais réduit le dessin à une vignette à côté du nom, l'état et une barre de
+position.
+
+![Carte compacte d'un volet](v3/img/tableau-de-bord-carte-volet-compact){ .on-glb width="200" }
 
 Quand l'équipement a un **capteur soleil**, un bouton soleil s'ajoute sur le dessin : il active ou
 coupe le mode soleil. Les icônes soleil et vent de la pastille signalent ce que le capteur détecte.
@@ -140,15 +144,18 @@ coupe le mode soleil. Les icônes soleil et vent de la pastille signalent ce que
 
 ## Les cartes de groupe { #cartes-groupe }
 
-![Carte d'un groupe](v3/img/tableau-de-bord-carte-groupe){ .on-glb }
+![Carte d'un groupe](v3/img/tableau-de-bord-carte-groupe){ .on-glb width="380" }
 
 Une carte de groupe montre le **nom**, le **résumé** de ses membres (*5/5 ouvert(s)*), les dessins
 de ses quatre premiers membres (puis *+1*, *+8*… s'il y en a d'autres) et trois touches : monter,
 **my**, descendre. Toucher la carte ouvre la [fenêtre de commande](fiche-de-commande.md#groupe) du
 groupe, avec la liste de ses membres.
 
-Avec les **cartes compactes** (voir [Personnaliser](personnaliser.md#affichage)), les dessins sont
-remplacés par une barre à un segment par membre.
+Avec les **cartes compactes** (voir [Personnaliser](personnaliser.md#affichage)), la carte tient sur
+une ligne : les touches passent à côté du nom, et les dessins sont remplacés par une barre à un
+segment par membre.
+
+![Carte compacte d'un groupe](v3/img/tableau-de-bord-carte-groupe-compact){ .on-glb width="380" }
 
 ## Les rangements { #rangements }
 
@@ -171,10 +178,11 @@ L'ordre des cartes se règle dans [Personnaliser](personnaliser.md#ordre).
 ## Cartes masquées { #masquees }
 
 Une carte se retire du tableau de bord par l'option **Afficher sur le tableau de bord** de la
-[fiche de l'équipement](../habitation/equipements/fiche-equipement.md#general) ou
-[du groupe](../habitation/groupes/fiche-du-groupe.md#general). Elle reste pilotable par les
-plannings et la domotique. Un bouton *n masqué(s)* sous la colonne ouvre
-[Personnaliser](personnaliser.md#ordre), qui les liste.
+[fiche de l'équipement](../habitation/equipements/fiche-equipement.md#general),
+[du groupe](../habitation/groupes/fiche-du-groupe.md#general) ou
+[de la scène](../habitation/scenes.md#fiche). Elle reste pilotable par les plannings et la
+domotique. Le tableau de bord ne signale pas les cartes masquées : l'onglet
+[Ordre](personnaliser.md#ordre) de Personnaliser les marque d'un œil barré.
 
 Si toutes les cartes d'une sélection sont masquées, le tableau de bord le dit (*Toutes les cartes
 sont masquées du tableau de bord.*) et propose `Personnaliser`.

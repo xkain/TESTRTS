@@ -153,7 +153,6 @@
     "CARD_DISPLAY": "Görünüm",
     "NO_DEVICE": "Şu anda bu odaya atanmış cihaz yok. Ayarlar menüsünden cihaz ekleyebilir ya da taşıyabilirsiniz",
     "DASH_ALL_HIDDEN": "Tüm kartlar panoda gizli.",
-    "SCENE_DASH_HIDDEN": "Pano dışındaki sahne: {n}",
     "DASH_SCENE_HOLD": "uzun basın: ayrıntılar",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
@@ -242,7 +241,6 @@
     "CARD_SENSORS": "Sensörler",
     "CARD_CALM": "Sakin",
     "CARD_INFO": "Bilgiler",
-    "CARD_HIDDEN_SHOW": "Gizli: {n}",
     "CARD_CONFIRM_SEND": "“{name}” için komut gönderilsin mi?",
     "CARD_SCENE_TARGET": "Sahne konumu ve şimdi",
     "CARD_SCENE_NOW": "Şimdi: {state}",

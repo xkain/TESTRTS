@@ -153,7 +153,6 @@
     "CARD_DISPLAY": "Display",
     "NO_DEVICE": "No devices are currently assigned to this room. You can add or move devices in the settings menu.",
     "DASH_ALL_HIDDEN": "All cards are hidden from the dashboard.",
-    "SCENE_DASH_HIDDEN": "{n} scene(s) not on the dashboard",
     "DASH_SCENE_HOLD": "long press: details",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
@@ -242,7 +241,6 @@
     "CARD_SENSORS": "Sensors",
     "CARD_CALM": "Calm",
     "CARD_INFO": "Information",
-    "CARD_HIDDEN_SHOW": "{n} hidden",
     "CARD_CONFIRM_SEND": "Send the command to {name}?",
     "CARD_SCENE_TARGET": "Scene position, and now",
     "CARD_SCENE_NOW": "Now: {state}",

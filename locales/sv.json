@@ -153,7 +153,6 @@
     "CARD_DISPLAY": "Visning",
     "NO_DEVICE": "Inga enheter är för närvarande tilldelade det här rummet. Du kan lägga till eller flytta enheter i inställningsmenyn.",
     "DASH_ALL_HIDDEN": "Alla kort är dolda i översikten.",
-    "SCENE_DASH_HIDDEN": "Scener utanför översikten: {n}",
     "DASH_SCENE_HOLD": "långt tryck: detaljer",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
@@ -242,7 +241,6 @@
     "CARD_SENSORS": "Sensorer",
     "CARD_CALM": "Lugnt",
     "CARD_INFO": "Information",
-    "CARD_HIDDEN_SHOW": "Dolda: {n}",
     "CARD_CONFIRM_SEND": "Skicka kommandot till ”{name}”?",
     "CARD_SCENE_TARGET": "Scenens position och nu",
     "CARD_SCENE_NOW": "Nu: {state}",

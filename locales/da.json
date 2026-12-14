@@ -153,7 +153,6 @@
     "CARD_DISPLAY": "Visning",
     "NO_DEVICE": "Der er i øjeblikket ingen enheder tildelt dette rum. Du kan tilføje eller flytte enheder i indstillingsmenuen",
     "DASH_ALL_HIDDEN": "Alle kort er skjult på kontrolpanelet.",
-    "SCENE_DASH_HIDDEN": "Scener uden for kontrolpanelet: {n}",
     "DASH_SCENE_HOLD": "langt tryk: detaljer",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
@@ -242,7 +241,6 @@
     "CARD_SENSORS": "Sensorer",
     "CARD_CALM": "Roligt",
     "CARD_INFO": "Information",
-    "CARD_HIDDEN_SHOW": "Skjulte: {n}",
     "CARD_CONFIRM_SEND": "Send kommandoen til {name}?",
     "CARD_SCENE_TARGET": "Scenens position og nu",
     "CARD_SCENE_NOW": "Nu: {state}",

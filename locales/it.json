@@ -153,7 +153,6 @@
     "CARD_DISPLAY": "Visualizzazione",
     "NO_DEVICE": "Nessun dispositivo è attualmente assegnato a questa stanza. Puoi aggiungere o spostare dispositivi nel menu delle impostazioni",
     "DASH_ALL_HIDDEN": "Tutte le schede sono nascoste dalla dashboard.",
-    "SCENE_DASH_HIDDEN": "{n} scena/e fuori dalla dashboard",
     "DASH_SCENE_HOLD": "pressione prolungata: dettagli",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
@@ -242,7 +241,6 @@
     "CARD_SENSORS": "Sensori",
     "CARD_CALM": "Calmo",
     "CARD_INFO": "Informazioni",
-    "CARD_HIDDEN_SHOW": "{n} nascosto/i",
     "CARD_CONFIRM_SEND": "Inviare il comando a {name}?",
     "CARD_SCENE_TARGET": "Posizione della scena e ora",
     "CARD_SCENE_NOW": "Ora: {state}",

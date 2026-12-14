@@ -4758,13 +4758,6 @@ class Somfy {
     applyDashHidden() {
         document.querySelectorAll('#divShadeControls .somfyShadeCtl').forEach(c => c.classList.toggle('card-hidden', this.dashHidden('shade', parseInt(c.dataset.shadeid, 10))));
         document.querySelectorAll('#divGroupControls .somfyGroupCtl').forEach(c => c.classList.toggle('card-hidden', this.dashHidden('group', parseInt(c.dataset.groupid, 10))));
-        [['shade', '#divShadeControls .somfyShadeCtl.card-hidden'], ['group', '#divGroupControls .somfyGroupCtl.card-hidden']].forEach(([col, sel]) => {
-            const n = document.querySelectorAll(sel).length;
-            const btn = document.querySelector(`.column-hidden-toggle[data-col="${col}"]`);
-            if (!btn) return;
-            btn.hidden = n === 0;
-            btn.querySelector('span').textContent = tr('CARD_HIDDEN_SHOW').replace('{n}', n);
-        });
         this.checkEmptyState();
         this.queueColumnSummary();
     }

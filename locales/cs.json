@@ -153,7 +153,6 @@
     "CARD_DISPLAY": "Zobrazení",
     "NO_DEVICE": "K této místnosti není momentálně přiřazeno žádné zařízení. Zařízení můžete přidat nebo přesunout v nabídce nastavení",
     "DASH_ALL_HIDDEN": "Všechny karty jsou na přehledu skryté.",
-    "SCENE_DASH_HIDDEN": "Scény mimo přehled: {n}",
     "DASH_SCENE_HOLD": "dlouhý stisk: podrobnosti",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
@@ -242,7 +241,6 @@
     "CARD_SENSORS": "Čidla",
     "CARD_CALM": "Klid",
     "CARD_INFO": "Informace",
-    "CARD_HIDDEN_SHOW": "Skryté: {n}",
     "CARD_CONFIRM_SEND": "Odeslat povel: {name}?",
     "CARD_SCENE_TARGET": "Poloha scény a teď",
     "CARD_SCENE_NOW": "Teď: {state}",

@@ -153,7 +153,6 @@
     "CARD_DISPLAY": "Affichage",
     "NO_DEVICE": "Aucun appareil n'est actuellement assigné à cette pièce. Vous pouvez ajouter ou déplacer des appareils dans le menu des réglages",
     "DASH_ALL_HIDDEN": "Toutes les cartes sont masquées du tableau de bord.",
-    "SCENE_DASH_HIDDEN": "{n} scène(s) hors du tableau de bord",
     "DASH_SCENE_HOLD": "appui long : détails",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
@@ -242,7 +241,6 @@
     "CARD_SENSORS": "Capteurs",
     "CARD_CALM": "Calme",
     "CARD_INFO": "Informations",
-    "CARD_HIDDEN_SHOW": "{n} masqué(s)",
     "CARD_CONFIRM_SEND": "Envoyer la commande à {name} ?",
     "CARD_SCENE_TARGET": "Position de la scène, et maintenant",
     "CARD_SCENE_NOW": "Maintenant : {state}",

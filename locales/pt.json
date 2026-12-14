@@ -153,7 +153,6 @@
     "CARD_DISPLAY": "Apresentação",
     "NO_DEVICE": "Nenhum equipamento está atualmente atribuído a esta divisão. Pode adicionar ou mover equipamentos no menu de definições",
     "DASH_ALL_HIDDEN": "Todos os cartões estão ocultos do painel.",
-    "SCENE_DASH_HIDDEN": "{n} cena(s) fora do painel",
     "DASH_SCENE_HOLD": "toque longo: detalhes",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
@@ -242,7 +241,6 @@
     "CARD_SENSORS": "Sensores",
     "CARD_CALM": "Calmo",
     "CARD_INFO": "Informações",
-    "CARD_HIDDEN_SHOW": "{n} oculto(s)",
     "CARD_CONFIRM_SEND": "Enviar o comando para {name}?",
     "CARD_SCENE_TARGET": "Posição da cena e agora",
     "CARD_SCENE_NOW": "Agora: {state}",

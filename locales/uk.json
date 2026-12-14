@@ -153,7 +153,6 @@
     "CARD_DISPLAY": "Відображення",
     "NO_DEVICE": "Наразі до цієї кімнати не призначено жодного пристрою. Додати або перемістити пристрої можна в меню налаштувань",
     "DASH_ALL_HIDDEN": "Усі картки приховано з панелі приладів.",
-    "SCENE_DASH_HIDDEN": "Сцени поза панеллю приладів: {n}",
     "DASH_SCENE_HOLD": "довге натискання: подробиці",
 
 "INDEX_MODAL_DASH_ORDER": "MODAL DASH ORDER",
@@ -242,7 +241,6 @@
     "CARD_SENSORS": "Датчики",
     "CARD_CALM": "Спокійно",
     "CARD_INFO": "Інформація",
-    "CARD_HIDDEN_SHOW": "Приховано: {n}",
     "CARD_CONFIRM_SEND": "{name}: надіслати команду?",
     "CARD_SCENE_TARGET": "Положення сцени і зараз",
     "CARD_SCENE_NOW": "Зараз: {state}",
