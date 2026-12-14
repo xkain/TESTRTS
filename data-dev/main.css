@@ -6795,7 +6795,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .hab-node-text b { font-size: var(--fs-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hab-node-text small { font-size: var(--fs-2); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hab-node-go { flex: none; width: 16px; height: 16px; color: var(--text-3); fill: currentColor; }
-.hab-pick-box { display: grid; place-items: center; flex: none; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid var(--sunken); border-radius: 7px; color: transparent; }
+.hab-pick-box { display: grid; place-items: center; flex: none; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid var(--control-border); border-radius: 7px; color: transparent; }
 .hab-pick-box svg { width: 14px; height: 14px; fill: currentColor; }
 .hab-node.is-pick.on { border-color: var(--on-fill); background: color-mix(in srgb, var(--on-fill) 7%, var(--panel)); }
 .hab-node.is-pick.on .hab-pick-box { border-color: var(--on-fill); background: var(--on-fill); color: var(--on-fill-text); }
