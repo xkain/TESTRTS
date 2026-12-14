@@ -4475,6 +4475,7 @@ class Somfy {
         const prev = ov.querySelector('.card-sheet-body');
         const top = prev ? prev.scrollTop : 0;
         const room = isScene ? this._sceneWhere(item) : (_rooms.find(r => r.roomId === item.roomId) || { name: '' }).name;
+        const keyFocus = ov.contains(document.activeElement) && document.activeElement.classList.contains('cover-draw');
         const nav = tabs.length > 1 ? `<nav class="gen-tabs vr-tabs" role="tablist">${tabs.map((t, i) => `<button type="button" class="gen-tab${i === cs.tab ? ' selected' : ''}" role="tab" aria-selected="${i === cs.tab}" onclick="somfy.cardSheetTab(${i});"><svg><use href="#${t.icon}"></use></svg><span>${tr(t.label)}</span></button>`).join('')}</nav>` : '';
         ov.innerHTML = `<aside class="side-panel card-sheet" role="dialog" aria-modal="true" ${isShade ? `data-shadeid="${item.shadeId}" data-tilt="${item.tiltType || 0}" data-direction="${item.direction || 0}"` : isScene ? `data-sceneid="${item.id}"` : `data-groupid="${item.groupId}"`}>
         ${panelHead({ media: isShade ? false : `<svg><use href="#svg-${isScene ? 'scene' : 'group'}"></use></svg>`, obj: isShade ? 'equipement' : isScene ? 'scene' : 'groupe', title: escHtml(item.name), desc: room ? escHtml(room) : '', close: true })}
@@ -4482,6 +4483,7 @@ class Somfy {
         </aside>`;
         ov.querySelector('.card-sheet-body').scrollTop = top;
         if (tab.bind) tab.bind(ov.querySelector('.card-sheet-pane'));
+        if (keyFocus) ov.querySelector('.cover-draw')?.focus({ preventScroll: true });
         genTabsSync(ov.querySelector('.vr-tabs'));
         this.fitCardSheetHeight(ov);
         if (!this._cardAgoTimer && ov.querySelector('.card-ago')) this._cardAgoTimer = setInterval(() => this.tickCardAgo(), 1000);

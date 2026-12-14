@@ -528,6 +528,7 @@ const coverCtl = {
         let dragged = false;
         try { el.setPointerCapture(ev.pointerId); } catch (e) { }
         ev.preventDefault();
+        if (el.tabIndex >= 0) el.focus({ preventScroll: true });
         const move = m => {
             if (!dragged && Math.hypot(m.clientX - x0, m.clientY - y0) < 6) return;
             if (!dragged && meet) side = m.clientX < x0 ? 'L' : 'R';
