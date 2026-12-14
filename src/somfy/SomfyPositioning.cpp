@@ -664,6 +664,12 @@ void SomfyGroup::sendCommand(somfy_commands cmd, uint8_t repeat, uint8_t stepSiz
     if(this->linkedShades[i] != 0) {
       SomfyShade *shade = somfy.getShadeById(this->linkedShades[i]);
       if(shade) {
+        if(shade->proto == radio_proto::GP_Remote && (cmd == somfy_commands::Up || cmd == somfy_commands::Down || cmd == somfy_commands::My)) {
+          somfy_frame_t frame;
+          frame.cmd = shade->transformCommand(cmd);
+          frame.repeats = repeat;
+          shade->triggerGPIOs(frame);
+        }
         shade->markSent(cmd);
         shade->processInternalCommand(cmd, repeat);
         shade->emitCommand(cmd, "group", this->getRemoteAddress());
