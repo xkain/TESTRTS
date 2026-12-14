@@ -6,7 +6,7 @@ quand aucune télécommande n'est sous la main : appairer un moteur neuf, régle
 lui ajouter une télécommande. Elle prend l'allure de la télécommande de votre choix.
 
 Elle s'ouvre par `Télécommande` dans la fiche d'une carte du [tableau de bord](index.md), ou par le
-bouton **Télécommande** (l'icône de télécommande) du bandeau d'une [fiche d'équipement](../habitation/equipements/fiche-equipement.md)
+bouton **Télécommande** (l'icône de télécommande) du bandeau d'une [fiche d'équipement](../habitation/equipements/modifier.md)
 ou de [groupe](../habitation/groupes/fiche-du-groupe.md).
 
 ![Télécommande virtuelle d'un store vénitien : Situo 1 Variation RTS et rangée Inclinaison](v3/img/telecommande-virtuelle-panneau){ .on-glb }
@@ -32,7 +32,7 @@ Selon le modèle, la télécommande porte aussi :
 
 | Élément | Effet |
 |---|---|
-| **Interrupteur soleil** | active ou coupe l'indicateur soleil, et montre son état réel. Présent seulement si l'équipement a un **Capteur solaire** (onglet [Réglages](../habitation/equipements/fiche-equipement.md#comportement) de sa fiche) |
+| **Interrupteur soleil** | active ou coupe l'indicateur soleil, et montre son état réel. Présent seulement si l'équipement a un **Capteur solaire** (onglet [Réglages](../habitation/equipements/modifier.md#comportement) de sa fiche) |
 | **Molette** | chaque cran envoie un mouvement par pas, du **Nombre de pas** réglé dans l'onglet [Avancé](#avance). Elle se tourne à la roulette de la souris, en la faisant glisser, en touchant sa moitié haute ou basse, ou aux flèches du clavier. Seulement en 80 bits |
 
 Tant qu'aucun modèle n'est choisi, la cible reçoit une télécommande par défaut :
@@ -54,9 +54,9 @@ Chaque équipement et chaque groupe peut prendre l'allure de sa vraie télécomm
 
 | Où | Comment |
 |---|---|
-| [Mise en service d'un équipement](../habitation/equipements/mise-en-service.md) | une fois sa télécommande reconnue : *À quoi ressemble-t-elle ?* propose trois modèles, puis `Autres modèles` |
+| [Créer un équipement](../habitation/equipements/creer.md) | une fois sa télécommande reconnue : *À quoi ressemble-t-elle ?* propose trois modèles, puis `Autres modèles` |
 | [Créer un groupe](../habitation/groupes/creer-un-groupe.md) | tuile **Télécommande virtuelle du groupe**, à la dernière étape |
-| [Fiche d'un équipement](../habitation/equipements/fiche-equipement.md) | onglet **Réglages**, tuile **Télécommande virtuelle**, `Changer` |
+| [Fiche d'un équipement](../habitation/equipements/modifier.md) | onglet **Réglages**, tuile **Télécommande virtuelle**, `Changer` |
 | [Fiche d'un groupe](../habitation/groupes/fiche-du-groupe.md#general) | onglet **Général**, ligne **Télécommande virtuelle**, sous la pièce |
 | Télécommande virtuelle | onglet **Avancé**, section **Modèle de télécommande**, `Changer de télécommande` |
 
@@ -137,18 +137,18 @@ pas** de la fiche, qui sert au suivi de la position.
 ## Exemple : un moteur sans télécommande
 
 1. Remettez le moteur à zéro, selon la notice du fabricant.
-2. Créez l'équipement avec l'[assistant](../habitation/equipements/mise-en-service.md), en répondant
+2. Créez l'équipement avec l'[assistant](../habitation/equipements/creer.md), en répondant
    `Non, je n'en ai pas` à la question de la télécommande, puis `Finir plus tard`.
 3. Ouvrez sa fiche, puis `Télécommande`.
 4. Suivez la notice du moteur avec la télécommande et les appuis simultanés de l'onglet **Avancé** :
    appairage, sens, fins de course, comme avec une Telis ou une Situo.
-5. Revenez à la [mise en service](../habitation/equipements/mise-en-service.md#reprendre) pour les
+5. Revenez à la [mise en service](../habitation/equipements/creer.md#reprendre) pour les
    temps de course et les options.
 
 ## Pages liées
 
 * [Tableau de bord](index.md)
-* [La fiche d'un équipement](../habitation/equipements/fiche-equipement.md)
+* [Modifier un équipement](../habitation/equipements/modifier.md)
 * [Appairage et sens de rotation](../habitation/equipements/appairage.md)
 * [La fiche d'un groupe](../habitation/groupes/fiche-du-groupe.md)
 * [Dessiner une télécommande virtuelle](../contribuer/telecommande-virtuelle.md)

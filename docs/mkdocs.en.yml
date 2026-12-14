@@ -167,11 +167,12 @@ nav:
           - Rooms: v3/habitation/pieces.md
           - Devices:
               - v3/habitation/equipements/index.md
-              - Setting up a device: v3/habitation/equipements/mise-en-service.md
-              - Pairing and direction: v3/habitation/equipements/appairage.md
-              - Travel times and slats: v3/habitation/equipements/calibration.md
-              - A device's sheet: v3/habitation/equipements/fiche-equipement.md
-              - Linked remotes: v3/habitation/equipements/liaison-telecommande.md
+              - Creating a device: v3/habitation/equipements/creer.md
+              - Editing a device: v3/habitation/equipements/modifier.md
+              - Commissioning steps:
+                  - Pairing and direction: v3/habitation/equipements/appairage.md
+                  - Travel times and slats: v3/habitation/equipements/calibration.md
+                  - Options and favourite position: v3/habitation/equipements/options.md
           - Groups:
               - v3/habitation/groupes/index.md
               - Creating a group: v3/habitation/groupes/creer-un-groupe.md

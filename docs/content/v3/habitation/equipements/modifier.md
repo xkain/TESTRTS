@@ -1,6 +1,7 @@
-# La fiche d'un équipement
+# Modifier un équipement
 
-Un clic sur un équipement, dans la page [Habitation](../index.md), ouvre sa fiche. On y
+Un clic sur un équipement, dans la [liste des équipements](index.md#liste) ou la page
+[Habitation](../index.md), ouvre sa fiche. On y
 commande l'équipement, on change ses réglages, on gère ses télécommandes et ses plannings, et on
 refait une étape de sa mise en service. Elle se lit en un bandeau et quatre onglets : **Général**,
 **Télécommandes liées**, **Réglages** et **Plannings**.
@@ -70,7 +71,7 @@ passent pas par cette barre : chaque action y est enregistrée à sa confirmatio
 | **Activité** | **Dernière commande envoyée** et **Télécommande entendue** (*il y a 12 secondes · Monter*, *à l'instant · -63 dBm*, ou *aucune depuis le démarrage*), **Appairage** (*Appairé* ou *Non appairé*) et le **Numéro interne** de l'équipement |
 
 Le **Type d'inclinaison** propose `Aucun`, `Moteur inclinaison`, `Intégré`, `Inclinaison seule` et
-`Inclinaison Euro` : voir [Mise en service](mise-en-service.md#type) pour ce que chacun veut dire.
+`Inclinaison Euro` : voir [Mise en service](creer.md#type) pour ce que chacun veut dire.
 
 **Afficher sur le tableau de bord** à `Non` retire la carte de l'équipement du
 [tableau de bord](../../tableau-de-bord/index.md) : *la carte n'apparaît plus sur le tableau de
@@ -89,14 +90,51 @@ des plannings, de MQTT, des groupes et des répétitions, et repart de zéro à 
 
 ![Fiche d'un équipement, onglet Télécommandes liées](v3/img/equipements-fiche-remotes){ .on-glb }
 
-*Une télécommande liée continue de piloter l'équipement ; ESPSomfy-RTS l'écoute pour garder l'état
-affiché à jour.* Suivent le nombre de places prises (*n/15*), puis, dès qu'une télécommande est
-liée, le rappel du [répéteur](../../appareil/radio/index.md#repeater) : *Le moteur entend mal une
-télécommande ? ESPSomfy-RTS peut la répéter. n/7 places utilisées.* et `Voir tous les
-répéteurs`.
+Un moteur RTS ne dit jamais où il est. Quand vous utilisez sa télécommande d'origine, ESPSomfy-RTS
+ne le sait que s'il **écoute** cette télécommande : sinon, la position affichée devient fausse au
+premier appui. Lier une télécommande à un équipement, c'est lui demander de suivre ses appuis.
+
+L'onglet le rappelle en tête : *Une télécommande liée continue de piloter l'équipement ;
+ESPSomfy-RTS l'écoute pour garder l'état affiché à jour.* Suivent le nombre de places prises
+(*n/15*), puis, dès qu'une télécommande est liée, le rappel du
+[répéteur](../../appareil/radio/index.md#repeater) : *Le moteur entend mal une télécommande ?
+ESPSomfy-RTS peut la répéter. n/7 places utilisées.* et `Voir tous les répéteurs`.
 
 La liste commence par la tuile `Lier Télécommande` (*Appuyez ensuite sur une de ses touches*),
-grisée quand les 15 places sont prises. Suit une tuile par télécommande :
+grisée quand les 15 places sont prises. Suit une tuile par télécommande. Une télécommande se lie
+aussi dès la création, quand l'assistant l'a entendue : voir
+[Créer un équipement](creer.md#telecommande).
+
+### Lier une télécommande { #lier }
+
+![Fenêtre Lier Télécommande](v3/img/equipements-tache-lier){ .on-glb }
+
+1. Cliquez sur la tuile `Lier Télécommande`. La fenêtre s'ouvre déjà **en écoute** : *Recherche en
+   cours… Appuyez sur un bouton de la télécommande à lier.* Si l'équipement a déjà des
+   télécommandes liées, `Annuler` arrête l'écoute et affiche leur liste.
+2. Appuyez sur une touche de la télécommande, près de l'appareil (**Monter** est la plus simple).
+3. Dès que le signal est entendu, la télécommande est liée et l'écoute s'arrête : *Télécommande
+   liée avec succès (signal : -63 dBm)*, avec son protocole, sa longueur de trame, son adresse et
+   son signal.
+
+| Résultat | Message |
+|---|---|
+| Rien entendu en 30 secondes | **Aucune télécommande entendue** — *Vérifiez sa pile ou rapprochez-vous de l'appareil, puis réessayez.* `Réessayer` |
+| Déjà liée à cet équipement | *Cette télécommande est déjà liée à cet équipement.* |
+| Liée aussi à un autre équipement | *Elle pilote aussi « nom » : une télécommande peut piloter plusieurs équipements.* La liaison se fait quand même |
+| 15 places prises | *Toutes les places de télécommande de cet équipement sont prises. Déliez-en une pour en ajouter une autre.* |
+
+Sous le résultat, la fenêtre liste les télécommandes déjà liées (*Télécommandes liées · n/15*), avec
+leur nom et leur signal. `Lier une autre télécommande` relance l'écoute ; `Fermer` revient à la
+fiche.
+
+!!! important "Une télécommande qui commande plusieurs équipements"
+
+    Une télécommande à plusieurs canaux, ou un canal qui commande plusieurs équipements à la fois,
+    doit être liée à **chacun** de ces équipements dans l'interface. Sinon, seuls ceux qui
+    l'écoutent suivent ses appuis.
+
+### La tuile d'une télécommande { #tuile }
 
 | Zone | Contenu |
 |---|---|
@@ -106,10 +144,28 @@ grisée quand les 15 places sont prises. Suit une tuile par télécommande :
 | **Répéter** | `Oui` / `Non` : *Relayée par l'appareil*, ou *Si le moteur l'entend mal*. Appliqué tout de suite ; grisé quand les 7 places du répéteur sont prises |
 | **Pied** | **Signal**, le niveau du dernier appui entendu en dBm, et **CODE**, son dernier code tournant reçu |
 
-Délier demande **Dissocier cette télécommande ?** — *« nom » ne suivra plus ses appuis. Le moteur,
-lui, continue de lui obéir.*
+* **Répéter** demande à l'appareil de relayer cette télécommande, pour un moteur qui l'entend mal.
+  Les places du répéteur (7) sont communes à tout l'appareil : voir
+  [Répéteur](../../appareil/radio/index.md#repeater).
+* Le **signal** est celui du dernier appui entendu. L'appareil ne le garde pas après un
+  redémarrage : le navigateur affiche alors la dernière valeur qu'il a vue.
+* La ligne **Télécommande entendue** de l'onglet [Général](#general) dit quand une télécommande
+  liée a été entendue pour la dernière fois.
 
-Pour aller plus loin : [Télécommandes liées](liaison-telecommande.md).
+### Délier une télécommande { #delier }
+
+`Délier de l'équipement`, dans le menu ⋮ d'une tuile, demande **Dissocier cette télécommande ?** —
+*« nom » ne suivra plus ses appuis. Le moteur, lui, continue de lui obéir.*
+
+### Les capteurs soleil et vent { #capteurs }
+
+Un capteur Somfy (soleil, vent) commande le moteur par radio, comme une télécommande. Pour que la
+position affichée suive ce qu'il fait faire à l'équipement (le vent souffle trop fort, le store
+remonte), liez-le de la même façon : il faut seulement le faire émettre pendant l'écoute.
+
+* Faire tourner l'anémomètre rapidement (un sèche-cheveux fait l'affaire).
+* Couvrir puis découvrir le capteur solaire.
+* Appuyer brièvement sur la touche **Prog** du capteur, s'il en a une.
 
 ## Réglages { #settings }
 
@@ -129,7 +185,7 @@ Pour aller plus loin : [Télécommandes liées](liaison-telecommande.md).
 ### Mise en service { #mise-en-service }
 
 La tuile titre **Mise en service · n/m**, avec une barre de progression. Chaque ligne est une étape
-de la [mise en service](mise-en-service.md#taches) : son numéro, ou une coche quand elle est faite,
+de la [mise en service](creer.md#taches) : son numéro, ou une coche quand elle est faite,
 son titre et ce qu'elle a réglé (*Sens normal*, *14,2 s / 13,1 s*, *My à 62 %*), ou *à faire*.
 
 Un clic sur une ligne ouvre cette seule étape dans sa fenêtre, sans repasser par tout l'assistant.
@@ -209,7 +265,7 @@ store à lames, l'**Inclinaison**, ou *Non définie*.
 | Élément | Effet |
 |---|---|
 | **Position favorite simulée** | `Oui` / `Non` : *Simule la position favorite*. ESPSomfy-RTS amène lui-même l'équipement à la position quand on demande **My**, pour un moteur qui n'en a pas |
-| `Régler la position favorite` | ouvre la question **My** de la mise en service, seule : voir [La position favorite](mise-en-service.md#position-favorite) |
+| `Régler la position favorite` | ouvre la question **My** de la mise en service, seule : voir [La position favorite](options.md#position-favorite) |
 
 ### Communication { #communication }
 
@@ -262,15 +318,15 @@ ouverte derrière, avec ses modifications en cours (voir [Plannings](../planning
     L'adresse de la fiche d'un nouvel équipement reste joignable directement : la fiche s'ouvre
     alors sous le titre **Créer un équipement** (*Enregistrer les paramètres de base pour créer
     votre équipement*), sur une seule page : **Identité** et **Communication**, sans commandes ni
-    onglets. Le chemin normal reste l'[assistant](mise-en-service.md).
+    onglets. Le chemin normal reste l'[assistant](creer.md).
 
 ## Pages liées
 
 * [Équipements](index.md)
-* [Mise en service d'un équipement](mise-en-service.md)
+* [Créer un équipement](creer.md)
 * [Appairage et sens de rotation](appairage.md)
 * [Temps de course et lames](calibration.md)
-* [Télécommandes liées](liaison-telecommande.md)
+* [Options et position favorite](options.md)
 * [Télécommande virtuelle](../../tableau-de-bord/telecommande-virtuelle.md)
 * [Pièces](../pieces.md)
 * [Plannings](../plannings.md)

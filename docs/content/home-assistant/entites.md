@@ -222,7 +222,7 @@ télécommande.
 * Tant qu'aucune trame n'a été reçue de cette télécommande depuis le démarrage de l'appareil, le
     capteur vaut **Inconnu**.
 * Le numéro est la place de la télécommande dans la liste des
-    [télécommandes liées](../v3/habitation/equipements/liaison-telecommande.md), comme dans
+    [télécommandes liées](../v3/habitation/equipements/modifier.md#remotes), comme dans
     l'interface de l'appareil. Il peut changer quand une télécommande est déliée.
 * Les capteurs sont créés au démarrage de l'intégration, d'après la liste des télécommandes liées
     à ce moment-là.

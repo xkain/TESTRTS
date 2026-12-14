@@ -67,7 +67,7 @@ Le choix de la coque ne propose que celles qui conviennent à l'équipement ou a
 | Clé | Contenu |
 |---|---|
 | `bits` | longueur des trames : `[56]`, `[80]` ou `[56, 80]` |
-| `types` | numéros des [types d'équipements](../habitation/equipements/index.md#types) admis, de 0 à 16 (tableau ci-dessous). Absent : tous |
+| `types` | numéros des [types d'équipements](../habitation/equipements/creer.md#types) admis, de 0 à 16 (tableau ci-dessous). Absent : tous |
 | `group` | `false` : la coque n'est pas proposée pour un groupe |
 
 | N° | Type | N° | Type |

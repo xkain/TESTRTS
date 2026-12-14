@@ -125,7 +125,7 @@ Ce que pilote l'appareil, rangé par pièce, et ce qu'il fait seul.
     ---
 
     Stores, rideaux, portes de garage, portails&nbsp;: la
-    [mise en service](habitation/equipements/mise-en-service.md) guidée, l'appairage, les temps de
+    [mise en service](habitation/equipements/creer.md) guidée, l'appairage, les temps de
     course, les télécommandes liées.
 
 -   :material-group:{ .lg .middle .rts-cat-groupe } **[Groupes](habitation/groupes/index.md)**

@@ -4,8 +4,8 @@ Pour afficher une **position juste**, ESPSomfy-RTS doit connaître la **durée d
 complète**. On la **chronomètre ensemble** : vous lancez, vous cliquez quand l'équipement arrive
 en butée.
 
-Ces mesures sont des étapes de la [mise en service](mise-en-service.md). Elles se refont une par
-une depuis l'onglet [Réglages](fiche-equipement.md#mise-en-service) de la fiche, dans une fenêtre à
+Ces mesures sont des étapes de la [mise en service](creer.md). Elles se refont une par
+une depuis l'onglet [Réglages](modifier.md#mise-en-service) de la fiche, dans une fenêtre à
 elles.
 
 !!! tip "Placez-vous bien"
@@ -50,7 +50,7 @@ enrouleur, Store banne). Sur `Oui`, leurs champs apparaissent ; ils sont décrit
 Rouverte depuis la fiche, l'étape montre les temps enregistrés, avec `Modifier les temps`, `Mesurer
 à nouveau` et, si le type s'y prête, `Réglage fin : vitesse variable`. Les mêmes temps, et le
 tassement et la mi-course une fois mesurés, se corrigent aussi directement dans la tuile
-[Temps de course](fiche-equipement.md#temps-de-course) de la fiche.
+[Temps de course](modifier.md#temps-de-course) de la fiche.
 
 ### Le tassement des lames { #le-tassement-des-lames }
 
@@ -155,7 +155,7 @@ avant la fermeture**, avec `Retester` et `Enregistrer`.
 
 ## Pages liées
 
-* [Mise en service d'un équipement](mise-en-service.md)
-* [La fiche d'un équipement](fiche-equipement.md)
-* [La position favorite](mise-en-service.md#position-favorite) : sa mesure demande les temps de
+* [Créer un équipement](creer.md)
+* [Modifier un équipement](modifier.md)
+* [La position favorite](options.md#position-favorite) : sa mesure demande les temps de
   course

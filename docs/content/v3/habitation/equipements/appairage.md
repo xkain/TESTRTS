@@ -1,9 +1,9 @@
 # Appairage et sens de rotation
 
 L'appairage **enregistre l'adresse d'ESPSomfy-RTS dans la mémoire du moteur**, comme on y ajoute
-une nouvelle télécommande. C'est la première étape de la [mise en service](mise-en-service.md) ;
+une nouvelle télécommande. C'est la première étape de la [mise en service](creer.md) ;
 elle se refait à tout moment depuis la ligne **Appairage** de l'onglet
-[Réglages](fiche-equipement.md#mise-en-service) de la fiche.
+[Réglages](modifier.md#mise-en-service) de la fiche.
 
 !!! important "Le va-et-vient est le seul retour du moteur"
 
@@ -114,7 +114,7 @@ affiche ensuite **répond**.
 
 ## Pages liées
 
-* [Mise en service d'un équipement](mise-en-service.md)
-* [La fiche d'un équipement](fiche-equipement.md)
+* [Créer un équipement](creer.md)
+* [Modifier un équipement](modifier.md)
 * [Télécommande virtuelle](../../tableau-de-bord/telecommande-virtuelle.md) : sa touche **Prog** sert aussi à appairer
 * [Groupes](../groupes/fiche-du-groupe.md#associer) : appairer un équipement à un groupe

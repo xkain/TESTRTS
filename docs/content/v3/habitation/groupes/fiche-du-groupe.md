@@ -112,7 +112,7 @@ Suit une tuile par membre :
 | **Nom** | le nom de l'équipement et son type |
 | **Pied** | *appairé* et l'ID de l'équipement |
 
-Un clic sur la tuile d'un membre ouvre la fiche de cet [équipement](../equipements/fiche-equipement.md).
+Un clic sur la tuile d'un membre ouvre la fiche de cet [équipement](../equipements/modifier.md).
 
 Les deux procédures ci-dessous s'ouvrent dans la même fenêtre que l'assistant de création, avec
 ses étapes à gauche sur ordinateur et en bandeau sur tablette et téléphone. Le menu ⋮ de la

@@ -38,7 +38,7 @@ Ces limites valent pour toute la maison, pas par pièce.
 |---|---|
 | `Tout` | l'arbre complet, par pièce |
 | **Équipements**, **Groupes**, **Pièces** | trois boutons à icône, chacun avec son nombre : une seule nature, en liste à plat de A à Z. Un second clic revient à `Tout` |
-| `Mise en service à finir` | les équipements dont une étape de [mise en service](equipements/mise-en-service.md) reste à faire, avec leur nombre. Présent seulement s'il y en a |
+| `Mise en service à finir` | les équipements dont une étape de [mise en service](equipements/creer.md) reste à faire, avec leur nombre. Présent seulement s'il y en a |
 | `Vides` | les pièces qui ne contiennent rien, avec leur nombre. Présent seulement s'il y en a, et avec `Tout` |
 | `Tout déplier` / `Tout replier` | ouvre ou ferme toutes les pièces de l'arbre |
 
@@ -60,7 +60,7 @@ pendant une recherche et avec les filtres `Mise en service à finir` et `Vides`.
 
 | Bloc | Ouvre |
 |---|---|
-| `Ajouter équipement` | l'[assistant de mise en service](equipements/mise-en-service.md) |
+| `Ajouter équipement` | l'[assistant de mise en service](equipements/creer.md) |
 | `Ajouter Groupe` | l'assistant [Créer un groupe](groupes/creer-un-groupe.md) |
 | `Ajouter Pièce` | la [fenêtre d'une pièce](pieces.md#fenetre) |
 
@@ -88,7 +88,7 @@ Dépliée, une carte liste ses groupes, puis ses équipements, dans leur ordre d
 | **Groupe** | son nom, puis *Commande :* et une pastille par équipement commandé (six au plus, puis *+n*). Un groupe vide affiche *Ne commande encore rien :* et `Choisir des équipements`, qui ouvre l'onglet [Équipements](groupes/fiche-du-groupe.md#devices) de sa fiche |
 | **Équipement** | son nom, et *Mise en service à finir* avec un point orange s'il reste une étape |
 
-Un clic sur une ligne ouvre la fiche de l'[équipement](equipements/fiche-equipement.md) ou du
+Un clic sur une ligne ouvre la fiche de l'[équipement](equipements/modifier.md) ou du
 [groupe](groupes/fiche-du-groupe.md). À la fermeture de la fiche, la page revient avec le même
 filtre.
 

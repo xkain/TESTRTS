@@ -445,12 +445,12 @@ observées dans un fichier sont donc des sommes : `131` = `0x80 | 0x02 | 0x01`.
 | `0x80` | SimMy | La position My est simulée par le firmware |
 
 Les bits `0x08` et `0x40`, documentés en v2 pour la sortie lumière des types Garage, ne sont
-plus utilisés par la v3.0.0. Voir [Lier un capteur](../../habitation/equipements/liaison-telecommande.md).
+plus utilisés par la v3.0.0. Voir [Lier un capteur](../../habitation/equipements/modifier.md#remotes).
 
 #### Étapes de mise en service
 
 Le champ *Étapes de mise en service* retient, un bit par étape, ce que
-l'[assistant de mise en service](../../habitation/equipements/mise-en-service.md) a déjà mené à
+l'[assistant de mise en service](../../habitation/equipements/creer.md) a déjà mené à
 terme. C'est l'écart entre ce masque et les étapes que demande le type d'équipement qui fait
 apparaître le badge « à finir » sur sa carte.
 
@@ -502,7 +502,7 @@ Un total de 17 types d'équipement :
 Ces 17 codes, et leurs valeurs numériques, sont ceux du format d'origine : seuls les
 libellés affichés par l'interface ont changé. Les codes 9 et 10 s'appelaient **Dry Contact**
 dans le format d'origine et **Contact sec** en v2 — voir
-[Types d'équipement disponibles](../../habitation/equipements/index.md#types).
+[Types d'équipement disponibles](../../habitation/equipements/creer.md#types).
 
 ### Enregistrement Groupe
 

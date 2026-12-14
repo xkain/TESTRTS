@@ -91,7 +91,7 @@ le problème n'est plus la réception :
     tentative d'appairage — voir [Appairage](../../habitation/equipements/appairage.md)).
 * **Adresse inconnue dans le journal** : si la colonne Adresse ne résout aucun nom
     d'équipement/groupe connu, la trame vient d'une télécommande que vous n'avez pas (encore)
-    liée à cet équipement — voir [Liaison Télécommande](../../habitation/equipements/liaison-telecommande.md)).
+    liée à cet équipement — voir [Liaison Télécommande](../../habitation/equipements/modifier.md#remotes)).
 
 ## 5. Lire le journal pour comprendre ce qui se passe
 

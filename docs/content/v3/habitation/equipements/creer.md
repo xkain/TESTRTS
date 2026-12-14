@@ -1,4 +1,4 @@
-# Mise en service d'un équipement
+# Créer un équipement
 
 L'assistant **Ajouter un équipement** crée l'équipement, puis le met en service : appairage, sens,
 temps de course, position favorite. Il pose des questions simples, une étape à la fois, et
@@ -60,6 +60,34 @@ impulsion` : *Le contact se ferme brièvement puis se rouvre, comme un bouton po
 **Durée de l'impulsion (ms)**, 200 par défaut. Voir
 [Contrôle des moteurs avec GPIO](../../materiel/controle-moteurs-gpio.md) pour le câblage.
 
+#### Les types d'équipements { #types }
+
+Le type décide du dessin, des commandes proposées et des réglages de la fiche. Chaque type est
+dessiné comme sur le tableau de bord, ici à mi-course. Ci-dessus, il se choisit par
+familles ; il se change ensuite dans l'onglet [Général](modifier.md#general) de la fiche.
+
+| Dessin | Type | Ce qu'il représente | Commandes du bandeau |
+| :---: | :--- | :--- | :--- |
+| ![Volet](v3/img/equipements-type-volet){ .on-glb width="120" } | **Volet** | tablier à lames qui s'enroule dans un coffre | Ouvrir, My, Fermer |
+| ![Store enrouleur](v3/img/equipements-type-store-enrouleur){ .on-glb width="120" } | **Store enrouleur** | toile qui s'enroule sur un tube | Ouvrir, My, Fermer |
+| ![Store vénitien](v3/img/equipements-type-store-venitien){ .on-glb width="120" } | **Store vénitien** | lames orientables ; seul type à inclinaison | Ouvrir, My, Fermer, et **Orientation des lames** sauf en *Inclinaison seule* |
+| ![Store banne](v3/img/equipements-type-store-banne){ .on-glb width="120" } | **Store banne** | toile qui se déploie au-dessus d'une terrasse | Ouvrir, My, Fermer |
+| ![Rideau](v3/img/equipements-type-rideau){ .on-glb width="120" } | **Rideau (gauche)**, **(centre)**, **(droit)** | rideau sur tringle, selon le côté d'ouverture | Ouvrir, My, Fermer |
+| ![Garage](v3/img/equipements-type-garage){ .on-glb width="120" } | **Garage (3 boutons)** | porte à commandes séparées ; **My** l'arrête | Ouvrir, My, Fermer |
+| ![Garage](v3/img/equipements-type-garage){ .on-glb width="120" } | **Garage (1 bouton)** | porte à une seule touche, qui enchaîne les mouvements | Actionner |
+| ![Portail](v3/img/equipements-type-portail){ .on-glb width="120" } | **Portail coulissant (gauche)**, **Portail battant**, **Portail coulissant (droit)** | portail à commandes séparées, selon son ouverture ; **My** l'arrête | Ouvrir, My, Fermer |
+| ![Portail 1 bouton](v3/img/equipements-type-portail){ .on-glb width="120" } | **Portail coulissant 1 bouton (gauche)**, **Portail battant 1 bouton**, **Portail coulissant 1 bouton (droit)** | portail à une seule touche | Actionner |
+| ![Interrupteur (2 boutons)](v3/img/equipements-type-interrupteur-2){ .on-glb width="120" } | **Interrupteur (2 boutons)** | contact sec : une commande de marche, une d'arrêt | Ouvrir, Fermer |
+| ![Interrupteur (1 bouton)](v3/img/equipements-type-interrupteur-1){ .on-glb width="120" } | **Interrupteur (1 bouton)** | contact sec qui bascule à chaque commande | Actionner |
+
+Un interrupteur est soit un récepteur radio, soit un relais câblé sur l'appareil : voir
+[Contrôle des moteurs avec GPIO](../../materiel/controle-moteurs-gpio.md).
+
+!!! tip "Porte de garage ou portail à une touche"
+
+    Même si votre télécommande n'a qu'une touche, essayez d'abord le type à 3 boutons : beaucoup
+    de moteurs récents le comprennent, et l'état affiché est alors bien plus fiable.
+
 ### Copier un équipement existant { #copier }
 
 Sous la grille, **Ou copier un équipement existant** : *Type, protocole, sens, temps de course et
@@ -85,7 +113,7 @@ reste utilisable.*
 
 Une fois la télécommande entendue, une case, cochée par défaut, propose de **l'associer à cet
 équipement, pour que ses appuis mettent à jour la position affichée** : elle sera liée dès la
-création (voir [Télécommandes liées](liaison-telecommande.md)).
+création (voir [Télécommandes liées](modifier.md#remotes)).
 
 Dessous, **À quoi ressemble-t-elle ?** — *Facultatif. La télécommande virtuelle de l'équipement
 prendra son allure et ses touches.* — propose trois modèles qui conviennent au type, puis `Autres
@@ -107,7 +135,7 @@ nom affiché sur le tableau de bord et dans votre système domotique.* La **Piè
 service commence ici même. Vous pourrez vous arrêter à tout moment.* `Créer l'équipement` reste
 grisé tant qu'il manque le type, une réponse ou le nom, ou pendant l'écoute.
 
-## Mettre en service { #taches }
+## La mise en service { #taches }
 
 ![Assistant, étape Appairage](v3/img/equipements-assistant-appairage){ .on-glb }
 
@@ -121,25 +149,14 @@ enchaîne les étapes que son type demande :
 | **Temps de course** | équipement qui a une course | [Temps de course](calibration.md) |
 | **Orientation des lames** | store vénitien qui oriente ses lames | [Orientation des lames](calibration.md#orientation-des-lames) |
 | **Ordre lames / course** | store vénitien à moteur unique | [Ordre lames / course](calibration.md#ordre-lames-course) |
-| **Options** | toujours | [Options](#options) |
+| **Options** | toujours | [Options et position favorite](options.md) |
 
 Dans la colonne, chaque étape affiche sa description (*Il reconnaît ESPSomfy-RTS*, *Pour une
 position juste*…), puis ce qu'elle a réglé une fois faite, ou *passée*. `Continuer` passe à la
 suivante une fois l'étape faite ; `Passer cette étape` la met de côté.
 
-Pour un équipement de type **Volet**, les étapes suivantes se présentent ainsi :
-
-* **Sens de rotation** : on appuie sur `▲ Monter`, puis on dit ce qu'a fait l'équipement : `Rien`,
-  `L'inverse` ou `Il est monté`. Voir [Sens de rotation](appairage.md#sens-de-rotation).
-
-    ![Assistant, étape Sens de rotation](v3/img/equipements-assistant-etape-sens){ .on-glb }
-
-* **Temps de course** : on chronomètre la montée, puis la descente, et chaque temps s'ajuste de
-  ± 0,1 s avant `Suivant`. Voir [Temps de course](calibration.md).
-
-    ![Assistant, étape Temps de course, les deux sens mesurés](v3/img/equipements-assistant-etape-course){ .on-glb }
-
-* **Options** : les dernières questions, décrites [ci-dessous](#options).
+Chaque étape a sa page, qui la décrit telle qu'elle se présente ici comme quand on la rouvre seule
+depuis la tuile [Mise en service](modifier.md#mise-en-service) de la fiche.
 
 ### Reprendre plus tard { #reprendre }
 
@@ -152,65 +169,8 @@ la mise en service n'est pas finie se repère :
   [Options](../../tableau-de-bord/fiche-de-commande.md#options) de sa fenêtre de commande, à la
   ligne **Réglages** (*n étapes à finir*), qui rouvre l'assistant (titré **Mise en service**) sur
   les étapes restantes ;
-* dans l'onglet [Réglages](fiche-equipement.md#mise-en-service) de sa fiche, où
+* dans l'onglet [Réglages](modifier.md#mise-en-service) de sa fiche, où
   `Reprendre avec l'assistant` relance l'assistant et où chaque étape se refait seule d'un clic.
-
-## Options { #options }
-
-![Assistant, étape Options](v3/img/equipements-assistant-etape-options){ .on-glb }
-
-La dernière étape, **Dernières questions**, pose quelques réglages. Si des étapes ont été passées,
-elle le rappelle : *Tout ce qui est fait est déjà enregistré. Il reste des étapes : sa carte le
-rappellera, et vous pourrez les reprendre depuis la liste des équipements.*
-
-| Question | Réponses |
-|---|---|
-| **Votre moteur a-t-il une position favorite réglée (touche My) ?** | `Oui`, `Non`, `Je ne sais pas` : voir ci-dessous. Pas pour les types sans position favorite |
-| **Un capteur soleil est-il associé à ce moteur ?** | `Oui`, `Non` : *Un petit capteur posé près de l'équipement, qui le commande selon l'ensoleillement.* Pas pour les portes de garage, les portails et les interrupteurs |
-| **Que doit afficher 100 % ?** | `Fermé` ou `Ouvert` : *La position de l'équipement s'affiche en pourcentage, dans le sens de votre choix.* Pas pour un type à une touche |
-| **Portée radio** | de *1 fois* à *20 fois* : *Chaque répétition prolonge l'émission, comme une touche tenue un peu plus longtemps : utile pour un moteur éloigné ou lent à réagir. Sur un équipement à lames orientables, elle peut changer un trajet complet en petit pas. Dans le doute, gardez « 1 fois » : vous pourrez changer ce réglage depuis sa fiche.* |
-| **Faire clignoter la LED d'état à chaque commande ?** | `Oui`, `Non`. Seulement si une LED est configurée ; sur un boîtier officiel, la question parle de la **LED bleue** (édition Wi-Fi) ou **verte** (édition Ethernet) |
-
-La position favorite et le capteur soleil demandent une réponse : *Une réponse est nécessaire pour
-valider.* `Terminer` enregistre les options et ferme l'assistant : *« nom » est prêt*, ou *« nom »
-est créé* s'il reste des étapes.
-
-### La position favorite { #position-favorite }
-
-*Une position intermédiaire enregistrée dans le moteur : un appui sur My à l'arrêt y envoie
-l'équipement.* Avec `Je ne sais pas`, l'assistant propose de vérifier : l'équipement à l'arrêt,
-**■ My** ; `Il est parti vers une position` ou `Il n'a pas bougé`.
-
-**Le moteur en a une** : il faut l'apprendre à ESPSomfy-RTS. Sinon, quand vous appuyez sur My,
-le moteur part bien à sa position, mais l'appareil ne sait pas où il s'arrête : la position
-affichée devient fausse.
-
-1. `Apprendre sa position`, puis amenez l'équipement **complètement ouvert** (**▲ Monter**) : c'est
-   le point de départ de la mesure. `Il est complètement ouvert`.
-2. **■ My** : l'équipement part vers sa position favorite. Cliquez sur `Il s'est arrêté` **dès
-   qu'il s'arrête**.
-3. Le résultat s'affiche, ajustable par pas de 1 %, avec le calcul : *Clic à 4,3 s, moins 0,3 s de
-   temps de réaction : 4,0 s sur 11,7 s de descente utile.* `Enregistrer cette position`.
-
-Le moteur s'arrête tout seul, sans rien émettre : le clic donne la durée du trajet, donc la
-position. Si l'équipement n'a presque pas bougé, ou est allé jusqu'au bout de sa course, la
-position favorite est peut-être tout en haut, ou n'est pas réglée : l'assistant le signale.
-`Plus tard` reporte l'apprentissage ; d'ici là, la position affichée sera fausse après chaque appui
-sur My.
-
-**Le moteur n'en a pas** : *Vous pouvez en créer une :*
-
-| Choix | Effet |
-|---|---|
-| `La régler sur le moteur` | *Elle sera enregistrée dans le moteur : la télécommande d'origine pourra aussi s'en servir.* On choisit la position au curseur ; `Enregistrer sur le moteur` y envoie l'équipement, puis un appui long sur My l'enregistre. L'assistant demande si le moteur a fait un **bref va-et-vient** : `Oui`, ou `Non, réessayer` |
-| `La simuler` | *ESPSomfy-RTS amènera lui-même l'équipement à cette position quand vous appuierez sur My. La télécommande d'origine ne la connaîtra pas.* |
-| `Pas de position favorite` | rien n'est enregistré |
-
-Ces mesures demandent les temps de course : sans eux, l'assistant propose `Mesurer les temps de
-course`. Pour un store vénitien à moteur d'orientation, à moteur unique ou en mode Euro, un second
-curseur règle l'**Inclinaison favorite** des lames, **à l'œil** : le chrono ne mesure que la
-course. Le bouton devient `Enregistrer ces positions`. Pour un store à orientation seule, la
-position favorite des lames se règle depuis sa fiche.
 
 ## Mode expert { #mode-expert }
 
@@ -226,8 +186,9 @@ autres étapes se règlent depuis la fiche.
 ## Pages liées
 
 * [Équipements](index.md)
-* [La fiche d'un équipement](fiche-equipement.md)
+* [Modifier un équipement](modifier.md)
 * [Appairage et sens de rotation](appairage.md)
 * [Temps de course et lames](calibration.md)
-* [Télécommandes liées](liaison-telecommande.md)
+* [Options et position favorite](options.md)
+* [Télécommandes liées](modifier.md#remotes)
 * [Pièces](../pieces.md)

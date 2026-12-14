@@ -131,4 +131,4 @@ fermer d'un seul geste, piloter depuis Home Assistant.
     [test des télécommandes](appareil/radio/assistant-de-reglages.md). Si toutes vos télécommandes
     sont reconnues, aucun réglage radio n'est nécessaire.
 4. **Premier équipement** : la [mise en service d'un
-    équipement](habitation/equipements/mise-en-service.md).
+    équipement](habitation/equipements/creer.md).

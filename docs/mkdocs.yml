@@ -179,11 +179,12 @@ nav:
           - Pièces: v3/habitation/pieces.md
           - Équipements:
               - v3/habitation/equipements/index.md
-              - Mise en service d'un équipement: v3/habitation/equipements/mise-en-service.md
-              - Appairage et sens de rotation: v3/habitation/equipements/appairage.md
-              - Temps de course et lames: v3/habitation/equipements/calibration.md
-              - La fiche d'un équipement: v3/habitation/equipements/fiche-equipement.md
-              - Télécommandes liées: v3/habitation/equipements/liaison-telecommande.md
+              - Créer un équipement: v3/habitation/equipements/creer.md
+              - Modifier un équipement: v3/habitation/equipements/modifier.md
+              - Étapes de mise en service:
+                  - Appairage et sens de rotation: v3/habitation/equipements/appairage.md
+                  - Temps de course et lames: v3/habitation/equipements/calibration.md
+                  - Options et position favorite: v3/habitation/equipements/options.md
           - Groupes:
               - v3/habitation/groupes/index.md
               - Créer un groupe: v3/habitation/groupes/creer-un-groupe.md

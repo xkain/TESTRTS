@@ -162,10 +162,10 @@ De retour sur l'accueil, les trois premières cartes sont faites : `Ajouter mon 
 
 Chaque étape est enregistrée dès qu'elle est finie : `Finir plus tard` ne fait rien perdre.
 
-Pour aller plus loin : [Mise en service d'un équipement](habitation/equipements/mise-en-service.md),
+Pour aller plus loin : [Créer un équipement](habitation/equipements/creer.md),
 [Appairage](habitation/equipements/appairage.md),
 [Temps de course et lames](habitation/equipements/calibration.md),
-[Télécommandes liées](habitation/equipements/liaison-telecommande.md).
+[Télécommandes liées](habitation/equipements/modifier.md#remotes).
 
 ## 5. Prendre en main { #prise-en-main }
 
@@ -184,7 +184,7 @@ S'il ne bouge pas : refaites l'[appairage](habitation/equipements/appairage.md) 
 **Réglages** de la fiche, ligne **Appairage** ; s'il part dans le mauvais sens, la ligne **Sens de
 rotation** l'inverse. Voir aussi le [dépannage radio](appareil/radio/depannage.md).
 
-Pour aller plus loin : [La fiche d'un équipement](habitation/equipements/fiche-equipement.md).
+Pour aller plus loin : [Modifier un équipement](habitation/equipements/modifier.md).
 
 ### La page Habitation { #habitation }
 

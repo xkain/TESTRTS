@@ -51,7 +51,7 @@ Le bloc **Réglage en cours** montre la valeur choisie, avec la valeur enregistr
 | `Effacer "My" position` | supprime la position favorite (présent seulement si elle existe) |
 
 Si la position **my** est simulée par l'appareil (option **Position favorite simulée** de la
-[fiche de l'équipement](../habitation/equipements/fiche-equipement.md#my)), l'onglet le rappelle.
+[fiche de l'équipement](../habitation/equipements/modifier.md#my)), l'onglet le rappelle.
 
 ## Options { #options }
 
@@ -64,12 +64,12 @@ Le bloc **Informations** :
 
 | Ligne | Contenu |
 |---|---|
-| **Nom et pièce** | la pièce ; la ligne ouvre l'onglet [Général](../habitation/equipements/fiche-equipement.md#general) de la fiche de l'équipement |
+| **Nom et pièce** | la pièce ; la ligne ouvre l'onglet [Général](../habitation/equipements/modifier.md#general) de la fiche de l'équipement |
 | **Dernière commande envoyée** | la commande et depuis quand, ou *aucune depuis le démarrage* |
 | **Position "My"** | la valeur enregistrée ou *Non définie* ; la ligne ouvre l'onglet [my](#my) |
-| **Télécommandes liées** | une pastille par télécommande, colorée selon la force de son signal, ou *Aucune télécommande liée* ; la ligne ouvre l'onglet [Télécommandes liées](../habitation/equipements/fiche-equipement.md#remotes) de la fiche |
+| **Télécommandes liées** | une pastille par télécommande, colorée selon la force de son signal, ou *Aucune télécommande liée* ; la ligne ouvre l'onglet [Télécommandes liées](../habitation/equipements/modifier.md#remotes) de la fiche |
 | **Capteurs** | si l'équipement a un capteur : *Soleil*, *Vent* ou *Calme* |
-| **Réglages** | ouvre l'onglet [Réglages](../habitation/equipements/fiche-equipement.md#settings) de la fiche. S'il reste des étapes de [mise en service](../habitation/equipements/mise-en-service.md), la ligne l'indique (*2 étapes à finir*) et reprend l'assistant à la place. |
+| **Réglages** | ouvre l'onglet [Réglages](../habitation/equipements/modifier.md#settings) de la fiche. S'il reste des étapes de [mise en service](../habitation/equipements/creer.md), la ligne l'indique (*2 étapes à finir*) et reprend l'assistant à la place. |
 | **Confirmer avant d'envoyer** | `Oui` : chaque touche de la carte et de la fenêtre demande confirmation. Ce choix est gardé **dans ce navigateur** seulement. |
 
 Le bloc **Plannings** liste les programmations de l'équipement (ou *Aucune programmation pour
@@ -106,6 +106,6 @@ ou par un appui long sur sa pastille. Elle a deux onglets :
 
 * [Tableau de bord](index.md)
 * [Télécommande virtuelle](telecommande-virtuelle.md)
-* [La fiche d'un équipement](../habitation/equipements/fiche-equipement.md)
+* [Modifier un équipement](../habitation/equipements/modifier.md)
 * [La fiche du groupe](../habitation/groupes/fiche-du-groupe.md)
 * [Scènes](../habitation/scenes.md)

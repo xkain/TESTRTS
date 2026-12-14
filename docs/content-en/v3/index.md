@@ -121,7 +121,7 @@ What the device controls, sorted by room, and what it does on its own.
     ---
 
     Shades, curtains, garage doors, gates: guided
-    [setup](habitation/equipements/mise-en-service.md), pairing, travel times, linked remotes.
+    [setup](habitation/equipements/creer.md), pairing, travel times, linked remotes.
 
 -   :material-group:{ .lg .middle .rts-cat-groupe } **[Groups](habitation/groupes/index.md)**
 
