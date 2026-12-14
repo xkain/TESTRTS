@@ -11,48 +11,85 @@ Pour un parcours pas à pas, du premier allumage au premier équipement, voir
 
 ## L'ossature de l'interface
 
-### Sur ordinateur : le menu de gauche { #menu }
+### La barre latérale { #menu }
 
-Le menu de gauche porte, de haut en bas :
+![Barre latérale, dépliée et repliée](v3/img/accueil-barre-laterale){ .on-glb }
 
-* le **logo** et le nom ESPSomfy-RTS ;
-* trois **indicateurs d'état** :
+La barre latérale porte, de haut en bas :
 
-    | Indicateur | Ce qu'il montre |
-    |---|---|
-    | **Réseau** | l'icône et le nom du mode actif, **WIFI**, **LAN** ou **POE** ; un point vert ou rouge dit si le lien est établi. Sur le [point d'accès de secours](../aide/point-d-acces.md), le mode s'appelle **AP**. |
-    | **Durée de fonctionnement** | depuis le dernier démarrage ; au survol, le détail **Appareil** (depuis le démarrage) et **Réseau** (depuis la connexion actuelle) |
-    | **Radio** | un point qui s'allume à chaque trame radio émise ou reçue |
+| Zone | Ce qu'elle montre ou permet |
+|---|---|
+| **En-tête** | le logo, le nom ESPSomfy-RTS et un bouton qui replie ou déplie la barre |
+| **Recherche** | `Rechercher…` trouve une page, un réglage ou un objet par son nom (voir [plus bas](#recherche)) |
+| **Tableau de bord** | l'écran principal ; dessous, le nombre d'équipements et combien sont ouverts |
+| **Habitation** | ses trois listes, [Équipements](habitation/equipements/index.md), [Groupes](habitation/groupes/index.md) et [Pièces](habitation/pieces.md), chacune avec son nombre. La flèche replie ces trois lignes : les nombres passent alors sous **Habitation**, et un clic sur l'un d'eux ouvre sa liste. |
+| **Scènes**, **Plannings** | [Scènes](habitation/scenes.md) et [Plannings](habitation/plannings.md), avec leur nombre |
+| **Domotique** | [Home Assistant](domotique/home-assistant/index.md), [MQTT](domotique/mqtt/index.md), [Déclencheurs](domotique/declencheurs.md) |
+| **Appareil** | [Réseau](appareil/reseau/index.md), [Radio](appareil/radio/index.md), [Sécurité](appareil/securite.md), [Préférences](appareil/preferences/index.md), [Système](appareil/systeme/index.md) |
+| **Mise à jour disponible** | seulement quand une version plus récente existe : son numéro et `Voir`, qui ouvre [Système](appareil/systeme/mises-a-jour.md) |
+| **Pied** | l'état du réseau, la radio et `Redémarrer` (voir ci-dessous) |
 
-* **Tableau de bord**, l'écran principal, avec un résumé de vos équipements dessous ;
-* trois sections, dans l'ordre où l'on s'en sert :
+Le pied de la barre résume l'état de l'appareil :
 
-    | Section | Pages |
-    |---|---|
-    | **Habitation** | [Équipements](habitation/equipements/index.md), [Groupes](habitation/groupes/index.md), [Pièces](habitation/pieces.md), [Plannings](habitation/plannings.md) |
-    | **Domotique** | [Home Assistant](domotique/home-assistant/index.md), [MQTT](domotique/mqtt/index.md), [Déclencheurs](domotique/declencheurs.md) |
-    | **Appareil** | [Réseau](appareil/reseau/index.md), [Radio](appareil/radio/index.md), [Sécurité](appareil/securite.md), [Préférences](appareil/preferences/index.md), [Système](appareil/systeme/index.md) |
+| Indicateur | Ce qu'il montre |
+|---|---|
+| **Wi-Fi** ou **Ethernet** | le lien actif, avec un point vert (établi) ou rouge (coupé), et la durée de fonctionnement depuis le dernier démarrage. Au survol : **Appareil** (depuis le démarrage) et **Réseau** (depuis la connexion actuelle). |
+| **Radio** | `Active` ou `Désactivée`. Si l'indicateur d'activité radio est allumé dans [Personnaliser le tableau de bord](tableau-de-bord/personnaliser.md#affichage), la case s'éclaire à chaque trame émise ou reçue. |
 
-* en bas, un bouton de **mise à jour du firmware**, visible seulement quand une version est
-    disponible, et `Redémarrer`.
+Au-dessus des pages, sauf sur le tableau de bord, une barre rappelle où vous êtes (la section,
+la page, puis l'onglet ou l'objet ouvert) et porte `Aide sur cette page`, qui ouvre la page de
+cette documentation qui la décrit.
+
+#### Barre dépliée ou repliée { #repliee }
+
+Repliée, la barre ne garde que les icônes ; le nom de chaque entrée s'affiche au survol. Le
+réglage **Barre latérale** de [Préférences › Apparence](appareil/preferences/index.md) choisit :
+
+| Choix | Effet |
+|---|---|
+| `Automatique` | repliée quand la fenêtre fait moins de 1 100 px de large, dépliée au-delà |
+| `Dépliée` | toujours dépliée |
+| `Repliée` | toujours repliée |
+
+Le bouton de l'en-tête de la barre change ce même réglage.
+
+#### Rechercher { #recherche }
+
+La touche `/` ou ++ctrl+k++ place le curseur dans la recherche, d'où que vous soyez. Les
+résultats se rangent par catégorie : **Pages**, **Équipements**, **Groupes**, **Pièces**,
+**Scènes**, **Plannings** et **Réglages**, quatre par catégorie, avec un bouton pour voir les
+autres.
+
+* ++arrow-up++ et ++arrow-down++ passent d'un résultat à l'autre, ++enter++ l'ouvre, ++esc++
+    efface la recherche.
+* Un équipement ou un groupe ouvre sa fenêtre de commande. La roue dentée au bout de la ligne,
+    ou ++shift+enter++, ouvre plutôt ses réglages.
 
 ### Sur téléphone : l'en-tête et le menu { #telephone }
 
-Sous 768 px, le menu de gauche disparaît :
+Sous 768 px, la barre latérale disparaît de l'écran :
 
 * **en haut**, l'en-tête montre le titre de la page et une flèche de retour. Sur le tableau de
-    bord, il porte à la place les commandes de toute la maison (monter, arrêter, descendre) et
-    un menu ⋮ : `Ajouter` et `Personnaliser`. L'indicateur d'**activité radio**, s'il est
-    activé dans [Personnaliser le tableau de bord](tableau-de-bord/personnaliser.md#affichage), y clignote à
-    chaque trame ;
-* **en bas**, deux onglets : **Tableau de bord** et **Menu**. La page **Menu** commence par une
-    carte d'identité de l'appareil (nom, version, adresse, réseau, signal, durée de
-    fonctionnement), qui ouvre l'état détaillé, puis reprend les trois sections en tuiles, avec
-    `Aide` et `Redémarrer` en bas.
+    bord, il porte à la place les commandes de toute la maison (monter, arrêter, descendre), le
+    nombre d'équipements ouverts et un menu ⋯ : `Ajouter` et `Personnaliser`. L'indicateur
+    d'**activité radio**, s'il est activé, y clignote à chaque trame ;
+* le bouton **Menu** (☰), en haut à droite, ouvre la barre latérale par-dessus la page. Son
+    en-tête porte alors le nom de l'appareil, qui ouvre son état détaillé (réseau, signal,
+    adresse, durée de fonctionnement, dernier redémarrage, version), et `Aide sur cette page`.
+    Les sections Domotique et Appareil s'y présentent en tuiles. Un glissement vers la gauche,
+    ou la croix, la referme.
 
-Quand le réseau mérite votre attention, un **bandeau** s'affiche sous l'en-tête et mène à la page
-[Réseau](appareil/reseau/index.md) : point d'accès de secours actif, câble Ethernet débranché avec
-bascule en Wi-Fi, ou signal Wi-Fi faible (sous -80 dBm).
+![Menu sur téléphone](v3/img/accueil-menu-telephone){ .on-glb width="300" }
+
+Quand le réseau mérite votre attention, un **bandeau** s'affiche sous l'en-tête. Sauf le
+premier, il mène à la page [Réseau](appareil/reseau/index.md) :
+
+| Bandeau | Quand |
+|---|---|
+| *Vous êtes connecté au réseau de l'appareil.* | aucun réseau n'est encore enregistré et vous êtes sur le [point d'accès](../aide/point-d-acces.md) de l'appareil |
+| *Point d'accès de secours : « … » ne répond pas* | le réseau enregistré ne répond pas et l'appareil a ouvert son point d'accès de secours |
+| *Câble Ethernet débranché : l'appareil est passé en Wi-Fi* | en mode Ethernet avec repli Wi-Fi, le câble ne répond plus |
+| *Signal Wi-Fi faible* | à -80 dBm ou moins |
 
 ## L'accueil : quatre étapes { #etapes }
 

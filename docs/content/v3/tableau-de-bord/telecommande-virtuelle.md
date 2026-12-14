@@ -6,7 +6,7 @@ quand aucune télécommande n'est sous la main : appairer un moteur neuf, régle
 lui ajouter une télécommande. Elle prend l'allure de la télécommande de votre choix.
 
 Elle s'ouvre par `Télécommande` dans la fiche d'une carte du [tableau de bord](index.md), ou par le
-bouton `Télécommande` du bandeau d'une [fiche d'équipement](../habitation/equipements/fiche-equipement.md)
+bouton **Télécommande** (l'icône de télécommande) du bandeau d'une [fiche d'équipement](../habitation/equipements/fiche-equipement.md)
 ou de [groupe](../habitation/groupes/fiche-du-groupe.md).
 
 ![Télécommande virtuelle d'un store vénitien : Situo 1 Variation RTS et rangée Inclinaison](v3/img/telecommande-virtuelle-panneau){ .on-glb }
@@ -15,9 +15,11 @@ ou de [groupe](../habitation/groupes/fiche-du-groupe.md).
 
 Le panneau s'ouvre sur le côté. Son en-tête porte le nom de la cible et, dessous, *Télécommande
 virtuelle · POS: 62%* (avec l'inclinaison pour un store à lames, l'état pour un interrupteur). Si la
-radio de l'appareil est désactivée, l'icône de l'en-tête passe au rouge.
+radio de l'appareil est désactivée, l'icône de l'en-tête et le voyant de la télécommande passent
+au rouge.
 
-En bas, deux onglets : **Télécommande** et **Avancé**. Pour un type à une touche (garage, portail,
+Sous l'en-tête, deux onglets : **Télécommande** et **Avancé** ; sur téléphone (sous 768 px), ils
+passent en bas de l'écran. Pour un type à une touche (garage, portail,
 interrupteur 1 bouton) et pour un interrupteur, il n'y a que la télécommande.
 
 ## Télécommande { #telecommande }
@@ -107,8 +109,9 @@ propriétaires. Le catalogue s'enrichit sans mise à jour du firmware ; pour y p
 
 ## Avancé { #avance }
 
-L'onglet **Avancé** ouvre une fenêtre plus large : la télécommande reste à gauche, les fonctions
-s'affichent à droite.
+Sur un écran d'au moins 1 000 px, l'onglet **Avancé** ouvre une fenêtre plus large : la
+télécommande reste à gauche, les fonctions s'affichent à droite. En dessous, une fenêtre
+centrée ne montre que les fonctions, sans la télécommande.
 
 ![Onglet Avancé de la télécommande virtuelle](v3/img/telecommande-virtuelle-avance){ .on-glb }
 
