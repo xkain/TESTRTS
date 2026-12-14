@@ -2886,6 +2886,10 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 #divShadeSetup :is(.wiz-main, .genmod-body) .setup-chips { gap: 4px; padding: 4px; border: 0; border-radius: var(--r-pill); background: var(--surface-2); }
 #divShadeSetup :is(.wiz-main, .genmod-body) .setup-chip { padding: 7px 13px; border-radius: var(--r-pill); font-size: var(--fs-2); font-weight: 600; color: var(--text-3); }
 #divShadeSetup :is(.wiz-main, .genmod-body) .setup-chip.sel { background: var(--on-fill); color: var(--on-fill-text); box-shadow: none; }
+#divShadeSetup .wiz-opts .setup-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; background: none; }
+#divShadeSetup .wiz-opts .setup-chip { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid var(--surface-2); border-radius: var(--r-5); background: var(--surface); color: var(--text); font-size: var(--fs-3); font-weight: 700; }
+#divShadeSetup .wiz-opts .setup-chip.sel { border-color: var(--on-fill); background: var(--on-fill); color: var(--on-fill-text); }
+.wiz-grid > .gen-tile > .gen-tile-desc:last-child { margin-top: 0; }
 #divShadeSetup .wiz-opts .setup-optq { gap: 12px; padding: 22px; border: 0; border-radius: var(--r-5); background: var(--surface); }
 #divShadeSetup :is(.wiz-main, .genmod-body) .setup-q2 { font-size: var(--fs-4); font-weight: 700; color: var(--text); }
 #divShadeSetup :is(.wiz-main, .genmod-body) :is(.setup-warn, .setup-info) { padding: 12px 14px; border: 0; border-radius: var(--r-4); }
