@@ -107,5 +107,5 @@ ou par un appui long sur sa pastille. Elle a deux onglets :
 * [Tableau de bord](index.md)
 * [Télécommande virtuelle](telecommande-virtuelle.md)
 * [Modifier un équipement](../habitation/equipements/modifier.md)
-* [La fiche du groupe](../habitation/groupes/fiche-du-groupe.md)
+* [Modifier un groupe](../habitation/groupes/modifier.md)
 * [Scènes](../habitation/scenes.md)

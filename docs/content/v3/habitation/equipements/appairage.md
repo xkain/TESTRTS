@@ -117,4 +117,4 @@ affiche ensuite **répond**.
 * [Créer un équipement](creer.md)
 * [Modifier un équipement](modifier.md)
 * [Télécommande virtuelle](../../tableau-de-bord/telecommande-virtuelle.md) : sa touche **Prog** sert aussi à appairer
-* [Groupes](../groupes/fiche-du-groupe.md#associer) : appairer un équipement à un groupe
+* [Groupes](../groupes/modifier.md#associer) : appairer un équipement à un groupe

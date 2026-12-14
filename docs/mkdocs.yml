@@ -187,8 +187,8 @@ nav:
                   - Options et position favorite: v3/habitation/equipements/options.md
           - Groupes:
               - v3/habitation/groupes/index.md
-              - Créer un groupe: v3/habitation/groupes/creer-un-groupe.md
-              - La fiche d'un groupe: v3/habitation/groupes/fiche-du-groupe.md
+              - Créer un groupe: v3/habitation/groupes/creer.md
+              - Modifier un groupe: v3/habitation/groupes/modifier.md
       - Scènes: v3/habitation/scenes.md
       - Plannings: v3/habitation/plannings.md
       - Domotique:

@@ -1,18 +1,15 @@
 # Groupes
 
-Un groupe commande plusieurs équipements d'un seul geste. Les groupes se voient sur la page
-[Habitation](../index.md), dans leur pièce ou sous **Toute la maison** s'ils n'en ont pas, ou en
-liste à plat avec le filtre **Groupes**. Chacun y nomme les équipements qu'il commande. Un clic sur
-un groupe ouvre sa [fiche](fiche-du-groupe.md). On en crée par le bloc `Ajouter Groupe`, en tête
-de la page, ou par la ligne `Ajouter ici` d'une pièce : l'assistant
-[Créer un groupe](creer-un-groupe.md) s'ouvre alors.
+Un groupe commande plusieurs équipements d'un seul geste. Il a **sa propre adresse radio**, que
+chacun de ses moteurs apprend en plus de la sienne : c'est l'appairage au groupe. **14 groupes** au
+plus ; un groupe peut réunir tous vos équipements.
 
 ## Ce qu'est un groupe { #principe }
 
 Un groupe a **sa propre adresse radio**, comme une télécommande de plus. Chaque moteur du groupe
 apprend cette adresse **en plus** de la sienne et de celles de ses télécommandes : c'est
 l'appairage au groupe, qui se fait équipement par équipement avec le bouton Prog (voir
-[Créer un groupe](creer-un-groupe.md)).
+[Créer un groupe](creer.md)).
 
 Une commande du groupe part alors en **une seule trame**, avec l'adresse du groupe, et tous les
 moteurs qui la connaissent la reçoivent en même temps.
@@ -34,7 +31,29 @@ ne peut pas être supprimé : retirez-le d'abord du groupe.
     même commande. L'interface refuse un ID déjà pris, en nommant l'équipement ou le groupe qui
     le porte.
 
-**14 groupes** au plus. Un groupe peut réunir tous vos équipements.
+## La liste { #liste }
+
+![Liste des groupes](v3/img/groupes-liste){ .on-glb }
+
+L'entrée **Groupes** de la barre latérale ouvre la page [Habitation](../index.md) filtrée sur les
+groupes : une liste à plat, de A à Z. Chaque ligne montre le nom du groupe, sa pièce (ou **Toute
+la maison** s'il n'en a pas), puis *Commande :* et ses membres en pastilles, six au plus, suivis de
+*+n* s'il en a davantage.
+
+| Clic sur | Effet |
+|---|---|
+| la ligne, ou *+n* | ouvre la fiche du groupe : voir [Modifier un groupe](modifier.md) |
+| la pastille d'un membre | revient à l'arbre par pièce, déplie la pièce de cet équipement et le montre |
+| `Choisir des équipements`, sur un groupe qui *Ne commande encore rien* | ouvre la fiche du groupe sur l'onglet [Équipements](modifier.md#devices) |
+
+La recherche et les filtres de la page Habitation restent disponibles ; `Tout` revient à l'arbre
+par pièce, où chaque groupe se range dans sa pièce. Voir [Les filtres](../index.md#filtres).
+
+## Ajouter un groupe { #ajouter }
+
+Le bloc `Ajouter Groupe`, en tête de la liste, ouvre l'assistant de création. Il s'ouvre aussi par
+la ligne `Ajouter ici` d'une pièce, qui la choisit d'avance, et depuis le tableau de bord. Voir
+[Créer un groupe](creer.md).
 
 ## Supprimer un groupe { #supprimer }
 
@@ -45,20 +64,17 @@ plusieurs à la fois, le bloc `Supprimer` de la liste des groupes : voir
 | Cas | Ce qui se passe |
 |---|---|
 | Le groupe a encore des membres | refus : *Vous ne pouvez pas supprimer ce groupe tant que tous les équipements n'en ont pas été retirés.* |
-| Le groupe est vide | confirmation **Supprimer « nom » ?** — *Cette action est définitive.* —, avec en plus *n horaire(s) qui le visent seront aussi supprimés.* s'il est la cible de plannings ; le bouton `Supprimer le groupe` le supprime |
+| Le groupe est vide | confirmation **Supprimer « nom » ?** — *Cette action est définitive.* —, avec en plus *n horaire(s) qui le visent seront aussi supprimés.* s'il est la cible de plannings ; le bouton `Supprimer le groupe` le supprime et ramène à la liste |
 
 Retirer les membres passe par une vraie commande radio à chaque moteur, pour qu'il oublie
-l'adresse du groupe (voir [Retirer un équipement](fiche-du-groupe.md#retirer)). Supprimer le
+l'adresse du groupe (voir [Retirer un équipement](modifier.md#retirer)). Supprimer le
 groupe ne supprime pas ses équipements.
-
-## Pour aller plus loin
-
-* [Créer un groupe](creer-un-groupe.md) : l'assistant, du nom à l'appairage de chaque équipement.
-* [La fiche du groupe](fiche-du-groupe.md) : ses réglages, ses membres et ses plannings.
 
 ## Pages liées
 
 * [Habitation](../index.md)
+* [Créer un groupe](creer.md)
+* [Modifier un groupe](modifier.md)
 * [Équipements](../equipements/index.md)
 * [Pièces](../pieces.md)
 * [Plannings](../plannings.md)

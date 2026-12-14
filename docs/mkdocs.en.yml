@@ -175,8 +175,8 @@ nav:
                   - Options and favourite position: v3/habitation/equipements/options.md
           - Groups:
               - v3/habitation/groupes/index.md
-              - Creating a group: v3/habitation/groupes/creer-un-groupe.md
-              - A group's sheet: v3/habitation/groupes/fiche-du-groupe.md
+              - Creating a group: v3/habitation/groupes/creer.md
+              - Editing a group: v3/habitation/groupes/modifier.md
       - Scenes: v3/habitation/scenes.md
       - Schedules: v3/habitation/plannings.md
       - Home automation:

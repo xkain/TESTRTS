@@ -7,7 +7,7 @@ lui ajouter une télécommande. Elle prend l'allure de la télécommande de votr
 
 Elle s'ouvre par `Télécommande` dans la fiche d'une carte du [tableau de bord](index.md), ou par le
 bouton **Télécommande** (l'icône de télécommande) du bandeau d'une [fiche d'équipement](../habitation/equipements/modifier.md)
-ou de [groupe](../habitation/groupes/fiche-du-groupe.md).
+ou de [groupe](../habitation/groupes/modifier.md).
 
 ![Télécommande virtuelle d'un store vénitien : Situo 1 Variation RTS et rangée Inclinaison](v3/img/telecommande-virtuelle-panneau){ .on-glb }
 
@@ -55,9 +55,9 @@ Chaque équipement et chaque groupe peut prendre l'allure de sa vraie télécomm
 | Où | Comment |
 |---|---|
 | [Créer un équipement](../habitation/equipements/creer.md) | une fois sa télécommande reconnue : *À quoi ressemble-t-elle ?* propose trois modèles, puis `Autres modèles` |
-| [Créer un groupe](../habitation/groupes/creer-un-groupe.md) | tuile **Télécommande virtuelle du groupe**, à la dernière étape |
+| [Créer un groupe](../habitation/groupes/creer.md) | tuile **Télécommande virtuelle du groupe**, à la dernière étape |
 | [Fiche d'un équipement](../habitation/equipements/modifier.md) | onglet **Réglages**, tuile **Télécommande virtuelle**, `Changer` |
-| [Fiche d'un groupe](../habitation/groupes/fiche-du-groupe.md#general) | onglet **Général**, ligne **Télécommande virtuelle**, sous la pièce |
+| [Fiche d'un groupe](../habitation/groupes/modifier.md#general) | onglet **Général**, ligne **Télécommande virtuelle**, sous la pièce |
 | Télécommande virtuelle | onglet **Avancé**, section **Modèle de télécommande**, `Changer de télécommande` |
 
 Le choix est facultatif, et il ne change que le dessin : les trames envoyées restent celles de
@@ -150,5 +150,5 @@ pas** de la fiche, qui sert au suivi de la position.
 * [Tableau de bord](index.md)
 * [Modifier un équipement](../habitation/equipements/modifier.md)
 * [Appairage et sens de rotation](../habitation/equipements/appairage.md)
-* [La fiche d'un groupe](../habitation/groupes/fiche-du-groupe.md)
+* [La fiche d'un groupe](../habitation/groupes/modifier.md)
 * [Dessiner une télécommande virtuelle](../contribuer/telecommande-virtuelle.md)

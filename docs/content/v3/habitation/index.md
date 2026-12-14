@@ -62,7 +62,7 @@ filtres `Mise en service à finir` et `Vides`.
 | Bloc | Ouvre |
 |---|---|
 | `Ajouter équipement` | l'[assistant de mise en service](equipements/creer.md) |
-| `Ajouter Groupe` | l'assistant [Créer un groupe](groupes/creer-un-groupe.md) |
+| `Ajouter Groupe` | l'assistant [Créer un groupe](groupes/creer.md) |
 | `Ajouter Pièce` | la [fenêtre d'une pièce](pieces.md#fenetre) |
 
 Pour créer directement dans une pièce, voir [Ajouter au bon endroit](#ajouter-ici).
@@ -95,7 +95,7 @@ Certaines lignes restent grisées, sans case utilisable, avec leur raison :
 | **Pièces** | aucune : une pièce se supprime toujours | — |
 
 La phrase ne s'affiche que s'il y a des lignes grisées. Pour libérer un élément, voir
-[Retirer un équipement](groupes/fiche-du-groupe.md#retirer).
+[Retirer un équipement](groupes/modifier.md#retirer).
 
 La confirmation, **Supprimer n équipement(s) ?** (ou *groupe(s)*, *pièce(s)*), nomme les cinq
 premiers éléments cochés, puis *et n autre(s)*, rappelle *Cette action est définitive.* et liste
@@ -130,11 +130,11 @@ Dépliée, une carte liste ses groupes, puis ses équipements, dans leur ordre d
 
 | Ligne | Contenu |
 |---|---|
-| **Groupe** | son nom, puis *Commande :* et une pastille par équipement commandé (six au plus, puis *+n*). Un groupe vide affiche *Ne commande encore rien :* et `Choisir des équipements`, qui ouvre l'onglet [Équipements](groupes/fiche-du-groupe.md#devices) de sa fiche |
+| **Groupe** | son nom, puis *Commande :* et une pastille par équipement commandé (six au plus, puis *+n*). Un groupe vide affiche *Ne commande encore rien :* et `Choisir des équipements`, qui ouvre l'onglet [Équipements](groupes/modifier.md#devices) de sa fiche |
 | **Équipement** | son nom, et *Mise en service à finir* avec un point orange s'il reste une étape |
 
 Un clic sur une ligne ouvre la fiche de l'[équipement](equipements/modifier.md) ou du
-[groupe](groupes/fiche-du-groupe.md). À la fermeture de la fiche, la page revient avec le même
+[groupe](groupes/modifier.md). À la fermeture de la fiche, la page revient avec le même
 filtre.
 
 Un clic sur une pastille de groupe montre l'équipement : sa pièce se déplie, la page l'amène à

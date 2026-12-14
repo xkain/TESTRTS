@@ -1,6 +1,7 @@
-# La fiche du groupe
+# Modifier un groupe
 
-Un clic sur un groupe, dans la page [Habitation](../index.md), ouvre sa fiche. On y commande
+Un clic sur un groupe, dans la [liste des groupes](index.md#liste) ou la page
+[Habitation](../index.md), ouvre sa fiche. On y commande
 le groupe, on change ses réglages, on lui ajoute ou retire des équipements et on gère ses
 plannings. Elle se lit en un bandeau et trois onglets : **Général**, **Équipements** et
 **Plannings**.
@@ -15,7 +16,7 @@ Le bandeau est à gauche sur ordinateur, en haut de la page sur tablette et tél
 | Élément | Contenu |
 |---|---|
 | **Titre** | **Groupe** |
-| **Sous-titre** | la pièce et le nombre de membres : *Salon · 3 équipement(s) associé(s)* |
+| **Sous-titre** | la pièce et le nombre de membres : *Salon · 3 équipement(s)* |
 | **Commandes** | `Ouvrir`, **My**, `Fermer` et `Télécommande` |
 | **Pastilles** | la pièce, puis le protocole, la longueur de trame et l'ID : *RTS · 56 bits · ID 123456* |
 | **Aide** | sur téléphone (sous 768 px), le bouton **?** (*Aide sur cette page*) en haut à droite ouvre cette page de documentation |
@@ -93,7 +94,7 @@ appairer de nouveau.*
 |---|---|
 | **Code Tournant** | *Dernier code envoyé : n.* *Chaque commande l'augmente ; les moteurs ignorent un code plus ancien que le dernier reçu. À n'utiliser que pour reprendre le code d'un autre appareil.* Saisir une valeur de 0 à 65535 active `Définir…` |
 | `Définir…` | demande **Définir le code tournant du groupe ?** — *Le code passera de ancien à nouveau. S'il est plus bas que celui connu des moteurs, ils ignoreront le groupe jusqu'à ce que le compteur le dépasse ou jusqu'à un nouvel appairage.* —, puis l'applique avec `Appliquer`, hors de la barre d'enregistrement |
-| `Supprimer le groupe…` | *Supprimer le groupe ne supprime pas ses équipements : ils restent pilotables un par un. Retirez-les d'abord du groupe.* Voir [Supprimer le groupe](#supprimer) |
+| `Supprimer le groupe…` | *Supprimer le groupe ne supprime pas ses équipements : ils restent pilotables un par un. Retirez-les d'abord du groupe.* Voir [Supprimer un groupe](index.md#supprimer) |
 
 ## Équipements { #devices }
 
@@ -117,7 +118,7 @@ Un clic sur la tuile d'un membre ouvre la fiche de cet [équipement](../equipeme
 Les deux procédures ci-dessous s'ouvrent dans la même fenêtre que l'assistant de création, avec
 ses étapes à gauche sur ordinateur et en bandeau sur tablette et téléphone. Le menu ⋮ de la
 colonne y propose aussi le **Mode expert** (voir
-[Créer un groupe](creer-un-groupe.md#mode-expert)). Si un membre a été ajouté ou retiré, la
+[Créer un groupe](creer.md#mode-expert)). Si un membre a été ajouté ou retiré, la
 fiche se recharge à la fermeture.
 
 ### Associer un équipement { #associer }
@@ -136,7 +137,7 @@ La fenêtre **Associer un Équipement** compte trois étapes. L'exemple ajoute *
 
 2. **Mémoire.** **Ouvrir la mémoire de « nom »**, tuile **Appui long sur Prog** :
     `Ouvrir la mémoire`, puis la question du va-et-vient, comme dans
-    l'[assistant](creer-un-groupe.md#appairage). `Continuer` reste grisé tant que la mémoire
+    l'[assistant](creer.md#appairage). `Continuer` reste grisé tant que la mémoire
     n'est pas ouverte (*Ouvrez la mémoire pour continuer*) ; `Retour` revient au choix.
 
     ![Étape 2 : ouvrir la mémoire de l'équipement](v3/img/groupes-associer-2){ .on-glb }
@@ -193,27 +194,17 @@ Un clic ouvre la fenêtre de programmation, avec ce groupe comme cible imposée.
 ouverte derrière, avec ses modifications en cours (voir
 [Plannings](../plannings.md#ailleurs)).
 
-## Supprimer le groupe { #supprimer }
-
-`Supprimer le groupe…`, dans la tuile **Zone sensible**, suit les mêmes règles que le menu ⋮ de
-la liste :
-
-| Cas | Ce qui se passe |
-|---|---|
-| Le groupe a encore des membres | refus : *Vous ne pouvez pas supprimer ce groupe tant que tous les équipements n'en ont pas été retirés.* Retirez-les un par un dans l'onglet [Équipements](#retirer) |
-| Le groupe est vide | **Supprimer « nom » ?** — *Cette action est définitive.* —, avec *n horaire(s) qui le visent seront aussi supprimés.* s'il est la cible de plannings. `Supprimer le groupe` le supprime et ramène à la liste |
-
 !!! note "Une fiche vierge"
 
     L'adresse de la fiche d'un nouveau groupe reste joignable directement : la fiche s'ouvre
     alors sous le titre **Créer un groupe** (*Enregistrer les paramètres de base pour créer
     votre groupe*), sans commandes, sans onglets ni **Zone sensible**. Le chemin normal reste
-    l'[assistant](creer-un-groupe.md).
+    l'[assistant](creer.md).
 
 ## Pages liées
 
 * [Groupes](index.md)
-* [Créer un groupe](creer-un-groupe.md)
+* [Créer un groupe](creer.md)
 * [Équipements](../equipements/index.md)
 * [Pièces](../pieces.md)
 * [Plannings](../plannings.md)

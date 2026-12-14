@@ -157,12 +157,12 @@ apparaît dans la liste.
 
 Fermer l'assistant à cette étape, par `Finir plus tard` ou la croix, garde le groupe et ses
 membres mais **n'enregistre pas** les options choisies : le groupe garde ses réglages d'origine,
-modifiables dans sa [fiche](fiche-du-groupe.md#general).
+modifiables dans sa [fiche](modifier.md#general).
 
 ## Après la création
 
 * Ajouter un équipement oublié ou passé : `Associer un Équipement`, dans l'onglet
-  [Équipements](fiche-du-groupe.md#devices) de la fiche.
+  [Équipements](modifier.md#devices) de la fiche.
 * Commander le groupe : la fiche, ou la carte du groupe sur le
   [tableau de bord](../../tableau-de-bord/index.md).
 * Programmer le groupe : [Plannings](../plannings.md).
@@ -170,6 +170,6 @@ modifiables dans sa [fiche](fiche-du-groupe.md#general).
 ## Pages liées
 
 * [Groupes](index.md)
-* [La fiche du groupe](fiche-du-groupe.md)
+* [Modifier un groupe](modifier.md)
 * [Équipements](../equipements/index.md)
 * [Pièces](../pieces.md)

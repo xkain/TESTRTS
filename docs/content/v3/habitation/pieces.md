@@ -64,7 +64,7 @@ dans la fenêtre [Réorganiser](index.md#reorganiser).
 ### Créer une pièce depuis une fiche { #depuis-une-fiche }
 
 Le bouton `Ajouter Pièce`, sous le choix de la pièce dans la fiche d'un
-[équipement](equipements/modifier.md) ou d'un [groupe](groupes/fiche-du-groupe.md), et
+[équipement](equipements/modifier.md) ou d'un [groupe](groupes/modifier.md), et
 dans les assistants, ouvre la même fenêtre, réduite au nom : *« … » rejoindra cette pièce dès sa
 création. Sa fiche reste ouverte derrière, avec ses modifications en cours.* `Créer et choisir`
 crée la pièce et la sélectionne.

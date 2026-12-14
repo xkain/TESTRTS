@@ -829,7 +829,7 @@ const SIDEBAR_OWNER = { divSomfyMotors: 'divSomfyRooms', divSomfyGroups: 'divSom
 const DOC_PAGES = {
     divHomePnl: 'tableau-de-bord/',
     divSomfyMotors: 'habitation/equipements/modifier/',
-    divSomfyGroups: 'habitation/groupes/fiche-du-groupe/',
+    divSomfyGroups: 'habitation/groupes/modifier/',
     divSomfyRooms: 'habitation/',
     divSomfySchedules: 'habitation/plannings/',
     divSomfyScenes: 'habitation/scenes/',

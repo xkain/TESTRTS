@@ -75,7 +75,7 @@ Le bouton **+** (sur téléphone : `Ajouter` dans le menu **⋯** de l'en-tête)
 | Tuile | Toucher la tuile | Le crayon ouvre |
 |---|---|---|
 | **Équipements** | l'assistant [Ajouter un équipement](../habitation/equipements/creer.md) | la page [Habitation](../habitation/index.md), filtrée sur les équipements |
-| **Groupes** | l'assistant [Créer un groupe](../habitation/groupes/creer-un-groupe.md) | la page Habitation, filtrée sur les groupes |
+| **Groupes** | l'assistant [Créer un groupe](../habitation/groupes/creer.md) | la page Habitation, filtrée sur les groupes |
 | **Pièces** | la fenêtre [Ajouter une pièce](../habitation/pieces.md#fenetre) | la page Habitation |
 | **Scènes** | la fiche d'une [nouvelle scène](../habitation/scenes.md#fiche) | la page [Scènes](../habitation/scenes.md) |
 | **Plannings** | la fenêtre [Créer une programmation](../habitation/plannings.md#programmation) | la page [Plannings](../habitation/plannings.md) |
@@ -179,7 +179,7 @@ L'ordre des cartes se règle dans [Personnaliser](personnaliser.md#ordre).
 
 Une carte se retire du tableau de bord par l'option **Afficher sur le tableau de bord** de la
 [fiche de l'équipement](../habitation/equipements/modifier.md#general),
-[du groupe](../habitation/groupes/fiche-du-groupe.md#general) ou
+[du groupe](../habitation/groupes/modifier.md#general) ou
 [de la scène](../habitation/scenes.md#fiche). Elle reste pilotable par les plannings et la
 domotique. Le tableau de bord ne signale pas les cartes masquées : l'onglet
 [Ordre](personnaliser.md#ordre) de Personnaliser les marque d'un œil barré.
