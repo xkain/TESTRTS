@@ -83,7 +83,7 @@ coche ou la décoche, au lieu d'ouvrir sa fiche. Une barre, collée au bas de la
 | Élément de la barre | Effet |
 |---|---|
 | `Tout sélectionner` / `Tout désélectionner` | coche ou décoche toutes les lignes qui peuvent être supprimées |
-| `Annuler` | quitte le mode suppression ; changer de filtre le quitte aussi |
+| `Annuler` | quitte le mode suppression ; ++esc++, ou un autre filtre, le quitte aussi |
 | `Supprimer (n)` | ouvre la confirmation ; grisé tant que rien n'est coché |
 
 Certaines lignes restent grisées, sans case utilisable, avec leur raison :
