@@ -95,7 +95,7 @@ La fenêtre d'un groupe n'a que deux onglets :
 La fenêtre d'une [scène](../habitation/scenes.md) s'ouvre en touchant sa carte au tableau de bord,
 ou par un appui long sur sa pastille. Elle a deux onglets :
 
-* **Scène** : `Appliquer la scène`, puis la liste de ses équipements (*n équipement(s)*, *Position
+* **Scène** : `Appliquer la scène`, puis la liste de ses équipements (*3 équipement(s)*, *Position
     de la scène, et maintenant*). Chacun est dessiné à la position que la scène lui donnera, avec
     son état actuel (*Maintenant : …*) ou *Déjà dans cette position* ;
 * **Options** : le bloc **Informations** (**Nom et pièce**, le nombre d'**Équipements**,

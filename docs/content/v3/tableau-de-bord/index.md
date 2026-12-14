@@ -94,12 +94,12 @@ Elles prennent deux formes :
 | Forme | Où | Toucher | Lancer |
 |---|---|---|---|
 | ![Pastille de scène](v3/img/tableau-de-bord-scene-pastille){ .on-glb width="110" }<br>**Pastille** : le nom et un bouton lecture | dans la marge de gauche sur ordinateur, au-dessus des pièces (réglage **Scènes dans la marge**) ; partout ailleurs si les scènes sont en **cartes compactes** | lance la scène ; un **appui long** ouvre sa fenêtre | d'un toucher |
-| ![Carte de scène](v3/img/tableau-de-bord-scene-carte){ .on-glb width="260" }<br>**Carte** : le nom, *n équipement(s)* et un grand bouton lecture | dans le bloc ou l'onglet **Scènes** | ouvre la [fenêtre de la scène](fiche-de-commande.md#scene) | par le bouton lecture seulement |
+| ![Carte de scène](v3/img/tableau-de-bord-scene-carte){ .on-glb width="260" }<br>**Carte** : le nom, *3 équipement(s)* et un grand bouton lecture | dans le bloc ou l'onglet **Scènes** | ouvre la [fenêtre de la scène](fiche-de-commande.md#scene) | par le bouton lecture seulement |
 
 ![Onglet Scènes du tableau de bord sur téléphone](v3/img/tableau-de-bord-scenes-telephone){ .on-glb width="390" }
 
 Si l'option **Demander confirmation** de la scène est à `Oui`, le lancement demande d'abord
-**Appliquer « nom » ?**, avec sa pièce et son nombre d'équipements, et `Appliquer la scène`.
+**Appliquer « Sieste » ?**, avec sa pièce et son nombre d'équipements, et `Appliquer la scène`.
 Pendant l'envoi, le bouton se remplit au fil des commandes puis finit sur une coche (voir
 [Le lancement](../habitation/scenes.md#lancer)).
 

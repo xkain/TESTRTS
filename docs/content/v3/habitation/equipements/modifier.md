@@ -39,7 +39,7 @@ l'enregistrement. Sur tablette et téléphone, la description et les pastilles s
 ## Enregistrer { #enregistrer }
 
 Les champs des onglets **Général** et **Réglages** ne s'appliquent pas tout de suite. Dès qu'un champ
-change, il est marqué et une barre d'enregistrement apparaît : *n modification(s) non
+change, il est marqué et une barre d'enregistrement apparaît : *2 modification(s) non
 enregistrée(s)*, la liste des changements (*Nom : Salon → Séjour*), `Annuler` qui remet les
 valeurs enregistrées, et `Enregistrer`.
 
@@ -49,7 +49,7 @@ Avant d'enregistrer, l'interface vérifie :
 |---|---|
 | **Nom** de 1 à 20 caractères | *Vous devez fournir un nom pour l'équipement compris entre 1 et 20 caractères.* |
 | **ID Équipement** entre 1 et 16777215 | *L'adresse de la télécommande doit être un nombre compris entre 1 et 16777215. Ce nombre doit être unique pour tous les équipements.* |
-| **ID Équipement** libre | *L'ID est déjà celui de l'équipement « nom ».* ou *… du groupe « nom ».*, suivi de *Chaque équipement et chaque groupe doit avoir son propre ID, sinon les deux répondent à la même commande.* |
+| **ID Équipement** libre | *L'ID est déjà celui de l'équipement « Fenêtre rue ».* ou *… du groupe « Séjour ».*, suivi de *Chaque équipement et chaque groupe doit avoir son propre ID, sinon les deux répondent à la même commande.* |
 | **Temps de course** et **des lames** entre 0,5 et 180 s | *Les temps de course doivent être compris entre 0,5 et 180 secondes.* (ou *Les temps des lames…*) |
 | **Tassement** entre 0 et 180 s, et plus court que la course | *Le tassement des lames doit être compris entre 0 et 180 secondes.* ; *Le tassement doit être plus court que le temps de course : il doit rester au moins une demi-seconde de mouvement.* |
 | **Mi-course** pendant le mouvement | *Le passage à mi-course doit tomber pendant le mouvement : après le détassement des lames et avant l'arrivée en butée.* |
@@ -121,7 +121,7 @@ aussi dès la création, quand l'assistant l'a entendue : voir
 |---|---|
 | Rien entendu en 30 secondes | **Aucune télécommande entendue** — *Vérifiez sa pile ou rapprochez-vous de l'appareil, puis réessayez.* `Réessayer` |
 | Déjà liée à cet équipement | *Cette télécommande est déjà liée à cet équipement.* |
-| Liée aussi à un autre équipement | *Elle pilote aussi « nom » : une télécommande peut piloter plusieurs équipements.* La liaison se fait quand même |
+| Liée aussi à un autre équipement | *Elle pilote aussi « Fenêtre rue » : une télécommande peut piloter plusieurs équipements.* La liaison se fait quand même |
 | 15 places prises | *Toutes les places de télécommande de cet équipement sont prises. Déliez-en une pour en ajouter une autre.* |
 
 Sous le résultat, la fenêtre liste les télécommandes déjà liées (*Télécommandes liées · n/15*), avec
@@ -157,7 +157,7 @@ fiche.
 ### Délier une télécommande { #delier }
 
 `Délier de l'équipement`, dans le menu ⋮ d'une tuile, demande **Dissocier cette télécommande ?** —
-*« nom » ne suivra plus ses appuis. Le moteur, lui, continue de lui obéir.*
+*« Store vénitien » ne suivra plus ses appuis. Le moteur, lui, continue de lui obéir.*
 
 ### Les capteurs soleil et vent { #capteurs }
 
@@ -312,7 +312,7 @@ change que le dessin, pas les trames envoyées.
 
 L'onglet reprend les tuiles de la page [Plannings](../plannings.md), limitées aux programmations
 qui visent cet équipement. La tuile `Ajouter une programmation` vient en tête, avec le nombre
-d'horaires encore disponibles sur l'appareil (*n horaire(s) restant(s)*) ; elle est grisée quand
+d'horaires encore disponibles sur l'appareil (*18 horaire(s) restant(s)*) ; elle est grisée quand
 il n'en reste aucun.
 
 Un clic ouvre la fenêtre de programmation, avec cet équipement comme cible imposée. La fiche reste

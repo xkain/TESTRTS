@@ -34,9 +34,9 @@ La colonne de gauche (en haut sur téléphone) rappelle la **Fenêtre d'écoute 
 
 | Résultat | Signification |
 |---|---|
-| *Télécommande N reconnue* | elle est décodée avec les réglages actuels : l'assistant donne son **ID** et son **signal** (en dBm). Elle fonctionne telle quelle |
+| *Télécommande 1 reconnue* | elle est décodée avec les réglages actuels : l'assistant donne son **ID** et son **signal** (en dBm). Elle fonctionne telle quelle |
 | *Cette télécommande a déjà été testée* | vous avez appuyé sur une télécommande déjà testée ; appuyez sur une autre |
-| *Télécommande N non reconnue* | rien n'a été décodé : vérifiez la pile et la portée, `Réessayer`, ou `Mesurer sa fréquence` |
+| *Télécommande 2 non reconnue* | rien n'a été décodé : vérifiez la pile et la portée, `Réessayer`, ou `Mesurer sa fréquence` |
 
 Pour **mesurer la fréquence**, **maintenez un bouton enfoncé**, à un mètre environ ; s'il
 s'arrête, relâchez et réappuyez. `Passer` saute cette télécommande. La mesure dit ensuite :
@@ -52,7 +52,7 @@ s'arrête, relâchez et réappuyez. `Passer` saute cette télécommande. La mesu
 
 ### La fin du test
 
-- **Toutes reconnues** : *Vos N télécommandes sont reconnues*. Inutile de modifier les
+- **Toutes reconnues** : *Vos 3 télécommandes sont reconnues*. Inutile de modifier les
   fréquences.
 - **Certaines à ajuster** : *Reconnues : x, à ajuster : y*, et les **Réglages proposés** (fréquence
   d'écoute et largeur de bande, avec leur valeur actuelle), sur un graphique des **Fréquences

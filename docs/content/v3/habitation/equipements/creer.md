@@ -92,7 +92,7 @@ Un interrupteur est soit un récepteur radio, soit un relais câblé sur l'appar
 
 Sous la grille, **Ou copier un équipement existant** : *Type, protocole, sens, temps de course et
 options sont repris ; nom, pièce, ID, télécommandes et position My ne le sont pas.* Le choix d'un
-équipement demande **Créer une copie de « nom » ?** ; `Créer` crée la copie tout de suite, sous un
+équipement demande **Créer une copie de « Baie vitrée » ?** ; `Créer` crée la copie tout de suite, sous un
 nom tiré du type (*Volet 3*), et ouvre sa fiche. L'appairage et la position favorite restent à
 faire.
 
@@ -107,7 +107,7 @@ reste utilisable.*
 |---|---|
 | `Oui, écouter ma télécommande` | **En écoute…** pendant 30 secondes : *Appuyez brièvement sur n'importe quelle touche de la télécommande de cet équipement, près de l'appareil.* |
 | **Télécommande reconnue** | *Le protocole a été réglé d'après elle.* Le protocole, la longueur de trame, l'adresse et le signal s'affichent |
-| **Cette télécommande pilote déjà « nom »** | *Elle peut piloter plusieurs équipements à la fois. Le protocole a quand même été repris.* |
+| **Cette télécommande pilote déjà « Fenêtre rue »** | *Elle peut piloter plusieurs équipements à la fois. Le protocole a quand même été repris.* |
 | **Aucune télécommande entendue** | *Vérifiez sa pile ou rapprochez-vous de l'appareil, puis réessayez.* `Réessayer`, ou continuer sans |
 | `Non, je n'en ai pas` | *Les réglages par défaut conviennent à la plupart des moteurs Somfy RTS. Il faudra quand même une télécommande déjà appairée pour ouvrir la mémoire du moteur au moment de l'appairage.* |
 
@@ -139,7 +139,7 @@ grisé tant qu'il manque le type, une réponse ou le nom, ou pendant l'écoute.
 
 ![Assistant, étape Appairage](v3/img/equipements-assistant-appairage){ .on-glb }
 
-L'équipement est créé (*« nom » est créé. La suite s'enregistre au fur et à mesure.*). L'assistant
+L'équipement est créé (*« Volet 12 » est créé. La suite s'enregistre au fur et à mesure.*). L'assistant
 enchaîne les étapes que son type demande :
 
 | Étape | Quand | Page |

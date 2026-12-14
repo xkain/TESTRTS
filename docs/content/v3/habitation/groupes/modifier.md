@@ -33,7 +33,7 @@ même l'enregistrement. Sur tablette et téléphone, les pastilles sont masquée
 ## Enregistrer { #enregistrer }
 
 Les champs de l'onglet **Général** ne s'appliquent pas tout de suite. Dès qu'un champ change, il
-est marqué et une barre d'enregistrement apparaît : *n modification(s) non enregistrée(s)*, la
+est marqué et une barre d'enregistrement apparaît : *2 modification(s) non enregistrée(s)*, la
 liste des changements (*Nom : Salon → Séjour*), `Annuler` qui remet les valeurs enregistrées, et
 `Enregistrer`.
 
@@ -43,7 +43,7 @@ Avant d'enregistrer, l'interface vérifie :
 |---|---|
 | **Nom** de 1 à 20 caractères | *Vous devez fournir un nom pour l'équipement compris entre 1 et 20 caractères.* |
 | **ID Groupe** entre 1 et 16777215 | *L'adresse de la télécommande doit être un nombre compris entre 1 et 16777215. Ce nombre doit être unique pour tous les équipements.* |
-| **ID Groupe** libre | *L'ID est déjà celui de l'équipement « nom ».* ou *… du groupe « nom ».*, suivi de *Chaque équipement et chaque groupe doit avoir son propre ID, sinon les deux répondent à la même commande.* |
+| **ID Groupe** libre | *L'ID est déjà celui de l'équipement « Baie vitrée ».* ou *… du groupe « Séjour ».*, suivi de *Chaque équipement et chaque groupe doit avoir son propre ID, sinon les deux répondent à la même commande.* |
 
 Un enregistrement réussi affiche *Enregistré avec succès*.
 
@@ -132,25 +132,25 @@ La fenêtre **Associer un Équipement** compte trois étapes. L'exemple ajoute *
 groupe *Séjour*.
 
 1. **Équipement.** **Quel équipement appairer à ce groupe ?** — *Seuls ceux qui ne sont pas
-    encore dans « nom » sont proposés.* Un clic choisit l'équipement, puis `Continuer`.
+    encore dans « Séjour » sont proposés.* Un clic choisit l'équipement, puis `Continuer`.
 
     ![Étape 1 : choisir l'équipement à appairer](v3/img/groupes-associer-1){ .on-glb }
 
-2. **Mémoire.** **Ouvrir la mémoire de « nom »**, tuile **Appui long sur Prog** :
+2. **Mémoire.** **Ouvrir la mémoire de « Rideau gauche »**, tuile **Appui long sur Prog** :
     `Ouvrir la mémoire`, puis la question du va-et-vient, comme dans
     l'[assistant](creer.md#appairage). `Continuer` reste grisé tant que la mémoire
     n'est pas ouverte (*Ouvrez la mémoire pour continuer*) ; `Retour` revient au choix.
 
     ![Étape 2 : ouvrir la mémoire de l'équipement](v3/img/groupes-associer-2){ .on-glb }
 
-3. **Appairage.** **Appairer « nom » au groupe**, tuile **Appui long sur Prog du groupe** :
+3. **Appairage.** **Appairer « Rideau gauche » au groupe**, tuile **Appui long sur Prog du groupe** :
     maintenir `Maintenir pour appairer`, relâcher au va-et-vient, puis `Oui, il est appairé`. Le
-    message devient *« nom » répond au groupe*.
+    message devient *« Rideau gauche » répond au groupe*.
 
     ![Étape 3 : appairer l'équipement au groupe](v3/img/groupes-associer-3){ .on-glb }
 
 L'équipement est enregistré comme membre dès `Oui, il est appairé`. `Terminer` ferme la fenêtre
-(*« nom » ajouté au groupe*).
+(*« Rideau gauche » ajouté au groupe*).
 
 Un équipement câblé (`IO-Relay`, `IO_Remote`) n'a pas ces deux étapes : `Continuer`, après l'avoir
 choisi, l'ajoute au groupe et ferme la fenêtre.
@@ -164,13 +164,13 @@ répondre.
 | Étape | Ce qu'on y fait |
 |---|---|
 | **Mémoire** | *ESPSomfy-RTS envoie un appui long sur Prog avec l'adresse de cet équipement. Son moteur doit faire un bref va-et-vient : il est alors prêt à oublier l'adresse du groupe.* Mêmes boutons et mêmes réponses que pour l'appairage |
-| **Retrait** | **Retirer nom du groupe**, tuile **Appui court sur Prog du groupe** : *Le groupe envoie un appui court sur Prog avec sa propre adresse : le moteur oublie le groupe et fait un nouveau va-et-vient.* Un clic sur `Retirer du groupe`, puis **« nom » a-t-il refait un va-et-vient ?** : `Oui, il est retiré` ou `Non, réessayer` |
+| **Retrait** | **Retirer Rideau gauche du groupe**, tuile **Appui court sur Prog du groupe** : *Le groupe envoie un appui court sur Prog avec sa propre adresse : le moteur oublie le groupe et fait un nouveau va-et-vient.* Un clic sur `Retirer du groupe`, puis **« Rideau gauche » a-t-il refait un va-et-vient ?** : `Oui, il est retiré` ou `Non, réessayer` |
 
-L'équipement quitte la liste des membres dès `Oui, il est retiré` (*« nom » ne répond plus au
-groupe*). `Terminer` ferme la fenêtre (*« nom » retiré du groupe*).
+L'équipement quitte la liste des membres dès `Oui, il est retiré` (*« Rideau gauche » ne répond
+plus au groupe*). `Terminer` ferme la fenêtre (*« Rideau gauche » retiré du groupe*).
 
 Pour un équipement câblé, il n'y a pas de mémoire à vider : `Retirer du groupe` demande seulement
-**Retirer nom du groupe**, puis le retire.
+**Retirer Éclairage terrasse du groupe**, puis le retire.
 
 !!! tip "Si le moteur ne répond plus"
 
@@ -192,7 +192,7 @@ ailleurs :
 
 L'onglet reprend les tuiles de la page [Plannings](../plannings.md), limitées aux programmations
 qui visent ce groupe. La tuile `Ajouter une programmation` vient en tête, avec le nombre
-d'horaires encore disponibles sur l'appareil (*n horaire(s) restant(s)*) ; elle est grisée quand
+d'horaires encore disponibles sur l'appareil (*18 horaire(s) restant(s)*) ; elle est grisée quand
 il n'en reste aucun.
 
 ![Fiche d'un groupe, onglet Plannings](v3/img/groupes-fiche-schedules){ .on-glb }

@@ -71,7 +71,7 @@ plusieurs à la fois, le bloc `Supprimer` de la liste des groupes : voir
 | Cas | Ce qui se passe |
 |---|---|
 | Le groupe a encore des membres | refus : *Vous ne pouvez pas supprimer ce groupe tant que tous les équipements n'en ont pas été retirés.* |
-| Le groupe est vide | confirmation **Supprimer « nom » ?** — *Cette action est définitive.* —, avec en plus *n horaire(s) qui le visent seront aussi supprimés.* s'il est la cible de plannings ; le bouton `Supprimer le groupe` le supprime et ramène à la liste |
+| Le groupe est vide | confirmation **Supprimer « Cuisine » ?** — *Cette action est définitive.* —, avec en plus *2 horaire(s) qui le visent seront aussi supprimés.* s'il est la cible de plannings ; le bouton `Supprimer le groupe` le supprime et ramène à la liste |
 
 Retirer les membres passe par une vraie commande radio à chaque moteur, pour qu'il oublie
 l'adresse du groupe (voir [Retirer un équipement](modifier.md#retirer)). Supprimer le

@@ -15,14 +15,14 @@ atteinte. Veuillez en supprimer un avant d'en créer un nouveau.*
 
 | Zone | Contenu |
 |---|---|
-| **Colonne d'identité** | le titre **Créer un groupe**, le nom saisi (*Nouveau groupe* tant qu'il est vide) et *N équipement(s)* |
-| **Étapes** | **Nom et pièce**, **Équipements**, **Appairage**, **Options**, chacune avec son résumé : le nom (ou *À choisir*), *N choisi(s)*, *N sur T* appairés, *Sens et portée* |
+| **Colonne d'identité** | le titre **Créer un groupe**, le nom saisi (*Nouveau groupe* tant qu'il est vide) et *2 équipement(s)* |
+| **Étapes** | **Nom et pièce**, **Équipements**, **Appairage**, **Options**, chacune avec son résumé : le nom (ou *À choisir*), *2 choisi(s)*, *1 sur 2* appairés, *Sens et portée* |
 | **Pied** | l'indication de ce qui manque pour continuer, puis les boutons de l'étape |
 
 La disposition dépend de l'écran : sur ordinateur, les étapes sont listées dans la colonne de
 gauche ; sur tablette, elles passent en bandeau au-dessus du contenu, réduites à leur nom ; sur
-téléphone, la fenêtre occupe tout l'écran et le bandeau ne garde que *Étape N sur 4 · nom de
-l'étape* et une barre d'avancement.
+téléphone, la fenêtre occupe tout l'écran et le bandeau ne garde que l'étape en cours, par exemple *Étape 3 sur 4 ·
+Appairage*, et une barre d'avancement.
 
 Tant que le groupe n'est pas créé, `Annuler` (ou la croix) ferme l'assistant sans rien créer. Une
 fois créé, ce bouton devient `Finir plus tard` : le groupe reste, avec les équipements déjà
@@ -75,8 +75,8 @@ propriétaire. Le groupe créé, il n'est plus possible de revenir aux deux prem
 
 Les équipements câblés cochés font partie du groupe dès sa création : ils apparaissent en tête de
 l'avancement, déjà marqués *appairé*. Les équipements radio cochés s'appairent ensuite **un par
-un**. Pour chacun, le titre est **Appairer nom**,
-surmonté de *équipement I sur T*, et deux tuiles se suivent. Une tuile **Avancement** liste tous
+un**. Pour chacun, le titre est **Appairer
+Porte-fenêtre**, surmonté de *équipement 2 sur 2*, et deux tuiles se suivent. Une tuile **Avancement** liste tous
 les équipements avec leur état : *appairé*, *passé*, *en cours* ou *à faire*.
 
 Gardez l'équipement en vue : le seul retour du moteur est un **bref va-et-vient**.
@@ -90,8 +90,8 @@ faire un bref va-et-vient : il est alors prêt à apprendre l'adresse du groupe.
 |---|---|
 | Avant l'envoi | le bouton `Ouvrir la mémoire` |
 | Pendant l'envoi (quelques secondes) | *Ouverture de la mémoire…* |
-| Après l'envoi | **« nom » a-t-il fait un va-et-vient ?** `Non` / `Oui` |
-| Sur `Non` | *Le moteur n'a pas reçu l'appui. Vérifiez que « nom » est bien appairé et à portée, puis réessayez.* `Réessayer` relance l'appui ; `J'ai ouvert la mémoire autrement` passe à la suite, si vous avez ouvert la mémoire avec la télécommande d'origine (appui long sur Prog) |
+| Après l'envoi | **« Porte-fenêtre » a-t-il fait un va-et-vient ?** `Non` / `Oui` |
+| Sur `Non` | *Le moteur n'a pas reçu l'appui. Vérifiez que « Porte-fenêtre » est bien appairé et à portée, puis réessayez.* `Réessayer` relance l'appui ; `J'ai ouvert la mémoire autrement` passe à la suite, si vous avez ouvert la mémoire avec la télécommande d'origine (appui long sur Prog) |
 | Sur `Oui` | *Mémoire ouverte* |
 
 ### 2. Appairer le groupe
@@ -102,7 +102,7 @@ un nouveau va-et-vient. Relâchez dès qu'il bouge.*
 Le bouton `Maintenir pour appairer` reste grisé tant que la mémoire n'est pas ouverte. Tant qu'il
 est maintenu (souris ou doigt), le groupe répète Prog. Au relâchement :
 
-**« nom » a-t-il refait un va-et-vient ?**
+**« Porte-fenêtre » a-t-il refait un va-et-vient ?**
 
 | Réponse | Effet |
 |---|---|
@@ -127,7 +127,7 @@ En mode expert, l'équipement courant n'a plus que trois boutons, sans question 
 
 | Bouton | Effet |
 |---|---|
-| `Ouvrir la mémoire` | envoie l'appui long sur Prog avec l'adresse de l'équipement (*Prog envoyé à « nom »*) |
+| `Ouvrir la mémoire` | envoie l'appui long sur Prog avec l'adresse de l'équipement (*Prog envoyé à « Porte-fenêtre »*) |
 | `PROG du groupe` | à maintenir : le groupe répète Prog avec sa propre adresse (*PROG du groupe envoyé*) |
 | `Il a refait un va-et-vient` | enregistre l'équipement comme membre et passe au suivant |
 
@@ -143,8 +143,8 @@ En mode expert, l'équipement courant n'a plus que trois boutons, sans question 
 
 ![Étape 4 : les options du groupe](v3/img/groupes-etape-4){ .on-glb }
 
-Le titre dit le résultat : **« nom » est prêt** — *Tous les équipements répondent au groupe.* —,
-ou **« nom » est créé** si des équipements ont été passés : *Les équipements non appairés au groupe
+Le titre dit le résultat : **« Cuisine » est prêt** — *Tous les équipements répondent au groupe.* —,
+ou **« Cuisine » est créé** si des équipements ont été passés : *Les équipements non appairés au groupe
 n'en font pas partie : appairez-les plus tard avec « Associer un Équipement » sur la fiche du
 groupe.*
 

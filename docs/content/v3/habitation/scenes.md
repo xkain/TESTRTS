@@ -76,7 +76,7 @@ Une tuile par scène :
 | Zone | Contenu |
 |---|---|
 | **Menu ⋮** (**Options**) | `Dupliquer` et `Supprimer` |
-| **Nom** | le nom de la scène, puis sa pièce (ou **Toute la maison**) et *n équipement(s)* |
+| **Nom** | le nom de la scène, puis sa pièce (ou **Toute la maison**) et *3 équipement(s)* |
 | **Équipements** | les trois premiers, chacun avec l'icône de son type, son nom et sa consigne (*Fermé*, *40 %*, *My*, *inclinaison 30 %*) ; au-delà, *n autre(s)* |
 | `Appliquer` | lance la scène, sans confirmation. Grisé tant que la scène n'a aucun équipement |
 
@@ -85,7 +85,7 @@ Un clic ailleurs sur la tuile ouvre la [fiche](#fiche).
 | Commande du menu | Effet |
 |---|---|
 | `Dupliquer` | crée une copie, nommée d'après l'original suivi de *2*, avec les mêmes équipements et réglages, et ouvre sa fiche. Refusé quand les 14 scènes sont créées : *Limite maximale de scènes atteinte. Supprimez-en une avant d'en créer une nouvelle.* |
-| `Supprimer` | demande **Supprimer « nom » ?** — *Cette action est définitive.* —, en ajoutant *n horaire(s) qui le visent seront aussi supprimés.* si des plannings lancent la scène. Le bouton `Supprimer` supprime la scène et ces horaires ; les équipements ne sont pas touchés |
+| `Supprimer` | demande **Supprimer « Sieste » ?** — *Cette action est définitive.* —, en ajoutant *1 horaire(s) qui le visent seront aussi supprimés.* si des plannings lancent la scène. Le bouton `Supprimer` supprime la scène et ces horaires ; les équipements ne sont pas touchés |
 
 ### Le lancement { #lancer }
 

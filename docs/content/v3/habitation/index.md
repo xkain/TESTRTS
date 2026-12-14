@@ -43,7 +43,7 @@ Ces limites valent pour toute la maison, pas par pièce.
 | `Tout déplier` / `Tout replier` | ouvre ou ferme toutes les pièces de l'arbre |
 
 Dans les listes à plat, un équipement montre sa pièce, ou *Pas encore rangé* ; un groupe, sa pièce
-ou *Toute la maison* ; une pièce, ce qu'elle contient (*n équipement(s) · n groupe(s)*), et un clic
+ou *Toute la maison* ; une pièce, ce qu'elle contient (*4 équipement(s) · 1 groupe(s)*), et un clic
 ouvre sa [fenêtre](pieces.md#fenetre).
 
 Le filtre de nature est gardé dans l'adresse de la page (`#home/rooms`, `#home/groups`,
@@ -91,21 +91,21 @@ Certaines lignes restent grisées, sans case utilisable, avec leur raison :
 | Liste | Ligne grisée | Phrase sous la liste |
 |---|---|---|
 | **Équipements** | un équipement membre d'un groupe : *Appairé à un groupe* | *Un équipement appairé à un groupe ne peut pas être supprimé. Désappairez-le d'abord du groupe.* |
-| **Groupes** | un groupe qui a des membres : *n équipement(s) appairé(s)* | *Un groupe auquel un équipement est appairé ne peut pas être supprimé. Désappairez d'abord les équipements du groupe.* |
+| **Groupes** | un groupe qui a des membres : *5 équipement(s) appairé(s)* | *Un groupe auquel un équipement est appairé ne peut pas être supprimé. Désappairez d'abord les équipements du groupe.* |
 | **Pièces** | aucune : une pièce se supprime toujours | — |
 
 La phrase ne s'affiche que s'il y a des lignes grisées. Pour libérer un élément, voir
 [Retirer un équipement](groupes/modifier.md#retirer).
 
-La confirmation, **Supprimer n équipement(s) ?** (ou *groupe(s)*, *pièce(s)*), nomme les cinq
+La confirmation, **Supprimer 2 équipement(s) ?** (ou *groupe(s)*, *pièce(s)*), nomme les cinq
 premiers éléments cochés, puis *et n autre(s)*, rappelle *Cette action est définitive.* et liste
 ce qui suivra :
 
 | Liste | Conséquences annoncées, s'il y a lieu |
 |---|---|
-| **Équipements** | *n horaire(s) qui les visent seront aussi supprimés.* ; *Les équipements seront retirés de n scène(s).* ; *n sur N sont appairés à un moteur : leur adresse reste dans la mémoire du moteur. Pour libérer ces places, désappairez-les d'abord, un par un.* |
-| **Groupes** | *n horaire(s) qui les visent seront aussi supprimés.* |
-| **Pièces** | *n équipement(s) passeront dans « Pas encore rangés ».* ; *n groupe(s) passeront dans « Toute la maison ».* |
+| **Équipements** | *2 horaire(s) qui les visent seront aussi supprimés.* ; *Les équipements seront retirés de 1 scène(s).* ; *2 sur 2 sont appairés à un moteur : leur adresse reste dans la mémoire du moteur. Pour libérer ces places, désappairez-les d'abord, un par un.* |
+| **Groupes** | *3 horaire(s) qui les visent seront aussi supprimés.* |
+| **Pièces** | *4 équipement(s) passeront dans « Pas encore rangés ».* ; *1 groupe(s) passeront dans « Toute la maison ».* |
 
 `Supprimer` supprime les éléments un par un, dans l'ordre. Si l'appareil en refuse un, la suite
 s'arrête et l'erreur s'affiche : ceux déjà supprimés le restent. La liste se met ensuite à jour et
@@ -117,9 +117,9 @@ Par défaut, la page est un arbre : une carte par pièce, repliée.
 
 | Carte | Contenu |
 |---|---|
-| **Toute la maison** | en tête, les groupes sans pièce : *n groupe(s) · sans pièce attitrée*. Souvent des commandes de toute la maison |
-| **Une par pièce** | dans l'ordre des pièces du tableau de bord. Son nom, le crayon `Modifier la pièce`, et ce qu'elle contient : *n groupe(s) · n équipement(s)*, ou *Vide*, et *n à finir* s'il reste des mises en service |
-| **Pas encore rangés** | en fin, les équipements sans pièce : *n équipement(s) · à ranger dans une pièce* |
+| **Toute la maison** | en tête, les groupes sans pièce : *3 groupe(s) · sans pièce attitrée*. Souvent des commandes de toute la maison |
+| **Une par pièce** | dans l'ordre des pièces du tableau de bord. Son nom, le crayon `Modifier la pièce`, et ce qu'elle contient : *1 groupe(s) · 4 équipement(s)*, ou *Vide*, et *1 à finir* s'il reste des mises en service |
+| **Pas encore rangés** | en fin, les équipements sans pièce : *2 équipement(s) · à ranger dans une pièce* |
 
 Repliée, une carte montre au plus trois pastilles qui se chevauchent, groupes d'abord, puis *+n*
 pour le reste ; elles sont masquées sur téléphone. Un clic sur l'en-tête déplie la carte. Le menu ⋮
@@ -138,7 +138,7 @@ Un clic sur une ligne ouvre la fiche de l'[équipement](equipements/modifier.md)
 filtre.
 
 Un clic sur une pastille de groupe montre l'équipement : sa pièce se déplie, la page l'amène à
-l'écran et le fait clignoter. Si la page a dû défiler, une pastille flottante *Revenir à « nom »*
+l'écran et le fait clignoter. Si la page a dû défiler, une pastille flottante *Revenir à « Baie vitrée »*
 ramène au groupe pendant quelques secondes.
 
 ### Ajouter au bon endroit { #ajouter-ici }
@@ -180,7 +180,7 @@ ranger.*
 | Geste | Effet |
 |---|---|
 | Glisser une pastille dans sa rangée | change son ordre |
-| La glisser dans la rangée de même nature d'une autre pièce | la range dans cette pièce : *« nom » est maintenant dans « pièce ».* Une rangée vide l'indique : *Aucun groupe*, *Aucun équipement* ; **Pas encore rangés** : *Déposez ici pour sortir un équipement de sa pièce* |
+| La glisser dans la rangée de même nature d'une autre pièce | la range dans cette pièce : *« Lucarne » est maintenant dans « Cuisine ».* Une rangée vide l'indique : *Aucun groupe*, *Aucun équipement* ; **Pas encore rangés** : *Déposez ici pour sortir un équipement de sa pièce* |
 | La glisser dans une rangée d'une autre nature | refusé : *Un groupe se range parmi les groupes d'une pièce.* (et de même pour une pièce ou un équipement) |
 | Toucher une pastille | un menu : `En premier`, `En dernier`, `Avant`, `Après`, `Ranger dans` |
 

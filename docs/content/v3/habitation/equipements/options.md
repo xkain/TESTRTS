@@ -23,8 +23,8 @@ rappellera, et vous pourrez les reprendre depuis la liste des équipements.*
 | **Faire clignoter la LED d'état à chaque commande ?** | `Oui`, `Non`. Seulement si une LED est configurée ; sur un boîtier officiel, la question parle de la **LED bleue** (édition Wi-Fi) ou **verte** (édition Ethernet) |
 
 La position favorite et le capteur soleil demandent une réponse : *Une réponse est nécessaire pour
-valider.* `Terminer` enregistre les options et ferme l'assistant : *« nom » est prêt*, ou *« nom »
-est créé* s'il reste des étapes.
+valider.* `Terminer` enregistre les options et ferme l'assistant : *« Store enrouleur » est prêt*, ou
+*« Store enrouleur » est créé* s'il reste des étapes.
 
 ## La position favorite { #position-favorite }
 

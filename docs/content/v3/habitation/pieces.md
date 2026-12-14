@@ -44,10 +44,10 @@ Sur le [tableau de bord](../tableau-de-bord/index.md#creer-gerer), la tuile **Pi
 |---|---|
 | **Nom** | de 1 à 20 caractères (*Entrer un nom de pièce*). À la création, huit suggestions le remplissent d'un clic : Salon, Cuisine, Chambre, Bureau, Terrasse, Garage, Extérieur, Jardin |
 | **Dans cette pièce** | tous vos équipements et groupes, à cocher : *Cochez pour ranger ici. Un élément n'est que dans une pièce à la fois.* Sous chaque nom, son type et ce qui va se passer : *Ici*, *Viendra ici*, *Quittera Séjour*, *Dans Cuisine*, *Sortira de la pièce* |
-| **Côté de la fenêtre** | à la création, le nombre de pièces sur 30 ; en modification, le contenu (*n équipement(s) · n groupe(s)*), qui suit les cases cochées |
+| **Côté de la fenêtre** | à la création, le nombre de pièces sur 30 ; en modification, le contenu (*4 équipement(s) · 1 groupe(s)*), qui suit les cases cochées |
 
 Le pied de la fenêtre résume l'effet avant d'enregistrer : *Donnez-lui un nom pour continuer.*,
-*n élément(s) y seront rangés*, *Vous pourrez y ranger des équipements plus tard.*, *n
+*2 élément(s) y seront rangés*, *Vous pourrez y ranger des équipements plus tard.*, *1
 modification(s) à enregistrer* ou *Aucune modification*. Le bouton principal reste grisé tant qu'il
 n'y a pas de nom, ou rien à enregistrer.
 

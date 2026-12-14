@@ -37,7 +37,7 @@ Le bandeau est à gauche sur ordinateur, en haut de la page sur tablette et tél
 |---|---|
 | **Titre** | **Plannings** |
 | **Description** | *Les commandes que l'appareil envoie seul, à heure fixe ou au lever et au coucher du soleil.* |
-| **Jauge** | les horaires utilisés, *n sur 30*, et *N places libres* (*1 place libre* au singulier), avec une barre de remplissage, orange quand les 30 horaires sont pris |
+| **Jauge** | les horaires utilisés, par exemple *12 sur 30* et *18 places libres* (*1 place libre* au singulier), avec une barre de remplissage, orange quand les 30 horaires sont pris |
 | **Note de position** | *Une position géographique est nécessaire pour les plannings au soleil.*, avec le bouton `Position géographique` |
 
 La jauge compte les **horaires**, pas les tuiles : une programmation de trois horaires occupe
@@ -230,8 +230,8 @@ L'enregistrement est refusé, avec un message, dans ces cas :
 | *Limite maximale d'horaires atteinte. Supprimez un horaire avant d'en ajouter un nouveau.* | l'enregistrement porterait le total au-delà de 30 horaires |
 
 Si la cible et les jours choisis sont déjà ceux d'une autre programmation, l'interface demande
-**Réunir les deux programmations ?** — *{cible} a déjà une programmation sur ces jours. Les deux n'en
-formeront plus qu'une seule, de n horaires.* — avec le bouton `Réunir`. Annuler laisse la fenêtre
+**Réunir les deux programmations ?** — *Séjour a déjà une programmation sur ces jours. Les deux
+n'en formeront plus qu'une seule, de 2 horaires.* — avec le bouton `Réunir`. Annuler laisse la fenêtre
 ouverte, rien n'est envoyé.
 
 Après un enregistrement réussi, la fenêtre se ferme sur *Ajouté avec succès* ou *Enregistré avec
