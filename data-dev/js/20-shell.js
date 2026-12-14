@@ -828,7 +828,7 @@ const BREADCRUMB_PARENT = {
 const SIDEBAR_OWNER = { divSomfyMotors: 'divSomfyRooms', divSomfyGroups: 'divSomfyRooms' };
 const DOC_PAGES = {
     divHomePnl: 'tableau-de-bord/',
-    divSomfyMotors: 'habitation/equipements/fiche-equipement/',
+    divSomfyMotors: 'habitation/equipements/modifier/',
     divSomfyGroups: 'habitation/groupes/fiche-du-groupe/',
     divSomfyRooms: 'habitation/',
     divSomfySchedules: 'habitation/plannings/',
