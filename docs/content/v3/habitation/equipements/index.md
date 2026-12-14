@@ -37,13 +37,13 @@ familles, et se change dans l'onglet [Général](fiche-equipement.md#general) de
 | :---: | :--- | :--- | :--- |
 | ![Volet](v3/img/equipements-type-volet){ .on-glb width="120" } | **Volet** | tablier à lames qui s'enroule dans un coffre | Ouvrir, My, Fermer |
 | ![Store enrouleur](v3/img/equipements-type-store-enrouleur){ .on-glb width="120" } | **Store enrouleur** | toile qui s'enroule sur un tube | Ouvrir, My, Fermer |
-| ![Store vénitien](v3/img/equipements-type-store-venitien){ .on-glb width="120" } | **Store vénitien** | lames orientables ; seul type à inclinaison | Ouvrir, My, Fermer, Orientation des lames |
+| ![Store vénitien](v3/img/equipements-type-store-venitien){ .on-glb width="120" } | **Store vénitien** | lames orientables ; seul type à inclinaison | Ouvrir, My, Fermer, et **Orientation des lames** sauf en *Inclinaison seule* |
 | ![Store banne](v3/img/equipements-type-store-banne){ .on-glb width="120" } | **Store banne** | toile qui se déploie au-dessus d'une terrasse | Ouvrir, My, Fermer |
 | ![Rideau](v3/img/equipements-type-rideau){ .on-glb width="120" } | **Rideau (gauche)**, **(centre)**, **(droit)** | rideau sur tringle, selon le côté d'ouverture | Ouvrir, My, Fermer |
 | ![Garage](v3/img/equipements-type-garage){ .on-glb width="120" } | **Garage (3 boutons)** | porte à commandes séparées ; **My** l'arrête | Ouvrir, My, Fermer |
 | ![Garage](v3/img/equipements-type-garage){ .on-glb width="120" } | **Garage (1 bouton)** | porte à une seule touche, qui enchaîne les mouvements | Actionner |
-| ![Portail](v3/img/equipements-type-portail){ .on-glb width="120" } | **Portail (gauche)**, **(centre)**, **(droit)** | portail à commandes séparées ; **My** l'arrête | Ouvrir, My, Fermer |
-| ![Portail 1 bouton](v3/img/equipements-type-portail){ .on-glb width="120" } | **Portail 1 bouton (gauche)**, **(centre)**, **(droit)** | portail à une seule touche | Actionner |
+| ![Portail](v3/img/equipements-type-portail){ .on-glb width="120" } | **Portail coulissant (gauche)**, **Portail battant**, **Portail coulissant (droit)** | portail à commandes séparées, selon son ouverture ; **My** l'arrête | Ouvrir, My, Fermer |
+| ![Portail 1 bouton](v3/img/equipements-type-portail){ .on-glb width="120" } | **Portail coulissant 1 bouton (gauche)**, **Portail battant 1 bouton**, **Portail coulissant 1 bouton (droit)** | portail à une seule touche | Actionner |
 | ![Interrupteur (2 boutons)](v3/img/equipements-type-interrupteur-2){ .on-glb width="120" } | **Interrupteur (2 boutons)** | contact sec : une commande de marche, une d'arrêt | Ouvrir, Fermer |
 | ![Interrupteur (1 bouton)](v3/img/equipements-type-interrupteur-1){ .on-glb width="120" } | **Interrupteur (1 bouton)** | contact sec qui bascule à chaque commande | Actionner |
 
