@@ -6754,6 +6754,8 @@ body.dash-house-off .mobile-house { display: none !important; }
 .hab-adds-btn:hover { background: color-mix(in srgb, var(--c) 12%, transparent); }
 .hab-adds-btn svg { flex: none; width: 18px; height: 18px; fill: currentColor; }
 .hab-adds-btn[aria-disabled="true"] { opacity: .45; cursor: default; }
+.hab-adds.is-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.hab-adds-del { --c: var(--color-danger); padding: 8px 18px; }
 :root[data-theme="dark"] .hab-adds-btn { color: oklch(from var(--c) max(l, 0.72) c h); border-color: color-mix(in srgb, oklch(from var(--c) max(l, 0.72) c h) 55%, transparent); }
 .hab-room { padding: 12px 14px 14px; border: 1px solid var(--border); border-radius: var(--r-4); background: var(--surface); }
 .hab-room.is-closed { padding-bottom: 12px; }
@@ -6793,6 +6795,24 @@ body.dash-house-off .mobile-house { display: none !important; }
 .hab-node-text b { font-size: var(--fs-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hab-node-text small { font-size: var(--fs-2); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hab-node-go { flex: none; width: 16px; height: 16px; color: var(--text-3); fill: currentColor; }
+.hab-pick-box { display: grid; place-items: center; flex: none; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid var(--sunken); border-radius: 7px; color: transparent; }
+.hab-pick-box svg { width: 14px; height: 14px; fill: currentColor; }
+.hab-node.is-pick.on { border-color: var(--on-fill); background: color-mix(in srgb, var(--on-fill) 7%, var(--panel)); }
+.hab-node.is-pick.on .hab-pick-box { border-color: var(--on-fill); background: var(--on-fill); color: var(--on-fill-text); }
+.hab-node.is-locked { cursor: default; opacity: .55; }
+.hab-node.is-locked .hab-pick-box { border-style: dashed; }
+.hab-why { font-style: normal; color: var(--text-2); }
+.hab-del-note { display: flex; align-items: flex-start; gap: 8px; margin: 2px 4px 0; color: var(--text-2); font-size: var(--fs-2); line-height: 1.4; }
+.hab-del-note svg { flex: none; width: 16px; height: 16px; margin-top: 1px; fill: currentColor; }
+.hab-del-bar { position: sticky; bottom: 12px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-4); background: var(--panel); box-shadow: 0 6px 20px rgb(0 0 0 / .18); }
+.hab-del-bar b { font-size: var(--fs-3); }
+.hab-del-acts { display: flex; gap: 8px; margin-left: auto; }
+@media (max-width: 767px) {
+    .hab-adds-del { width: 52px; padding: 0; }
+    .hab-adds-del span { display: none; }
+    .hab-del-acts { width: 100%; }
+    .hab-del-acts .gen-btn { flex: 1; }
+}
 /* Group: "Command:" then one pill per member; the touch area exceeds the drawing. */
 .hab-node-text small.is-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; white-space: normal; overflow: visible; }
 .hab-gp-text { margin-right: 2px; }

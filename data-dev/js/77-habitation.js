@@ -7,7 +7,7 @@
 // Fills #divRoomListContainer. The sheets stay in the Devices and Groups pages, which are not in
 // the navigation: #shades and #groups without a sheet lead back here (see _activateGrpid).
 const habitation = {
-    q: '', todo: false, empty: false, kind: 'all', open: {}, keepKind: false, arrived: false,
+    q: '', todo: false, empty: false, kind: 'all', open: {}, keepKind: false, arrived: false, del: false, picked: new Set(),
 
     init() {
         const root = get('divRoomListContainer');
@@ -17,6 +17,7 @@ const habitation = {
         root.addEventListener('click', (e) => this.onClick(e));
         root.addEventListener('keydown', (e) => {
             if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); e.target.click(); }
+            if (e.key === 'Escape' && this.del) { this.del = false; this.render(); }
         });
     },
     // Arriving through #shades / #groups: the flat list of that kind, except when coming back from a
@@ -30,6 +31,7 @@ const habitation = {
     select(slug) {
         if (this.arrived) this.arrived = false;
         else this.kind = { rooms: 'room', groups: 'group', devices: 'shade' }[slug] || 'all';
+        this.del = false;
         this.render();
     },
 
@@ -93,7 +95,9 @@ const habitation = {
             if (this.kind === 'room') rows = m.rooms.filter(r => match(r.name)).sort(az).map(r => this.roomRow(r, m)).join('');
             else if (this.kind === 'group') rows = m.groups.filter(hitGroup).sort(az).map(g => this.groupRow(g, -1)).join('');
             else rows = m.shades.filter(s => hitShade(s) && (!this.todo || m.todo(s))).sort(az).map(s => this.shadeRow(s, -1, m)).join('');
-            list.innerHTML = `${plain ? `<div class="hab-adds">${add(this.kind)}</div>` : ''}<div class="hab-rows">${rows || nomatch}</div>`;
+            const del = `<div class="hab-adds-btn hab-adds-del" role="button" tabindex="0" data-del aria-label="${escAttr(tr('BT_DELETE'))}" title="${escAttr(tr('BT_DELETE'))}"><svg><use href="#svg-trash"></use></svg><span>${tr('BT_DELETE')}</span></div>`;
+            const adds = !plain || this.del ? '' : this.delItems().length ? `<div class="hab-adds is-pair">${add(this.kind)}${del}</div>` : `<div class="hab-adds">${add(this.kind)}</div>`;
+            list.innerHTML = `${adds}<div class="hab-rows">${rows || nomatch}</div>${this.del ? this.delFoot() : ''}`;
             return;
         }
         const sections = m.buckets.map(b => {
@@ -124,6 +128,14 @@ const habitation = {
 
     // ---------- Rows ----------
     node(kind, id, name, icon, meta, opts = {}) {
+        if (this.del && kind === this.kind) {
+            const o = this.delItems().find(x => this.delId(x) === id), why = o ? this.delLock(o) : '';
+            meta = [meta, why ? `<em class="hab-why">${why}</em>` : ''].filter(Boolean).join(' · ');
+            return `<div class="hab-node is-pick${this.picked.has(id) ? ' on' : ''}${why ? ' is-locked' : ''}" role="button" tabindex="0" data-pick="${id}" aria-pressed="${this.picked.has(id)}"${why ? ' aria-disabled="true"' : ''}>
+            <span class="hab-node-icon"${opts.cat ? ` style="--c: var(--cat-${opts.cat})"` : ''}><svg><use href="#${icon}"></use></svg></span>
+            <span class="hab-node-text"><b>${escHtml(name)}</b>${meta ? `<small>${meta}</small>` : ''}</span>
+            <span class="hab-pick-box"><svg><use href="#svg-check"></use></svg></span></div>`;
+        }
         return `<div class="hab-node${meta ? '' : ' is-single'}" role="button" tabindex="0" data-kind="${kind}" data-open="${kind}:${id}"${opts.attr || ''}>
             <span class="hab-node-icon"${opts.cat ? ` style="--c: var(--cat-${opts.cat})"` : ''}><svg><use href="#${icon}"></use></svg>${opts.dot ? '<i class="hab-dot"></i>' : ''}</span>
             <span class="hab-node-text"><b>${escHtml(name)}</b>${meta ? `<small${opts.pills ? ' class="is-pills"' : ''}>${meta}</small>` : ''}</span>
@@ -188,6 +200,22 @@ const habitation = {
     // ---------- Actions ----------
     onClick(e) {
         const t = e.target, closeMenu = (el) => el.closest('.overlayHeader-dropdown-menu')?.classList.remove('show');
+        if (this.del) {
+            if (t.closest('[data-del-cancel]')) { this.del = false; return this.render(); }
+            if (t.closest('[data-del-go]')) return this.delRun();
+            if (t.closest('[data-del-all]')) {
+                const free = this.delItems().filter(o => !this.delLock(o)).map(o => this.delId(o));
+                if (free.every(id => this.picked.has(id))) this.picked.clear(); else free.forEach(id => this.picked.add(id));
+                return this.render();
+            }
+            const pk = t.closest('[data-pick]');
+            if (pk) {
+                const id = parseInt(pk.dataset.pick, 10);
+                if (pk.getAttribute('aria-disabled') !== 'true') { if (this.picked.has(id)) this.picked.delete(id); else this.picked.add(id); this.render(); }
+                return;
+            }
+        }
+        if (t.closest('[data-del]')) { this.del = true; this.picked.clear(); return this.render(); }
         const menu = t.closest('[data-menu]');
         if (menu) { e.stopPropagation(); return somfy.toggleTileMenu(menu); }
         const find = t.closest('[data-find]');
@@ -213,11 +241,11 @@ const habitation = {
         }
         if (t.closest('.hab-more')) return;
         const kd = t.closest('[data-kind].hab-kind');
-        if (kd) { this.kind = this.kind === kd.dataset.kind ? 'all' : kd.dataset.kind; this.todo = this.todo && this.kind !== 'room' && this.kind !== 'group'; this.empty = false; return this.render(); }
+        if (kd) { this.del = false; this.kind = this.kind === kd.dataset.kind ? 'all' : kd.dataset.kind; this.todo = this.todo && this.kind !== 'room' && this.kind !== 'group'; this.empty = false; return this.render(); }
         const f = t.closest('[data-filter]');
         if (f) {
             const k = f.dataset.filter;
-            if (k === 'all') { this.kind = 'all'; this.todo = false; this.empty = false; }
+            if (k === 'all') { this.kind = 'all'; this.todo = false; this.empty = false; this.del = false; }
             else this[k] = !this[k];
             return this.render();
         }
@@ -225,6 +253,62 @@ const habitation = {
         if (un) { this.model().buckets.forEach(b => { this.open[b.id] = un.dataset.unfold === '1'; }); return this.render(); }
         const fold = t.closest('[data-fold]');
         if (fold) { const id = fold.dataset.fold; this.open[id] = !(this.open[id] === true); return this.render(); }
+    },
+    // ---------- Deleting several at once ----------
+    delItems() { return this.kind === 'shade' ? somfy.shades || [] : this.kind === 'group' ? somfy.groups || [] : _rooms.filter(r => r.roomId !== 0); },
+    delId(o) { return this.kind === 'shade' ? o.shadeId : this.kind === 'group' ? o.groupId : o.roomId; },
+    // Same refusals as /deleteShade and the single group deletion.
+    delLock(o) {
+        if (this.kind === 'shade') return o.inGroup ? tr('HAB_DEL_IN_GROUP') : '';
+        const n = this.kind === 'group' ? (o.linkedShades || []).length : 0;
+        return n ? tr('HAB_DEL_GROUP_PAIRED').replace('{n}', n) : '';
+    },
+    delFoot() {
+        const items = this.delItems(), free = items.filter(o => !this.delLock(o)).map(o => this.delId(o));
+        this.picked.forEach(id => { if (!free.includes(id)) this.picked.delete(id); });
+        const n = this.picked.size, note = free.length < items.length ? tr(this.kind === 'group' ? 'HAB_DEL_NOTE_GROUP' : 'HAB_DEL_NOTE_DEVICE') : '';
+        return `${note ? `<p class="hab-del-note"><svg><use href="#svg-info"></use></svg><span>${note}</span></p>` : ''}<div class="hab-del-bar">
+            <b>${tr('HAB_DEL_PICKED').replace('{n}', n)}</b>${free.length ? `<span role="button" tabindex="0" class="hab-link" data-del-all>${tr(n && n === free.length ? 'HAB_DEL_NONE' : 'HAB_DEL_ALL')}</span>` : ''}
+            <span class="hab-del-acts"><button type="button" class="gen-btn" data-del-cancel>${tr('BT_CANCEL')}</button>
+            <button type="button" class="gen-btn genmod-btn-danger" data-del-go${n ? '' : ' disabled'}><svg><use href="#svg-trash"></use></svg><span>${tr('BT_DELETE')}${n ? ` (${n})` : ''}</span></button></span></div>`;
+    },
+    // One request per item, in turn: the existing routes keep their checks and their purges.
+    delRun() {
+        const kind = this.kind, ids = [...this.picked], objs = this.delItems().filter(o => ids.includes(this.delId(o))), n = objs.length;
+        if (!n) return;
+        somfy.updateScheduleList(async () => {
+            const sch = kind === 'room' ? 0 : (somfy.schedules || []).filter(sc => sc.targetType === kind && ids.includes(sc.targetId)).length;
+            const scn = (somfy.scenes || []).filter(sc => kind === 'shade' ? sc.steps.some(st => ids.includes(st.shadeId)) : kind === 'room' && ids.includes(sc.roomId)).length;
+            const cons = sch ? [tr('PROMPT_DELETE_TARGETS_SCHEDULES').replace('{n}', sch)] : [];
+            if (kind === 'shade') {
+                if (scn) cons.push(tr('PROMPT_DELETE_SHADES_SCENES').replace('{n}', scn));
+                const paired = objs.filter(o => o.paired).length;
+                if (paired) cons.push(tr('PROMPT_DELETE_DEVICES_PAIRED').replace('{n}', paired).replace('{total}', n));
+            }
+            if (kind === 'room') {
+                const ns = (somfy.shades || []).filter(s => ids.includes(s.roomId)).length, ng = (somfy.groups || []).filter(g => ids.includes(g.roomId)).length;
+                if (ns) cons.push(tr('PROMPT_DELETE_ROOMS_DEVICES').replace('{n}', ns).replace('{where}', tr('HAB_LOOSE')));
+                if (ng) cons.push(tr('PROMPT_DELETE_ROOMS_GROUPS').replace('{n}', ng).replace('{where}', tr('DASH_HOUSE_ALL')));
+            }
+            const names = objs.slice(0, 5).map(o => escHtml(o.name)).join(', ') + (n > 5 ? ' ' + tr('PROMPT_DELETE_MORE').replace('{n}', n - 5) : '');
+            const title = tr({ shade: 'PROMPT_DELETE_N_DEVICES', group: 'PROMPT_DELETE_N_GROUPS', room: 'PROMPT_DELETE_N_ROOMS' }[kind]).replace('{n}', n);
+            if (!await ui.confirm({ level: 'danger', icon: 'svg-trash', title, desc: `<p>${names}</p><p>${tr('PROMPT_IRREVERSIBLE')}</p>`, cons, confirm: tr('BT_DELETE') })) return;
+            const [url, key] = { shade: ['/deleteShade', 'shadeId'], group: ['/deleteGroup', 'groupId'], room: ['/deleteRoom', 'roomId'] }[kind];
+            const done = _syncWait('WAIT_MSG_SAVING', 0);
+            let err = null;
+            for (const o of objs) {
+                err = await new Promise(res => putJSON(url, { [key]: this.delId(o) }, res));
+                if (err) break;
+            }
+            done();
+            if (err) ui.serviceError(err);
+            this.del = false;
+            this.picked.clear();
+            ({ shade: () => somfy.updateShadeList(), group: () => somfy.updateGroupList(), room: () => somfy.updateRoomsList() })[kind]();
+            if (sch) somfy.updateScheduleList();
+            if (scn) somfy.updateSceneList();
+            this.render();
+        });
     },
     // Reveal a device from a group's pill: unfold its room, scroll it into view and make it blink;
     // if scrolling was needed, a floating pill leads back to the group.
