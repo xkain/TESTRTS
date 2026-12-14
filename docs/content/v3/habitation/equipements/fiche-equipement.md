@@ -50,6 +50,8 @@ Avant d'enregistrer, l'interface vérifie :
 | **ID Équipement** entre 1 et 16777215 | *L'adresse de la télécommande doit être un nombre compris entre 1 et 16777215. Ce nombre doit être unique pour tous les équipements.* |
 | **ID Équipement** libre | *L'ID est déjà celui de l'équipement « nom ».* ou *… du groupe « nom ».*, suivi de *Chaque équipement et chaque groupe doit avoir son propre ID, sinon les deux répondent à la même commande.* |
 | **Temps de course** et **des lames** entre 0,5 et 180 s | *Les temps de course doivent être compris entre 0,5 et 180 secondes.* (ou *Les temps des lames…*) |
+| **Tassement** entre 0 et 180 s, et plus court que la course | *Le tassement des lames doit être compris entre 0 et 180 secondes.* ; *Le tassement doit être plus court que le temps de course : il doit rester au moins une demi-seconde de mouvement.* |
+| **Mi-course** pendant le mouvement | *Le passage à mi-course doit tomber pendant le mouvement : après le détassement des lames et avant l'arrivée en butée.* |
 | **GPIO** d'un relais distincts | *Pour les moteurs contrôlés par GPIO, les sélections GPIO de montée et de descente doivent être uniques.* (et la variante avec **My** pour IO_Remote) |
 
 Un enregistrement réussi affiche *Enregistré avec succès*. Quitter la fiche avec des modifications
@@ -128,7 +130,7 @@ Pour aller plus loin : [Télécommandes liées](liaison-telecommande.md).
 
 La tuile titre **Mise en service · n/m**, avec une barre de progression. Chaque ligne est une étape
 de la [mise en service](mise-en-service.md#taches) : son numéro, ou une coche quand elle est faite,
-son titre et ce qu'elle a réglé (*Sens normal*, *25,0 s / 24,0 s*, *My à 62 %*), ou *à faire*.
+son titre et ce qu'elle a réglé (*Sens normal*, *14,2 s / 13,1 s*, *My à 62 %*), ou *à faire*.
 
 Un clic sur une ligne ouvre cette seule étape dans sa fenêtre, sans repasser par tout l'assistant.
 Une étape déjà faite montre d'abord ce qu'elle a réglé, avec de quoi la refaire. Si la fiche a des
@@ -155,9 +157,16 @@ fermeture, de repli et de déploiement selon le type) et, pour un store à lames
 lames** et **Fermeture des lames**, en secondes, de 0,5 à 180. *Mesurés par l'assistant ; à
 corriger ici si la position affichée dérive en fin de course.*
 
+Si l'équipement a un [tassement des lames](calibration.md#le-tassement-des-lames) ou une
+[vitesse variable](calibration.md#vitesse-variable) enregistrés, leurs champs suivent :
+**Tassement montée** et **Tassement descente**, **Mi-course montée** et **Mi-course descente**, en
+secondes. Un champ vidé ou mis à 0 retire le réglage, et la paire disparaît à la prochaine
+ouverture. Elle est aussi masquée pendant un changement de type pas encore enregistré, qui remet
+ces temps à zéro. Sans tassement ni vitesse variable, ces champs n'apparaissent pas : les deux se
+mesurent dans l'étape.
+
 `Mesurer à nouveau` rouvre l'étape **Temps de course** (ou **Orientation des lames** pour un store à
-orientation seule). Le tassement des lames et la vitesse variable n'ont pas de champ ici : ils se
-règlent dans l'étape, voir [Temps de course et lames](calibration.md).
+orientation seule).
 
 Changer un temps à la main compte comme l'étape faite : sa ligne passe cochée aussitôt.
 

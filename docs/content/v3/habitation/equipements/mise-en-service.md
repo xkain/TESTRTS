@@ -190,7 +190,7 @@ affichée devient fausse.
 2. **■ My** : l'équipement part vers sa position favorite. Cliquez sur `Il s'est arrêté` **dès
    qu'il s'arrête**.
 3. Le résultat s'affiche, ajustable par pas de 1 %, avec le calcul : *Clic à 4,3 s, moins 0,3 s de
-   temps de réaction : 4,0 s sur 24,0 s de descente utile.* `Enregistrer cette position`.
+   temps de réaction : 4,0 s sur 11,7 s de descente utile.* `Enregistrer cette position`.
 
 Le moteur s'arrête tout seul, sans rien émettre : le clic donne la durée du trajet, donc la
 position. Si l'équipement n'a presque pas bougé, ou est allé jusqu'au bout de sa course, la

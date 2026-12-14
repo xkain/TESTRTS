@@ -48,9 +48,9 @@ enrouleur, Store banne). Sur `Oui`, leurs champs apparaissent ; ils sont décrit
 ![Temps de course : la saisie des temps, avec tassement et vitesse variable](v3/img/calibration-course-5){ .on-glb }
 
 Rouverte depuis la fiche, l'étape montre les temps enregistrés, avec `Modifier les temps`, `Mesurer
-à nouveau` et, si le type s'y prête, `Réglage fin : vitesse variable`. Les mêmes temps se
-corrigent aussi directement dans la tuile [Temps de course](fiche-equipement.md#temps-de-course) de
-la fiche.
+à nouveau` et, si le type s'y prête, `Réglage fin : vitesse variable`. Les mêmes temps, et le
+tassement et la mi-course une fois mesurés, se corrigent aussi directement dans la tuile
+[Temps de course](fiche-equipement.md#temps-de-course) de la fiche.
 
 ### Le tassement des lames { #le-tassement-des-lames }
 
@@ -77,7 +77,7 @@ mesurer.
 
     ![Tassement des lames : la montée, premier repère posé](v3/img/calibration-tassement-2){ .on-glb }
 
-* `Valider les temps` enregistre. La ligne de la fiche affiche alors *tassement 1,2 s* à côté
+* `Valider les temps` enregistre. La ligne de la fiche affiche alors *tassement 1,3 s* à côté
   du temps concerné.
 
 ### La vitesse variable { #vitesse-variable }
@@ -105,7 +105,7 @@ Une seule mesure par sens suffit : ESPSomfy-RTS en déduit la courbe complète, 
 affichée suit le vrai rythme de l'équipement sur toute la course.
 
 Le réglage se reprend **à tout moment** par `Réglage fin : vitesse variable` : la question revient
-avec la mi-course réglée (*Mi-course réglée : 12,4 s / 10,1 s*) et trois choix : `Mesurer à
+avec la mi-course réglée (*Mi-course réglée : 8,1 s / 5,2 s*) et trois choix : `Mesurer à
 nouveau`, `Valider`, ou `Revenir à une vitesse constante`. En saisie manuelle, ce sont les champs
 **Mi-course montée (s)** et **Mi-course descente (s)**, en secondes depuis le départ du moteur en
 butée. La ligne de la fiche affiche alors *vitesse variable*.
