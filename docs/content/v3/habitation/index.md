@@ -13,8 +13,9 @@ Le bandeau, à gauche sur ordinateur et en haut de la page sur tablette et tél�
 créé. Ouvrez un élément pour le régler.* Quand une limite est atteinte, il le signale :
 *Équipements · complet*, *Groupes · complet* ou *Pièces · complet*.
 
-Dans la barre latérale, l'entrée **Habitation** résume la maison en trois nombres : pièces, groupes
-et équipements. Le survol d'une icône la nomme.
+Dans la [barre latérale](../accueil.md#menu), l'entrée **Habitation** porte ses trois listes,
+**Équipements**, **Groupes** et **Pièces**, chacune avec son nombre. Quand ces lignes sont
+repliées, les trois nombres passent sous **Habitation** ; le survol d'une icône la nomme.
 
 | Limite | Valeur |
 |---|---|
@@ -36,7 +37,7 @@ Ces limites valent pour toute la maison, pas par pièce.
 | Filtre | Effet |
 |---|---|
 | `Tout` | l'arbre complet, par pièce |
-| **Pièces**, **Groupes**, **Équipements** | trois boutons à icône, chacun avec son nombre : une seule nature, en liste à plat de A à Z. Un second clic revient à `Tout` |
+| **Équipements**, **Groupes**, **Pièces** | trois boutons à icône, chacun avec son nombre : une seule nature, en liste à plat de A à Z. Un second clic revient à `Tout` |
 | `Mise en service à finir` | les équipements dont une étape de [mise en service](equipements/mise-en-service.md) reste à faire, avec leur nombre. Présent seulement s'il y en a |
 | `Vides` | les pièces qui ne contiennent rien, avec leur nombre. Présent seulement s'il y en a, et avec `Tout` |
 | `Tout déplier` / `Tout replier` | ouvre ou ferme toutes les pièces de l'arbre |
@@ -47,21 +48,21 @@ ouvre sa [fenêtre](pieces.md#fenetre).
 
 Le filtre de nature est gardé dans l'adresse de la page (`#home/rooms`, `#home/groups`,
 `#home/devices`, et `#home` pour `Tout`) : un rechargement le conserve, et fermer une fiche ouverte
-depuis une liste filtrée y ramène. L'entrée **Habitation** de la barre latérale ouvre toujours la
-vue complète. `Mise en service à finir` et `Vides` ne sont pas gardés.
+depuis une liste filtrée y ramène. Dans la barre latérale, l'entrée **Habitation** ouvre toujours la
+vue complète, et ses lignes **Équipements**, **Groupes** et **Pièces** la liste filtrée. `Mise en service à finir` et `Vides` ne sont pas gardés.
 
 ## Ajouter { #ajouter }
 
-En tête de la liste, trois blocs colorés, chacun dans la couleur de sa catégorie : `Ajouter Pièce`,
-`Ajouter Groupe` et `Ajouter équipement`. Une liste filtrée n'en garde qu'un, celui de sa nature,
+En tête de la liste, trois blocs colorés, chacun dans la couleur de sa catégorie : `Ajouter
+équipement`, `Ajouter Groupe` et `Ajouter Pièce`. Une liste filtrée n'en garde qu'un, celui de sa nature,
 sur toute la largeur. Un bloc est grisé quand sa limite est atteinte. Les blocs disparaissent
 pendant une recherche et avec les filtres `Mise en service à finir` et `Vides`.
 
 | Bloc | Ouvre |
 |---|---|
-| `Ajouter Pièce` | la [fenêtre d'une pièce](pieces.md#fenetre) |
-| `Ajouter Groupe` | l'assistant [Créer un groupe](groupes/creer-un-groupe.md) |
 | `Ajouter équipement` | l'[assistant de mise en service](equipements/mise-en-service.md) |
+| `Ajouter Groupe` | l'assistant [Créer un groupe](groupes/creer-un-groupe.md) |
+| `Ajouter Pièce` | la [fenêtre d'une pièce](pieces.md#fenetre) |
 
 Pour créer directement dans une pièce, voir [Ajouter au bon endroit](#ajouter-ici).
 
@@ -126,7 +127,7 @@ chacun. Le tableau de bord suit le même ordre.*
 
 C'est la fenêtre de [Personnaliser le tableau de bord](../tableau-de-bord/personnaliser.md#ordre),
 réduite à l'ordre et titrée **Réorganiser**. Elle montre une rangée de pastilles pour les
-**Pièces**, puis un bloc par pièce avec une rangée de groupes et une rangée d'équipements, **Toute la maison** en tête pour les groupes sans pièce et
+**Pièces**, puis un bloc par pièce avec une rangée de groupes et une rangée d'équipements, **Toute la maison** en tête pour les groupes sans pièce, s'il y en a, et
 **Pas encore rangés** en fin pour les équipements sans pièce. *Dans chaque pièce, les groupes
 restent au-dessus des équipements. Touchez une pastille, ou glissez-la dans une autre pièce pour l'y
 ranger.*

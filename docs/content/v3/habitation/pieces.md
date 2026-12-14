@@ -8,7 +8,8 @@ c'est la pièce choisie sur chaque équipement et chaque groupe. Un élément n'
 Ranger par pièce permet aussi des noms courts : dans la pièce **Cuisine**, un équipement peut
 s'appeler simplement *Évier*, les noms étant limités à 20 caractères. Les pièces sont facultatives.
 
-**30 pièces** au plus.
+**30 pièces** au plus. À la limite, le bloc `Ajouter Pièce` est grisé et le bandeau de la page
+Habitation affiche *Pièces · complet*.
 
 ## Sans pièce
 
@@ -30,10 +31,11 @@ La même fenêtre sert à créer et à modifier : **Ajouter une pièce** (*Un no
 ranger tout de suite des équipements et des groupes.*) ou **Modifier la pièce**. Elle s'ouvre, sur
 la page Habitation, par :
 
-* le bloc `Ajouter Pièce`, en tête de la liste ;
+* le bloc `Ajouter Pièce`, en tête de la liste, ou le lien `ou créer d’abord vos pièces` quand
+  la page est encore vide ;
 * le crayon d'une pièce, `Ranger des éléments ici` dans son menu ⋮, `Ranger des éléments
   existants ici` dans sa ligne `Ajouter ici`, ou un clic sur la pièce dans la liste filtrée sur les
-  pièces.
+  pièces (filtre **Pièces**, ou entrée **Pièces** de la barre latérale).
 
 Sur le [tableau de bord](../tableau-de-bord/index.md#creer-gerer), la tuile **Pièces** du panneau
 **Créer et gérer** l'ouvre aussi.

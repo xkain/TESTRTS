@@ -59,9 +59,9 @@ const habitation = {
         this.init();
         routeSyncTab('divSomfyRooms', false);
         const m = this.model(), q = this.q.trim().toLowerCase();
-        const sub = [m.rooms.length ? tr('N_ROOMS').replace('{n}', m.rooms.length) : '', tr('N_GROUPS').replace('{n}', m.groups.length), tr('N_DEVICES').replace('{n}', m.shades.length)].filter(Boolean).join(' · ');
-        const subIcons = [['svg-navRoom', m.rooms.length, 'SUBTAB_ROOMS'], ['svg-group', m.groups.length, 'SUBTAB_GROUPS'], ['svg-indicShutter', m.shades.length, 'SUBTAB_DEVICES']]
-            .filter(([, n], i) => n || i).map(([ic, n, key]) => `<span title="${escAttr(tr(key))}"><svg><use href="#${ic}"></use></svg>${n}</span>`).join('');
+        const sub = [tr('N_DEVICES').replace('{n}', m.shades.length), tr('N_GROUPS').replace('{n}', m.groups.length), m.rooms.length ? tr('N_ROOMS').replace('{n}', m.rooms.length) : ''].filter(Boolean).join(' · ');
+        const subIcons = [['svg-indicShutter', m.shades.length, 'SUBTAB_DEVICES'], ['svg-group', m.groups.length, 'SUBTAB_GROUPS'], ['svg-navRoom', m.rooms.length, 'SUBTAB_ROOMS']]
+            .filter(([, n], i) => n || i < 2).map(([ic, n, key]) => `<span title="${escAttr(tr(key))}"><svg><use href="#${ic}"></use></svg>${n}</span>`).join('');
         document.querySelectorAll('[data-hab-sub]').forEach(el => { el.innerHTML = subIcons; el.setAttribute('aria-label', sub); });
         sidebar.habSync();
         root.querySelector('.hab-full').innerHTML = [['shade', 'svg-indicShutter', 'SUBTAB_DEVICES'], ['group', 'svg-group', 'SUBTAB_GROUPS'], ['room', 'svg-navRoom', 'SUBTAB_ROOMS']]
@@ -104,7 +104,7 @@ const habitation = {
             if (q && !hit) { shades = shades.filter(hitShade); groups = groups.filter(hitGroup); if (!shades.length && !groups.length) return ''; }
             return this.section(b, shades, groups, m, !plain);
         }).join('');
-        const adds = !plain ? '' : `<div class="hab-adds"><div class="hab-adds-row">${add('room')}${add('group')}${add('shade')}</div></div>`;
+        const adds = !plain ? '' : `<div class="hab-adds"><div class="hab-adds-row">${add('shade')}${add('group')}${add('room')}</div></div>`;
         list.innerHTML = adds + (sections || nomatch);
     },
     renderFilters(root, m) {
@@ -112,7 +112,7 @@ const habitation = {
         if (!nTodo) this.todo = false;
         if (!nEmpty) this.empty = false;
         const chip = (attr, on, label, n, cls = '') => `<button type="button" class="gen-filter${cls}${on ? ' on' : ''}" ${attr}><i class="gen-filter-dot"></i>${label}${n == null ? '' : `<span class="gen-filter-n">${n}</span>`}</button>`;
-        const kinds = [['room', 'svg-navRoom', 'piece', 'SUBTAB_ROOMS', m.rooms.length], ['group', 'svg-group', 'groupe', 'SUBTAB_GROUPS', m.groups.length], ['shade', 'svg-indicShutter', 'equipement', 'SUBTAB_DEVICES', m.shades.length]]
+        const kinds = [['shade', 'svg-indicShutter', 'equipement', 'SUBTAB_DEVICES', m.shades.length], ['group', 'svg-group', 'groupe', 'SUBTAB_GROUPS', m.groups.length], ['room', 'svg-navRoom', 'piece', 'SUBTAB_ROOMS', m.rooms.length]]
             .map(([k, ic, cat, key, n]) => `<button type="button" class="hab-kind${this.kind === k ? ' on' : ''}" style="--c: var(--cat-${cat})" data-kind="${k}" aria-pressed="${this.kind === k}" aria-label="${escAttr(tr(key))} (${n})" title="${escAttr(tr(key))}"><svg><use href="#${ic}"></use></svg><b>${n}</b></button>`).join('');
         const anyOpen = m.buckets.some(b => this.open[b.id] === true);
         root.querySelector('.hab-filters').innerHTML = chip('data-filter="all"', this.kind === 'all' && !this.todo && !this.empty, tr('DASH_ALL'))
