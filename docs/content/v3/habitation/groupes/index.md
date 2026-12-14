@@ -38,7 +38,9 @@ ne peut pas être supprimé : retirez-le d'abord du groupe.
 
 ## Supprimer un groupe { #supprimer }
 
-Par `Supprimer le groupe…`, dans la tuile **Zone sensible** de sa fiche :
+Par `Supprimer le groupe…`, dans la tuile **Zone sensible** de sa fiche. Pour en supprimer
+plusieurs à la fois, le bloc `Supprimer` de la liste des groupes : voir
+[Supprimer plusieurs éléments](../index.md#supprimer).
 
 | Cas | Ce qui se passe |
 |---|---|

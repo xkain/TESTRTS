@@ -55,8 +55,9 @@ vue complète, et ses lignes **Équipements**, **Groupes** et **Pièces** la lis
 
 En tête de la liste, trois blocs colorés, chacun dans la couleur de sa catégorie : `Ajouter
 équipement`, `Ajouter Groupe` et `Ajouter Pièce`. Une liste filtrée n'en garde qu'un, celui de sa nature,
-sur toute la largeur. Un bloc est grisé quand sa limite est atteinte. Les blocs disparaissent
-pendant une recherche et avec les filtres `Mise en service à finir` et `Vides`.
+suivi du bloc rouge `Supprimer` (voir [Supprimer plusieurs éléments](#supprimer)). Un bloc est
+grisé quand sa limite est atteinte. Les blocs disparaissent pendant une recherche et avec les
+filtres `Mise en service à finir` et `Vides`.
 
 | Bloc | Ouvre |
 |---|---|
@@ -65,6 +66,50 @@ pendant une recherche et avec les filtres `Mise en service à finir` et `Vides`.
 | `Ajouter Pièce` | la [fenêtre d'une pièce](pieces.md#fenetre) |
 
 Pour créer directement dans une pièce, voir [Ajouter au bon endroit](#ajouter-ici).
+
+## Supprimer plusieurs éléments { #supprimer }
+
+![Liste des équipements en mode suppression, deux cochés](v3/img/habitation-suppression){ .on-glb }
+
+Dans une liste filtrée sur les **Équipements**, les **Groupes** ou les **Pièces**, le bloc rouge
+`Supprimer`, à droite du bloc d'ajout, supprime plusieurs éléments en une fois. Sur téléphone, il
+se réduit à une poubelle. Il n'apparaît pas si la liste est vide et, comme les blocs d'ajout,
+disparaît pendant une recherche et avec les filtres `Mise en service à finir` et `Vides`.
+
+Un clic sur ce bloc remplace les flèches des lignes par des cases à cocher. Un clic sur une ligne la
+coche ou la décoche, au lieu d'ouvrir sa fiche. Une barre, collée au bas de la liste, compte les
+éléments cochés (*n sélectionné(s)*) :
+
+| Élément de la barre | Effet |
+|---|---|
+| `Tout sélectionner` / `Tout désélectionner` | coche ou décoche toutes les lignes qui peuvent être supprimées |
+| `Annuler` | quitte le mode suppression ; changer de filtre le quitte aussi |
+| `Supprimer (n)` | ouvre la confirmation ; grisé tant que rien n'est coché |
+
+Certaines lignes restent grisées, sans case utilisable, avec leur raison :
+
+| Liste | Ligne grisée | Phrase sous la liste |
+|---|---|---|
+| **Équipements** | un équipement membre d'un groupe : *Appairé à un groupe* | *Un équipement appairé à un groupe ne peut pas être supprimé. Désappairez-le d'abord du groupe.* |
+| **Groupes** | un groupe qui a des membres : *n équipement(s) appairé(s)* | *Un groupe auquel un équipement est appairé ne peut pas être supprimé. Désappairez d'abord les équipements du groupe.* |
+| **Pièces** | aucune : une pièce se supprime toujours | — |
+
+La phrase ne s'affiche que s'il y a des lignes grisées. Pour libérer un élément, voir
+[Retirer un équipement](groupes/fiche-du-groupe.md#retirer).
+
+La confirmation, **Supprimer n équipement(s) ?** (ou *groupe(s)*, *pièce(s)*), nomme les cinq
+premiers éléments cochés, puis *et n autre(s)*, rappelle *Cette action est définitive.* et liste
+ce qui suivra :
+
+| Liste | Conséquences annoncées, s'il y a lieu |
+|---|---|
+| **Équipements** | *n horaire(s) qui les visent seront aussi supprimés.* ; *Les équipements seront retirés de n scène(s).* ; *n sur N sont appairés à un moteur : leur adresse reste dans la mémoire du moteur. Pour libérer ces places, désappairez-les d'abord, un par un.* |
+| **Groupes** | *n horaire(s) qui les visent seront aussi supprimés.* |
+| **Pièces** | *n équipement(s) passeront dans « Pas encore rangés ».* ; *n groupe(s) passeront dans « Toute la maison ».* |
+
+`Supprimer` supprime les éléments un par un, dans l'ordre. Si l'appareil en refuse un, la suite
+s'arrête et l'erreur s'affiche : ceux déjà supprimés le restent. La liste se met ensuite à jour et
+quitte le mode suppression.
 
 ## L'arbre { #arbre }
 

@@ -76,6 +76,9 @@ Par `Supprimer la pièce`, dans le menu ⋮ de la pièce sur la page Habitation,
 contient se retrouvent sans pièce.* Rien d'autre n'est supprimé. Une [scène](scenes.md) rangée dans
 cette pièce passe dans **Toute la maison**.
 
+Pour supprimer plusieurs pièces à la fois, le bloc `Supprimer` de la liste des pièces : voir
+[Supprimer plusieurs éléments](index.md#supprimer).
+
 ## Pages liées
 
 * [Habitation](index.md)
