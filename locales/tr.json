@@ -945,7 +945,6 @@
     "SCENE_DASH_DESC": "Sahneyi kontrol panelinden başlatmak için bir düğme.",
     "SCENE_CONFIRM": "Onay iste",
     "SCENE_CONFIRM_DESC": "Sahneyi kontrol panelinden başlatmadan önce.",
-    "SCENE_HA_DESC": "MQTT keşfi açıkken sahne Home Assistant’ta sahne olarak görünür; bir panelden veya otomasyondan başlatılabilir.",
 
 "INDEX_OVERLAY_SCENE_ADD": "OVERLAY SCENE ADD",
     "SCENE_ADD_DESC": "Sahneye mevcut konumlarıyla girerler, sonra ayarlanır.",

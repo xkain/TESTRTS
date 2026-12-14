@@ -945,7 +945,6 @@
     "SCENE_DASH_DESC": "Een knop om de scène vanaf het dashboard te starten.",
     "SCENE_CONFIRM": "Om bevestiging vragen",
     "SCENE_CONFIRM_DESC": "Voordat de scène vanaf het dashboard start.",
-    "SCENE_HA_DESC": "Met MQTT-detectie aan verschijnt de scène in Home Assistant als scène, te starten vanuit een dashboard of een automatisering.",
 
 "INDEX_OVERLAY_SCENE_ADD": "OVERLAY SCENE ADD",
     "SCENE_ADD_DESC": "Ze komen in de scène op hun huidige positie, daarna in te stellen.",

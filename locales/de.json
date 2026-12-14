@@ -945,7 +945,6 @@
     "SCENE_DASH_DESC": "Eine Taste, um die Szene im Dashboard zu starten.",
     "SCENE_CONFIRM": "Bestätigung verlangen",
     "SCENE_CONFIRM_DESC": "Bevor die Szene im Dashboard gestartet wird.",
-    "SCENE_HA_DESC": "Bei aktiver MQTT-Erkennung erscheint die Szene in Home Assistant als Szene, startbar aus einem Dashboard oder einer Automatisierung.",
 
 "INDEX_OVERLAY_SCENE_ADD": "OVERLAY SCENE ADD",
     "SCENE_ADD_DESC": "Sie kommen mit ihrer aktuellen Position in die Szene und werden danach eingestellt.",

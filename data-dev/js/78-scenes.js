@@ -408,7 +408,7 @@ class _SomfyScene {
         div.className = 'modal-overlay is-panel';
         div.innerHTML = `<div class="message-content scene-add">${panelHead({ icon: 'svg-scene', obj: 'scene', title: tr('BT_ADD_DEVICES'), desc: tr('SCENE_ADD_DESC'), close: true })}
             <div class="side-panel-body"><div class="scene-add-list">${rows}</div></div>
-            <div class="genmod-foot"><div class="genmod-foot-btns"><button type="button" class="gen-btn" data-cancel>${tr('BT_CANCEL')}</button><button type="button" class="gen-btn gen-btn-primary" data-add disabled></button></div></div></div>`;
+            <div class="side-panel-foot"><div class="genmod-foot-btns"><button type="button" class="gen-btn" data-cancel>${tr('BT_CANCEL')}</button><button type="button" class="gen-btn gen-btn-primary" data-add disabled></button></div></div></div>`;
         const addBtn = div.querySelector('[data-add]');
         const picked = () => Array.from(div.querySelectorAll('input:checked:not(:disabled)')).map(x => parseInt(x.value, 10));
         const sync = () => { const n = picked().length; addBtn.disabled = !n; addBtn.textContent = n ? tr('BT_ADD_N').replace('{n}', n) : tr('BT_ADD'); };

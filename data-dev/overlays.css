@@ -3442,13 +3442,11 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 /* =======================================================================
  *  SCENE RECORD - "ADD DEVICES" PANEL (somfy.openSceneAddPanel, 78-scenes.js)
  *  ======================================================================= */
-.scene-add .side-panel-body { max-height: 60vh; overflow-y: auto; }
 .scene-add-room { margin: 14px 0 4px; font-size: var(--fs-1); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
 .scene-add-room:first-child { margin-top: 0; }
 .scene-add-row { --cat-c: var(--cat-equipement); display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 0; cursor: pointer; }
 .scene-add-row.is-in { opacity: .55; cursor: default; }
 .scene-add-row input { width: 20px; height: 20px; accent-color: var(--accent); }
-.scene-add .genmod-foot { padding: 12px 20px 16px; }
 
 /* =======================================================================
  *  SIDEBAR: elements built by 80-sidebar.js

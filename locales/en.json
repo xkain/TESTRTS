@@ -945,7 +945,6 @@
     "SCENE_DASH_DESC": "A button to run the scene from the dashboard.",
     "SCENE_CONFIRM": "Ask for confirmation",
     "SCENE_CONFIRM_DESC": "Before running the scene from the dashboard.",
-    "SCENE_HA_DESC": "With MQTT discovery on, the scene shows up in Home Assistant as a scene, to run from a dashboard or an automation.",
 
 "INDEX_OVERLAY_SCENE_ADD": "OVERLAY SCENE ADD",
     "SCENE_ADD_DESC": "They join the scene at their current position, to adjust afterwards.",

@@ -945,7 +945,6 @@
     "SCENE_DASH_DESC": "Un pulsante per avviare la scena dalla dashboard.",
     "SCENE_CONFIRM": "Chiedi conferma",
     "SCENE_CONFIRM_DESC": "Prima di avviare la scena dalla dashboard.",
-    "SCENE_HA_DESC": "Con il rilevamento MQTT attivo, la scena compare in Home Assistant come scena, da avviare da una dashboard o da un’automazione.",
 
 "INDEX_OVERLAY_SCENE_ADD": "OVERLAY SCENE ADD",
     "SCENE_ADD_DESC": "Entrano nella scena nella posizione attuale, da regolare in seguito.",

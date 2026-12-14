@@ -945,7 +945,6 @@
     "SCENE_DASH_DESC": "Tlačítko pro spuštění scény z přehledu.",
     "SCENE_CONFIRM": "Žádat potvrzení",
     "SCENE_CONFIRM_DESC": "Před spuštěním scény z přehledu.",
-    "SCENE_HA_DESC": "Se zapnutým zjišťováním MQTT se scéna objeví v Home Assistant jako scéna, ke spuštění z přehledu nebo automatizace.",
 
 "INDEX_OVERLAY_SCENE_ADD": "OVERLAY SCENE ADD",
     "SCENE_ADD_DESC": "Vstoupí do scény ve své aktuální poloze, kterou pak upravíte.",

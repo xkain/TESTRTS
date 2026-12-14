@@ -945,7 +945,6 @@
     "SCENE_DASH_DESC": "Um botão para lançar a cena a partir do painel.",
     "SCENE_CONFIRM": "Pedir confirmação",
     "SCENE_CONFIRM_DESC": "Antes de lançar a cena a partir do painel.",
-    "SCENE_HA_DESC": "Com a deteção MQTT ativa, a cena aparece no Home Assistant como cena, para lançar a partir de um painel ou de uma automação.",
 
 "INDEX_OVERLAY_SCENE_ADD": "OVERLAY SCENE ADD",
     "SCENE_ADD_DESC": "Entram na cena na posição atual, a ajustar depois.",

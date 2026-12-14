@@ -945,7 +945,6 @@
     "SCENE_DASH_DESC": "Gomb a jelenet indításához az irányítópultról.",
     "SCENE_CONFIRM": "Megerősítés kérése",
     "SCENE_CONFIRM_DESC": "Mielőtt a jelenet elindul az irányítópultról.",
-    "SCENE_HA_DESC": "Bekapcsolt MQTT-felderítéssel a jelenet jelenetként jelenik meg a Home Assistantben, irányítópultról vagy automatizálásból indítható.",
 
 "INDEX_OVERLAY_SCENE_ADD": "OVERLAY SCENE ADD",
     "SCENE_ADD_DESC": "A jelenlegi helyzetükkel kerülnek a jelenetbe, utána állíthatók.",

@@ -945,7 +945,6 @@
     "SCENE_DASH_DESC": "Un bouton pour lancer la scène depuis le tableau de bord.",
     "SCENE_CONFIRM": "Demander confirmation",
     "SCENE_CONFIRM_DESC": "Avant de lancer la scène depuis le tableau de bord.",
-    "SCENE_HA_DESC": "Avec la découverte MQTT active, la scène apparaît dans Home Assistant comme une scène, à lancer depuis un tableau de bord ou une automatisation.",
 
 "INDEX_OVERLAY_SCENE_ADD": "OVERLAY SCENE ADD",
     "SCENE_ADD_DESC": "Ils entrent dans la scène à leur position actuelle, à régler ensuite.",

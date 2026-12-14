@@ -945,7 +945,6 @@
     "SCENE_DASH_DESC": "Przycisk uruchamiający scenę z pulpitu.",
     "SCENE_CONFIRM": "Pytaj o potwierdzenie",
     "SCENE_CONFIRM_DESC": "Przed uruchomieniem sceny z pulpitu.",
-    "SCENE_HA_DESC": "Przy włączonym wykrywaniu MQTT scena pojawia się w Home Assistant jako scena, do uruchomienia z pulpitu lub automatyzacji.",
 
 "INDEX_OVERLAY_SCENE_ADD": "OVERLAY SCENE ADD",
     "SCENE_ADD_DESC": "Trafiają do sceny w obecnej pozycji, do ustawienia później.",

@@ -945,7 +945,6 @@
     "SCENE_DASH_DESC": "En knapp för att starta scenen från instrumentpanelen.",
     "SCENE_CONFIRM": "Be om bekräftelse",
     "SCENE_CONFIRM_DESC": "Innan scenen startas från instrumentpanelen.",
-    "SCENE_HA_DESC": "Med MQTT-identifiering påslagen visas scenen i Home Assistant som en scen, att starta från en instrumentpanel eller en automatisering.",
 
 "INDEX_OVERLAY_SCENE_ADD": "OVERLAY SCENE ADD",
     "SCENE_ADD_DESC": "De kommer in i scenen i sin nuvarande position, att justera efteråt.",

@@ -945,7 +945,6 @@
     "SCENE_DASH_DESC": "En knap til at starte scenen fra dashboardet.",
     "SCENE_CONFIRM": "Bed om bekræftelse",
     "SCENE_CONFIRM_DESC": "Før scenen startes fra dashboardet.",
-    "SCENE_HA_DESC": "Med MQTT-registrering slået til vises scenen i Home Assistant som en scene, der kan startes fra et dashboard eller en automatisering.",
 
 "INDEX_OVERLAY_SCENE_ADD": "OVERLAY SCENE ADD",
     "SCENE_ADD_DESC": "De kommer ind i scenen i deres nuværende position og justeres bagefter.",
