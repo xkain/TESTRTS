@@ -843,7 +843,7 @@ const DOC_PAGES = {
     divFirmware: 'appareil/systeme/',
 };
 function openPageHelp(page) {
-    const url = DOC_BASE_URL + (page || DOC_PAGES[currentLeafId] || '');
+    const url = DOC_BASE_URL + (document.documentElement.lang === 'fr' ? '' : 'en/') + 'v3/' + (page || DOC_PAGES[currentLeafId] || '');
     const open = () => window.open(url, '_blank', 'noopener');
     let skip = false;
     try { skip = localStorage.getItem('docPromptOff') === '1'; } catch (e) {}

@@ -45,3 +45,5 @@ get-platformio.py
 docs/.venv/
 docs/.cache/
 docs/site/
+docs/site-en/
+docs/.content-en/

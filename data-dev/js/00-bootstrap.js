@@ -25,7 +25,7 @@ const GITHUB_RAW_ROOT = 'https://raw.githubusercontent.com/xkain/TESTRTS/';
 // detected on this HTTPS page (online/geolocalisation/, renaming that folder breaks this URL).
 const GEO_HELPER_URL = 'https://xkain.github.io/TESTRTS/geolocalisation/';
 const GEO_HELPER_ORIGIN = new URL(GEO_HELPER_URL).origin;
-const DOC_BASE_URL = 'https://xkain.github.io/TESTRTS/guide/v3/';
+const DOC_BASE_URL = 'https://xkain.github.io/TESTRTS/guide/';
 // Fallback for when postMessage cannot be used (popup blocked, page opened by hand, opener
 // dropped): ?lat=&lon= is kept for general.loadGeneral() and removed from the URL at once so a
 // reload does not apply it again.

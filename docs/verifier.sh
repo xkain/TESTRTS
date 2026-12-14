@@ -9,8 +9,8 @@
 # Si le serveur de prévisualisation tourne, il se recharge tout seul : ce script
 # sert à contrôler, pas à rafraîchir.
 #
-#   ./verifier.sh            vérifier
-#   ./verifier.sh --serve    vérifier, puis servir sur 127.0.0.1:8767
+#   ./verifier.sh            vérifier les deux sites, français et anglais
+#   ./verifier.sh --serve    vérifier, puis servir le site français sur 127.0.0.1:8767
 
 set -uo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
@@ -27,18 +27,24 @@ fi
 CHECK_CONFIG=.check-mkdocs.yml
 CHECK_SITE=.check-site
 trap 'rm -rf "$CHECK_CONFIG" "$CHECK_SITE"' EXIT
-sed "s#^site_dir: site#site_dir: $CHECK_SITE#" mkdocs.yml > "$CHECK_CONFIG"
 
-out=$("$ZENSICAL" build --strict -f "$CHECK_CONFIG" 2>&1); status=$?
-if [ $status -eq 0 ] && ! grep -q "image introuvable" <<<"$out"; then
-  echo "OK : aucun lien ni aucune ancre morte."
-else
-  # Les lignes utiles : l'avertissement et le fichier:ligne qui le suit.
-  echo "$out" | sed 's/\x1b\[[0-9;]*m//g' | grep -E "Warning|Error|╭─\[|image introuvable" | head -40
-  echo
-  echo "Des problèmes sont à corriger (voir ci-dessus)."
-  exit 1
-fi
+check() {  # $1 = configuration, $2 = nom du site
+  sed "s#^site_dir: .*#site_dir: $CHECK_SITE#" "$1" > "$CHECK_CONFIG"
+  out=$("$ZENSICAL" build --strict -f "$CHECK_CONFIG" 2>&1); status=$?
+  if [ $status -eq 0 ] && ! grep -q "image introuvable" <<<"$out"; then
+    echo "OK ($2) : aucun lien ni aucune ancre morte."
+  else
+    # Les lignes utiles : l'avertissement et le fichier:ligne qui le suit.
+    echo "$out" | sed 's/\x1b\[[0-9;]*m//g' | grep -E "Warning|Error|╭─\[|image introuvable" | head -40
+    echo
+    echo "Des problèmes sont à corriger dans le site $2 (voir ci-dessus)."
+    exit 1
+  fi
+}
+
+check mkdocs.yml français
+python3 tools/assemble_en.py --check || exit 1
+check mkdocs.en.yml anglais
 
 if [ "${1:-}" = "--serve" ]; then
   echo

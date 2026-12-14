@@ -71,6 +71,13 @@ plugins:
       manual: true
 
 extra:
+  alternate:
+    - name: Français
+      link: ./
+      lang: fr
+    - name: English
+      link: en/
+      lang: en
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/xkain/ESPSomfy-RTS

@@ -11,6 +11,16 @@
     <div class="md-grid md-typeset">
       <div class="mdx-hero">
         <div class="mdx-hero__content">
+          {% if config.theme.language == "en" %}
+          <h1>Control your Somfy RTS devices</h1>
+          <p>
+            A modern, multilingual interface for your 433 MHz shutters, blinds and garage
+            doors, with a dedicated Home Assistant integration.
+          </p>
+          <a href="#demarrer" class="md-button md-button--primary">
+            Install ESPSomfy-RTS
+          </a>
+          {% else %}
           <h1>Pilotez vos équipements Somfy RTS</h1>
           <p>
             Une interface moderne et multilingue pour vos volets, stores et portes
@@ -19,6 +29,7 @@
           <a href="#demarrer" class="md-button md-button--primary">
             Installer ESPSomfy-RTS
           </a>
+          {% endif %}
           <a href="{{ 'v3/' | url }}" class="md-button">
             Documentation
           </a>

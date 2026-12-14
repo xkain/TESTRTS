@@ -156,8 +156,11 @@ jobs:
           .docsenv/bin/pip install --quiet -r docs/requirements.txt
           .docsenv/bin/pip install --quiet docs/tools/rts_images
           .docsenv/bin/zensical build -f docs/mkdocs.yml
-          mkdir -p site/guide
+          python3 docs/tools/assemble_en.py
+          .docsenv/bin/zensical build -f docs/mkdocs.en.yml
+          mkdir -p site/guide/en
           cp -r docs/site/. site/guide/
+          cp -r docs/site-en/. site/guide/en/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

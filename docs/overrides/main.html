@@ -5,9 +5,34 @@
      retient son choix tant que le texte ne change pas. -->
 {% block announce %}
   <div class="mdx-announce">
+  {% if config.theme.language == "en" %}
+    <strong>v3.0.0</strong> is out —
+    <a href="{{ 'v3/migration/' | url }}">moving from v2.x to v3</a>.
+    Device still on v2.x? The
+    <a href="{{ 'v2/' | url }}">v2.x documentation</a> stays online.
+  {% else %}
     La <strong>v3.0.0</strong> est disponible —
     <a href="{{ 'v3/migration/' | url }}">passer de la v2.x à la v3</a>.
     Appareil encore en v2.x&nbsp;? La
     <a href="{{ 'v2/' | url }}">documentation v2.x</a> reste en ligne.
+  {% endif %}
   </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script>
+    (() => {
+      const root = new URL(JSON.parse(document.getElementById("__config").textContent).base, location.href);
+      const en = document.documentElement.lang === "en";
+      document.addEventListener("click", e => {
+        const a = e.target.closest("a.md-select__link[hreflang]");
+        if (!a || (a.hreflang === "en") === en) return;
+        const rest = location.href.slice(root.href.length);
+        e.preventDefault();
+        e.stopPropagation();
+        location.href = new URL((en ? "../" : "en/") + rest, root).href;
+      }, true);
+    })();
+  </script>
 {% endblock %}
