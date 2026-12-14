@@ -200,10 +200,13 @@ Sous la liste, un bouton relance l'assistant : `Lancer l'assistant` si aucune é
 part de la première étape à faire, puis passe par toutes les suivantes, faites comprises, ouvertes
 sur leur réglage du moment. La fiche se recharge à la fermeture.
 
-Dessous, un conseil : *Le bouton reprend avec l'assistant là où vous en étiez ; pour ne refaire
-qu'une étape, cliquez sur sa ligne.* Une fois tout fait, il rappelle qu'on inverse le sens depuis
-la ligne **Sens de rotation**, ou, pour un type à une touche, qu'on peut augmenter les
-répétitions.
+Dessous, un conseil, qui dépend de l'état :
+
+| État | Conseil |
+|---|---|
+| Des étapes restent à faire | *Le bouton reprend avec l'assistant là où vous en étiez ; pour ne refaire qu'une étape, cliquez sur sa ligne.* |
+| Tout est fait | *Si l'équipement part dans le mauvais sens, inutile de le réappairer : la ligne « Sens de rotation » l'inverse à tout moment.* |
+| Tout est fait, type à une touche | *Si cet équipement ne répond pas toujours, augmentez le nombre de répétitions dans l’onglet Réglages de sa fiche.* |
 
 Un équipement créé avant les étapes de mise en service, et déjà appairé, n'affiche pas d'état pour
 les autres lignes : rien ne dit ce qui a été fait.
