@@ -18,7 +18,8 @@ case proposée quand elle a été entendue, ou plus tard depuis l'onglet
 
 1. Dans l'onglet **Télécommandes liées** de la fiche, cliquez sur la tuile `Lier Télécommande`.
    La fenêtre s'ouvre déjà **en écoute** : *Recherche en cours… Appuyez sur un bouton de la
-   télécommande à lier.*
+   télécommande à lier.* Si l'équipement a déjà des télécommandes liées, `Annuler` arrête
+   l'écoute et affiche leur liste.
 2. Appuyez sur une touche de la télécommande, près de l'appareil (**Monter** est la plus simple).
 3. Dès que le signal est entendu, la télécommande est liée et l'écoute s'arrête : *Télécommande
    liée avec succès (signal : -63 dBm)*, avec son protocole, sa longueur de trame, son adresse et
