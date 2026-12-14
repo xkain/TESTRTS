@@ -1075,7 +1075,7 @@ class ShadeSetup {
         else if (s.rstate === 'already') body = card(' is-warn', 'svg-warning', tr('SETUP_LINK_ALREADY'), facts);
         else if (s.rstate === 'full') body = card(' is-warn', 'svg-warning', tr('ERR_REMOTES_FULL'));
         if (list.length) body += `<p class="tw-sec">${tr('SUBTAB_REMOTES')} · ${list.length}/${somfy.maxLinkedRemotes || 15}</p><div class="tw-rlist">${list.map((r, i) => `<div class="tw-rt" data-remoteaddress="${r.remoteAddress}">
-            <span class="tw-rt-ico"><svg><use href="#svg-remote"></use></svg></span><span class="tw-rt-t"><b>${tr('REMOTESLIST_LINKED')} ${i + 1}</b><small>${tr('ADDR')} ${r.remoteAddress}</small></span>${somfy.remoteSignalHtml(r.lastRssi, r.remoteAddress)}</div>`).join('')}</div>`;
+            <span class="tw-rt-ico"><svg><use href="#svg-remote"></use></svg></span><span class="tw-rt-t"><b>${escHtml(r.name || `${tr('REMOTESLIST_LINKED')} ${i + 1}`)}</b><small>${tr('ADDR')} ${r.remoteAddress}</small></span>${somfy.remoteSignalHtml(r.lastRssi, r.remoteAddress)}</div>`).join('')}</div>`;
         const primary = s.rstate === 'listen' || this.remotesFull(s.shade) ? '' : `<button type="button" class="gen-btn gen-btn-primary" onclick="shadeSetup.remoteListen()">${tr(s.rstate === 'timeout' ? 'BT_RETRY' : list.length ? 'SETUP_LINK_ANOTHER' : 'BT_LINK_REMOTE')}</button>`;
         return { head: tr('BT_LINK_REMOTE'), hint: s.rstate === 'listen' ? tr('SETUP_TW_HINT_REMOTE') : '', body, primary };
     }
