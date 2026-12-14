@@ -136,6 +136,8 @@ fiche.
 
 ### La tuile d'une télécommande { #tuile }
 
+![Tuile d'une télécommande liée](v3/img/equipements-tuile-telecommande){ .on-glb width="260" }
+
 | Zone | Contenu |
 |---|---|
 | **Menu ⋮** | `Délier de l'équipement` |
