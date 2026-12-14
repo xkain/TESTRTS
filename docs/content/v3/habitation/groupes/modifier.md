@@ -15,6 +15,7 @@ Le bandeau est à gauche sur ordinateur, en haut de la page sur tablette et tél
 
 | Élément | Contenu |
 |---|---|
+| **Icône** | l'icône des groupes |
 | **Titre** | **Groupe** |
 | **Sous-titre** | la pièce et le nombre de membres : *Salon · 3 équipement(s)* |
 | **Commandes** | `Ouvrir`, **My**, `Fermer` et `Télécommande` |
@@ -124,11 +125,11 @@ fiche se recharge à la fermeture.
 ### Associer un équipement { #associer }
 
 Seuls les équipements qui ne sont pas encore dans **ce** groupe sont proposés : un équipement peut
-appartenir à plusieurs groupes. S'il n'en reste aucun : *Aucun équipement disponible à associer à
-ce groupe.*
+appartenir à plusieurs groupes. Un équipement radio non appairé est grisé, marqué *non appairé*.
+S'il n'en reste aucun à choisir : *Aucun équipement disponible à associer à ce groupe.*
 
-La fenêtre **Associer un Équipement** compte trois étapes. L'exemple ajoute *Voilage* au groupe
-*Séjour*.
+La fenêtre **Associer un Équipement** compte trois étapes. L'exemple ajoute *Rideau gauche* au
+groupe *Séjour*.
 
 1. **Équipement.** **Quel équipement appairer à ce groupe ?** — *Seuls ceux qui ne sont pas
     encore dans « nom » sont proposés.* Un clic choisit l'équipement, puis `Continuer`.
@@ -151,6 +152,9 @@ La fenêtre **Associer un Équipement** compte trois étapes. L'exemple ajoute *
 L'équipement est enregistré comme membre dès `Oui, il est appairé`. `Terminer` ferme la fenêtre
 (*« nom » ajouté au groupe*).
 
+Un équipement câblé (`IO-Relay`, `IO_Remote`) n'a pas ces deux étapes : `Continuer`, après l'avoir
+choisi, l'ajoute au groupe et ferme la fenêtre.
+
 ### Retirer un équipement { #retirer }
 
 `Retirer du groupe`, dans le menu ⋮ d'un membre, ouvre une fenêtre de deux étapes. Retirer n'est
@@ -165,6 +169,9 @@ répondre.
 L'équipement quitte la liste des membres dès `Oui, il est retiré` (*« nom » ne répond plus au
 groupe*). `Terminer` ferme la fenêtre (*« nom » retiré du groupe*).
 
+Pour un équipement câblé, il n'y a pas de mémoire à vider : `Retirer du groupe` demande seulement
+**Retirer nom du groupe**, puis le retire.
+
 !!! tip "Si le moteur ne répond plus"
 
     `J'ai ouvert la mémoire autrement` permet d'ouvrir la mémoire avec la télécommande d'origine
@@ -176,7 +183,7 @@ La fiche n'avertit pas d'un groupe qui mêle des types d'équipements. La diffé
 ailleurs :
 
 * dans la fenêtre d'un [planning](../plannings.md) visant le groupe, une note prévient que les
-  membres sans **Ma position** ignoreront cette action (*ex : portes de garage*), et que ceux sans
+  membres sans **Ma position** ignoreront cette action (*ex: portes de garage*), et que ceux sans
   inclinaison ignoreront une **Inclinaison seule** ;
 * une position en pourcentage est envoyée à chaque membre séparément, chacun selon sa propre
   course.

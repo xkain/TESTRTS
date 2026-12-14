@@ -57,7 +57,8 @@ décoche.
 
 | Cas | Ce qui se passe |
 |---|---|
-| Un équipement n'est pas appairé | il est grisé, marqué *non appairé* : il ne peut pas rejoindre un groupe tant que son moteur ne le connaît pas |
+| Un équipement radio n'est pas appairé | il est grisé, marqué *non appairé* : il ne peut pas rejoindre un groupe tant que son moteur ne le connaît pas |
+| Un équipement câblé (`IO-Relay`, `IO_Remote`) | proposé comme les autres : il n'a pas d'appairage, et rejoint le groupe sans étape Prog |
 | Aucun équipement n'existe | *Aucun équipement à ajouter : créez d'abord un équipement.* : l'assistant ne peut pas aller plus loin |
 | Le premier équipement coché | la longueur de trame du groupe prend la sienne (56 ou 80 bits) |
 
@@ -72,7 +73,9 @@ propriétaire. Le groupe créé, il n'est plus possible de revenir aux deux prem
 
 ![Étape 3 : l'appairage, un équipement après l'autre](v3/img/groupes-etape-3){ .on-glb }
 
-Les équipements cochés s'appairent **un par un**. Pour chacun, le titre est **Appairer nom**,
+Les équipements câblés cochés font partie du groupe dès sa création : ils apparaissent en tête de
+l'avancement, déjà marqués *appairé*. Les équipements radio cochés s'appairent ensuite **un par
+un**. Pour chacun, le titre est **Appairer nom**,
 surmonté de *équipement I sur T*, et deux tuiles se suivent. Une tuile **Avancement** liste tous
 les équipements avec leur état : *appairé*, *passé*, *en cours* ou *à faire*.
 

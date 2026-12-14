@@ -19,8 +19,15 @@ moteurs qui la connaissent la reçoivent en même temps.
 | `Ouvrir`, **My**, `Fermer` (fiche, tableau de bord, télécommande virtuelle) | une seule trame, avec l'adresse du groupe ; l'appareil met ensuite à jour l'état de chaque membre |
 | Une position en pourcentage (planning, Home Assistant) | une commande **par membre**, chacun avec sa propre adresse : chaque équipement part de sa position et rejoint la cible pour son compte |
 
+Un équipement câblé sur l'appareil (`IO-Relay`, `IO_Remote`) n'entend pas la trame du groupe et
+n'apprend aucune adresse : il rejoint le groupe sans appairage. À chaque commande du groupe,
+l'appareil le pilote directement : il actionne ses relais, ou appuie sur les touches de la
+télécommande câblée.
+
 Le réglage **Commandes inversées** du groupe vaut pour **tout le groupe** : il échange Haut et Bas
-dans la trame du groupe. Il n'existe pas de réglage d'inversion par membre.
+dans la trame du groupe. Il n'existe pas de réglage d'inversion par membre, sauf pour une
+télécommande câblée (`IO_Remote`) : l'appareil appuie sur ses touches selon son propre réglage
+**Commandes inversées**.
 
 Un même équipement peut appartenir à plusieurs groupes. Un équipement qui appartient à un groupe
 ne peut pas être supprimé : retirez-le d'abord du groupe.
