@@ -77,7 +77,7 @@ Le bouton **+** (sur téléphone : `Ajouter` dans le menu **⋯** de l'en-tête)
 | **Équipements** | l'assistant [Ajouter un équipement](../habitation/equipements/creer.md) | la page [Habitation](../habitation/index.md), filtrée sur les équipements |
 | **Groupes** | l'assistant [Créer un groupe](../habitation/groupes/creer.md) | la page Habitation, filtrée sur les groupes |
 | **Pièces** | la fenêtre [Ajouter une pièce](../habitation/pieces.md#fenetre) | la page Habitation |
-| **Scènes** | la fiche d'une [nouvelle scène](../habitation/scenes.md#fiche) | la page [Scènes](../habitation/scenes.md) |
+| **Scènes** | la fiche d'une [nouvelle scène](../habitation/scenes/creer.md) | la page [Scènes](../habitation/scenes/index.md) |
 | **Plannings** | la fenêtre [Créer une programmation](../habitation/plannings.md#programmation) | la page [Plannings](../habitation/plannings.md) |
 
 Chaque tuile indique combien d'éléments existent sur le maximum (*16 sur 30*). Une tuile pleine
@@ -85,7 +85,7 @@ affiche *Plus de place* et ne crée plus rien.
 
 ## Les scènes { #scenes }
 
-Une [scène](../habitation/scenes.md) apparaît au tableau de bord si elle a au moins un équipement
+Une [scène](../habitation/scenes/index.md) apparaît au tableau de bord si elle a au moins un équipement
 et que son option **Afficher sur le tableau de bord** est à `Oui`. Elles suivent l'ordre réglé dans
 [Personnaliser](personnaliser.md#ordre), ou l'ordre alphabétique si le tri y est sur **A → Z**.
 
@@ -101,7 +101,7 @@ Elles prennent deux formes :
 Si l'option **Demander confirmation** de la scène est à `Oui`, le lancement demande d'abord
 **Appliquer « Sieste » ?**, avec sa pièce et son nombre d'équipements, et `Appliquer la scène`.
 Pendant l'envoi, le bouton se remplit au fil des commandes puis finit sur une coche (voir
-[Le lancement](../habitation/scenes.md#lancer)).
+[Le lancement](../habitation/scenes/index.md#lancer)).
 
 ## Les cartes d'équipement { #cartes-equipement }
 
@@ -180,7 +180,7 @@ L'ordre des cartes se règle dans [Personnaliser](personnaliser.md#ordre).
 Une carte se retire du tableau de bord par l'option **Afficher sur le tableau de bord** de la
 [fiche de l'équipement](../habitation/equipements/modifier.md#general),
 [du groupe](../habitation/groupes/modifier.md#general) ou
-[de la scène](../habitation/scenes.md#fiche). Elle reste pilotable par les plannings et la
+[de la scène](../habitation/scenes/modifier.md). Elle reste pilotable par les plannings et la
 domotique. Le tableau de bord ne signale pas les cartes masquées : l'onglet
 [Ordre](personnaliser.md#ordre) de Personnaliser les marque d'un œil barré.
 
@@ -194,4 +194,4 @@ sont masquées du tableau de bord.*) et propose `Personnaliser`.
 * [Télécommande virtuelle](telecommande-virtuelle.md)
 * [Habitation](../habitation/index.md)
 * [Plannings](../habitation/plannings.md)
-* [Scènes](../habitation/scenes.md)
+* [Scènes](../habitation/scenes/index.md)

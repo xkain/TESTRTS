@@ -92,7 +92,7 @@ La fenêtre d'un groupe n'a que deux onglets :
 
 ![Fenêtre de commande d'une scène](v3/img/fiche-commande-scene){ .on-glb }
 
-La fenêtre d'une [scène](../habitation/scenes.md) s'ouvre en touchant sa carte au tableau de bord,
+La fenêtre d'une [scène](../habitation/scenes/index.md) s'ouvre en touchant sa carte au tableau de bord,
 ou par un appui long sur sa pastille. Elle a deux onglets :
 
 * **Scène** : `Appliquer la scène`, puis la liste de ses équipements (*3 équipement(s)*, *Position
@@ -108,4 +108,4 @@ ou par un appui long sur sa pastille. Elle a deux onglets :
 * [Télécommande virtuelle](telecommande-virtuelle.md)
 * [Modifier un équipement](../habitation/equipements/modifier.md)
 * [Modifier un groupe](../habitation/groupes/modifier.md)
-* [Scènes](../habitation/scenes.md)
+* [Scènes](../habitation/scenes/index.md)

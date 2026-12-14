@@ -200,7 +200,7 @@ ignoré plutôt que mal interprété.
 
 | Sujet | Valeur | Effet |
 |---|---|---|
-| `apply/set` | `1` | Lance la scène, comme son bouton `Appliquer` (voir [Scènes](../../habitation/scenes.md#principe)). `0` et les scènes inexistantes sont ignorés |
+| `apply/set` | `1` | Lance la scène, comme son bouton `Appliquer` (voir [Scènes](../../habitation/scenes/index.md#principe)). `0` et les scènes inexistantes sont ignorés |
 
 ## Exemples de commandes
 

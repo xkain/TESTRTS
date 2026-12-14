@@ -177,7 +177,10 @@ nav:
               - v3/habitation/groupes/index.md
               - Creating a group: v3/habitation/groupes/creer.md
               - Editing a group: v3/habitation/groupes/modifier.md
-      - Scenes: v3/habitation/scenes.md
+          - Scenes:
+              - v3/habitation/scenes/index.md
+              - Creating a scene: v3/habitation/scenes/creer.md
+              - Editing a scene: v3/habitation/scenes/modifier.md
       - Schedules: v3/habitation/plannings.md
       - Home automation:
           - v3/domotique/index.md

@@ -2,7 +2,7 @@
 
 Les plannings sont les commandes que l'appareil envoie seul, à heure fixe ou au lever et au
 coucher du soleil, les jours de la semaine que vous choisissez. Chacun pilote un équipement, un
-groupe ou une [scène](scenes.md). La page se lit en un bandeau, une liste de tuiles et deux fenêtres : la
+groupe ou une [scène](scenes/index.md). La page se lit en un bandeau, une liste de tuiles et deux fenêtres : la
 **programmation** et l'**horaire**.
 
 ![Page Plannings](v3/img/plannings-page){ .on-glb }
@@ -143,7 +143,7 @@ La cible y est alors **imposée** : la fenêtre de programmation l'affiche sans 
 
 | Endroit | Ce qu'on y trouve |
 |---|---|
-| Onglet **Plannings** de la fiche d'un [équipement](equipements/index.md), d'un [groupe](groupes/index.md) ou d'une [scène](scenes.md#schedules) | les tuiles des programmations de cette cible, précédées de la tuile `Ajouter une programmation` avec le nombre d'horaires restants. La fiche reste ouverte derrière la fenêtre, ses modifications en cours sont conservées |
+| Onglet **Plannings** de la fiche d'un [équipement](equipements/index.md), d'un [groupe](groupes/index.md) ou d'une [scène](scenes/modifier.md#schedules) | les tuiles des programmations de cette cible, précédées de la tuile `Ajouter une programmation` avec le nombre d'horaires restants. La fiche reste ouverte derrière la fenêtre, ses modifications en cours sont conservées |
 | Onglet **Options** de la [fenêtre de commande](../tableau-de-bord/fiche-de-commande.md#options) du tableau de bord | un bloc **Plannings** en lecture seule (heure, initiales des jours, action, icône soleil ou lune ; *Aucune programmation pour l'instant* s'il n'y en a pas) et un lien `+ Ajouter`, qui ferme la fenêtre de commande et ouvre la fenêtre de programmation |
 
 Supprimer un équipement, un groupe ou une scène supprime aussi les horaires qui le visent.
@@ -343,7 +343,7 @@ d'être ouverts.
 | **Horaire manqué** | un horaire dont la minute est passée pendant que l'appareil était éteint ou redémarrait n'est pas rattrapé |
 | **Redémarrage** | les horaires sont conservés et reprennent dès que l'heure est connue |
 | **Cible supprimée** | ses horaires sont supprimés avec elle |
-| **Scène** | l'horaire lance la scène comme son bouton, dans la file d'émission (voir [Scènes](scenes.md#principe)) ; aucun renvoi ne suit |
+| **Scène** | l'horaire lance la scène comme son bouton, dans la file d'émission (voir [Scènes](scenes/index.md#principe)) ; aucun renvoi ne suit |
 
 **Répéter commandes** fiabilise l'envoi radio, le protocole RTS n'ayant aucun retour du moteur :
 les renvois sont répartis sur les deux minutes qui suivent le déclenchement. Pour un équipement
@@ -369,7 +369,7 @@ chemins voient des **horaires**, chacun avec son numéro, et non des programmati
 * [Tableau de bord](../tableau-de-bord/index.md)
 * [Équipements](equipements/index.md)
 * [Groupes](groupes/index.md)
-* [Scènes](scenes.md)
+* [Scènes](scenes/index.md)
 * [Préférences › Position géographique](../appareil/preferences/index.md#position)
 * [Topics MQTT](../domotique/mqtt/topics.md)
 * [Plannings dans Home Assistant](../../home-assistant/plannings.md)

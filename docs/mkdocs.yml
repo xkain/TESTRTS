@@ -189,7 +189,10 @@ nav:
               - v3/habitation/groupes/index.md
               - Créer un groupe: v3/habitation/groupes/creer.md
               - Modifier un groupe: v3/habitation/groupes/modifier.md
-      - Scènes: v3/habitation/scenes.md
+          - Scènes:
+              - v3/habitation/scenes/index.md
+              - Créer une scène: v3/habitation/scenes/creer.md
+              - Modifier une scène: v3/habitation/scenes/modifier.md
       - Plannings: v3/habitation/plannings.md
       - Domotique:
           - v3/domotique/index.md

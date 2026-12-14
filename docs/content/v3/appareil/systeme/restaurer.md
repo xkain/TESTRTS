@@ -23,7 +23,7 @@ trois premières sont à `Oui` par défaut :
 |---|---|
 | Équipements, groupes et pièces | Tous vos équipements déclarés et leur organisation en groupes et pièces |
 | Plannings | Vos programmations horaires |
-| Scènes | Vos [scènes](../../habitation/scenes.md) |
+| Scènes | Vos [scènes](../../habitation/scenes/index.md) |
 | Répéteurs | La liste des répéteurs radio enregistrés |
 | Télécommandes écoutées | Les télécommandes et capteurs que l'appareil écoute, avec leur nom |
 | Paramètres système | Nom d'hôte, NTP, préférences d'affichage, témoin LED, sécurité… |

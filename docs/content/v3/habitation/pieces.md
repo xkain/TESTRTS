@@ -73,7 +73,7 @@ crée la pièce et la sélectionne.
 
 Par `Supprimer la pièce`, dans le menu ⋮ de la pièce sur la page Habitation, ou par le bouton
 `Supprimer` de sa fenêtre. La confirmation le rappelle : *Les équipements et groupes qu'elle
-contient se retrouvent sans pièce.* Rien d'autre n'est supprimé. Une [scène](scenes.md) rangée dans
+contient se retrouvent sans pièce.* Rien d'autre n'est supprimé. Une [scène](scenes/index.md) rangée dans
 cette pièce passe dans **Toute la maison**.
 
 Pour supprimer plusieurs pièces à la fois, le bloc `Supprimer` de la liste des pièces : voir
