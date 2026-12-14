@@ -100,7 +100,7 @@ class ShadeSetup {
         if (vars) Object.keys(vars).forEach(k => { s = s.split(`{${k}}`).join(vars[k]); });
         return s;
     }
-    fmt(ms) { return (ms / 1000).toFixed(1) + ' s'; }
+    fmt(ms) { return (ms / 1000).toLocaleString(document.documentElement.lang || undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' s'; }
     // Movement wording: a shutter rises, a curtain opens, an awning retracts.
     words(shadeType) {
         let w;

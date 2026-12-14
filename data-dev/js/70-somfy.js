@@ -2342,7 +2342,7 @@ class Somfy {
         const tt = st.tilt ? (shade.tiltType || 0) : 0, isDry = this.dryContactShadeTypes.includes(type);
         const setup = typeof shadeSetup !== 'undefined' ? shadeSetup : null;
         const opt = (id, v) => Array.from(get(id).options).find(o => o.value === String(v))?.text ?? '';
-        const yn = (v) => tr(v ? 'BT_YES' : 'BT_NO'), sec = (ms) => `${(ms / 1000).toFixed(1)} s`;
+        const yn = (v) => tr(v ? 'BT_YES' : 'BT_NO'), sec = (ms) => setup?.fmt(ms) ?? '';
         const rows = [];
         const add = (label, val) => rows.push(`<div class="ed-ro"><span>${escHtml(label)}</span><b>${escHtml(val)}</b></div>`);
         add(tr('DEVICE_TYPE'), opt('selShadeType', type) + (tt ? ` · ${opt('selTiltType', tt)}` : ''));
