@@ -17,7 +17,9 @@ const habitation = {
         root.addEventListener('click', (e) => this.onClick(e));
         root.addEventListener('keydown', (e) => {
             if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); e.target.click(); }
-            if (e.key === 'Escape' && this.del) { this.del = false; this.render(); }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.del && root.offsetParent && !document.querySelector('.modal-overlay:not(.overlay-exit)')) { this.del = false; this.render(); }
         });
     },
     // Arriving through #shades / #groups: the flat list of that kind, except when coming back from a
@@ -267,7 +269,7 @@ const habitation = {
         const items = this.delItems(), free = items.filter(o => !this.delLock(o)).map(o => this.delId(o));
         this.picked.forEach(id => { if (!free.includes(id)) this.picked.delete(id); });
         const n = this.picked.size, note = free.length < items.length ? tr(this.kind === 'group' ? 'HAB_DEL_NOTE_GROUP' : 'HAB_DEL_NOTE_DEVICE') : '';
-        return `${note ? `<p class="hab-del-note"><svg><use href="#svg-info"></use></svg><span>${note}</span></p>` : ''}<div class="hab-del-bar">
+        return `${note ? `<p class="hab-del-note">${note}</p>` : ''}<div class="hab-del-bar">
             <b>${tr('HAB_DEL_PICKED').replace('{n}', n)}</b>${free.length ? `<span role="button" tabindex="0" class="hab-link" data-del-all>${tr(n && n === free.length ? 'HAB_DEL_NONE' : 'HAB_DEL_ALL')}</span>` : ''}
             <span class="hab-del-acts"><button type="button" class="gen-btn" data-del-cancel>${tr('BT_CANCEL')}</button>
             <button type="button" class="gen-btn genmod-btn-danger" data-del-go${n ? '' : ' disabled'}><svg><use href="#svg-trash"></use></svg><span>${tr('BT_DELETE')}${n ? ` (${n})` : ''}</span></button></span></div>`;
