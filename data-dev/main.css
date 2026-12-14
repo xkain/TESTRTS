@@ -6746,7 +6746,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .hab-kind:hover { background: color-mix(in srgb, var(--c) 10%, transparent); color: var(--text); }
 .hab-kind.on { background: var(--c); color: #fff; }
 .hab-kind.on svg { color: #fff; }
-.hab-link { margin-left: auto; padding: 4px 6px; color: var(--color-accent); font-size: var(--fs-2); font-weight: 600; cursor: pointer; }
+.hab-link { margin-left: auto; padding: 4px 6px; color: var(--accent); font-size: var(--fs-2); font-weight: 600; cursor: pointer; }
 .hab-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .hab-adds { display: flex; flex-direction: column; gap: 6px; }
 .hab-adds-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
