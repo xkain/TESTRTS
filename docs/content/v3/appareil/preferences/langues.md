@@ -63,6 +63,8 @@ propose deux solutions :
 
 ## Importer un fichier { #importer-un-fichier-manuellement }
 
+![Zone d'import d'un pack de langue](v3/img/preferences-langue-import){ .on-glb width="660" }
+
 La zone **Choisir un pack de langue (ex. fr.json)**, sous les tuiles, accepte un fichier `.json` ou
 `.json.gz` que vous avez récupéré vous-même. La page se recharge à la fin de l'import.
 
