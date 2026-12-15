@@ -9,10 +9,12 @@ dans [Sécurité de l'appareil](../securite.md).
 
 ## Le bandeau
 
-Le bandeau, à gauche sur ordinateur et en haut de la page sur tablette et téléphone, rappelle le
-nom de l'appareil et son adresse `.local` ; sur ordinateur, il ajoute la description de la page.
-Il résume aussi la **Langue**, le **Fuseau horaire** et le **Thème** en service : directement sur
-ordinateur, derrière le bouton **Détails** sur tablette.
+Le bandeau, à gauche sur ordinateur et en haut de la page sur tablette et téléphone, affiche
+l'heure et la date dans le **Fuseau horaire** choisi, par exemple *23:18* et
+*Mardi 15 décembre · Europe/Paris*. Elles sont calculées par votre navigateur à partir de
+l'horloge de votre ordinateur ou téléphone : elles montrent si le fuseau est le bon, pas si
+l'appareil est à l'heure. Le bandeau résume aussi la **Langue**, le **Fuseau horaire** et le
+**Thème** en service : directement sur ordinateur, derrière le bouton **Détails** sur tablette.
 
 Sur téléphone, le bandeau ne garde qu'une ligne de résumé : son menu ⋮ propose **Détails**, qui
 ouvre ces informations dans un panneau, et **Aide sur cette page**.
@@ -72,8 +74,19 @@ lever ou au coucher du soleil restent alors inactifs.
 | Tuile | Ce qu'elle montre ou permet |
 |---|---|
 | **Mode d'affichage** | `Automatique` (suit le réglage clair ou sombre du navigateur), `Clair` ou `Sombre` |
+| **Barre latérale** | `Automatique`, `Dépliée` ou `Repliée`, voir [Barre latérale](#barre-laterale) |
 | **Couleur d'accentuation** | six teintes au choix, ou `Autre…` pour n'importe quelle couleur |
+| **Couleurs des catégories** | une couleur par catégorie (**Équipements**, **Groupes**, **Pièces**, **Scènes**, **Plannings**), qui teinte les pages, les fenêtres et les entrées de cette catégorie ; à `Non`, les couleurs d'origine |
 | **Retours tactiles & visuels** | les confirmations d'appui, propres à ce navigateur, voir [Retours tactiles & visuels](#retours) |
+
+### Barre latérale { #barre-laterale }
+
+![Barre latérale dépliée, puis repliée](v3/img/preferences-barre-laterale){ .on-glb width="384" }
+
+`Automatique` replie la barre en une colonne d'icônes quand la fenêtre fait moins de 1 100 px de
+large. Le bouton en haut de la barre change ce réglage et l'enregistre aussitôt, sans passer par
+la barre d'enregistrement. Sur téléphone, sous 768 px, la barre devient un menu qui s'ouvre par
+le bouton ☰ : ce réglage n'y change rien.
 
 ### Retours tactiles & visuels { #retours }
 
@@ -91,8 +104,10 @@ pour le navigateur où vous les réglez.
 
 Une modification fait apparaître la barre d'enregistrement en bas de l'écran, avec le nombre de
 modifications en attente ; son bouton de liste les détaille, avant et après. `Enregistrer` les
-applique, `Annuler` les abandonne. Les retours tactiles & visuels passent par la même barre, mais
-sont enregistrés dans ce navigateur plutôt que sur l'appareil.
+applique, `Annuler` les abandonne. Le thème, la couleur d'accentuation, la barre latérale et les
+couleurs des catégories sont enregistrés sur l'appareil, et repris dans ses sauvegardes : ils
+valent pour tous les navigateurs. Les retours tactiles & visuels passent par la même barre, mais
+sont enregistrés dans ce navigateur seulement.
 
 ## Pages liées
 
