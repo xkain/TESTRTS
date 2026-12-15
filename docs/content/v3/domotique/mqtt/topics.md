@@ -1,26 +1,21 @@
-# MQTT
+# Topics publiés et commandes
 
 ESPSomfy-RTS publie en continu l'état de vos équipements, groupes, pièces et plannings sur
 votre courtier MQTT, et s'abonne à des sujets dédiés pour les piloter en retour — de quoi
 l'intégrer à n'importe quelle plateforme domotique qui parle MQTT, pas seulement Home
-Assistant. Pour l'intégration Home Assistant proprement dite, voir
-[Home Assistant](../index.md#home-assistant) : elle utilise ce même mécanisme en coulisses, mais une
-intégration dédiée reste préférable à MQTT nu quand c'est votre seule cible.
+Assistant. Avec Home Assistant, l'[intégration dédiée](../index.md#home-assistant) reste
+préférable : elle ne passe pas par MQTT mais parle directement à l'appareil.
 
-## Activer la connexion
+## Activer la connexion { #activer-la-connexion }
 
-Se configure depuis **Réseau → MQTT** — voir [Paramètres MQTT](index.md) pour le détail
-de chaque champ (hôte, port, identifiants, sujet de découverte…). Cette page-ci documente ce
-qui se passe une fois connecté : ce que l'appareil publie, et comment le piloter en retour.
+La connexion se règle dans **Domotique › MQTT**, voir [MQTT](index.md). Cette page-ci décrit
+ce qui se passe une fois connecté : ce que l'appareil publie, et comment le piloter en retour.
 
 !!! danger "Attention"
 
-    **La connexion n'est jamais chiffrée.** ESPSomfy-RTS ne sait parler qu'en MQTT en clair : il
-    n'existe aucune option TLS, même si certains anciens fichiers de sauvegarde portent encore la
-    trace d'un champ « protocole » — il est ignoré, pas appliqué (implémenter TLS coûterait
-    environ 34 Ko de mémoire retenue en permanence, un budget qui entre directement en
-    concurrence avec celui des mises à jour). Réservez cette fonctionnalité à un courtier sur
-    votre réseau local, jamais exposé directement sur Internet.
+    **La connexion n'est jamais chiffrée.** ESPSomfy-RTS ne parle que le MQTT en clair : le
+    chiffrement TLS demanderait plus de mémoire que l'appareil ne peut en garder en
+    permanence. Utilisez un courtier de votre réseau local, jamais exposé sur Internet.
 
 ### Le sujet racine
 
@@ -44,26 +39,24 @@ saisie.
 
 ### Exemple concret
 
-Avec un sujet racine `espsomfy-a1b2c3` (reprenant l'exemple de la page
-[Anatomie du fichier de sauvegarde](../../appareil/systeme/anatomie-sauvegarde.md)) et un équipement n°4
-nommé « Volet Salon », voici à quoi ressemblent quelques sujets réels, tels qu'un explorateur
-MQTT les afficherait :
+Avec le sujet racine `espsomfy-CF8CF4` et l'équipement n°1, *Baie vitrée*, voici quelques
+sujets tels qu'un explorateur MQTT les affiche :
 
 ```
-espsomfy-a1b2c3/status                       online
-espsomfy-a1b2c3/shades                       [1,2,3,4,5,6,7,8,9,10]
-espsomfy-a1b2c3/shades/4/name                Volet Salon
-espsomfy-a1b2c3/shades/4/shadeType           4
-espsomfy-a1b2c3/shades/4/position            0
-espsomfy-a1b2c3/shades/4/target              0
-espsomfy-a1b2c3/shades/4/direction           0
-espsomfy-a1b2c3/groups/1/name                Rez-de-chaussée
-espsomfy-a1b2c3/groups/1/direction           0
+espsomfy-CF8CF4/status                       online
+espsomfy-CF8CF4/shades                       [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]
+espsomfy-CF8CF4/shades/1/name                Baie vitrée
+espsomfy-CF8CF4/shades/1/shadeType           4
+espsomfy-CF8CF4/shades/1/position            100
+espsomfy-CF8CF4/shades/1/target              100
+espsomfy-CF8CF4/shades/1/direction           0
+espsomfy-CF8CF4/groups/1/name                Rez-de-chaussée
+espsomfy-CF8CF4/groups/1/direction           0
 ```
 
-`shades/4/position` à `0` et `direction` à `0` : le Volet Salon est actuellement **ouvert et
-à l'arrêt** (rappel : `0` = ouvert, `100` = fermé, sauf si l'équipement a son réglage
-« Inverser position » activé — voir [EQUIPEMENTS](../../habitation/equipements/index.md)).
+`position` à `100` et `direction` à `0` : la Baie vitrée est **fermée et à l'arrêt** (`0` =
+ouvert, `100` = fermé, sauf si l'équipement a son réglage « Inverser position » activé, voir
+[Équipements](../../habitation/equipements/index.md)).
 
 ## Sujets publiés (lecture seule)
 
@@ -97,7 +90,7 @@ connecte après coup lit immédiatement le dernier état, sans attendre un proch
 | `flags` | Masque brut des drapeaux capteurs (voir [Anatomie du fichier de sauvegarde](../../appareil/systeme/anatomie-sauvegarde.md#enregistrement-équipement)) |
 | `sunFlag`, `sunny` | Présents uniquement si l'équipement a un capteur solaire associé |
 | `windy` | Toujours publié, qu'un capteur vent existe ou non |
-| `remotes/[1-7]/address`, `remotes/[1-7]/rssi` | Adresse et dernier signal radio de chaque télécommande liée — uniquement les emplacements occupés |
+| `remotes/[1-15]/address`, `remotes/[1-15]/rssi` | Adresse et dernier signal radio de chaque télécommande liée : uniquement les emplacements occupés |
 
 !!! note "Note"
 
@@ -120,8 +113,8 @@ connecte après coup lit immédiatement le dernier état, sans attendre un proch
 !!! note "Note"
 
     Un groupe ne publie ni `position` ni `target` : il ne mémorise pas de position propre, il ne
-    fait que retransmettre une commande à ses membres — voir
-    [GROUPES](../../habitation/groupes/index.md)#caractéristiques-techniques).
+    fait qu'envoyer une commande que ses membres reçoivent tous, voir
+    [Groupes](../../habitation/groupes/index.md).
 
 ### Pièces (`[racine]/rooms/[roomId]/…`)
 
@@ -156,6 +149,12 @@ connecte après coup lit immédiatement le dernier état, sans attendre un proch
 Ces sujets sont publiés avec l'indicateur « retain » et retirés quand la scène est supprimée. Les
 consignes de chaque équipement ne sont pas publiées.
 
+### Télécommandes écoutées (`[racine]/listeners/[adresse]/event`)
+
+Chaque appui sur une [télécommande écoutée](../declencheurs.md) publie un message JSON, par
+exemple `{"event_type":"up","rssi":-62}`. Il n'est **pas** retenu : un client qui se connecte
+plus tard ne voit pas les appuis passés.
+
 ## Sujets d'abonnement (pilotage)
 
 L'appareil s'abonne à ces sujets pour recevoir des commandes. Le **payload doit être un
@@ -174,7 +173,7 @@ ignoré plutôt que mal interprété.
 
 | Sujet | Valeur | Effet |
 |---|---|---|
-| `direction/set` | `-1`, `0`, `1` | Monte / Stop ou bascule / Descend |
+| `direction/set` | `-1`, `0`, `1` | Monte / My : arrête un équipement en mouvement, l'envoie à sa position My s'il est à l'arrêt / Descend |
 | `target/set` | `0`-`100` | Déplace vers X % |
 | `tiltTarget/set` | `0`-`100` | Incline vers X % |
 | `mypos/set`, `myTiltPos/set` | `-1`-`100` | Définit la position favorite (`-1` l'efface) |
@@ -186,7 +185,7 @@ ignoré plutôt que mal interprété.
 
 | Sujet | Valeur | Effet |
 |---|---|---|
-| `direction/set` | `-1`, `0`, `1` | Monte / Stop ou bascule / Descend, pour tous les membres |
+| `direction/set` | `-1`, `0`, `1` | Monte / My / Descend, pour tous les membres |
 | `target/set` | `0`-`100` | Déplace tous les membres vers X % |
 | `sunFlag/set`, `sunny/set`, `windy/set` | `0`/`1` | Mêmes effets qu'un équipement, appliqués au groupe entier |
 
@@ -202,46 +201,60 @@ ignoré plutôt que mal interprété.
 |---|---|---|
 | `apply/set` | `1` | Lance la scène, comme son bouton `Appliquer` (voir [Scènes](../../habitation/scenes/index.md#principe)). `0` et les scènes inexistantes sont ignorés |
 
+### Maison et pièces (`[racine]/home/[roomId]/direction/set`)
+
+| Sujet | Valeur | Effet |
+|---|---|---|
+| `home/0/direction/set` | `-1`, `0`, `1` | Ouvre, arrête ou ferme toute la maison |
+| `home/[roomId]/direction/set` | `-1`, `0`, `1` | La même chose pour une seule pièce |
+
+Ouvrir et fermer ne visent que les volets roulants, stores enrouleurs, stores vénitiens et
+rideaux : jamais une porte de garage, un portail, un store banne ni un contact sec. `0` arrête
+tous les équipements visés.
+
 ## Exemples de commandes
 
-En reprenant l'exemple ci-dessus (sujet racine `espsomfy-a1b2c3`, équipement n°4 « Volet
-Salon », groupe n°1 « Rez-de-chaussée »), voici ce que ça donne avec le client en ligne de
-commande `mosquitto_pub` (adaptez `-h` à l'adresse de votre courtier) :
+En reprenant l'exemple ci-dessus (sujet racine `espsomfy-CF8CF4`, équipement n°1 *Baie vitrée*,
+groupe n°1 *Rez-de-chaussée*), voici ce que ça donne avec `mosquitto_pub` (adaptez `-h` à
+l'adresse de votre courtier) :
 
 ```bash
-# Ouvrir complètement le Volet Salon
-mosquitto_pub -h 192.168.1.10 -t 'espsomfy-a1b2c3/shades/4/target/set' -m '0'
+# Ouvrir complètement la Baie vitrée
+mosquitto_pub -h 192.168.1.24 -t 'espsomfy-CF8CF4/shades/1/target/set' -m '0'
 
-# Le fermer complètement
-mosquitto_pub -h 192.168.1.10 -t 'espsomfy-a1b2c3/shades/4/target/set' -m '100'
+# La fermer complètement
+mosquitto_pub -h 192.168.1.24 -t 'espsomfy-CF8CF4/shades/1/target/set' -m '100'
 
-# L'arrêter en plein mouvement (ou basculer My s'il est déjà à l'arrêt)
-mosquitto_pub -h 192.168.1.10 -t 'espsomfy-a1b2c3/shades/4/direction/set' -m '0'
+# L'arrêter en plein mouvement (ou l'envoyer à sa position My si elle est à l'arrêt)
+mosquitto_pub -h 192.168.1.24 -t 'espsomfy-CF8CF4/shades/1/direction/set' -m '0'
 
-# Le positionner précisément à 30 % fermé
-mosquitto_pub -h 192.168.1.10 -t 'espsomfy-a1b2c3/shades/4/target/set' -m '30'
+# La positionner à 30 % fermée
+mosquitto_pub -h 192.168.1.24 -t 'espsomfy-CF8CF4/shades/1/target/set' -m '30'
 
 # Fermer tous les équipements du groupe "Rez-de-chaussée"
-mosquitto_pub -h 192.168.1.10 -t 'espsomfy-a1b2c3/groups/1/target/set' -m '100'
+mosquitto_pub -h 192.168.1.24 -t 'espsomfy-CF8CF4/groups/1/target/set' -m '100'
 
 # Désactiver le planning n°2 sans toucher à l'interface
-mosquitto_pub -h 192.168.1.10 -t 'espsomfy-a1b2c3/schedules/2/enabled/set' -m '0'
+mosquitto_pub -h 192.168.1.24 -t 'espsomfy-CF8CF4/schedules/2/enabled/set' -m '0'
 
 # Lancer la scène n°1
-mosquitto_pub -h 192.168.1.10 -t 'espsomfy-a1b2c3/scenes/1/apply/set' -m '1'
+mosquitto_pub -h 192.168.1.24 -t 'espsomfy-CF8CF4/scenes/1/apply/set' -m '1'
 
-# Simuler du vent sur le Volet Salon (le rétracte s'il est équipé du capteur Eolis)
-mosquitto_pub -h 192.168.1.10 -t 'espsomfy-a1b2c3/shades/4/windy/set' -m '1'
+# Signaler du vent à la Baie vitrée
+mosquitto_pub -h 192.168.1.24 -t 'espsomfy-CF8CF4/shades/1/windy/set' -m '1'
+
+# Fermer toute la maison
+mosquitto_pub -h 192.168.1.24 -t 'espsomfy-CF8CF4/home/0/direction/set' -m '1'
 ```
 
 Et pour suivre en direct tout ce que publie l'appareil (équivalent en ligne de commande de
 MQTT Explorer) :
 
 ```bash
-mosquitto_sub -h 192.168.1.10 -t 'espsomfy-a1b2c3/#' -v
+mosquitto_sub -h 192.168.1.24 -t 'espsomfy-CF8CF4/#' -v
 ```
 
-## Auto-découverte MQTT
+## Auto-découverte MQTT { #auto-découverte-mqtt }
 
 Si **Publier découverte** est activée, l'appareil publie automatiquement des fiches de
 configuration reconnues par les plateformes domotiques compatibles (dont Home Assistant,
@@ -249,12 +262,13 @@ sous le sujet choisi en **Sujet de découverte**) : chaque équipement apparaît
 roulant (`cover`) ou un interrupteur (`switch`) selon son type, chaque télécommande liée comme
 un capteur, chaque planning comme un interrupteur d'activation accompagné de deux capteurs
 (prochain déclenchement, dernier déclenchement), et chaque scène comme une scène (`scene`) à
-lancer, sous `[sujet de découverte]/scene/[serverId]/scene[sceneId]/config`.
+lancer, sous `[sujet de découverte]/scene/[serverId]/scene[sceneId]/config`. S'y ajoutent une
+entité `cover` pour toute la maison, au nom de la maison, et un événement (`event`) par
+télécommande écoutée.
 
 !!! tip "Astuce"
 
     Si Home Assistant est votre cible, préférez l'intégration dédiée
-    [ESPSomfy-RTS Enhanced](../index.md#home-assistant) à cette auto-découverte générique : elle offre un
-    suivi plus complet (position en temps réel y compris pilotée par télécommande physique,
-    meilleure gestion des capteurs) tout en s'appuyant sur ce même mécanisme MQTT en coulisses.
+    [ESPSomfy-RTS Enhanced](../index.md#home-assistant) à cette auto-découverte : elle ajoute
+    les plannings modifiables, les sauvegardes, les mises à jour et un panneau de réglage.
 
