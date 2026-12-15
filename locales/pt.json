@@ -1058,6 +1058,7 @@
     "RADIO_FLEET_SHOW": "Ver as definições propostas",
     "RADIO_FLEET_OTHER_DESC": "A sua frequência já está dentro da janela de escuta: verifique a descodificação, a pilha ou o alcance.",
     "RADIO_FLEET_RESTART": "Repetir o teste",
+    "RADIO_LISTEN_NOW": "Escuta atual",
     "RADIO_FREQ_CURRENT": "Frequências em uso",
     "RADIO_TX_FREQUENCY": "Frequência de emissão",
     "RADIO_TX_POWER": "Potência de emissão",

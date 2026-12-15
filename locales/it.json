@@ -1058,6 +1058,7 @@
     "RADIO_FLEET_SHOW": "Vedi le impostazioni proposte",
     "RADIO_FLEET_OTHER_DESC": "La sua frequenza è già nella finestra di ascolto: controlla la decodifica, la pila o la portata.",
     "RADIO_FLEET_RESTART": "Rifai il test",
+    "RADIO_LISTEN_NOW": "Ascolto attuale",
     "RADIO_FREQ_CURRENT": "Frequenze in uso",
     "RADIO_TX_FREQUENCY": "Frequenza di trasmissione",
     "RADIO_TX_POWER": "Potenza di trasmissione",

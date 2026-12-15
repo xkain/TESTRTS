@@ -1058,6 +1058,7 @@
     "RADIO_FLEET_SHOW": "Voorgestelde instellingen bekijken",
     "RADIO_FLEET_OTHER_DESC": "De frequentie ligt al binnen het luistervenster: controleer het decoderen, de batterij of het bereik.",
     "RADIO_FLEET_RESTART": "Test opnieuw doen",
+    "RADIO_LISTEN_NOW": "Huidige ontvangst",
     "RADIO_FREQ_CURRENT": "Frequenties in gebruik",
     "RADIO_TX_FREQUENCY": "Zendfrequentie",
     "RADIO_TX_POWER": "Zendvermogen",

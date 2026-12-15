@@ -4252,6 +4252,21 @@ body.show-expert-gpio [data-hardwareprofile="BOX-ETH"] #divETHConfigBlock {
     justify-content: flex-end;
     margin-top: auto;
 }
+.rd-listen {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: var(--fs-2);
+    color: var(--text-2);
+}
+.rd-listen b {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
 /* "Manual settings" link under the test result: expands the sweep and the sliders. */
 .rd-manual-btn,
 .rd-manual-btn:hover {

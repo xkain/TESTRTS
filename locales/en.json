@@ -1058,6 +1058,7 @@
     "RADIO_FLEET_SHOW": "See the proposed settings",
     "RADIO_FLEET_OTHER_DESC": "Its frequency is already inside the listening window: check decoding, the battery or the range.",
     "RADIO_FLEET_RESTART": "Run the test again",
+    "RADIO_LISTEN_NOW": "Listening on",
     "RADIO_FREQ_CURRENT": "Frequencies in use",
     "RADIO_TX_FREQUENCY": "Transmit frequency",
     "RADIO_TX_POWER": "Transmit power",

@@ -1058,6 +1058,7 @@
     "RADIO_FLEET_SHOW": "Voir les réglages proposés",
     "RADIO_FLEET_OTHER_DESC": "Sa fréquence est déjà dans la fenêtre d'écoute : vérifiez le décodage, la pile ou la portée.",
     "RADIO_FLEET_RESTART": "Refaire le test",
+    "RADIO_LISTEN_NOW": "Écoute en service",
     "RADIO_FREQ_CURRENT": "Fréquences en service",
     "RADIO_TX_FREQUENCY": "Fréquence d'émission",
     "RADIO_TX_POWER": "Puissance d'émission",

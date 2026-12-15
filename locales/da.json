@@ -1058,6 +1058,7 @@
     "RADIO_FLEET_SHOW": "Se de foreslåede indstillinger",
     "RADIO_FLEET_OTHER_DESC": "Dens frekvens er allerede inden for lyttevinduet: kontrollér afkodningen, batteriet eller rækkevidden.",
     "RADIO_FLEET_RESTART": "Kør testen igen",
+    "RADIO_LISTEN_NOW": "Aktuel lytning",
     "RADIO_FREQ_CURRENT": "Frekvenser i brug",
     "RADIO_TX_FREQUENCY": "Sendefrekvens",
     "RADIO_TX_POWER": "Sendeeffekt",
