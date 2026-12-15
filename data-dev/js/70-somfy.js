@@ -262,7 +262,7 @@ class Somfy {
             }
         }
         // The status follows the displayed choice, the dot what the device actually runs.
-        get('rdcHalo').classList.toggle('is-off', !isActuallyEnabled);
+        get('rdcHaloSvg').classList.toggle('is-good', isActuallyEnabled);
         this.updateRadioDirty();
     }
 

@@ -43,7 +43,7 @@ class MQTT {
         const root = get('fldMqttTopic').value.trim() || '…';
         const dTopic = get('fldDiscoTopic').value.trim() || '…';
         const user = get('fldMqttUsername').value.trim();
-        get('mqttHeroHalo').classList.toggle('is-off', !on);
+        get('mqttHeroSvg').setAttribute('class', on ? 'is-good' : 'is-off');
         get('mqttHeroTitle').textContent = tr(on ? 'ENABLED' : 'IS_DISABLED');
         get('mqttHeroBroker').textContent = `mqtt://${get('fldMqttHost').value.trim() || '…'}:${get('fldMqttPort').value.trim() || '…'}`;
         get('mqttHeroRoot').textContent = root;
