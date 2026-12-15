@@ -18,16 +18,18 @@ Sur tous les écrans, le bouton bleu `Open in Marketplace on MY` ouvre directeme
 dans le Marketplace de votre Home Assistant. Dessous, le prérequis : *Home Assistant 2026.11 ou
 plus récent. Sur une version plus ancienne, passez par HACS.* Le lien HACS mène au site de HACS.
 
-## Les tuiles
-
-| Tuile | Ce qu'elle montre ou permet |
-|---|---|
-| **À quoi sert cette intégration ?** | deux colonnes. **Ce qu'elle apporte** : vos équipements en entités `cover` sans rien saisir, une position suivie même avec une télécommande physique, le pilotage depuis l'application, les tableaux de bord et l'assistant vocal. **Ce que vous pouvez automatiser** : trois exemples en *Quand… → …*, comme *un détecteur de fumée se déclenche → tout ouvrir pour dégager les issues*. Sur une tuile étroite, les deux colonnes s'empilent |
-| **Comment l'installer depuis le Marketplace ?** | trois étapes numérotées, l'une sous l'autre : ouvrir l'intégration avec le bouton bleu **Open in Marketplace**, ou la chercher dans **Paramètres → Marketplace** ; la télécharger puis redémarrer Home Assistant ; aller dans **Paramètres → Appareils et services**, où l'appareil est découvert automatiquement. Dessous, un lien vers le dépôt GitHub de l'intégration |
-| **Autre méthode : la découverte MQTT** | pour une installation qui passe déjà par un courtier MQTT. La ligne **Découverte MQTT** affiche son état, par exemple *Désactivé · se règle dans la page MQTT*, et ouvre la page [MQTT](../mqtt/index.md) |
-
 Quand vous êtes connecté au point d'accès de l'appareil, la tuile d'installation et le bouton du
 Marketplace sont masqués : il faut d'abord relier l'appareil à votre réseau.
+
+## Découverte MQTT { #decouverte-mqtt }
+
+Si votre installation passe déjà par un courtier MQTT, Home Assistant peut trouver vos
+équipements sans l'intégration, par la **découverte MQTT** : l'appareil publie une fiche par
+équipement, et Home Assistant en fait une entité.
+
+En bas de la page, la ligne **Découverte MQTT** affiche *Activé* quand MQTT et la publication de
+la découverte sont tous deux à `Oui`, *Désactivé* sinon. Elle ouvre la page MQTT, où la découverte
+se règle : voir [Découverte](../mqtt/index.md#decouverte).
 
 Pour aller plus loin : [Installation et connexion](../../../home-assistant/installation.md),
 [Présentation de l'intégration](../../../home-assistant/index.md).
