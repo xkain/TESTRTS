@@ -675,7 +675,9 @@ class Wifi {
         }
         const lvl = this._wifiLinkUp ? this.calcWaveStrength(this._wifiRssi) : -1;
         get('netHeroWave').querySelectorAll('use').forEach((u, i) => u.classList.toggle('on', i <= lvl));
-        get('netHeroHalo').className = 'hero-media ' + (ap ? 'is-ap' : qCls);
+        const tone = ap ? 'is-medium' : qCls;
+        get('netHeroWave').setAttribute('class', 'net-hero-wave ' + tone);
+        get('netHeroIconSvg').setAttribute('class', tone);
         const q = get('netHeroQuality');
         q.hidden = !qKey;
         q.className = 'hero-sub net-hero-quality ' + qCls;
