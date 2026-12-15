@@ -56,10 +56,10 @@ prises. Suit une tuile par télécommande écoutée :
 
 | Élément | Ce qu'il montre ou permet |
 |---|---|
-| **Nom** | modifiable directement dans la tuile, 20 caractères au plus ; vide, c'est l'adresse qui sert de nom. Le nouveau nom est aussitôt republié vers votre système domotique. |
-| **Dernier appui** | la touche et l'heure, ou *Aucun appui depuis le démarrage* |
-| **Signal** | la force du dernier signal reçu, en dBm, avec des barres colorées selon sa qualité |
-| **Adresse** | l'adresse radio de la télécommande |
+| **Nom** | le nom sous lequel la télécommande apparaît dans votre système domotique. Il se modifie directement dans la tuile, 20 caractères au plus ; vide, c'est l'adresse qui sert de nom. Un nouveau nom est aussitôt republié |
+| **Dernier appui** | la touche pressée, sous son nom radio (`Up`, `Down`, `My`, `Prog`…), et l'heure de l'appui ; *Aucun appui depuis le démarrage* sinon |
+| **Signal** | la force du dernier signal reçu, en dBm : plus le nombre est proche de zéro, meilleure est la réception. Les barres sont vertes au-dessus de −70 dBm, orange jusqu'à −85, rouges en dessous : à ce niveau, un appui peut ne pas être entendu. Un tiret veut dire qu'aucun signal n'a encore été reçu |
+| **Adresse** | le numéro d'identité que la télécommande envoie dans chacun de ses signaux, et qui la distingue de toutes les autres. Chaque canal d'une télécommande multi-zones a le sien. C'est aussi lui qui figure dans le sujet MQTT de ses appuis, `<racine>/listeners/<adresse>/event` |
 | `Ne plus écouter` | retire la télécommande après confirmation ; sa fiche de découverte MQTT est effacée, mais l'appareil créé par l'intégration Home Assistant reste à supprimer à la main |
 
 La tuile de la dernière télécommande appuyée est entourée de la couleur d'accent. Quand la
@@ -80,6 +80,8 @@ Sans télécommande écoutée, la page affiche *Aucune télécommande n'est éco
 **Capturer une télécommande** ouvre une fenêtre d'écoute de **30 secondes** : *Appuyez sur une
 touche de la télécommande*. Prenez la télécommande, ou sélectionnez la zone voulue sur une
 télécommande multi-zones, et appuyez sur n'importe quelle touche. `Fermer` arrête l'écoute.
+
+![Fenêtre Capturer une télécommande, en écoute](v3/img/declencheurs-capture){ .on-glb }
 
 | Résultat | Ce qu'affiche la fenêtre | Que faire |
 |---|---|---|
