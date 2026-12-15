@@ -204,6 +204,7 @@ nav:
               - v3/domotique/mqtt/index.md
               - Topics publiés et commandes: v3/domotique/mqtt/topics.md
           - Déclencheurs: v3/domotique/declencheurs.md
+          - API REST: v3/domotique/api.md
       - Appareil:
           - Réseau:
               - v3/appareil/reseau/index.md

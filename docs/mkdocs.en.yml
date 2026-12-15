@@ -192,6 +192,7 @@ nav:
               - v3/domotique/mqtt/index.md
               - Published topics and commands: v3/domotique/mqtt/topics.md
           - Triggers: v3/domotique/declencheurs.md
+          - REST API: v3/domotique/api.md
       - Controller:
           - Network:
               - v3/appareil/reseau/index.md
