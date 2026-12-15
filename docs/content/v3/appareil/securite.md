@@ -17,10 +17,12 @@ derrière le bouton **Détails** sur tablette et dans le menu ⋮ du bandeau sur
 | Ligne | Ce qu'elle dit |
 |---|---|
 | **Mode** | `Désactivé`, `Code Pin` ou `Mot de passe` |
-| **Portée** | *Toute l'interface* ou *Configuration seulement* |
+| **Portée** | *Toute l'interface* ou *Configuration seulement* ; un tiret quand la protection est désactivée |
 | **Tableau de bord** | *Libre* ou *Protégé* : le pilotage des équipements demande-t-il le code ? |
 
-Le bandeau montre toujours l'état **enregistré**, jamais la saisie en cours.
+Le cadenas passe au vert quand une protection est enregistrée. Le bandeau montre toujours l'état
+**enregistré**, jamais la saisie en cours : choisir `Code Pin` sans enregistrer ne change ni le
+cadenas ni la ligne.
 
 ## Mode de protection { #mode }
 
