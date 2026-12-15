@@ -15,15 +15,20 @@ onglets ; **Wi-Fi** et **Ethernet** n'apparaissent que si le type de connexion c
 Le bandeau, à gauche sur ordinateur et en haut de la page sur tablette et téléphone, décrit ce que
 fait l'appareil **maintenant**, pas ce qui est réglé :
 
-* l'icône : des ondes Wi-Fi, allumées et colorées selon le signal, la prise Ethernet, ou le point
-    d'accès quand vous êtes connecté au réseau de l'appareil ;
+* l'icône : des ondes Wi-Fi, la prise Ethernet, ou le point d'accès quand vous êtes connecté au
+    réseau de l'appareil. Elle prend la couleur de la qualité ci-dessous : verte, orange ou rouge ;
+    orange aussi sur le point d'accès ;
 * l'état : *Connecté en Wi-Fi*, *Connecté en Ethernet* ou *Point d'accès de l'appareil* ;
 * le nom du réseau Wi-Fi rejoint, *Ethernet*, ou le nom de l'appareil sur son point d'accès ;
-* la qualité : *Très bon signal*, *Signal moyen*, *Signal faible* (en Wi-Fi), *Lien actif* (en
-    Ethernet) ou *Déconnecté* ;
-* les faits : **Adresse IP**, **Adressage** (`Automatique` ou `Fixe`), **Canal** et signal en dBm
-    (en Wi-Fi), **Vitesse** (en Ethernet) et **Adresse MAC**, utile pour une réservation dans votre
-    box ;
+* la qualité. En Wi-Fi, elle se lit sur la force du signal reçu de la box, en dBm : plus le
+    nombre est proche de zéro, meilleure est la réception. *Très bon signal* au-dessus de
+    −70 dBm, *Signal moyen* jusqu'à −80, *Signal faible* en dessous : rapprochez alors l'appareil
+    ou la borne. En Ethernet, *Lien actif* veut dire que le câble est branché des deux côtés.
+    *Déconnecté* sinon ;
+* les faits : **Adresse IP**, **Adressage** (`Automatique` ou `Fixe`), **Canal** (en Wi-Fi : le
+    canal radio de la borne, puis le signal en dBm), **Vitesse** (en Ethernet : 10 ou 100 Mbit/s,
+    et *full duplex* quand le lien émet et reçoit en même temps) et **Adresse MAC**, l'identifiant
+    matériel de l'appareil, celui que demande votre box pour lui réserver une adresse ;
 * le bouton `Relancer l'assistant de première connexion`, qui ouvre
     l'[assistant de connexion](assistant-de-connexion.md).
 
@@ -63,33 +68,6 @@ n'apparaît pas : il n'y a rien à choisir.
     choisi : renseignez l'onglet **Wi-Fi de secours** avant d'enregistrer. Les deux partent dans
     le même enregistrement.
 
-## Wi-Fi { #wifi }
-
-![Réseau, onglet Wi-Fi](v3/img/reseau-wifi){ .on-glb }
-
-| Tuile | Ce qu'elle montre ou permet |
-|---|---|
-| **Réseaux à proximité** | `Chercher un réseau Wi-Fi` liste les réseaux que capte l'appareil, du plus fort au plus faible, avec la qualité du signal ; un réseau émis par plusieurs bornes n'apparaît qu'une fois. Toucher un réseau remplit son nom et passe au mot de passe. `+ Mon réseau n'apparaît pas (réseau caché)` vide le nom pour le saisir à la main, `Chercher à nouveau` relance la recherche. |
-| **Wi-Fi** | le **SSID du réseau** (32 caractères) et son **Mot de passe**. Un mot de passe enregistré n'est jamais renvoyé par l'appareil : le champ masqué veut dire « inchangé ». |
-| **Options Wi-Fi** | **Réseau Wi-Fi caché** et **Itinérance**, ci-dessous |
-
-La recherche ne part jamais seule : elle dure quelques secondes, pendant lesquelles l'appareil ne
-répond plus.
-
-### Réseau Wi-Fi caché { #reseau-cache }
-
-Pour un réseau qui ne diffuse pas son nom. L'appareil s'y connecte en visant directement ce nom,
-sans chercher les bornes autour de lui. Passer ce réglage à `Oui` met **Itinérance** à `Non` et la
-grise : elle repose sur une recherche que ce réseau ne permet pas.
-
-### Itinérance { #itinerance }
-
-Pour un réseau à plusieurs bornes (Mesh, répéteurs) qui diffusent le même nom. À `Oui`, l'appareil
-cherche toutes les **30 secondes** les bornes de son réseau, et change de borne quand une autre
-capte au moins **10 dBm** mieux que la sienne. Le changement coupe le Wi-Fi le temps de se
-reconnecter. Laissez-la à `Non` avec une seule borne, ou si votre box attache l'appareil à une borne
-précise.
-
 ## Ethernet { #ethernet }
 
 ![Réseau, onglet Ethernet](v3/img/reseau-ethernet){ .on-glb }
@@ -121,6 +99,39 @@ Les préréglages :
 Sur un [boîtier officiel](../../materiel/boitiers-officiels.md), la carte est fixe : l'onglet
 Ethernet n'apparaît pas. Cinq clics sur le titre du bandeau le font apparaître pour un dépannage,
 jusqu'au prochain rechargement de la page.
+
+## Wi-Fi { #wifi }
+
+![Réseau, onglet Wi-Fi](v3/img/reseau-wifi){ .on-glb }
+
+| Tuile | Ce qu'elle montre ou permet |
+|---|---|
+| **Réseaux à proximité** | `Chercher un réseau Wi-Fi` liste les réseaux que capte l'appareil, du plus fort au plus faible, avec la qualité du signal ; un réseau émis par plusieurs bornes n'apparaît qu'une fois. Toucher un réseau remplit son nom et passe au mot de passe. `+ Mon réseau n'apparaît pas (réseau caché)` vide le nom pour le saisir à la main, `Chercher à nouveau` relance la recherche. |
+| **Wi-Fi** | le **SSID du réseau** (32 caractères) et son **Mot de passe**. Un mot de passe enregistré n'est jamais renvoyé par l'appareil : le champ masqué veut dire « inchangé ». |
+| **Options Wi-Fi** | **Réseau Wi-Fi caché** et **Itinérance**, ci-dessous |
+
+La recherche ne part jamais seule : elle dure quelques secondes, pendant lesquelles l'appareil ne
+répond plus.
+
+### Réseau Wi-Fi caché { #reseau-cache }
+
+Pour un réseau qui ne diffuse pas son nom. L'appareil s'y connecte en visant directement ce nom,
+sans chercher les bornes autour de lui. Passer ce réglage à `Oui` met **Itinérance** à `Non` et la
+grise : elle repose sur une recherche que ce réseau ne permet pas.
+
+### Itinérance { #itinerance }
+
+Pour un réseau à plusieurs bornes (Mesh, répéteurs) qui diffusent le même nom. À `Oui`, l'appareil
+cherche toutes les **30 secondes** les bornes de son réseau, et change de borne quand une autre
+capte au moins **10 dBm** mieux que la sienne. Le changement coupe le Wi-Fi le temps de se
+reconnecter. Laissez-la à `Non` avec une seule borne, ou si votre box attache l'appareil à une borne
+précise.
+
+### Liaison surveillée { #liaison-surveillee }
+
+En Wi-Fi, l'appareil interroge la box toutes les 15 secondes. Si elle ne répond plus trois fois de
+suite alors que le Wi-Fi paraît connecté, l'appareil se reconnecte de lui-même, sans redémarrer.
+La surveillance ne démarre qu'une fois que la box a répondu au moins une fois.
 
 ## Accès { #advanced }
 
@@ -193,8 +204,17 @@ le **Nom d'hôte**, et donne les adresses où retrouver l'appareil : `http://<no
 il ajoute les étapes pour revenir sur votre Wi-Fi habituel. Rien n'est envoyé avant `Enregistrer`.
 
 Après `Enregistrer`, le panneau affiche *Bascule réseau en cours* et la nouvelle adresse.
-L'appareil redémarre une seconde plus tard quand le type de connexion change, quand le réseau ou
-le mot de passe Wi-Fi changent en mode Wi-Fi, ou pour tout changement Ethernet en mode Ethernet.
+L'appareil redémarre une seconde plus tard :
+
+* quand le type de connexion change ;
+* en mode **Wi-Fi**, quand le réseau ou son mot de passe changent. Si vous enregistrez depuis le
+    point d'accès de l'appareil, il n'y a pas de redémarrage : l'appareil rejoint directement le
+    réseau choisi ;
+* en mode **Ethernet** ou **Ethernet + Wi-Fi de secours**, à chaque enregistrement de la
+    connexion, même sans changement de carte.
+
+Le nom d'hôte, l'adresse IP et le mot de passe du point d'accès ne provoquent jamais de
+redémarrage.
 
 !!! tip "L'appareil reste introuvable ?"
 
