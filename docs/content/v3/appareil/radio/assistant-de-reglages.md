@@ -66,10 +66,14 @@ ensuite :
 
 - **Toutes reconnues** : *Vos 3 télécommandes sont reconnues*. Inutile de modifier les
   fréquences.
-- **Certaines à ajuster** : *Reconnues : x, à ajuster : y*, et les **Réglages proposés** (fréquence
+- **Certaines à ajuster** : par exemple *Reconnues : 1, à ajuster : 2*. Sur les trois
+  télécommandes testées, une a été reconnue telle quelle, et deux émettent hors de la fenêtre
+  d'écoute, donc leur fréquence a été mesurée. Suivent les **Réglages proposés** (fréquence
   d'écoute et largeur de bande, avec leur valeur actuelle), sur un graphique des **Fréquences
   mesurées** : fenêtre actuelle, fenêtre proposée. La fréquence d'émission vers vos équipements ne
   change pas. `Enregistrer` les applique ; refaites ensuite le test pour confirmer.
+  Si aucune n'a été reconnue, le texte dit seulement si la largeur d'usine leur suffit (*Vos
+  télécommandes sont bien groupées…*) ou s'il a fallu l'élargir.
 - **Seulement des non reconnues** : changer la fréquence n'y changerait rien, puisqu'elles émettent
   déjà dans la fenêtre d'écoute.
 
@@ -106,8 +110,8 @@ Si une des mesures est très éloignée des autres, l'assistant le signale avant
 fait à partir de trois télécommandes à ajuster, quand elles s'étalent sur plus de 100 kHz et que
 retirer la plus éloignée réduit cet écart d'au moins 70 %. L'inclure obligerait
 à élargir la bande au point de dégrader la réception de **toutes** les autres télécommandes, pour un signal qui est probablement un appareil tiers capté par erreur
-plutôt qu'une vraie télécommande à vous. `Retirer cette mesure` ou `Annuler` :
-l'assistant ne décide jamais seul.
+plutôt qu'une vraie télécommande à vous. `Retirer cette mesure` l'écarte ; `Tout garder` la
+prend en compte, si c'est bien l'une de vos télécommandes. L'assistant ne décide jamais seul.
 
 ## Le calcul
 

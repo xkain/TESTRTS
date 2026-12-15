@@ -2122,6 +2122,7 @@
     "BT_REMIND_LATER": "Später erinnern",
     "BT_DONT_ASK_AGAIN": "Nicht mehr fragen",
     "BT_SKIP": "Überspringen",
+    "BT_KEEP_ALL": "Alle behalten",
     "BT_SKIP_DROP": "Diese Messung entfernen",
     "BT_APPLY_LATER": "So bald wie möglich anwenden",
     "BT_CANCEL_PENDING": "Warteschlange abbrechen",

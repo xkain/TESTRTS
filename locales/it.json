@@ -2122,6 +2122,7 @@
     "BT_REMIND_LATER": "Ricordamelo più tardi",
     "BT_DONT_ASK_AGAIN": "Non chiedere più",
     "BT_SKIP": "Salta",
+    "BT_KEEP_ALL": "Mantieni tutte",
     "BT_SKIP_DROP": "Rimuovi questa misura",
     "BT_APPLY_LATER": "Applica appena possibile",
     "BT_CANCEL_PENDING": "Annulla l'attesa",

@@ -2122,6 +2122,7 @@
     "BT_REMIND_LATER": "Påminn mig senare",
     "BT_DONT_ASK_AGAIN": "Fråga inte igen",
     "BT_SKIP": "Hoppa över",
+    "BT_KEEP_ALL": "Behåll alla",
     "BT_SKIP_DROP": "Ta bort den här mätningen",
     "BT_APPLY_LATER": "Tillämpa så snart som möjligt",
     "BT_CANCEL_PENDING": "Avbryt väntande nedladdning",

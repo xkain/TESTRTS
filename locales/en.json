@@ -2122,6 +2122,7 @@
     "BT_REMIND_LATER": "Remind me later",
     "BT_DONT_ASK_AGAIN": "Don't ask again",
     "BT_SKIP": "Skip",
+    "BT_KEEP_ALL": "Keep all",
     "BT_SKIP_DROP": "Remove this measurement",
     "BT_APPLY_LATER": "Apply as soon as possible",
     "BT_CANCEL_PENDING": "Cancel pending download",

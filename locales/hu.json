@@ -2122,6 +2122,7 @@
     "BT_REMIND_LATER": "Emlékeztess később",
     "BT_DONT_ASK_AGAIN": "Ne kérdezze többé",
     "BT_SKIP": "Kihagyás",
+    "BT_KEEP_ALL": "Mind megtartása",
     "BT_SKIP_DROP": "Mérés eltávolítása",
     "BT_APPLY_LATER": "Alkalmazás, amint lehet",
     "BT_CANCEL_PENDING": "Függő letöltés visszavonása",

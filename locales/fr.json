@@ -2122,6 +2122,7 @@
     "BT_REMIND_LATER": "Me le rappeler plus tard",
     "BT_DONT_ASK_AGAIN": "Ne plus demander",
     "BT_SKIP": "Passer",
+    "BT_KEEP_ALL": "Tout garder",
     "BT_SKIP_DROP": "Retirer cette mesure",
     "BT_APPLY_LATER": "Appliquer dès que possible",
     "BT_CANCEL_PENDING": "Annuler la mise en attente",

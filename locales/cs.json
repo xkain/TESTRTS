@@ -2122,6 +2122,7 @@
     "BT_REMIND_LATER": "Připomenout později",
     "BT_DONT_ASK_AGAIN": "Už se neptat",
     "BT_SKIP": "Přeskočit",
+    "BT_KEEP_ALL": "Ponechat vše",
     "BT_SKIP_DROP": "Odstranit toto měření",
     "BT_APPLY_LATER": "Použít co nejdříve",
     "BT_CANCEL_PENDING": "Zrušit čekající stažení",

@@ -2122,6 +2122,7 @@
     "BT_REMIND_LATER": "Przypomnij później",
     "BT_DONT_ASK_AGAIN": "Nie pytaj ponownie",
     "BT_SKIP": "Pomiń",
+    "BT_KEEP_ALL": "Zachowaj wszystkie",
     "BT_SKIP_DROP": "Usuń ten pomiar",
     "BT_APPLY_LATER": "Zastosuj, gdy tylko będzie to możliwe",
     "BT_CANCEL_PENDING": "Anuluj oczekujące pobieranie",

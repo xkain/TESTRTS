@@ -2952,7 +2952,7 @@ class Somfy {
                         .replace('{n}', f.remotes.indexOf(m) + 1)
                         .replace('{freq}', m.freq.toFixed(3))
                         .replace('{ecart}', Math.round(r.etendueKHz)));
-                foot.innerHTML = btn('btnWizKeepAll', 'BT_CANCEL', '', 'wizFermer();')
+                foot.innerHTML = btn('btnWizKeepAll', 'BT_KEEP_ALL', '', 'wizGarderTout();')
                                + btn('btnWizDrop', 'BT_SKIP_DROP', 'gen-btn-primary', `wizExclure(${i});`);
                 chart = { shifts: this.wizShifts().filter(x => x !== m).map(x => x.freq), outlier: m.freq };
                 break;
@@ -3213,6 +3213,10 @@ class Somfy {
         let pire = 0;
         fs.forEach((f, i) => { if (Math.abs(f - med) > Math.abs(fs[pire] - med)) pire = i; });
         return pire;
+    }
+    wizGarderTout() {
+        this.wiz.etat = 'resultat';
+        this.wizRender();
     }
     wizExclure(i) {
         const m = this.wizShifts()[i];
