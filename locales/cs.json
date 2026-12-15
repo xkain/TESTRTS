@@ -1058,7 +1058,7 @@
     "RADIO_FLEET_SHOW": "Zobrazit navržené nastavení",
     "RADIO_FLEET_OTHER_DESC": "Jeho frekvence už je v okně příjmu: zkontrolujte dekódování, baterii nebo dosah.",
     "RADIO_FLEET_RESTART": "Zopakovat test",
-    "RADIO_LISTEN_NOW": "Aktuální příjem",
+    "RADIO_LISTEN_RANGE": "Slyšené pásmo",
     "RADIO_FREQ_CURRENT": "Používané frekvence",
     "RADIO_TX_FREQUENCY": "Frekvence vysílání",
     "RADIO_TX_POWER": "Vysílací výkon",

@@ -1058,7 +1058,7 @@
     "RADIO_FLEET_SHOW": "Zobacz proponowane ustawienia",
     "RADIO_FLEET_OTHER_DESC": "Jego częstotliwość jest już w oknie nasłuchu: sprawdź dekodowanie, baterię lub zasięg.",
     "RADIO_FLEET_RESTART": "Powtórz test",
-    "RADIO_LISTEN_NOW": "Bieżący odbiór",
+    "RADIO_LISTEN_RANGE": "Słyszany zakres",
     "RADIO_FREQ_CURRENT": "Używane częstotliwości",
     "RADIO_TX_FREQUENCY": "Częstotliwość nadawania",
     "RADIO_TX_POWER": "Moc nadawania",

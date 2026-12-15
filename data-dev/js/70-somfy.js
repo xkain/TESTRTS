@@ -3349,9 +3349,10 @@ class Somfy {
         const bandeKHz = (parseFloat(g('slidRxBandwidth')?.value) || 5803) / 100;       // kHz
         const demi = (bandeKHz / 2) / 1000;                                             // MHz
         const fMin = freqCentral - demi, fMax = freqCentral + demi;
-        const ap = this._radioApplied, lis = g('spanRadioListen');
-        if (lis) lis.textContent = (ap ? ap.rxFrequency : freqCentral).toFixed(3) + ' ' + tr('UNIT_MHZ')
-            + ' ± ' + Math.round((ap ? ap.rxBandwidth : bandeKHz) / 2) + ' ' + tr('UNIT_KHZ');
+        const ap = this._radioApplied, rx = ap ? ap.rxFrequency : freqCentral, half = (ap ? ap.rxBandwidth : bandeKHz) / 2000;
+        if (g('spanRadioListen')) g('spanRadioListen').textContent = rx.toFixed(3) + ' ' + tr('UNIT_MHZ');
+        if (g('spanRadioListenRange')) g('spanRadioListenRange').textContent =
+            (rx - half).toFixed(3) + ' – ' + (rx + half).toFixed(3) + ' ' + tr('UNIT_MHZ');
 
         // FIXED scale: the slider bounds themselves. A scale fitted to the content would stand still, the
         // drawing keeping the same look whatever is turned. Here a slider step always moves something.

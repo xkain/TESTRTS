@@ -4253,19 +4253,27 @@ body.show-expert-gpio [data-hardwareprofile="BOX-ETH"] #divETHConfigBlock {
     margin-top: auto;
 }
 .rd-listen {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 4px 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 2px 12px;
     margin: 0;
     padding-top: 12px;
     border-top: 1px solid var(--border);
     font-size: var(--fs-2);
     color: var(--text-2);
 }
+.rd-listen > :nth-child(even) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
 .rd-listen b {
     color: var(--text);
-    font-variant-numeric: tabular-nums;
+}
+/* Not var(--fs-1): an em token inside the 13 px line would drop to 9.75 px. */
+.rd-listen > :nth-child(n+3) {
+    font-size: .92em;
+    color: var(--text-3);
 }
 /* "Manual settings" link under the test result: expands the sweep and the sliders. */
 .rd-manual-btn,

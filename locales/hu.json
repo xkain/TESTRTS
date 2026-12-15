@@ -1058,7 +1058,7 @@
     "RADIO_FLEET_SHOW": "Javasolt beállítások megtekintése",
     "RADIO_FLEET_OTHER_DESC": "A frekvenciája már a vételi ablakon belül van: ellenőrizd a dekódolást, az elemet vagy a hatótávot.",
     "RADIO_FLEET_RESTART": "Teszt megismétlése",
-    "RADIO_LISTEN_NOW": "Jelenlegi vétel",
+    "RADIO_LISTEN_RANGE": "Hallott sáv",
     "RADIO_FREQ_CURRENT": "Használt frekvenciák",
     "RADIO_TX_FREQUENCY": "Adási frekvencia",
     "RADIO_TX_POWER": "Adási teljesítmény",

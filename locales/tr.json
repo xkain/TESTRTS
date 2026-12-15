@@ -1058,7 +1058,7 @@
     "RADIO_FLEET_SHOW": "Önerilen ayarları gör",
     "RADIO_FLEET_OTHER_DESC": "Frekansı zaten dinleme penceresinde: kod çözmeyi, pili ya da menzili kontrol edin.",
     "RADIO_FLEET_RESTART": "Testi yeniden yap",
-    "RADIO_LISTEN_NOW": "Geçerli dinleme",
+    "RADIO_LISTEN_RANGE": "Duyulan aralık",
     "RADIO_FREQ_CURRENT": "Kullanılan frekanslar",
     "RADIO_TX_FREQUENCY": "Gönderim frekansı",
     "RADIO_TX_POWER": "Gönderim gücü",

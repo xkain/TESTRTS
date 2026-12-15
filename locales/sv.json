@@ -1058,7 +1058,7 @@
     "RADIO_FLEET_SHOW": "Visa de föreslagna inställningarna",
     "RADIO_FLEET_OTHER_DESC": "Dess frekvens ligger redan i lyssningsfönstret: kontrollera avkodningen, batteriet eller räckvidden.",
     "RADIO_FLEET_RESTART": "Gör om testet",
-    "RADIO_LISTEN_NOW": "Aktuell mottagning",
+    "RADIO_LISTEN_RANGE": "Hört intervall",
     "RADIO_FREQ_CURRENT": "Frekvenser som används",
     "RADIO_TX_FREQUENCY": "Sändningsfrekvens",
     "RADIO_TX_POWER": "Sändningseffekt",

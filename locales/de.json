@@ -1058,7 +1058,7 @@
     "RADIO_FLEET_SHOW": "Vorgeschlagene Einstellungen ansehen",
     "RADIO_FLEET_OTHER_DESC": "Ihre Frequenz liegt bereits im Empfangsfenster: Prüfen Sie Dekodierung, Batterie oder Reichweite.",
     "RADIO_FLEET_RESTART": "Test wiederholen",
-    "RADIO_LISTEN_NOW": "Aktueller Empfang",
+    "RADIO_LISTEN_RANGE": "Empfangener Bereich",
     "RADIO_FREQ_CURRENT": "Aktive Frequenzen",
     "RADIO_TX_FREQUENCY": "Sendefrequenz",
     "RADIO_TX_POWER": "Sendeleistung",
