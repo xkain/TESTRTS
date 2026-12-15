@@ -2248,6 +2248,7 @@
     "ERR_GROUP_LIMIT_REACHED": "Osiągnięto maksymalną liczbę grup. Usuń jedną, zanim utworzysz nową.",
     "ERR_SCENE_LIMIT_REACHED": "Osiągnięto maksymalną liczbę scen. Usuń jedną przed utworzeniem nowej.",
     "ERR_DEVICE_NAME_INVALID": "Musisz podać nazwę urządzenia o długości od 1 do 20 znaków.",
+    "ERR_SCENE_NAME_INVALID": "Musisz podać nazwę sceny o długości od 1 do 20 znaków.",
     "ERR_DEADZONE_INVALID": "Dociskanie lameli musi wynosić od 0 do 180 sekund.",
     "ERR_DEADZONE_TOO_LONG": "Dociskanie musi być krótsze niż czas przejazdu: musi zostać co najmniej pół sekundy ruchu.",
     "ERR_MIDCOURSE_INVALID": "Dojście do połowy musi przypadać w trakcie ruchu: po rozsunięciu lameli i przed dojściem do położenia krańcowego.",

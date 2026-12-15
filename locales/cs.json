@@ -2248,6 +2248,7 @@
     "ERR_GROUP_LIMIT_REACHED": "Dosažen maximální počet skupin. Než vytvoříte novou, nějakou smažte.",
     "ERR_SCENE_LIMIT_REACHED": "Dosažen maximální počet scén. Než vytvoříte novou, jednu smažte.",
     "ERR_DEVICE_NAME_INVALID": "Musíte zadat název zařízení o délce 1 až 20 znaků.",
+    "ERR_SCENE_NAME_INVALID": "Musíte zadat název scény o délce 1 až 20 znaků.",
     "ERR_DEADZONE_INVALID": "Sesednutí lamel musí být mezi 0 a 180 sekundami.",
     "ERR_DEADZONE_TOO_LONG": "Sesednutí musí být kratší než doba chodu: musí zbýt alespoň půl sekundy pohybu.",
     "ERR_MIDCOURSE_INVALID": "Průjezd polovinou chodu musí nastat během pohybu: po rozestoupení lamel a před dojezdem na doraz.",

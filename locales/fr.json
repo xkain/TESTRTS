@@ -2248,6 +2248,7 @@
     "ERR_GROUP_LIMIT_REACHED": "Limite maximale de groupes atteinte. Veuillez en supprimer un avant d'en créer un nouveau.",
     "ERR_SCENE_LIMIT_REACHED": "Limite maximale de scènes atteinte. Supprimez-en une avant d’en créer une nouvelle.",
     "ERR_DEVICE_NAME_INVALID": "Vous devez fournir un nom pour l'équipement compris entre 1 et 20 caractères.",
+    "ERR_SCENE_NAME_INVALID": "Vous devez fournir un nom pour la scène compris entre 1 et 20 caractères.",
     "ERR_DEADZONE_INVALID": "Le tassement des lames doit être compris entre 0 et 180 secondes.",
     "ERR_DEADZONE_TOO_LONG": "Le tassement doit être plus court que le temps de course : il doit rester au moins une demi-seconde de mouvement.",
     "ERR_MIDCOURSE_INVALID": "Le passage à mi-course doit tomber pendant le mouvement : après le détassement des lames et avant l’arrivée en butée.",

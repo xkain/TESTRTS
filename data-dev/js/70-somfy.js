@@ -4252,7 +4252,7 @@ class Somfy {
         const alert = !dry && [5, 6, 11, 12, 13, 14, 15, 16].includes(type) && this.dashIsOpen(shade);
         const dot = mv || (parseInt(shade.tiltDirection, 10) || 0) !== 0 || alert ? '<i class="dcard-dot"></i>' : '';
         const num = `${shade.position} %`, word = mv || dry ? '' : this.shadeStateText(shade);
-        let vals = tiltOnly ? '' : dry ? this.shadeStateText(shade) : mv || word === `${shade.position}%` ? num : slat ? `<span class="dcard-word">${word}</span><span class="dcard-num">${num}</span>` : word;
+        let vals = tiltOnly ? '' : dry ? this.shadeStateText(shade) : mv || word === num ? num : slat ? `<span class="dcard-word">${word}</span><span class="dcard-num">${num}</span>` : word;
         const tl = slat ? (vals ? '<i class="dcard-cs"></i>' : '') + `<span class="dcard-cv">${shade.tiltPosition} %</span>` : '';
         const sunny = (shade.flags & 0x20) === 0x20, windy = (shade.flags & 0x10) === 0x10;
         const ind = shade.sunSensor && (sunny || windy) ? `<span class="dcard-ind" role="img" aria-label="${[sunny && tr('VR_SUN'), windy && tr('VR_WIND')].filter(Boolean).join(', ')}">${sunny ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>' : ''}${windy ? '<svg viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg>' : ''}</span>` : '';
@@ -4385,16 +4385,16 @@ class Somfy {
         if (dir !== 0) return tr((dir > 0) === (closed === 100) ? 'IS_CLOSING' : 'IS_OPENING');
         if (shade.position === closed) return tr('IS_CLOSED');
         if (shade.position === 100 - closed) return tr('IS_OPEN');
-        return `${shade.position}%`;
+        return `${shade.position} %`;
     }
     myBadgeText(shade) {
         const tiltType = shade.tiltType || 0;
         const myPos = typeof shade.myPos === 'number' ? shade.myPos : -1;
         const myTilt = typeof shade.myTiltPos === 'number' ? shade.myTiltPos : -1;
         if (!this.shadeTypeSupportsMy(this.shadeTypeOf(shade))) return '';
-        if (tiltType === 3) return myTilt >= 0 ? ` · My ∠ ${myTilt}%` : '';
+        if (tiltType === 3) return myTilt >= 0 ? ` · My ∠ ${myTilt} %` : '';
         if (myPos < 0) return '';
-        return ` · My ${myPos}%${tiltType !== 0 && myTilt >= 0 ? ` ∠ ${myTilt}%` : ''}`;
+        return ` · My ${myPos} %${tiltType !== 0 && myTilt >= 0 ? ` ∠ ${myTilt} %` : ''}`;
     }
     openCardSheet(kind, id, tab) {
         const host = get('divHomePnl');

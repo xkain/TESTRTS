@@ -2248,6 +2248,7 @@
     "ERR_GROUP_LIMIT_REACHED": "Maximum group limit reached. Please delete one before creating a new one.",
     "ERR_SCENE_LIMIT_REACHED": "Maximum number of scenes reached. Delete one before creating a new one.",
     "ERR_DEVICE_NAME_INVALID": "You must provide a device name between 1 and 20 characters.",
+    "ERR_SCENE_NAME_INVALID": "You must provide a scene name between 1 and 20 characters.",
     "ERR_DEADZONE_INVALID": "Slat packing must be between 0 and 180 seconds.",
     "ERR_DEADZONE_TOO_LONG": "Slat packing must be shorter than the travel time: at least half a second of movement must remain.",
     "ERR_MIDCOURSE_INVALID": "The halfway point must fall during the movement: after the slats have spread apart and before reaching the end stop.",

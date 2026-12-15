@@ -2248,6 +2248,7 @@
     "ERR_GROUP_LIMIT_REACHED": "Det maksimale antal grupper er nået. Slet en, før du opretter en ny.",
     "ERR_SCENE_LIMIT_REACHED": "Det maksimale antal scener er nået. Slet en, før du opretter en ny.",
     "ERR_DEVICE_NAME_INVALID": "Du skal angive et navn til enheden på mellem 1 og 20 tegn.",
+    "ERR_SCENE_NAME_INVALID": "Du skal angive et navn til scenen på mellem 1 og 20 tegn.",
     "ERR_DEADZONE_INVALID": "Lamellernes sammenpakning skal være mellem 0 og 180 sekunder.",
     "ERR_DEADZONE_TOO_LONG": "Sammenpakningen skal være kortere end køretiden: der skal være mindst et halvt sekunds bevægelse tilbage.",
     "ERR_MIDCOURSE_INVALID": "Halvvejspunktet skal ligge under bevægelsen: efter at lamellerne er skilt, og før endestoppet nås.",

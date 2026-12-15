@@ -2248,6 +2248,7 @@
     "ERR_GROUP_LIMIT_REACHED": "Maximale Anzahl an Gruppen erreicht. Bitte löschen Sie eine, bevor Sie eine neue erstellen.",
     "ERR_SCENE_LIMIT_REACHED": "Maximale Anzahl an Szenen erreicht. Löschen Sie eine, bevor Sie eine neue anlegen.",
     "ERR_DEVICE_NAME_INVALID": "Der Gerätename muss zwischen 1 und 20 Zeichen lang sein.",
+    "ERR_SCENE_NAME_INVALID": "Der Szenenname muss zwischen 1 und 20 Zeichen lang sein.",
     "ERR_DEADZONE_INVALID": "Das Zusammenschieben der Lamellen muss zwischen 0 und 180 Sekunden liegen.",
     "ERR_DEADZONE_TOO_LONG": "Das Zusammenschieben muss kürzer als die Laufzeit sein: Es muss mindestens eine halbe Sekunde Bewegung übrig bleiben.",
     "ERR_MIDCOURSE_INVALID": "Die Wegmitte muss während der Bewegung liegen: nach dem Auseinanderziehen der Lamellen und vor dem Endanschlag.",

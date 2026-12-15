@@ -2248,6 +2248,7 @@
     "ERR_GROUP_LIMIT_REACHED": "Se ha alcanzado el límite máximo de grupos. Por favor, elimine uno antes de crear uno nuevo.",
     "ERR_SCENE_LIMIT_REACHED": "Se alcanzó el número máximo de escenas. Elimine una antes de crear otra.",
     "ERR_DEVICE_NAME_INVALID": "Debes proporcionar un nombre de dispositivo de entre 1 y 20 caracteres.",
+    "ERR_SCENE_NAME_INVALID": "Debes proporcionar un nombre de escena de entre 1 y 20 caracteres.",
     "ERR_DEADZONE_INVALID": "El juntado de lamas debe estar entre 0 y 180 segundos.",
     "ERR_DEADZONE_TOO_LONG": "El juntado de lamas debe ser más corto que el tiempo de recorrido: debe quedar al menos medio segundo de movimiento.",
     "ERR_MIDCOURSE_INVALID": "El paso por la mitad debe caer durante el movimiento: después de que las lamas se separen y antes de llegar al tope.",

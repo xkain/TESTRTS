@@ -2248,6 +2248,7 @@
     "ERR_GROUP_LIMIT_REACHED": "Raggiunto il numero massimo di gruppi. Eliminane uno prima di crearne uno nuovo.",
     "ERR_SCENE_LIMIT_REACHED": "Numero massimo di scene raggiunto. Eliminane una prima di crearne una nuova.",
     "ERR_DEVICE_NAME_INVALID": "Devi fornire un nome per il dispositivo compreso tra 1 e 20 caratteri.",
+    "ERR_SCENE_NAME_INVALID": "Devi fornire un nome per la scena compreso tra 1 e 20 caratteri.",
     "ERR_DEADZONE_INVALID": "Il compattamento delle lamelle deve essere compreso tra 0 e 180 secondi.",
     "ERR_DEADZONE_TOO_LONG": "Il compattamento deve essere più breve del tempo di corsa: deve restare almeno mezzo secondo di movimento.",
     "ERR_MIDCOURSE_INVALID": "Il passaggio a metà corsa deve cadere durante il movimento: dopo che le lamelle si sono distanziate e prima dell’arrivo a finecorsa.",

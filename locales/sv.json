@@ -2248,6 +2248,7 @@
     "ERR_GROUP_LIMIT_REACHED": "Maximalt antal grupper har nåtts. Ta bort en innan du skapar en ny.",
     "ERR_SCENE_LIMIT_REACHED": "Högsta antalet scener har nåtts. Ta bort en innan du skapar en ny.",
     "ERR_DEVICE_NAME_INVALID": "Du måste ange ett namn på enheten med 1 till 20 tecken.",
+    "ERR_SCENE_NAME_INVALID": "Du måste ange ett namn på scenen med 1 till 20 tecken.",
     "ERR_DEADZONE_INVALID": "Hoppackningen av lamellerna måste vara mellan 0 och 180 sekunder.",
     "ERR_DEADZONE_TOO_LONG": "Hoppackningen måste vara kortare än gångtiden: minst en halv sekund av rörelsen måste finnas kvar.",
     "ERR_MIDCOURSE_INVALID": "Halvvägspunkten måste infalla under rörelsen: efter att lamellerna har glesats ut och innan ändläget nås.",

@@ -2248,6 +2248,7 @@
     "ERR_GROUP_LIMIT_REACHED": "Elérted a csoportok maximális számát. Új létrehozása előtt törölj egyet.",
     "ERR_SCENE_LIMIT_REACHED": "Elérte a jelenetek maximális számát. Újat csak egy törlése után hozhat létre.",
     "ERR_DEVICE_NAME_INVALID": "Az eszköz nevének 1 és 20 karakter közöttinek kell lennie.",
+    "ERR_SCENE_NAME_INVALID": "A jelenet nevének 1 és 20 karakter közöttinek kell lennie.",
     "ERR_DEADZONE_INVALID": "A lamellák tömörülésének 0 és 180 másodperc között kell lennie.",
     "ERR_DEADZONE_TOO_LONG": "A tömörülésnek rövidebbnek kell lennie a mozgási időnél: legalább fél másodperc mozgásnak meg kell maradnia.",
     "ERR_MIDCOURSE_INVALID": "A félútnak a mozgás közben kell lennie: a lamellák szétválása után és a végállás elérése előtt.",

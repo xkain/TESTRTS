@@ -2248,6 +2248,7 @@
     "ERR_GROUP_LIMIT_REACHED": "Maximaal aantal groepen bereikt. Verwijder er een voordat je een nieuwe aanmaakt.",
     "ERR_SCENE_LIMIT_REACHED": "Maximum aantal scènes bereikt. Verwijder er een voordat u een nieuwe maakt.",
     "ERR_DEVICE_NAME_INVALID": "Je moet een naam voor het apparaat opgeven van 1 tot 20 tekens.",
+    "ERR_SCENE_NAME_INVALID": "Je moet een naam voor de scène opgeven van 1 tot 20 tekens.",
     "ERR_DEADZONE_INVALID": "Het samendrukken van de lamellen moet tussen 0 en 180 seconden liggen.",
     "ERR_DEADZONE_TOO_LONG": "Het samendrukken moet korter zijn dan de looptijd: er moet minstens een halve seconde beweging overblijven.",
     "ERR_MIDCOURSE_INVALID": "Het halverwegepunt moet tijdens de beweging vallen: nadat de lamellen uit elkaar zijn gegaan en vóór het bereiken van de eindpositie.",

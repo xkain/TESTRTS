@@ -2248,6 +2248,7 @@
     "ERR_GROUP_LIMIT_REACHED": "En fazla grup sınırına ulaşıldı. Yenisini oluşturmadan önce birini silin.",
     "ERR_SCENE_LIMIT_REACHED": "En fazla sahne sayısına ulaşıldı. Yenisini oluşturmadan önce birini silin.",
     "ERR_DEVICE_NAME_INVALID": "Cihaz için 1 ile 20 karakter arasında bir ad girmelisiniz.",
+    "ERR_SCENE_NAME_INVALID": "Sahne için 1 ile 20 karakter arasında bir ad girmelisiniz.",
     "ERR_DEADZONE_INVALID": "Lamel sıkışması 0 ile 180 saniye arasında olmalıdır.",
     "ERR_DEADZONE_TOO_LONG": "Sıkışma hareket süresinden kısa olmalıdır: en az yarım saniyelik hareket kalmalıdır.",
     "ERR_MIDCOURSE_INVALID": "Orta noktadan geçiş hareket sırasında olmalıdır: lameller açıldıktan sonra ve sona ulaşmadan önce.",

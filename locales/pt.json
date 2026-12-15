@@ -2248,6 +2248,7 @@
     "ERR_GROUP_LIMIT_REACHED": "Limite máximo de grupos atingido. Elimine um antes de criar outro.",
     "ERR_SCENE_LIMIT_REACHED": "Número máximo de cenas atingido. Elimine uma antes de criar outra.",
     "ERR_DEVICE_NAME_INVALID": "Tem de indicar um nome para o equipamento com 1 a 20 caracteres.",
+    "ERR_SCENE_NAME_INVALID": "Tem de indicar um nome para a cena com 1 a 20 caracteres.",
     "ERR_DEADZONE_INVALID": "A compactação das lâminas tem de estar entre 0 e 180 segundos.",
     "ERR_DEADZONE_TOO_LONG": "A compactação tem de ser mais curta do que o tempo de curso: tem de restar pelo menos meio segundo de movimento.",
     "ERR_MIDCOURSE_INVALID": "A passagem a meio do curso tem de ocorrer durante o movimento: depois de as lâminas se separarem e antes de chegar ao batente.",
