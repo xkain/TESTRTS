@@ -351,9 +351,9 @@ class Somfy {
                 this.maxListeners = somfy.maxListeners || 14;
                 this.maxLinkedRemotes = somfy.maxLinkedRemotes || 15;
                 this.setListenerList(somfy.listeners);
-                this.setScheduleList(somfy.schedules);
                 this.maxScenes = somfy.maxScenes;
                 this.setSceneList(somfy.scenes);
+                this.setScheduleList(somfy.schedules);
                 if (typeof somfy.version !== 'undefined') {
                     firmware.procFwStatus(somfy.version);
                 }
