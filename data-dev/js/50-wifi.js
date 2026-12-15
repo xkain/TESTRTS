@@ -666,12 +666,12 @@ class Wifi {
         get('netHeroName').textContent = ap ? (window.__currentHostname || 'ESPSomfy RTS')
             : eth ? tr('CONNEXION_ETHERNET') : (this._wifiSsid || (s.wifi && s.wifi.ssid) || '--');
         let qKey = '', qCls = '';
-        if (eth) qKey = 'CONNEXION_LINK_UP';
+        if (eth) { qKey = 'CONNEXION_LINK_UP'; qCls = 'is-good'; }
         else if (!ap && !this._wifiLinkUp) { qKey = 'NET_STATUS_DOWN'; qCls = 'is-bad'; }
         else if (!ap) {
             const lvl = this.calcWaveStrength(this._wifiRssi);
             qKey = lvl >= 2 ? 'CONNEXION_SIGNAL_GOOD' : lvl === 1 ? 'CONNEXION_SIGNAL_MEDIUM' : 'CONNEXION_SIGNAL_BAD';
-            qCls = lvl >= 2 ? '' : lvl === 1 ? 'is-medium' : 'is-bad';
+            qCls = lvl >= 2 ? 'is-good' : lvl === 1 ? 'is-medium' : 'is-bad';
         }
         const lvl = this._wifiLinkUp ? this.calcWaveStrength(this._wifiRssi) : -1;
         get('netHeroWave').querySelectorAll('use').forEach((u, i) => u.classList.toggle('on', i <= lvl));

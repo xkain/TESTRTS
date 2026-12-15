@@ -5600,7 +5600,7 @@ body:has(#divUnauthenticated:not([style*="none"])) :is(.sidebar, .top-bar) { dis
     background: var(--surface-2);
     color: var(--text);
 }
-.net-type-btn.selected {
+.net-type-btn.selected:not(.is-active) {
     border-color: var(--color-accent);
 }
 .net-type-btn > svg {
