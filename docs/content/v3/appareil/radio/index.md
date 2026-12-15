@@ -306,7 +306,7 @@ leur RSSI disent comment l'émission porte.
 | Couleur | Seuil |
 |---|---|
 | Vert | RSSI > -70 dBm |
-| Jaune | -85 dBm < RSSI ≤ -70 dBm |
+| Orange | -85 dBm < RSSI ≤ -70 dBm |
 | Rouge | RSSI ≤ -85 dBm |
 | Gris | aucune mesure |
 

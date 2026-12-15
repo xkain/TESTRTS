@@ -7,8 +7,8 @@ voir [Balayage de fréquence](balayage-frequence.md).
 
 ## 1. Vérifier d'abord que la radio tourne
 
-Un signe se lit avant même d'ouvrir la page Radio : dans les **Réglages**, la tuile **Radio**
-affiche *La radio est désactivée* au lieu de *Active*. Le module CC1101 n'est alors pas en service,
+Un signe se lit avant même d'ouvrir la page Radio : en bas de la barre latérale, la ligne
+**Radio** affiche *Désactivée* au lieu de *Active*. Le module CC1101 n'est alors pas en service,
 et aucun réglage de fréquence ne peut aider tant que ce point n'est pas réglé :
 
 * **Radio éteinte** : le bandeau de la page Radio affiche *La radio est désactivée*, ou *Enregistrez
@@ -34,19 +34,17 @@ simple, le bandeau de la page Radio compte aussi les **Trames reçues**.
 
 * **Télécommande entendue mais l'équipement ne bouge toujours pas** → voir
     [§4 Réception OK mais rien ne bouge](#4-réception-ok-mais-rien-ne-bouge).
-* **Aucune télécommande entendue** → vérifiez d'abord l'évident (pile, portée, pression réelle du
-    bouton) avant de soupçonner un réglage. Si rien n'apparaît encore après ça, lancez le [test
-    des télécommandes](assistant-de-reglages.md) : il mesure la fréquence réelle de celles qui ne
-    sont pas reconnues et propose un réglage. C'est le chemin recommandé : il ne demande aucune
-    connaissance technique.
+* **Télécommande non reconnue** → si un ou deux appuis ne donnent rien, ce n'est le plus souvent
+    ni la pile ni la portée, mais sa fréquence : choisissez `Mesurer sa fréquence`. Hors de la
+    fenêtre d'écoute, le test propose un réglage ; dedans, il renvoie vers le décodage, la pile ou
+    la portée. Ce chemin ne demande aucune connaissance technique.
 
 ## 3. Comprendre pourquoi un décalage de fréquence empêche la réception
 
 Le CC1101 n'écoute qu'une tranche étroite autour de sa **fréquence de base**, large de sa
 **largeur de bande RX** — concrètement une fenêtre de `[fréquence − bande/2, fréquence +
 bande/2]`. Une télécommande qui émet en dehors de cette fenêtre, même de peu, n'est tout
-simplement pas vue : le RSSI peut s'agiter sur le journal sans qu'aucune trame ne se décode,
-parce que le bruit ambiant est reçu mais la vraie porteuse, elle, tombe hors de la fenêtre.
+simplement pas vue : rien n'apparaît dans le journal, même en insistant sur le bouton.
 Voir [Comprendre la fenêtre d'écoute](index.md#fenetre-ecoute) pour le
 détail et des exemples chiffrés.
 
@@ -68,7 +66,8 @@ dérive un peu de la valeur nominale de 433,42 MHz — rien d'anormal, le standa
 !!! tip "Astuce"
 
     Dans les deux cas, ne collez pas la télécommande contre l'antenne : à bout portant, le
-    récepteur peut saturer et fausser la mesure. Restez à environ un mètre.
+    récepteur peut saturer et fausser la mesure. Le signal mesuré ne dit rien de la réception à
+    l'endroit où vous utilisez d'habitude la télécommande.
 
 ## 4. Réception OK, mais rien ne bouge
 
@@ -83,15 +82,15 @@ le problème n'est plus la réception :
     [balayage](balayage-frequence.md) mesure. Essayez l'équipement après chaque pas.
 * **Émission impossible (TX)** : le CC1101 ne peut émettre que via la broche **GDO0** — pas
     GDO2. Si vos réglages GDO0/GDO2 sont inversés, la réception continue de fonctionner (elle
-    accepte les deux broches) mais toute commande envoyée depuis l'interface reste muette. Un
-    RSSI qui s'agite à la réception mais aucune réaction à l'émission est le symptôme classique
-    d'une inversion RX/TX.
+    accepte les deux broches) mais toute commande envoyée depuis l'interface reste muette :
+    télécommandes reconnues, équipements immobiles. Pour vérifier l'émission elle-même, utilisez
+    le [test d'émission](index.md#test-emission) avec un autre appareil à portée.
 * **Mémoire du moteur pleine** : les moteurs Somfy ont un nombre limité d'emplacements de
     télécommandes mémorisées. Si elle est pleine, le moteur ignore silencieusement toute nouvelle
-    tentative d'appairage — voir [Appairage](../../habitation/equipements/appairage.md)).
-* **Adresse inconnue dans le journal** : si la colonne Adresse ne résout aucun nom
-    d'équipement/groupe connu, la trame vient d'une télécommande que vous n'avez pas (encore)
-    liée à cet équipement — voir [Liaison Télécommande](../../habitation/equipements/modifier.md#remotes)).
+    tentative d'appairage — voir [Appairage](../../habitation/equipements/appairage.md).
+* **Adresse inconnue dans le journal** : si la ligne affiche *Télécommande inconnue*, la trame
+    vient d'une télécommande que vous n'avez pas (encore)
+    liée à cet équipement — voir [Liaison Télécommande](../../habitation/equipements/modifier.md#remotes).
 
 ## 5. Lire le journal pour comprendre ce qui se passe
 
@@ -103,9 +102,9 @@ Pour un diagnostic rapide :
     attendu — le symptôme typique d'un réglage encore limite, pas forcément d'un échec total.
     Voir [Reconnaître une trame invalide](index.md#trame-invalide) pour les causes exactes.
 * **RSSI** : plus la valeur est proche de 0, meilleure est la réception — 🟢 vert au-dessus de
-    -70 dBm, 🟡 jaune entre -70 et -85 dBm, 🔴 rouge en dessous de -85 dBm (voir
+    -70 dBm, 🟠 orange entre -70 et -85 dBm, 🔴 rouge en dessous de -85 dBm (voir
     [le détail des seuils](index.md#rssi)).
-* **COPIER** récupère les trames actuellement affichées (recherche et filtre **Valides**
+* `Copier` récupère les trames actuellement affichées (recherche et filtre **Valides**
     appliqués) dans le presse-papiers — indispensable pour demander de l'aide sur le forum ou
     GitHub.
 
