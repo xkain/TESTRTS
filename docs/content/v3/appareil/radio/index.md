@@ -25,6 +25,8 @@ quel que soit l'onglet :
   tant que le choix n'est pas enregistré. La radio est **désactivée** à la première mise en
   service, le temps de vérifier le câblage ; sans elle, ESPSomfy-RTS n'entend aucune télécommande
   et ne commande rien.
+  L'icône d'antenne passe au vert quand la radio tourne réellement, pas dès qu'on bascule
+  l'interrupteur.
 * **Fréquences en service** (sur ordinateur seulement) : la fréquence d'écoute, les bornes de la
   fenêtre d'écoute (**Fréq. min**, **Fréq. max**) et un graphique de cette fenêtre sur la bande
   433,000-434,399 MHz. Voir [Comprendre la fenêtre d'écoute](#fenetre-ecoute).

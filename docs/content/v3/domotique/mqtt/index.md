@@ -16,6 +16,8 @@ L'interrupteur **Client MQTT** du bandeau met en marche ou coupe la connexion au
 résumé dessous suit la saisie avant l'enregistrement. Il est affiché directement sur ordinateur et
 derrière **Détails** sur tablette. Sur téléphone, le bandeau ne garde qu'une ligne : le menu ⋮
 ouvre ce résumé dans un panneau.
+L'icône passe au vert dès que l'interrupteur est sur `Oui`, même avant l'enregistrement. Elle ne
+dit pas que la connexion au courtier est établie.
 
 Client à `Non`, les réglages restent modifiables et s'enregistrent, mais rien n'est envoyé au
 courtier.
