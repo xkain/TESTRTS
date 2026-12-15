@@ -1988,6 +1988,7 @@ class General {
         set('secFactScope', scope);
         set('secFactDash', tr(!type || cfgOnly ? 'SECURITY_DASH_FREE' : 'SECURITY_DASH_LOCKED'));
         set('secHeroSum', type ? `${mode} · ${scope}` : mode);
+        get('secHeroSvg').classList.toggle('is-good', !!type);
     }
     saveSecurity() {
         const popupContent = get('divSecurity');

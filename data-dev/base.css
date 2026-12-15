@@ -1697,10 +1697,15 @@ html.cat-custom :is(.hero, .hero-skin):is([data-obj="equipement"], [data-obj="gr
 }
 .hero-facts > div[hidden] { display: none; }
 .hero-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-/* State set by JS on the badge: overrides the section colour. */
-.hero-media.is-medium, .hero-media.is-ap { --hc: #c2410c; }
+/* State set by JS: on the badge it recolours the disc, on its pictogram the icon only. */
+.hero-media.is-medium { --hc: #c2410c; }
 .hero-media.is-bad { --hc: #b3261e; }
-.hero-media.is-off { --hc: #64748b; }
+.hero-media > svg.is-good { --q: #15803d; }
+.hero-media > svg.is-medium { --q: #c2410c; }
+.hero-media > svg.is-bad { --q: #b3261e; }
+.hero-media > svg.is-off { --q: #64748b; }
+.hero-media > svg:is(.is-good, .is-medium, .is-bad, .is-off) { color: var(--q); }
+:root[data-theme="dark"] .hero-media > svg:is(.is-good, .is-medium, .is-bad, .is-off) { color: color-mix(in srgb, var(--q) 45%, #ffffff); }
 /* Question title: the Yes/No switch sits on the title row (MQTT, Radio). */
 .hero-titlerow {
     display: flex;

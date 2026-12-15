@@ -5576,12 +5576,6 @@ body:has(#divUnauthenticated:not([style*="none"])) :is(.sidebar, .top-bar) { dis
 .net-hero-wave use.on {
     opacity: 1;
 }
-:is(#netHeroHalo, #rdcHalo, #mqttHeroHalo) > .is-good { --q: #15803d; }
-#netHeroHalo > .is-medium { --q: #c2410c; }
-#netHeroHalo > .is-bad { --q: #b3261e; }
-#mqttHeroHalo > .is-off { --q: #64748b; }
-:is(#netHeroHalo, #rdcHalo, #mqttHeroHalo) > [class*="is-"] { color: var(--q); }
-:root[data-theme="dark"] :is(#netHeroHalo, #rdcHalo, #mqttHeroHalo) > [class*="is-"] { color: color-mix(in srgb, var(--q) 45%, #ffffff); }
 .net-hero-quality {
     color: var(--ok);
 }
