@@ -168,7 +168,7 @@ modifiables dans sa [fiche](modifier.md#general).
   [Équipements](modifier.md#devices) de la fiche.
 * Commander le groupe : la fiche, ou la carte du groupe sur le
   [tableau de bord](../../tableau-de-bord/index.md).
-* Programmer le groupe : [Plannings](../plannings.md).
+* Programmer le groupe : [Plannings](../plannings/index.md).
 
 ## Pages liées
 

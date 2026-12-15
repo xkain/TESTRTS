@@ -181,7 +181,10 @@ nav:
               - v3/habitation/scenes/index.md
               - Creating a scene: v3/habitation/scenes/creer.md
               - Editing a scene: v3/habitation/scenes/modifier.md
-      - Schedules: v3/habitation/plannings.md
+          - Schedules:
+              - v3/habitation/plannings/index.md
+              - Creating a schedule: v3/habitation/plannings/creer.md
+              - Editing a schedule: v3/habitation/plannings/modifier.md
       - Home automation:
           - v3/domotique/index.md
           - Home Assistant: v3/domotique/home-assistant/index.md

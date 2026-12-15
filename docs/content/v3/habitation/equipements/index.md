@@ -53,4 +53,4 @@ fiche. Pour en supprimer plusieurs à la fois, le bloc `Supprimer` de la liste :
 * [Télécommande virtuelle](../../tableau-de-bord/telecommande-virtuelle.md)
 * [Groupes](../groupes/index.md)
 * [Pièces](../pieces.md)
-* [Plannings](../plannings.md)
+* [Plannings](../plannings/index.md)

@@ -83,12 +83,12 @@ les plannings et la domotique lancent la scène sans question.
 Les programmations qui lancent cette scène, précédées de la tuile `Ajouter une programmation`,
 qui rappelle le nombre d'horaires encore disponibles sur l'appareil (*18 horaire(s) restant(s)*) ;
 elle est grisée quand il n'en reste plus. La
-[fenêtre de programmation](../plannings.md#programmation) s'y ouvre avec la scène pour cible, sans
-pouvoir en changer. Voir [Une scène pour cible](../plannings.md#scene).
+[fenêtre de programmation](../plannings/creer.md#programmation) s'y ouvre avec la scène pour cible, sans
+pouvoir en changer. Voir [Une scène pour cible](../plannings/creer.md#scene).
 
 ## Pages liées
 
 * [Scènes](index.md)
 * [Créer une scène](creer.md)
-* [Plannings](../plannings.md)
+* [Plannings](../plannings/index.md)
 * [Tableau de bord](../../tableau-de-bord/index.md#scenes)

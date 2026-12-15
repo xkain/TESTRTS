@@ -310,13 +310,13 @@ change que le dessin, pas les trames envoyées.
 
 ![Fiche d'un équipement, onglet Plannings](v3/img/equipements-fiche-schedules){ .on-glb }
 
-L'onglet reprend les tuiles de la page [Plannings](../plannings.md), limitées aux programmations
+L'onglet reprend les tuiles de la page [Plannings](../plannings/index.md), limitées aux programmations
 qui visent cet équipement. La tuile `Ajouter une programmation` vient en tête, avec le nombre
 d'horaires encore disponibles sur l'appareil (*18 horaire(s) restant(s)*) ; elle est grisée quand
 il n'en reste aucun.
 
 Un clic ouvre la fenêtre de programmation, avec cet équipement comme cible imposée. La fiche reste
-ouverte derrière, avec ses modifications en cours (voir [Plannings](../plannings.md#ailleurs)).
+ouverte derrière, avec ses modifications en cours (voir [Plannings](../plannings/index.md#ailleurs)).
 
 !!! note "Une fiche vierge"
 
@@ -334,4 +334,4 @@ ouverte derrière, avec ses modifications en cours (voir [Plannings](../planning
 * [Options et position favorite](options.md)
 * [Télécommande virtuelle](../../tableau-de-bord/telecommande-virtuelle.md)
 * [Pièces](../pieces.md)
-* [Plannings](../plannings.md)
+* [Plannings](../plannings/index.md)

@@ -684,7 +684,7 @@ version 14. Longueur totale : **68 octets**.
 ### Bloc Plannings
 
 **Absent du format d'origine et du format v2.** Les plannings (voir
-[Planification](../../habitation/plannings.md)) sont écrits à la suite de
+[Planification](../../habitation/plannings/index.md)) sont écrits à la suite de
 l'enregistrement Radio, sans apparaître dans les compteurs de l'en-tête principal. Le bloc
 porte son propre en-tête, sur une ligne :
 

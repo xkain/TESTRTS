@@ -78,7 +78,7 @@ Le bouton **+** (sur téléphone : `Ajouter` dans le menu **⋯** de l'en-tête)
 | **Groupes** | l'assistant [Créer un groupe](../habitation/groupes/creer.md) | la page Habitation, filtrée sur les groupes |
 | **Pièces** | la fenêtre [Ajouter une pièce](../habitation/pieces.md#fenetre) | la page Habitation |
 | **Scènes** | la fiche d'une [nouvelle scène](../habitation/scenes/creer.md) | la page [Scènes](../habitation/scenes/index.md) |
-| **Plannings** | la fenêtre [Créer une programmation](../habitation/plannings.md#programmation) | la page [Plannings](../habitation/plannings.md) |
+| **Plannings** | la fenêtre [Créer une programmation](../habitation/plannings/creer.md#programmation) | la page [Plannings](../habitation/plannings/index.md) |
 
 Chaque tuile indique combien d'éléments existent sur le maximum (*16 sur 30*). Une tuile pleine
 affiche *Plus de place* et ne crée plus rien.
@@ -193,5 +193,5 @@ sont masquées du tableau de bord.*) et propose `Personnaliser`.
 * [Personnaliser le tableau de bord](personnaliser.md)
 * [Télécommande virtuelle](telecommande-virtuelle.md)
 * [Habitation](../habitation/index.md)
-* [Plannings](../habitation/plannings.md)
+* [Plannings](../habitation/plannings/index.md)
 * [Scènes](../habitation/scenes/index.md)

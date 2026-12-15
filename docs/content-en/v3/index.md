@@ -129,7 +129,7 @@ What the device controls, sorted by room, and what it does on its own.
 
     Several devices under a single command.
 
--   :material-calendar-clock:{ .lg .middle .rts-cat-planning } **[Schedules](habitation/plannings.md)**
+-   :material-calendar-clock:{ .lg .middle .rts-cat-planning } **[Schedules](habitation/plannings/index.md)**
 
     ---
 

@@ -193,7 +193,10 @@ nav:
               - v3/habitation/scenes/index.md
               - Créer une scène: v3/habitation/scenes/creer.md
               - Modifier une scène: v3/habitation/scenes/modifier.md
-      - Plannings: v3/habitation/plannings.md
+          - Plannings:
+              - v3/habitation/plannings/index.md
+              - Créer une programmation: v3/habitation/plannings/creer.md
+              - Modifier une programmation: v3/habitation/plannings/modifier.md
       - Domotique:
           - v3/domotique/index.md
           - Home Assistant: v3/domotique/home-assistant/index.md

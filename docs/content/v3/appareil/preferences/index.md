@@ -24,14 +24,14 @@ ouvre ces informations dans un panneau, et **Aide sur cette page**.
 | Tuile | Ce qu'elle montre ou permet |
 |---|---|
 | **Langue** | la langue de l'interface ; `Gérer les langues` ouvre le gestionnaire des langues, voir [Gérer les langues](langues.md) |
-| **Date et heure** | le **Fuseau horaire**, dont dépend aussi le passage à l'heure d'été, et le **Serveur NTP**, qui donne l'heure exacte aux [plannings](../../habitation/plannings.md) (`pool.ntp.org` par défaut) |
+| **Date et heure** | le **Fuseau horaire**, dont dépend aussi le passage à l'heure d'été, et le **Serveur NTP**, qui donne l'heure exacte aux [plannings](../../habitation/plannings/index.md) (`pool.ntp.org` par défaut) |
 | **Position géographique** | **Latitude** et **Longitude** de votre domicile, pour les plannings au lever ou au coucher du soleil, voir [Position géographique](#position) |
 
 Pour aller plus loin : [Gérer les langues](langues.md).
 
 ### Position géographique { #position }
 
-Un [planning](../../habitation/plannings.md) peut se déclencher au lever ou au coucher du soleil
+Un [planning](../../habitation/plannings/index.md) peut se déclencher au lever ou au coucher du soleil
 plutôt qu'à heure fixe. Ces deux instants dépendent de l'endroit où vous êtes, et l'appareil n'a
 aucun moyen de le deviner : il lui faut une latitude et une longitude. Une seule fois suffit, sauf
 déménagement, et le nom de votre commune est assez précis. Inutile si vous ne programmez qu'à

@@ -134,7 +134,7 @@ Ce que pilote l'appareil, rangé par pièce, et ce qu'il fait seul.
 
     Plusieurs équipements sous une même commande.
 
--   :material-calendar-clock:{ .lg .middle .rts-cat-planning } **[Plannings](habitation/plannings.md)**
+-   :material-calendar-clock:{ .lg .middle .rts-cat-planning } **[Plannings](habitation/plannings/index.md)**
 
     ---
 

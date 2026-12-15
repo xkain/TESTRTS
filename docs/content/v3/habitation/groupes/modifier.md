@@ -182,7 +182,7 @@ Pour un équipement câblé, il n'y a pas de mémoire à vider : `Retirer du gro
 La fiche n'avertit pas d'un groupe qui mêle des types d'équipements. La différence se voit
 ailleurs :
 
-* dans la fenêtre d'un [planning](../plannings.md) visant le groupe, une note prévient que les
+* dans la fenêtre d'un [planning](../plannings/index.md) visant le groupe, une note prévient que les
   membres sans **Ma position** ignoreront cette action (*ex: portes de garage*), et que ceux sans
   inclinaison ignoreront une **Inclinaison seule** ;
 * une position en pourcentage est envoyée à chaque membre séparément, chacun selon sa propre
@@ -190,7 +190,7 @@ ailleurs :
 
 ## Plannings { #schedules }
 
-L'onglet reprend les tuiles de la page [Plannings](../plannings.md), limitées aux programmations
+L'onglet reprend les tuiles de la page [Plannings](../plannings/index.md), limitées aux programmations
 qui visent ce groupe. La tuile `Ajouter une programmation` vient en tête, avec le nombre
 d'horaires encore disponibles sur l'appareil (*18 horaire(s) restant(s)*) ; elle est grisée quand
 il n'en reste aucun.
@@ -199,7 +199,7 @@ il n'en reste aucun.
 
 Un clic ouvre la fenêtre de programmation, avec ce groupe comme cible imposée. La fiche reste
 ouverte derrière, avec ses modifications en cours (voir
-[Plannings](../plannings.md#ailleurs)).
+[Plannings](../plannings/index.md#ailleurs)).
 
 !!! note "Une fiche vierge"
 
@@ -214,6 +214,6 @@ ouverte derrière, avec ses modifications en cours (voir
 * [Créer un groupe](creer.md)
 * [Équipements](../equipements/index.md)
 * [Pièces](../pieces.md)
-* [Plannings](../plannings.md)
+* [Plannings](../plannings/index.md)
 * [Tableau de bord](../../tableau-de-bord/index.md)
 * [Entités Home Assistant](../../../home-assistant/entites.md)

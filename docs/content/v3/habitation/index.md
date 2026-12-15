@@ -200,5 +200,5 @@ changer.
 * [Équipements](equipements/index.md)
 * [Groupes](groupes/index.md)
 * [Télécommande virtuelle](../tableau-de-bord/telecommande-virtuelle.md)
-* [Plannings](plannings.md)
+* [Plannings](plannings/index.md)
 * [Tableau de bord](../tableau-de-bord/index.md)

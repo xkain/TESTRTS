@@ -23,7 +23,7 @@ La barre latérale porte, de haut en bas :
 | **Recherche** | `Rechercher…` trouve une page, un réglage ou un objet par son nom (voir [plus bas](#recherche)) |
 | **Tableau de bord** | l'écran principal ; dessous, le nombre d'équipements et combien sont ouverts |
 | **Habitation** | ses trois listes, [Équipements](habitation/equipements/index.md), [Groupes](habitation/groupes/index.md) et [Pièces](habitation/pieces.md), chacune avec son nombre. La flèche replie ces trois lignes : les nombres passent alors sous **Habitation**, et un clic sur l'un d'eux ouvre sa liste. |
-| **Scènes**, **Plannings** | [Scènes](habitation/scenes/index.md) et [Plannings](habitation/plannings.md), avec leur nombre |
+| **Scènes**, **Plannings** | [Scènes](habitation/scenes/index.md) et [Plannings](habitation/plannings/index.md), avec leur nombre |
 | **Domotique** | [Home Assistant](domotique/home-assistant/index.md), [MQTT](domotique/mqtt/index.md), [Déclencheurs](domotique/declencheurs.md) |
 | **Appareil** | [Réseau](appareil/reseau/index.md), [Radio](appareil/radio/index.md), [Sécurité](appareil/securite.md), [Préférences](appareil/preferences/index.md), [Système](appareil/systeme/index.md) |
 | **Mise à jour disponible** | seulement quand une version plus récente existe : son numéro et `Voir`, qui ouvre [Système](appareil/systeme/mises-a-jour.md) |

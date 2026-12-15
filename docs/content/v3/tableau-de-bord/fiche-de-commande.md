@@ -73,7 +73,7 @@ Le bloc **Informations** :
 | **Confirmer avant d'envoyer** | `Oui` : chaque touche de la carte et de la fenêtre demande confirmation. Ce choix est gardé **dans ce navigateur** seulement. |
 
 Le bloc **Plannings** liste les programmations de l'équipement (ou *Aucune programmation pour
-l'instant*) ; `+ Ajouter` en crée une : voir [Plannings](../habitation/plannings.md).
+l'instant*) ; `+ Ajouter` en crée une : voir [Plannings](../habitation/plannings/index.md).
 
 ## Un groupe { #groupe }
 

@@ -229,7 +229,7 @@ télécommande.
 
 ## Plannings { #plannings }
 
-Chaque [planning](../v3/habitation/plannings.md) donne trois entités, rangées sur l'appareil de
+Chaque [planning](../v3/habitation/plannings/index.md) donne trois entités, rangées sur l'appareil de
 l'équipement ou du groupe qu'il vise. Leur nom reprend celui du planning et son heure, ou
 « Lever du soleil » / « Coucher du soleil » : deux plannings de même nom restent ainsi distincts.
 

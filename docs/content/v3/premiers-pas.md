@@ -220,5 +220,5 @@ Votre installation tourne. Selon vos envies :
 |---|---|
 | Ranger vos équipements par pièce, en ajouter d'autres | [Habitation](habitation/index.md) |
 | Commander plusieurs équipements d'un seul geste | [Groupes](habitation/groupes/index.md) |
-| Ouvrir au lever du soleil, fermer le soir | [Plannings](habitation/plannings.md) |
+| Ouvrir au lever du soleil, fermer le soir | [Plannings](habitation/plannings/index.md) |
 | Piloter depuis Home Assistant | [Home Assistant](domotique/home-assistant/index.md) |

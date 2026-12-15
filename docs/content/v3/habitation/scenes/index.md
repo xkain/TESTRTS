@@ -1,10 +1,18 @@
 # Scènes
 
-Une **scène** place plusieurs équipements, chacun à sa propre position, d'une seule commande :
-*Matin*, *Cinéma*, *Nuit*. On la lance depuis sa tuile, sa fiche, le
-[tableau de bord](../../tableau-de-bord/index.md#scenes), un [planning](../plannings.md) ou un
-système domotique. Cette page décrit ce que fait une scène et la liste des scènes ; leur création
-et leur fiche ont chacune leur page : [Créer une scène](creer.md), [Modifier une scène](modifier.md).
+Une scène met plusieurs équipements **chacun à la position que vous voulez, en une seule
+commande**. Par exemple, une scène *Cinéma* ferme le séjour, baisse le store de la baie à 20 % et
+laisse la cuisine ouverte à moitié. Une scène *Canicule* ferme les fenêtres au sud et entrouvre
+celles au nord. Une fois la scène réglée, un seul appui suffit.
+
+Vous pouvez la lancer à la main, depuis le
+[tableau de bord](../../tableau-de-bord/index.md#scenes) ou sa fiche. Elle peut aussi partir toute
+seule, à l'heure ou au soleil, par un [planning](../plannings/index.md), ou depuis votre système
+domotique.
+
+Une scène ne commande que les équipements que vous y mettez, les autres ne bougent pas. Cette page
+décrit ce que fait une scène et la liste des scènes. La création et la modification ont chacune
+leur page : [Créer une scène](creer.md), [Modifier une scène](modifier.md).
 
 ## Ce que fait une scène { #principe }
 
@@ -119,6 +127,6 @@ sont pas touchés.
 * [Créer une scène](creer.md)
 * [Modifier une scène](modifier.md)
 * [Tableau de bord](../../tableau-de-bord/index.md#scenes)
-* [Plannings](../plannings.md)
+* [Plannings](../plannings/index.md)
 * [Équipements](../equipements/index.md)
 * [Topics MQTT](../../domotique/mqtt/topics.md#scenes)

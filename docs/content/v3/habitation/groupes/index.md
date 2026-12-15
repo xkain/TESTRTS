@@ -84,7 +84,7 @@ groupe ne supprime pas ses équipements.
 * [Modifier un groupe](modifier.md)
 * [Équipements](../equipements/index.md)
 * [Pièces](../pieces.md)
-* [Plannings](../plannings.md)
+* [Plannings](../plannings/index.md)
 * [Tableau de bord](../../tableau-de-bord/index.md) : la colonne **Groupes** et la carte de chaque
   groupe
 * [Entités Home Assistant](../../../home-assistant/entites.md) : un groupe y devient un appareil
