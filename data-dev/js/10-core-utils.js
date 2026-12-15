@@ -123,6 +123,8 @@ const translator = {
             el.title = text;
         } else if (el.hasAttribute('tr-accent')) {
             this.translateAccented(el, text);
+        } else if (el.hasAttribute('tr-html')) {
+            el.innerHTML = text;
         } else {
             el.textContent = text;
         }

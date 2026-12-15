@@ -5869,8 +5869,9 @@ body:has(#divUnauthenticated:not([style*="none"])) :is(.sidebar, .top-bar) { dis
 }
 .ha-step-list {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    max-width: 72ch;
 }
 .ha-step-list li {
     display: grid;
@@ -5879,6 +5880,12 @@ body:has(#divUnauthenticated:not([style*="none"])) :is(.sidebar, .top-bar) { dis
     font-size: var(--fs-3);
     line-height: 1.5;
     color: var(--text-2);
+}
+.ha-step-list li > span:last-child {
+    padding-top: 3px;
+}
+.ha-step-list b {
+    color: var(--text);
 }
 .ha-step-num {
     display: grid;
@@ -5908,8 +5915,7 @@ body:has(#divUnauthenticated:not([style*="none"])) :is(.sidebar, .top-bar) { dis
 }
 /* On the tiles' width, not the screen's: at 1000px the identity column keeps 300px. */
 @container (max-width: 619px) {
-    .ha-cols,
-    .ha-step-list {
+    .ha-cols {
         grid-template-columns: minmax(0, 1fr);
         gap: 16px;
     }
