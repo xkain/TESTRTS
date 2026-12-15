@@ -11,11 +11,11 @@ d'écoute**, jamais celle d'émission.
 Pour plusieurs télécommandes à la fois, sans rien interpréter, préférez le
 [test des télécommandes](assistant-de-reglages.md).
 
-## Le bandeau
+## La colonne de gauche
 
-Le bandeau, à gauche sur ordinateur et en haut de la page sur tablette et téléphone, rappelle la
-fréquence d'**Écoute actuelle** et la **Fenêtre d'écoute actuelle** (± la moitié de la largeur de
-bande), puis une légende pour **Lire le signal** :
+La colonne de gauche (en haut sur téléphone) rappelle la **Fenêtre d'écoute actuelle**, par
+exemple *433.420 MHz ± 50 kHz* : la fréquence d'écoute, plus ou moins la moitié de la largeur de
+bande, soit ici de 433,370 à 433,470 MHz. Suit une légende pour **Lire le signal** :
 
 | Couleur | Signal | Sens |
 |---|---|---|
@@ -25,22 +25,29 @@ bande), puis une légende pour **Lire le signal** :
 
 ## Lancer le balayage
 
-`Commencer` démarre le balayage : *Balayage en cours · 433.00 – 434.00 MHz*. Gardez le bouton de la
-télécommande enfoncé, à un mètre environ ; s'il s'arrête, relâchez et réappuyez. Ne collez pas la
-télécommande contre l'antenne : à bout portant, le récepteur sature et fausse la mesure.
+`Commencer` démarre le balayage de 433,00 à 434,00 MHz : *Balayage en cours*. Gardez le bouton de la
+télécommande enfoncé ; s'il s'arrête, relâchez et réappuyez. Ne collez pas la télécommande contre
+l'antenne : à bout portant, le récepteur sature et fausse la mesure. Le signal mesuré ici ne dit
+rien de la réception à l'endroit où vous utilisez d'habitude la télécommande.
 
 Pendant le balayage :
 
 * **Fréquence balayée** : celle que la radio écoute à cet instant, et son signal ;
-* **Meilleur signal** : la fréquence qui a donné le meilleur signal depuis le début, celle qui vous
-  intéresse ;
+* **Meilleur signal** : la fréquence qui vous intéresse. Ce n'est pas la barre la plus haute : dès
+  que le signal a été entendu au-dessus de −75 dBm puis est retombé de part et d'autre, c'est le
+  **milieu** de cette plage, une mesure plus stable d'une passe à l'autre (voir
+  [Comment la mesure est faite](assistant-de-reglages.md#comment-la-mesure-est-faite)) ;
 * le graphique **Signal reçu sur la bande** trace le signal mesuré, avec la fenêtre d'écoute
   actuelle en fond et la position du balayage ; le numéro de passe s'affiche au-dessus.
 
-`Arrêter le balayage` y met fin. Si vous quittez la page pendant un balayage, un message
-*Balayage en cours* propose de `Voir` la page ou d'`Arrêter`.
+`Arrêter le balayage` y met fin, tout comme `Fermer` ou quitter la page : le balayage ne survit pas
+à la fenêtre qui le montre. Pendant un balayage, l'appareil n'entend plus vos télécommandes. Si un
+balayage tourne alors que cette fenêtre n'est pas ouverte, lancé depuis un autre navigateur par
+exemple, un message *Balayage en cours* propose de `Voir` la fenêtre ou d'`Arrêter`.
 
 ## Appliquer le résultat
+
+![Balayage de la bande, fréquence retenue](v3/img/radio-balayage-resultat){ .on-glb }
 
 | Résultat | Ce que propose la page |
 |---|---|

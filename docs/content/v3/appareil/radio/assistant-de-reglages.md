@@ -7,6 +7,8 @@ aucun réglage radio n'est nécessaire.**
 
 Il s'ouvre depuis l'onglet [Réception](index.md#reception) de la page Radio, tuile **Assistant de
 réception**, par `Tester mes télécommandes physiques`. La radio doit être activée et enregistrée.
+Sur sa première étape, `Balayer la bande sans assistant` ferme le test et ouvre le
+[balayage de fréquence](balayage-frequence.md).
 
 ![Fenêtre Test des télécommandes](v3/img/radio-fen-test){ .on-glb }
 
@@ -25,7 +27,10 @@ La colonne de gauche (en haut sur téléphone) rappelle la **Fenêtre d'écoute 
    enregistré sans votre accord.
 2. **Télécommande 1 — appuyez sur un bouton.** N'importe quel bouton, à portée de l'appareil ; une
    **brève pression** suffit. L'assistant écoute avec les réglages actuels, **12 secondes** par
-   télécommande.
+   télécommande. Une télécommande qui émet hors de la fenêtre d'écoute n'est **pas reconnue**,
+   même en insistant : si un ou deux appuis ne donnent rien, c'est le plus souvent sa fréquence qui
+   est en cause. Laissez filer les 12 secondes, puis choisissez `Mesurer sa fréquence`. `Arrêter
+   ici` ferme le test, que la tuile permet de reprendre ; à partir de la deuxième télécommande, `Je n'en ai pas d'autre` passe directement au bilan.
 3. Il affiche le résultat, puis demande *Avez-vous une autre télécommande ?* : `Oui, une autre` ou
    `Non, j'ai terminé`, et ainsi de suite. Sous le résultat, la liste **Télécommandes testées**
    s'allonge.
@@ -38,8 +43,15 @@ La colonne de gauche (en haut sur téléphone) rappelle la **Fenêtre d'écoute 
 | *Cette télécommande a déjà été testée* | vous avez appuyé sur une télécommande déjà testée ; appuyez sur une autre |
 | *Télécommande 2 non reconnue* | rien n'a été décodé : vérifiez la pile et la portée, `Réessayer`, ou `Mesurer sa fréquence` |
 
-Pour **mesurer la fréquence**, **maintenez un bouton enfoncé**, à un mètre environ ; s'il
-s'arrête, relâchez et réappuyez. `Passer` saute cette télécommande. La mesure dit ensuite :
+Pour **mesurer la fréquence**, **maintenez un bouton enfoncé** ; s'il s'arrête, relâchez et
+réappuyez. Seule la fréquence compte ici : le signal affiché pendant la mesure ne dit rien de la
+réception à l'endroit où vous utilisez d'habitude la télécommande. Un graphique suit le balayage en direct : la fenêtre d'écoute
+actuelle, la **Position du balayage** qui parcourt la bande, et une barre par pas, colorée selon le
+signal. Une fois la mesure faite, la **Fréquence retenue** s'affiche deux secondes au milieu des
+barres qui dépassent le seuil (voir [Comment la mesure est faite](#comment-la-mesure-est-faite)).
+Sans signal mesurable au bout de 26 secondes, environ deux passes et demie, la mesure s'arrête.
+`Annuler`, ou fermer la fenêtre, l'arrête aussi. `Passer` saute cette télécommande. La mesure dit
+ensuite :
 
 | Mesure | Signification |
 |---|---|
@@ -90,9 +102,10 @@ flancs et retient leur milieu, une mesure bien plus répétable.
 
 ## Mesure isolée : garder ou exclure ?
 
-Si une des mesures est très éloignée des autres, l'assistant le signale avant de conclure :
-l'inclure obligerait à élargir la bande au point de dégrader la réception de **toutes** les
-autres télécommandes, pour un signal qui est probablement un appareil tiers capté par erreur
+Si une des mesures est très éloignée des autres, l'assistant le signale avant de conclure. Il le
+fait à partir de trois télécommandes à ajuster, quand elles s'étalent sur plus de 100 kHz et que
+retirer la plus éloignée réduit cet écart d'au moins 70 %. L'inclure obligerait
+à élargir la bande au point de dégrader la réception de **toutes** les autres télécommandes, pour un signal qui est probablement un appareil tiers capté par erreur
 plutôt qu'une vraie télécommande à vous. `Retirer cette mesure` ou `Annuler` :
 l'assistant ne décide jamais seul.
 
