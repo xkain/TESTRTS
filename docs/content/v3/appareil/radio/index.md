@@ -40,7 +40,7 @@ ouvre ces informations dans un panneau, et **Aide sur cette page**.
 
 | Tuile | Ce qu'elle montre ou permet |
 |---|---|
-| **Assistant de réception** | l'état de vos télécommandes, voir [ci-dessous](#assistant) ; `Réglages manuels` déplie les tuiles suivantes |
+| **Assistant de réception** | l'état de vos télécommandes, voir [ci-dessous](#assistant). Dessous, la **Fréquence d'écoute** que l'appareil applique et la **Plage entendue** : toute télécommande dont la fréquence tombe entre ces deux bornes est reçue. Comparez-y la fréquence qu'affiche le [test des télécommandes](assistant-de-reglages.md) pour une télécommande. Ces deux lignes ne changent qu'à l'enregistrement, pas quand vous bougez un curseur. `Réglages manuels` déplie les tuiles suivantes |
 | **Réception — de vos télécommandes** *(réglages manuels)* | **Fréquence d'écoute** (433,000 à 434,399 MHz) et **Largeur bande RX** (58,03 à 812,50 kHz), réglées d'ordinaire par l'assistant ou le balayage |
 | **Comprendre la réception** | ce que font ces réglages et le décodage |
 | **Décodage** | **Protocole** (`RTS`, `RTW` ou `RTV`) et **Bit** (`56-BIT` ou `80-BIT`) : ce que la radio attend de vos télécommandes, et le réglage proposé à tout nouvel équipement |
@@ -115,6 +115,8 @@ puis 380,85 kHz : 68 trames décodées sur 68 dans les deux cas, au même signal
 | **Fréquence et puissance** *(réglages manuels)* | **Fréquence d'émission** (433,000 à 434,399 MHz) et **Puissance d'émission**, sur les 11 paliers du CC1101 : -30, -20, -15, -10, -6, 0, 5, 7, 10, 11 et 12 dBm |
 | **Enchaînement des commandes** | **Délai entre deux équipements** : `Aucun`, `100 ms` (par défaut), `200 ms`, `300 ms`, `500 ms` ou `1000 ms`. *Plusieurs équipements commandés d'un coup partent l'un après l'autre, séparés par ce délai.* |
 | **Comprendre l'émission** | ce que font ces trois réglages |
+
+![Radio, onglet Émission, réglages manuels dépliés](v3/img/radio-transmission-manuel){ .on-glb }
 
 Un moteur ne se décale pas, ou très peu, avec les années : la fréquence d'émission reste d'ordinaire
 sur son standard. 10 dBm suffisent pour une maison. **Si un équipement éloigné obéit mal, montez
@@ -267,6 +269,35 @@ dernière trame.
 **Émetteurs entendus** liste chaque identifiant une seule fois : l'équipement auquel il correspond
 (ou *Télécommande inconnue*), le nombre de trames, l'heure de la dernière et le dernier signal.
 Touchez-en un pour ne voir que ses trames ; `Tout afficher` retire le filtre.
+
+### Test d'émission { #test-emission }
+
+![Radio, onglet Journal, tuile Test d'émission](v3/img/radio-log-txtest){ .on-glb }
+
+Le journal vérifie la **réception** : une télécommande appuyée y apparaît. L'**émission**, elle,
+ne s'y voit pas, car l'appareil ne s'entend pas lui-même. Une antenne absente ou mal vissée peut
+donc passer inaperçue : l'appareil reçoit bien, mais ses ordres portent mal. Ce test sert à le
+vérifier. Ses trames se lisent dans le journal d'un **autre** appareil ESPSomfy-RTS placé à portée.
+
+La tuile est cachée. Pour l'afficher, touchez **cinq fois de suite l'icône d'antenne** du bandeau,
+sans laisser plus de deux secondes entre deux touches. La page passe sur l'onglet Journal et
+affiche *Test d'émission affiché*. Un rechargement de la page la cache de nouveau et remet
+l'adresse par défaut. Rien n'est enregistré.
+
+| Élément | Rôle |
+|---|---|
+| **Adresse émise** | l'adresse placée dans la trame, en décimal ou en hexadécimal précédé de `0x`, jusqu'à `0xFFFFFF`. Par défaut `15066597` (`0xE5E5E5`), qui n'appartient à aucun équipement : rien ne bouge. Le bouton rond remet cette valeur |
+| `Émettre` | une trame **My** |
+| `Série de 10` | dix trames **My**, à 1,5 s d'intervalle et avec des codes tournants qui se suivent : l'appareil qui écoute peut compter celles qui manquent |
+
+La ligne de résultat donne l'heure, l'adresse et les codes émis. Sur l'autre appareil, ouvrez le
+Journal et touchez l'adresse dans **Émetteurs entendus** : le nombre de trames reçues sur 10 et
+leur RSSI disent comment l'émission porte.
+
+!!! warning "Gardez une adresse qui n'est à aucun équipement"
+
+    Le code tournant envoyé est tiré au hasard, ce n'est pas celui d'un équipement. Ce test ne
+    sert pas à piloter un équipement.
 
 ### Code couleur du RSSI { #rssi }
 
