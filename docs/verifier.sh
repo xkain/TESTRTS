@@ -11,6 +11,7 @@
 #
 #   ./verifier.sh            vérifier les deux sites, français et anglais
 #   ./verifier.sh --serve    vérifier, puis servir le site français sur 127.0.0.1:8767
+#   STRICT=1 ./verifier.sh   échouer aussi sur une traduction en retard (avant une sortie)
 
 set -uo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
@@ -44,6 +45,7 @@ check() {  # $1 = configuration, $2 = nom du site
 
 check mkdocs.yml français
 python3 tools/assemble_en.py --check || exit 1
+python3 tools/check_doc_sync.py ${STRICT:+--strict} || exit 1
 check mkdocs.en.yml anglais
 
 if [ "${1:-}" = "--serve" ]; then

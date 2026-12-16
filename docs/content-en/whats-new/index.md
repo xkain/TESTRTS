@@ -1,5 +1,6 @@
 ---
 title: What's new
+fr_source: 85faf1f28fdd
 ---
 
 # What's new

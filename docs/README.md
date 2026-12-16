@@ -115,6 +115,25 @@ carte, relancer `python3 docs/tools/cablage_cc1101.py`. L'option `--check` dit s
 image n'est plus à jour. Ces SVG valent pour les deux thèmes : pas de paire
 `-clair`/`-sombre`.
 
+## Traduction anglaise
+
+Une page de `content-en/` porte, dans son en-tête, le texte français qu'elle traduit :
+`fr_source: <blob git de la page française>`. Une page sans traduction est servie en français
+avec un bandeau « Not translated yet » ; les pages de `boitiers/` restent en français
+(`FR_ONLY` dans `tools/assemble_en.py`).
+
+Quand une page française change, sa traduction change dans le même commit :
+
+```bash
+python3 tools/check_doc_sync.py                       # pages en retard
+python3 tools/check_doc_sync.py --diff v3/index.md    # ce qui a changé en français depuis
+python3 tools/check_doc_sync.py --mark v3/index.md    # traduction à jour : noter la source
+```
+
+`verifier.sh` lance ce contrôle : il échoue sur une structure cassée (page orpheline ou sans
+source, liste « Quoi de neuf » différente entre les deux sites, cible du bouton d'aide absente) et
+signale les traductions en retard ; `STRICT=1 ./verifier.sh` échoue aussi sur celles-ci.
+
 ## Avant la mise en ligne (dépôt officiel)
 
 À passer en revue au moment de déplacer la documentation du dépôt de test vers

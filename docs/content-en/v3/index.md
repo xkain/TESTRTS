@@ -2,6 +2,7 @@
 title: v3.x documentation
 hide:
   - toc
+fr_source: 8046c31f961b
 ---
 
 # v3.x documentation
@@ -20,12 +21,6 @@ The hardware, then the firmware.
 
 <div class="grid cards" markdown>
 
--   :material-package-variant-closed:{ .lg .middle } **[Official boxes](../boitiers/fiche-v3.md)**
-
-    ---
-
-    Data sheet of the official boxes, delivered preconfigured.
-
 -   :material-chip:{ .lg .middle } **[Components](../hardware/components.md)**
 
     ---
@@ -36,7 +31,8 @@ The hardware, then the firmware.
 
     ---
 
-    Wiring physical buttons and controls to the board's pins.
+    Drive a wired motor through relays, or a remote whose buttons are wired, from the board's
+    pins.
 
 -   :material-usb-flash-drive:{ .lg .middle } **[Web installer](../tools/web-installer.md)**
 
@@ -129,11 +125,18 @@ What the device controls, sorted by room, and what it does on its own.
 
     Several devices under a single command.
 
+-   :material-movie-open-outline:{ .lg .middle .rts-cat-scene } **[Scenes](home/scenes/index.md)**
+
+    ---
+
+    Several devices, each at its own position, in a single command.
+
 -   :material-calendar-clock:{ .lg .middle .rts-cat-planning } **[Schedules](home/schedules/index.md)**
 
     ---
 
-    The commands the device sends on its own, at a set time or at sunrise and sunset.
+    The commands and scenes the device starts on its own, at a set time or at sunrise and
+    sunset.
 
 </div>
 
@@ -163,7 +166,13 @@ What the device controls, sorted by room, and what it does on its own.
 
     ---
 
-    A physical remote turned into an automation button, through MQTT.
+    A physical remote turned into an automation button, through Home Assistant or MQTT.
+
+-   :material-api:{ .lg .middle .rts-cat-integ } **[REST API](home-automation/api.md)**
+
+    ---
+
+    Control the device with plain HTTP requests, from any home automation system.
 
 -   :material-book-open-variant:{ .lg .middle .rts-cat-integ } **[Home Assistant integration](../home-assistant/index.md)**
 
@@ -209,7 +218,7 @@ What the device controls, sorted by room, and what it does on its own.
 
     ---
 
-    Hardware, updates, status LED, backup, restore, memory and storage.
+    Updates, backup, hardware and memory status, status LED, troubleshooting.
 
 </div>
 
@@ -252,7 +261,8 @@ What the device controls, sorted by room, and what it does on its own.
 
 ## 7. Contributing { #contribuer }
 
-Two contributions that do not require building the firmware: [Contributing](contribute/index.md).
+Two contributions that do not require building the firmware, and building it for those who want
+to: [Contributing](contribute/index.md).
 
 <div class="grid cards" markdown>
 
@@ -267,6 +277,12 @@ Two contributions that do not require building the firmware: [Contributing](cont
     ---
 
     Add a picture of your remote to the catalog.
+
+-   :material-hammer-wrench:{ .lg .middle } **[Building the firmware](contribute/build.md)**
+
+    ---
+
+    Build the firmware yourself, to try a change or follow the `main` branch.
 
 </div>
 
