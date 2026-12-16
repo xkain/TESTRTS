@@ -19,8 +19,8 @@ réduisent l'interface intégrée au firmware et vérifient sa CSS. Sans eux, la
 avec un avertissement.
 
 ```bash
-git clone https://github.com/xkain/TESTRTS.git
-cd TESTRTS
+git clone https://github.com/xkain/ESPSomfy-RTS.git
+cd ESPSomfy-RTS
 pip install platformio esptool zopfli
 ```
 
@@ -70,7 +70,7 @@ La première commande compile le firmware : `.pio/build/esp32/firmware.bin`. La 
 
 Avant de compiler, des scripts vérifient les fichiers de langue, la table de partitions et le
 format de la configuration. Quand l'un d'eux arrête la compilation, son message et la marche à
-suivre sont dans [tools/README.md](https://github.com/xkain/TESTRTS/blob/main/tools/README.md#when-the-build-stops).
+suivre sont dans [tools/README.md](https://github.com/xkain/ESPSomfy-RTS/blob/main/tools/README.md#when-the-build-stops).
 
 ## Première installation { #premiere-installation }
 

@@ -17,7 +17,7 @@ et l'installer depuis les sources.
 
 ## Proposer votre travail { #proposer }
 
-Le dépôt de la v3 est [xkain/TESTRTS](https://github.com/xkain/TESTRTS). Une contribution s'y
+Le dépôt de la v3 est [xkain/ESPSomfy-RTS](https://github.com/xkain/ESPSomfy-RTS). Une contribution s'y
 propose par une *pull request* :
 
 1. créez une copie du dépôt (*fork*) sur GitHub ;

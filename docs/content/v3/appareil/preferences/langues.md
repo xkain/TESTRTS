@@ -70,8 +70,8 @@ La zone **Choisir un pack de langue (ex. fr.json)**, sous les tuiles, accepte un
 
 | Où le trouver | Fichier |
 |---|---|
-| Le lien **Ouvrir le fichier sur GitHub** de la fenêtre, ou le dossier `locales` du [dépôt du projet](https://github.com/xkain/TESTRTS/tree/main/locales) | `<code>.json` (par exemple `de.json`) |
-| Les fichiers joints d'une [release](https://github.com/xkain/TESTRTS/releases) | `translation_<version>_<code>.json.gz` |
+| Le lien **Ouvrir le fichier sur GitHub** de la fenêtre, ou le dossier `locales` du [dépôt du projet](https://github.com/xkain/ESPSomfy-RTS/tree/main/locales) | `<code>.json` (par exemple `de.json`) |
+| Les fichiers joints d'une [release](https://github.com/xkain/ESPSomfy-RTS/releases) | `translation_<version>_<code>.json.gz` |
 
 Dans le dossier `locales`, ouvrez le fichier de la langue voulue, puis utilisez le bouton de
 téléchargement de GitHub (**Download raw file**).
