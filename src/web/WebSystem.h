@@ -5,6 +5,7 @@
 #ifndef websystem_h
 #define websystem_h
 #include <ESPAsyncWebServer.h>
+#include <atomic>
 
 // System, firmware, backup and discovery routes. registerRoutes() registers on the main server:
 // /upnp.xml, /controller, /backup, /restore, /rebootInstall, /updateInstall, /updateShadeConfig,
@@ -17,5 +18,6 @@ namespace WebSystem {
   void handleBackup(AsyncWebServerRequest *request, bool attach = false);
   void handleReboot(AsyncWebServerRequest *request);
   void registerRoutes(AsyncWebServer &server);
+  extern std::atomic<bool> installUploading;
 }
 #endif

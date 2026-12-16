@@ -9,11 +9,39 @@
 
 static esp_reset_reason_t _resetReason = ESP_RST_UNKNOWN;
 
+#define PREVENT_MAGIC 0x50524556UL
+struct prevent_mark_t { uint32_t magic; prevent_info_t info; bool pending; };
+static RTC_NOINIT_ATTR prevent_mark_t s_prevent;
+static prevent_cause_t _bootPreventive = prevent_cause_t::none;
+
 void SysDiag::begin() {
   _resetReason = esp_reset_reason();
+  if(s_prevent.magic != PREVENT_MAGIC || _resetReason == ESP_RST_POWERON || _resetReason == ESP_RST_BROWNOUT) {
+    memset(&s_prevent, 0, sizeof(s_prevent));
+    s_prevent.magic = PREVENT_MAGIC;
+  }
+  else if(s_prevent.pending) {
+    s_prevent.pending = false;
+    if(_resetReason == ESP_RST_SW) _bootPreventive = s_prevent.info.cause;
+  }
+}
+void SysDiag::notePreventive(prevent_cause_t cause, uint16_t kb) {
+  time_t now = time(nullptr);
+  s_prevent.info.cause = cause;
+  s_prevent.info.kb = kb;
+  s_prevent.info.epoch = now > 1700000000 ? (uint32_t)now : 0;
+  s_prevent.info.count++;
+  s_prevent.pending = true;
+}
+prevent_cause_t SysDiag::bootPreventive() { return _bootPreventive; }
+bool SysDiag::lastPreventive(prevent_info_t &out) {
+  out = s_prevent.info;
+  return out.cause != prevent_cause_t::none;
 }
 
 const char *SysDiag::resetReason() {
+  if(_bootPreventive == prevent_cause_t::time) return "PREVENT_TIME";
+  if(_bootPreventive == prevent_cause_t::heap) return "PREVENT_HEAP";
   switch(_resetReason) {
     case ESP_RST_POWERON:   return "POWERON";
     case ESP_RST_EXT:       return "EXT";

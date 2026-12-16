@@ -343,6 +343,15 @@ namespace WebAuth {
     resp.addElem("appUsed", appUsed / 1024);
     resp.addElem("flashSpeed", (uint32_t)(ESP.getFlashChipSpeed() / 1000000));
     resp.addElem("resetReason", SysDiag::resetReason());
+    prevent_info_t prev;
+    if(SysDiag::lastPreventive(prev)) {
+      resp.beginObject("arLast");
+      resp.addElem("cause", static_cast<uint8_t>(prev.cause));
+      resp.addElem("kb", prev.kb);
+      resp.addElem("epoch", prev.epoch);
+      resp.addElem("count", prev.count);
+      resp.endObject();
+    }
     resp.endObject();
     resp.endResponse();
   }

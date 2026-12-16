@@ -264,6 +264,12 @@ bool ConfigSettings::load() {
   pref.getString("homeName", this->homeName, sizeof(this->homeName));
   this->geoLat = pref.getFloat("geoLat", 99.0f);
   this->geoLon = pref.getFloat("geoLon", 0.0f);
+  this->arMode = pref.getUChar("arMode", 0);
+  this->arHour = pref.getUChar("arHour", 3);
+  this->arMinute = pref.getUChar("arMinute", 30);
+  this->arDays = pref.getUChar("arDays", 7);
+  this->arHeapKb = pref.getUChar("arHeapKb", 16);
+  this->clampAutoReboot();
   this->connType = static_cast<conn_types_t>(pref.getChar("connType", 0x00));
   pref.getString("pendingLang", this->pendingLang, sizeof(this->pendingLang));
   this->onboardingDone = pref.getBool("onboardingDone", false);
@@ -323,6 +329,11 @@ bool ConfigSettings::save() {
   ok &= nvsPutOk(pref.putString("homeName", this->homeName), this->homeName);
   ok &= nvsPutOk(pref.putFloat("geoLat", this->geoLat));
   ok &= nvsPutOk(pref.putFloat("geoLon", this->geoLon));
+  ok &= nvsPutOk(pref.putUChar("arMode", this->arMode));
+  ok &= nvsPutOk(pref.putUChar("arHour", this->arHour));
+  ok &= nvsPutOk(pref.putUChar("arMinute", this->arMinute));
+  ok &= nvsPutOk(pref.putUChar("arDays", this->arDays));
+  ok &= nvsPutOk(pref.putUChar("arHeapKb", this->arHeapKb));
   ok &= nvsPutOk(pref.putString("pendingLang", this->pendingLang), this->pendingLang);
   ok &= nvsPutOk(pref.putBool("onboardingDone", this->onboardingDone));
   pref.end();
@@ -360,6 +371,19 @@ void ConfigSettings::toJSON(JsonFormatter &json) {
   json.addElem("homeName", this->homeName);
   json.addElem("geoLat", this->geoLat);
   json.addElem("geoLon", this->geoLon);
+  json.addElem("arMode", this->arMode);
+  json.addElem("arHour", this->arHour);
+  json.addElem("arMinute", this->arMinute);
+  json.addElem("arDays", this->arDays);
+  json.addElem("arHeapKb", this->arHeapKb);
+}
+void ConfigSettings::clampAutoReboot() {
+  if(this->arMode > 2) this->arMode = 0;
+  if(this->arHour > 23) this->arHour = 3;
+  if(this->arMinute > 59) this->arMinute = 30;
+  if(this->arDays != 1 && this->arDays != 2 && this->arDays != 3 && this->arDays != 7) this->arDays = 7;
+  if(this->arHeapKb < 12) this->arHeapKb = 12;
+  else if(this->arHeapKb > 40) this->arHeapKb = 40;
 }
 
 void ConfigSettings::clearDashHide(bool group, uint8_t id) {
@@ -423,6 +447,12 @@ bool ConfigSettings::fromJSON(JsonObject &obj) {
     // that is the only precision ever stored.
     if(obj.containsKey("geoLat")) this->geoLat = roundf(obj["geoLat"].as<float>() * 100.0f) / 100.0f;
     if(obj.containsKey("geoLon")) this->geoLon = roundf(obj["geoLon"].as<float>() * 100.0f) / 100.0f;
+    jget(obj, "arMode", this->arMode);
+    jget(obj, "arHour", this->arHour);
+    jget(obj, "arMinute", this->arMinute);
+    jget(obj, "arDays", this->arDays);
+    jget(obj, "arHeapKb", this->arHeapKb);
+    this->clampAutoReboot();
     return true;
 }
 void ConfigSettings::print() {

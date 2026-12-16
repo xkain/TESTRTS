@@ -249,7 +249,9 @@ namespace WebNetwork {
             || obj.containsKey("showRadioActivity")
             || obj.containsKey("showMovementIndicator") || obj.containsKey("dashCompact") || obj.containsKey("dashOrder") || obj.containsKey("sidebarMode") || obj.containsKey("dashLayout") || obj.containsKey("dashHideS") || obj.containsKey("dashHideG") || obj.containsKey("homeName")
             || obj.containsKey("accentColor") || obj.containsKey("catColors") || obj.containsKey("themeMode") || obj.containsKey("swShowGpio")
-            || obj.containsKey("geoLat") || obj.containsKey("geoLon")) {
+            || obj.containsKey("geoLat") || obj.containsKey("geoLon")
+            || obj.containsKey("arMode") || obj.containsKey("arHour") || obj.containsKey("arMinute")
+            || obj.containsKey("arDays") || obj.containsKey("arHeapKb")) {
           bool checkForUpdate = settings.checkForUpdate;
           settings.fromJSON(obj);
           settings.save();

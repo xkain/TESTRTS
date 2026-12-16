@@ -369,6 +369,12 @@ class ConfigSettings: BaseSettings {
     float geoLat = 99.0f;
     float geoLon = 0.0f;
     bool hasGeoPosition() { return this->geoLat >= -90.0f && this->geoLat <= 90.0f; }
+    uint8_t arMode = 0;
+    uint8_t arHour = 3;
+    uint8_t arMinute = 30;
+    uint8_t arDays = 7;
+    uint8_t arHeapKb = 16;
+    void clampAutoReboot();
     void clearDashHide(bool group, uint8_t id);
     uint8_t status;
     // ISO language code ("en", "fr"). See langIndexToCode()/langCodeToIndex() for shades.cfg and

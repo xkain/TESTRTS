@@ -689,6 +689,7 @@ namespace WebSystem {
       }
     }
   };
+  std::atomic<bool> installUploading{false};
   struct InstallUpload {
     const esp_partition_t *part = nullptr;
     const char *error = nullptr;
@@ -734,6 +735,7 @@ namespace WebSystem {
         mbedtls_sha256_init(&st->sha);
         IN_SHA_STARTS(&st->sha, 0);
       }
+      installUploading = true;
       somfy.transceiver.end();
       mqtt.end();
       // Radio and MQTT only come back on reboot, including when the client drops mid-upload.
@@ -778,6 +780,7 @@ namespace WebSystem {
   static void handleUpdateInstall(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     InstallUpload *st = (InstallUpload *)request->_tempObject;
+    installUploading = false;
     const char *err = !st ? "no upload" : st->error;
     if(err && strcmp(err, "auth") == 0) { free(st); request->_tempObject = nullptr; webServer.isAuthenticated(request, true); return; }
     bool touched = st && st->written > 0;

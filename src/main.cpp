@@ -23,6 +23,7 @@
 #include "StatusLed.h"
 #include "DiagConn.h"
 #include "SysDiag.h"
+#include "AutoReboot.h"
 
 ConfigSettings settings;
 Web webServer;
@@ -178,6 +179,7 @@ void loop() {
   wdtReset();
 
   FwInfo::loopRollback(net.connected() || net.softAPOpened);
+  AutoReboot::loop();
 
   if (net.connected() || net.softAPOpened) {
     // Connection census. BEFORE the baseline dump below, so the first [CONN] log line predates it
