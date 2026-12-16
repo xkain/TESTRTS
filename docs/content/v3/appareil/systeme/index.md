@@ -104,17 +104,19 @@ Pour aller plus loin : [Restaurer le système](restaurer.md) et
 
 ### Redémarrage préventif { #redemarrage-preventif }
 
-Un choix s'enregistre dès qu'on le touche. Le redémarrage attend un moment calme : aucun
-équipement en mouvement, aucune commande radio en attente, aucune écriture de fichier ni
-installation en cours.
+Un changement fait apparaître la barre d'enregistrement en bas de l'écran : rien ne part vers
+l'appareil avant `Enregistrer`, et `Annuler` remet ses valeurs. Le redémarrage attend un moment
+calme : aucun équipement en mouvement, aucune commande radio en attente, aucune écriture de
+fichier ni installation en cours.
 
 | Déclenchement | Ce que l'écran ne dit pas |
 |---|---|
 | `À heure fixe` | L'**Heure** est celle de l'appareil, dans le fuseau choisi dans les [Préférences](../preferences/index.md). Sans heure connue (serveur de temps injoignable), rien ne se déclenche. La **Fréquence** se compte depuis le dernier démarrage, pas au calendrier : avec `Tous les 3 jours` et 03:30, un appareil redémarré un lundi soir le sera le jeudi à 03:30. Si aucun moment calme ne se présente dans l'heure qui suit, ce créneau est sauté. |
 | `Mémoire basse` | Le seuil va de 12 à 40 Ko (16 par défaut). Après un redémarrage préventif pour mémoire basse, l'appareil attend 6 heures avant de surveiller à nouveau : il ne redémarre pas en boucle si la mémoire reste basse. |
 
-**Prochain** (heure fixe seulement) est calculé par le navigateur, dans son propre fuseau : il
-peut se tromper d'heure si le navigateur n'est pas dans le même fuseau que l'appareil. **Dernier préventif** donne la
+**Prochain** (heure fixe seulement) n'est qu'un affichage, calculé par le navigateur dans son
+propre fuseau : il peut se tromper d'heure si le navigateur n'est pas dans le même fuseau que
+l'appareil. Le redémarrage, lui, est décidé par l'appareil, que l'interface soit ouverte ou non. **Dernier préventif** donne la
 date, la cause et, pour la mémoire basse, le plus grand bloc au moment du redémarrage ; il est
 oublié à la prochaine coupure d'alimentation. Un redémarrage préventif s'affiche aussi comme
 raison du dernier redémarrage.
