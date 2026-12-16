@@ -102,7 +102,7 @@ Elles prennent deux formes :
 Si l'option **Demander confirmation** de la scène est à `Oui`, le lancement demande d'abord
 **Appliquer « Sieste » ?**, avec sa pièce et son nombre d'équipements, et `Appliquer la scène`.
 Pendant l'envoi, le bouton se remplit au fil des commandes puis finit sur une coche (voir
-[Le lancement](../home/scenes/index.md#lancer)).
+[Le lancement](../home/scenes/index.md#start)).
 
 ## Les cartes d'équipement { #device-cards }
 

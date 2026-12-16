@@ -1,6 +1,6 @@
 # Modifier une scène
 
-Un clic sur une scène, dans la [liste des scènes](index.md#tuiles), ouvre sa fiche. On y lance la
+Un clic sur une scène, dans la [liste des scènes](index.md#tiles), ouvre sa fiche. On y lance la
 scène, on règle ses équipements et leurs positions, son nom et son comportement, et on gère ses
 plannings. Elle se lit en un bandeau et trois onglets : **Équipements**, **Général** et
 **Plannings**.
@@ -14,7 +14,7 @@ plannings. Elle se lit en un bandeau et trois onglets : **Équipements**, **Gén
 | **Icône** | l'icône des scènes |
 | **Titre** | le nom de la scène |
 | **Sous-titre** | la pièce et le nombre d'équipements : *Toute la maison · 4 équipement(s)* |
-| `Appliquer la scène` | lance la scène telle qu'elle est **enregistrée** sur l'appareil (voir [Le lancement](index.md#lancer)). Grisé tant que la liste est vide |
+| `Appliquer la scène` | lance la scène telle qu'elle est **enregistrée** sur l'appareil (voir [Le lancement](index.md#start)). Grisé tant que la liste est vide |
 | **Pastille** | la pièce, ou **Toute la maison**. Masquée sur tablette et téléphone |
 
 Le sous-titre et la pastille suivent la saisie, avant même l'enregistrement.

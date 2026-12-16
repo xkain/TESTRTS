@@ -1,5 +1,5 @@
 ---
-fr_source: ad23f4c73267
+fr_source: f9a31f7585a4
 ---
 
 # Dashboard
@@ -105,7 +105,7 @@ They take two forms:
 If the scene's **Ask for confirmation** option is set to `Yes`, running it first asks
 **Apply “Nap”?**, with its room and its number of devices, and `Apply scene`. While sending,
 the button fills up command by command, then ends on a check mark (see
-[Running a scene](../home/scenes/index.md#lancer)).
+[Running a scene](../home/scenes/index.md#start)).
 
 ## Device cards { #device-cards }
 

@@ -199,7 +199,7 @@ ignoré plutôt que mal interprété.
 
 | Sujet | Valeur | Effet |
 |---|---|---|
-| `apply/set` | `1` | Lance la scène, comme son bouton `Appliquer` (voir [Scènes](../../home/scenes/index.md#principe)). `0` et les scènes inexistantes sont ignorés |
+| `apply/set` | `1` | Lance la scène, comme son bouton `Appliquer` (voir [Scènes](../../home/scenes/index.md#principle)). `0` et les scènes inexistantes sont ignorés |
 
 ### Maison et pièces (`[racine]/home/[roomId]/direction/set`)
 

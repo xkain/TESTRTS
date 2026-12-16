@@ -14,7 +14,7 @@ Une scène ne commande que les équipements que vous y mettez, les autres ne bou
 décrit ce que fait une scène et la liste des scènes. La création et la modification ont chacune
 leur page : [Créer une scène](create.md), [Modifier une scène](edit.md).
 
-## Ce que fait une scène { #principe }
+## Ce que fait une scène { #principle }
 
 Une scène est une liste d'équipements, chacun avec sa consigne. La lancer met ces commandes dans
 la file d'émission de l'appareil, **l'une après l'autre**, dans l'ordre de la liste, avec le
@@ -43,7 +43,7 @@ depuis un tableau de bord ou une automatisation : voir
 
 **14 scènes** au plus.
 
-## La liste { #liste }
+## La liste { #list }
 
 On arrive sur la page **Scènes** par l'entrée **Scènes** de la barre latérale, qui rappelle leur
 nombre (*5 scène(s)*), ou par le crayon de la tuile **Scènes** du panneau
@@ -51,7 +51,7 @@ nombre (*5 scène(s)*), ou par le crayon de la tuile **Scènes** du panneau
 
 ![Page Scènes](v3/img/scenes-page){ .on-glb }
 
-### Le bandeau
+### Le bandeau { #banner }
 
 Le bandeau est à gauche sur ordinateur, en haut de la page sur tablette et téléphone (sous
 1000 px).
@@ -66,7 +66,7 @@ Le bandeau est à gauche sur ordinateur, en haut de la page sur tablette et tél
 Sur tablette, la description est masquée. Sur téléphone (sous 768 px), la jauge se réduit à
 *5 sur 14*, et les outils passent derrière le bouton ⋮ (`Rechercher et trier`) du bandeau.
 
-### Rechercher et trier { #outils }
+### Rechercher et trier { #tools }
 
 | Outil | Effet |
 |---|---|
@@ -74,16 +74,16 @@ Sur tablette, la description est masquée. Sur téléphone (sous 768 px), la jau
 | **Trier** `A → Z` | une seule liste, dans l'ordre alphabétique |
 | **Trier** `Par pièce` | un intertitre par pièce (icône, nom, nombre de scènes), les pièces dans l'ordre alphabétique, **Toute la maison** en dernier |
 
-### Liste vide
+### Liste vide { #empty }
 
 Sans aucune scène, la page affiche **Aucune scène pour l'instant** — *Créez « Matin », « Cinéma »
 ou « Nuit » : chaque équipement de la scène va à la position que vous lui donnez, d'un seul
 geste.* — et la seule tuile d'ajout.
 
-### Les tuiles { #tuiles }
+### Les tuiles { #tiles }
 
 En tête de liste, `Nouvelle scène` (*Plusieurs équipements, chacun à sa position*) : voir
-[Ajouter une scène](#ajouter).
+[Ajouter une scène](#add).
 
 Une tuile par scène :
 
@@ -100,7 +100,7 @@ Un clic ailleurs sur la tuile ouvre la [fiche de la scène](edit.md).
 équipements et réglages, et ouvre sa fiche. Il est refusé quand les 14 scènes sont créées :
 *Limite maximale de scènes atteinte. Supprimez-en une avant d'en créer une nouvelle.*
 
-### Le lancement { #lancer }
+### Le lancement { #start }
 
 Pendant l'envoi, le bouton qui a lancé la scène se remplit au fil des commandes et affiche
 *Envoi 2/3*, puis *Envoyée* une seconde et demie, avant de reprendre son libellé. Tous les
@@ -109,20 +109,20 @@ bord, quel que soit l'endroit d'où elle est partie, plannings et domotique comp
 
 *Envoyée* veut dire que toutes les commandes sont parties, pas que les équipements sont arrivés.
 
-## Ajouter une scène { #ajouter }
+## Ajouter une scène { #add }
 
 La tuile `Nouvelle scène`, ou la tuile **Scènes** du panneau
 [Créer et gérer](../../dashboard/index.md#create-manage), ouvre la fiche d'une scène vide :
 voir [Créer une scène](create.md). Une fois les 14 scènes créées, la tuile est grisée.
 
-## Supprimer une scène { #supprimer }
+## Supprimer une scène { #delete }
 
 `Supprimer`, dans le menu ⋮ d'une tuile, demande **Supprimer « Sieste » ?** — *Cette action est
 définitive.* —, en ajoutant *1 horaire(s) qui le visent seront aussi supprimés.* si des plannings
 lancent la scène. Le bouton `Supprimer` supprime la scène et ces horaires ; les équipements ne
 sont pas touchés.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Créer une scène](create.md)
 * [Modifier une scène](edit.md)

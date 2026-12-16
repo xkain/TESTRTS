@@ -170,7 +170,7 @@ d'être ouverts.
 | **Horaire manqué** | un horaire dont la minute est passée pendant que l'appareil était éteint ou redémarrait n'est pas rattrapé |
 | **Redémarrage** | les horaires sont conservés et reprennent dès que l'heure est connue |
 | **Cible supprimée** | ses horaires sont supprimés avec elle |
-| **Scène** | l'horaire lance la scène comme son bouton, dans la file d'émission (voir [Scènes](../scenes/index.md#principe)) ; aucun renvoi ne suit |
+| **Scène** | l'horaire lance la scène comme son bouton, dans la file d'émission (voir [Scènes](../scenes/index.md#principle)) ; aucun renvoi ne suit |
 
 **Répéter commandes** fiabilise l'envoi radio, le protocole RTS n'ayant aucun retour du moteur :
 les renvois sont répartis sur les deux minutes qui suivent le déclenchement. Pour un équipement
