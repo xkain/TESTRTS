@@ -3,21 +3,25 @@
 Les mises à jour se font depuis l'onglet **Mises à jour** de la page **Appareil › Système** — voir
 [Système](index.md#update). Il montre où en est votre appareil et permet de lancer une mise à jour.
 
-## Le bloc « Mises à jour »
+## La tuile « Version installée »
 
-En haut du bloc, à gauche, une ligne indique l'**état** de votre version ; à droite, le numéro de
-la version **installée**.
+La tuile affiche en grand le numéro de la version installée, puis une ligne d'**état** :
 
-| État | Ce que dit le bloc |
+| État | Ce que montre la tuile |
 |---|---|
-| **Votre système est à jour** | rien à faire ; l'heure de la dernière vérification est affichée |
-| **Mise à jour disponible** *(en rouge)* | la version installée, une flèche, puis la version proposée ; un lien **notes de version** en ouvre le texte |
-| **Recherche automatique désactivée** | **Me prévenir des mises à jour** est à `Non` dans la tuile **Vérification automatique** (voir [Système](index.md#update)) : aucune vérification n'est faite |
-| **Impossible de vérifier** | ce navigateur n'atteint pas la liste des versions publiées en ligne |
+| **Votre système est à jour** | rien à faire ; le moment de la dernière vérification suit (*vérifié il y a 5 min*) |
+| **Mise à jour disponible** | la version installée, une flèche, puis la version proposée ; un lien **notes de version** en ouvre le texte, et un bouton `Installer v3.0.1` lance l'installation |
+| **Recherche automatique désactivée** | **Me prévenir des mises à jour** est à `Non` dans la tuile **Vérification automatique** (voir [Système](index.md#update)) : aucune vérification n'est faite à l'ouverture, seul `Vérifier maintenant` en lance une |
+| **Impossible de vérifier** | ce navigateur n'atteint pas le catalogue des versions publiées en ligne |
 
-Quand une mise à jour est disponible, un rappel apparaît aussi **hors de cette page** : une
-icône de téléchargement rouge dans l'en-tête sur téléphone, un point rouge sur l'onglet
-**Système** et sur le sous-onglet **Firmware**, et le bouton rouge du menu latéral sur grand écran.
+Quand une mise à jour est disponible, elle s'annonce aussi **hors de cette page** :
+
+* une notification *v3.0.1 disponible*, avec `Plus tard` et `Voir`. Elle ne revient pas pour la
+    même version une fois l'un des deux boutons touché, dans ce navigateur ;
+* un encart **Mise à jour disponible** en bas de la barre latérale (dans le menu sur téléphone),
+    avec un bouton `Voir` ; barre repliée, il ne reste que son icône, marquée d'un point rouge ;
+* sur téléphone, un point rouge sur le bouton du menu et sur l'entrée **Système** du menu.
+
 Tout disparaît dès que l'appareil est à jour.
 
 Deux voies permettent de mettre à jour :
@@ -31,8 +35,9 @@ Deux voies permettent de mettre à jour :
     [Mise à jour manuelle](#mise-a-jour-manuelle-fichier-local).
 
 Dans les deux cas, une **sauvegarde** de la configuration actuelle est proposée automatiquement
-avant de lancer l'installation (sauf depuis un smartphone, où le téléchargement du fichier est moins
-pratique).
+avant de lancer l'installation, sauf depuis un téléphone ou une tablette, où le téléchargement
+d'un fichier est moins pratique : faites-la alors vous-même depuis l'onglet
+[Sauvegarde](index.md#backup).
 
 L'interface web est **intégrée au firmware** : il n'y a qu'**un seul fichier** à installer, et
 l'interface est mise à jour du même coup. Vos équipements, groupes, pièces, plannings, etc. ne sont
@@ -55,9 +60,10 @@ publiées sur le projet. Seules sont proposées celles qui existent **pour votre
 !!! info "Il faut un accès à Internet, mais depuis votre navigateur"
 
     La vérification, le téléchargement de la version et la lecture de ses notes se font depuis
-    **le navigateur** de l'ordinateur ou du smartphone avec lequel vous ouvrez l'interface : il va
-    chercher les fichiers publiés par le projet sur GitHub, puis les envoie à l'appareil sur votre
-    réseau local. **L'appareil lui-même ne se connecte plus à GitHub directement depuis la v3.0.0.**
+    **le navigateur** de l'ordinateur ou du téléphone avec lequel vous ouvrez l'interface : il va
+    chercher les fichiers publiés par le projet sur son site (GitHub Pages), puis les envoie à
+    l'appareil sur votre réseau local. **L'appareil lui-même ne se connecte plus à GitHub
+    directement depuis la v3.0.0.**
 
     Il faut donc que ce navigateur ait **accès à Internet *et* à l'appareil en même temps**. Ce n'est
     pas le cas, par exemple, quand votre téléphone est connecté au
@@ -75,7 +81,7 @@ pré-versions** et la version de développement. Elle n'est pas limitée aux ver
 revenir à une version antérieure est proposé aussi (sans descendre en dessous de la v3.0.0), et la
 fenêtre de confirmation le signale alors comme un retour en arrière. Réinstaller la version déjà en
 place est également possible : sa tuile porte le badge **Installée** et le bouton s'intitule alors
-`Réinstaller`.
+`Réinstaller`. La version stable la plus récente porte le badge **Dernière**.
 
 Le rappel de « mise à jour disponible » dépend de ce qui est installé :
 
@@ -87,16 +93,17 @@ Le rappel de « mise à jour disponible » dépend de ce qui est installé :
 Une pré-version se classe avant la version finale du même numéro (`beta` < `rc` < finale) : un
 appareil en `v3.0.0-beta.1` est donc prévenu de la sortie de la `v3.0.0`.
 
-Les notes de version s'affichent sous le sélecteur, avec un lien pour les lire sur GitHub. Elles sont
-elles aussi publiées avec cette liste. Quand une mise à jour est disponible, le lien de la tuile
+Les notes de la version choisie s'affichent sous les versions ; `Lire l'annonce sur GitHub` ouvre
+la page de la release. Elles sont publiées avec le catalogue. Sur téléphone, toucher les notes les
+ouvre dans un panneau, en grand. Quand une mise à jour est disponible, le lien de la tuile
 **Version installée** ouvre les notes de la version proposée dans un panneau latéral.
 
 ![Panneau Notes de version](v3/img/systeme-fen-notes){ .on-glb }
 
 ### Canal Production ou Développeur
 
-Dans la colonne de gauche de la fenêtre, le choix **Canal** propose deux listes (sur téléphone, un
-menu déroulant) :
+Dans la colonne de gauche de la fenêtre, le choix **Canal** propose deux listes (sur téléphone, dans
+le menu ⋮ en haut de la fenêtre) :
 
 ![Choix du canal](v3/img/systeme-fen-canal){ .on-glb }
 
@@ -162,10 +169,11 @@ alors **trois étapes**, avec une seule barre de progression qui repart de zéro
 ![Écran d'installation](v3/img/systeme-fen-installation){ .on-glb }
 
 À l'étape 3, l'interface attend le retour de l'appareil, puis **renvoie le pack de la langue
-active** (et celui de la langue d'origine), car les libellés d'une langue téléchargée peuvent ne
-plus correspondre à la nouvelle version. Si ce renvoi échoue, un message l'indique : le pack se
-réinstalle ensuite depuis [Gérer les langues](../preferences/langues.md). L'installation se termine par
-un message de réussite, et la page se recharge d'elle-même.
+active**, car les libellés d'une langue téléchargée peuvent ne plus correspondre à la nouvelle
+version. La langue d'origine n'a pas besoin de ce renvoi : elle est intégrée au firmware. Si ce
+renvoi échoue, un message l'indique : le pack se réinstalle ensuite depuis
+[Gérer les langues](../preferences/langues.md). L'installation se termine par un message de
+réussite, et la page se recharge d'elle-même.
 
 Si la version installée apporte un autre [firmware de secours](firmware-de-secours.md#mettre-a-jour),
 l'interface l'envoie aussi, juste avant ce message (« Mise à jour du firmware de secours… »).
