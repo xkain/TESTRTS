@@ -7,7 +7,7 @@ paramètres de cette programmation.*), bouton `Enregistrer` au lieu de `Créer`.
 
 ![Fenêtre Modifier la programmation](v3/img/plannings-modifier){ .on-glb }
 
-## Ce qui se modifie { #champs }
+## Ce qui se modifie { #fields }
 
 Tout ce qui se règle à la création : cible, nom, jours, et la liste des horaires. Chaque champ
 est décrit dans [La fenêtre de programmation](create.md#schedule-window), chaque horaire dans
@@ -27,7 +27,7 @@ Pour suspendre ou supprimer toute la programmation, sans ouvrir la fenêtre, le 
 propose `Pause`, `Reprendre` et `Supprimer` (voir [La tuile d'une
 programmation](index.md#tile)).
 
-## Enregistrer { #enregistrer }
+## Enregistrer { #save }
 
 `Enregistrer` applique les mêmes contrôles qu'à la création (voir
 [Enregistrer](create.md#save)) et n'envoie à l'appareil que ce qui a changé :
@@ -45,7 +45,7 @@ se ferme sur *Enregistré avec succès*.
 La limite de 30 horaires se compte sans les horaires actuels de la programmation : en passer une
 de 2 à 3 horaires demande une seule place libre.
 
-### Changer la cible ou les jours { #reunir }
+### Changer la cible ou les jours { #merge }
 
 Une programmation est l'ensemble des horaires qui partagent une cible et des jours. En donner à
 une programmation la cible et les jours d'une autre les réunit : l'interface demande d'abord
@@ -53,13 +53,13 @@ une programmation la cible et les jours d'une autre les réunit : l'interface de
 n'en formeront plus qu'une seule, de 4 horaires.* — avec le bouton `Réunir`. Annuler laisse la
 fenêtre ouverte, rien n'est envoyé.
 
-## Fermer sans enregistrer
+## Fermer sans enregistrer { #close }
 
 `Fermer` ou la croix ferment la fenêtre ; s'il y a des modifications, **Modifications non
 enregistrées** propose `Quitter sans enregistrer` ou `Rester sur la page`. Rien n'a alors été
 envoyé à l'appareil.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Plannings](index.md)
 * [Créer une programmation](create.md)
