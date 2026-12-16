@@ -162,7 +162,7 @@ nav:
       - Getting started: v3/getting-started.md
       - Dashboard:
           - v3/dashboard/index.md
-          - Home page: v3/start-page.md
+          - Start page: v3/start-page.md
           - The control window: v3/dashboard/control-window.md
           - Customizing the dashboard: v3/dashboard/customize.md
           - Virtual remote: v3/dashboard/virtual-remote.md

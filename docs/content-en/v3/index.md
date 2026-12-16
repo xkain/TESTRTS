@@ -62,7 +62,7 @@ devices as cards.
 
 <div class="grid cards" markdown>
 
--   :material-home-outline:{ .lg .middle } **[Home page](start-page.md)**
+-   :material-home-outline:{ .lg .middle } **[Start page](start-page.md)**
 
     ---
 

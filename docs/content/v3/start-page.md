@@ -9,7 +9,7 @@ Pour un parcours pas à pas, du premier allumage au premier équipement, voir
 
 ![Page d'accueil de l'interface](v3/img/accueil-page){ .on-glb }
 
-## L'ossature de l'interface
+## L'ossature de l'interface { #layout }
 
 ### La barre latérale { #menu }
 
@@ -20,7 +20,7 @@ La barre latérale porte, de haut en bas :
 | Zone | Ce qu'elle montre ou permet |
 |---|---|
 | **En-tête** | le logo, le nom ESPSomfy-RTS et un bouton qui replie ou déplie la barre |
-| **Recherche** | `Rechercher…` trouve une page, un réglage ou un objet par son nom (voir [plus bas](#recherche)) |
+| **Recherche** | `Rechercher…` trouve une page, un réglage ou un objet par son nom (voir [plus bas](#search)) |
 | **Tableau de bord** | l'écran principal ; dessous, le nombre d'équipements et combien sont ouverts |
 | **Habitation** | ses trois listes, [Équipements](home/devices/index.md), [Groupes](home/groups/index.md) et [Pièces](home/rooms.md), chacune avec son nombre. La flèche replie ces trois lignes : les nombres passent alors sous **Habitation**, et un clic sur l'un d'eux ouvre sa liste. |
 | **Scènes**, **Plannings** | [Scènes](home/scenes/index.md) et [Plannings](home/schedules/index.md), avec leur nombre |
@@ -40,7 +40,7 @@ Au-dessus des pages, sauf sur le tableau de bord, une barre rappelle où vous ê
 la page, puis l'onglet ou l'objet ouvert) et porte `Aide sur cette page`, qui ouvre la page de
 cette documentation qui la décrit.
 
-#### Barre dépliée ou repliée { #repliee }
+#### Barre dépliée ou repliée { #collapsed }
 
 Repliée, la barre ne garde que les icônes ; le nom de chaque entrée s'affiche au survol. Le
 réglage **Barre latérale** de [Préférences › Apparence](controller/preferences/index.md) choisit :
@@ -53,7 +53,7 @@ réglage **Barre latérale** de [Préférences › Apparence](controller/prefere
 
 Le bouton de l'en-tête de la barre change ce même réglage.
 
-#### Rechercher { #recherche }
+#### Rechercher { #search }
 
 La touche `/` ou ++ctrl+k++ place le curseur dans la recherche, d'où que vous soyez. Les
 résultats se rangent par catégorie : **Pages**, **Équipements**, **Groupes**, **Pièces**,
@@ -65,7 +65,7 @@ autres.
 * Un équipement ou un groupe ouvre sa fenêtre de commande. La roue dentée au bout de la ligne,
     ou ++shift+enter++, ouvre plutôt ses réglages.
 
-### Sur téléphone : l'en-tête et le menu { #telephone }
+### Sur téléphone : l'en-tête et le menu { #phone }
 
 Sous 768 px, la barre latérale disparaît de l'écran :
 
@@ -91,7 +91,7 @@ premier, il mène à la page [Réseau](controller/network/index.md) :
 | *Câble Ethernet débranché : l'appareil est passé en Wi-Fi* | en mode Ethernet avec repli Wi-Fi, le câble ne répond plus |
 | *Signal Wi-Fi faible* | à -80 dBm ou moins |
 
-## L'accueil : quatre étapes { #etapes }
+## L'accueil : quatre étapes { #steps }
 
 *Prêt à démarrer ? Suivez le guide.* Le bouton principal mène toujours à l'étape à faire :
 `Configurer le réseau`, `Régler vos préférences`, `Configurer la radio`, puis `Ajouter mon
@@ -123,11 +123,11 @@ fermer d'un seul geste, piloter depuis Home Assistant.
     Dès qu'une pièce, un équipement ou un groupe existe, l'accueil ne s'affiche plus : le
     [tableau de bord](dashboard/index.md) prend sa place.
 
-## Pas à pas { #pas-a-pas }
+## Pas à pas { #step-by-step }
 
 1. **Réseau** : l'[assistant de connexion](controller/network/connection-wizard.md), ou la page
     [Réseau](controller/network/index.md).
-2. **Préférences** : la page [Préférences](controller/preferences/index.md), onglet Région.
+2. **Préférences** : la page [Préférences](controller/preferences/index.md), onglet **Langue & région**.
 3. **Radio** : la page [Radio](controller/radio/index.md) et le
     [test des télécommandes](controller/radio/remote-test.md). Si toutes vos télécommandes
     sont reconnues, aucun réglage radio n'est nécessaire.
