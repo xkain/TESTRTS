@@ -1,6 +1,6 @@
 # Services
 
-ESPSomfy-RTS Enhanced ajoute 19 actions au domaine `espsomfy_rts_enhanced`. Elles
+ESPSomfy-RTS Enhanced ajoute 20 actions au domaine `espsomfy_rts_enhanced`. Elles
 apparaissent dans l'éditeur d'automatisations sous leur nom français, et en YAML sous leur
 identifiant.
 
@@ -21,6 +21,7 @@ identifiant.
 | [Commandes brutes](#commandes-brutes-rts) | `Envoyer une commande RTS` | `send_command` | équipement ou groupe |
 | | `Envoyer une commande Pas-à-Pas` | `send_step_command` | équipement ou groupe |
 | [Plannings](#plannings) | `Créer un planning` | `create_schedule` | équipement ou groupe |
+| | `Créer un planning de scène` | `create_scene_schedule` | scène de l'appareil |
 | | `Supprimer le planning` | `delete_schedule` | interrupteur d'un planning |
 | [Appareil](#services-de-lappareil) | `Redémarrer` | `reboot` | bouton de l'appareil |
 | | `Sauvegarder` | `backup` | bouton de l'appareil |
@@ -182,6 +183,10 @@ data:
 | **même valeur que la favorite actuelle** | la position favorite est **effacée** |
 | `learn: true` | rien n'est émis : le moteur connaît déjà cette position et l'équipement s'y trouve, l'appareil l'enregistre seulement |
 | équipement en mouvement | rien n'est mémorisé |
+| équipement à **position favorite simulée** | la valeur est mémorisée aussitôt, sans que l'équipement bouge |
+| `learn: true` sur un firmware v2 | refusé : « Ce firmware déplace l'équipement pour enregistrer sa position My : relancez l'action sans « Déjà apprise par le moteur ». » |
+| `learn: true` sur un équipement en mouvement, à position favorite simulée ou à lames seules | refusé par l'appareil |
+| équipement à un bouton (porte de garage, portail 1 bouton) | refusé par l'appareil, qui n'y gère pas de position favorite |
 | groupe | refusé |
 
 `tilt_position` n'est pris en compte que sur un équipement qui a une inclinaison. La
@@ -381,16 +386,40 @@ visée :
 | groupe mêlant membres inversés et normaux | l'appareil leur enverrait la même valeur : créez un planning par équipement |
 | firmware sans gestion des plannings | « Ce firmware ne permet pas de gérer les plannings depuis Home Assistant. » |
 
+### `create_scene_schedule`
+
+Crée sur l'appareil un planning qui lance une scène. La cible est l'entité `scene` de la
+scène. Mêmes champs que `create_schedule`, sans `action`, `position` ni `tilt_position` :
+`days`, `time_ref`, `time`, `offset`, `name` (nom de la scène par défaut) et `enabled`.
+
+```yaml
+action: espsomfy_rts_enhanced.create_scene_schedule
+target:
+  entity_id: scene.cinema
+data:
+  days: [fri, sat]
+  time_ref: sunset
+  offset: 30
+response_variable: planning
+```
+
+Elle renvoie `schedule_id` de la même façon que `create_schedule`, et refuse les mêmes heures
+manquantes et noms trop longs.
+
 ### `delete_schedule`
 
 Supprime le planning sur l'appareil. Aucun paramètre : la cible est **l'interrupteur du
-planning**, pas l'équipement.
+planning**, pas l'équipement. Son identifiant reprend le nom de l'équipement, celui du planning
+et son heure :
 
 ```yaml
 action: espsomfy_rts_enhanced.delete_schedule
 target:
-  entity_id: switch.lever_salon
+  entity_id: switch.salon_lever_salon_lever_du_soleil
 ```
+
+Viser un autre interrupteur de l'intégration (**Capteur solaire**, **Contact sec**) est refusé :
+« … n'est pas un planning. »
 
 ---
 
@@ -484,3 +513,7 @@ L'intégration ne fournit pas de déclencheur d'appareil.
 
 Un membre est dit inversé quand c'est un store banne ou que sa position est inversée dans
 ses réglages.
+
+L'entité [Toute la maison](entites.md#toute-la-maison) accepte `open_shade`, `close_shade` et
+`stop_shade`, envoyés en une commande à l'appareil ; les autres actions de cette page ne s'y
+appliquent pas.
