@@ -259,7 +259,7 @@
     "installer_hw_rating_tier_low_desc": "Jeden rdzeń z niewielką rekompensatą lub bez niej: stos sieciowy dzieli rdzeń aplikacji sterownika, z najmniejszym zapasem w katalogu.",
     "installer_box_wifi_title": "Obudowa Wi-Fi",
     "installer_box_eth_title": "Obudowa Wi-Fi i Ethernet",
-    "installer_box_eth_boot_notice": "Dla tego modelu: przytrzymaj przycisk pod obudową przed kliknięciem „Zainstaluj”. Zwolnij go, gdy kasowanie się zakończy i rozpocznie się zapis firmware. Po zakończeniu instalacji odłącz i ponownie podłącz obudowę, aby wyszła z trybu wgrywania.",
+    "installer_box_eth_boot_notice": "Dla tego modelu: przytrzymaj przycisk pod obudową przed kliknięciem „Zainstaluj”. Zwolnij go, gdy kasowanie się zakończy i rozpocznie się zapis firmware. Po zakończeniu instalacji obudowa sama wychodzi z trybu wgrywania, uruchamiając się ponownie.",
     "installer_prerelease_notice": "To wersja przedpremierowa: opublikowana do wypróbowania, nie do codziennego użytku. Może zawierać błędy już poprawione gdzie indziej. Wybierz najnowszą wersję stabilną, chyba że celowo chcesz przetestować tę.",
     "installer_version_label": "Wersja do instalacji:",
     "installer_version_pick_hw": "Najpierw wybierz sprzęt",
@@ -317,7 +317,7 @@
     "installer_flash_keep_open": "Nie odłączaj sterownika i nie zamykaj tej karty.",
     "installer_done_label": "Gotowe",
     "installer_done_badge": "Instalacja zakończona",
-    "installer_done_body": "Sterownik uruchamia się ponownie. Jeśli nigdy nie był skonfigurowany, utworzy własny punkt dostępowy Wi-Fi „ESPSomfy RTS”: połącz się z nim, aby uruchomić sterownik.",
+    "installer_done_body": "Sterownik uruchamia się ponownie. Jeśli nigdy nie był skonfigurowany, utworzy własny punkt dostępowy Wi-Fi „ESPSomfyRTS”: połącz się z nim, aby uruchomić sterownik.",
     "installer_btn_serial": "Konsola szeregowa",
     "installer_btn_restart": "Zacznij od nowa",
 

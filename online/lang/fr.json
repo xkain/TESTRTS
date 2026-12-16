@@ -259,7 +259,7 @@
     "installer_hw_rating_tier_low_desc": "Cœur unique avec peu ou pas de compensation : la pile réseau partage le cœur applicatif de l'appareil, avec la marge la plus faible du catalogue.",
     "installer_box_wifi_title": "Boîtier Wi-fi",
     "installer_box_eth_title": "Boîtier Wi-fi & Ethernet",
-    "installer_box_eth_boot_notice": "Pour ce modèle : maintenez le bouton poussoir situé sous le boîtier enfoncé avant de cliquer sur « Installer ». Relâchez-le une fois l'effacement terminé et l'écriture du firmware commencée. Une fois l'installation terminée, débranchez puis rebranchez le boîtier pour qu'il quitte le mode flash.",
+    "installer_box_eth_boot_notice": "Pour ce modèle : maintenez le bouton poussoir situé sous le boîtier enfoncé avant de cliquer sur « Installer ». Relâchez-le une fois l'effacement terminé et l'écriture du firmware commencée. Une fois l'installation terminée, il quitte le mode flash en redémarrant de lui-même.",
     "installer_prerelease_notice": "Cette version est une pré-version : elle est publiée pour être essayée, pas pour un usage quotidien. Elle peut contenir des défauts déjà corrigés ailleurs. Préférez la dernière version stable, sauf si vous cherchez précisément à éprouver celle-ci.",
     "installer_version_label": "Version à installer :",
     "installer_version_pick_hw": "Choisissez d'abord votre matériel",
@@ -317,7 +317,7 @@
     "installer_flash_keep_open": "Ne débranchez pas l'appareil et laissez cet onglet ouvert.",
     "installer_done_label": "Terminé",
     "installer_done_badge": "Installation terminée",
-    "installer_done_body": "L'appareil redémarre. S'il n'a jamais été configuré, il crée son propre point d'accès Wi-Fi « ESPSomfy RTS » : connectez-vous-y pour le mettre en service.",
+    "installer_done_body": "L'appareil redémarre. S'il n'a jamais été configuré, il crée son propre point d'accès Wi-Fi « ESPSomfyRTS » : connectez-vous-y pour le mettre en service.",
     "installer_btn_serial": "Console série",
     "installer_btn_restart": "Recommencer",
 

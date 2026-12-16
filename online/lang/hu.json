@@ -259,7 +259,7 @@
     "installer_hw_rating_tier_low_desc": "Egymagos, alig vagy egyáltalán nem ellensúlyozva: a hálózati verem a vezérlő alkalmazásmagján osztozik, a katalógus legkisebb tartalékával.",
     "installer_box_wifi_title": "Wi-Fi doboz",
     "installer_box_eth_title": "Wi-Fi és Ethernet doboz",
-    "installer_box_eth_boot_notice": "Ennél a típusnál: tartsd lenyomva a doboz alján lévő nyomógombot, mielőtt a „Telepítés” gombra kattintasz. Engedd fel, amint a törlés befejeződött és a firmware írása elkezdődött. A telepítés végeztével húzd ki, majd dugd vissza a dobozt, hogy kilépjen a felírási módból.",
+    "installer_box_eth_boot_notice": "Ennél a típusnál: tartsd lenyomva a doboz alján lévő nyomógombot, mielőtt a „Telepítés” gombra kattintasz. Engedd fel, amint a törlés befejeződött és a firmware írása elkezdődött. A telepítés végeztével magától újraindul, és ezzel kilép a felírási módból.",
     "installer_prerelease_notice": "Ez egy előzetes kiadás: kipróbálásra jelent meg, nem mindennapi használatra. Tartalmazhat máshol már javított hibákat. Inkább a legújabb stabil verziót válaszd, hacsak nem éppen ezt szeretnéd tesztelni.",
     "installer_version_label": "Telepítendő verzió:",
     "installer_version_pick_hw": "Előbb válaszd ki a hardvert",
@@ -317,7 +317,7 @@
     "installer_flash_keep_open": "Ne húzd ki a vezérlőt, és hagyd nyitva ezt a lapot.",
     "installer_done_label": "Kész",
     "installer_done_badge": "A telepítés befejeződött",
-    "installer_done_body": "A vezérlő újraindul. Ha még sosem volt beállítva, létrehozza a saját „ESPSomfy RTS” Wi-Fi hozzáférési pontját: csatlakozz hozzá az üzembe helyezéshez.",
+    "installer_done_body": "A vezérlő újraindul. Ha még sosem volt beállítva, létrehozza a saját „ESPSomfyRTS” Wi-Fi hozzáférési pontját: csatlakozz hozzá az üzembe helyezéshez.",
     "installer_btn_serial": "Soros konzol",
     "installer_btn_restart": "Újrakezdés",
 

@@ -259,7 +259,7 @@
     "installer_hw_rating_tier_low_desc": "Un solo núcleo con poca o ninguna compensación: la pila de red comparte el núcleo de la aplicación del dispositivo, con el margen más ajustado del catálogo.",
     "installer_box_wifi_title": "Caja Wi-fi",
     "installer_box_eth_title": "Caja Wi-fi y Ethernet",
-    "installer_box_eth_boot_notice": "Para este modelo: mantenga pulsado el botón situado bajo la caja antes de hacer clic en «Instalar». Suéltelo una vez finalizado el borrado y comenzada la escritura del firmware. Una vez completada la instalación, desconecte y vuelva a conectar la caja para que salga del modo de flasheo.",
+    "installer_box_eth_boot_notice": "Para este modelo: mantenga pulsado el botón situado bajo la caja antes de hacer clic en «Instalar». Suéltelo una vez finalizado el borrado y comenzada la escritura del firmware. Una vez completada la instalación, sale del modo de flasheo reiniciándose por sí sola.",
     "installer_prerelease_notice": "Esta versión es preliminar: se publica para probarla, no para el uso diario. Puede contener fallos ya corregidos en otras versiones. Prefiera la última versión estable, salvo que quiera probar precisamente esta.",
     "installer_version_label": "Versión a instalar:",
     "installer_version_pick_hw": "Elija primero su hardware",
@@ -317,7 +317,7 @@
     "installer_flash_keep_open": "No desconecte el dispositivo y mantenga esta pestaña abierta.",
     "installer_done_label": "Terminado",
     "installer_done_badge": "Instalación terminada",
-    "installer_done_body": "El dispositivo se reinicia. Si nunca se configuró, crea su propio punto de acceso Wi-Fi «ESPSomfy RTS»: conéctese a él para ponerlo en marcha.",
+    "installer_done_body": "El dispositivo se reinicia. Si nunca se configuró, crea su propio punto de acceso Wi-Fi «ESPSomfyRTS»: conéctese a él para ponerlo en marcha.",
     "installer_btn_serial": "Consola serie",
     "installer_btn_restart": "Empezar de nuevo",
 

@@ -259,7 +259,7 @@
     "installer_hw_rating_tier_low_desc": "Um só núcleo com pouca ou nenhuma compensação: a pilha de rede partilha o núcleo da aplicação do controlador, com a margem mais estreita do catálogo.",
     "installer_box_wifi_title": "Caixa Wi-fi",
     "installer_box_eth_title": "Caixa Wi-fi e Ethernet",
-    "installer_box_eth_boot_notice": "Para este modelo: mantenha premido o botão de pressão situado por baixo da caixa antes de clicar em \"Instalar\". Solte-o quando o apagamento terminar e a escrita do firmware tiver começado. Concluída a instalação, desligue e volte a ligar a caixa para que saia do modo de gravação.",
+    "installer_box_eth_boot_notice": "Para este modelo: mantenha premido o botão de pressão situado por baixo da caixa antes de clicar em \"Instalar\". Solte-o quando o apagamento terminar e a escrita do firmware tiver começado. Concluída a instalação, sai do modo de gravação reiniciando-se sozinha.",
     "installer_prerelease_notice": "Esta é uma pré-versão: é publicada para ser experimentada, não para uso diário. Pode conter defeitos já corrigidos noutras versões. Prefira a versão estável mais recente, a menos que pretenda testar precisamente esta.",
     "installer_version_label": "Versão a instalar:",
     "installer_version_pick_hw": "Escolha primeiro o seu hardware",
@@ -317,7 +317,7 @@
     "installer_flash_keep_open": "Não desligue o controlador e mantenha este separador aberto.",
     "installer_done_label": "Concluído",
     "installer_done_badge": "Instalação concluída",
-    "installer_done_body": "O controlador está a reiniciar. Se nunca foi configurado, cria o seu próprio ponto de acesso Wi-Fi “ESPSomfy RTS”: ligue-se a ele para colocar o controlador em funcionamento.",
+    "installer_done_body": "O controlador está a reiniciar. Se nunca foi configurado, cria o seu próprio ponto de acesso Wi-Fi “ESPSomfyRTS”: ligue-se a ele para colocar o controlador em funcionamento.",
     "installer_btn_serial": "Consola série",
     "installer_btn_restart": "Recomeçar",
 

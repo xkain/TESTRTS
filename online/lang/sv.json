@@ -259,7 +259,7 @@
     "installer_hw_rating_tier_low_desc": "En kärna med liten eller ingen kompensation: nätverksstacken delar styrenhetens applikationskärna, med den minsta marginalen i katalogen.",
     "installer_box_wifi_title": "Wi-fi-låda",
     "installer_box_eth_title": "Wi-fi- och Ethernet-låda",
-    "installer_box_eth_boot_notice": "För den här modellen: håll tryckknappen under lådan intryckt innan du klickar på ”Installera”. Släpp den när raderingen är klar och skrivningen av firmwaren har börjat. När installationen är klar, koppla ur och anslut lådan igen så att den lämnar flashläget.",
+    "installer_box_eth_boot_notice": "För den här modellen: håll tryckknappen under lådan intryckt innan du klickar på ”Installera”. Släpp den när raderingen är klar och skrivningen av firmwaren har börjat. När installationen är klar lämnar den flashläget av sig själv genom att starta om.",
     "installer_prerelease_notice": "Det här är en förhandsversion: den publiceras för att provas, inte för dagligt bruk. Den kan innehålla fel som redan rättats på annat håll. Välj hellre den senaste stabila versionen, om du inte uttryckligen vill testa den här.",
     "installer_version_label": "Version att installera:",
     "installer_version_pick_hw": "Välj först din hårdvara",
@@ -317,7 +317,7 @@
     "installer_flash_keep_open": "Koppla inte ur styrenheten och låt den här fliken vara öppen.",
     "installer_done_label": "Klart",
     "installer_done_badge": "Installationen är klar",
-    "installer_done_body": "Styrenheten startar om. Om den aldrig har konfigurerats skapar den en egen Wi-Fi-åtkomstpunkt, ”ESPSomfy RTS”: anslut till den för att driftsätta styrenheten.",
+    "installer_done_body": "Styrenheten startar om. Om den aldrig har konfigurerats skapar den en egen Wi-Fi-åtkomstpunkt, ”ESPSomfyRTS”: anslut till den för att driftsätta styrenheten.",
     "installer_btn_serial": "Seriell konsol",
     "installer_btn_restart": "Börja om",
 

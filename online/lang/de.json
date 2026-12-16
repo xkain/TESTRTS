@@ -259,7 +259,7 @@
     "installer_hw_rating_tier_low_desc": "Ein einzelner Kern mit wenig oder keinem Ausgleich: Der Netzwerk-Stack teilt sich den Anwendungskern des Geräts, mit dem geringsten Spielraum im Katalog.",
     "installer_box_wifi_title": "Wi-fi-Gehäuse",
     "installer_box_eth_title": "Wi-fi- & Ethernet-Gehäuse",
-    "installer_box_eth_boot_notice": "Bei diesem Modell: Halten Sie den Taster unter dem Gehäuse gedrückt, bevor Sie auf „Installieren“ klicken. Lassen Sie ihn los, sobald das Löschen abgeschlossen ist und das Schreiben der Firmware begonnen hat. Nach Abschluss der Installation trennen und verbinden Sie das Gehäuse erneut, damit es den Flash-Modus verlässt.",
+    "installer_box_eth_boot_notice": "Bei diesem Modell: Halten Sie den Taster unter dem Gehäuse gedrückt, bevor Sie auf „Installieren“ klicken. Lassen Sie ihn los, sobald das Löschen abgeschlossen ist und das Schreiben der Firmware begonnen hat. Nach Abschluss der Installation verlässt es den Flash-Modus von selbst, indem es neu startet.",
     "installer_prerelease_notice": "Dies ist eine Vorabversion: Sie wird zum Ausprobieren veröffentlicht, nicht für den täglichen Gebrauch. Sie kann Fehler enthalten, die anderswo bereits behoben sind. Bevorzugen Sie die neueste stabile Version, sofern Sie nicht gezielt diese testen möchten.",
     "installer_version_label": "Zu installierende Version:",
     "installer_version_pick_hw": "Wählen Sie zuerst Ihre Hardware",
@@ -317,7 +317,7 @@
     "installer_flash_keep_open": "Trennen Sie das Gerät nicht und lassen Sie diesen Tab geöffnet.",
     "installer_done_label": "Fertig",
     "installer_done_badge": "Installation abgeschlossen",
-    "installer_done_body": "Das Gerät startet neu. Wurde es noch nie eingerichtet, erstellt es einen eigenen WLAN-Zugangspunkt „ESPSomfy RTS“: Verbinden Sie sich damit, um es in Betrieb zu nehmen.",
+    "installer_done_body": "Das Gerät startet neu. Wurde es noch nie eingerichtet, erstellt es einen eigenen WLAN-Zugangspunkt „ESPSomfyRTS“: Verbinden Sie sich damit, um es in Betrieb zu nehmen.",
     "installer_btn_serial": "Serielle Konsole",
     "installer_btn_restart": "Neu beginnen",
 

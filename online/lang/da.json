@@ -259,7 +259,7 @@
     "installer_hw_rating_tier_low_desc": "Enkeltkerne med lidt eller ingen kompensation: netværksstakken deler controllerens applikationskerne, med den mindste margin i kataloget.",
     "installer_box_wifi_title": "Wi-fi-boks",
     "installer_box_eth_title": "Wi-fi- og Ethernet-boks",
-    "installer_box_eth_boot_notice": "Til denne model: hold trykknappen under boksen inde, før du klikker på »Installér«. Slip den, når sletningen er færdig, og skrivningen af firmwaren er begyndt. Når installationen er færdig, skal du tage boksen ud og sætte den i igen, så den forlader flash-tilstanden.",
+    "installer_box_eth_boot_notice": "Til denne model: hold trykknappen under boksen inde, før du klikker på »Installér«. Slip den, når sletningen er færdig, og skrivningen af firmwaren er begyndt. Når installationen er færdig, forlader den selv flash-tilstanden ved at genstarte.",
     "installer_prerelease_notice": "Denne version er en forhåndsudgivelse: den er udgivet til afprøvning, ikke til daglig brug. Den kan indeholde fejl, der allerede er rettet andre steder. Vælg hellere den seneste stabile version, medmindre du netop vil afprøve denne.",
     "installer_version_label": "Version, der skal installeres:",
     "installer_version_pick_hw": "Vælg først din hardware",
@@ -317,7 +317,7 @@
     "installer_flash_keep_open": "Tag ikke controlleren ud, og lad denne fane være åben.",
     "installer_done_label": "Færdig",
     "installer_done_badge": "Installationen er færdig",
-    "installer_done_body": "Controlleren genstarter. Hvis den aldrig er blevet konfigureret, opretter den sit eget Wi-Fi-adgangspunkt »ESPSomfy RTS«: opret forbindelse til det for at tage den i brug.",
+    "installer_done_body": "Controlleren genstarter. Hvis den aldrig er blevet konfigureret, opretter den sit eget Wi-Fi-adgangspunkt »ESPSomfyRTS«: opret forbindelse til det for at tage den i brug.",
     "installer_btn_serial": "Seriel konsol",
     "installer_btn_restart": "Start forfra",
 

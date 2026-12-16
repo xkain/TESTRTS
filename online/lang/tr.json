@@ -259,7 +259,7 @@
     "installer_hw_rating_tier_low_desc": "Az ya da hiç dengelenmemiş tek çekirdek: ağ yığını denetleyicinin uygulama çekirdeğini paylaşır, katalogdaki en düşük payla.",
     "installer_box_wifi_title": "Wi-fi kutusu",
     "installer_box_eth_title": "Wi-fi ve Ethernet kutusu",
-    "installer_box_eth_boot_notice": "Bu model için: “Kur” düğmesine tıklamadan önce kutunun altındaki basmalı düğmeyi basılı tutun. Silme bitip ürün yazılımının yazılması başladığında bırakın. Kurulum bittiğinde, yükleme modundan çıkması için kutuyu çıkarıp yeniden takın.",
+    "installer_box_eth_boot_notice": "Bu model için: “Kur” düğmesine tıklamadan önce kutunun altındaki basmalı düğmeyi basılı tutun. Silme bitip ürün yazılımının yazılması başladığında bırakın. Kurulum bittiğinde, kendiliğinden yeniden başlayarak yükleme modundan çıkar.",
     "installer_prerelease_notice": "Bu sürüm bir ön sürümdür: günlük kullanım için değil, denenmek için yayımlanmıştır. Başka yerde zaten düzeltilmiş hatalar içerebilir. Özellikle bu sürümü sınamak istemiyorsanız son kararlı sürümü tercih edin.",
     "installer_version_label": "Kurulacak sürüm:",
     "installer_version_pick_hw": "Önce donanımınızı seçin",
@@ -317,7 +317,7 @@
     "installer_flash_keep_open": "Denetleyiciyi çıkarmayın ve bu sekmeyi açık tutun.",
     "installer_done_label": "Bitti",
     "installer_done_badge": "Kurulum tamamlandı",
-    "installer_done_body": "Denetleyici yeniden başlıyor. Daha önce hiç yapılandırılmadıysa kendi Wi-Fi erişim noktasını “ESPSomfy RTS” oluşturur: kurulumu yapmak için ona bağlanın.",
+    "installer_done_body": "Denetleyici yeniden başlıyor. Daha önce hiç yapılandırılmadıysa kendi Wi-Fi erişim noktasını “ESPSomfyRTS” oluşturur: kurulumu yapmak için ona bağlanın.",
     "installer_btn_serial": "Seri konsol",
     "installer_btn_restart": "Baştan başla",
 
