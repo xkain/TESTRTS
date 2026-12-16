@@ -213,9 +213,11 @@ Pour aller plus loin : [Habitation](habitation/index.md).
 Dès le premier équipement créé (ou la première pièce, ou le premier groupe), le **tableau de
 bord** remplace la page d'accueil. C'est là que
 vous piloterez au quotidien : chaque équipement a sa carte, avec son dessin, son état et ses
-commandes, et l'en-tête commande toute la maison d'un geste.
+commandes, et l'en-tête commande toute la maison d'un geste. Un clic sur la carte ouvre sa
+[fenêtre de commande](tableau-de-bord/fiche-de-commande.md) : le grand dessin, une glissière
+pour viser une position, et des favoris.
 
-![Tableau de bord avec le premier équipement](v3/img/premiers-pas-tableau-de-bord){ .on-glb }
+![Tableau de bord avec le premier équipement et sa fenêtre de commande](v3/img/premiers-pas-tableau-de-bord){ .on-glb }
 
 Pour aller plus loin : [Tableau de bord](tableau-de-bord/index.md).
 
