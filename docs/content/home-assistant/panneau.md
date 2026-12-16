@@ -103,6 +103,8 @@ groupe sont refusés. »*
 
 ## Scènes { #scenes }
 
+![Panneau ESPSomfy RTS, onglet Scènes](home-assistant/img/ha-panneau-scenes){ .on-glb }
+
 Les scènes sont classées par pièce. Chaque carte montre :
 
 * le nom et le nombre d'étapes (*Étapes : 3*) ; pendant une exécution, *Étape 2 sur 3…* ;
