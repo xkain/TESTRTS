@@ -11,7 +11,7 @@ d'écoute**, jamais celle d'émission.
 Pour plusieurs télécommandes à la fois, sans rien interpréter, préférez le
 [test des télécommandes](remote-test.md).
 
-## La colonne de gauche
+## La colonne de gauche { #left-column }
 
 La colonne de gauche (en haut sur téléphone) rappelle la **Fenêtre d'écoute actuelle**, par
 exemple *433.420 MHz ± 50 kHz* : la fréquence d'écoute, plus ou moins la moitié de la largeur de
@@ -23,7 +23,7 @@ bande, soit ici de 433,370 à 433,470 MHz. Suit une légende pour **Lire le sign
 | Orange | −60 à −90 dBm | Faible |
 | Gris | sous −90 dBm | Bruit |
 
-## Lancer le balayage
+## Lancer le balayage { #start }
 
 `Commencer` démarre le balayage de 433,00 à 434,00 MHz : *Balayage en cours*. Gardez le bouton de la
 télécommande enfoncé ; s'il s'arrête, relâchez et réappuyez. Ne collez pas la télécommande contre
@@ -45,7 +45,7 @@ Pendant le balayage :
 balayage tourne alors que cette fenêtre n'est pas ouverte, lancé depuis un autre navigateur par
 exemple, un message *Balayage en cours* propose de `Voir` la fenêtre ou d'`Arrêter`.
 
-## Appliquer le résultat
+## Appliquer le résultat { #apply }
 
 ![Balayage de la bande, fréquence retenue](v3/img/radio-balayage-resultat){ .on-glb }
 
@@ -57,7 +57,7 @@ exemple, un message *Balayage en cours* propose de `Voir` la fenêtre ou d'`Arr�
 La fréquence recopiée **n'est pas encore enregistrée** : `Enregistrer`, dans la barre en bas de la
 page Radio, l'applique.
 
-## Une seule télécommande à la fois
+## Une seule télécommande à la fois { #one-remote }
 
 Le balayage relève **une** fréquence. Si vos télécommandes n'émettent pas toutes sur la même,
 les balayer une à une puis choisir une valeur ne donne qu'un compromis. Le
