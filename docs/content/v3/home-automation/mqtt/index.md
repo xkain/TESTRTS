@@ -10,7 +10,7 @@ Pour ce que l'appareil publie et écoute une fois connecté, voir
 
 ![Page MQTT](v3/img/mqtt-page){ .on-glb }
 
-## Le bandeau
+## Le bandeau { #banner }
 
 L'interrupteur **Client MQTT** du bandeau met en marche ou coupe la connexion au courtier. Le
 résumé dessous suit la saisie avant l'enregistrement. Il est affiché directement sur ordinateur et
@@ -42,7 +42,7 @@ qui ne répond pas met quelques secondes à échouer.
 Client à `Non`, les réglages restent modifiables et s'enregistrent, mais rien n'est envoyé au
 courtier.
 
-## Ce que l'écran ne dit pas { #regles }
+## Ce que l'écran ne dit pas { #rules }
 
 | Réglage | À savoir |
 |---|---|
@@ -59,13 +59,13 @@ courtier.
     clair. Utilisez un courtier de votre réseau local, jamais exposé sur Internet, et un compte
     dédié. Voir [pourquoi](topics.md#activer-la-connexion).
 
-## Enregistrer
+## Enregistrer { #save }
 
 `Enregistrer` envoie tous les réglages ; l'appareil coupe alors la connexion au courtier et la
 rouvre avec les nouveaux. Le bandeau passe à `Connexion en cours…`, puis à `Connecté` ou à la
 raison de l'échec.
 
-## Bon à savoir : comment fonctionne MQTT
+## Bon à savoir : comment fonctionne MQTT { #how-mqtt-works }
 
 !!! info "Le principe en quelques mots"
 
@@ -92,7 +92,7 @@ raison de l'échec.
     Pour voir ce qui circule, un outil comme [MQTT Explorer](http://mqtt-explorer.com/) affiche
     l'arborescence du courtier en direct.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Topics publiés et commandes](topics.md)
 * [Déclencheurs](../triggers.md)
