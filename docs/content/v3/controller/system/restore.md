@@ -14,7 +14,7 @@ appareil que celui-ci remplace. La fenêtre s'ouvre depuis l'onglet **Sauvegarde
     interface. L'interface fait partie du firmware : réinstallez-le depuis le
     [firmware de secours](rescue-firmware.md#install).
 
-## Le fichier est lu avant l'envoi
+## Le fichier est lu avant l'envoi { #read-first }
 
 Choisir un fichier n'envoie rien : votre navigateur le lit d'abord, et la fenêtre montre ce
 qu'il contient. Pour une sauvegarde v3, une carte résume le fichier (nom, taille, date) avec
@@ -30,7 +30,7 @@ Une sauvegarde à l'**ancien format** (v2) n'est pas lue par le navigateur : la 
 `Ancien format` la signale, et les lignes n'affichent ni comptes ni résumé. C'est l'appareil qui
 la lit à l'envoi.
 
-## Ce qu'il faut restaurer
+## Ce qu'il faut restaurer { #what-to-restore }
 
 Une ligne `Oui` / `Non` par partie du fichier. Le compteur en haut à droite (`1 sur 7`) et le
 bouton `Restaurer (1)` disent combien de parties seront réinstallées.
@@ -88,13 +88,13 @@ Une ligne en orange signale ce qui sera perdu ou à revoir :
     toujours ceux de cet appareil qui restent. Le câblage Ethernet d'une autre carte est aussi
     ignoré : il ne vaut que pour elle.
 
-## Fichier accepté
+## Fichier accepté { #accepted-file }
 
 Un fichier `.backup` de 64 Ko au plus : au-delà, il est refusé comme invraisemblable pour une
 sauvegarde. Les sauvegardes v3 (NDJSON) et les anciennes sauvegardes v2, à partir de la v2.4.6,
 sont acceptées. Voir [Anatomie du fichier de sauvegarde](backup-anatomy.md).
 
-## Déroulement
+## Déroulement { #steps }
 
 `Restaurer` demande une confirmation, puis envoie le fichier. Une fois lancée, la restauration
 ne peut plus être interrompue : la fenêtre ne se ferme plus, gardez l'appareil sous tension.
