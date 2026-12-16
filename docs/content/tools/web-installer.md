@@ -4,7 +4,7 @@
 
 
 Écrit le firmware sur votre ESP32 **par le câble USB, depuis le navigateur**. Il remplace
-esptool, plateformIO et tout autre outil à installer : la page ouvre elle-même le port
+esptool, PlatformIO et tout autre outil à installer : la page ouvre elle-même le port
 série et pilote la puce.
 
 ## Pourquoi il existe
@@ -39,7 +39,7 @@ Dans tous les autres cas, la mise à jour par le réseau est plus simple et **ne
     | Ce qui est perdu | Conséquence |
     |---|---|
     | Identifiants Wi-Fi | l'appareil repart en point d'accès, à reconfigurer |
-    | Équipements déclarés | volets, stores, portes à redéclarer |
+    | Équipements déclarés | à redéclarer un par un |
     | Télécommandes appairées et codes tournants | **les moteurs ne répondront plus** tant que l'appairage n'est pas refait |
     | Programmations, groupes, réglages | à ressaisir |
 
@@ -70,7 +70,7 @@ Une fois connecté, un badge **Connecté** apparaît et quatre actions remplacen
 ### 2. Installer : choisir son matériel
 
 **Installer** ouvre la fenêtre « Quel matériel installez-vous ? », en deux onglets :
-**ESP32** pour les cartes génériques, **Boîtier officiel** pour mes boîtiers.
+**Cartes ESP32** pour les cartes génériques, **Boîtier officiel** pour mes boîtiers.
 
 
 
@@ -161,7 +161,7 @@ démarre en anglais. Dans les deux cas, les autres langues s'installent ensuite 
 **Téléverser** sert à installer un fichier que vous avez téléchargé vous-même : une
 version absente du sélecteur, ou une image que vous avez construite. Seules les
 **images complètes** conviennent : elles contiennent l'amorceur, la table de
-partitions, le firmware et l'interface, et s'écrivent donc correctement quoi qu'il y
+partitions, le firmware de secours (en v3), le firmware et l'interface, et s'écrivent donc correctement quoi qu'il y
 ait déjà sur la puce. L'archive `.zip` se donne telle quelle, inutile de l'extraire.
 
 La fenêtre a deux onglets, **Images v3.x** et **Images v2.x**. Ils ne filtrent rien :
@@ -210,7 +210,7 @@ Exemples : `SomfyController.onboard.esp32c3.bin.zip`,
 
 Ce modèle n'entre pas seul en mode écriture. **Maintenez le bouton poussoir sous le boîtier
 enfoncé** avant de cliquer sur Installer, relâchez-le une fois l'effacement terminé et
-l'écriture commencée. À la fin, il quitte ce mode en redemarrant de lui-meme.
+l'écriture commencée. À la fin, il quitte ce mode en redémarrant de lui-même.
 
 ### 5. L'installation pas à pas
 
@@ -226,16 +226,16 @@ Dès que vous cliquez sur **Installer**, une fenêtre suit chaque étape **laiss
 4. **Écriture du firmware.** Une barre de progression et un pourcentage suivent
    l'écriture. Si vous avez choisi une langue, son image est écrite juste après, dans la même
    installation. **Ne débranchez pas l'appareil et ne fermez pas l'onglet** avant la fin.
-5. **Installation terminée.** Votre apparail va redemarrer automatiquement de lui-même.
+5. **Installation terminée.** L'appareil redémarre de lui-même.
 
 <div class="rts-row" markdown>
 
 ![Connexion à l'appareil](tools/img/installateur-web-7){ .on-glb }
 ![Effacement de la mémoire flash](tools/img/installateur-web-8){ .on-glb }
-![Connexion à l'apparei](tools/img/installateur-web-9){ .on-glb }
+![Écriture du firmware](tools/img/installateur-web-9){ .on-glb }
 </div>
 
-![Effacement de la mémoireflash](tools/img/installateur-web-10){ .on-glb }
+![Installation terminée](tools/img/installateur-web-10){ .on-glb }
 
 !!! tip "Voir ce qui se passe"
 
@@ -259,7 +259,7 @@ sauvegarde.
 
 ## Les journaux série { #journaux }
 
-Le bouton à icône de terminal ouvre une console qui affiche, horodatée, **tout ce que
+Le bouton à icône de terminal, **Journaux**, ouvre une console qui affiche, horodatée, **tout ce que
 l'appareil écrit sur le port série** — le même flux qu'un moniteur série d'IDE.
 
 ![Installateur web 11](tools/img/installateur-web-11){ .on-glb }

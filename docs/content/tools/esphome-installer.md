@@ -21,8 +21,8 @@ ce que ferait une ligne de commande, sans ligne de commande.
 
 Deux raisons de l'utiliser : **rien à installer** sur votre ordinateur (ni Python, ni `esptool`,
 ni PlatformIO), et la même procédure sous Windows, macOS et Linux. L'image d'ESPSomfy-RTS est
-publiée en **un seul fichier** : le chargeur d'amorçage, la table de partition, le firmware et
-l'interface y sont déjà fusionnés à leurs adresses respectives, si bien que l'outil n'a rien à
+publiée en **un seul fichier** : le chargeur d'amorçage, la table de partition, le firmware de
+secours (en v3), le firmware et l'interface y sont déjà fusionnés à leurs adresses respectives, si bien que l'outil n'a rien à
 savoir du projet pour l'installer correctement.
 
 ## Ce qu'il vous faut

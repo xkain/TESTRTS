@@ -48,6 +48,12 @@ Rien d'autre : pas de compte, pas de logiciel à installer.
 
 ## La méthode simple : web.esphome.io
 
+!!! tip "La console de l'installateur web"
+
+    L'[installateur web d'ESPSomfy-RTS](web-installer.md#journaux) a sa propre console série,
+    avec les mêmes commandes. web.esphome.io reste utile si cet installateur ne détecte pas
+    votre carte.
+
 !!! important "Important"
 
     **Pourquoi une page d'ESPHome, qui est un autre firmware ?** Parce que sa console série

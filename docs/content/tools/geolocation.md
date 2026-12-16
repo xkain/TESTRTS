@@ -7,7 +7,7 @@ Trouve les **coordonnées GPS de votre domicile** et les transmet à l'appareil,
 ## Pourquoi il existe
 
 L'appareil sait déclencher une programmation « au lever du soleil » ou « au coucher du
-soleil » plutôt qu'à une heure fixe — un volet qui suit la saison sans qu'on y touche. Mais
+soleil » plutôt qu'à une heure fixe — un équipement qui suit la saison sans qu'on y touche. Mais
 ces deux instants ne se calculent pas à partir de l'heure : ils dépendent de **l'endroit où
 vous êtes**, et varient de plus d'une heure entre le nord et le sud d'un même pays.
 
@@ -18,8 +18,8 @@ domestique ne dit pas grand-chose. C'est cette page qui les lui fournit.
 **Vous n'en avez besoin qu'une fois**, sauf déménagement. Et vous n'en avez pas besoin du
 tout si vous ne programmez qu'à heure fixe.
 
-Une précision suffit largement : quelques centaines de mètres décalent le lever du soleil de
-moins d'une seconde. Le nom de votre commune fait parfaitement l'affaire, inutile de
+Une grande précision est inutile : la page arrondit d'ailleurs la position au centième de degré
+(environ 1 km), ce qui ne décale le lever du soleil que d'une seconde ou deux. Le nom de votre commune fait parfaitement l'affaire, inutile de
 chercher votre rue.
 
 ## Deux façons d'obtenir la position
@@ -39,7 +39,7 @@ largement assez dans tous les cas.
 Si vous refusez l'autorisation, ou si le navigateur ne sait pas répondre, la page vous le
 dit et il reste la saisie manuelle.
 
-### Recherche par ville
+### Saisir manuellement
 
 Tapez une **ville ou un code postal**, éventuellement en filtrant par pays, puis choisissez
 une suggestion dans la liste. La position n'est retenue qu'à ce choix.
@@ -52,7 +52,8 @@ automatique ne l'exige pas.
 
 ## Transmettre à l'appareil
 
-Une fois la position retenue, les coordonnées s'affichent et deux voies s'ouvrent.
+Une fois la position retenue, la tuile **Transmission à l'appareil** affiche les coordonnées et
+le badge *Position définie*. Deux voies s'offrent alors.
 
 ![geolocalisation 4](tools/img/geolocalisation-4){ .on-glb }
 
@@ -87,7 +88,7 @@ joignable depuis cet ordinateur, ou si vous préférez les coller à la main dan
 |---|---|
 | *Géolocalisation non supportée* | le navigateur n'a pas l'interface, ou la page n'est pas en HTTPS |
 | *Erreur GPS* | vous avez refusé l'autorisation, ou le système n'a pas su localiser la machine |
-| *Aucun résultat* | orthographe, ou filtre pays trop restrictif — réessayez sans le filtre |
+| *Aucun résultat* | orthographe, ou pays mal choisi : précisez le pays, ou essayez une autre orthographe |
 | *La recherche a échoué* | pas d'accès à Internet, ou OpenStreetMap indisponible |
 | *Choisissez d'abord une position* | vous avez tapé une ville sans choisir de suggestion dans la liste |
 | *Adresse d'appareil invalide* | le nom ou l'IP saisi n'est pas une adresse recevable |
