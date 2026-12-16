@@ -10,8 +10,9 @@ installation, codes tournants compris, se retrouve intacte.
 
 ## Pourquoi migrer
 
-La v3 apporte une interface repensée, simplifiée et avec bon nombres de fonctionnalités en plus comme les 
-**plannings** . Le fimware à aussi beaucoup évolué vous apportant un gain significatif de performance
+La v3 apporte une interface repensée, simplifiée et avec bon nombre de fonctionnalités en plus, comme
+les **plannings**. Le firmware a aussi beaucoup évolué, vous apportant un gain significatif de
+performance.
 
 ## Ce qu'il faut savoir avant
 
@@ -31,22 +32,20 @@ Il vous faut&nbsp;:
 
 ## 1. Sauvegarder (avant tout)
 
-Depuis l'interface de l'appareil, **Appareil › Système › Sauvegarde**, le bouton `Sauvegarder` produit
-un fichier `.backup`. Gardez-le précieusement&nbsp;: il contient vos équipements,
-groupes, pièces, plannings, répéteurs et réglages, **et les codes tournants**,
-sans lesquels vos moteurs cesseraient de répondre.
+Dans l'interface v2, page [Firmware](../v2/configuration/firmware.md#sauvegarde-et-restauration),
+le bouton `Sauvegarder` produit un fichier `.backup`. Gardez-le précieusement&nbsp;: il contient
+vos équipements, groupes, pièces, répéteurs et réglages, **et les codes tournants**, sans
+lesquels vos moteurs cesseraient de répondre.
 
-!!! tip "Un fichier de sauvegarde v2.5.x se restaure en v3"
+!!! tip "Une sauvegarde v2 se restaure en v3"
 
-    La sauvegarde d'un appareil en v2.5.x se relit sans conversion sur la v3.
+    La sauvegarde d'un appareil en v2, à partir de la v2.4.6, se relit sans conversion sur la v3.
 
-!!! danger "Notez vos mots de passe"
+!!! danger "Notez ce qui n'est jamais sauvegardé"
 
-    Les **mots de passe** (Wi-Fi, MQTT) ne sont **jamais inclus** dans une
+    Le **nom et le mot de passe du Wi-Fi**, l'**identifiant et le mot de passe MQTT**, et le
+    **code PIN ou le mot de passe** de l'interface ne sont **jamais inclus** dans une
     sauvegarde. Notez-les avant de flasher&nbsp;: il faudra les ressaisir.
-
-Si vous utilisez la sécurité de l'appareil (PIN), gardez aussi ses
-identifiants sous la main.
 
 ## 2. Flasher la v3
 
@@ -67,15 +66,18 @@ premier démarrage (voir [Assistant de connexion](appareil/reseau/assistant-de-c
 
 ## 3. Restaurer la sauvegarde
 
-Une fois l'appareil de nouveau joignable, ouvrez **Appareil › Système › Sauvegarde**,
-cliquez sur `Restaurer une sauvegarde` et envoyez votre fichier `.backup` (moins de 32&nbsp;Ko).
-Le détail des cases à cocher est sur la page
+Le plus simple est de restaurer dès l'assistant de premier démarrage&nbsp;: son lien
+`Restaurer une sauvegarde` ouvre la restauration réglée pour tout reprendre sauf le réseau, que
+l'assistant vient de régler. Plus tard, la même fenêtre s'ouvre depuis la page **Système**,
+onglet **Sauvegarde**, bouton `Restaurer une sauvegarde`. Le détail des lignes est sur la page
 [Restaurer le système](appareil/systeme/restaurer.md).
 
-- Cochez ce que vous voulez retrouver&nbsp;: équipements, réseau, MQTT, radio…
-- L'appareil **redémarre** une seconde après la fin du transfert.
-- **Ressaisissez ensuite** les mots de passe Wi-Fi et MQTT s'ils ont été
-  restaurés sans eux.
+- Une sauvegarde v2 est marquée `Ancien format`&nbsp;: la fenêtre n'en montre pas le contenu,
+  c'est l'appareil qui la lit.
+- Mettez à `Oui` ce que vous voulez retrouver&nbsp;: équipements, MQTT, radio…
+- L'appareil **redémarre** une fois les parties choisies appliquées.
+- **Ressaisissez ensuite** l'identifiant et le mot de passe MQTT, et réactivez la sécurité de
+  l'interface si vous l'utilisiez.
 
 !!! note "Sauvegarde antérieure à la v2.5.0"
 
