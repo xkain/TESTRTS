@@ -100,6 +100,24 @@ Pour aller plus loin : [Restaurer le système](restaurer.md) et
 | **Mémoire Vive (RAM)** | La mémoire libre, avec le plus bas observé depuis le démarrage et le plus grand bloc d'un seul tenant. Ce dernier compte plus que le total pour la stabilité : une mémoire morcelée peut refuser une grosse demande même avec beaucoup de libre. |
 | **Mémoire Flash** | La part occupée du système de fichiers (packs de langue, sauvegarde interne), puis la taille et la vitesse de la puce flash. |
 | **Espace des firmwares** | La part occupée de la partition qui reçoit le firmware, c'est-à-dire la marge qui reste pour les versions à venir. En dessous, la même mesure pour le **firmware de secours**. S'il est marqué *Absent ou invalide*, le bouton `Réinstaller` le remet en place depuis les versions publiées : sans lui, ni les mises à jour ni les trois coupures d'alimentation ne fonctionnent. |
+| **Redémarrage préventif** | Redémarre l'appareil de lui-même pour lui rendre toute sa mémoire : **Déclenchement** `Jamais`, `À heure fixe` ou `Mémoire basse`. Voir [ci-dessous](#redemarrage-preventif). |
+
+### Redémarrage préventif { #redemarrage-preventif }
+
+Un choix s'enregistre dès qu'on le touche. Le redémarrage attend un moment calme : aucun
+équipement en mouvement, aucune commande radio en attente, aucune écriture de fichier ni
+installation en cours.
+
+| Déclenchement | Ce que l'écran ne dit pas |
+|---|---|
+| `À heure fixe` | L'**Heure** est celle de l'appareil, dans le fuseau choisi dans les [Préférences](../preferences/index.md). Sans heure connue (serveur de temps injoignable), rien ne se déclenche. La **Fréquence** se compte depuis le dernier démarrage, pas au calendrier : avec `Tous les 3 jours` et 03:30, un appareil redémarré un lundi soir le sera le jeudi à 03:30. Si aucun moment calme ne se présente dans l'heure qui suit, ce créneau est sauté. |
+| `Mémoire basse` | Le seuil va de 12 à 40 Ko (16 par défaut). Après un redémarrage préventif pour mémoire basse, l'appareil attend 6 heures avant de surveiller à nouveau : il ne redémarre pas en boucle si la mémoire reste basse. |
+
+**Prochain** (heure fixe seulement) est calculé par le navigateur, dans son propre fuseau : il
+peut se tromper d'heure si le navigateur n'est pas dans le même fuseau que l'appareil. **Dernier préventif** donne la
+date, la cause et, pour la mémoire basse, le plus grand bloc au moment du redémarrage ; il est
+oublié à la prochaine coupure d'alimentation. Un redémarrage préventif s'affiche aussi comme
+raison du dernier redémarrage.
 
 ### Profil matériel
 
@@ -121,13 +139,14 @@ Pour aller plus loin : [Restaurer le système](restaurer.md) et
 | Coupure d'alimentation | démarrage normal après une mise sous tension |
 | Bouton de réinitialisation | le bouton RESET de la carte a été pressé |
 | Redémarrage demandé (interface ou mise à jour) | redémarrage volontaire |
+| Redémarrage préventif (heure fixe) ou (mémoire basse) | le [redémarrage préventif](#redemarrage-preventif) s'est déclenché |
 | Erreur interne | le firmware a rencontré une exception et a redémarré pour s'en protéger |
 | Redémarrage de sécurité, seul ou suivi de *(interruptions)* ou *(tâche bloquée)* | le chien de garde (watchdog) est intervenu : une partie du code est restée bloquée trop longtemps |
 | Sortie de veille | réveil après une mise en veille profonde |
 | Tension d'alimentation insuffisante | l'alimentation était trop faible ou instable |
 | Cause inconnue | la puce n'a pas enregistré de raison |
 
-Les deux premières sont normales. Pour les autres, l'onglet [Dépannage](#troubleshoot) montre le
+Les quatre premières sont normales. Pour les autres, l'onglet [Dépannage](#troubleshoot) montre le
 journal du firmware et, après une erreur interne, la trace du dernier plantage.
 
 ## Dépannage { #troubleshoot }
