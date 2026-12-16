@@ -141,8 +141,8 @@ Elle se ferme sur **Reconfiguration réussie** et l'intégration se recharge.
 
 Le bouton `Configurer` de l'appareil ouvre la fenêtre **ESPSomfy-RTS**, qui rappelle que *« Les
 équipements, groupes, scènes, plannings et sauvegardes se modifient dans le panneau ESPSomfy RTS.
-Il s'ouvre par la roue crantée de l'appareil dans Appareils et services, ou par la barre latérale
-si vous y avez ajouté son entrée. »* Elle ne porte qu'un réglage :
+Il s'ouvre par le bouton en haut de la page de l'intégration, à côté de « Ajouter un hub », ou par
+la barre latérale si vous y avez ajouté son entrée. »* Elle ne porte qu'un réglage :
 
 | Réglage | Effet |
 | :--- | :--- |

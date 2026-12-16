@@ -8,8 +8,10 @@ plannings, les sauvegardes et la mise à jour du micrologiciel.
 
 ## L'ouvrir { #ouvrir }
 
-* Depuis **Paramètres** › **Appareils et services** › **ESPSomfy-RTS Enhanced** : la roue crantée
-    de l'appareil ouvre le panneau.
+* Depuis **Paramètres** › **Appareils et services** › **ESPSomfy-RTS Enhanced** : le bouton en haut
+    de la page, à côté de `Ajouter un hub`, ouvre le panneau. Home Assistant 2026.12 l'affiche en
+    anglais : `ESPSomfy-RTS Enhanced settings`. La roue crantée de l'appareil ouvre, elle, la
+    fenêtre [Options](installation.md#options).
 * Depuis la barre latérale, entrée **ESPSomfy RTS**, si vous l'y avez mise : elle n'y est pas au
     départ. L'interrupteur **Entrée dans la barre latérale** de l'onglet [Appareil](#appareil)
     l'ajoute ou la retire, pour tous les utilisateurs.
