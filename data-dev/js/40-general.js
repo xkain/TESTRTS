@@ -171,6 +171,7 @@ class General {
     discardChanges(scope) {
         if (!scope || scope.contains(get('divSystemOptions'))) this.revertGeneral();
         else this.revertClientPreviews(scope);
+        if (!scope || scope.contains(get('fwAutoRebootTile'))) firmware.revertAutoReboot();
     }
     onHostnameSaved(host) {
         this._lastSettings = Object.assign(this._lastSettings || {}, { hostname: host });

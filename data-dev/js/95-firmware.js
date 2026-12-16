@@ -14,7 +14,10 @@ class Firmware {
         setInterval(() => this.pollLog(), 2000);
         // Every setting here is applied at once (setOption): it must not mark the page dirty for
         // watchDirty on the #divSystemSettings ancestor.
-        page.addEventListener('change', (e) => e.stopPropagation());
+        ['input', 'change'].forEach(evt => page.addEventListener(evt, (e) => e.stopPropagation()));
+        const ar = get('fwAutoRebootTile');
+        ['input', 'change'].forEach(evt => ar.addEventListener(evt, () => this.updateAutoRebootDirty()));
+        this._arBar = new SaveBar(page, { onSave: () => this.saveAutoReboot(), onRevert: () => this.revertAutoReboot() });
     }
     // Sends only this field (the route reads the keys present), never the General form, which may
     // hold unsaved input.
@@ -38,42 +41,64 @@ class Firmware {
         const tile = get('fwAutoRebootTile');
         if (!tile || !s || typeof s.arMode !== 'number') return;
         this._ar = { arMode: s.arMode, arHour: s.arHour, arMinute: s.arMinute, arDays: s.arDays, arHeapKb: s.arHeapKb };
-        const radio = tile.querySelector(`input[name="fwArMode"][value="${s.arMode}"]`);
+        this.revertAutoReboot();
+    }
+    revertAutoReboot() {
+        const tile = get('fwAutoRebootTile'), ar = this._ar;
+        if (!tile || !ar) return;
+        const radio = tile.querySelector(`input[name="fwArMode"][value="${ar.arMode}"]`);
         if (radio) radio.checked = true;
-        get('fwArHour').value = `${String(s.arHour).padStart(2, '0')}:${String(s.arMinute).padStart(2, '0')}`;
-        get('fwArDays').value = String(s.arDays);
-        get('fwArHeap').value = s.arHeapKb;
+        get('fwArHour').value = `${String(ar.arHour).padStart(2, '0')}:${String(ar.arMinute).padStart(2, '0')}`;
+        get('fwArDays').value = String(ar.arDays);
+        get('fwArHeap').value = ar.arHeapKb;
         this._renderAutoRebootState();
+        this.updateAutoRebootDirty();
     }
     renderArLast(last) {
         this._arLast = last && last.cause ? last : null;
         this._renderAutoRebootState();
     }
-    saveAutoReboot(what) {
-        const tile = get('fwAutoRebootTile');
-        if (!tile || !this._ar) return;
-        const patch = {};
-        if (what === 'mode') patch.arMode = parseInt(tile.querySelector('input[name="fwArMode"]:checked').value, 10);
-        else if (what === 'time') {
-            const [h, m] = (get('fwArHour').value || '').split(':').map(n => parseInt(n, 10));
-            if (isNaN(h) || isNaN(m)) return this.renderAutoReboot(this._ar);
-            patch.arHour = h;
-            patch.arMinute = m;
-        }
-        else if (what === 'days') patch.arDays = parseInt(get('fwArDays').value, 10);
-        else if (what === 'heap') {
-            const el = get('fwArHeap');
-            el.value = patch.arHeapKb = Math.min(40, Math.max(12, Math.round(parseFloat(el.value)) || 16));
-        }
-        const prev = { ...this._ar };
-        putJSONSync('/setgeneral', patch, (err) => {
-            if (err) {
-                this.renderAutoReboot(prev);
-                return ui.serviceError(err);
-            }
-            Object.assign(this._ar, patch);
-            if (general._lastSettings) Object.assign(general._lastSettings, patch);
-            this._renderAutoRebootState();
+    _autoRebootForm() {
+        const tile = get('fwAutoRebootTile'), ar = this._ar;
+        const radio = tile.querySelector('input[name="fwArMode"]:checked');
+        const [h, m] = (get('fwArHour').value || '').split(':').map(n => parseInt(n, 10));
+        const heap = Math.round(parseFloat(get('fwArHeap').value));
+        return {
+            arMode: radio ? parseInt(radio.value, 10) : ar.arMode,
+            arHour: isNaN(h) ? ar.arHour : h,
+            arMinute: isNaN(m) ? ar.arMinute : m,
+            arDays: parseInt(get('fwArDays').value, 10) || ar.arDays,
+            arHeapKb: isNaN(heap) ? ar.arHeapKb : Math.min(40, Math.max(12, heap))
+        };
+    }
+    updateAutoRebootDirty() {
+        const tile = get('fwAutoRebootTile'), ar = this._ar;
+        if (!tile || !ar || !this._arBar) return;
+        const f = this._autoRebootForm();
+        tile.querySelector('.fw-ar-time').hidden = f.arMode !== 1;
+        tile.querySelector('.fw-ar-heap').hidden = f.arMode !== 2;
+        this._checkAutoRebootClash(f);
+        tile.querySelectorAll('.is-dirty').forEach(el => el.classList.remove('is-dirty'));
+        const diffs = [], mark = (el, d) => { el.classList.add('is-dirty'); diffs.push(d); };
+        const modeText = (v) => tile.querySelector(`input[name="fwArMode"][value="${v}"]`)?.nextElementSibling.textContent || v;
+        const hhmm = (h, m) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        const dayText = (v) => Array.from(get('fwArDays').options).find(o => o.value === String(v))?.text || v;
+        if (f.arMode !== ar.arMode) mark(tile.querySelector('input[name="fwArMode"]:checked'), { label: tr('FW_AUTOREBOOT_MODE'), from: modeText(ar.arMode), to: modeText(f.arMode) });
+        if (f.arMode === 1 && (f.arHour !== ar.arHour || f.arMinute !== ar.arMinute)) mark(get('fwArHour'), { label: tr('FW_AUTOREBOOT_AT'), from: hhmm(ar.arHour, ar.arMinute), to: hhmm(f.arHour, f.arMinute) });
+        if (f.arMode === 1 && f.arDays !== ar.arDays) mark(get('fwArDays'), { label: tr('FW_AUTOREBOOT_EVERY'), from: dayText(ar.arDays), to: dayText(f.arDays) });
+        if (f.arMode === 2 && f.arHeapKb !== ar.arHeapKb) mark(get('fwArHeap'), { label: tr('FW_AUTOREBOOT_BELOW'), from: `${ar.arHeapKb} ${tr('UNIT_KO')}`, to: `${f.arHeapKb} ${tr('UNIT_KO')}` });
+        _recomputeIsDirty();
+        if (!isDirty) document.body.classList.remove('dirty-alerted');
+        this._arBar.update(diffs);
+    }
+    saveAutoReboot() {
+        if (!this._ar) return;
+        const f = this._autoRebootForm();
+        putJSONSync('/setgeneral', f, (err) => {
+            if (err) return ui.serviceError(err);
+            this._ar = f;
+            if (general._lastSettings) Object.assign(general._lastSettings, f);
+            this.revertAutoReboot();
             ui.toast(tr('MSG_SAVE_SUCCESS'));
         });
     }
@@ -82,8 +107,6 @@ class Firmware {
         if (!tile || !ar) return;
         const q = (s) => tile.querySelector(s);
         tile.dataset.mode = ar.arMode;
-        q('.fw-ar-time').hidden = ar.arMode !== 1;
-        q('.fw-ar-heap').hidden = ar.arMode !== 2;
         const lang = document.documentElement.lang || undefined;
         const fmt = (d) => d.toLocaleString(lang, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
         let next = '';
@@ -107,13 +130,12 @@ class Firmware {
         q('.fw-ar-next-row').hidden = !next;
         q('.fw-ar-last-row').hidden = !last;
         q('.fw-ar-facts').hidden = !next && !last;
-        this._checkAutoRebootClash();
     }
-    _checkAutoRebootClash() {
-        const p = get('fwAutoRebootTile')?.querySelector('.fw-ar-clash'), ar = this._ar;
+    _checkAutoRebootClash(f) {
+        const p = get('fwAutoRebootTile')?.querySelector('.fw-ar-clash');
         if (!p) return;
-        if (!ar || ar.arMode !== 1) { p.hidden = true; return; }
-        const t = ar.arHour * 60 + ar.arMinute;
+        if (f.arMode !== 1) { p.hidden = true; return; }
+        const t = f.arHour * 60 + f.arMinute;
         const check = (list) => {
             p.hidden = !(list || []).some(sc => {
                 if (sc.enabled === false || (sc.timeRef && sc.timeRef !== 'clock')) return false;
@@ -122,7 +144,8 @@ class Firmware {
             });
         };
         if (Array.isArray(somfy.schedules)) return check(somfy.schedules);
-        getJSONSync('/schedules', (err, list) => { if (!err) check(list); });
+        if (this._arSchedules) return check(this._arSchedules);
+        getJSONSync('/schedules', (err, list) => { if (!err) { this._arSchedules = list; check(list); } });
     }
     checkNow() {
         this._catalog = null;
