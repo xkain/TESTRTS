@@ -66,13 +66,22 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
+      # Full history on a release: check_doc_sync reads the French text each translation was made from.
       - name: Check out code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ github.event_name == 'release' && 0 || 1 }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      # A release ships no image while an English doc page lags behind its French source; the
+      # dev pre-release and beta pre-releases are not held back.
+      - name: English documentation up to date
+        if: github.event_name == 'release' && !github.event.release.prerelease
+        run: python3 docs/tools/check_doc_sync.py --strict
 
       - name: Install PlatformIO
         run: pip install platformio
