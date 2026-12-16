@@ -1,5 +1,5 @@
 ---
-fr_source: 53026dabf238
+fr_source: 69156ff548b9
 ---
 
 # Editing a device
@@ -217,8 +217,8 @@ retraction and extension depending on the type) and, for a slatted blind, **Slat
 **Slats closing**, in seconds, from 0.5 to 180. *Measured by the wizard; correct them here if the
 displayed position drifts at the end of travel.*
 
-If the device has a saved [slat packing](calibration.md#le-tassement-des-lames) or
-[variable speed](calibration.md#vitesse-variable), their fields follow: **Slat packing up** and
+If the device has a saved [slat packing](calibration.md#slat-packing) or
+[variable speed](calibration.md#variable-speed), their fields follow: **Slat packing up** and
 **Slat packing down**, **Halfway up** and **Halfway down**, in seconds. A field emptied or set to
 0 removes the setting, and the pair disappears the next time the page opens. It is also hidden
 during a type change not saved yet, which resets these times to zero. Without slat packing or

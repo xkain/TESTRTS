@@ -12,7 +12,7 @@ elles.
 
     *Placez-vous de façon à bien voir l'équipement du début à la fin.*
 
-## Temps de course { #temps-de-course }
+## Temps de course { #travel-time }
 
 L'étape mesure la montée et la descente, ou l'ouverture et la fermeture, le repli et le
 déploiement, selon le type. Deux cases en tête affichent les deux temps au fur et à mesure.
@@ -52,7 +52,7 @@ Rouverte depuis la fiche, l'étape montre les temps enregistrés, avec `Modifier
 tassement et la mi-course une fois mesurés, se corrigent aussi directement dans la tuile
 [Temps de course](edit.md#travel-time) de la fiche.
 
-### Le tassement des lames { #le-tassement-des-lames }
+### Le tassement des lames { #slat-packing }
 
 Pour un équipement de type **Volet**, après la mesure, l'assistant demande : **Les lames se
 tassent-elles en fin de fermeture ?**
@@ -80,7 +80,7 @@ mesurer.
 * `Valider les temps` enregistre. La ligne de la fiche affiche alors *tassement 1,3 s* à côté
   du temps concerné.
 
-### La vitesse variable { #vitesse-variable }
+### La vitesse variable { #variable-speed }
 
 Un tablier qui s'enroule sur un axe n'avance pas à vitesse constante : le moteur tourne à vitesse
 fixe, mais **plus le rouleau est gros, plus l'équipement va vite**. Il descend donc vite au départ
@@ -118,7 +118,7 @@ butée. La ligne de la fiche affiche alors *vitesse variable*.
     *Le passage à mi-course doit tomber pendant le mouvement : après le détassement des lames et
     avant l'arrivée en butée.*
 
-## Orientation des lames { #orientation-des-lames }
+## Orientation des lames { #slat-tilt }
 
 Pour un **store vénitien** qui oriente ses lames, l'étape **Orientation des lames** mesure le temps
 qu'elles mettent à pivoter complètement, dans chaque sens : **Ouverture des lames** et
@@ -137,7 +137,7 @@ commence à se déplacer**. `Je connais déjà les temps` permet de les saisir.
 
 Un store à **orientation seule** n'a pas de course : seule cette mesure est faite.
 
-## Ordre lames / course { #ordre-lames-course }
+## Ordre lames / course { #slats-travel-order }
 
 Sur un store à **moteur unique (intégré)**, l'assistant doit savoir **ce qui bouge en premier** :
 *Certains moteurs à tilt intégré inclinent les lames avant de déplacer l'équipement, d'autres font
@@ -153,7 +153,7 @@ La ligne affiche ensuite **lames d'abord** ou **course d'abord**, pour chaque se
 la fiche, l'étape montre deux interrupteurs, **Inclinaison avant l'ouverture** et **Inclinaison
 avant la fermeture**, avec `Retester` et `Enregistrer`.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Créer un équipement](create.md)
 * [Modifier un équipement](edit.md)

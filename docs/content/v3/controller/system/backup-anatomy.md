@@ -50,8 +50,8 @@ faite sur une v2.x.x se restaure telle quelle. Sa description est conservée plu
 ```
 
 Dans cet exemple, l'équipement 1 est un volet roulant avec un
-[tassement des lames](../../home/devices/calibration.md#le-tassement-des-lames) de 0,4 s à la
-montée et 0,25 s à la descente, et une [vitesse variable](../../home/devices/calibration.md#vitesse-variable)
+[tassement des lames](../../home/devices/calibration.md#slat-packing) de 0,4 s à la
+montée et 0,25 s à la descente, et une [vitesse variable](../../home/devices/calibration.md#variable-speed)
 réglée (`upMidTime`, `downMidTime`). Il est lié à une télécommande, nommée « Télécommande salon »,
 et membre du groupe 1, que le planning 1 ferme chaque soir à 21 h 30.
 
@@ -441,7 +441,7 @@ voir la note plus bas.
 | Étapes de mise en service | 3 | Masque de bits, voir la table ci-dessous. Absent d'un enregistrement de 352 octets | 27+ |
 | Télécommande liée 8 à 15 | 10 chacune | Adresse de la télécommande. Absentes d'un enregistrement de 352 ou 356 octets | 27+ |
 | Modèle de télécommande virtuelle | 33 | Texte, vide si aucun modèle choisi. Absent d'un enregistrement de moins de 477 octets | 27+ |
-| Mi-course (montée) | 10 | En ms depuis le départ du moteur en butée basse, 0 = vitesse constante — voir [la vitesse variable](../../home/devices/calibration.md#vitesse-variable). Seulement dans `/shades.cfg` (499 octets) | 27+ |
+| Mi-course (montée) | 10 | En ms depuis le départ du moteur en butée basse, 0 = vitesse constante — voir [la vitesse variable](../../home/devices/calibration.md#variable-speed). Seulement dans `/shades.cfg` (499 octets) | 27+ |
 | Mi-course (descente) | 10 | En ms depuis le départ du moteur en butée haute, 0 = vitesse constante | 27+ |
 | Favoris | 24 | 12 valeurs hexadécimales de 2 chiffres : 6 positions puis 6 inclinaisons favorites, `FF` = emplacement vide. Seulement dans `/shades.cfg` (524 octets) | 27+ |
 

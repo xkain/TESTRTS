@@ -1,5 +1,5 @@
 ---
-fr_source: 32dcf9c2cc91
+fr_source: abeb560b0848
 ---
 
 # Creating a device
@@ -148,8 +148,8 @@ wizard goes through the steps its type needs:
 | **Pairing** (of the motor, or of the **receiver** for a switch) | except for a relay (`IO-Relay`, `IO_Remote`), which has no radio | [Pairing](pairing.md) |
 | **Direction** (**Slat direction** for a tilt-only blind, **Command test** for a one-button type or a switch) | always | [Direction](pairing.md#direction) |
 | **Travel time** | a device that has travel | [Travel time](calibration.md) |
-| **Slat tilt** | a blind that tilts its slats | [Slat tilt](calibration.md#orientation-des-lames) |
-| **Slats / travel order** | a blind with a single motor | [Slats / travel order](calibration.md#ordre-lames-course) |
+| **Slat tilt** | a blind that tilts its slats | [Slat tilt](calibration.md#slat-tilt) |
+| **Slats / travel order** | a blind with a single motor | [Slats / travel order](calibration.md#slats-travel-order) |
 | **Options** | always | [Options and favorite position](options.md) |
 
 In the column, each step shows its description (*The motor learns the device*, *For an accurate
