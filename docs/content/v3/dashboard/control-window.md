@@ -12,7 +12,7 @@ clic à côté. Elle se lit en trois onglets pour un équipement : **Commandes**
 Les équipements sans position favorite (porte de garage et portail à un bouton, interrupteurs)
 n'ont pas l'onglet **my**.
 
-## Commandes { #commandes }
+## Commandes { #controls }
 
 | Élément | Ce qu'il montre ou permet |
 |---|---|
@@ -26,7 +26,7 @@ au-delà de la moitié pour ouvrir ou fermer.
 
 ![Fenêtre de commande sur téléphone](v3/img/fiche-commande-telephone){ .on-glb }
 
-### Modifier les favoris { #favoris }
+### Modifier les favoris { #favorites }
 
 Le crayon au bout d'une rangée passe les favoris en édition : **+** en ajoute un (six au plus), **×**
 en supprime un, `Terminé` sort de l'édition. Un appui long sur un favori passe aussi la rangée en
@@ -76,7 +76,7 @@ Le bloc **Informations** :
 Le bloc **Plannings** liste les programmations de l'équipement (ou *Aucune programmation pour
 l’instant*) ; `+ Ajouter` en crée une : voir [Plannings](../home/schedules/index.md).
 
-## Un groupe { #groupe }
+## Un groupe { #group }
 
 ![Fenêtre de commande d'un groupe](v3/img/fiche-commande-groupe){ .on-glb }
 
@@ -103,7 +103,7 @@ ou par un appui long sur sa pastille. Elle a deux onglets :
     **Demander confirmation**, **Afficher sur le tableau de bord**), dont chaque ligne ouvre
     l'éditeur de la scène, puis les **Plannings** qui la lancent.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Tableau de bord](index.md)
 * [Télécommande virtuelle](virtual-remote.md)

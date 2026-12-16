@@ -1,5 +1,5 @@
 ---
-fr_source: 908dcc75340f
+fr_source: aa7e3f3c258f
 ---
 
 # Dashboard
@@ -152,7 +152,7 @@ show what the sensor detects.
 
 A group card shows the **name**, the **summary** of its members (*5/5 open*), the drawings of its
 first four members (then *+1*, *+8*… if there are more) and three keys: up, **my**, down. Tapping
-the card opens the group's [control window](control-window.md#groupe), with the list of its
+the card opens the group's [control window](control-window.md#group), with the list of its
 members. A group with a sun sensor has its sun button too.
 
 With **compact cards** (see [Customize](customize.md#affichage)), the card fits on one line: the

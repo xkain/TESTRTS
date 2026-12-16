@@ -150,7 +150,7 @@ coupe le mode soleil. Une carte compacte n'en garde qu'un voyant, sans action. L
 
 Une carte de groupe montre le **nom**, le **résumé** de ses membres (*5/5 ouvert(s)*), les dessins
 de ses quatre premiers membres (puis *+1*, *+8*… s'il y en a d'autres) et trois touches : monter,
-**my**, descendre. Toucher la carte ouvre la [fenêtre de commande](control-window.md#groupe) du
+**my**, descendre. Toucher la carte ouvre la [fenêtre de commande](control-window.md#group) du
 groupe, avec la liste de ses membres. Un groupe à capteur soleil a lui aussi son bouton soleil.
 
 Avec les **cartes compactes** (voir [Personnaliser](customize.md#affichage)), la carte tient sur
