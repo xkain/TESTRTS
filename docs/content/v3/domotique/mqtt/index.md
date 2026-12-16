@@ -16,8 +16,28 @@ L'interrupteur **Client MQTT** du bandeau met en marche ou coupe la connexion au
 résumé dessous suit la saisie avant l'enregistrement. Il est affiché directement sur ordinateur et
 derrière **Détails** sur tablette. Sur téléphone, le bandeau ne garde qu'une ligne : le menu ⋮
 ouvre ce résumé dans un panneau.
-L'icône passe au vert dès que l'interrupteur est sur `Oui`, même avant l'enregistrement. Elle ne
-dit pas que la connexion au courtier est établie.
+
+La ligne sous le titre dit où en est la liaison avec le courtier, et l'icône en prend la couleur :
+
+| Ligne sous le titre | Icône | Ce que cela veut dire |
+|---|---|---|
+| `Désactivé` | grise | client à `Non` |
+| `Activé` | verte | client passé à `Oui`, pas encore enregistré : rien n'est tenté avant `Enregistrer` |
+| `Connecté` | verte | liaison établie avec le courtier |
+| `Connexion en cours…` | orange | tentative en cours, juste après un enregistrement ou un démarrage |
+| `Déconnecté · …` | orange | la dernière tentative a échoué ; la raison suit le point |
+
+| Raison affichée | Cause la plus fréquente |
+|---|---|
+| courtier injoignable, ou qui attend une connexion chiffrée | adresse ou port faux, courtier éteint, nom qui ne se résout pas, ou port d'un courtier TLS (souvent `8883`) : l'appareil ne parle que le MQTT non chiffré |
+| le courtier ne répond pas | la connexion s'ouvre, mais le courtier ne répond pas à temps |
+| identifiants refusés | nom d'utilisateur ou mot de passe faux |
+| accès refusé par le courtier | compte reconnu, mais que le courtier n'autorise pas |
+| nouvel essai toutes les 10 secondes | liaison perdue en marche, ou refus d'une autre nature |
+
+L'appareil retente seul toutes les 10 secondes. La page relit l'état à chaque ouverture, puis
+toutes les 3 secondes pendant 30 secondes tant que la liaison n'est pas établie : une adresse
+qui ne répond pas met quelques secondes à échouer.
 
 Client à `Non`, les réglages restent modifiables et s'enregistrent, mais rien n'est envoyé au
 courtier.
@@ -42,7 +62,8 @@ courtier.
 ## Enregistrer
 
 `Enregistrer` envoie tous les réglages ; l'appareil coupe alors la connexion au courtier et la
-rouvre avec les nouveaux.
+rouvre avec les nouveaux. Le bandeau passe à `Connexion en cours…`, puis à `Connecté` ou à la
+raison de l'échec.
 
 ## Bon à savoir : comment fonctionne MQTT
 
