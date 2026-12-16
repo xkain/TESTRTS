@@ -50,7 +50,7 @@ Sous la liste :
 
 | Bouton | Effet |
 |---|---|
-| `Ajouter des équipements` | ouvre le panneau du même nom : voir [Ajouter des équipements](create.md#ajouter) |
+| `Ajouter des équipements` | ouvre le panneau du même nom : voir [Ajouter des équipements](create.md#add) |
 | `Reprendre leurs positions actuelles` | recopie dans chaque ligne la position et l'inclinaison actuelles de l'équipement ; une consigne `My` repasse en position. Grisé tant que la liste est vide |
 
 Les lignes sont envoyées dans l'ordre de la liste. Pour changer cet ordre, retirez une ligne puis

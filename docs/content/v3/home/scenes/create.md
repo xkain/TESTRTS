@@ -26,7 +26,7 @@ Les tuiles **Nom et pièce** et **Comportement** sont celles de l'onglet
 savoir**, celles de l'onglet [Équipements](edit.md#devices). Une scène neuve est affichée au
 tableau de bord, sans confirmation.
 
-## Ajouter des équipements { #ajouter }
+## Ajouter des équipements { #add }
 
 ![Panneau Ajouter des équipements](v3/img/scenes-ajouter){ .on-glb }
 
@@ -46,7 +46,7 @@ Il liste tous les équipements, rangés par pièce, **Sans pièce** en dernier ;
 Chaque ligne de la liste se règle ensuite : voir [La liste des équipements](edit.md#devices).
 Les lignes sont envoyées dans l'ordre de la liste.
 
-## Enregistrer { #enregistrer }
+## Enregistrer { #save }
 
 Dès qu'un réglage change, la barre d'enregistrement apparaît, avec `Annuler` et `Enregistrer`.
 Le nom doit compter de 1 à 20 caractères, sinon : *Vous devez fournir un nom pour l'équipement
@@ -56,7 +56,7 @@ compris entre 1 et 20 caractères.*
 onglets : voir [Modifier une scène](edit.md). Quitter la page avec des modifications en
 attente demande confirmation ; rien n'est alors créé.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Scènes](index.md)
 * [Modifier une scène](edit.md)
