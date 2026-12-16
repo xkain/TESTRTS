@@ -15,7 +15,7 @@ Les exemples visent un appareil à l'adresse `192.168.1.42`. Remplacez-la par ce
 | **8081** | le sous-ensemble décrit sur cette page, prévu pour un système domotique. Les routes de cette page existent aussi sur le port 80, sauf `/discovery`, propre au 8081 |
 | **8080** | le canal WebSocket : l'appareil y annonce chaque mouvement en temps réel, sans attendre qu'on l'interroge |
 
-## Sécurité { #securite }
+## Sécurité { #security }
 
 Sans sécurité, les routes répondent à tout appareil du réseau local. Quand la
 [sécurité](../controller/security.md) est activée, chaque requête protégée porte un en-tête
@@ -29,7 +29,7 @@ Sans sécurité, les routes répondent à tout appareil du réseau local. Quand 
 | **Adresses radio masquées** | sans le niveau configuration, `remoteAddress` et `lastRollingCode` valent `0` et `linkedRemotes` est vide. Sur `/discovery`, c'est toujours le cas |
 | **Autre site** | une requête envoyée par une page web d'un autre site est refusée (`403`), même sans sécurité |
 
-## Essayer depuis le navigateur { #essayer }
+## Essayer depuis le navigateur { #try }
 
 Sans sécurité, une commande se teste en tapant l'adresse dans le navigateur :
 
@@ -45,7 +45,7 @@ L'identifiant d'un équipement, d'un groupe ou d'une scène se lit dans `/shades
 `/scenes`. Avec la sécurité activée, il faut un outil qui envoie l'en-tête `apikey`, comme
 `curl` ou Postman.
 
-## Lire l'état { #lire }
+## Lire l'état { #read }
 
 ### GET /discovery { #discovery }
 
@@ -253,14 +253,14 @@ Chaque étape donne l'équipement et sa consigne : `mode` vaut `position`, `my` 
 ```
 </details>
 
-### Autres lectures { #autres-lectures }
+### Autres lectures { #other-reads }
 
 | Route | Contenu |
 |---|---|
 | `GET /rooms`, `GET /room?roomId=1` | les pièces, ou une pièce |
 | `GET /schedules`, `GET /schedule?scheduleId=1` | les horaires des plannings, ou un horaire |
 
-## Commander { #commander }
+## Commander { #commands }
 
 Les commandes radio passent par la **file d'émission** de l'appareil, qui les envoie l'une après
 l'autre avec le délai réglé dans [Radio](../controller/radio/index.md). Si la file est pleine, la
@@ -377,7 +377,7 @@ curl -H "apikey: <la clé reçue>" "http://192.168.1.42:8081/shadeCommand?shadeI
     repart de zéro après 15 minutes sans essai. Une réponse `503` signale que l'appareil manque
     de mémoire pour calculer la clé : réessayez.
 
-## Autres routes du port 8081 { #autres-routes }
+## Autres routes du port 8081 { #other-routes }
 
 Elles demandent le niveau **configuration**.
 
@@ -387,7 +387,7 @@ Elles demandent le niveau **configuration**.
 | `GET /backup` | renvoie une sauvegarde de la configuration, au même format que le bouton `Sauvegarder` |
 | `POST /reboot` | redémarre l'appareil |
 
-## Pages liées
+## Pages liées { #related }
 
 * [Domotique](index.md)
 * [MQTT](mqtt/index.md) et [Topics publiés et commandes](mqtt/topics.md)
