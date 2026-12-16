@@ -73,7 +73,7 @@ L'enregistrement est refusé si une broche :
 * sert deux fois au même équipement : **Monter**, **Descendre** et **My** doivent être
   distinctes.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Modifier un équipement](../home/devices/edit.md#communication)
 * [Créer un équipement](../home/devices/create.md)
