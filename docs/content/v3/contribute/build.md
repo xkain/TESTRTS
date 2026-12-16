@@ -4,7 +4,7 @@ L'[installateur web](../../tools/web-installer.md) écrit un firmware déjà com
 voie normale. Cette page s'adresse à ceux qui veulent le construire eux-mêmes, pour essayer une
 modification, suivre la branche `main` ou préparer une *pull request*.
 
-## Ce qu'il vous faut { #prerequis }
+## Ce qu'il vous faut { #requirements }
 
 | Outil | Rôle |
 |---|---|
@@ -24,7 +24,7 @@ cd ESPSomfy-RTS
 pip install platformio esptool zopfli
 ```
 
-## Choisir l'environnement { #environnements }
+## Choisir l'environnement { #environments }
 
 Un environnement PlatformIO correspond à une carte. Le firmware de secours, lui, se compile par
 famille de puce : c'est la colonne **Secours**.
@@ -48,7 +48,7 @@ les autres se téléchargent depuis l'interface.
     Il sert à faire tourner l'interface depuis un autre ordinateur pendant le développement, et
     ajoute des traces. Ne diffusez jamais un firmware compilé avec.
 
-## Compiler { #compiler }
+## Compiler { #compile }
 
 Deux programmes, avec l'environnement de la carte (ici un ESP32 générique) :
 
@@ -72,7 +72,7 @@ Avant de compiler, des scripts vérifient les fichiers de langue, la table de pa
 format de la configuration. Quand l'un d'eux arrête la compilation, son message et la marche à
 suivre sont dans [tools/README.md](https://github.com/xkain/ESPSomfy-RTS/blob/main/tools/README.md#when-the-build-stops).
 
-## Première installation { #premiere-installation }
+## Première installation { #first-install }
 
 Une carte neuve, ou qui portait un autre firmware, reçoit une **image complète** : chargeur,
 table de partitions, firmware de secours et firmware, réunis dans un seul fichier. C'est ce que
@@ -83,7 +83,7 @@ fait l'installateur web.
     Comme avec l'installateur web, la mémoire de la carte est entièrement effacée : réglages,
     équipements et appairages compris. Sur un appareil déjà en service,
     [sauvegardez](../controller/system/index.md) d'abord, ou passez par la
-    [mise à jour](#mise-a-jour).
+    [mise à jour](#update).
 
 **1. Préparer la sélection du démarrage.** Le script écrit `otadata.bin` et affiche les trois
 adresses dont la suite a besoin :
@@ -130,7 +130,7 @@ dans les chemins. La carte redémarre ensuite comme après l'installateur web : 
     Si la carte ne passe pas en mode d'écriture, maintenez son bouton **BOOT** enfoncé au début
     de l'écriture.
 
-## Mettre à jour une carte déjà installée { #mise-a-jour }
+## Mettre à jour une carte déjà installée { #update }
 
 Sur un appareil qui tourne déjà en v3, seul le firmware change : il n'y a ni câble ni effacement.
 Dans **Système**, tuile **Installation manuelle**, **Installer depuis un fichier**, puis déposez
@@ -141,7 +141,7 @@ Par le câble, le bouton **Upload** de PlatformIO (ou `pio run -e esp32 -t uploa
 firmware à sa place, sans toucher au firmware de secours. Il ne convient donc qu'à une carte qui
 a déjà reçu une première installation complète.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Installateur web](../../tools/web-installer.md)
 * [Firmware de secours](../controller/system/rescue-firmware.md)
