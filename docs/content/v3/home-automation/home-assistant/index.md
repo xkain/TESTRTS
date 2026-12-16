@@ -7,7 +7,7 @@ Assistant. L'intégration a sa propre documentation, dans l'onglet
 
 ![Page Home Assistant de l'interface](v3/img/ha-page-appareil){ .on-glb }
 
-## Le bandeau
+## Le bandeau { #banner }
 
 Le bandeau est à gauche sur ordinateur, en haut de la page sur tablette et téléphone. Il nomme
 l'intégration, **Intégration ESPSomfy-RTS Enhanced**, et rappelle qu'elle est optionnelle :
@@ -21,7 +21,7 @@ plus récent. Sur une version plus ancienne, passez par HACS.* Le lien HACS mèn
 Quand vous êtes connecté au point d'accès de l'appareil, la tuile d'installation et le bouton du
 Marketplace sont masqués : il faut d'abord relier l'appareil à votre réseau.
 
-## Découverte MQTT { #decouverte-mqtt }
+## Découverte MQTT { #mqtt-discovery }
 
 Si votre installation passe déjà par un courtier MQTT, Home Assistant peut trouver vos
 équipements sans l'intégration, par la **découverte MQTT** : l'appareil publie une fiche par
