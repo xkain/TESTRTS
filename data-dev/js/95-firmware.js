@@ -110,6 +110,7 @@ class Firmware {
         const lang = document.documentElement.lang || undefined;
         const fmt = (d) => d.toLocaleString(lang, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
         let next = '';
+        clearTimeout(this._arNextTimer);
         if (ar.arMode === 1) {
             const now = Date.now();
             const earliest = now + (ar.arDays * 86400 - 82800 - deviceUptimeSeconds) * 1000;
@@ -117,6 +118,7 @@ class Firmware {
             d.setHours(ar.arHour, ar.arMinute, 0, 0);
             while (d.getTime() < Math.max(now, earliest)) d.setDate(d.getDate() + 1);
             next = fmt(d);
+            this._arNextTimer = setTimeout(() => this._renderAutoRebootState(), d.getTime() - now + 60000);
         }
         let last = '';
         if (this._arLast) {
