@@ -41,9 +41,9 @@ faite sur une v2.x.x se restaure telle quelle. Sa description est conservée plu
 
 ```json
 {"rec":"meta","fmt":1,"fw":"v3.0.0","serverId":"A1B2C3","chip":"ESP32-D0WD-V3","profile":"GENERIC","created":"2026-11-17T21:14:45.492+0000"}
-{"rec":"settings","hostname":"ESPSomfyRTS","ntpServer":"pool.ntp.org","posixZone":"CET-1CEST,M3.5.0,M10.5.0/3","accentColor":"#2563eb","ssdpBroadcast":true,"checkForUpdate":true,"language":"fr","headerMobileDisplay":0,"reverseDashboardColumns":false,"defaultMobileTab":"groups","showRadioActivity":false,"themeMode":0,"showMovementIndicator":true,"ledPin":2,"ledActiveLow":false,"ledAddressable":false,"ledColorOrder":0,"ledColorActivity":"#ffffff","ledRfBlink":true,"dashCompact":0,"dashOrder":0,"geoLat":48.85,"geoLon":2.35}
+{"rec":"settings","hostname":"ESPSomfyRTS","ntpServer":"pool.ntp.org","posixZone":"CET-1CEST,M3.5.0,M10.5.0/3","accentColor":"#2563eb","catColors":"","ssdpBroadcast":true,"checkForUpdate":true,"language":"fr","headerMobileDisplay":0,"showRadioActivity":false,"themeMode":0,"showMovementIndicator":true,"ledPin":2,"ledActiveLow":false,"ledAddressable":false,"ledColorOrder":0,"ledColorActivity":"#ffffff","ledRfBlink":true,"dashCompact":0,"dashOrder":0,"sidebarMode":0,"dashLayout":4,"dashHideS":0,"dashHideG":0,"homeName":"Ma maison","geoLat":48.85,"geoLon":2.35,"arMode":0,"arHour":3,"arMinute":30,"arDays":7,"arHeapKb":20}
 {"rec":"room","roomId":1,"name":"Salon","sortOrder":0}
-{"rec":"shade","shadeId":1,"paired":true,"shadeType":4,"remoteAddress":100101,"name":"Volet Salon","tiltType":0,"proto":0,"bitLength":56,"upTime":30000,"downTime":26300,"tiltTimeUp":7000,"tiltTimeDown":7000,"stepSize":100,"flags":0,"myPos":-1,"myTiltPos":-1,"currentPos":0,"currentTiltPos":0,"flipCommands":false,"flipPosition":false,"repeats":1,"sortOrder":0,"gpioUp":0,"gpioDown":0,"gpioMy":0,"gpioFlags":0,"roomId":1,"ledFeedback":true,"tiltFirstOnOpen":true,"tiltFirstOnClose":true,"slackUp":400,"slackDown":250,"upMidTime":17200,"downMidTime":11000,"outputMode":0,"pulseTime":200,"stateVocab":0,"setupSteps":7,"lastRollingCode":247,"linkedRemotes":[200301]}
+{"rec":"shade","shadeId":1,"paired":true,"shadeType":4,"remoteAddress":100101,"name":"Baie salon","tiltType":0,"proto":0,"bitLength":56,"upTime":30000,"downTime":26300,"tiltTimeUp":7000,"tiltTimeDown":7000,"stepSize":100,"flags":0,"myPos":-1,"myTiltPos":-1,"currentPos":0,"currentTiltPos":0,"flipCommands":false,"flipPosition":false,"repeats":1,"sortOrder":0,"gpioUp":0,"gpioDown":0,"gpioMy":0,"gpioFlags":0,"roomId":1,"ledFeedback":true,"tiltFirstOnOpen":true,"tiltFirstOnClose":true,"slackUp":400,"slackDown":250,"upMidTime":17200,"downMidTime":11000,"outputMode":0,"pulseTime":200,"stateVocab":0,"setupSteps":7,"lastRollingCode":247,"linkedRemotes":[200301],"favPos":[25,50,75],"favTilt":[]}
 {"rec":"group","groupId":1,"groupType":0,"remoteAddress":100201,"name":"Rez-de-chaussée","proto":0,"bitLength":56,"repeats":1,"sortOrder":0,"flipCommands":false,"roomId":0,"ledFeedback":false,"lastRollingCode":18,"linkedShades":[1]}
 {"rec":"remoteName","address":200301,"name":"Télécommande salon"}
 {"rec":"schedule","scheduleId":1,"name":"Fermeture soir","dayMask":127,"hour":21,"minute":30,"targetType":0,"targetId":1,"targetPos":100,"targetTilt":-1,"enabled":true,"retries":1,"positionMode":0,"timeRef":0,"sunOffset":0}
@@ -92,18 +92,18 @@ fichier ? ».
 
 | `rec` | Clés |
 | --- | --- |
-| `settings` | `hostname`, `ntpServer`, `posixZone`, `accentColor`, `ssdpBroadcast`, `checkForUpdate`, `language`, `headerMobileDisplay`, `reverseDashboardColumns`, `defaultMobileTab`, `showRadioActivity`, `themeMode`, `showMovementIndicator`, `ledPin`, `ledActiveLow`, `ledAddressable`, `ledColorOrder`, `ledColorActivity`, `ledRfBlink`, `dashCompact`, `dashOrder` (bit 0 = ordre alphabétique, bit 1 = équipements à la suite, sans titre de pièce), `geoLat`, `geoLon` |
+| `settings` | `hostname`, `ntpServer`, `posixZone`, `accentColor`, `catColors` (couleurs des catégories), `ssdpBroadcast`, `checkForUpdate`, `language`, `headerMobileDisplay`, `showRadioActivity`, `themeMode`, `showMovementIndicator`, `ledPin`, `ledActiveLow`, `ledAddressable`, `ledColorOrder`, `ledColorActivity`, `ledRfBlink`, `dashCompact`, `dashOrder` (bit 0 = ordre alphabétique, bit 1 = équipements à la suite, sans titre de pièce), `sidebarMode`, `dashLayout`, `dashHideS`, `dashHideG` (scènes et groupes masqués du tableau de bord), `homeName`, `geoLat`, `geoLon`, `arMode`, `arHour`, `arMinute`, `arDays`, `arHeapKb` ([redémarrage préventif](index.md#redemarrage-preventif)) |
 | `net` | `connType`, `dhcp`, `ip`, `gateway`, `subnet`, `dns1`, `dns2`, `ethBoardType`, `ethPhyType`, `ethCLKMode`, `ethPhyAddress`, `ethPWRPin`, `ethMDCPin`, `ethMDIOPin` |
 | `mqtt` | `enabled`, `hostname`, `port`, `pubDisco`, `rootTopic`, `discoTopic`, `clientId` |
-| `radio` | `enabled`, `proto`, `type`, `radioBoardType`, `SCKPin`, `CSNPin`, `MOSIPin`, `MISOPin`, `TXPin`, `RXPin`, `frequency`, `rxFrequency`, `rxBandwidth`, `txPower` |
+| `radio` | `enabled`, `proto`, `type`, `radioBoardType`, `SCKPin`, `CSNPin`, `MOSIPin`, `MISOPin`, `TXPin`, `RXPin`, `frequency`, `rxFrequency`, `rxBandwidth`, `txPower`, `txGap` (délai entre deux équipements, en ms) |
 | `room` | `roomId`, `name`, `sortOrder` |
-| `shade` | `shadeId`, `paired`, `shadeType`, `remoteAddress`, `name`, `tiltType`, `proto`, `bitLength`, `upTime`, `downTime`, `tiltTimeUp`, `tiltTimeDown`, `stepSize`, `flags`, `myPos`, `myTiltPos`, `currentPos`, `currentTiltPos`, `flipCommands`, `flipPosition`, `repeats`, `sortOrder`, `gpioUp`, `gpioDown`, `gpioMy`, `gpioFlags`, `roomId`, `ledFeedback`, `tiltFirstOnOpen`, `tiltFirstOnClose`, `slackUp`, `slackDown`, `upMidTime`, `downMidTime`, `outputMode`, `pulseTime`, `stateVocab`, `setupSteps`, `lastRollingCode`, `remoteModel` (seulement si une télécommande virtuelle est choisie), `linkedRemotes` (tableau d'adresses, 15 au plus) |
+| `shade` | `shadeId`, `paired`, `shadeType`, `remoteAddress`, `name`, `tiltType`, `proto`, `bitLength`, `upTime`, `downTime`, `tiltTimeUp`, `tiltTimeDown`, `stepSize`, `flags`, `myPos`, `myTiltPos`, `currentPos`, `currentTiltPos`, `flipCommands`, `flipPosition`, `repeats`, `sortOrder`, `gpioUp`, `gpioDown`, `gpioMy`, `gpioFlags`, `roomId`, `ledFeedback`, `tiltFirstOnOpen`, `tiltFirstOnClose`, `slackUp`, `slackDown`, `upMidTime`, `downMidTime`, `outputMode`, `pulseTime`, `stateVocab`, `setupSteps`, `lastRollingCode`, `remoteModel` (seulement si une télécommande virtuelle est choisie), `linkedRemotes` (tableau d'adresses, 15 au plus), `favPos` et `favTilt` (positions et inclinaisons favorites, 6 au plus) |
 | `group` | `groupId`, `groupType`, `remoteAddress`, `name`, `proto`, `bitLength`, `repeats`, `sortOrder`, `flipCommands`, `roomId`, `ledFeedback`, `lastRollingCode`, `remoteModel` (même règle), `linkedShades` (tableau d'identifiants d'équipements) |
 | `remoteName` | `address`, `name` : une ligne par télécommande liée qui porte un nom |
 | `repeater` | `address`, `name` (seulement si le répéteur est nommé) |
 | `listener` | `address`, `name` |
 | `schedule` | `scheduleId`, `name`, `dayMask`, `hour`, `minute`, `targetType` (0 = équipement, 1 = groupe, 2 = scène), `targetId`, `targetPos`, `targetTilt` (-1 = aucune), `enabled`, `retries`, `positionMode` (0 = position, 1 = My, 2 = inclinaison seule), `timeRef` (0 = heure fixe, 1 = lever, 2 = coucher du soleil), `sunOffset` (minutes) |
-| `scene` | `id`, `name`, `roomId` (0 = Toute la maison), `dash` (bouton au tableau de bord), `confirm` (confirmation au tableau de bord), `steps` : tableau d'objets `shadeId`, `mode` (`position`, `my` ou `tiltonly`), `pos` (0 à 100), `tilt` (-1 = aucune, sinon 0 à 100) |
+| `scene` | `id`, `name`, `roomId` (0 = Toute la maison), `dash` (bouton au tableau de bord), `confirm` (confirmation au tableau de bord), `sortOrder`, `steps` : tableau d'objets `shadeId`, `mode` (`position`, `my` ou `tiltonly`), `pos` (0 à 100), `tilt` (-1 = aucune, sinon 0 à 100) |
 
 Le sens de chaque valeur d'un équipement ou d'un groupe (types, protocoles, masques de bits) est
 le même que dans l'ancien format : voir
@@ -122,14 +122,17 @@ le même que dans l'ancien format : voir
   ligne de plus de 2 048 caractères.
 * **Un `rec` inconnu est ignoré.** Une sauvegarde faite par une version plus récente se relit donc
   sans erreur.
-* **Une clé absente laisse la valeur en place.** Retirer une clé d'une ligne ne remet pas le
-  réglage à zéro ; pour le changer, il faut écrire la nouvelle valeur.
+* **Une clé absente n'a pas le même effet partout.** Dans `settings`, `net`, `mqtt` et `radio`,
+  elle laisse la valeur actuelle de l'appareil. Les pièces, équipements, groupes, plannings et
+  scènes, eux, sont effacés avant d'être relus : une clé absente y prend sa valeur par défaut.
 * **Le fichier fait foi pour les listes.** Si la case correspondante est cochée, les répéteurs,
   les télécommandes écoutées, les noms de télécommandes, les plannings et les scènes de l'appareil
   sont d'abord vidés, puis remplis avec les lignes du fichier : aucune ligne `schedule` veut dire
   « aucun planning », aucune ligne `scene` « aucune scène ».
 * **La configuration Ethernet** (`eth…`) n'est restaurée que si `serverId` est celui de
   l'appareil : des broches propres à une autre carte rendraient le réseau muet.
+* **D'une autre puce**, d'après `chip` dans `meta`, les broches radio et le modèle de carte radio
+  ne sont pas repris : seuls les fréquences, la puissance et les autres réglages radio le sont.
 * **Un code tournant ne recule jamais.** L'appareil garde le plus grand des deux : celui du
   fichier ou celui qu'il a en mémoire. Restaurer une vieille sauvegarde ne désynchronise donc pas
   les moteurs.
@@ -142,6 +145,7 @@ le même que dans l'ancien format : voir
 * Le nom et la clé du réseau **Wi-Fi** ;
 * l'identifiant et le mot de passe du **courtier MQTT** ;
 * le **code PIN** ou le mot de passe de l'interface ;
+* les **packs de langue** téléchargés ;
 * les réglages de fonctionnement passagers (journaux de débogage, état de l'assistant de
   premier démarrage…).
 
