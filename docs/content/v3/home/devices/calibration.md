@@ -5,7 +5,7 @@ complète**. On la **chronomètre ensemble** : vous lancez, vous cliquez quand l
 en butée.
 
 Ces mesures sont des étapes de la [mise en service](create.md). Elles se refont une par
-une depuis l'onglet [Réglages](edit.md#mise-en-service) de la fiche, dans une fenêtre à
+une depuis l'onglet [Réglages](edit.md#setup) de la fiche, dans une fenêtre à
 elles.
 
 !!! tip "Placez-vous bien"
@@ -50,7 +50,7 @@ enrouleur, Store banne). Sur `Oui`, leurs champs apparaissent ; ils sont décrit
 Rouverte depuis la fiche, l'étape montre les temps enregistrés, avec `Modifier les temps`, `Mesurer
 à nouveau` et, si le type s'y prête, `Réglage fin : vitesse variable`. Les mêmes temps, et le
 tassement et la mi-course une fois mesurés, se corrigent aussi directement dans la tuile
-[Temps de course](edit.md#temps-de-course) de la fiche.
+[Temps de course](edit.md#travel-time) de la fiche.
 
 ### Le tassement des lames { #le-tassement-des-lames }
 

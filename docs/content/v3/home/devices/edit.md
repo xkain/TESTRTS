@@ -8,7 +8,7 @@ refait une étape de sa mise en service. Elle se lit en un bandeau et quatre ong
 
 ![Fiche d'un équipement, onglet Général](v3/img/equipements-fiche){ .on-glb }
 
-## Le bandeau
+## Le bandeau { #banner }
 
 Le bandeau est à gauche sur ordinateur, en haut de la page sur tablette et téléphone (sous
 1000 px).
@@ -36,7 +36,7 @@ Rappuyer rend aux deux boutons la course.
 Le titre et les pastilles suivent les champs de l'onglet **Général** pendant la saisie, avant même
 l'enregistrement. Sur tablette et téléphone, la description et les pastilles sont masquées.
 
-## Enregistrer { #enregistrer }
+## Enregistrer { #save }
 
 Les champs des onglets **Général** et **Réglages** ne s'appliquent pas tout de suite. Dès qu'un champ
 change, il est marqué et une barre d'enregistrement apparaît : *2 modification(s) non
@@ -105,7 +105,7 @@ grisée quand les 15 places sont prises. Suit une tuile par télécommande. Une 
 aussi dès la création, quand l'assistant l'a entendue : voir
 [Créer un équipement](create.md#remote).
 
-### Lier une télécommande { #lier }
+### Lier une télécommande { #link }
 
 ![Fenêtre Lier Télécommande](v3/img/equipements-tache-lier){ .on-glb }
 
@@ -134,7 +134,7 @@ fiche.
     doit être liée à **chacun** de ces équipements dans l'interface. Sinon, seuls ceux qui
     l'écoutent suivent ses appuis.
 
-### La tuile d'une télécommande { #tuile }
+### La tuile d'une télécommande { #tile }
 
 ![Tuile d'une télécommande liée](v3/img/equipements-tuile-telecommande){ .on-glb width="260" }
 
@@ -154,12 +154,12 @@ fiche.
 * La ligne **Télécommande entendue** de l'onglet [Général](#general) dit quand une télécommande
   liée a été entendue pour la dernière fois.
 
-### Délier une télécommande { #delier }
+### Délier une télécommande { #unlink }
 
 `Délier de l'équipement`, dans le menu ⋮ d'une tuile, demande **Dissocier cette télécommande ?** —
 *« Store vénitien » ne suivra plus ses appuis. Le moteur, lui, continue de lui obéir.*
 
-### Les capteurs soleil et vent { #capteurs }
+### Les capteurs soleil et vent { #sensors }
 
 Un capteur Somfy (soleil, vent) commande le moteur par radio, comme une télécommande. Pour que la
 position affichée suive ce qu'il fait faire à l'équipement (le vent souffle trop fort, le store
@@ -184,7 +184,7 @@ remonte), liez-le de la même façon : il faut seulement le faire émettre penda
 | **Télécommande virtuelle** | l'allure de la télécommande virtuelle de l'équipement |
 | **Zone sensible** | le code tournant et la suppression |
 
-### Mise en service { #mise-en-service }
+### Mise en service { #setup }
 
 La tuile titre **Mise en service · n/m**, avec une barre de progression. Chaque ligne est une étape
 de la [mise en service](create.md#setup) : son numéro, ou une coche quand elle est faite,
@@ -211,7 +211,7 @@ Dessous, un conseil, qui dépend de l'état :
 Un équipement créé avant les étapes de mise en service, et déjà appairé, n'affiche pas d'état pour
 les autres lignes : rien ne dit ce qui a été fait.
 
-### Temps de course { #temps-de-course }
+### Temps de course { #travel-time }
 
 Les temps de chaque sens (**Temps de montée**, **Temps de descente**, ou d'ouverture et de
 fermeture, de repli et de déploiement selon le type) et, pour un store à lames, **Ouverture des
@@ -241,7 +241,7 @@ Pour un interrupteur seulement :
 | **Durée de fermeture du contact, en millisecondes** | en impulsion seulement, de 50 à 10 000 ms |
 | **Mots employés pour annoncer l'état** | `Marche`, `Allumé`, `Ouvert` ou `Actif`, avec leur contraire |
 
-### Comportement { #comportement }
+### Comportement { #behavior }
 
 | Réglage | Effet |
 |---|---|
@@ -291,14 +291,14 @@ façons de piloter un moteur par des relais câblés sur l'appareil. Voir
     Le moteur ne connaît que l'ancienne adresse : il ignorera l'équipement jusqu'à un nouvel
     [appairage](pairing.md).
 
-### Télécommande virtuelle { #telecommande-virtuelle }
+### Télécommande virtuelle { #virtual-remote }
 
 La tuile montre la télécommande choisie, en vignette avec son nom : *Son allure et ses touches dans
 la télécommande virtuelle.* `Changer` ouvre la fenêtre **Choisir la télécommande** : voir
 [Choisir la télécommande](../../dashboard/virtual-remote.md#choose). Le choix ne
 change que le dessin, pas les trames envoyées.
 
-### Zone sensible { #zone-sensible }
+### Zone sensible { #sensitive-area }
 
 | Élément | Effet |
 |---|---|
@@ -325,7 +325,7 @@ ouverte derrière, avec ses modifications en cours (voir [Plannings](../schedule
     votre équipement*), sur une seule page : **Identité** et **Communication**, sans commandes ni
     onglets. Le chemin normal reste l'[assistant](create.md).
 
-## Pages liées
+## Pages liées { #related }
 
 * [Équipements](index.md)
 * [Créer un équipement](create.md)

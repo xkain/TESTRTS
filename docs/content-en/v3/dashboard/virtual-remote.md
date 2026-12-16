@@ -1,5 +1,5 @@
 ---
-fr_source: 727f1ca5e002
+fr_source: 326f45083fcf
 ---
 
 # Virtual remote
@@ -35,7 +35,7 @@ Depending on the model, the remote also carries:
 
 | Item | Effect |
 |---|---|
-| **Sun switch** | turns the sun flag on or off, and shows its real state. Only present if the device has a **Sun sensor** ([Settings](../home/devices/edit.md#comportement) tab of its page) |
+| **Sun switch** | turns the sun flag on or off, and shows its real state. Only present if the device has a **Sun sensor** ([Settings](../home/devices/edit.md#behavior) tab of its page) |
 | **Wheel** | each notch sends a step movement, of the **Number of steps** set in the [Advanced](#advanced) tab. It turns with the mouse wheel, by dragging it, by tapping its upper or lower half, or with the keyboard arrows. 80-bit only |
 
 As long as no model is chosen, the target gets a default remote:

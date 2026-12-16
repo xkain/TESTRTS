@@ -28,7 +28,7 @@ page d'accueil. Voir [Créer un équipement](create.md).
 
 ## Supprimer un équipement { #delete }
 
-Par `Supprimer l'équipement…`, dans l'onglet [Réglages](edit.md#zone-sensible) de sa
+Par `Supprimer l'équipement…`, dans l'onglet [Réglages](edit.md#sensitive-area) de sa
 fiche. Pour en supprimer plusieurs à la fois, le bloc `Supprimer` de la liste : voir
 [Supprimer plusieurs éléments](../index.md#delete).
 

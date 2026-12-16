@@ -3,7 +3,7 @@
 L'appairage **enregistre l'adresse d'ESPSomfy-RTS dans la mémoire du moteur**, comme on y ajoute
 une nouvelle télécommande. C'est la première étape de la [mise en service](create.md) ;
 elle se refait à tout moment depuis la ligne **Appairage** de l'onglet
-[Réglages](edit.md#mise-en-service) de la fiche.
+[Réglages](edit.md#setup) de la fiche.
 
 !!! important "Le va-et-vient est le seul retour du moteur"
 

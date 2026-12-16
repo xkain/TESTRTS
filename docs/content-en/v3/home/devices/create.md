@@ -1,5 +1,5 @@
 ---
-fr_source: 66f5d01e3ba8
+fr_source: 0568669cf736
 ---
 
 # Creating a device
@@ -157,7 +157,7 @@ position*…), then what it set once done, or *skipped*. `Continue` moves to the
 step is done; `Skip this step` sets it aside.
 
 Each step has its page, which describes it as it shows here as well as when it is reopened on its
-own from the [Setup](edit.md#mise-en-service) tile of the device's page.
+own from the [Setup](edit.md#setup) tile of the device's page.
 
 ### Resuming later { #resume }
 
@@ -170,7 +170,7 @@ finished can be spotted:
   [Options](../../dashboard/control-window.md#options) tab of its control window, on the
   **Settings** line (*n steps left*), which reopens the wizard (titled **Setup**) on the
   remaining steps;
-* in the [Settings](edit.md#mise-en-service) tab of its page, where `Resume with the wizard`
+* in the [Settings](edit.md#setup) tab of its page, where `Resume with the wizard`
   restarts the wizard and where each step can be redone on its own with a click.
 
 ## Expert mode { #expert-mode }

@@ -1,5 +1,5 @@
 ---
-fr_source: 24e89a3dbb92
+fr_source: 3262092983bf
 ---
 
 # Devices
@@ -30,7 +30,7 @@ page. See [Creating a device](create.md).
 
 ## Deleting a device { #delete }
 
-With `Delete the device…`, in the [Settings](edit.md#zone-sensible) tab of its page. To delete
+With `Delete the device…`, in the [Settings](edit.md#sensitive-area) tab of its page. To delete
 several at once, the list's `Delete` block: see [Deleting several items](../index.md#delete).
 
 | Case | What happens |

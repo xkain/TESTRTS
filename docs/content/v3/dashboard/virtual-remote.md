@@ -32,7 +32,7 @@ Selon le modèle, la télécommande porte aussi :
 
 | Élément | Effet |
 |---|---|
-| **Interrupteur soleil** | active ou coupe l'indicateur soleil, et montre son état réel. Présent seulement si l'équipement a un **Capteur solaire** (onglet [Réglages](../home/devices/edit.md#comportement) de sa fiche) |
+| **Interrupteur soleil** | active ou coupe l'indicateur soleil, et montre son état réel. Présent seulement si l'équipement a un **Capteur solaire** (onglet [Réglages](../home/devices/edit.md#behavior) de sa fiche) |
 | **Molette** | chaque cran envoie un mouvement par pas, du **Nombre de pas** réglé dans l'onglet [Avancé](#advanced). Elle se tourne à la roulette de la souris, en la faisant glisser, en touchant sa moitié haute ou basse, ou aux flèches du clavier. Seulement en 80 bits |
 
 Tant qu'aucun modèle n'est choisi, la cible reçoit une télécommande par défaut :

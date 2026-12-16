@@ -156,7 +156,7 @@ position juste*…), puis ce qu'elle a réglé une fois faite, ou *passée*. `Co
 suivante une fois l'étape faite ; `Passer cette étape` la met de côté.
 
 Chaque étape a sa page, qui la décrit telle qu'elle se présente ici comme quand on la rouvre seule
-depuis la tuile [Mise en service](edit.md#mise-en-service) de la fiche.
+depuis la tuile [Mise en service](edit.md#setup) de la fiche.
 
 ### Reprendre plus tard { #resume }
 
@@ -169,7 +169,7 @@ la mise en service n'est pas finie se repère :
   [Options](../../dashboard/control-window.md#options) de sa fenêtre de commande, à la
   ligne **Réglages** (*n étapes à finir*), qui rouvre l'assistant (titré **Mise en service**) sur
   les étapes restantes ;
-* dans l'onglet [Réglages](edit.md#mise-en-service) de sa fiche, où
+* dans l'onglet [Réglages](edit.md#setup) de sa fiche, où
   `Reprendre avec l'assistant` relance l'assistant et où chaque étape se refait seule d'un clic.
 
 ## Mode expert { #expert-mode }
