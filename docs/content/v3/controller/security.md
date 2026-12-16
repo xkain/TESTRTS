@@ -6,7 +6,7 @@ tuiles : le **mode de protection**, puis sa **portée**.
 
 ![Sécurité](v3/img/securite-page){ .on-glb }
 
-## Le bandeau
+## Le bandeau { #banner }
 
 Le bandeau, à gauche sur ordinateur et en haut de la page sur tablette et téléphone, dit en une
 ligne ce qui est enregistré sur l'appareil, par exemple
@@ -50,7 +50,7 @@ En bas de la tuile, la ligne **Réseau de secours de l'appareil** dit si le
 [point d'accès de secours](../../help/access-point.md) est *Ouvert* ou *Protégé*, et mène à
 l'onglet **Accès** de la page Réseau, où se règle son mot de passe : il est indépendant de celui-ci.
 
-### Qui demande ce code { #qui-demande-ce-code }
+### Qui demande ce code { #who-asks }
 
 Quand la protection est active, une note le rappelle dans la tuile : *Le même code PIN ou mot de
 passe sera demandé à Home Assistant et à tout autre logiciel qui pilote l'appareil, ainsi que par
@@ -64,7 +64,7 @@ le firmware de secours.* En détail :
 | Le [firmware de secours](system/rescue-firmware.md) | oui, sauf après les trois coupures d'alimentation |
 | Les commandes reçues par [MQTT](../home-automation/mqtt/index.md) | **non** : seuls les identifiants de votre courtier MQTT les protègent |
 
-## Portée { #portee }
+## Portée { #scope }
 
 **Configuration sécurisée uniquement** : `Oui` / `Non`.
 
@@ -75,7 +75,7 @@ le firmware de secours.* En détail :
 
 Tant que le mode est `Désactivé`, cette tuile est grisée : elle n'a pas d'objet.
 
-## Enregistrer
+## Enregistrer { #save }
 
 Une modification fait apparaître la barre d'enregistrement en bas de l'écran. `Enregistrer` ouvre
 une fenêtre de confirmation :
@@ -96,14 +96,14 @@ Si la saisie est incomplète, un message l'explique avant toute fenêtre :
 | *Les mots de passe ne correspondent pas* | ressaisissez la confirmation à l'identique |
 | *Nom d'utilisateur invalide* / *Mot de passe invalide* | plus de 32 caractères |
 
-## Une fois connecté
+## Une fois connecté { #logged-in }
 
 Le code PIN ou le mot de passe n'est pas redemandé à chaque action : une fois saisi, il reste
 valable pour **cet onglet du navigateur**, tant qu'il reste ouvert, y compris après un
 rechargement de la page. Il est redemandé si vous fermez l'onglet, en ouvrez un nouveau, ou si
 l'adresse de votre ordinateur sur le réseau change.
 
-## En cas d'oubli
+## En cas d'oubli { #forgotten }
 
 Le [firmware de secours](system/rescue-firmware.md#reinitialiser) efface le code PIN ou le
 mot de passe sans toucher au reste : cochez **Sécurité** sur son écran de réinitialisation. Sans le
