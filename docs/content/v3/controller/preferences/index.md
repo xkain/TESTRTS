@@ -7,7 +7,7 @@ Le nom d'hôte et la diffusion SSDP se trouvent dans [Connexion réseau](../netw
 vérification des mises à jour dans [Système](../system/index.md#update), et la sécurité de l'accès
 dans [Sécurité de l'appareil](../security.md).
 
-## Le bandeau
+## Le bandeau { #banner }
 
 Le bandeau, à gauche sur ordinateur et en haut de la page sur tablette et téléphone, affiche
 l'heure et la date dans le **Fuseau horaire** choisi, par exemple *23:18* et
@@ -74,12 +74,12 @@ lever ou au coucher du soleil restent alors inactifs.
 | Tuile | Ce qu'elle montre ou permet |
 |---|---|
 | **Mode d'affichage** | `Automatique` (suit le réglage clair ou sombre du navigateur), `Clair` ou `Sombre` |
-| **Barre latérale** | `Automatique`, `Dépliée` ou `Repliée`, voir [Barre latérale](#barre-laterale) |
+| **Barre latérale** | `Automatique`, `Dépliée` ou `Repliée`, voir [Barre latérale](#sidebar) |
 | **Couleur d'accentuation** | six teintes au choix, ou `Autre…` pour n'importe quelle couleur |
 | **Couleurs des catégories** | une couleur par catégorie (**Équipements**, **Groupes**, **Pièces**, **Scènes**, **Plannings**), qui teinte les pages, les fenêtres et les entrées de cette catégorie ; à `Non`, les couleurs d'origine |
-| **Retours tactiles & visuels** | les confirmations d'appui, propres à ce navigateur, voir [Retours tactiles & visuels](#retours) |
+| **Retours tactiles & visuels** | les confirmations d'appui, propres à ce navigateur, voir [Retours tactiles & visuels](#feedback) |
 
-### Barre latérale { #barre-laterale }
+### Barre latérale { #sidebar }
 
 ![Barre latérale dépliée, puis repliée](v3/img/preferences-barre-laterale){ .on-glb width="384" }
 
@@ -88,7 +88,7 @@ large. Le bouton en haut de la barre change ce réglage et l'enregistre aussitô
 la barre d'enregistrement. Sur téléphone, sous 768 px, la barre devient un menu qui s'ouvre par
 le bouton ☰ : ce réglage n'y change rien.
 
-### Retours tactiles & visuels { #retours }
+### Retours tactiles & visuels { #feedback }
 
 Ces réglages sont enregistrés **dans votre navigateur**, pas sur l'appareil : ils ne valent que
 pour le navigateur où vous les réglez.
@@ -100,7 +100,7 @@ pour le navigateur où vous les réglez.
 | **Formulaires & réglages** | `Oui` / `Non` : met en valeur le champ, le menu ou l'option que vous sélectionnez |
 | **Vibration au toucher** | `Oui` / `Non` : une brève vibration à chaque interaction, sur écran tactile seulement ; grisé avec « Non pris en charge par cet appareil ou ce navigateur. » ailleurs |
 
-## Enregistrer
+## Enregistrer { #save }
 
 Une modification fait apparaître la barre d'enregistrement en bas de l'écran, avec le nombre de
 modifications en attente ; son bouton de liste les détaille, avant et après. `Enregistrer` les
@@ -109,7 +109,7 @@ couleurs des catégories sont enregistrés sur l'appareil, et repris dans ses sa
 valent pour tous les navigateurs. Les retours tactiles & visuels passent par la même barre, mais
 sont enregistrés dans ce navigateur seulement.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Gérer les langues](languages.md)
 * [Assistant de géolocalisation](../../../tools/geolocation.md)
