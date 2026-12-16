@@ -1,73 +1,80 @@
 # Contrôle des moteurs avec GPIO
 
-ESPSomfy-RTS permet de piloter des moteurs via les broches GPIO, que ce soit en utilisant des relais externes ou en modifiant une télécommande existante ("dissected remote"). Cette configuration vous permet de mélanger des moteurs radio avec des moteurs filaires contrôlés par relais ou déclenchés depuis une télécommande non supportée. Vous pouvez utiliser n'importe quelle broche de sortie libre sur votre ESP32 pour commander la montée ou la descente.
+Un équipement peut être commandé par les **broches** de l'appareil plutôt que par la radio : des
+relais câblés sur un moteur filaire (`IO-Relay`), ou les touches d'une télécommande ouverte et
+câblée (`IO_Remote`), pour un moteur dont le protocole radio n'est pas pris en charge. Un
+équipement ainsi câblé se pilote comme les autres : tableau de bord, groupes, scènes, plannings,
+télécommandes liées, MQTT et Home Assistant.
 
-## Protocole IO-Relay
-En plus des protocoles radio, ESPSomfy-RTS supporte deux protocoles GPIO distincts. Si vous avez acheté des moteurs "nus" sans contrôleur, vous pouvez simplement les déclencher à l'aide d'une paire de relais.
+!!! important "Rien à voir avec io-homecontrol"
 
-!!! important "Important"
+    `IO-Relay` et `IO_Remote` sont des noms internes à ESPSomfy-RTS. Ils n'ont aucun lien avec
+    le protocole radio **Somfy io-homecontrol**, qu'ESPSomfy-RTS ne pilote pas : seul le RTS
+    est pris en charge.
 
-    Ne confondez pas `IO-Relay` avec le protocole **Somfy io-homecontrol** (souvent appelé
-    juste « IO »). Ce sont deux choses sans rapport : io-homecontrol est un protocole radio
-    bidirectionnel propriétaire de Somfy, qu'**ESPSomfy-RTS ne pilote pas** — seul le
-    protocole RTS, unidirectionnel, est supporté. `IO-Relay` est un nom de protocole interne
-    à ESPSomfy-RTS pour piloter des moteurs par relais GPIO, sans lien avec io-homecontrol.
+## Choisir le protocole { #protocole }
 
-## Fonctionnement
-En sélectionnant IO-Relay comme protocole de moteur, ESPSomfy RTS alimentera la broche sélectionnée pour le haut ou le bas selon la direction souhaitée. Lorsque la position cible est atteinte, la broche est automatiquement mise hors tension.
+La page de création ne propose que les protocoles radio. Créez l'équipement normalement, puis,
+dans sa fiche, onglet **Réglages**, section [Communication](../habitation/equipements/modifier.md#communication),
+passez **Protocole** à `IO-Relay` ou `IO_Remote`. Les broches **Monter**, **My** et
+**Descendre** s'affichent selon le protocole et le type, et l'étape **Appairage** disparaît de la
+mise en service : il n'y a pas de radio à appairer.
 
-* **Logique de mouvement** : L'ESP32 active (pull high) la broche de montée pour bouger vers le haut et la broche de descente pour le bas. Au repos, les deux broches sont désactivées (pull low).
-* **Identique au Radio** : Dans cette configuration, les moteurs fonctionnent comme s'ils étaient pilotés par radio. Toutes les fonctions, comme la touche "My", fonctionnent parfaitement. Même le positionnement est supporté !
-* **Interopérabilité** : Si vous avez un canal libre sur une télécommande radio, vous pouvez même le lier pour déplacer ce moteur non-radio. Vous pouvez également lier ce moteur à un capteur de soleil ou de vent.
+![Section Communication d'un équipement passé en IO-Relay](v3/img/gpio-io-relay){ .on-glb }
 
-## Configuration
+Les [temps de course](../habitation/equipements/calibration.md) restent à mesurer : ce sont eux qui
+disent à l'appareil quand relâcher la broche, surtout pour un moteur sans fin de course.
 
-Sélectionnez le protocole IO-Relay pour l'équipement (Shade). Deux menus déroulants apparaîtront pour choisir les broches des relais Haut et Bas.
+## IO-Relay : des relais câblés { #io-relay }
 
-* **Timing** : N'oubliez pas de régler vos temps de course afin que le moteur sache quand s'arrêter, surtout si vous n'avez pas de commutateurs de fin de course.
-* **Interrupteur** : pour un simple On/Off plutôt qu'un équipement motorisé, choisissez le
-    type **Interrupteur (1 bouton)** ou **Interrupteur (2 boutons)** — une seule broche
-    (bascule) pour le premier, les broches Haut et Bas pour le second. Un réglage **Mode de
-    sortie** choisit alors si la broche reste activée (**maintenu**) ou se relâche d'elle-même
-    après un délai réglable (**impulsion**, 50 à 10 000 ms). Un réglage **Vocabulaire d'état**
-    permet d'afficher autre chose que On/Off (Allumé/Éteint, Ouvert/Fermé, Actif/Inactif) selon
-    ce que l'interrupteur commande réellement.
+L'appareil tient une broche active tant que dure le mouvement, et la relâche à l'arrivée.
 
-!!! note "Note"
+| Type d'équipement | Broches | Ce que fait l'appareil |
+|---|---|---|
+| Store, volet, rideau, portail… | **Monter**, **Descendre** | **Monter** active pendant une montée, **Descendre** pendant une descente, aucune à l'arrêt. Jamais les deux à la fois |
+| **Interrupteur (2 boutons)** | **Monter**, **Descendre** | **Monter** active quand l'interrupteur est en marche, **Descendre** quand il est à l'arrêt : l'une des deux l'est toujours |
+| **Interrupteur (1 bouton)** | **Descendre** | active tant que l'interrupteur est en marche |
 
-    Ce type d'équipement n'est pas réservé au protocole IO-Relay : il fonctionne aussi en RTS
-    radio, en liant un canal de télécommande comme pour tout autre équipement.
+En mode **Impulsion** (voir [Contact](../habitation/equipements/modifier.md#contact)), un
+interrupteur relâche sa broche d'elle-même après la durée réglée, de 50 à 10 000 ms.
 
-<img alt="Capture d’écran 2026-03-18 à 11 01 38" src="../img/controle-des-moteurs-avec-gpio-1.png" />
-   
+Une broche active est à l'état **haut** (3,3 V). Beaucoup de modules de relais du commerce
+collent à l'état **bas** : pour eux, passez **Déclenchement niveau bas** à `Oui`, sinon le relais
+reste collé au repos et se relâche pendant la commande.
 
+## IO_Remote : une télécommande câblée { #io-remote }
 
-!!! note "Note"
+L'appareil simule un appui sur la touche voulue : il active la broche correspondante pendant un
+instant (200 ms par répétition de la commande), puis la relâche.
 
-    Seule une broche est activée à la fois pour garantir qu'aucune commande contradictoire ne parvienne au moteur. La durée d'activation est déterminée par vos réglages de temps de montée/descente (pratique si votre moteur est plus lent à monter qu'à descendre).
-   
+| Type d'équipement | Broches |
+|---|---|
+| Store, volet, rideau, portail… | **Monter**, **My**, **Descendre** |
+| **Interrupteur (2 boutons)** | **Monter**, **Descendre** |
+| Porte de garage ou portail **1 bouton**, **Interrupteur (1 bouton)** | **Descendre** seule |
 
-## Protocole IO-Remote
-Si vous possédez un protocole radio non supporté, vous pouvez ajouter votre propre support en disséquant une télécommande d'origine. ESPSomfy-RTS simulera alors les pressions sur les boutons Haut, Bas et My.
+La télécommande reste utilisable à la main, mais l'appareil n'en sait rien : un équipement
+commandé ainsi depuis sa télécommande n'a plus une position juste dans l'interface. Pour une
+position fiable, commandez-le par ESPSomfy-RTS.
 
-!!! important "Important"
+Beaucoup de télécommandes fonctionnent alimentées par la broche 3,3 V de l'appareil. Chaque
+broche se relie à un côté de la touche qu'elle remplace ; le câblage exact dépend de la
+télécommande, cherchez-le pour votre modèle avant d'ouvrir la vôtre.
 
-    Même remarque que pour `IO-Relay` : ne confondez pas `IO-Remote` avec le protocole
-    **Somfy io-homecontrol**. ESPSomfy-RTS ne pilote pas io-homecontrol — `IO-Remote` est un
-    nom de protocole interne, pour simuler une télécommande disséquée par GPIO.
+## Les broches refusées { #broches }
 
-## Fonctionnement
-Comme pour le protocole IO-Relay, toutes les fonctions restent disponibles. Cependant, comme vous ne recevez pas de retour d'état du moteur pendant son fonctionnement, vous ne pouvez contrôler le moteur que via l'interface ESPSomfy-RTS pour garantir la précision.
+L'enregistrement est refusé si une broche :
 
-## Configuration
-Sélectionnez IO-Remote. Selon le nombre de boutons de la télécommande que vous émulez, vous aurez entre 1 et 3 sélections de broches. Par exemple, un interrupteur (1 bouton) ou une porte de garage à un seul bouton n'affichera que la broche "Down".
+* ne peut pas servir en sortie : sur un ESP32, les GPIO 6 à 11, reliées à la mémoire flash, et les
+  GPIO 34 à 39, en entrée seulement ; les GPIO 16 et 17 sur une carte avec PSRAM ;
+* est déjà prise par la radio, quand elle est activée, ou par la carte Ethernet, en mode
+  Ethernet ;
+* est déjà prise par un autre équipement ;
+* sert deux fois au même équipement : **Monter**, **Descendre** et **My** doivent être
+  distinctes.
 
-<img alt="Capture d’écran 2026-03-18 à 10 58 39" src="../img/controle-des-moteurs-avec-gpio-2.png" />
+## Pages liées
 
-!!! note "Note"
-
-    Il est recommandé de faire quelques recherches sur le web pour le câblage. Beaucoup de télécommandes fonctionnent parfaitement si elles sont alimentées par les broches 3.3V de l'ESP32. La broche centrale du bouton est ensuite connectée à la broche fournie pour les boutons `haut`, `bas` et/ou `my` boutons.
-
-
-
-
+* [Modifier un équipement](../habitation/equipements/modifier.md#communication)
+* [Créer un équipement](../habitation/equipements/creer.md)
+* [Composants](../../commun/composants.md)

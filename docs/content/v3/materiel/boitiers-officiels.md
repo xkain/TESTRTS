@@ -74,7 +74,7 @@
 
 ## ✅ Prêt à l'emploi
 
-Les deux éditions sortent **entièrement préconfigurées et testées** avant expédition — Depuis la v3.0.0 il n'y a plus d'assistant de préconfiguration à lancer après coup, ni de réglage régional à corriger. Tout est natif pour votre boîtier, l'interface est donc simplifié pour vous.
+Les deux éditions sortent **entièrement préconfigurées et testées** avant expédition — Depuis la v3.0.0 il n'y a plus d'assistant de préconfiguration à lancer après coup, ni de réglage régional à corriger. Tout est natif pour votre boîtier, l'interface est donc simplifiée pour vous.
 
 - Interface **français**
 - Fuseau horaire réglé sur **Europe/Paris**
@@ -86,9 +86,9 @@ Vous pouvez directement passer à la [configuration de vos équipements](../habi
 
 ### 💡 Connexion réseau pour l'édition Ethernet & Wi-Fi
 
-Au premier démarrage, l'assistant de connexion propose un choix entre deux modes : **Wi-Fi**, ou **Ethernet + Secours Wi-Fi**.
+Au premier démarrage, l'assistant de connexion propose un choix entre deux modes : **Wi-Fi**, ou **Ethernet + Wi-Fi de secours**.
 
-Le dernier est recommandé : en cas de déconnexion ou de problème sur le câble Ethernet, le boîtier bascule automatiquement après uncertain temps sur votre réseau Wi-Fi pour garantir la continuité du service. En le choisissant, l'assistant vous demande directement vos identifiants Wi-Fi..
+Le dernier est recommandé : en cas de déconnexion ou de problème sur le câble Ethernet, le boîtier bascule automatiquement après un certain temps sur votre réseau Wi-Fi pour garantir la continuité du service. En le choisissant, l'assistant vous demande directement vos identifiants Wi-Fi.
 
 ### En cas de besoin de remise à zéro
 
