@@ -1,5 +1,5 @@
 ---
-fr_source: 710e9d135107
+fr_source: ad8c4876b0fa
 ---
 
 # Customizing the dashboard
@@ -54,7 +54,7 @@ settings* (the **Show on the dashboard** option on their page).
 
 !!! note "From the Home page"
 
-    The same window opens with `Reorder` on the [Home](../home/index.md#reorganiser) page, under
+    The same window opens with `Reorder` on the [Home](../home/index.md#reorder) page, under
     the title `Reorder`: without the Display tab, the **Sort** choice, the **Scenes** row or the
     Preview. If the dashboard is sorted **A → Z**, the badges stay locked there and a note says
     so.

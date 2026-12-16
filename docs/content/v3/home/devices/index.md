@@ -15,7 +15,7 @@ pièce, ou *Pas encore rangé*. Un équipement dont la mise en service n'est pas
 
 La recherche et les filtres de la page Habitation restent disponibles : `Mise en service à finir`
 ne garde que les équipements à finir, `Tout` revient à l'arbre par pièce. Voir
-[Les filtres](../index.md#filtres).
+[Les filtres](../index.md#filters).
 
 Un clic sur une ligne ouvre la fiche de l'équipement : voir
 [Modifier un équipement](edit.md).
@@ -30,7 +30,7 @@ page d'accueil. Voir [Créer un équipement](create.md).
 
 Par `Supprimer l'équipement…`, dans l'onglet [Réglages](edit.md#zone-sensible) de sa
 fiche. Pour en supprimer plusieurs à la fois, le bloc `Supprimer` de la liste : voir
-[Supprimer plusieurs éléments](../index.md#supprimer).
+[Supprimer plusieurs éléments](../index.md#delete).
 
 | Cas | Ce qui se passe |
 |---|---|

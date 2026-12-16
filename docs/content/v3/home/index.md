@@ -6,7 +6,7 @@ ajoute un équipement, un groupe ou une pièce ; un clic sur un élément ouvre 
 
 ![Page Habitation](v3/img/habitation-page){ .on-glb }
 
-## Le bandeau
+## Le bandeau { #banner }
 
 Le bandeau, à gauche sur ordinateur et en haut de la page sur tablette et téléphone, porte le titre
 **Habitation** et la description *Vos équipements et vos groupes, rangés par pièce si vous en avez
@@ -25,14 +25,14 @@ repliées, les trois nombres passent sous **Habitation** ; le survol d'une icôn
 
 Ces limites valent pour toute la maison, pas par pièce.
 
-## Les outils { #outils }
+## Les outils { #tools }
 
 | Outil | Effet |
 |---|---|
 | **Recherche** (*Rechercher une pièce, un groupe, un équipement*) | garde ce dont le nom contient le texte tapé : pour un équipement, aussi son type, son ID ou sa pièce ; pour un groupe, aussi le nom d'un équipement qu'il commande ou son ID. Le nom d'une pièce garde toute la pièce |
-| `Réorganiser` | ouvre la fenêtre de [réorganisation](#reorganiser) |
+| `Réorganiser` | ouvre la fenêtre de [réorganisation](#reorder) |
 
-## Les filtres { #filtres }
+## Les filtres { #filters }
 
 | Filtre | Effet |
 |---|---|
@@ -51,11 +51,11 @@ Le filtre de nature est gardé dans l'adresse de la page (`#home/rooms`, `#home/
 depuis une liste filtrée y ramène. Dans la barre latérale, l'entrée **Habitation** ouvre toujours la
 vue complète, et ses lignes **Équipements**, **Groupes** et **Pièces** la liste filtrée. `Mise en service à finir` et `Vides` ne sont pas gardés.
 
-## Ajouter { #ajouter }
+## Ajouter { #add }
 
 En tête de la liste, trois blocs colorés, chacun dans la couleur de sa catégorie : `Ajouter
 équipement`, `Ajouter Groupe` et `Ajouter Pièce`. Une liste filtrée n'en garde qu'un, celui de sa nature,
-suivi du bloc rouge `Supprimer` (voir [Supprimer plusieurs éléments](#supprimer)). Un bloc est
+suivi du bloc rouge `Supprimer` (voir [Supprimer plusieurs éléments](#delete)). Un bloc est
 grisé quand sa limite est atteinte. Les blocs disparaissent pendant une recherche et avec les
 filtres `Mise en service à finir` et `Vides`.
 
@@ -65,9 +65,9 @@ filtres `Mise en service à finir` et `Vides`.
 | `Ajouter Groupe` | l'assistant [Créer un groupe](groups/create.md) |
 | `Ajouter Pièce` | la [fenêtre d'une pièce](rooms.md#fenetre) |
 
-Pour créer directement dans une pièce, voir [Ajouter au bon endroit](#ajouter-ici).
+Pour créer directement dans une pièce, voir [Ajouter au bon endroit](#add-here).
 
-## Supprimer plusieurs éléments { #supprimer }
+## Supprimer plusieurs éléments { #delete }
 
 ![Liste des équipements en mode suppression, deux cochés](v3/img/habitation-suppression){ .on-glb }
 
@@ -111,7 +111,7 @@ ce qui suivra :
 s'arrête et l'erreur s'affiche : ceux déjà supprimés le restent. La liste se met ensuite à jour et
 quitte le mode suppression.
 
-## L'arbre { #arbre }
+## L'arbre { #tree }
 
 Par défaut, la page est un arbre : une carte par pièce, repliée.
 
@@ -141,7 +141,7 @@ Un clic sur une pastille de groupe montre l'équipement : sa pièce se déplie, 
 l'écran et le fait clignoter. Si la page a dû défiler, une pastille flottante *Revenir à « Baie vitrée »*
 ramène au groupe pendant quelques secondes.
 
-### Ajouter au bon endroit { #ajouter-ici }
+### Ajouter au bon endroit { #add-here }
 
 Chaque carte dépliée finit par une ligne d'ajout, qui indique les places restantes :
 
@@ -157,13 +157,13 @@ Les lignes d'ajout de **Toute la maison** et de **Pas encore rangés**, comme le
 Une recherche ou un filtre déplie les cartes concernées et masque les lignes d'ajout. Si rien ne
 correspond : **Rien ne correspond** — *Videz la recherche ou choisissez un autre filtre.*
 
-### La maison vide
+### La maison vide { #empty-home }
 
 Sans aucune pièce, aucun groupe ni aucun équipement, la page affiche **Aucun équipement pour
 l'instant** — *Ajoutez votre premier équipement : l'assistant l'appaire, puis vous le pilotez depuis
 le tableau de bord.* —, le bouton `Ajouter équipement` et le lien *ou créer d'abord vos pièces*.
 
-## Réorganiser { #reorganiser }
+## Réorganiser { #reorder }
 
 ![Fenêtre Réorganiser](v3/img/habitation-reorganiser){ .on-glb }
 
@@ -194,7 +194,7 @@ fenêtre le signale : l'ordre réglé ici ne s'y verra pas. Ce choix se change d
 `Enregistrer` écrit les changements de pièce, puis les trois ordres ; `Annuler` ferme sans rien
 changer.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Pièces](rooms.md)
 * [Équipements](devices/index.md)

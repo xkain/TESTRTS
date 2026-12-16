@@ -59,7 +59,7 @@ n'y a pas de nom, ou rien à enregistrer.
 | `Annuler` (à la création) ou la croix | ferme ; s'il y a des modifications, l'interface demande confirmation |
 
 L'ordre des pièces, et le passage d'un élément d'une pièce à l'autre par glisser-déposer, se règlent
-dans la fenêtre [Réorganiser](index.md#reorganiser).
+dans la fenêtre [Réorganiser](index.md#reorder).
 
 ### Créer une pièce depuis une fiche { #depuis-une-fiche }
 
@@ -77,7 +77,7 @@ contient se retrouvent sans pièce.* Rien d'autre n'est supprimé. Une [scène](
 cette pièce passe dans **Toute la maison**.
 
 Pour supprimer plusieurs pièces à la fois, le bloc `Supprimer` de la liste des pièces : voir
-[Supprimer plusieurs éléments](index.md#supprimer).
+[Supprimer plusieurs éléments](index.md#delete).
 
 ## Pages liées
 

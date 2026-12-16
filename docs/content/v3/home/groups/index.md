@@ -54,7 +54,7 @@ la maison** s'il n'en a pas), puis *Commande :* et ses membres en pastilles, six
 | `Choisir des équipements`, sur un groupe qui *Ne commande encore rien* | ouvre la fiche du groupe sur l'onglet [Équipements](edit.md#devices) |
 
 La recherche et les filtres de la page Habitation restent disponibles ; `Tout` revient à l'arbre
-par pièce, où chaque groupe se range dans sa pièce. Voir [Les filtres](../index.md#filtres).
+par pièce, où chaque groupe se range dans sa pièce. Voir [Les filtres](../index.md#filters).
 
 ## Ajouter un groupe { #ajouter }
 
@@ -66,7 +66,7 @@ la ligne `Ajouter ici` d'une pièce, qui la choisit d'avance, et depuis le table
 
 Par `Supprimer le groupe…`, dans la tuile **Zone sensible** de sa fiche. Pour en supprimer
 plusieurs à la fois, le bloc `Supprimer` de la liste des groupes : voir
-[Supprimer plusieurs éléments](../index.md#supprimer).
+[Supprimer plusieurs éléments](../index.md#delete).
 
 | Cas | Ce qui se passe |
 |---|---|

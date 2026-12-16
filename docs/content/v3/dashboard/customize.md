@@ -52,7 +52,7 @@ leur édition* (option **Afficher sur le tableau de bord** de leur fiche).
 
 !!! note "Depuis la page Habitation"
 
-    La même fenêtre s'ouvre par `Réorganiser` sur la page [Habitation](../home/index.md#reorganiser),
+    La même fenêtre s'ouvre par `Réorganiser` sur la page [Habitation](../home/index.md#reorder),
     sous le titre `Réorganiser` : sans l'onglet Affichage, ni le choix **Trier**, ni la rangée
     **Scènes**, ni l'Aperçu. Si le tableau de bord est trié **A → Z**, les badges y restent
     verrouillés et une note le rappelle.
