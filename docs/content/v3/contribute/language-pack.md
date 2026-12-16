@@ -6,7 +6,7 @@ l'italien, le néerlandais, le polonais, le portugais, le tchèque, le danois, l
 suédois, le turc et l'ukrainien le suivent clé pour clé. Ajouter une langue, c'est écrire un
 fichier de plus.
 
-## Comment l'interface trouve ses textes { #principe }
+## Comment l'interface trouve ses textes { #principle }
 
 Chaque texte de l'interface est désigné par une **clé** : `BT_SAVE`, `TAB_DASHBOARD`… L'interface
 cherche la valeur de cette clé :
@@ -43,7 +43,7 @@ version ultérieure ajoute des clés.
 
 Le fichier compte plus de deux mille entrées.
 
-## Les pièges des valeurs { #valeurs }
+## Les pièges des valeurs { #values }
 
 | Élément | Règle |
 |---|---|
@@ -53,14 +53,14 @@ Le fichier compte plus de deux mille entrées.
 | **Pluriels** | il n'y a pas de règle de pluriel automatique. Les textes qui en ont besoin existent en deux clés, `…_ONE` pour 1 et `…_MANY` (ou la clé sans suffixe) pour les autres nombres. Traduisez chacune |
 | **Longueur** | un bouton ou un onglet a peu de place : visez une longueur proche du français |
 
-## Écrire votre traduction { #ecrire }
+## Écrire votre traduction { #write }
 
 1. Copiez `locales/en.json` (ou `fr.json`) sous le nom de votre langue, avec un **code de deux
    lettres** : `ro.json` pour le roumain.
 2. Traduisez les valeurs.
 3. Essayez-la sur votre appareil, puis vérifiez-la avec les outils.
 
-### Essayer sur votre appareil { #essayer }
+### Essayer sur votre appareil { #try }
 
 Dans [Gérer les langues](../controller/preferences/languages.md), la zone d'import accepte votre
 fichier `.json` ou `.json.gz`. L'interface le compresse, l'envoie à l'appareil, l'active et
@@ -73,7 +73,7 @@ recharge la page.
 * Une langue qui n'est pas encore au catalogue du projet s'affiche sous son code en majuscules,
   *RO*.
 
-### Vérifier avec les outils { #outils }
+### Vérifier avec les outils { #tools }
 
 Depuis la racine du dépôt :
 
@@ -107,7 +107,7 @@ python3 tools/lang/package_langs.py
 
 Il écrit un `<code>.json.gz` par langue dans `dist_langs/`.
 
-## Proposer votre langue au projet { #proposer }
+## Proposer votre langue au projet { #propose }
 
 Dans votre *pull request* (voir [Contribuer](index.md#propose)) :
 
@@ -127,7 +127,7 @@ fichier de chaque langue, `translation_<version>_<code>.json.gz`.
 Quand le projet ajoute des clés, votre langue les affiche en langue d'usine jusqu'à leur
 traduction : `locale_sync.py` les ajoute au fichier, il ne reste qu'à les traduire.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Gérer les langues](../controller/preferences/languages.md)
 * [Contribuer](index.md)
