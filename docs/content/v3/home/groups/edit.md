@@ -58,7 +58,7 @@ retrait ou planning est enregistré à sa propre confirmation.
 
 | Tuile | Ce qu'elle montre ou permet |
 |---|---|
-| **Nom et pièce** | **Nom** (20 caractères au plus) et **Pièce**. `Ajouter Pièce` crée une pièce sans quitter la fiche et la choisit (voir [Pièces](../rooms.md#depuis-une-fiche)). Puis la **Télécommande virtuelle** et **Afficher sur le tableau de bord** |
+| **Nom et pièce** | **Nom** (20 caractères au plus) et **Pièce**. `Ajouter Pièce` crée une pièce sans quitter la fiche et la choisit (voir [Pièces](../rooms.md#from-a-page)). Puis la **Télécommande virtuelle** et **Afficher sur le tableau de bord** |
 | **Comportement** | **Commandes inversées**, **Répétitions de trame**, **Retour lumineux** |
 | **Communication** | **Protocole**, **Bit**, **ID Groupe** |
 | **Zone sensible** | **Code Tournant** et la suppression du groupe |

@@ -77,7 +77,7 @@ Le bouton **+** (sur téléphone : `Ajouter` dans le menu **⋯** de l'en-tête)
 |---|---|---|
 | **Équipements** | l'assistant [Ajouter un équipement](../home/devices/create.md) | la page [Habitation](../home/index.md), filtrée sur les équipements |
 | **Groupes** | l'assistant [Créer un groupe](../home/groups/create.md) | la page Habitation, filtrée sur les groupes |
-| **Pièces** | la fenêtre [Ajouter une pièce](../home/rooms.md#fenetre) | la page Habitation |
+| **Pièces** | la fenêtre [Ajouter une pièce](../home/rooms.md#window) | la page Habitation |
 | **Scènes** | la fiche d'une [nouvelle scène](../home/scenes/create.md) | la page [Scènes](../home/scenes/index.md) |
 | **Plannings** | la fenêtre [Créer une programmation](../home/schedules/create.md#programmation) | la page [Plannings](../home/schedules/index.md) |
 

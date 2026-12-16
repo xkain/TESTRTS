@@ -1,5 +1,5 @@
 ---
-fr_source: ce5bf9674845
+fr_source: ad23f4c73267
 ---
 
 # Dashboard
@@ -80,7 +80,7 @@ panel: *Tap a tile to add one, the pencil to open the list.*
 |---|---|---|
 | **Devices** | the [Add a device](../home/devices/create.md) wizard | the [Home](../home/index.md) page, filtered on devices |
 | **Groups** | the [Create a group](../home/groups/create.md) wizard | the Home page, filtered on groups |
-| **Rooms** | the [Add a room](../home/rooms.md#fenetre) window | the Home page |
+| **Rooms** | the [Add a room](../home/rooms.md#window) window | the Home page |
 | **Scenes** | the page of a [new scene](../home/scenes/create.md) | the [Scenes](../home/scenes/index.md) page |
 | **Schedules** | the [Create a schedule](../home/schedules/create.md#programmation) window | the [Schedules](../home/schedules/index.md) page |
 

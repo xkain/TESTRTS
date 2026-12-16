@@ -1,5 +1,5 @@
 ---
-fr_source: effbb3c5a531
+fr_source: e570b0d36d48
 ---
 
 # Home
@@ -48,7 +48,7 @@ These limits apply to the whole house, not per room.
 
 In the flat lists, a device shows its room, or *Not sorted yet*; a group, its room or *Whole
 house*; a room, what it holds (*4 device(s) · 1 group(s)*), and a click opens its
-[window](rooms.md#fenetre).
+[window](rooms.md#window).
 
 The kind filter is kept in the page address (`#home/rooms`, `#home/groups`, `#home/devices`, and
 `#home` for `All`): a reload keeps it, and closing a page opened from a filtered list brings you
@@ -67,7 +67,7 @@ filters.
 |---|---|
 | `Add device` | the [setup wizard](devices/create.md) |
 | `Add group` | the [Create a group](groups/create.md) wizard |
-| `Add room` | the [room window](rooms.md#fenetre) |
+| `Add room` | the [room window](rooms.md#window) |
 
 To create straight into a room, see [Adding in the right place](#add-here).
 
@@ -126,7 +126,7 @@ By default, the page is a tree: one card per room, collapsed.
 
 Collapsed, a card shows at most three overlapping chips, groups first, then *+n* for the rest;
 they are hidden on a phone. A click on the header expands the card. A room's ⋮ menu offers
-`Move items here`, which opens the [room window](rooms.md#fenetre), and `Delete room`.
+`Move items here`, which opens the [room window](rooms.md#window), and `Delete room`.
 
 Expanded, a card lists its groups, then its devices, in their dashboard order:
 

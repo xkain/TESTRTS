@@ -11,7 +11,7 @@ s'appeler simplement *Évier*, les noms étant limités à 20 caractères. Les p
 **30 pièces** au plus. À la limite, le bloc `Ajouter Pièce` est grisé et le bandeau de la page
 Habitation affiche *Pièces · complet*.
 
-## Sans pièce
+## Sans pièce { #no-room }
 
 Ce qui n'est rangé dans aucune pièce n'en a pas moins sa place :
 
@@ -23,7 +23,7 @@ Ce qui n'est rangé dans aucune pièce n'en a pas moins sa place :
 Dans les fiches, la fenêtre d'une pièce et la confirmation de suppression, cette absence de pièce
 s'appelle **Sans pièce**.
 
-## La fenêtre d'une pièce { #fenetre }
+## La fenêtre d'une pièce { #window }
 
 ![Fenêtre Ajouter une pièce, deux éléments cochés](v3/img/pieces-fen-ajouter){ .on-glb }
 
@@ -61,7 +61,7 @@ n'y a pas de nom, ou rien à enregistrer.
 L'ordre des pièces, et le passage d'un élément d'une pièce à l'autre par glisser-déposer, se règlent
 dans la fenêtre [Réorganiser](index.md#reorder).
 
-### Créer une pièce depuis une fiche { #depuis-une-fiche }
+### Créer une pièce depuis une fiche { #from-a-page }
 
 Le bouton `Ajouter Pièce`, sous le choix de la pièce dans la fiche d'un
 [équipement](devices/edit.md) ou d'un [groupe](groups/edit.md), et
@@ -69,7 +69,7 @@ dans les assistants, ouvre la même fenêtre, réduite au nom : *« … » rejoi
 création. Sa fiche reste ouverte derrière, avec ses modifications en cours.* `Créer et choisir`
 crée la pièce et la sélectionne.
 
-## Supprimer une pièce { #supprimer }
+## Supprimer une pièce { #delete }
 
 Par `Supprimer la pièce`, dans le menu ⋮ de la pièce sur la page Habitation, ou par le bouton
 `Supprimer` de sa fenêtre. La confirmation le rappelle : *Les équipements et groupes qu'elle
@@ -79,7 +79,7 @@ cette pièce passe dans **Toute la maison**.
 Pour supprimer plusieurs pièces à la fois, le bloc `Supprimer` de la liste des pièces : voir
 [Supprimer plusieurs éléments](index.md#delete).
 
-## Pages liées
+## Pages liées { #related }
 
 * [Habitation](index.md)
 * [Tableau de bord](../dashboard/index.md)

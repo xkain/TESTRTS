@@ -37,7 +37,7 @@ appairés.
 | Champ | Contenu |
 |---|---|
 | **Nom** | de 1 à 20 caractères (*Entrer un nom*) |
-| **Pièce** | *Sans pièce* par défaut. `Ajouter Pièce` crée une pièce sans quitter l'assistant et la choisit (voir [Pièces](../rooms.md#depuis-une-fiche)). Dessous : *Le groupe a sa propre adresse radio, distincte de celle de chaque équipement.* |
+| **Pièce** | *Sans pièce* par défaut. `Ajouter Pièce` crée une pièce sans quitter l'assistant et la choisit (voir [Pièces](../rooms.md#from-a-page)). Dessous : *Le groupe a sa propre adresse radio, distincte de celle de chaque équipement.* |
 | **Options avancées** | repliées ; leur titre résume le protocole, la longueur de trame et l'ID proposés (*RTS · 56 bits · ID 123456*). Dépliées : **Bit** (56 ou 80) et **ID Groupe** |
 
 Le protocole et la longueur de trame proposés sont ceux de la radio de l'appareil ; l'ID est le

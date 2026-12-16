@@ -44,7 +44,7 @@ Ces limites valent pour toute la maison, pas par pièce.
 
 Dans les listes à plat, un équipement montre sa pièce, ou *Pas encore rangé* ; un groupe, sa pièce
 ou *Toute la maison* ; une pièce, ce qu'elle contient (*4 équipement(s) · 1 groupe(s)*), et un clic
-ouvre sa [fenêtre](rooms.md#fenetre).
+ouvre sa [fenêtre](rooms.md#window).
 
 Le filtre de nature est gardé dans l'adresse de la page (`#home/rooms`, `#home/groups`,
 `#home/devices`, et `#home` pour `Tout`) : un rechargement le conserve, et fermer une fiche ouverte
@@ -63,7 +63,7 @@ filtres `Mise en service à finir` et `Vides`.
 |---|---|
 | `Ajouter équipement` | l'[assistant de mise en service](devices/create.md) |
 | `Ajouter Groupe` | l'assistant [Créer un groupe](groups/create.md) |
-| `Ajouter Pièce` | la [fenêtre d'une pièce](rooms.md#fenetre) |
+| `Ajouter Pièce` | la [fenêtre d'une pièce](rooms.md#window) |
 
 Pour créer directement dans une pièce, voir [Ajouter au bon endroit](#add-here).
 
@@ -123,7 +123,7 @@ Par défaut, la page est un arbre : une carte par pièce, repliée.
 
 Repliée, une carte montre au plus trois pastilles qui se chevauchent, groupes d'abord, puis *+n*
 pour le reste ; elles sont masquées sur téléphone. Un clic sur l'en-tête déplie la carte. Le menu ⋮
-d'une pièce propose `Ranger des éléments ici`, qui ouvre la [fenêtre de la pièce](rooms.md#fenetre),
+d'une pièce propose `Ranger des éléments ici`, qui ouvre la [fenêtre de la pièce](rooms.md#window),
 et `Supprimer la pièce`.
 
 Dépliée, une carte liste ses groupes, puis ses équipements, dans leur ordre du tableau de bord :

@@ -66,7 +66,7 @@ passent pas par cette barre : chaque action y est enregistrée à sa confirmatio
 
 | Tuile | Ce qu'elle montre ou permet |
 |---|---|
-| **Identité** | **Nom** (20 caractères au plus), **Type**, **Type d'inclinaison** (store vénitien seulement) et **Pièce**. `Ajouter Pièce` crée une pièce sans quitter la fiche et la choisit (voir [Pièces](../rooms.md#depuis-une-fiche)). **Afficher sur le tableau de bord** : `Oui` / `Non` |
+| **Identité** | **Nom** (20 caractères au plus), **Type**, **Type d'inclinaison** (store vénitien seulement) et **Pièce**. `Ajouter Pièce` crée une pièce sans quitter la fiche et la choisit (voir [Pièces](../rooms.md#from-a-page)). **Afficher sur le tableau de bord** : `Oui` / `Non` |
 | **Récapitulatif** | l'essentiel en lecture : type, pièce, protocole et longueur de trame (*RTS · 56 bits*), **ID Équipement** sur sa propre ligne (pas pour un relais), sens, temps de course, temps des lames, position **My**, comportement du contact, position inversée, capteur solaire, répétitions, retour lumineux, nombre de télécommandes liées (*n/15*) et de plannings. Seules les lignes utiles au type s'affichent |
 | **Activité** | **Dernière commande envoyée** et **Télécommande entendue** (*il y a 12 secondes · Monter*, *à l'instant · -63 dBm*, ou *aucune depuis le démarrage*), **Appairage** (*Appairé* ou *Non appairé*) et le **Numéro interne** de l'équipement |
 
