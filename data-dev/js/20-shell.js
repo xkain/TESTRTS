@@ -1011,6 +1011,7 @@ function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '', rep
         _updateBreadcrumb(topId, leafId, activeEditor == null ? null : ROUTE_EDITORS[leafId].label(activeEditor));
     }
 
+    if (leafId === 'divMQTT' && typeof mqtt !== 'undefined') mqtt.refreshStatus(10);
     if (typeof somfy !== 'undefined') {
         // Reloaded from the device on each visit: an abandoned edit would otherwise survive and
         // show a value the board does not run.

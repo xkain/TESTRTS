@@ -43,8 +43,9 @@ class MQTT {
         const root = get('fldMqttTopic').value.trim() || '…';
         const dTopic = get('fldDiscoTopic').value.trim() || '…';
         const user = get('fldMqttUsername').value.trim();
-        get('mqttHeroSvg').setAttribute('class', on ? 'is-good' : 'is-off');
-        get('mqttHeroTitle').textContent = tr(on ? 'ENABLED' : 'IS_DISABLED');
+        const st = this._status(on);
+        get('mqttHeroSvg').setAttribute('class', st.cls);
+        get('mqttHeroTitle').textContent = st.text;
         get('mqttHeroBroker').textContent = `mqtt://${get('fldMqttHost').value.trim() || '…'}:${get('fldMqttPort').value.trim() || '…'}`;
         get('mqttHeroRoot').textContent = root;
         get('mqttHeroDisco').textContent = disco ? tr('MQTT_HERO_DISCO_ON').replace('{TOPIC}', dTopic) : tr('MQTT_HERO_DISCO_OFF');
@@ -60,6 +61,26 @@ class MQTT {
         get('mqttPrevDisco').hidden = !disco;
         get('mqttPrevDiscoOff').hidden = disco;
         get('fldDiscoTopic').disabled = !disco;
+    }
+    _status(on) {
+        const s = this._settings || {};
+        if (!on) return { cls: 'is-off', text: tr('IS_DISABLED') };
+        if (!s.enabled || s.connected === undefined) return { cls: 'is-good', text: tr('ENABLED') };
+        if (s.connected) return { cls: 'is-good', text: tr('NET_STATUS_UP') };
+        if (s.connState === -1) return { cls: 'is-medium', text: tr('MQTT_STATE_CONNECTING') };
+        const why = { '-2': 'MQTT_FAIL_UNREACHABLE', '-4': 'MQTT_FAIL_TIMEOUT', 4: 'MQTT_FAIL_CREDENTIALS', 5: 'MQTT_FAIL_UNAUTHORIZED' }[s.connState] || 'MQTT_FAIL_RETRY';
+        return { cls: 'is-medium', text: `${tr('NET_STATUS_DOWN')} · ${tr(why)}` };
+    }
+    refreshStatus(polls = 0) {
+        clearTimeout(this._statusTimer);
+        if (!this._settings) return;
+        getJSON('/mqttsettings', (err, s) => {
+            if (err || !s || !this._settings) return;
+            this._settings.connected = s.connected;
+            this._settings.connState = s.connState;
+            this._render();
+            if (polls > 0 && s.enabled && !s.connected && get('divMQTT').offsetParent) this._statusTimer = setTimeout(() => this.refreshStatus(polls - 1), 3000);
+        });
     }
     _fields() {
         const s = this._settings || {};
@@ -151,8 +172,9 @@ class MQTT {
                 logger.debug('MQTT settings saved:', response);
                 // The response is the settings as stored: the only reference for a later rejection.
                 if (response && typeof response.rootTopic === 'string') this.storedRootTopic = response.rootTopic;
-                if (response && typeof response.hostname === 'string') this._settings = response;
+                if (response && typeof response.hostname === 'string') this._settings = Object.assign(response, { connected: false, connState: -1 });
                 this._applySettings();
+                this._statusTimer = setTimeout(() => this.refreshStatus(10), 3000);
                 clearDirty(get('divMQTT'));
                 this.updateDirtyCount();
             }

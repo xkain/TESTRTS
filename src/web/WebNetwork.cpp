@@ -511,6 +511,7 @@ namespace WebNetwork {
           return;
         }
         mqtt.disconnect();
+        mqtt.lastConnState = -1;
         // save() result checked: an NVS write can fail (see the NVS invariants in
         // ConfigSettings.h). Answering 200 on a lost save shows success while the old settings
         // come back on the next reboot.
@@ -538,6 +539,8 @@ namespace WebNetwork {
     resp.beginResponse(request);
     resp.beginObject();
     settings.MQTT.toJSON(resp);
+    resp.addElem("connected", mqtt.connected());
+    resp.addElem("connState", (int32_t)mqtt.lastConnState);
     resp.endObject();
     resp.endResponse();
   }
