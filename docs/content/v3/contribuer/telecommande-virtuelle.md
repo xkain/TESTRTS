@@ -144,11 +144,10 @@ Extrait de la Telis 1, l'interrupteur soleil :
 
 Pour la sécurité, un dessin ne peut contenir ni code ni style. Le script du projet et le navigateur
 appliquent la même liste d'éléments et d'attributs, et le navigateur ignore une coque fautive.
-Seule différence : le script tolère `xlink:href`, que le navigateur refuse. Écrivez `href`.
 
 | Permis | Éléments `svg`, `defs`, `g`, `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `linearGradient`, `radialGradient`, `stop`, `pattern`, `clipPath`, `mask`, `use` ; les attributs de géométrie, de remplissage, de trait, de dégradé et de découpe |
 |---|---|
-| **Interdit** | `<text>`, `<style>`, `<script>`, `<image>`, `filter` ; les attributs `class`, `style` et `on…` ; tout lien qui n'est pas une ancre du même fichier (`href="#id"`, `url(#id)`) |
+| **Interdit** | `<text>`, `<style>`, `<script>`, `<image>`, `filter` ; les attributs `class`, `style`, `on…` et `xlink:href` (écrivez `href`) ; tout lien qui n'est pas une ancre du même fichier (`href="#id"`, `url(#id)`) |
 
 * **Pas de texte** : « my », « PROG » ou une flèche se dessinent en tracés. Convertissez le texte en
   chemins dans votre éditeur (Inkscape : *Chemin › Objet en chemin*).

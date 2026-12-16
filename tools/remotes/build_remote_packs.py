@@ -56,7 +56,7 @@ def check_svg(svg):
         if tag not in TAGS:
             errs.append(f"element <{tag}>")
         for name, val in el.attrib.items():
-            name = name.replace("{http://www.w3.org/1999/xlink}", "")
+            name = name.replace("{http://www.w3.org/1999/xlink}", "xlink:")
             if name not in ATTRS:
                 errs.append(f"attribute {name} on <{tag}>")
             if name == "href" and not re.fullmatch(r"#[\w-]+", val):
