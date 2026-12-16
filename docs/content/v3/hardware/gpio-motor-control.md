@@ -12,7 +12,7 @@ télécommandes liées, MQTT et Home Assistant.
     le protocole radio **Somfy io-homecontrol**, qu'ESPSomfy-RTS ne pilote pas : seul le RTS
     est pris en charge.
 
-## Choisir le protocole { #protocole }
+## Choisir le protocole { #protocol }
 
 La page de création ne propose que les protocoles radio. Créez l'équipement normalement, puis,
 dans sa fiche, onglet **Réglages**, section [Communication](../home/devices/edit.md#communication),
@@ -61,7 +61,7 @@ Beaucoup de télécommandes fonctionnent alimentées par la broche 3,3 V de l'ap
 broche se relie à un côté de la touche qu'elle remplace ; le câblage exact dépend de la
 télécommande, cherchez-le pour votre modèle avant d'ouvrir la vôtre.
 
-## Les broches refusées { #broches }
+## Les broches refusées { #pins }
 
 L'enregistrement est refusé si une broche :
 
