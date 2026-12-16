@@ -11,13 +11,13 @@ et l'avertissement : seulement si le moteur capte mal une télécommande qu'ESPS
 et jamais la même sur deux appareils, sous peine d'écho. Si la liste est déjà pleine, la fenêtre ne
 s'ouvre pas : *La liste des répéteurs est pleine.*
 
-## Écouter
+## Écouter { #listen }
 
 L'écoute démarre dès l'ouverture et dure **30 secondes** : *Appuyez sur une touche de la
 télécommande*. N'importe quelle touche, près de l'appareil ; la liaison se fait dès la première
 trame. `Fermer` arrête l'écoute.
 
-## Le résultat
+## Le résultat { #result }
 
 ![Fenêtre Répéter une télécommande, répéteur assigné](v3/img/radio-fen-repeteur-resultat){ .on-glb }
 
