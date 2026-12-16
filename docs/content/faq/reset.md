@@ -8,8 +8,8 @@ version.
 
     Le geste mène au **firmware de secours** : un réseau Wi-Fi `ESPSomfy-RESCUE`, sans mot de
     passe, qui sert une page où **vous choisissez ce qu'il faut effacer** (réseau, sécurité,
-    radio, équipements et plannings, ou tout). Rien n'est effacé tant que vous n'avez pas
-    confirmé, et `Revenir au firmware` redémarre l'appareil sans rien toucher.
+    radio, réglages système, équipements et plannings, langues téléchargées, ou tout). Rien
+    n'est effacé tant que vous n'avez pas confirmé, et `Revenir au firmware` redémarre l'appareil sans rien toucher.
 
     Voir [Firmware de secours](../v3/controller/system/rescue-firmware.md#reinitialiser).
 

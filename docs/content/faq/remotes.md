@@ -11,4 +11,4 @@ Sans elle, la position affichée devient fausse dès qu'un bouton réel est
 utilisé.
 
 Une télécommande qui commande plusieurs équipements doit être liée à **chaque**
-équipement concerné. La limite est de 7 canaux par équipement.
+équipement concerné. Un équipement accepte jusqu'à 15 télécommandes liées.
