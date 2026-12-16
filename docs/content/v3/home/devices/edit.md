@@ -295,7 +295,7 @@ façons de piloter un moteur par des relais câblés sur l'appareil. Voir
 
 La tuile montre la télécommande choisie, en vignette avec son nom : *Son allure et ses touches dans
 la télécommande virtuelle.* `Changer` ouvre la fenêtre **Choisir la télécommande** : voir
-[Choisir la télécommande](../../dashboard/virtual-remote.md#choisir). Le choix ne
+[Choisir la télécommande](../../dashboard/virtual-remote.md#choose). Le choix ne
 change que le dessin, pas les trames envoyées.
 
 ### Zone sensible { #zone-sensible }

@@ -67,7 +67,7 @@ retrait ou planning est enregistré à sa propre confirmation.
 
 | Réglage | Effet |
 |---|---|
-| **Télécommande virtuelle** | la ligne montre la télécommande choisie, en vignette avec son nom, et ouvre la fenêtre **Choisir la télécommande** : voir [Choisir la télécommande](../../dashboard/virtual-remote.md#choisir). Seules celles qui conviennent à tous les membres sont proposées ; le choix ne change que le dessin, pas les trames envoyées |
+| **Télécommande virtuelle** | la ligne montre la télécommande choisie, en vignette avec son nom, et ouvre la fenêtre **Choisir la télécommande** : voir [Choisir la télécommande](../../dashboard/virtual-remote.md#choose). Seules celles qui conviennent à tous les membres sont proposées ; le choix ne change que le dessin, pas les trames envoyées |
 | **Afficher sur le tableau de bord** | `Oui` / `Non` : *Non : la carte n'apparaît plus sur le tableau de bord, mais reste pilotable par les plannings et les systèmes domotiques connectés.* |
 
 ### Comportement

@@ -153,7 +153,7 @@ groupe.*
 | **Sens des commandes** | `Normal` ou `Inversé`. *À inverser seulement si tous les équipements du groupe partent dans le mauvais sens quand le groupe monte.* |
 | **Portée radio** | `Normale` (*1 fois*) ou `Renforcée` : *« Renforcée » prolonge chaque émission (3 répétitions), pour un groupe dont un équipement est éloigné. À éviter si le groupe contient un équipement à lames orientables.* **Choisir le nombre de répétitions** (replié) propose de 1 à 7 fois. *Dans le doute, laissez « Normale » : vous pourrez l'augmenter plus tard depuis sa fiche si un équipement ne répond pas toujours.* |
 | **Retour lumineux** | `Oui` / `Non` : faire clignoter la LED de l'appareil à chaque commande du groupe (la question nomme la LED *bleue* ou *verte* sur les boîtiers officiels Wi-Fi et Ethernet). Présente seulement si une LED d'état est configurée |
-| **Télécommande virtuelle du groupe** | *Facultatif. Seules les télécommandes qui conviennent à tous les équipements du groupe sont proposées.* Trois modèles, puis `Autres modèles` (voir [Choisir la télécommande](../../dashboard/virtual-remote.md#choisir)). Le choix ne change que le dessin, pas les trames envoyées |
+| **Télécommande virtuelle du groupe** | *Facultatif. Seules les télécommandes qui conviennent à tous les équipements du groupe sont proposées.* Trois modèles, puis `Autres modèles` (voir [Choisir la télécommande](../../dashboard/virtual-remote.md#choose)). Le choix ne change que le dessin, pas les trames envoyées |
 
 `Terminer` enregistre ces options (*Ajouté avec succès*) et ferme l'assistant. Le nouveau groupe
 apparaît dans la liste.

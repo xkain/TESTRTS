@@ -117,7 +117,7 @@ création (voir [Télécommandes liées](edit.md#remotes)).
 
 Dessous, **À quoi ressemble-t-elle ?** — *Facultatif. La télécommande virtuelle de l'équipement
 prendra son allure et ses touches.* — propose trois modèles qui conviennent au type, puis `Autres
-modèles` (voir [Choisir la télécommande](../../dashboard/virtual-remote.md#choisir)).
+modèles` (voir [Choisir la télécommande](../../dashboard/virtual-remote.md#choose)).
 `Écouter une autre télécommande` recommence l'écoute.
 
 **Options avancées** (*— protocole RTS, 56 bits, ID 123456*) : **Protocole** (`RTS`, `RTW`,

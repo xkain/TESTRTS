@@ -11,7 +11,7 @@ ou de [groupe](../home/groups/edit.md).
 
 ![Télécommande virtuelle d'un store vénitien : Situo 1 Variation RTS et rangée Inclinaison](v3/img/telecommande-virtuelle-panneau){ .on-glb }
 
-## Le panneau
+## Le panneau { #panel }
 
 Le panneau s'ouvre sur le côté. Son en-tête porte le nom de la cible et, dessous, *Télécommande
 virtuelle · POS: 62%* (avec l'inclinaison pour un store à lames, l'état pour un interrupteur). Si la
@@ -22,7 +22,7 @@ Sous l'en-tête, deux onglets : **Télécommande** et **Avancé** ; sur téléph
 passent en bas de l'écran. Pour un type à une touche (garage, portail,
 interrupteur 1 bouton) et pour un interrupteur, il n'y a que la télécommande.
 
-## Télécommande { #telecommande }
+## Télécommande { #remote }
 
 Une télécommande dessinée, dont les touches envoient les vraies trames. *Maintenir une touche répète
 la trame, comme sur la vraie télécommande. Prog ne part qu'après une seconde de maintien.* Au
@@ -33,7 +33,7 @@ Selon le modèle, la télécommande porte aussi :
 | Élément | Effet |
 |---|---|
 | **Interrupteur soleil** | active ou coupe l'indicateur soleil, et montre son état réel. Présent seulement si l'équipement a un **Capteur solaire** (onglet [Réglages](../home/devices/edit.md#comportement) de sa fiche) |
-| **Molette** | chaque cran envoie un mouvement par pas, du **Nombre de pas** réglé dans l'onglet [Avancé](#avance). Elle se tourne à la roulette de la souris, en la faisant glisser, en touchant sa moitié haute ou basse, ou aux flèches du clavier. Seulement en 80 bits |
+| **Molette** | chaque cran envoie un mouvement par pas, du **Nombre de pas** réglé dans l'onglet [Avancé](#advanced). Elle se tourne à la roulette de la souris, en la faisant glisser, en touchant sa moitié haute ou basse, ou aux flèches du clavier. Seulement en 80 bits |
 
 Tant qu'aucun modèle n'est choisi, la cible reçoit une télécommande par défaut :
 
@@ -48,7 +48,7 @@ Chaque appui envoie une seule commande, sans répétition. Son **My** amène les
 inclinaison favorite ; il n'apparaît qu'une fois celle-ci enregistrée. Un store à orientation seule
 n'en a pas besoin : les touches de la télécommande y orientent déjà les lames.
 
-## Choisir la télécommande { #choisir }
+## Choisir la télécommande { #choose }
 
 Chaque équipement et chaque groupe peut prendre l'allure de sa vraie télécommande. Le choix se fait :
 
@@ -63,7 +63,7 @@ Chaque équipement et chaque groupe peut prendre l'allure de sa vraie télécomm
 Le choix est facultatif, et il ne change que le dessin : les trames envoyées restent celles de
 l'équipement.
 
-### La fenêtre Choisir la télécommande { #fenetre }
+### La fenêtre Choisir la télécommande { #window }
 
 ![Fenêtre Choisir la télécommande](v3/img/telecommande-virtuelle-choisir){ .on-glb }
 
@@ -91,7 +91,7 @@ L'appareil ne garde que les modèles en usage : un modèle que plus rien n'utili
 choix suivant. Leur place est limitée ; si elle manque : *Plus de place pour une télécommande de
 plus : choisissez-en une déjà sur l'appareil.*
 
-### Le catalogue { #catalogue }
+### Le catalogue { #catalog }
 
 | Modèle | Touches | Pour |
 |---|---|---|
@@ -107,7 +107,7 @@ Les dessins s'inspirent de télécommandes du commerce ; les marques citées app
 propriétaires. Le catalogue s'enrichit sans mise à jour du firmware ; pour y proposer la vôtre, voir
 [Dessiner une télécommande virtuelle](../contribute/draw-a-virtual-remote.md).
 
-## Avancé { #avance }
+## Avancé { #advanced }
 
 Sur un écran d'au moins 1 000 px, l'onglet **Avancé** ouvre une fenêtre plus large : la
 télécommande reste à gauche, les fonctions s'affichent à droite. En dessous, une fenêtre
@@ -117,7 +117,7 @@ centrée ne montre que les fonctions, sans la télécommande.
 
 | Section | Contenu |
 |---|---|
-| **Modèle de télécommande** | le modèle utilisé, et `Changer de télécommande`, qui ouvre la [fenêtre de choix](#fenetre) |
+| **Modèle de télécommande** | le modèle utilisé, et `Changer de télécommande`, qui ouvre la [fenêtre de choix](#window) |
 | **Appuis simultanés** | *Pour suivre la notice du moteur.* `Monter et my`, `Descendre et my`, `Monter et descendre`, `Les trois touches`. *Ces combinaisons servent aux procédures de réglage (sens de rotation, fins de course, remise à zéro) : un appui de trop peut dérégler le moteur.* |
 | **Capteur** | *Simule une trame du capteur soleil et vent.* Les cases `Soleil` et `Vent`, puis `Envoyer`. Plus bas, **Indicateur soleil** : `Activer l'indicateur soleil` ou `Désactiver l'indicateur soleil` |
 | **Pas à pas** | *Trames 80 bits. Un appui = le nombre de pas choisi.* `Monter par pas`, `Descendre par pas`, le **Nombre de pas** de 1 à 127, et `Favori` |
@@ -134,7 +134,7 @@ décochées.
 ouverture, et vaut aussi pour la molette de la télécommande. Il n'a rien à voir avec la **Taille du
 pas** de la fiche, qui sert au suivi de la position.
 
-## Exemple : un moteur sans télécommande
+## Exemple : un moteur sans télécommande { #example }
 
 1. Remettez le moteur à zéro, selon la notice du fabricant.
 2. Créez l'équipement avec l'[assistant](../home/devices/create.md), en répondant
@@ -145,7 +145,7 @@ pas** de la fiche, qui sert au suivi de la position.
 5. Revenez à la [mise en service](../home/devices/create.md#reprendre) pour les
    temps de course et les options.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Tableau de bord](index.md)
 * [Modifier un équipement](../home/devices/edit.md)
