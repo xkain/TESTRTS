@@ -1,5 +1,5 @@
 ---
-fr_source: e570b0d36d48
+fr_source: 99d799815fcd
 ---
 
 # Home
@@ -99,7 +99,7 @@ Some lines stay grayed out, with no usable box, along with their reason:
 | **Rooms** | none: a room can always be deleted | — |
 
 The sentence only shows if there are grayed-out lines. To free an item, see
-[Removing a device](groups/edit.md#retirer).
+[Removing a device](groups/edit.md#remove).
 
 The confirmation, **Delete 2 device(s)?** (or *group(s)*, *room(s)*), names the first five ticked
 items, then *and n more*, reminds you that *This cannot be undone.* and lists what will follow:

@@ -1,5 +1,5 @@
 ---
-fr_source: 69e9d57ae096
+fr_source: 925fafc89373
 ---
 
 # Groups
@@ -73,7 +73,7 @@ the `Delete` block of the group list: see [Deleting several items](../index.md#d
 | The group is empty | confirmation **Delete "Kitchen"?** — *This cannot be undone.* —, with in addition *2 schedule(s) targeting it will also be deleted.* if it is the target of schedules; the `Delete group` button deletes it and goes back to the list |
 
 Removing the members goes through a real radio command to each motor, so that it forgets the
-group's address (see [Removing a device](edit.md#retirer)). Deleting the group does not delete
+group's address (see [Removing a device](edit.md#remove)). Deleting the group does not delete
 its devices.
 
 ## Related pages { #related }

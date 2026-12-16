@@ -95,7 +95,7 @@ Certaines lignes restent grisées, sans case utilisable, avec leur raison :
 | **Pièces** | aucune : une pièce se supprime toujours | — |
 
 La phrase ne s'affiche que s'il y a des lignes grisées. Pour libérer un élément, voir
-[Retirer un équipement](groups/edit.md#retirer).
+[Retirer un équipement](groups/edit.md#remove).
 
 La confirmation, **Supprimer 2 équipement(s) ?** (ou *groupe(s)*, *pièce(s)*), nomme les cinq
 premiers éléments cochés, puis *et n autre(s)*, rappelle *Cette action est définitive.* et liste

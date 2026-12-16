@@ -8,7 +8,7 @@ plannings. Elle se lit en un bandeau et trois onglets : **Général**, **Équipe
 
 ![Fiche d'un groupe, onglet Général](v3/img/groupes-fiche){ .on-glb }
 
-## Le bandeau
+## Le bandeau { #banner }
 
 Le bandeau est à gauche sur ordinateur, en haut de la page sur tablette et téléphone (sous
 1000 px).
@@ -30,7 +30,7 @@ sont grisés tant que le groupe n'a aucun membre.
 Le sous-titre et les pastilles suivent les champs de l'onglet **Général** pendant la saisie, avant
 même l'enregistrement. Sur tablette et téléphone, les pastilles sont masquées.
 
-## Enregistrer { #enregistrer }
+## Enregistrer { #save }
 
 Les champs de l'onglet **Général** ne s'appliquent pas tout de suite. Dès qu'un champ change, il
 est marqué et une barre d'enregistrement apparaît : *2 modification(s) non enregistrée(s)*, la
@@ -63,14 +63,14 @@ retrait ou planning est enregistré à sa propre confirmation.
 | **Communication** | **Protocole**, **Bit**, **ID Groupe** |
 | **Zone sensible** | **Code Tournant** et la suppression du groupe |
 
-### Nom et pièce
+### Nom et pièce { #name-room }
 
 | Réglage | Effet |
 |---|---|
 | **Télécommande virtuelle** | la ligne montre la télécommande choisie, en vignette avec son nom, et ouvre la fenêtre **Choisir la télécommande** : voir [Choisir la télécommande](../../dashboard/virtual-remote.md#choose). Seules celles qui conviennent à tous les membres sont proposées ; le choix ne change que le dessin, pas les trames envoyées |
 | **Afficher sur le tableau de bord** | `Oui` / `Non` : *Non : la carte n'apparaît plus sur le tableau de bord, mais reste pilotable par les plannings et les systèmes domotiques connectés.* |
 
-### Comportement
+### Comportement { #behavior }
 
 | Réglage | Effet |
 |---|---|
@@ -78,7 +78,7 @@ retrait ou planning est enregistré à sa propre confirmation.
 | **Répétitions de trame** | de *1 fois* à *7 fois* : combien de fois la trame de chaque commande du groupe est réémise d'affilée, comme une touche tenue plus longtemps. À augmenter si un membre éloigné ne répond pas toujours ; à laisser à *1 fois* si le groupe contient un store vénitien, qui prendrait l'appui long pour une orientation des lames |
 | **Retour lumineux** | `Oui` / `Non` : *Fait clignoter la LED de statut une fois par commande de groupe*, et non une fois par membre. Présent seulement si une LED d'état est configurée sur l'appareil |
 
-### Communication
+### Communication { #communication }
 
 | Réglage | Contenu |
 |---|---|
@@ -89,7 +89,7 @@ retrait ou planning est enregistré à sa propre confirmation.
 *Le groupe a sa propre adresse : chaque équipement appairé l'a apprise. La changer oblige à les
 appairer de nouveau.*
 
-### Zone sensible
+### Zone sensible { #sensitive-area }
 
 | Élément | Effet |
 |---|---|
@@ -122,7 +122,7 @@ colonne y propose aussi le **Mode expert** (voir
 [Créer un groupe](create.md#expert-mode)). Si un membre a été ajouté ou retiré, la
 fiche se recharge à la fermeture.
 
-### Associer un équipement { #associer }
+### Associer un équipement { #link }
 
 Seuls les équipements qui ne sont pas encore dans **ce** groupe sont proposés : un équipement peut
 appartenir à plusieurs groupes. Un équipement radio non appairé est grisé, marqué *non appairé*.
@@ -155,7 +155,7 @@ L'équipement est enregistré comme membre dès `Oui, il est appairé`. `Termine
 Un équipement câblé (`IO-Relay`, `IO_Remote`) n'a pas ces deux étapes : `Continuer`, après l'avoir
 choisi, l'ajoute au groupe et ferme la fenêtre.
 
-### Retirer un équipement { #retirer }
+### Retirer un équipement { #remove }
 
 `Retirer du groupe`, dans le menu ⋮ d'un membre, ouvre une fenêtre de deux étapes. Retirer n'est
 pas un simple effacement : le moteur doit oublier l'adresse du groupe, sinon il continuerait d'y
@@ -177,7 +177,7 @@ Pour un équipement câblé, il n'y a pas de mémoire à vider : `Retirer du gro
     `J'ai ouvert la mémoire autrement` permet d'ouvrir la mémoire avec la télécommande d'origine
     de l'équipement (appui long sur Prog), puis de poursuivre.
 
-### Des membres de types différents
+### Des membres de types différents { #mixed-types }
 
 La fiche n'avertit pas d'un groupe qui mêle des types d'équipements. La différence se voit
 ailleurs :
@@ -208,7 +208,7 @@ ouverte derrière, avec ses modifications en cours (voir
     votre groupe*), sans commandes, sans onglets ni **Zone sensible**. Le chemin normal reste
     l'[assistant](create.md).
 
-## Pages liées
+## Pages liées { #related }
 
 * [Groupes](index.md)
 * [Créer un groupe](create.md)

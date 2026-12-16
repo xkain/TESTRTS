@@ -1,5 +1,5 @@
 ---
-fr_source: 33212865efb8
+fr_source: 1c79e819b2de
 ---
 
 # Pairing and direction
@@ -116,4 +116,4 @@ depending on what it controls: `Turn on`, `Switch on`, `Open`, `Activate`. Then
 * [Creating a device](create.md)
 * [Editing a device](edit.md)
 * [Virtual remote](../../dashboard/virtual-remote.md): its **Prog** button also pairs
-* [Groups](../groups/edit.md#associer): pairing a device with a group
+* [Groups](../groups/edit.md#link): pairing a device with a group
