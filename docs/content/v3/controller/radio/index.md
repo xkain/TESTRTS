@@ -15,7 +15,7 @@ Somfy. Elle se lit en cinq onglets : **Réception**, **Émission**, **Matériel*
     Sur l'un de mes [boîtiers officiels](../../../boitiers/fiche-v3.md), la radio est câblée
     et réglée d'usine : l'onglet **Matériel** l'indique en lecture seule, il n'y a rien à y régler.
 
-## Le bandeau
+## Le bandeau { #banner }
 
 Le bandeau, à gauche sur ordinateur et en haut de la page sur tablette et téléphone, reste affiché
 quel que soit l'onglet :
@@ -29,7 +29,7 @@ quel que soit l'onglet :
   l'interrupteur.
 * **Fréquences en service** (sur ordinateur seulement) : la fréquence d'écoute, les bornes de la
   fenêtre d'écoute (**Fréq. min**, **Fréq. max**) et un graphique de cette fenêtre sur la bande
-  433,000-434,399 MHz. Voir [Comprendre la fenêtre d'écoute](#fenetre-ecoute).
+  433,000-434,399 MHz. Voir [Comprendre la fenêtre d'écoute](#listening-window).
 * **Trames reçues**, **Dernier signal** et **Dernière trame** : un signe de vie de la réception,
   affiché directement sur ordinateur, derrière le bouton **Détails** sur tablette.
 
@@ -66,7 +66,7 @@ La tuile résume le résultat du [test des télécommandes](remote-test.md) :
 Sous le résultat, chaque télécommande testée est listée avec son état (*reconnue*, *Fréquence à
 ajuster*, *Non reconnue*) ; `Refaire le test` repart de zéro.
 
-### Comprendre la fenêtre d'écoute { #fenetre-ecoute }
+### Comprendre la fenêtre d'écoute { #listening-window }
 
 ESPSomfy-RTS reçoit tout ce qui tombe dans une tranche de fréquences, centrée sur la fréquence
 d'écoute :
@@ -131,7 +131,7 @@ fréquence sur laquelle émet la télécommande de ce moteur, que le
 [test des télécommandes](remote-test.md) ou le [balayage](frequency-scan.md) mesure.
 Essayez l'équipement après chaque pas.
 
-### Enchaînement des commandes { #enchainement }
+### Enchaînement des commandes { #sequencing }
 
 Home Assistant, un assistant vocal, des plannings à la même heure ou la commande de toute la
 maison peuvent demander plusieurs équipements en même temps. L'appareil n'a qu'une radio : il émet les ordres **un par un**, dans
@@ -227,7 +227,7 @@ aussi, déjà filtré sur son adresse.
     trame « invalide » a été captée mais mal décodée (signal faible ou parasite) : elle est
     ignorée et ne pilote rien.
 
-### Trames reçues
+### Trames reçues { #frames-received }
 
 | Colonne | Contenu |
 |---|---|
@@ -253,7 +253,7 @@ Une ligne se déplie au clic : **Protocole**, **Synchro**, **Durée**, et la lis
 * Le tableau garde au plus **300 trames** (*Trames conservées : 300*) : au-delà, la plus ancienne
   disparaît. Copiez régulièrement pendant un long test.
 
-### Reconnaître une trame invalide { #trame-invalide }
+### Reconnaître une trame invalide { #invalid-frame }
 
 Une trame invalide reste affichée (sauf avec `Valides`), avec un badge rouge et un liseré rouge.
 Causes possibles : somme de contrôle fausse, adresse hors plage, code tournant nul (hors commande
@@ -262,7 +262,7 @@ donne presque toujours une trame invalide : ce n'est pas un problème en soi. Un
 d'une **adresse inconnue**, en revanche, signale un vrai problème de liaison, voir
 [Dépannage radio](troubleshooting.md#4-réception-ok-mais-rien-ne-bouge).
 
-### Activité et émetteurs entendus
+### Activité et émetteurs entendus { #activity }
 
 **Activité** indique l'état du flux (*À l'écoute*, *En pause*, ou *Hors ligne* si la connexion en
 temps réel avec l'appareil est coupée) et trois compteurs : **trames** depuis l'ouverture ou le
@@ -273,7 +273,7 @@ dernière trame.
 (ou *Télécommande inconnue*), le nombre de trames, l'heure de la dernière et le dernier signal.
 Touchez-en un pour ne voir que ses trames ; `Tout afficher` retire le filtre.
 
-### Test d'émission { #test-emission }
+### Test d'émission { #transmit-test }
 
 ![Radio, onglet Journal, tuile Test d'émission](v3/img/radio-log-txtest){ .on-glb }
 
@@ -349,14 +349,14 @@ Pour qu'une télécommande déclenche une automatisation au lieu d'être répét
 [Télécommandes écoutées](../../home-automation/triggers.md) ; une télécommande répétée ne peut pas y
 être ajoutée.
 
-## Enregistrer
+## Enregistrer { #save }
 
 Une modification fait apparaître la barre d'enregistrement en bas de l'écran : `Enregistrer` applique
 les réglages des onglets Réception, Émission et Matériel, `Annuler` les abandonne. Enregistrer de
 nouveaux réglages radio efface le résultat du test des télécommandes, à refaire ensuite. Les
 répéteurs, eux, s'appliquent tout de suite.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Test des télécommandes](remote-test.md)
 * [Balayage de fréquence](frequency-scan.md)

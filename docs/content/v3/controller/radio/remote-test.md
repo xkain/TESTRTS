@@ -131,7 +131,7 @@ Une fois les mesures retenues :
 !!! note "Note"
 
     Élargir la bande n'est jamais gratuit : une fenêtre plus large capte aussi plus de bruit
-    ambiant — voir [Comprendre la fenêtre d'écoute](index.md#fenetre-ecoute). Si l'écart
+    ambiant — voir [Comprendre la fenêtre d'écoute](index.md#listening-window). Si l'écart
     entre vos télécommandes dépasse ce que le CC1101 peut couvrir, l'assistant vous le signale
     plutôt que de proposer un réglage qui dégraderait toute la réception pour rien — dans ce cas
     rare, vérifiez qu'il ne s'agit pas en réalité de deux émetteurs différents.

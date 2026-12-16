@@ -45,7 +45,7 @@ Le CC1101 n'écoute qu'une tranche étroite autour de sa **fréquence de base**,
 **largeur de bande RX** — concrètement une fenêtre de `[fréquence − bande/2, fréquence +
 bande/2]`. Une télécommande qui émet en dehors de cette fenêtre, même de peu, n'est tout
 simplement pas vue : rien n'apparaît dans le journal, même en insistant sur le bouton.
-Voir [Comprendre la fenêtre d'écoute](index.md#fenetre-ecoute) pour le
+Voir [Comprendre la fenêtre d'écoute](index.md#listening-window) pour le
 détail et des exemples chiffrés.
 
 C'est fréquent avec des télécommandes Somfy plus anciennes, ou simplement un exemplaire qui
@@ -84,7 +84,7 @@ le problème n'est plus la réception :
     GDO2. Si vos réglages GDO0/GDO2 sont inversés, la réception continue de fonctionner (elle
     accepte les deux broches) mais toute commande envoyée depuis l'interface reste muette :
     télécommandes reconnues, équipements immobiles. Pour vérifier l'émission elle-même, utilisez
-    le [test d'émission](index.md#test-emission) avec un autre appareil à portée.
+    le [test d'émission](index.md#transmit-test) avec un autre appareil à portée.
 * **Mémoire du moteur pleine** : les moteurs Somfy ont un nombre limité d'emplacements de
     télécommandes mémorisées. Si elle est pleine, le moteur ignore silencieusement toute nouvelle
     tentative d'appairage — voir [Appairage](../../home/devices/pairing.md).
@@ -100,7 +100,7 @@ Pour un diagnostic rapide :
 
 * Une trame marquée **invalide** (badge rouge) a été reçue mais ne respecte pas le format
     attendu — le symptôme typique d'un réglage encore limite, pas forcément d'un échec total.
-    Voir [Reconnaître une trame invalide](index.md#trame-invalide) pour les causes exactes.
+    Voir [Reconnaître une trame invalide](index.md#invalid-frame) pour les causes exactes.
 * **RSSI** : plus la valeur est proche de 0, meilleure est la réception — 🟢 vert au-dessus de
     -70 dBm, 🟠 orange entre -70 et -85 dBm, 🔴 rouge en dessous de -85 dBm (voir
     [le détail des seuils](index.md#rssi)).
