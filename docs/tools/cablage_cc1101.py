@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 # Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-"""Draw the ESP32 <-> CC1101 wiring diagrams of commun/composants.md.
+"""Draw the ESP32 <-> CC1101 wiring diagrams of hardware/components.md.
 
 One SVG per board, plus one for the E07-M1101D, written to
-docs/content/commun/img/cablage-<board>.svg. The GPIO of each signal are read
+docs/content/hardware/img/cablage-<board>.svg. The GPIO of each signal are read
 from the radio presets (radioBoardTypes in data-dev/js/70-somfy.js), so a
 preset change shows up in the drawing at the next run. Only the physical
 position of the pins on each board is described here.
@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PRESETS_JS = ROOT / "data-dev/js/70-somfy.js"
-OUT_DIR = ROOT / "docs/content/commun/img"
+OUT_DIR = ROOT / "docs/content/hardware/img"
 
 # Signal -> (fill, text, CC1101 pin, label)
 SIG = {
@@ -375,7 +375,7 @@ def build() -> dict[str, str]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="fail if a committed SVG differs from the generated one")
-    ap.add_argument("--out", type=Path, default=OUT_DIR, help="output folder (default: docs/content/commun/img)")
+    ap.add_argument("--out", type=Path, default=OUT_DIR, help="output folder (default: docs/content/hardware/img)")
     args = ap.parse_args()
     stale = []
     for name, content in build().items():

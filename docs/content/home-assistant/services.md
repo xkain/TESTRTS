@@ -85,7 +85,7 @@ data:
 ```
 
 Demander la position que l'équipement occupe déjà n'émet aucune trame, sans erreur. Voir
-[Pièges et limites](pieges-et-limites.md).
+[Pièges et limites](pitfalls-and-limits.md).
 
 ---
 
@@ -191,7 +191,7 @@ data:
 
 `tilt_position` n'est pris en compte que sur un équipement qui a une inclinaison. La
 position favorite se relit dans l'attribut `my_pos` (et `my_tilt_pos`), voir
-[Attributs](attributs.md).
+[Attributs](attributes.md).
 
 ---
 
@@ -242,7 +242,7 @@ la logique soleil est neutralisée et l'équipement est ramené en position rent
 | capteur binaire **Vent** | l'état vent qu'ESPSomfy-RTS attribue à l'équipement |
 
 Le commutateur décide si le moteur a le droit de réagir au soleil, `set_sunny` lui dit
-s'il y a du soleil. Voir [Entités](entites.md).
+s'il y a du soleil. Voir [Entités](entities.md).
 
 ---
 
@@ -340,7 +340,7 @@ ESPSomfy-RTS applique le nombre de répétitions réglé sur l'équipement ou le
 
 Les plannings s'exécutent **sur l'appareil lui-même**, sans que Home Assistant soit
 nécessaire. Chaque planning apparaît dans Home Assistant comme un interrupteur qui
-l'active ou le désactive. Voir [Plannings](plannings.md).
+l'active ou le désactive. Voir [Plannings](schedules.md).
 
 ### `create_schedule`
 
@@ -468,7 +468,7 @@ target:
 Les **5 sauvegardes les plus récentes** sont gardées, les plus anciennes sont effacées à
 chaque nouvelle sauvegarde. La sauvegarde automatique à jours et heure fixes se règle dans
 le panneau **ESPSomfy RTS** de la barre latérale : voir
-[Sauvegardes et mises à jour](sauvegardes-et-mises-a-jour.md).
+[Sauvegardes et mises à jour](backups-and-updates.md).
 
 ### `delete_backups`
 
@@ -514,6 +514,6 @@ L'intégration ne fournit pas de déclencheur d'appareil.
 Un membre est dit inversé quand c'est un store banne ou que sa position est inversée dans
 ses réglages.
 
-L'entité [Toute la maison](entites.md#toute-la-maison) accepte `open_shade`, `close_shade` et
+L'entité [Toute la maison](entities.md#toute-la-maison) accepte `open_shade`, `close_shade` et
 `stop_shade`, envoyés en une commande à l'appareil ; les autres actions de cette page ne s'y
 appliquent pas.

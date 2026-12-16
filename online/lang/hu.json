@@ -85,7 +85,7 @@
     "home_lang_eyebrow": "Nyelvek",
     "home_lang_title": "Beszéli a nyelved",
     "home_lang_sub": "Az ESPSomfy-RTS felülete tizennégy nyelven érhető el. Válaszd ki a tiédet: ez az oldal azonnal lefordul.",
-    "home_lang_note": "Javítanivaló egy fordításban? Jelezd a <a href=\"https://github.com/xkain/ESPSomfy-RTS/discussions\" target=\"_blank\" rel=\"noopener noreferrer\">GitHubon</a>. Hiányzik a nyelved? Készítsd el a saját nyelvi csomagodat, próbáld ki a vezérlődön, és ajánld fel a projektnek: <a href=\"guide/v3/appareil/preferences/langues/#importer-un-fichier-manuellement\">a dokumentáció elmagyarázza, hogyan</a>.",
+    "home_lang_note": "Javítanivaló egy fordításban? Jelezd a <a href=\"https://github.com/xkain/ESPSomfy-RTS/discussions\" target=\"_blank\" rel=\"noopener noreferrer\">GitHubon</a>. Hiányzik a nyelved? Készítsd el a saját nyelvi csomagodat, próbáld ki a vezérlődön, és ajánld fel a projektnek: <a href=\"guide/v3/controller/preferences/languages/#importer-un-fichier-manuellement\">a dokumentáció elmagyarázza, hogyan</a>.",
     "home_doc_eyebrow": "Dokumentáció",
     "home_doc_title": "Válasz minden képernyőre",
     "home_doc_sub": "A felület minden oldalának megvan a saját dokumentációs oldala, világos és sötét képernyőképekkel.",

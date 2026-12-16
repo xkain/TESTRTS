@@ -15,7 +15,7 @@ eux-mêmes.
 * **Boîtier acheté en ligne** — un assistant de préconfiguration en quatre étapes : fuseau
     horaire `Europe/Paris`, interface en français, assignation des GPIO propres au boîtier et
     activation de la radio. Il est réservé aux boîtiers prêts à l'emploi — voir
-    [Boîtiers préassemblés](../materiel/boitiers-preassembles.md).
+    [Boîtiers préassemblés](../../boitiers/fiche-v2.md).
 * **Home Assistant** — rappelle à quoi sert l'intégration et comment l'installer via le Marketplace (anciennement HACS). Le
     détail est sur la page [Home Assistant](../../home-assistant/index.md).
 
@@ -30,7 +30,7 @@ eux-mêmes.
 | Réglage | Ce qu'il fait |
 | --- | --- |
 | **Nom d'hôte** | Le nom de l'appareil sur le réseau (32 caractères au maximum). Si vous avez plusieurs boîtiers, donnez-leur des noms différents, sinon ils se disputent le même nom. |
-| **Fuseau horaire** | Détermine l'heure locale. C'est elle qui s'affiche dans les [Journaux Radio](../radio/journaux.md). |
+| **Fuseau horaire** | Détermine l'heure locale. C'est elle qui s'affiche dans les [Journaux Radio](../radio/logs.md). |
 | **Langue** | **Français**, **anglais**, **allemand** ou **espagnol**. |
 | **Serveur NTP** | Le serveur qui donne l'heure (32 caractères au maximum). `pool.ntp.org` par défaut ; indiquez le vôtre si votre réseau n'a pas accès à Internet. |
 
@@ -77,6 +77,6 @@ Deux commutateurs.
 
 ## Étape suivante
 
-* [Sécurité](securite.md) — protéger l'accès à l'interface.
+* [Sécurité](security.md) — protéger l'accès à l'interface.
 * [Firmware](firmware.md) — état de l'appareil, mises à jour, sauvegarde et restauration.
 

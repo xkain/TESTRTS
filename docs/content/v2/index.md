@@ -23,21 +23,21 @@ Préparez votre boîtier, ou fabriquez-le.
 
 <div class="grid cards" markdown>
 
--   :material-package-variant-closed:{ .lg .middle } **[Boîtiers officiels](materiel/boitiers-preassembles.md)**
+-   :material-package-variant-closed:{ .lg .middle } **[Boîtiers officiels](../boitiers/fiche-v2.md)**
 
     ---
 
     Fiche technique et assistant d'auto-configuration pour un boîtier prêt à
     l'emploi.
 
--   :material-chip:{ .lg .middle } **[Composants](../commun/composants.md)**
+-   :material-chip:{ .lg .middle } **[Composants](../hardware/components.md)**
 
     ---
 
     Le matériel nécessaire pour fabriquer soi-même un appareil ESPSomfy-RTS,
     carte par carte.
 
--   :material-toggle-switch-outline:{ .lg .middle } **[Contrôle des moteurs avec GPIO](materiel/controle-moteurs-gpio.md)**
+-   :material-toggle-switch-outline:{ .lg .middle } **[Contrôle des moteurs avec GPIO](hardware/gpio-motor-control.md)**
 
     ---
 
@@ -69,13 +69,13 @@ L'écran d'accueil de l'interface, où l'on commande ses équipements.
 
 <div class="grid cards" markdown>
 
--   :material-view-dashboard-outline:{ .lg .middle } **[Tableau de bord](tableau-de-bord.md)**
+-   :material-view-dashboard-outline:{ .lg .middle } **[Tableau de bord](dashboard.md)**
 
     ---
 
     L'écran d'accueil de l'interface :
-    [les cartes d'équipement](tableau-de-bord.md#8-les-cartes-déquipement) et
-    [les deux fenêtres glissantes](tableau-de-bord.md#9-les-deux-fenêtres-glissantes).
+    [les cartes d'équipement](dashboard.md#8-les-cartes-déquipement) et
+    [les deux fenêtres glissantes](dashboard.md#9-les-deux-fenêtres-glissantes).
 
 </div>
 
@@ -85,24 +85,24 @@ Raccorder l'appareil à votre réseau, en Wi-Fi ou en Ethernet.
 
 <div class="grid cards" markdown>
 
--   :material-wifi:{ .lg .middle } **[Connexion](configuration/connexion.md)**
+-   :material-wifi:{ .lg .middle } **[Connexion](configuration/connection.md)**
 
     ---
 
     Onglet *Réseau* — se connecter en
-    [Wi-Fi](configuration/connexion.md#utiliser-une-connexion-wifi) ou en
-    [Ethernet](configuration/connexion.md#utiliser-une-connexion-ethernet),
+    [Wi-Fi](configuration/connection.md#utiliser-une-connexion-wifi) ou en
+    [Ethernet](configuration/connection.md#utiliser-une-connexion-ethernet),
     et [que faire si la connexion
-    échoue](configuration/connexion.md#lappareil-ne-rejoint-pas-mon-wi-fi).
+    échoue](configuration/connection.md#lappareil-ne-rejoint-pas-mon-wi-fi).
 
--   :material-ip-network-outline:{ .lg .middle } **[DHCP et IP statique](configuration/dhcp-ip-statique.md)**
+-   :material-ip-network-outline:{ .lg .middle } **[DHCP et IP statique](configuration/dhcp-static-ip.md)**
 
     ---
 
     Donner à l'appareil une adresse qui ne change plus, par
-    [réservation DHCP](configuration/dhcp-ip-statique.md#la-bonne-méthode--la-réservation-dhcp)
+    [réservation DHCP](configuration/dhcp-static-ip.md#la-bonne-méthode--la-réservation-dhcp)
     ou en
-    [IP statique](configuration/dhcp-ip-statique.md#lip-statique-utilisateurs-avancés).
+    [IP statique](configuration/dhcp-static-ip.md#lip-statique-utilisateurs-avancés).
 
 </div>
 
@@ -112,24 +112,24 @@ Accorder la radio, et lire ce qu'elle reçoit.
 
 <div class="grid cards" markdown>
 
--   :material-radio-tower:{ .lg .middle } **[Configurer la radio](radio/configurer.md)**
+-   :material-radio-tower:{ .lg .middle } **[Configurer la radio](radio/configure.md)**
 
     ---
 
-    [Assignation des GPIO](radio/configurer.md#assignation-gpio) et
-    [réglage des fréquences](radio/configurer.md#accorder-la-radio), avec un
+    [Assignation des GPIO](radio/configure.md#assignation-gpio) et
+    [réglage des fréquences](radio/configure.md#accorder-la-radio), avec un
     cas concret si
-    [certains équipements ne répondent pas](radio/configurer.md#exemple--6-équipements-sur-8-répondent).
+    [certains équipements ne répondent pas](radio/configure.md#exemple--6-équipements-sur-8-répondent).
 
--   :material-text-box-search-outline:{ .lg .middle } **[Journaux radio](radio/journaux.md)**
+-   :material-text-box-search-outline:{ .lg .middle } **[Journaux radio](radio/logs.md)**
 
     ---
 
     Lire les trames reçues,
-    [identifier le protocole](radio/journaux.md#identifier-le-protocole-colonne-bits)
-    de vos moteurs et [dépanner la radio](radio/journaux.md#guide-de-dépannage).
+    [identifier le protocole](radio/logs.md#identifier-le-protocole-colonne-bits)
+    de vos moteurs et [dépanner la radio](radio/logs.md#guide-de-dépannage).
 
--   :material-sine-wave:{ .lg .middle } **[Balayage de fréquence](radio/balayage-frequence.md)**
+-   :material-sine-wave:{ .lg .middle } **[Balayage de fréquence](radio/frequency-scan.md)**
 
     ---
 
@@ -143,34 +143,34 @@ Créer votre installation, lier les moteurs et les télécommandes.
 
 <div class="grid cards" markdown>
 
--   :material-floor-plan:{ .lg .middle } **[Pièces (Rooms)](somfy/pieces.md)**
+-   :material-floor-plan:{ .lg .middle } **[Pièces (Rooms)](somfy/rooms.md)**
 
     ---
 
     Organiser et découper votre logement par zones.
 
--   :material-window-shutter:{ .lg .middle } **[Équipements](somfy/equipements.md)**
+-   :material-window-shutter:{ .lg .middle } **[Équipements](somfy/devices.md)**
 
     ---
 
     Ajouter vos volets, stores ou portes de garage, et gérer
-    l'[appairage](somfy/equipements.md#5-appairer-le-moteur), les
-    [télécommandes](somfy/equipements.md#6-lier-vos-télécommandes-physiques)
-    et le [code tournant](somfy/equipements.md#8-définir-le-code-tournant).
+    l'[appairage](somfy/devices.md#5-appairer-le-moteur), les
+    [télécommandes](somfy/devices.md#6-lier-vos-télécommandes-physiques)
+    et le [code tournant](somfy/devices.md#8-définir-le-code-tournant).
 
--   :material-group:{ .lg .middle } **[Groupes (Groups)](somfy/groupes.md)**
+-   :material-group:{ .lg .middle } **[Groupes (Groups)](somfy/groups.md)**
 
     ---
 
     Centraliser plusieurs équipements derrière une seule commande.
 
--   :material-signal-distance-variant:{ .lg .middle } **[Répéteurs (Repeaters)](somfy/repeteurs.md)**
+-   :material-signal-distance-variant:{ .lg .middle } **[Répéteurs (Repeaters)](somfy/repeaters.md)**
 
     ---
 
     Étendre la portée du signal radio.
 
--   :material-remote:{ .lg .middle } **[Télécommande virtuelle](somfy/telecommande-virtuelle.md)**
+-   :material-remote:{ .lg .middle } **[Télécommande virtuelle](somfy/virtual-remote.md)**
 
     ---
 
@@ -191,12 +191,12 @@ Nom d'hôte, sécurité, firmware et mises à jour.
     Onglet *Système* — nom d'hôte, fuseau horaire, langue et apparence de
     l'interface.
 
--   :material-lock-outline:{ .lg .middle } **[Sécurité](configuration/securite.md)**
+-   :material-lock-outline:{ .lg .middle } **[Sécurité](configuration/security.md)**
 
     ---
 
     Protéger l'accès par code PIN ou mot de passe, et choisir
-    [l'étendue de la protection](configuration/securite.md#2-configuration-sécurisée-uniquement).
+    [l'étendue de la protection](configuration/security.md#2-configuration-sécurisée-uniquement).
 
 -   :material-chip:{ .lg .middle } **[Firmware](configuration/firmware.md)**
 
@@ -206,13 +206,13 @@ Nom d'hôte, sécurité, firmware et mises à jour.
     [mises à jour](configuration/firmware.md#3-les-mises-à-jour) et
     [sauvegarde et restauration](configuration/firmware.md#sauvegarde-et-restauration).
 
--   :material-update:{ .lg .middle } **[Mettre à jour](configuration/mettre-a-jour.md)**
+-   :material-update:{ .lg .middle } **[Mettre à jour](configuration/update.md)**
 
     ---
 
-    [Les fichiers d'une release](configuration/mettre-a-jour.md#2-les-fichiers-dune-release),
-    la [mise à jour depuis GitHub](configuration/mettre-a-jour.md#3-github-mise-à-jour)
-    et [le passage entre les v2.x.x et la v3](configuration/mettre-a-jour.md#le-passage-entre-les-v2xx-et-la-v3).
+    [Les fichiers d'une release](configuration/update.md#2-les-fichiers-dune-release),
+    la [mise à jour depuis GitHub](configuration/update.md#3-github-mise-à-jour)
+    et [le passage entre les v2.x.x et la v3](configuration/update.md#le-passage-entre-les-v2xx-et-la-v3).
 
 </div>
 
@@ -252,7 +252,7 @@ Connecter vos équipements à vos serveurs et applications.
 
 <div class="grid cards" markdown>
 
--   :material-console-line:{ .lg .middle } **[Journaux de l'installateur web](../outils/installateur-web.md#journaux)**
+-   :material-console-line:{ .lg .middle } **[Journaux de l'installateur web](../tools/web-installer.md#journaux)**
 
     ---
 
@@ -260,7 +260,7 @@ Connecter vos équipements à vos serveurs et applications.
     web d'ESPSomfy-RTS affiche, horodaté, tout ce que la carte écrit sur son
     port série.
 
--   :material-console:{ .lg .middle } **[Journaux du port série](../outils/journaux-port-serie.md)**
+-   :material-console:{ .lg .middle } **[Journaux du port série](../tools/serial-logs.md)**
 
     ---
 
@@ -273,7 +273,7 @@ Connecter vos équipements à vos serveurs et applications.
 
     Restaurer l'appareil à son état d'origine, à deux paliers.
 
--   :material-file-tree:{ .lg .middle } **[Anatomie du fichier de sauvegarde](maintenance/anatomie-sauvegarde.md)**
+-   :material-file-tree:{ .lg .middle } **[Anatomie du fichier de sauvegarde](maintenance/backup-anatomy.md)**
 
     ---
 

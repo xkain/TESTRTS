@@ -11,7 +11,7 @@ This section covers the **v3.x and later** firmware line. For a device still on 
 
 !!! tip "Start here"
 
-    **[Getting started](premiers-pas.md)**: from the first power-up to the first device that
+    **[Getting started](getting-started.md)**: from the first power-up to the first device that
     obeys, in about twenty minutes, up to the dashboard. Each step links to its detailed page.
 
 ## 1. Installation { #installation }
@@ -20,32 +20,32 @@ The hardware, then the firmware.
 
 <div class="grid cards" markdown>
 
--   :material-package-variant-closed:{ .lg .middle } **[Official boxes](materiel/boitiers-officiels.md)**
+-   :material-package-variant-closed:{ .lg .middle } **[Official boxes](../boitiers/fiche-v3.md)**
 
     ---
 
     Data sheet of the official boxes, delivered preconfigured.
 
--   :material-chip:{ .lg .middle } **[Components](../commun/composants.md)**
+-   :material-chip:{ .lg .middle } **[Components](../hardware/components.md)**
 
     ---
 
     The hardware needed to build a device yourself, board by board.
 
--   :material-toggle-switch-outline:{ .lg .middle } **[Motor control with GPIO](materiel/controle-moteurs-gpio.md)**
+-   :material-toggle-switch-outline:{ .lg .middle } **[Motor control with GPIO](hardware/gpio-motor-control.md)**
 
     ---
 
     Wiring physical buttons and controls to the board's pins.
 
--   :material-usb-flash-drive:{ .lg .middle } **[Web installer](../outils/installateur-web.md)**
+-   :material-usb-flash-drive:{ .lg .middle } **[Web installer](../tools/web-installer.md)**
 
     ---
 
     **The recommended way**: writes the firmware to the ESP32 over the USB cable, from the
     browser.
 
--   :material-lifebuoy:{ .lg .middle } **[Fallback installer](../outils/installateur-esphome.md)**
+-   :material-lifebuoy:{ .lg .middle } **[Fallback installer](../tools/esphome-installer.md)**
 
     ---
 
@@ -66,31 +66,31 @@ devices as cards.
 
 <div class="grid cards" markdown>
 
--   :material-home-outline:{ .lg .middle } **[Home page](accueil.md)**
+-   :material-home-outline:{ .lg .middle } **[Home page](start-page.md)**
 
     ---
 
     The top bar, the menu, and the path the interface shows while it is empty.
 
--   :material-view-dashboard-outline:{ .lg .middle } **[Dashboard](tableau-de-bord/index.md)**
+-   :material-view-dashboard-outline:{ .lg .middle } **[Dashboard](dashboard/index.md)**
 
     ---
 
     The group and device cards, the rooms column and the whole-house commands.
 
--   :material-gesture-tap:{ .lg .middle .rts-cat-equipement } **[The control window](tableau-de-bord/fiche-de-commande.md)**
+-   :material-gesture-tap:{ .lg .middle .rts-cat-equipement } **[The control window](dashboard/control-window.md)**
 
     ---
 
     What a card opens: the large drawing, the keys, the favorite positions.
 
--   :material-pencil-outline:{ .lg .middle } **[Customizing the dashboard](tableau-de-bord/personnaliser.md)**
+-   :material-pencil-outline:{ .lg .middle } **[Customizing the dashboard](dashboard/customize.md)**
 
     ---
 
     The order of the cards and what they show.
 
--   :material-remote:{ .lg .middle .rts-cat-equipement } **[Virtual remote](tableau-de-bord/telecommande-virtuelle.md)**
+-   :material-remote:{ .lg .middle .rts-cat-equipement } **[Virtual remote](dashboard/virtual-remote.md)**
 
     ---
 
@@ -104,32 +104,32 @@ What the device controls, sorted by room, and what it does on its own.
 
 <div class="grid cards" markdown>
 
--   :material-home-city-outline:{ .lg .middle .rts-cat-systeme } **[Home](habitation/index.md)**
+-   :material-home-city-outline:{ .lg .middle .rts-cat-systeme } **[Home](home/index.md)**
 
     ---
 
     Rooms, groups and devices on a single page.
 
--   :material-door-open:{ .lg .middle .rts-cat-piece } **[Rooms](habitation/pieces.md)**
+-   :material-door-open:{ .lg .middle .rts-cat-piece } **[Rooms](home/rooms.md)**
 
     ---
 
     Organize the house by area.
 
--   :material-window-shutter:{ .lg .middle .rts-cat-equipement } **[Devices](habitation/equipements/index.md)**
+-   :material-window-shutter:{ .lg .middle .rts-cat-equipement } **[Devices](home/devices/index.md)**
 
     ---
 
     Shades, curtains, garage doors, gates: guided
-    [setup](habitation/equipements/creer.md), pairing, travel times, linked remotes.
+    [setup](home/devices/create.md), pairing, travel times, linked remotes.
 
--   :material-group:{ .lg .middle .rts-cat-groupe } **[Groups](habitation/groupes/index.md)**
+-   :material-group:{ .lg .middle .rts-cat-groupe } **[Groups](home/groups/index.md)**
 
     ---
 
     Several devices under a single command.
 
--   :material-calendar-clock:{ .lg .middle .rts-cat-planning } **[Schedules](habitation/plannings/index.md)**
+-   :material-calendar-clock:{ .lg .middle .rts-cat-planning } **[Schedules](home/schedules/index.md)**
 
     ---
 
@@ -141,25 +141,25 @@ What the device controls, sorted by room, and what it does on its own.
 
 <div class="grid cards" markdown>
 
--   :material-connection:{ .lg .middle .rts-cat-integ } **[Integration options](domotique/index.md)**
+-   :material-connection:{ .lg .middle .rts-cat-integ } **[Integration options](home-automation/index.md)**
 
     ---
 
     REST API, MQTT and Home Assistant: an overview.
 
--   :material-home-assistant:{ .lg .middle .rts-cat-integ } **[Home Assistant](domotique/home-assistant/index.md)**
+-   :material-home-assistant:{ .lg .middle .rts-cat-integ } **[Home Assistant](home-automation/home-assistant/index.md)**
 
     ---
 
     The interface page that presents the integration and explains how to install it.
 
--   :material-server-network:{ .lg .middle .rts-cat-integ } **[MQTT](domotique/mqtt/index.md)**
+-   :material-server-network:{ .lg .middle .rts-cat-integ } **[MQTT](home-automation/mqtt/index.md)**
 
     ---
 
     Connecting the device to an MQTT broker, and the published topics.
 
--   :material-remote-tv:{ .lg .middle .rts-cat-integ } **[Triggers](domotique/declencheurs.md)**
+-   :material-remote-tv:{ .lg .middle .rts-cat-integ } **[Triggers](home-automation/triggers.md)**
 
     ---
 
@@ -178,34 +178,34 @@ What the device controls, sorted by room, and what it does on its own.
 
 <div class="grid cards" markdown>
 
--   :material-lan-connect:{ .lg .middle .rts-cat-systeme } **[Network](appareil/reseau/index.md)**
+-   :material-lan-connect:{ .lg .middle .rts-cat-systeme } **[Network](controller/network/index.md)**
 
     ---
 
     Wi-Fi or Ethernet, IP address, fallback network, and the
-    [connection wizard](appareil/reseau/assistant-de-connexion.md).
+    [connection wizard](controller/network/connection-wizard.md).
 
--   :material-radio-tower:{ .lg .middle .rts-cat-systeme } **[Radio](appareil/radio/index.md)**
+-   :material-radio-tower:{ .lg .middle .rts-cat-systeme } **[Radio](controller/radio/index.md)**
 
     ---
 
     Reception, transmission, frame log and repeater; the
-    [remote test](appareil/radio/assistant-de-reglages.md) and the
-    [frequency scan](appareil/radio/balayage-frequence.md).
+    [remote test](controller/radio/remote-test.md) and the
+    [frequency scan](controller/radio/frequency-scan.md).
 
--   :material-shield-lock-outline:{ .lg .middle .rts-cat-systeme } **[Security](appareil/securite.md)**
+-   :material-shield-lock-outline:{ .lg .middle .rts-cat-systeme } **[Security](controller/security.md)**
 
     ---
 
     Protect access with a PIN code or a password.
 
--   :material-cog-outline:{ .lg .middle .rts-cat-systeme } **[Preferences](appareil/preferences/index.md)**
+-   :material-cog-outline:{ .lg .middle .rts-cat-systeme } **[Preferences](controller/preferences/index.md)**
 
     ---
 
     Language, time zone, location and appearance of the interface.
 
--   :material-memory:{ .lg .middle .rts-cat-systeme } **[System](appareil/systeme/index.md)**
+-   :material-memory:{ .lg .middle .rts-cat-systeme } **[System](controller/system/index.md)**
 
     ---
 
@@ -217,32 +217,32 @@ What the device controls, sorted by room, and what it does on its own.
 
 <div class="grid cards" markdown>
 
--   :material-lifebuoy:{ .lg .middle } **[Rescue firmware](appareil/systeme/firmware-de-secours.md)**
+-   :material-lifebuoy:{ .lg .middle } **[Rescue firmware](controller/system/rescue-firmware.md)**
 
     ---
 
     Regain control of a device whose interface no longer responds.
 
--   :material-console-line:{ .lg .middle } **[Web installer logs](../outils/installateur-web.md#journaux)**
+-   :material-console-line:{ .lg .middle } **[Web installer logs](../tools/web-installer.md#journaux)**
 
     ---
 
     **First thing to try** when nothing answers over the network any more: everything the
     board writes on its serial port, timestamped.
 
--   :material-console:{ .lg .middle } **[Serial port logs](../outils/journaux-port-serie.md)**
+-   :material-console:{ .lg .middle } **[Serial port logs](../tools/serial-logs.md)**
 
     ---
 
     **As a second resort**, with a classic serial monitor.
 
--   :material-backup-restore:{ .lg .middle } **[Restoring the system](appareil/systeme/restaurer.md)**
+-   :material-backup-restore:{ .lg .middle } **[Restoring the system](controller/system/restore.md)**
 
     ---
 
     Bring back a configuration from a backup file.
 
--   :material-radio-off:{ .lg .middle .rts-cat-systeme } **[Radio troubleshooting](appareil/radio/depannage.md)**
+-   :material-radio-off:{ .lg .middle .rts-cat-systeme } **[Radio troubleshooting](controller/radio/troubleshooting.md)**
 
     ---
 
@@ -252,17 +252,17 @@ What the device controls, sorted by room, and what it does on its own.
 
 ## 7. Contributing { #contribuer }
 
-Two contributions that do not require building the firmware: [Contributing](contribuer/index.md).
+Two contributions that do not require building the firmware: [Contributing](contribute/index.md).
 
 <div class="grid cards" markdown>
 
--   :material-translate:{ .lg .middle } **[Creating a language pack](contribuer/pack-de-langue.md)**
+-   :material-translate:{ .lg .middle } **[Creating a language pack](contribute/language-pack.md)**
 
     ---
 
     Translate the interface into a new language.
 
--   :material-draw:{ .lg .middle } **[Drawing a virtual remote](contribuer/telecommande-virtuelle.md)**
+-   :material-draw:{ .lg .middle } **[Drawing a virtual remote](contribute/draw-a-virtual-remote.md)**
 
     ---
 
@@ -270,4 +270,4 @@ Two contributions that do not require building the firmware: [Contributing](cont
 
 </div>
 
-The [online tools](../outils/index.md) work with both lines.
+The [online tools](../tools/index.md) work with both lines.

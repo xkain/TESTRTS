@@ -72,11 +72,11 @@ plugins:
 
 extra:
   # Sélecteur « Quoi de neuf » (overrides/partials/alternate.html), le plus récent en tête ;
-  # le menu en montre 8. Même liste dans mkdocs.en.yml, une page par version dans quoi-de-neuf/.
+  # le menu en montre 8. Même liste dans mkdocs.en.yml, une page par version dans whats-new/.
   whatsnew:
     label: "Quoi de neuf"
     all: "Toutes les versions"
-    path: quoi-de-neuf/
+    path: whats-new/
     releases:
       - version: v3.0.0
   alternate:
@@ -139,153 +139,155 @@ nav:
   - Documentation v2.x:
       - v2/index.md
       - Matériel:
-          - Boîtiers officiels: v2/materiel/boitiers-preassembles.md
-          - Contrôle des moteurs avec GPIO: v2/materiel/controle-moteurs-gpio.md
+          - Contrôle des moteurs avec GPIO: v2/hardware/gpio-motor-control.md
       - Installation:
           - Guide d'installation: v2/installation/guide.md
-      - Tableau de bord: v2/tableau-de-bord.md
+      - Tableau de bord: v2/dashboard.md
       - Réseau:
-          - Connexion: v2/configuration/connexion.md
-          - DHCP et IP statique: v2/configuration/dhcp-ip-statique.md
+          - Connexion: v2/configuration/connection.md
+          - DHCP et IP statique: v2/configuration/dhcp-static-ip.md
       - Radio:
-          - Configurer la radio: v2/radio/configurer.md
-          - Journaux radio: v2/radio/journaux.md
-          - Balayage de fréquence: v2/radio/balayage-frequence.md
+          - Configurer la radio: v2/radio/configure.md
+          - Journaux radio: v2/radio/logs.md
+          - Balayage de fréquence: v2/radio/frequency-scan.md
       - Gestion Somfy RTS:
-          - Pièces (Rooms): v2/somfy/pieces.md
-          - Équipements: v2/somfy/equipements.md
-          - Groupes (Groups): v2/somfy/groupes.md
-          - Répéteurs (Repeaters): v2/somfy/repeteurs.md
-          - Télécommande virtuelle: v2/somfy/telecommande-virtuelle.md
+          - Pièces (Rooms): v2/somfy/rooms.md
+          - Équipements: v2/somfy/devices.md
+          - Groupes (Groups): v2/somfy/groups.md
+          - Répéteurs (Repeaters): v2/somfy/repeaters.md
+          - Télécommande virtuelle: v2/somfy/virtual-remote.md
       - Système:
           - Options: v2/configuration/options.md
-          - Sécurité: v2/configuration/securite.md
+          - Sécurité: v2/configuration/security.md
           - Firmware: v2/configuration/firmware.md
-          - Mettre à jour: v2/configuration/mettre-a-jour.md
+          - Mettre à jour: v2/configuration/update.md
       - Intégrations:
           - v2/integrations/index.md
           - MQTT: v2/integrations/mqtt.md
       - Maintenance:
           - Factory Reset: v2/maintenance/factory-reset.md
-          - Anatomie du fichier de sauvegarde: v2/maintenance/anatomie-sauvegarde.md
+          - Anatomie du fichier de sauvegarde: v2/maintenance/backup-anatomy.md
 
   - Documentation v3.x:
       - v3/index.md
       - Installation:
-          - Boîtiers officiels: v3/materiel/boitiers-officiels.md
-          - Contrôle des moteurs avec GPIO: v3/materiel/controle-moteurs-gpio.md
+          - Contrôle des moteurs avec GPIO: v3/hardware/gpio-motor-control.md
           - Passer de la v2 à la v3: v3/migration.md
-      - Premiers pas: v3/premiers-pas.md
+      - Premiers pas: v3/getting-started.md
       - Tableau de bord:
-          - v3/tableau-de-bord/index.md
-          - Page d'accueil: v3/accueil.md
-          - La fenêtre de commande: v3/tableau-de-bord/fiche-de-commande.md
-          - Personnaliser le tableau de bord: v3/tableau-de-bord/personnaliser.md
-          - Télécommande virtuelle: v3/tableau-de-bord/telecommande-virtuelle.md
+          - v3/dashboard/index.md
+          - Page d'accueil: v3/start-page.md
+          - La fenêtre de commande: v3/dashboard/control-window.md
+          - Personnaliser le tableau de bord: v3/dashboard/customize.md
+          - Télécommande virtuelle: v3/dashboard/virtual-remote.md
       - Habitation:
-          - v3/habitation/index.md
-          - Pièces: v3/habitation/pieces.md
+          - v3/home/index.md
+          - Pièces: v3/home/rooms.md
           - Équipements:
-              - v3/habitation/equipements/index.md
-              - Créer un équipement: v3/habitation/equipements/creer.md
-              - Modifier un équipement: v3/habitation/equipements/modifier.md
+              - v3/home/devices/index.md
+              - Créer un équipement: v3/home/devices/create.md
+              - Modifier un équipement: v3/home/devices/edit.md
               - Étapes de mise en service:
-                  - Appairage et sens de rotation: v3/habitation/equipements/appairage.md
-                  - Temps de course et lames: v3/habitation/equipements/calibration.md
-                  - Options et position favorite: v3/habitation/equipements/options.md
+                  - Appairage et sens de rotation: v3/home/devices/pairing.md
+                  - Temps de course et lames: v3/home/devices/calibration.md
+                  - Options et position favorite: v3/home/devices/options.md
           - Groupes:
-              - v3/habitation/groupes/index.md
-              - Créer un groupe: v3/habitation/groupes/creer.md
-              - Modifier un groupe: v3/habitation/groupes/modifier.md
+              - v3/home/groups/index.md
+              - Créer un groupe: v3/home/groups/create.md
+              - Modifier un groupe: v3/home/groups/edit.md
           - Scènes:
-              - v3/habitation/scenes/index.md
-              - Créer une scène: v3/habitation/scenes/creer.md
-              - Modifier une scène: v3/habitation/scenes/modifier.md
+              - v3/home/scenes/index.md
+              - Créer une scène: v3/home/scenes/create.md
+              - Modifier une scène: v3/home/scenes/edit.md
           - Plannings:
-              - v3/habitation/plannings/index.md
-              - Créer une programmation: v3/habitation/plannings/creer.md
-              - Modifier une programmation: v3/habitation/plannings/modifier.md
+              - v3/home/schedules/index.md
+              - Créer une programmation: v3/home/schedules/create.md
+              - Modifier une programmation: v3/home/schedules/edit.md
       - Domotique:
-          - v3/domotique/index.md
-          - Home Assistant: v3/domotique/home-assistant/index.md
+          - v3/home-automation/index.md
+          - Home Assistant: v3/home-automation/home-assistant/index.md
           - MQTT:
-              - v3/domotique/mqtt/index.md
-              - Topics publiés et commandes: v3/domotique/mqtt/topics.md
-          - Déclencheurs: v3/domotique/declencheurs.md
-          - API REST: v3/domotique/api.md
+              - v3/home-automation/mqtt/index.md
+              - Topics publiés et commandes: v3/home-automation/mqtt/topics.md
+          - Déclencheurs: v3/home-automation/triggers.md
+          - API REST: v3/home-automation/api.md
       - Appareil:
           - Réseau:
-              - v3/appareil/reseau/index.md
-              - Assistant de connexion: v3/appareil/reseau/assistant-de-connexion.md
+              - v3/controller/network/index.md
+              - Assistant de connexion: v3/controller/network/connection-wizard.md
           - Radio:
-              - v3/appareil/radio/index.md
-              - Test des télécommandes: v3/appareil/radio/assistant-de-reglages.md
-              - Balayage de fréquence: v3/appareil/radio/balayage-frequence.md
-              - Répéter une télécommande: v3/appareil/radio/repeter-une-telecommande.md
-              - Dépannage radio: v3/appareil/radio/depannage.md
-          - Sécurité: v3/appareil/securite.md
+              - v3/controller/radio/index.md
+              - Test des télécommandes: v3/controller/radio/remote-test.md
+              - Balayage de fréquence: v3/controller/radio/frequency-scan.md
+              - Répéter une télécommande: v3/controller/radio/repeat-a-remote.md
+              - Dépannage radio: v3/controller/radio/troubleshooting.md
+          - Sécurité: v3/controller/security.md
           - Préférences:
-              - v3/appareil/preferences/index.md
-              - Gérer les langues: v3/appareil/preferences/langues.md
+              - v3/controller/preferences/index.md
+              - Gérer les langues: v3/controller/preferences/languages.md
           - Système:
-              - v3/appareil/systeme/index.md
-              - Mises à jour du firmware: v3/appareil/systeme/mises-a-jour.md
-              - Firmware de secours: v3/appareil/systeme/firmware-de-secours.md
-              - Témoin LED de statut: v3/appareil/systeme/led-de-statut.md
-              - Restaurer le système: v3/appareil/systeme/restaurer.md
-              - Anatomie du fichier de sauvegarde: v3/appareil/systeme/anatomie-sauvegarde.md
+              - v3/controller/system/index.md
+              - Mises à jour du firmware: v3/controller/system/updates.md
+              - Firmware de secours: v3/controller/system/rescue-firmware.md
+              - Témoin LED de statut: v3/controller/system/status-led.md
+              - Restaurer le système: v3/controller/system/restore.md
+              - Anatomie du fichier de sauvegarde: v3/controller/system/backup-anatomy.md
       - Contribuer:
-          - v3/contribuer/index.md
-          - Créer un pack de langue: v3/contribuer/pack-de-langue.md
-          - Dessiner une télécommande virtuelle: v3/contribuer/telecommande-virtuelle.md
-          - Compiler le firmware: v3/contribuer/compiler.md
+          - v3/contribute/index.md
+          - Créer un pack de langue: v3/contribute/language-pack.md
+          - Dessiner une télécommande virtuelle: v3/contribute/draw-a-virtual-remote.md
+          - Compiler le firmware: v3/contribute/build.md
 
   - Intégration Home Assistant:
       - home-assistant/index.md
       - Installation et connexion: home-assistant/installation.md
-      - Le panneau ESPSomfy RTS: home-assistant/panneau.md
-      - Entités: home-assistant/entites.md
+      - Le panneau ESPSomfy RTS: home-assistant/panel.md
+      - Entités: home-assistant/entities.md
       - Diagnostics: home-assistant/diagnostics.md
-      - Attributs en template: home-assistant/attributs.md
-      - Plannings: home-assistant/plannings.md
-      - Sauvegardes et mises à jour: home-assistant/sauvegardes-et-mises-a-jour.md
-      - Télécommandes écoutées: home-assistant/telecommandes-ecoutees.md
+      - Attributs en template: home-assistant/attributes.md
+      - Plannings: home-assistant/schedules.md
+      - Sauvegardes et mises à jour: home-assistant/backups-and-updates.md
+      - Télécommandes écoutées: home-assistant/listened-remotes.md
       - Services: home-assistant/services.md
-      - Événements: home-assistant/evenements.md
-      - Recettes d'automatisation: home-assistant/automatisations.md
-      - Pièges et limites: home-assistant/pieges-et-limites.md
+      - Événements: home-assistant/events.md
+      - Recettes d'automatisation: home-assistant/automations.md
+      - Pièges et limites: home-assistant/pitfalls-and-limits.md
+  # Réservé au français (acheteurs des boîtiers) : absent du site anglais, voir FR_ONLY
+  # dans tools/assemble_en.py.
   - Boîtiers:
       - boitiers/index.md
+      - Fiche technique v3.x: boitiers/fiche-v3.md
+      - Fiche technique v2.x: boitiers/fiche-v2.md
 
   # Pages valables pour les deux lignées : un
   # seul fichier publié, et un onglet qui le dit plutôt que deux copies à tenir
   # en phase. L'installateur web en fait partie mais reste sous « Outils en
   # ligne », où l'accueil et la page v3 pointent déjà.
   - Matériel et intégrations:
-      - commun/index.md
-      - Composants: commun/composants.md
-      - Télécommandes compatibles: commun/telecommandes-compatibles.md
+      - hardware/index.md
+      - Composants: hardware/components.md
+      - Télécommandes compatibles: hardware/compatible-remotes.md
 
   - Outils en ligne:
-      - outils/index.md
-      - Installateur web: outils/installateur-web.md
-      - Installateur de secours (web.esphome.io): outils/installateur-esphome.md
-      - Journaux du port série: outils/journaux-port-serie.md
-      - Géolocalisation: outils/geolocalisation.md
+      - tools/index.md
+      - Installateur web: tools/web-installer.md
+      - Installateur de secours (web.esphome.io): tools/esphome-installer.md
+      - Journaux du port série: tools/serial-logs.md
+      - Géolocalisation: tools/geolocation.md
 
   - FAQ:
       - faq/index.md
-      - Quelle version de firmware ai-je ?: faq/quelle-version.md
-      - De quel matériel ai-je besoin ?: faq/quel-materiel.md
-      - Mon équipement est-il compatible ?: faq/equipement-compatible.md
-      - Mes télécommandes d'origine ?: faq/telecommandes.md
-      - Un équipement ne répond pas: faq/equipement-ne-repond-pas.md
-      - MQTT ou Home Assistant ?: faq/mqtt-ou-home-assistant.md
-      - Le point d'accès de secours ?: faq/point-d-acces.md
-      - Comment réinitialiser mon appareil ?: faq/reinitialiser.md
-      - L'interface ne répond plus: faq/interface-inaccessible.md
-      - Piloter hors de chez moi ?: faq/acces-distant.md
+      - Quelle version de firmware ai-je ?: faq/which-version.md
+      - De quel matériel ai-je besoin ?: faq/which-hardware.md
+      - Mon équipement est-il compatible ?: faq/device-compatibility.md
+      - Mes télécommandes d'origine ?: faq/remotes.md
+      - Un équipement ne répond pas: faq/device-not-responding.md
+      - MQTT ou Home Assistant ?: faq/mqtt-or-home-assistant.md
+      - Le point d'accès de secours ?: faq/access-point.md
+      - Comment réinitialiser mon appareil ?: faq/reset.md
+      - L'interface ne répond plus: faq/interface-unreachable.md
+      - Piloter hors de chez moi ?: faq/remote-access.md
 
   - Aide:
-      - aide/index.md
-      - Point d'accès de secours: aide/point-d-acces.md
+      - help/index.md
+      - Point d'accès de secours: help/access-point.md

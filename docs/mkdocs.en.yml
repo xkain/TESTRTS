@@ -71,7 +71,7 @@ extra:
   whatsnew:
     label: "What's new"
     all: "All versions"
-    path: quoi-de-neuf/
+    path: whats-new/
     releases:
       - version: v3.0.0
   alternate:
@@ -125,149 +125,144 @@ nav:
   - v2.x documentation:
       - v2/index.md
       - Hardware:
-          - Official boxes: v2/materiel/boitiers-preassembles.md
-          - Motor control with GPIO: v2/materiel/controle-moteurs-gpio.md
+          - Motor control with GPIO: v2/hardware/gpio-motor-control.md
       - Installation:
           - Installation guide: v2/installation/guide.md
-      - Dashboard: v2/tableau-de-bord.md
+      - Dashboard: v2/dashboard.md
       - Network:
-          - Connection: v2/configuration/connexion.md
-          - DHCP and static IP: v2/configuration/dhcp-ip-statique.md
+          - Connection: v2/configuration/connection.md
+          - DHCP and static IP: v2/configuration/dhcp-static-ip.md
       - Radio:
-          - Configure the radio: v2/radio/configurer.md
-          - Radio logs: v2/radio/journaux.md
-          - Frequency scan: v2/radio/balayage-frequence.md
+          - Configure the radio: v2/radio/configure.md
+          - Radio logs: v2/radio/logs.md
+          - Frequency scan: v2/radio/frequency-scan.md
       - Somfy RTS management:
-          - Rooms: v2/somfy/pieces.md
-          - Devices: v2/somfy/equipements.md
-          - Groups: v2/somfy/groupes.md
-          - Repeaters: v2/somfy/repeteurs.md
-          - Virtual remote: v2/somfy/telecommande-virtuelle.md
+          - Rooms: v2/somfy/rooms.md
+          - Devices: v2/somfy/devices.md
+          - Groups: v2/somfy/groups.md
+          - Repeaters: v2/somfy/repeaters.md
+          - Virtual remote: v2/somfy/virtual-remote.md
       - System:
           - Options: v2/configuration/options.md
-          - Security: v2/configuration/securite.md
+          - Security: v2/configuration/security.md
           - Firmware: v2/configuration/firmware.md
-          - Updating: v2/configuration/mettre-a-jour.md
+          - Updating: v2/configuration/update.md
       - Integrations:
           - v2/integrations/index.md
           - MQTT: v2/integrations/mqtt.md
       - Maintenance:
           - Factory reset: v2/maintenance/factory-reset.md
-          - Anatomy of the backup file: v2/maintenance/anatomie-sauvegarde.md
+          - Anatomy of the backup file: v2/maintenance/backup-anatomy.md
 
   - v3.x documentation:
       - v3/index.md
       - Installation:
-          - Official boxes: v3/materiel/boitiers-officiels.md
-          - Motor control with GPIO: v3/materiel/controle-moteurs-gpio.md
+          - Motor control with GPIO: v3/hardware/gpio-motor-control.md
           - Moving from v2 to v3: v3/migration.md
-      - Getting started: v3/premiers-pas.md
+      - Getting started: v3/getting-started.md
       - Dashboard:
-          - v3/tableau-de-bord/index.md
-          - Home page: v3/accueil.md
-          - The control window: v3/tableau-de-bord/fiche-de-commande.md
-          - Customizing the dashboard: v3/tableau-de-bord/personnaliser.md
-          - Virtual remote: v3/tableau-de-bord/telecommande-virtuelle.md
+          - v3/dashboard/index.md
+          - Home page: v3/start-page.md
+          - The control window: v3/dashboard/control-window.md
+          - Customizing the dashboard: v3/dashboard/customize.md
+          - Virtual remote: v3/dashboard/virtual-remote.md
       - Home:
-          - v3/habitation/index.md
-          - Rooms: v3/habitation/pieces.md
+          - v3/home/index.md
+          - Rooms: v3/home/rooms.md
           - Devices:
-              - v3/habitation/equipements/index.md
-              - Creating a device: v3/habitation/equipements/creer.md
-              - Editing a device: v3/habitation/equipements/modifier.md
+              - v3/home/devices/index.md
+              - Creating a device: v3/home/devices/create.md
+              - Editing a device: v3/home/devices/edit.md
               - Commissioning steps:
-                  - Pairing and direction: v3/habitation/equipements/appairage.md
-                  - Travel times and slats: v3/habitation/equipements/calibration.md
-                  - Options and favourite position: v3/habitation/equipements/options.md
+                  - Pairing and direction: v3/home/devices/pairing.md
+                  - Travel times and slats: v3/home/devices/calibration.md
+                  - Options and favourite position: v3/home/devices/options.md
           - Groups:
-              - v3/habitation/groupes/index.md
-              - Creating a group: v3/habitation/groupes/creer.md
-              - Editing a group: v3/habitation/groupes/modifier.md
+              - v3/home/groups/index.md
+              - Creating a group: v3/home/groups/create.md
+              - Editing a group: v3/home/groups/edit.md
           - Scenes:
-              - v3/habitation/scenes/index.md
-              - Creating a scene: v3/habitation/scenes/creer.md
-              - Editing a scene: v3/habitation/scenes/modifier.md
+              - v3/home/scenes/index.md
+              - Creating a scene: v3/home/scenes/create.md
+              - Editing a scene: v3/home/scenes/edit.md
           - Schedules:
-              - v3/habitation/plannings/index.md
-              - Creating a schedule: v3/habitation/plannings/creer.md
-              - Editing a schedule: v3/habitation/plannings/modifier.md
+              - v3/home/schedules/index.md
+              - Creating a schedule: v3/home/schedules/create.md
+              - Editing a schedule: v3/home/schedules/edit.md
       - Home automation:
-          - v3/domotique/index.md
-          - Home Assistant: v3/domotique/home-assistant/index.md
+          - v3/home-automation/index.md
+          - Home Assistant: v3/home-automation/home-assistant/index.md
           - MQTT:
-              - v3/domotique/mqtt/index.md
-              - Published topics and commands: v3/domotique/mqtt/topics.md
-          - Triggers: v3/domotique/declencheurs.md
-          - REST API: v3/domotique/api.md
+              - v3/home-automation/mqtt/index.md
+              - Published topics and commands: v3/home-automation/mqtt/topics.md
+          - Triggers: v3/home-automation/triggers.md
+          - REST API: v3/home-automation/api.md
       - Controller:
           - Network:
-              - v3/appareil/reseau/index.md
-              - Connection wizard: v3/appareil/reseau/assistant-de-connexion.md
+              - v3/controller/network/index.md
+              - Connection wizard: v3/controller/network/connection-wizard.md
           - Radio:
-              - v3/appareil/radio/index.md
-              - Remote test: v3/appareil/radio/assistant-de-reglages.md
-              - Frequency scan: v3/appareil/radio/balayage-frequence.md
-              - Repeating a remote: v3/appareil/radio/repeter-une-telecommande.md
-              - Radio troubleshooting: v3/appareil/radio/depannage.md
-          - Security: v3/appareil/securite.md
+              - v3/controller/radio/index.md
+              - Remote test: v3/controller/radio/remote-test.md
+              - Frequency scan: v3/controller/radio/frequency-scan.md
+              - Repeating a remote: v3/controller/radio/repeat-a-remote.md
+              - Radio troubleshooting: v3/controller/radio/troubleshooting.md
+          - Security: v3/controller/security.md
           - Preferences:
-              - v3/appareil/preferences/index.md
-              - Managing languages: v3/appareil/preferences/langues.md
+              - v3/controller/preferences/index.md
+              - Managing languages: v3/controller/preferences/languages.md
           - System:
-              - v3/appareil/systeme/index.md
-              - Firmware updates: v3/appareil/systeme/mises-a-jour.md
-              - Rescue firmware: v3/appareil/systeme/firmware-de-secours.md
-              - Status LED: v3/appareil/systeme/led-de-statut.md
-              - Restoring the system: v3/appareil/systeme/restaurer.md
-              - Anatomy of the backup file: v3/appareil/systeme/anatomie-sauvegarde.md
+              - v3/controller/system/index.md
+              - Firmware updates: v3/controller/system/updates.md
+              - Rescue firmware: v3/controller/system/rescue-firmware.md
+              - Status LED: v3/controller/system/status-led.md
+              - Restoring the system: v3/controller/system/restore.md
+              - Anatomy of the backup file: v3/controller/system/backup-anatomy.md
       - Contributing:
-          - v3/contribuer/index.md
-          - Creating a language pack: v3/contribuer/pack-de-langue.md
-          - Drawing a virtual remote: v3/contribuer/telecommande-virtuelle.md
-          - Building the firmware: v3/contribuer/compiler.md
+          - v3/contribute/index.md
+          - Creating a language pack: v3/contribute/language-pack.md
+          - Drawing a virtual remote: v3/contribute/draw-a-virtual-remote.md
+          - Building the firmware: v3/contribute/build.md
 
   - Home Assistant integration:
       - home-assistant/index.md
       - Installation and connection: home-assistant/installation.md
-      - The ESPSomfy RTS panel: home-assistant/panneau.md
-      - Entities: home-assistant/entites.md
+      - The ESPSomfy RTS panel: home-assistant/panel.md
+      - Entities: home-assistant/entities.md
       - Diagnostics: home-assistant/diagnostics.md
-      - Attributes in templates: home-assistant/attributs.md
-      - Schedules: home-assistant/plannings.md
-      - Backups and updates: home-assistant/sauvegardes-et-mises-a-jour.md
-      - Listened remotes: home-assistant/telecommandes-ecoutees.md
+      - Attributes in templates: home-assistant/attributes.md
+      - Schedules: home-assistant/schedules.md
+      - Backups and updates: home-assistant/backups-and-updates.md
+      - Listened remotes: home-assistant/listened-remotes.md
       - Services: home-assistant/services.md
-      - Events: home-assistant/evenements.md
-      - Automation recipes: home-assistant/automatisations.md
-      - Pitfalls and limits: home-assistant/pieges-et-limites.md
-  - Boxes:
-      - boitiers/index.md
-
+      - Events: home-assistant/events.md
+      - Automation recipes: home-assistant/automations.md
+      - Pitfalls and limits: home-assistant/pitfalls-and-limits.md
   - Hardware and integrations:
-      - commun/index.md
-      - Components: commun/composants.md
-      - Compatible remotes: commun/telecommandes-compatibles.md
+      - hardware/index.md
+      - Components: hardware/components.md
+      - Compatible remotes: hardware/compatible-remotes.md
 
   - Online tools:
-      - outils/index.md
-      - Web installer: outils/installateur-web.md
-      - Fallback installer (web.esphome.io): outils/installateur-esphome.md
-      - Serial port logs: outils/journaux-port-serie.md
-      - Geolocation: outils/geolocalisation.md
+      - tools/index.md
+      - Web installer: tools/web-installer.md
+      - Fallback installer (web.esphome.io): tools/esphome-installer.md
+      - Serial port logs: tools/serial-logs.md
+      - Geolocation: tools/geolocation.md
 
   - FAQ:
       - faq/index.md
-      - Which firmware version do I have?: faq/quelle-version.md
-      - What hardware do I need?: faq/quel-materiel.md
-      - Is my device compatible?: faq/equipement-compatible.md
-      - My original remotes?: faq/telecommandes.md
-      - A device does not respond: faq/equipement-ne-repond-pas.md
-      - MQTT or Home Assistant?: faq/mqtt-ou-home-assistant.md
-      - The fallback access point?: faq/point-d-acces.md
-      - How do I reset my device?: faq/reinitialiser.md
-      - The interface no longer responds: faq/interface-inaccessible.md
-      - Control it away from home?: faq/acces-distant.md
+      - Which firmware version do I have?: faq/which-version.md
+      - What hardware do I need?: faq/which-hardware.md
+      - Is my device compatible?: faq/device-compatibility.md
+      - My original remotes?: faq/remotes.md
+      - A device does not respond: faq/device-not-responding.md
+      - MQTT or Home Assistant?: faq/mqtt-or-home-assistant.md
+      - The fallback access point?: faq/access-point.md
+      - How do I reset my device?: faq/reset.md
+      - The interface no longer responds: faq/interface-unreachable.md
+      - Control it away from home?: faq/remote-access.md
 
   - Help:
-      - aide/index.md
-      - Fallback access point: aide/point-d-acces.md
+      - help/index.md
+      - Fallback access point: help/access-point.md

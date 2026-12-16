@@ -16,7 +16,7 @@ Avec le firmware **v3.0.0**, le boîtier est reconnu nativement : l'interface es
 simplifiée pour vous.
 
 [Voir les boîtiers](https://www.leboncoin.fr/profile/77a39e2a-ddb5-44c8-828a-954652c46ee7){ .md-button .md-button--primary }
-[Fiche technique](../v3/materiel/boitiers-officiels.md){ .md-button }
+[Fiche technique](fiche-v3.md){ .md-button }
 
 ## Prêt à l'emploi, vraiment
 
@@ -57,7 +57,7 @@ Un boîtier officiel est pensé pour qu'on n'ait **rien à configurer** :
 
 Au premier démarrage, il ne reste que le réseau : un assistant de connexion vous
 guide, puis vous pouvez
-[configurer vos équipements](../v3/habitation/equipements/index.md).
+[configurer vos équipements](../v3/home/devices/index.md).
 
 ## Deux éditions
 
@@ -124,7 +124,7 @@ guide, puis vous pouvez
 </div>
 
 Le détail du matériel et des broches est sur la page
-[Composants](../commun/composants.md).
+[Composants](../hardware/components.md).
 
 ## Quelle version a mon boîtier ?
 
@@ -146,7 +146,7 @@ ou sur la page de connexion.
 
 Un boîtier en v2.x.x peut passer en v3 : voir
 [Passer de la v2 à la v3](../v3/migration.md). En attendant, sa fiche est la
-[fiche v2.x](../v2/materiel/boitiers-preassembles.md).
+[fiche v2.x](fiche-v2.md).
 
 ## Bien alimenter son boîtier
 

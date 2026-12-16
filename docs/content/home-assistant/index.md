@@ -27,11 +27,11 @@ Seules les mises à jour du micrologiciel et leurs notes de version demandent un
 | **Équipements et groupes** | une entité `cover` par équipement et par groupe, avec position, inclinaison des lames et position favorite (My) ; et **Toute la maison**, qui ouvre, arrête ou ferme d'un coup les volets, stores et rideaux |
 | **Scènes** | une entité `scene` par scène de l'appareil, à lancer depuis un tableau de bord ou une automatisation ; un planning peut aussi en lancer une |
 | **Capteurs de l'appareil** | réseau, Wi-Fi ou Ethernet, mémoire, dernier redémarrage, voir [Diagnostics](diagnostics.md) |
-| **Plannings** | les plannings de l'appareil, à activer, créer ou modifier depuis Home Assistant, voir [Plannings](plannings.md) |
-| **Sauvegardes** | une copie de la configuration gardée dans Home Assistant, à la demande ou à jours fixes, voir [Sauvegardes et mises à jour](sauvegardes-et-mises-a-jour.md) |
+| **Plannings** | les plannings de l'appareil, à activer, créer ou modifier depuis Home Assistant, voir [Plannings](schedules.md) |
+| **Sauvegardes** | une copie de la configuration gardée dans Home Assistant, à la demande ou à jours fixes, voir [Sauvegardes et mises à jour](backups-and-updates.md) |
 | **Mises à jour** | le micrologiciel de l'appareil se met à jour comme n'importe quel appareil de Home Assistant, si l'appareil a **Me prévenir des mises à jour** activé |
-| **Télécommandes écoutées** | chaque appui sur une télécommande écoutée devient un événement, voir [Télécommandes écoutées](telecommandes-ecoutees.md) |
-| **Panneau ESPSomfy RTS** | une page dédiée pour renommer, régler et regrouper, voir [Le panneau ESPSomfy RTS](panneau.md) |
+| **Télécommandes écoutées** | chaque appui sur une télécommande écoutée devient un événement, voir [Télécommandes écoutées](listened-remotes.md) |
+| **Panneau ESPSomfy RTS** | une page dédiée pour renommer, régler et regrouper, voir [Le panneau ESPSomfy RTS](panel.md) |
 
 ## Prérequis
 
@@ -61,7 +61,7 @@ sa version :
 | Plannings | non : le panneau affiche *« Cet appareil n'a pas de plannings : ils arrivent avec le micrologiciel v3. »* | oui |
 | Force du signal des télécommandes liées à un équipement | non | oui |
 | Télécommandes écoutées | non | oui |
-| Mise à jour par le firmware de secours | non | quand le firmware l'annonce, voir [Sauvegardes et mises à jour](sauvegardes-et-mises-a-jour.md#mises-a-jour) |
+| Mise à jour par le firmware de secours | non | quand le firmware l'annonce, voir [Sauvegardes et mises à jour](backups-and-updates.md#mises-a-jour) |
 
 ## Les pages de cet onglet
 
@@ -71,24 +71,24 @@ sa version :
 | :--- | :--- |
 | [Présentation](index.md) | cette page : principe, prérequis, différences v2 / v3 |
 | [Installation et connexion](installation.md) | installer, ajouter un appareil, PIN ou mot de passe, reprise depuis l'intégration d'origine |
-| [Le panneau ESPSomfy RTS](panneau.md) | le panneau de l'intégration et ses six onglets |
-| [Entités exposées](entites.md) | ce que l'intégration crée : équipements, groupes, scènes, capteurs, boutons |
+| [Le panneau ESPSomfy RTS](panel.md) | le panneau de l'intégration et ses six onglets |
+| [Entités exposées](entities.md) | ce que l'intégration crée : équipements, groupes, scènes, capteurs, boutons |
 | [Diagnostics](diagnostics.md) | les capteurs de l'appareil : réseau, Wi-Fi, Ethernet, mémoire |
-| [Attributs en template](attributs.md) | lire une position, la position My, la dernière commande |
+| [Attributs en template](attributes.md) | lire une position, la position My, la dernière commande |
 
 ### Agir
 
 | Page | Contenu |
 | :--- | :--- |
-| [Plannings](plannings.md) | les plannings de l'appareil vus de Home Assistant |
-| [Sauvegardes et mises à jour](sauvegardes-et-mises-a-jour.md) | sauvegarder, télécharger, redémarrer, mettre à jour le micrologiciel |
-| [Télécommandes écoutées](telecommandes-ecoutees.md) | réagir à l'appui sur une télécommande physique |
+| [Plannings](schedules.md) | les plannings de l'appareil vus de Home Assistant |
+| [Sauvegardes et mises à jour](backups-and-updates.md) | sauvegarder, télécharger, redémarrer, mettre à jour le micrologiciel |
+| [Télécommandes écoutées](listened-remotes.md) | réagir à l'appui sur une télécommande physique |
 | [Services](services.md) | les actions propres à l'intégration |
-| [Événements](evenements.md) | les événements publiés sur le bus de Home Assistant |
-| [Recettes d'automatisation](automatisations.md) | des automatisations complètes, commentées |
-| [Pièges et limites](pieges-et-limites.md) | ce que le protocole RTS ne permet pas, et ce qu'il faut anticiper |
+| [Événements](events.md) | les événements publiés sur le bus de Home Assistant |
+| [Recettes d'automatisation](automations.md) | des automatisations complètes, commentées |
+| [Pièges et limites](pitfalls-and-limits.md) | ce que le protocole RTS ne permet pas, et ce qu'il faut anticiper |
 
 !!! note "Et la page Home Assistant de l'appareil ?"
 
     L'interface de l'appareil a elle aussi une page **Home Assistant**. Elle est décrite dans la
-    documentation de l'appareil : [Home Assistant](../v3/domotique/home-assistant/index.md).
+    documentation de l'appareil : [Home Assistant](../v3/home-automation/home-assistant/index.md).

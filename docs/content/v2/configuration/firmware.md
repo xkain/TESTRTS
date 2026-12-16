@@ -45,7 +45,7 @@ Juste en dessous, un bandeau résume la situation.
 | --- | --- | --- |
 | Vert | *Votre système est à jour* — *Aucune action n'est requise* | La version installée est la plus récente publiée. |
 | Rouge | *Mise à jour disponible* — *La version X est prête à être installée* | Une version plus récente existe. |
-| Rouge | *Action manuelle requise* — *La version X nécessite un flashage obligatoire par USB* | Le saut demandé ne peut pas se faire à distance — voir [Mettre à jour](mettre-a-jour.md). |
+| Rouge | *Action manuelle requise* — *La version X nécessite un flashage obligatoire par USB* | Le saut demandé ne peut pas se faire à distance — voir [Mettre à jour](update.md). |
 
 <img width="850" height="57" alt="Bandeau de mise à jour disponible" src="../img/firmware-2-clair.webp#only-light" /><img width="850" height="57" alt="Bandeau de mise à jour disponible" src="../img/firmware-2-sombre.webp#only-dark" />
 
@@ -75,7 +75,7 @@ Trois boutons, qui ouvrent chacun une fenêtre.
 
 Le détail de chaque fenêtre, les fichiers publiés par une *release* et le choix de celui qui
 correspond à votre puce, les raisons pour lesquelles une version peut ne pas apparaître dans la
-liste, et le passage entre la v2 et la v3 : voir **[Mettre à jour](mettre-a-jour.md)**.
+liste, et le passage entre la v2 et la v3 : voir **[Mettre à jour](update.md)**.
 
 ## 4. Vider le cache
 
@@ -102,7 +102,7 @@ l'écran. Si cela persiste, videz le cache depuis votre navigateur lui-même.
 
 * **Sauvegarder** — télécharge un fichier `.backup` contenant toute votre configuration.
     Conservez-le ailleurs que sur l'appareil. Son format est documenté sur la page
-    [Anatomie Fichier de Sauvegarde](../maintenance/anatomie-sauvegarde.md).
+    [Anatomie Fichier de Sauvegarde](../maintenance/backup-anatomy.md).
 * **Restaurer le système** — ouvre la fenêtre ci-dessus : vous choisissez d'abord **ce que** vous
     voulez restaurer, puis le fichier, puis vous téléversez.
 
@@ -128,7 +128,7 @@ l'écran. Si cela persiste, videz le cache depuis votre navigateur lui-même.
     type de connexion revenait à « non défini » et l'adresse IP à `1`.
 
     Cocher « Restaurer paramètres système » remet la lecture d'aplomb et n'a aucun inconvénient.
-    Voir [Anatomie Fichier de Sauvegarde](../maintenance/anatomie-sauvegarde.md) pour le détail du format.
+    Voir [Anatomie Fichier de Sauvegarde](../maintenance/backup-anatomy.md) pour le détail du format.
 
 !!! note "Note"
 
@@ -148,8 +148,8 @@ l'écran. Si cela persiste, videz le cache depuis votre navigateur lui-même.
 
 ## Étape suivante
 
-* [Mettre à jour](mettre-a-jour.md) — les trois fenêtres en détail, et les fichiers d'une *release*.
-* [Anatomie Fichier de Sauvegarde](../maintenance/anatomie-sauvegarde.md) — le format du fichier `.backup`, enregistrement par enregistrement.
+* [Mettre à jour](update.md) — les trois fenêtres en détail, et les fichiers d'une *release*.
+* [Anatomie Fichier de Sauvegarde](../maintenance/backup-anatomy.md) — le format du fichier `.backup`, enregistrement par enregistrement.
 * [Factory Reset](../maintenance/factory-reset.md) — revenir à l'état d'usine, en deux paliers.
-* [Journaux du port serie](../../outils/journaux-port-serie.md) — lire les messages de l'appareil quand l'interface ne suffit plus.
+* [Journaux du port serie](../../tools/serial-logs.md) — lire les messages de l'appareil quand l'interface ne suffit plus.
 

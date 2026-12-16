@@ -4,9 +4,9 @@
 """Extension Markdown : images citées depuis la racine de content/.
 
     ![Tableau de bord](v3/img/tableau-de-bord.webp){ width="500" }
-    ![Boîtier](commun/img/boitier){ width="50%" }
+    ![Boîtier](hardware/img/boitier){ width="50%" }
 
-Un chemin qui commence par un dossier de content/ (v2/, v3/, commun/…) est
+Un chemin qui commence par un dossier de content/ (v2/, v3/, hardware/…) est
 résolu depuis la racine du site : plus de « ../../../ » à compter selon la
 profondeur de la page. L'extension peut être omise.
 

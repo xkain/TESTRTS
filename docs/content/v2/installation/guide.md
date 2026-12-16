@@ -2,13 +2,13 @@
 
 Cette page couvre la **première installation** d'ESPSomfy-RTS en v2.x : écrire l'ESP32 en entier par
 USB, depuis un navigateur, sans rien installer sur votre ordinateur — avec
-l'[installateur web d'ESPSomfy-RTS](../../outils/installateur-web.md), ou, en secours, avec
-[web.esphome.io](../../outils/installateur-esphome.md). C'est la voie à prendre dans deux
+l'[installateur web d'ESPSomfy-RTS](../../tools/web-installer.md), ou, en secours, avec
+[web.esphome.io](../../tools/esphome-installer.md). C'est la voie à prendre dans deux
 cas — un ESP32 qui n'a jamais reçu ce firmware, et un appareil qui tourne aujourd'hui sous le
 firmware d'origine de **rstrouse**.
 
 Une fois l'appareil en service, vous n'y revenez plus : les versions suivantes s'installent depuis
-l'interface, en deux clics — voir [Mettre à jour](../configuration/mettre-a-jour.md).
+l'interface, en deux clics — voir [Mettre à jour](../configuration/update.md).
 
 ---
 
@@ -26,7 +26,7 @@ précisément ce qu'il faut pour une première installation.
 | --- | --- |
 | ESP32 neuf, ou firmware d'un autre projet | **Cette page** — USB, image `onboard` |
 | Firmware d'origine de rstrouse | **Cette page** — USB, image `onboard` |
-| Déjà sous ce firmware | [Mettre à jour](../configuration/mettre-a-jour.md), depuis l'interface |
+| Déjà sous ce firmware | [Mettre à jour](../configuration/update.md), depuis l'interface |
 
 !!! warning "Avertissement"
 
@@ -38,7 +38,7 @@ précisément ce qu'il faut pour une première installation.
 
 Un ordinateur avec un navigateur compatible Web Serial (Chrome, Edge, Brave, Opera, ou Firefox
 151 minimum), un **câble USB de données** et le pilote USB-série de votre carte : tout est détaillé
-dans [Ce qu'il vous faut](../../outils/installateur-web.md#ce-quil-vous-faut), sur la page de
+dans [Ce qu'il vous faut](../../tools/web-installer.md#ce-quil-vous-faut), sur la page de
 l'installateur web.
 
 ## 3. Télécharger la bonne image
@@ -70,13 +70,13 @@ c'est ce fichier que vous donnerez à l'outil.
 
     Les deux **éditions préassemblées** reposent toutes les deux sur un ESP32 sans PSRAM :
     prenez `SomfyController.onboard.esp32.bin.zip`, pour le modèle Wi-Fi comme pour le modèle
-    Ethernet. Voir [Boîtiers préassemblés](../materiel/boitiers-preassembles.md).
+    Ethernet. Voir [Boîtiers préassemblés](../../boitiers/fiche-v2.md).
 
 !!! tip "Astuce"
 
     Les douze autres fichiers ne servent qu'aux mises à jour d'un appareil déjà installé, et leur
     rôle est détaillé dans
-    [Les fichiers d'une release](../configuration/mettre-a-jour.md#2-les-fichiers-dune-release).
+    [Les fichiers d'une release](../configuration/update.md#2-les-fichiers-dune-release).
 
 ## 4. Avant d'écraser : la sauvegarde
 
@@ -94,14 +94,14 @@ Deux outils, qui écrivent la même image :
 
 <div class="grid cards" markdown>
 
--   :material-usb-flash-drive:{ .lg .middle } **[Installateur web ESPSomfy-RTS](../../outils/installateur-web.md)**
+-   :material-usb-flash-drive:{ .lg .middle } **[Installateur web ESPSomfy-RTS](../../tools/web-installer.md)**
 
     ---
 
     **La voie recommandée.** Choisissez **Téléverser**, puis l'onglet **Images v2.x** et votre
     fichier `onboard`. Les journaux série sont intégrés.
 
--   :material-lifebuoy:{ .lg .middle } **[Installateur de secours : web.esphome.io](../../outils/installateur-esphome.md)**
+-   :material-lifebuoy:{ .lg .middle } **[Installateur de secours : web.esphome.io](../../tools/esphome-installer.md)**
 
     ---
 
@@ -112,9 +112,9 @@ Deux outils, qui écrivent la même image :
 !!! note "Certaines cartes demandent un geste"
 
     Le D1 Mini se flashe tel quel, au simple branchement ; le WT32-ETH01 a besoin qu'on le mette
-    en mode flash — sur l'édition Ethernet des [boîtiers officiels](../materiel/boitiers-preassembles.md),
+    en mode flash — sur l'édition Ethernet des [boîtiers officiels](../../boitiers/fiche-v2.md),
     un bouton-poussoir en face inférieure s'en charge. Voir
-    [Composants](../../commun/composants.md).
+    [Composants](../../hardware/components.md).
 
 ## 6. Premier démarrage
 
@@ -124,14 +124,14 @@ L'appareil sort d'usine sans réseau : il ouvre donc son **propre point d'accès
 2. Ouvrez `http://192.168.4.1`.
 3. Si l'interface paraît incomplète, forcez le rafraîchissement du navigateur : **Ctrl + F5** sous
     Windows et Linux, **Cmd + Maj + R** sur Mac.
-4. Renseignez votre réseau — la procédure complète, Wi-Fi comme Ethernet, est dans [Connexion](../configuration/connexion.md).
+4. Renseignez votre réseau — la procédure complète, Wi-Fi comme Ethernet, est dans [Connexion](../configuration/connection.md).
 
 !!! important "Important"
 
     **Une installation complète efface aussi la préconfiguration des boîtiers préassemblés** :
     fuseau horaire, langue, assignation des GPIO et activation de la radio reviennent aux réglages
     universels. L'interface embarque un assistant qui remet les quatre d'un coup — voir
-    [Boîtiers préassemblés](../materiel/boitiers-preassembles.md). Sans lui, la radio reste muette : rien ne sera émis.
+    [Boîtiers préassemblés](../../boitiers/fiche-v2.md). Sans lui, la radio reste muette : rien ne sera émis.
 
 ## 7. Si vous veniez du firmware de rstrouse
 
@@ -142,7 +142,7 @@ groupes et adresses de télécommande** sont repris : vos moteurs n'ont pas à �
     signale pas un échec.
 * **L'assignation des GPIO n'est pas restaurée.** Le sélecteur de carte introduit par ce fork ne
     peut pas la deviner depuis un fichier plus ancien : il faut la refaire à la main dans l'onglet
-    `Radio` — voir [Configurer la Radio](../radio/configurer.md).
+    `Radio` — voir [Configurer la Radio](../radio/configure.md).
 
 !!! important "Important"
 
@@ -154,7 +154,7 @@ groupes et adresses de télécommande** sont repris : vos moteurs n'ont pas à �
 
 ## Étape suivante
 
-* [Connexion](../configuration/connexion.md) — rejoindre votre réseau, en Wi-Fi ou en Ethernet.
-* [Tableau de bord](../tableau-de-bord.md) — la visite de l'interface, écran par écran.
-* [Mettre à jour](../configuration/mettre-a-jour.md) — les versions suivantes, depuis l'interface.
+* [Connexion](../configuration/connection.md) — rejoindre votre réseau, en Wi-Fi ou en Ethernet.
+* [Tableau de bord](../dashboard.md) — la visite de l'interface, écran par écran.
+* [Mettre à jour](../configuration/update.md) — les versions suivantes, depuis l'interface.
 

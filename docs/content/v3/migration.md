@@ -19,9 +19,9 @@ performance.
 !!! warning "Ce n'est pas une mise à jour en un clic"
 
     Ce changement de version majeure n'est **pas** proposé par la page
-    [Mises à jour du firmware](appareil/systeme/mises-a-jour.md)&nbsp;: la structure des
+    [Mises à jour du firmware](controller/system/updates.md)&nbsp;: la structure des
     partitions a changé entre les deux. La migration passe par un **flash USB
-    complet**, avec l'[Installateur web](../outils/installateur-web.md), qui
+    complet**, avec l'[Installateur web](../tools/web-installer.md), qui
     **efface toute la mémoire** de l'appareil. D'où la sauvegarde d'abord.
 
 Il vous faut&nbsp;:
@@ -49,7 +49,7 @@ lesquels vos moteurs cesseraient de répondre.
 
 ## 2. Flasher la v3
 
-Suivez la page de l'[Installateur web](../outils/installateur-web.md)&nbsp;:
+Suivez la page de l'[Installateur web](../tools/web-installer.md)&nbsp;:
 connexion de la carte, choix de la version, écriture. Deux points à retenir&nbsp;:
 
 - l'installation commence par un **effacement complet** de la mémoire&nbsp;;
@@ -58,11 +58,11 @@ connexion de la carte, choix de la version, écriture. Deux points à retenir&nb
   l'installateur).
 
 Si l'installateur ne fonctionne pas pour vous, l'[installateur de
-secours](../outils/installateur-esphome.md) écrit la même image avec un outil tiers.
+secours](../tools/esphome-installer.md) écrit la même image avec un outil tiers.
 
 À la fin, l'appareil redémarre. N'ayant plus d'identifiants Wi-Fi, il ouvre son
 **point d'accès de secours** : connectez-vous-y pour lancer l'assistant de
-premier démarrage (voir [Assistant de connexion](appareil/reseau/assistant-de-connexion.md)).
+premier démarrage (voir [Assistant de connexion](controller/network/connection-wizard.md)).
 
 ## 3. Restaurer la sauvegarde
 
@@ -70,7 +70,7 @@ Le plus simple est de restaurer dès l'assistant de premier démarrage&nbsp;: so
 `Restaurer une sauvegarde` ouvre la restauration réglée pour tout reprendre sauf le réseau, que
 l'assistant vient de régler. Plus tard, la même fenêtre s'ouvre depuis la page **Système**,
 onglet **Sauvegarde**, bouton `Restaurer une sauvegarde`. Le détail des lignes est sur la page
-[Restaurer le système](appareil/systeme/restaurer.md).
+[Restaurer le système](controller/system/restore.md).
 
 - Une sauvegarde v2 est marquée `Ancien format`&nbsp;: la fenêtre n'en montre pas le contenu,
   c'est l'appareil qui la lit.
@@ -83,7 +83,7 @@ onglet **Sauvegarde**, bouton `Restaurer une sauvegarde`. Le détail des lignes 
 
     Les réglages de broches radio d'un fichier plus ancien ne sont pas
     restaurés correctement&nbsp;: vérifiez-les dans
-    [Configurer la radio](appareil/radio/index.md).
+    [Configurer la radio](controller/radio/index.md).
 
 ## Après la migration
 
@@ -91,7 +91,7 @@ onglet **Sauvegarde**, bouton `Restaurer une sauvegarde`. Le détail des lignes 
 - Si vous utilisez **Home Assistant**, consultez la page de l'
   [intégration dédiée](../home-assistant/index.md) et son
   [installation par le Marketplace (anciennement HACS)](../home-assistant/installation.md#marketplace).
-- En cas de souci, [l'aide](../aide/index.md) rassemble les pages de diagnostic.
+- En cas de souci, [l'aide](../help/index.md) rassemble les pages de diagnostic.
 
 La [documentation v2.x](../v2/index.md) reste disponible tant que vous avez des
 appareils en v2.

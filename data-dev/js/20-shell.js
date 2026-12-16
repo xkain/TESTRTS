@@ -827,20 +827,20 @@ const BREADCRUMB_PARENT = {
 };
 const SIDEBAR_OWNER = { divSomfyMotors: 'divSomfyRooms', divSomfyGroups: 'divSomfyRooms' };
 const DOC_PAGES = {
-    divHomePnl: 'tableau-de-bord/',
-    divSomfyMotors: 'habitation/equipements/modifier/',
-    divSomfyGroups: 'habitation/groupes/modifier/',
-    divSomfyRooms: 'habitation/',
-    divSomfySchedules: 'habitation/plannings/',
-    divSomfyScenes: 'habitation/scenes/',
-    divHomeAssistant: 'domotique/home-assistant/',
-    divMQTT: 'domotique/mqtt/',
-    divListener: 'domotique/declencheurs/',
-    divNetAdapter: 'appareil/reseau/',
-    divTransceiverSettings: 'appareil/radio/',
-    divSecurity: 'appareil/securite/',
-    divSystemOptions: 'appareil/preferences/',
-    divFirmware: 'appareil/systeme/',
+    divHomePnl: 'dashboard/',
+    divSomfyMotors: 'home/devices/edit/',
+    divSomfyGroups: 'home/groups/edit/',
+    divSomfyRooms: 'home/',
+    divSomfySchedules: 'home/schedules/',
+    divSomfyScenes: 'home/scenes/',
+    divHomeAssistant: 'home-automation/home-assistant/',
+    divMQTT: 'home-automation/mqtt/',
+    divListener: 'home-automation/triggers/',
+    divNetAdapter: 'controller/network/',
+    divTransceiverSettings: 'controller/radio/',
+    divSecurity: 'controller/security/',
+    divSystemOptions: 'controller/preferences/',
+    divFirmware: 'controller/system/',
 };
 function openPageHelp(page) {
     const url = DOC_BASE_URL + (document.documentElement.lang === 'fr' ? '' : 'en/') + 'v3/' + (page || DOC_PAGES[currentLeafId] || '');

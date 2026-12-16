@@ -20,9 +20,17 @@ NOTE = (
     '!!! info "Not translated yet"\n\n'
     "    This page is shown in French until its English version is written.\n"
 )
+# Pages for buyers of the official boxes, sold in France: never translated, out of the English
+# nav, still built so that the language switcher never lands on a missing page.
+FR_ONLY = ("boitiers/",)
+FR_ONLY_NOTE = (
+    '!!! info "French only"\n\n'
+    "    This page is for buyers of the official boxes, sold in France. It is available in French\n"
+    "    only.\n"
+)
 
 
-def with_note(text: str) -> str:
+def with_note(text: str, note: str = NOTE) -> str:
     lines = text.splitlines(keepends=True)
     i, fence = 0, False
     if lines and lines[0].strip() == "---":
@@ -32,8 +40,8 @@ def with_note(text: str) -> str:
         if lines[j].lstrip().startswith(("```", "~~~")):
             fence = not fence
         elif not fence and lines[j].startswith("# "):
-            return "".join(lines[: j + 1]) + "\n" + NOTE + "".join(lines[j + 1 :])
-    return "".join(lines[:start]) + "\n" + NOTE + "\n" + "".join(lines[start:])
+            return "".join(lines[: j + 1]) + "\n" + note + "".join(lines[j + 1 :])
+    return "".join(lines[:start]) + "\n" + note + "\n" + "".join(lines[start:])
 
 
 def nav_pages(config: Path) -> list[str]:
@@ -54,6 +62,8 @@ def main() -> int:
         if en.is_file():
             shutil.copy2(en, dst)
             translated += src.suffix == ".md"
+        elif src.suffix == ".md" and str(rel).startswith(FR_ONLY):
+            dst.write_text(with_note(src.read_text(encoding="utf-8"), FR_ONLY_NOTE), encoding="utf-8")
         elif src.suffix == ".md":
             dst.write_text(with_note(src.read_text(encoding="utf-8")), encoding="utf-8")
             untranslated += 1
@@ -65,7 +75,8 @@ def main() -> int:
     print(f"{translated} page(s) traduite(s), {untranslated} en français")
 
     if "--check" in sys.argv:
-        fr, en = nav_pages(DOCS / "mkdocs.yml"), nav_pages(DOCS / "mkdocs.en.yml")
+        fr = [p for p in nav_pages(DOCS / "mkdocs.yml") if not p.startswith(FR_ONLY)]
+        en = nav_pages(DOCS / "mkdocs.en.yml")
         if fr != en:
             for a, b in zip(fr + [""] * len(en), en + [""] * len(fr)):
                 if a != b:

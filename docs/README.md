@@ -63,10 +63,12 @@ content/
   index.md              accueil : démarrage en 4 étapes, v2/v3, Home Assistant, FAQ
   v3/                   documentation de la lignée v3.x (dont la migration depuis la v2)
   v2/                   documentation de la lignée v2.x
-  commun/               pages valables pour les deux lignées
-  outils/               outils en ligne (installateur web, géolocalisation)
-  boitiers/             fiches des boîtiers officiels
-  faq/, aide/           questions fréquentes, où demander de l'aide
+  hardware/             pages valables pour les deux lignées
+  tools/                outils en ligne (installateur web, géolocalisation)
+  boitiers/             boîtiers officiels et leurs fiches : réservé au français
+  whats-new/            une page par version (sélecteur « Quoi de neuf »)
+  faq/, help/           questions fréquentes, où demander de l'aide
+content-en/             pages traduites, mêmes chemins que content/
   assets/               logo, favicon, bannière du hero
   stylesheets/extra.css palette, hero, cartes, admonitions
 overrides/
@@ -77,15 +79,20 @@ tools/cablage_cc1101.py schémas de câblage ESP32 ↔ CC1101 (SVG générés)
 verifier.sh             contrôle strict et service local
 ```
 
+Les chemins des dossiers et des pages sont en anglais, dans les deux langues : le site
+anglais ne diffère que par son préfixe `en/`, et le bouton d'aide du firmware (`DOC_PAGES`
+dans `data-dev/js/20-shell.js`) vise le même chemin dans les deux. Seuls les noms d'images et
+les pages de `boitiers/` restent en français.
+
 ## Images
 
-Chaque lignée a son dossier `img/` (`v2/img/`, `v3/img/`, `commun/img/`). On cite
+Chaque lignée a son dossier `img/` (`v2/img/`, `v3/img/`, `hardware/img/`). On cite
 une image par son chemin **depuis la racine de `content/`**, sans compter les
 `../` — c'est l'extension locale `tools/rts_images` qui le résout :
 
 ```markdown
 ![Tableau de bord](v3/img/tableau-de-bord.webp){ width="500" }
-![Matériel](commun/img/materiel-1){ width="50%" }
+![Matériel](hardware/img/materiel-1){ width="50%" }
 ```
 
 - l'extension peut être omise ; `width`, `height` et les autres attributs se
@@ -98,10 +105,10 @@ une image par son chemin **depuis la racine de `content/`**, sans compter les
   ne sont pas touchées : elles continuent de fonctionner.
 
 Nommage : le nom de base, puis `-clair` ou `-sombre`, en `.webp`. Une image
-partagée entre lignées se range dans `commun/img/` ; ne pas mettre d'accent ni
+partagée entre lignées se range dans `hardware/img/` ; ne pas mettre d'accent ni
 d'espace dans un nom de fichier (GitHub Pages distingue les majuscules).
 
-Les schémas de câblage de *Composants* (`commun/img/cablage-*.svg`) sont générés :
+Les schémas de câblage de *Composants* (`hardware/img/cablage-*.svg`) sont générés :
 ne pas les retoucher à la main. Ils lisent les GPIO dans les préréglages radio
 (`data-dev/js/70-somfy.js`) ; après un changement de préréglage ou du dessin d'une
 carte, relancer `python3 docs/tools/cablage_cc1101.py`. L'option `--check` dit si une

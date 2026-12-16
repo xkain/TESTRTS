@@ -11,28 +11,28 @@ Du matériel à votre premier équipement piloté, dans cet ordre&nbsp;:
 
 <div class="grid cards rts-steps" markdown>
 
--   :material-numeric-1-circle:{ .lg .middle } **[Réunir le matériel](commun/composants.md)**
+-   :material-numeric-1-circle:{ .lg .middle } **[Réunir le matériel](hardware/components.md)**
 
     ---
 
     Un module ESP32, un module radio CC1101 et 8 câbles Dupont. Aucune
     soudure.
 
--   :material-numeric-2-circle:{ .lg .middle } **[Flasher le firmware](outils/installateur-web.md)**
+-   :material-numeric-2-circle:{ .lg .middle } **[Flasher le firmware](tools/web-installer.md)**
 
     ---
 
     Depuis le navigateur, par le câble USB. Rien à installer sur
     l'ordinateur.
 
--   :material-numeric-3-circle:{ .lg .middle } **[Se connecter au réseau](v3/appareil/reseau/assistant-de-connexion.md)**
+-   :material-numeric-3-circle:{ .lg .middle } **[Se connecter au réseau](v3/controller/network/connection-wizard.md)**
 
     ---
 
     Un assistant guide la connexion de l'appareil à votre Wi-Fi ou à votre
     câble Ethernet.
 
--   :material-numeric-4-circle:{ .lg .middle } **[Ajouter vos équipements](v3/habitation/equipements/index.md)**
+-   :material-numeric-4-circle:{ .lg .middle } **[Ajouter vos équipements](v3/home/devices/index.md)**
 
     ---
 
@@ -44,8 +44,8 @@ Du matériel à votre premier équipement piloté, dans cet ordre&nbsp;:
 <p class="rts-aside" markdown>
 Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
 [boîtiers officiels](boitiers/index.md) — fiches
-[v3.x](v3/materiel/boitiers-officiels.md) et
-[v2.x](v2/materiel/boitiers-preassembles.md).
+[v3.x](boitiers/fiche-v3.md) et
+[v2.x](boitiers/fiche-v2.md).
 </p>
 
 ## Un appareil en v2.x&nbsp;?
@@ -86,7 +86,7 @@ Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
 
     Boîtiers officiels, composants, installateur web, passage de la v2 à la v3.
 
--   :material-rocket-launch-outline:{ .lg .middle } **[Premiers pas](v3/premiers-pas.md)**
+-   :material-rocket-launch-outline:{ .lg .middle } **[Premiers pas](v3/getting-started.md)**
 
     ---
 
@@ -129,45 +129,45 @@ Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
 ??? question "Mon équipement est-il compatible&nbsp;?"
 
     S'il est en **RTS** (et pas en io), oui. Les modèles rapportés par les utilisateurs sont
-    listés sur la page [Télécommandes compatibles](commun/telecommandes-compatibles.md)
-    ([détail](faq/equipement-compatible.md)).
+    listés sur la page [Télécommandes compatibles](hardware/compatible-remotes.md)
+    ([détail](faq/device-compatibility.md)).
 
 ??? question "Mes télécommandes d'origine fonctionnent-elles encore&nbsp;?"
 
     Oui&nbsp;: l'appairage équivaut à ajouter une télécommande de plus. Liez-les
     pour que la position affichée reste juste
-    ([détail](faq/telecommandes.md)).
+    ([détail](faq/remotes.md)).
 
 ??? question "Un équipement ne répond pas"
 
     Vérifiez d'abord que la radio tourne, puis l'appairage et la fréquence
-    ([marche à suivre](faq/equipement-ne-repond-pas.md)).
+    ([marche à suivre](faq/device-not-responding.md)).
 
 ??? question "Un réseau « ESPSomfyRTS » est apparu : qu'est-ce que l'adresse 192.168.4.1&nbsp;?"
 
     C'est le **point d'accès de secours** de votre appareil, qu'il ouvre quand il ne trouve pas
     votre réseau. Connectez-vous-y, ouvrez `http://192.168.4.1`, et rejoignez votre Wi-Fi
-    ([détail](faq/point-d-acces.md)).
+    ([détail](faq/access-point.md)).
 
 ??? question "MQTT ou intégration Home Assistant&nbsp;?"
 
     Avec Home Assistant, l'intégration dédiée&nbsp;; avec un autre système, MQTT
-    ([comparaison](faq/mqtt-ou-home-assistant.md)).
+    ([comparaison](faq/mqtt-or-home-assistant.md)).
 
-[Toutes les questions](faq/index.md) · [Obtenir de l'aide](aide/index.md)
+[Toutes les questions](faq/index.md) · [Obtenir de l'aide](help/index.md)
 
 ## Aller plus loin
 
 <div class="grid cards" markdown>
 
--   :material-console-line:{ .lg .middle } **[Journaux de l'installateur web](outils/installateur-web.md#journaux)**
+-   :material-console-line:{ .lg .middle } **[Journaux de l'installateur web](tools/web-installer.md#journaux)**
 
     ---
 
     Lire ce que dit la carte quand plus rien ne répond par le réseau. À défaut,
-    le [port série](outils/journaux-port-serie.md) avec un moniteur classique.
+    le [port série](tools/serial-logs.md) avec un moniteur classique.
 
--   :material-map-marker-outline:{ .lg .middle } **[Géolocalisation](outils/geolocalisation.md)**
+-   :material-map-marker-outline:{ .lg .middle } **[Géolocalisation](tools/geolocation.md)**
 
     ---
 

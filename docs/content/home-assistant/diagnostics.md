@@ -13,7 +13,7 @@ ou une alerte.
 
     Les capteurs **Émetteur N** des télécommandes liées, les capteurs de plannings et le capteur
     **Dernière sauvegarde** sont aussi de catégorie Diagnostic. Ils sont décrits dans
-    [Entités exposées](entites.md).
+    [Entités exposées](entities.md).
 
 ## Vue d'ensemble { #vue-ensemble }
 
@@ -79,7 +79,7 @@ minuscules.
 | `poweron` | Coupure d'alimentation | mise sous tension |
 | `ext` | Bouton de réinitialisation | broche de réinitialisation externe |
 | `sw` | Redémarrage demandé (interface ou mise à jour) | bouton `Redémarrer`, fin de mise à jour… |
-| `prevent_time` | Redémarrage préventif (heure fixe) | le [redémarrage préventif](../v3/appareil/systeme/index.md#redemarrage-preventif) programmé à heure fixe |
+| `prevent_time` | Redémarrage préventif (heure fixe) | le [redémarrage préventif](../v3/controller/system/index.md#redemarrage-preventif) programmé à heure fixe |
 | `prevent_heap` | Redémarrage préventif (mémoire basse) | le redémarrage préventif déclenché par une mémoire trop basse |
 | `panic` | Erreur interne | plantage du micrologiciel |
 | `int_wdt`, `task_wdt`, `wdt` | Redémarrage de sécurité… | chien de garde : une tâche est restée bloquée |
