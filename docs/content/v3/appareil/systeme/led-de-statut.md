@@ -170,7 +170,7 @@ rester allumée), si la couleur s'affiche bien, et si l'ordre des couleurs est c
     - aucune carte ni aucun GPIO n'a été choisi (« Choisissez un modèle de carte ou définissez le
       GPIO manuellement avant d'appliquer. ») ;
     - le GPIO saisi n'existe pas sur cette carte ;
-    - avec **Définir manuellement**, la case de vérification du câblage n'est pas cochée ;
+    - avec **Définir manuellement**, **J'ai vérifié mon câblage, broche par broche.** n'est pas sur `Oui` ;
     - le GPIO est **déjà utilisé** : le message nomme son propriétaire.
 
     Le bouton reste ensuite grisé environ **2 secondes**, le temps du test. Pendant le test, les
