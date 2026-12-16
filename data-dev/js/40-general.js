@@ -546,6 +546,7 @@ class General {
             this._renderGeo();
             this._renderFeedback();
             this._lastSettings = settings;
+            firmware.renderAutoReboot(settings);
 
             // Dashboard prefs (somfy.openDashOrder()) are stored on the device so they follow the
             // user across browsers.

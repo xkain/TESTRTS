@@ -34,6 +34,96 @@ class Firmware {
             ui.toast(tr('MSG_SAVE_SUCCESS'));
         });
     }
+    renderAutoReboot(s) {
+        const tile = get('fwAutoRebootTile');
+        if (!tile || !s || typeof s.arMode !== 'number') return;
+        this._ar = { arMode: s.arMode, arHour: s.arHour, arMinute: s.arMinute, arDays: s.arDays, arHeapKb: s.arHeapKb };
+        const radio = tile.querySelector(`input[name="fwArMode"][value="${s.arMode}"]`);
+        if (radio) radio.checked = true;
+        get('fwArHour').value = `${String(s.arHour).padStart(2, '0')}:${String(s.arMinute).padStart(2, '0')}`;
+        get('fwArDays').value = String(s.arDays);
+        get('fwArHeap').value = s.arHeapKb;
+        this._renderAutoRebootState();
+    }
+    renderArLast(last) {
+        this._arLast = last && last.cause ? last : null;
+        this._renderAutoRebootState();
+    }
+    saveAutoReboot(what) {
+        const tile = get('fwAutoRebootTile');
+        if (!tile || !this._ar) return;
+        const patch = {};
+        if (what === 'mode') patch.arMode = parseInt(tile.querySelector('input[name="fwArMode"]:checked').value, 10);
+        else if (what === 'time') {
+            const [h, m] = (get('fwArHour').value || '').split(':').map(n => parseInt(n, 10));
+            if (isNaN(h) || isNaN(m)) return this.renderAutoReboot(this._ar);
+            patch.arHour = h;
+            patch.arMinute = m;
+        }
+        else if (what === 'days') patch.arDays = parseInt(get('fwArDays').value, 10);
+        else if (what === 'heap') {
+            const el = get('fwArHeap');
+            el.value = patch.arHeapKb = Math.min(40, Math.max(12, Math.round(parseFloat(el.value)) || 16));
+        }
+        const prev = { ...this._ar };
+        putJSONSync('/setgeneral', patch, (err) => {
+            if (err) {
+                this.renderAutoReboot(prev);
+                return ui.serviceError(err);
+            }
+            Object.assign(this._ar, patch);
+            if (general._lastSettings) Object.assign(general._lastSettings, patch);
+            this._renderAutoRebootState();
+            ui.toast(tr('MSG_SAVE_SUCCESS'));
+        });
+    }
+    _renderAutoRebootState() {
+        const tile = get('fwAutoRebootTile'), ar = this._ar;
+        if (!tile || !ar) return;
+        const q = (s) => tile.querySelector(s);
+        tile.dataset.mode = ar.arMode;
+        q('.fw-ar-time').hidden = ar.arMode !== 1;
+        q('.fw-ar-heap').hidden = ar.arMode !== 2;
+        const lang = document.documentElement.lang || undefined;
+        const fmt = (d) => d.toLocaleString(lang, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        let next = '';
+        if (ar.arMode === 1) {
+            const now = Date.now();
+            const earliest = now + (ar.arDays * 86400 - 82800 - deviceUptimeSeconds) * 1000;
+            const d = new Date(now);
+            d.setHours(ar.arHour, ar.arMinute, 0, 0);
+            while (d.getTime() < Math.max(now, earliest)) d.setDate(d.getDate() + 1);
+            next = fmt(d);
+        }
+        let last = '';
+        if (this._arLast) {
+            const l = this._arLast;
+            last = tr(l.cause === 1 ? 'FW_AUTOREBOOT_TIME' : 'FW_AUTOREBOOT_HEAP');
+            if (l.cause === 2) last += ` (${l.kb} ${tr('UNIT_KO')})`;
+            if (l.epoch > 1700000000) last = `${fmt(new Date(l.epoch * 1000))} · ${last}`;
+        }
+        q('.fw-ar-next').textContent = next;
+        q('.fw-ar-last').textContent = last;
+        q('.fw-ar-next-row').hidden = !next;
+        q('.fw-ar-last-row').hidden = !last;
+        q('.fw-ar-facts').hidden = !next && !last;
+        this._checkAutoRebootClash();
+    }
+    _checkAutoRebootClash() {
+        const p = get('fwAutoRebootTile')?.querySelector('.fw-ar-clash'), ar = this._ar;
+        if (!p) return;
+        if (!ar || ar.arMode !== 1) { p.hidden = true; return; }
+        const t = ar.arHour * 60 + ar.arMinute;
+        const check = (list) => {
+            p.hidden = !(list || []).some(sc => {
+                if (sc.enabled === false || (sc.timeRef && sc.timeRef !== 'clock')) return false;
+                const dt = Math.abs(sc.hour * 60 + sc.minute - t);
+                return Math.min(dt, 1440 - dt) <= 2;
+            });
+        };
+        if (Array.isArray(somfy.schedules)) return check(somfy.schedules);
+        getJSONSync('/schedules', (err, list) => { if (!err) check(list); });
+    }
     checkNow() {
         this._catalog = null;
         this.refreshUpdateBadge(true);
@@ -514,6 +604,7 @@ class Firmware {
         set('spanMaxMemory', ko(mem.max));
         set('spanMinMemory', ko(mem.min));
         document.querySelectorAll('.fw-free-mem').forEach(el => { el.textContent = ko(mem.free); });
+        document.querySelectorAll('.fw-ar-heap-now').forEach(el => { el.textContent = ko(mem.max); });
         if (mem && mem.free) {
             const totalRam = mem.total ? mem.total : 265672;
             const usedPct = Math.min(100, Math.max(0, Math.round(((totalRam - mem.free) / totalRam) * 100)));

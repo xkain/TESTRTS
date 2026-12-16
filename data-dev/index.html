@@ -695,6 +695,55 @@
                                                 <button type="button" id="btnInstallRepair" class="gen-btn" hidden onclick="firmware.repairInstallMode();"><svg><use href="#svg-download"></use></svg><span tr="BT_REINSTALL"></span></button>
                                             </div>
                                         </div>
+                                        <div id="fwAutoRebootTile" class="gen-tile" data-mode="0">
+                                            <h3 class="gen-tile-title" tr="FW_TILE_AUTOREBOOT"></h3>
+                                            <p class="gen-tile-desc" tr="FW_AUTOREBOOT_DESC"></p>
+                                            <div class="gen-row">
+                                                <span class="gen-row-text"><b tr="FW_AUTOREBOOT_MODE"></b></span>
+                                                <span class="gen-seg">
+                                                    <label><input type="radio" name="fwArMode" value="0" checked onchange="firmware.saveAutoReboot('mode');"><span tr="FW_AUTOREBOOT_OFF"></span></label>
+                                                    <label><input type="radio" name="fwArMode" value="1" onchange="firmware.saveAutoReboot('mode');"><span tr="FW_AUTOREBOOT_TIME"></span></label>
+                                                    <label><input type="radio" name="fwArMode" value="2" onchange="firmware.saveAutoReboot('mode');"><span tr="FW_AUTOREBOOT_HEAP"></span></label>
+                                                </span>
+                                            </div>
+                                            <div class="fw-ar-time" hidden>
+                                                <div class="gen-field-pair">
+                                                    <div class="gen-field">
+                                                        <label class="gen-field-label" for="fwArHour" tr="FW_AUTOREBOOT_AT"></label>
+                                                        <div class="gen-input-box">
+                                                            <input id="fwArHour" class="gen-input" type="time" value="03:30" onchange="firmware.saveAutoReboot('time');">
+                                                        </div>
+                                                    </div>
+                                                    <div class="gen-field">
+                                                        <label class="gen-field-label" for="fwArDays" tr="FW_AUTOREBOOT_EVERY"></label>
+                                                        <div class="gen-input-box">
+                                                            <select id="fwArDays" class="gen-input" onchange="firmware.saveAutoReboot('days');">
+                                                                <option value="1" tr="FW_AUTOREBOOT_DAY1"></option>
+                                                                <option value="2" tr="FW_AUTOREBOOT_DAY2"></option>
+                                                                <option value="3" tr="FW_AUTOREBOOT_DAY3"></option>
+                                                                <option value="7" selected tr="FW_AUTOREBOOT_DAY7"></option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <p class="gen-tile-desc is-warning fw-ar-clash" hidden tr="FW_AUTOREBOOT_CLASH"></p>
+                                            </div>
+                                            <div class="fw-ar-heap" hidden>
+                                                <div class="gen-field">
+                                                    <label class="gen-field-label" for="fwArHeap" tr="FW_AUTOREBOOT_BELOW"></label>
+                                                    <div class="gen-input-box">
+                                                        <input id="fwArHeap" class="gen-input" type="number" min="12" max="40" step="1" value="16" onchange="firmware.saveAutoReboot('heap');">
+                                                        <span class="gen-input-unit" tr="UNIT_KO"></span>
+                                                    </div>
+                                                </div>
+                                                <p class="gen-tile-desc"><span tr="FW_AUTOREBOOT_HEAP_NOW"></span> <b class="fw-ar-heap-now">--</b> <span tr="UNIT_KO"></span></p>
+                                                <p class="gen-tile-desc" tr="FW_AUTOREBOOT_HEAP_DESC"></p>
+                                            </div>
+                                            <dl class="fw-facts fw-ar-facts" hidden>
+                                                <div class="fw-fact fw-ar-next-row"><dt tr="FW_AUTOREBOOT_NEXT"></dt><dd class="fw-ar-next">--</dd></div>
+                                                <div class="fw-fact fw-ar-last-row"><dt tr="FW_AUTOREBOOT_LAST"></dt><dd class="fw-ar-last">--</dd></div>
+                                            </dl>
+                                        </div>
                                     </div>
 
                                     <div class="gen-grid fw-trouble" role="tabpanel" data-tab="3" hidden>
