@@ -198,6 +198,8 @@ class Somfy {
         let def = { SCKPin: 18, CSNPin: 5, MOSIPin: 23, MISOPin: 19, TXPin: 13, RXPin: 12 };
         if (cm === "s3") def = { SCKPin: 12, CSNPin: 10, MOSIPin: 11, MISOPin: 13, TXPin: 15, RXPin: 14 };
         else if (cm === "c3") def = { SCKPin: 15, CSNPin: 14, MOSIPin: 16, MISOPin: 17, TXPin: 13, RXPin: 12 };
+        else if (cm === "c6") def = { SCKPin: 19, CSNPin: 21, MOSIPin: 4, MISOPin: 20, TXPin: 22, RXPin: 5 };
+        else if (cm === "c5") def = { SCKPin: 10, CSNPin: 6, MOSIPin: 8, MISOPin: 9, TXPin: 4, RXPin: 5 };
 
         const target = val === 0 ? def : (board?.pins || null);
 

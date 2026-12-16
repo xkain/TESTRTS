@@ -166,6 +166,10 @@ bool isUsableOutputPin(int pin) {
 #if CONFIG_IDF_TARGET_ESP32
   if(pin >= 6 && pin <= 11) return false;
   if(psramFound() && (pin == 16 || pin == 17)) return false;
+#elif CONFIG_IDF_TARGET_ESP32C5
+  if(pin >= 16 && pin <= 22) return false;
+#elif CONFIG_IDF_TARGET_ESP32C6
+  if(pin >= 24 && pin <= 30) return false;
 #endif
   return true;
 }
@@ -176,6 +180,10 @@ bool isUsableInputPin(int pin) {
 #if CONFIG_IDF_TARGET_ESP32
   if(pin >= 6 && pin <= 11) return false;
   if(psramFound() && (pin == 16 || pin == 17)) return false;
+#elif CONFIG_IDF_TARGET_ESP32C5
+  if(pin >= 16 && pin <= 22) return false;
+#elif CONFIG_IDF_TARGET_ESP32C6
+  if(pin >= 24 && pin <= 30) return false;
 #endif
   return true;
 }
