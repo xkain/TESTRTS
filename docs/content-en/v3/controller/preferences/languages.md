@@ -1,5 +1,5 @@
 ---
-fr_source: 041384ff0ed3
+fr_source: 6bba6f2dccf2
 ---
 
 # Manage languages
@@ -14,7 +14,7 @@ button opens the window that installs, activates and deletes them.
 
     The original language is compiled into the firmware: it cannot be deleted, and guarantees that
     the interface always shows something, whatever happens to the other languages. On a
-    [generic board](../system/status-led.md#boitier-ou-carte-generique), it is **English**.
+    [generic board](../system/status-led.md#box-or-generic), it is **English**.
 
 ## The window { #window }
 

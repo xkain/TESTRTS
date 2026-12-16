@@ -12,7 +12,7 @@ l'onglet **Langue & région** de la page [Préférences](index.md#region), le bo
     l'interface affiche toujours quelque chose, quoi qu'il arrive aux autres langues. Elle dépend
     de votre appareil :
 
-    - **l'anglais** sur une [carte générique](../system/status-led.md#boitier-ou-carte-generique) ;
+    - **l'anglais** sur une [carte générique](../system/status-led.md#box-or-generic) ;
     - **le français** sur l'un de mes [boîtiers officiels](../../../boitiers/fiche-v3.md).
 
 ## La fenêtre { #window }
