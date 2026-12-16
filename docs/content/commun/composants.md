@@ -367,3 +367,33 @@ de la page Radio.
 
 ![Câblage du CC1101 sur un ESP32-C6-Zero](commun/img/cablage-esp32-c6-zero.svg)
 
+## Espressif ESP32-C5-DevKitC-1
+
+!!! note "Note"
+
+    Carte nouvellement prise en charge : la réception et l'émission radio fonctionnent, mais
+    nous n'avons pas encore de recul (retours d'utilisateurs) sur cette carte. Pas de
+    préréglage : laissez « Défaut » dans le sélecteur de carte de la page Radio, ces broches
+    sont celles que le firmware utilise sur l'ESP32-C5.
+
+!!! warning "Clones"
+
+    Certains clones de cette carte (vendus « ESP32-C5 N16R8 ») portent les mêmes GPIO dans un
+    autre ordre sur les barrettes. Câblez d'après l'étiquette sérigraphiée à côté de chaque
+    broche, jamais d'après sa position.
+
+| Pin | Description | ESP32 Pin |
+| --- | ----------- | ------- |
+| 1 | GND | GND |
+| 2 | VCC | 3v3 |
+| 3 | GDO0 - c'est la broche TX | GPIO 04 |
+| 4 | CSN | GPIO 06 |
+| 5 | SCK | GPIO 10 |
+| 6 | MOSI | GPIO 08 |
+| 7 | MISO | GPIO 09 |
+| 8 | GDO2 - c'est la broche RX | GPIO 05 |
+
+<sup><sub>Note : Schéma basé sur le module E07-M1101D. Si vous utilisez un autre modèle, fiez-vous aux fonctions de la colonne centrale.</sub></sup>
+
+![Câblage du CC1101 sur un ESP32-C5-DevKitC-1](commun/img/cablage-esp32-c5-devkitc-1.svg)
+

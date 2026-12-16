@@ -224,6 +224,19 @@ BOARDS = {
         + column(["TX:16", "RX:17", "GP14:14", "GP15:15", "GP18:18", "GP19:19", "GP20:20", "GP21:21", "GP22:22"], 150, 28, 22, "R", 136, "R"),
         body=lambda b: pcb(0, 0, b["W"], b["H"], "#2b63c4", 14) + usb(48, -16, 54, 32) + btn(56, 44, "RST", "#fff") + btn(94, 44, "BOOT", "#fff")
         + chip(52, 92, 46, "ESP32-C6") + '<rect x="69" y="174" width="12" height="12" rx="2" fill="#fff"/><text x="75" y="200" text-anchor="middle" font-size="7" fill="#fff">RGB</text>'),
+    "esp32-c5-devkitc-1": dict(
+        # DEFAULT radio pins of the ESP32-C5 (SomfyRadioDriver.cpp): there is no preset to read.
+        preset={"GDO0": 4, "GDO2": 5, "CSN": 6, "SCK": 10, "MOSI": 8, "MISO": 9},
+        W=210, H=488, use={"VCC": "L0", "GND": "R0"},
+        pins=column(["3V3", "RST", "2:2", "3:3", "4:4", "5:5", "0:0", "1:1", "27:27", "6:6", "7:7", "26:26", "25:25", "5V", "G", "NC"], 16, 70, 22, "L", 30, "L")
+        + column(["G", "TX:11", "RX:12", "24:24", "23:23", "N/15:15", "10:10", "9:9", "8:8", "NC", "28:28", "G", "14:14", "13:13", "G", "NC"], 194, 70, 22, "R", 180, "R"),
+        body=lambda b: pcb(0, 0, b["W"], b["H"]) + antenna(60, -30, 90, 44) + shield(58, 14, 94, 170, "ESP32-C5", "WROOM-1")
+        + '<rect x="58" y="300" width="22" height="22" rx="3" fill="#f4f5f7" stroke="#999"/><circle cx="69" cy="311" r="6" fill="#e9d9a8"/>'
+        + '<text x="69" y="336" text-anchor="middle" font-size="8" fill="#e8e8e8">RGB</text>' + chip(116, 292, 34)
+        + btn(72, 404, "RESET") + btn(138, 404, "BOOT")
+        + usb(48, 474, 44, 26) + usb(118, 474, 44, 26)
+        + '<text x="70" y="466" text-anchor="middle" font-size="8" fill="#e8e8e8">UART</text>'
+        + '<text x="140" y="466" text-anchor="middle" font-size="8" fill="#e8e8e8">USB</text>'),
 }
 
 
@@ -231,7 +244,7 @@ TITLES = {"devkit": "ESP32 DevKit", "d1mini": "ESP32 D1 mini", "wt32-eth01": "WT
           "olimex-esp32-poe": "Olimex ESP32-PoE", "olimex-uext": "le connecteur UEXT Olimex",
           "lilygo-t-internet-poe": "LilyGO T-Internet-POE", "wesp32": "wESP32", "est-poe-32": "EST-PoE-32",
           "xiao-esp32s3": "XIAO ESP32-S3", "xiao-esp32c3": "XIAO ESP32-C3", "xiao-esp32c6": "XIAO ESP32-C6",
-          "esp32-c6-zero": "ESP32-C6-Zero"}
+          "esp32-c6-zero": "ESP32-C6-Zero", "esp32-c5-devkitc-1": "ESP32-C5-DevKitC-1"}
 
 
 def read_presets() -> dict[str, dict[str, int]]:

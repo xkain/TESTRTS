@@ -164,6 +164,7 @@ les six broches, rappelées en dessous. Elle ne montre que les modèles de la pu
 | ESP32-S3 *(par défaut)* | 12 | 10 | 11 | 13 | 15 | 14 |
 | ESP32-C3 *(par défaut)* | 15 | 14 | 16 | 17 | 13 | 12 |
 | ESP32-C6 *(par défaut)* | 19 | 21 | 4 | 20 | 22 | 5 |
+| ESP32-C5 *(par défaut)* | 10 | 6 | 8 | 9 | 4 | 5 |
 | ESP32-D1 mini | 18 | 5 | 23 | 19 | 21 | 22 |
 | WT32-ETH01 | 14 | 12 | 15 | 4 | 2 | 35 |
 | Olimex ESP32-PoE/EVB | 14 | 13 | 15 | 16 | 4 | 36 |
