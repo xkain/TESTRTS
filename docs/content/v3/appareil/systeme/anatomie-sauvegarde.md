@@ -179,7 +179,8 @@ ajoute est regroupé dans ce bloc 27, résumé dans
 
     Ce format reste celui du fichier interne `/shades.cfg` que l'appareil tient en
     fonctionnement normal, sous une forme réduite : il ne contient que les enregistrements
-    Pièce, Équipement, Groupe et Répéteurs, sans les blocs Réglages, Réseau et Radio ni le bloc
+    Pièce, Équipement, Groupe et Répéteurs, suivis des blocs Télécommandes écoutées, Noms de
+    répéteurs et Noms de télécommandes, sans les blocs Réglages, Réseau et Radio ni le bloc
     Plannings. C'est la version complète, celle des anciens `.backup`, qui est documentée ici.
 
 ### Principe général
@@ -195,43 +196,47 @@ guillemets (ce qui lui permet de contenir lui-même une virgule sans ambiguïté
     Toutes les valeurs du fichier ci-dessous sont **fictives** — adresses radio, codes tournants,
     réseau et identifiant serveur ont été inventés pour l'exemple, un vrai fichier n'est jamais
     partagé tel quel (ces informations permettent, entre autres, d'émettre des commandes radio à
-    la place de l'appareil d'origine). La structure, elle, est strictement conforme au format
-    version 27 décrit sur cette page.
+    la place de l'appareil d'origine). La structure, elle, est celle des dernières sauvegardes
+    positionnelles écrites en version 27, juste avant le passage au NDJSON.
 
 ```
- 27, 76,   29,  3,  444, 10,  206,  3,   77,  1,  188,  182,   68,A1B2C3   
+ 27, 76,   29,  3,  477, 10,  239,  3,   77,  1,  195,  182,   79,A1B2C3   
   1,Salon               ,  0
   2,Cuisine             ,  1
   3,Chambre             ,  2
-  1,true ,  4,    100101,Volet Chambre 1     ,  0,  0, 56,     17500,     17000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   42,  1,    -1.00000,    -1.00000,     0.00000,     0.00000,false,false,  3,  0,  0,  0,  0,  0,  3,false,      7000,      7000,true ,true ,         0,         0,  0,  200,  0,  7,         0,         0,         0,         0,         0,         0,         0,         0
-  2,true ,  4,    100102,Volet Chambre 2     ,  0,  0, 56,     17000,     16400,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   18,  1,    -1.00000,    -1.00000,    45.00000,     0.00000,false,false,  3,  1,  0,  0,  0,  0,  3,false,      7000,      7000,true ,true ,         0,         0,  0,  200,  0,  7,         0,         0,         0,         0,         0,         0,         0,         0
-  3,true ,  4,    100103,Volet Atelier       ,  0,  0, 56,     17000,     16500,      7000,  100,         0,         0,         0,         0,         0,         0,         0,    7,  0,    -1.00000,    -1.00000,     0.00000,     0.00000,false,false,  1,  2,  0,  0,  0,  0,  0,false,      7000,      7000,true ,true ,         0,         0,  0,  200,  0,  3,         0,         0,         0,         0,         0,         0,         0,         0
-  4,true ,  4,    100104,Volet Salon         ,  0,  0, 56,     30000,     26300,      7000,  100,         0,         0,         0,         0,         0,         0,         0,  247, 20,    -1.00000,    -1.00000,     0.00000,     0.00000,false,false,  1,  3,  0,  0,  0,  0,  1,true ,      7000,      7000,true ,true ,       400,       250,  0,  200,  0,  7,         0,         0,         0,         0,         0,         0,         0,         0
-  5,true ,  1,    100105,Store Vénitien     ,  2,  0, 56,     10000,     10000,      1500,  100,         0,         0,         0,         0,         0,         0,         0,   20,131,    71.00000,     0.00000,    71.00000,    31.00000,false,false,  1,  4,  0,  0,  0,  0,  1,false,      1800,      1500,true ,true ,         0,         0,  0,  200,  0, 31,         0,         0,         0,         0,         0,         0,         0,         0
-  6,true , 13,    100106,Portail             ,  0,  0, 80,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   22,  0,    -1.00000,    -1.00000,     0.00000,     0.00000,false,true ,  1,  5,  0,  0,  0,  0,  0,false,      7000,      7000,true ,true ,         0,         0,  0,  200,  0,  1,         0,         0,         0,         0,         0,         0,         0,         0
-  7,true ,  4,    100107,Volet Salon Droit   ,  0,  0, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   14,128,    26.00000,    -1.00000,    26.00000,     0.00000,false,false,  1,  6,  0,  0,  0,  0,  1,false,      7000,      7000,true ,true ,         0,         0,  0,  200,  0,  7,         0,         0,         0,         0,         0,         0,         0,         0
-  8,true ,  4,    100108,Volet Cuisine Droit ,  0,  0, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   11,128,    -1.00000,    -1.00000,     0.00000,     0.00000,false,false,  1,  7,  0,  0,  0,  0,  2,false,      7000,      7000,true ,true ,         0,         0,  0,  200,  0,  7,         0,         0,         0,         0,         0,         0,         0,         0
-  9,true ,  4,    100109,Volet Cuisine Gauche,  0,  0, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   16,128,    -1.00000,    -1.00000,    19.00000,     0.00000,false,false,  1,  8,  0,  0,  0,  0,  2,false,      7000,      7000,true ,true ,         0,         0,  0,  200,  0,  7,         0,         0,         0,         0,         0,         0,         0,         0
- 10,true ,  9,         0,Lampe Terrasse      ,  0,  8, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,    0,  0,    -1.00000,    -1.00000,     0.00000,     0.00000,false,false,  1,  9, 32, 33,  0,  1,  0,false,      7000,      7000,true ,true ,         0,         0,  1,  500,  1,  1,         0,         0,         0,         0,         0,         0,         0,         0
-  1,  0,    200101,Rez-de-chaussée    ,  0, 56,  4,  7,  8,  9,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  0,false,  0,   12,true 
-  2,  0,    200102,Chambres            ,  0, 56,  1,  2,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  1,false,  3,    5,false
-  3,  0,    200103,Ouvertures          ,  0, 56,  6, 10,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  2,false,  0,    0,false
+  1,true ,  4,    100101,Volet Chambre 1     ,  0,  0, 56,     17500,     17000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   42,  1,    -1.00000,    -1.00000,     0.00000,     0.00000,false,false,  3,  0,  0,  0,  0,  0,  3,false,      7000,      7000,true ,true ,         0,         0,  0,  200,  0,  7,         0,         0,         0,         0,         0,         0,         0,         0,                                
+  2,true ,  4,    100102,Volet Chambre 2     ,  0,  0, 56,     17000,     16400,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   18,  1,    -1.00000,    -1.00000,    45.00000,     0.00000,false,false,  3,  1,  0,  0,  0,  0,  3,false,      7000,      7000,true ,true ,         0,         0,  0,  200,  0,  7,         0,         0,         0,         0,         0,         0,         0,         0,                                
+  3,true ,  4,    100103,Volet Atelier       ,  0,  0, 56,     17000,     16500,      7000,  100,         0,         0,         0,         0,         0,         0,         0,    7,  0,    -1.00000,    -1.00000,     0.00000,     0.00000,false,false,  1,  2,  0,  0,  0,  0,  0,false,      7000,      7000,true ,true ,         0,         0,  0,  200,  0,  3,         0,         0,         0,         0,         0,         0,         0,         0,                                
+  4,true ,  4,    100104,Volet Salon         ,  0,  0, 56,     30000,     26300,      7000,  100,         0,         0,         0,         0,         0,         0,         0,  247, 20,    -1.00000,    -1.00000,     0.00000,     0.00000,false,false,  1,  3,  0,  0,  0,  0,  1,true ,      7000,      7000,true ,true ,       400,       250,  0,  200,  0,  7,         0,         0,         0,         0,         0,         0,         0,         0,                                
+  5,true ,  1,    100105,Store Vénitien     ,  2,  0, 56,     10000,     10000,      1500,  100,         0,         0,         0,         0,         0,         0,         0,   20,131,    71.00000,     0.00000,    71.00000,    31.00000,false,false,  1,  4,  0,  0,  0,  0,  1,false,      1800,      1500,true ,true ,         0,         0,  0,  200,  0, 31,         0,         0,         0,         0,         0,         0,         0,         0,                                
+  6,true , 13,    100106,Portail             ,  0,  0, 80,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   22,  0,    -1.00000,    -1.00000,     0.00000,     0.00000,false,true ,  1,  5,  0,  0,  0,  0,  0,false,      7000,      7000,true ,true ,         0,         0,  0,  200,  0,  1,         0,         0,         0,         0,         0,         0,         0,         0,                                
+  7,true ,  4,    100107,Volet Salon Droit   ,  0,  0, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   14,128,    26.00000,    -1.00000,    26.00000,     0.00000,false,false,  1,  6,  0,  0,  0,  0,  1,false,      7000,      7000,true ,true ,         0,         0,  0,  200,  0,  7,         0,         0,         0,         0,         0,         0,         0,         0,                                
+  8,true ,  4,    100108,Volet Cuisine Droit ,  0,  0, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   11,128,    -1.00000,    -1.00000,     0.00000,     0.00000,false,false,  1,  7,  0,  0,  0,  0,  2,false,      7000,      7000,true ,true ,         0,         0,  0,  200,  0,  7,         0,         0,         0,         0,         0,         0,         0,         0,                                
+  9,true ,  4,    100109,Volet Cuisine Gauche,  0,  0, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   16,128,    -1.00000,    -1.00000,    19.00000,     0.00000,false,false,  1,  8,  0,  0,  0,  0,  2,false,      7000,      7000,true ,true ,         0,         0,  0,  200,  0,  7,         0,         0,         0,         0,         0,         0,         0,         0,                                
+ 10,true ,  9,         0,Lampe Terrasse      ,  0,  8, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,    0,  0,    -1.00000,    -1.00000,     0.00000,     0.00000,false,false,  1,  9, 32, 33,  0,  1,  0,false,      7000,      7000,true ,true ,         0,         0,  1,  500,  1,  1,         0,         0,         0,         0,         0,         0,         0,         0,                                
+  1,  0,    200101,Rez-de-chaussée    ,  0, 56,  4,  7,  8,  9,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  0,false,  0,   12,true ,                                
+  2,  0,    200102,Chambres            ,  0, 56,  1,  2,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  1,false,  3,    5,false,                                
+  3,  0,    200103,Ouvertures          ,  0, 56,  6, 10,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  2,false,  0,    0,false,                                
     100199,         0,         0,         0,         0,         0,         0
-"v3.0.0","ESPSomfyRTS-Demo","pool.ntp.org","CET-1CEST-2,M3.5.0/02:00:00,M10.5.0/03:00:00","#1a5fb4",true ,true ,  1,  0,false,"groups",true ,  0,true ,   2,false,false,  0,"#ffffff",true 
+"v3.0.0","ESPSomfyRTS-Demo","pool.ntp.org","CET-1CEST-2,M3.5.0/02:00:00,M10.5.0/03:00:00","#1a5fb4",true ,true ,  1,  0,false,"groups",true ,  0,true ,   2,false,false,  0,"#ffffff",true ,"",  0
   1,true ,"192.168.1.50","192.168.1.1","255.255.255.0","192.168.1.1","0.0.0.0","mqtt://","192.168.1.10", 1883,true ,"espsomfy-a1b2c3","homeassistant",  0,  0,  0,   0,  -1,  23,  18
-true ,  0, 56,  1, 18,  5, 23, 19, 21, 22,   433.420,    97.96,  10
+true ,  0, 56,  1, 18,  5, 23, 19, 21, 22,   433.420,    97.96,  10,   433.420
   1,   79,  4
   1,Lever volets        ,127,  7, 30,  0,  4,100,  -1,true ,  0,  0,  0,     0
   2,Fermeture nuit      ,127, 22,  0,  1,  1,  0,  -1,true ,  0,  0,  0,     0
   3,Lever du jour       , 62,  0,  0,  0,  1,100,  -1,true ,  1,  0,  1,   -15
   4,Coucher du soleil   ,127,  0,  0,  1,  2,  0,  -1,true ,  0,  1,  2,   -20
+  1,   32,  1
+    300101,Capteur vent        
+  1,   32,  1
+    100199,Répéteur garage   
 ```
 
 Ce fichier contient 3 pièces, 10 équipements tous **appairés**, 3 groupes avec des équipements
 effectivement liés et 1 enregistrement de répéteurs (7 adresses), suivis des blocs réglages
-(188 octets), réseau (182 octets) et radio (68 octets), puis du bloc plannings (4 plannings).
-C'est la première ligne, l'en-tête, qui annonce tout cela, à l'exception des plannings qui
-portent leur propre en-tête — chaque enregistrement est détaillé dans la suite de la page.
+(195 octets), réseau (182 octets) et radio (79 octets), puis des blocs plannings (4 plannings),
+télécommandes écoutées (1) et noms de répéteurs (1). C'est la première ligne, l'en-tête, qui
+annonce tout cela, à l'exception des trois derniers blocs qui portent chacun leur propre en-tête — chaque enregistrement est détaillé dans la suite de la page.
 
 !!! important "Important"
 
@@ -240,7 +245,7 @@ portent leur propre en-tête — chaque enregistrement est détaillé dans la su
     jusqu'à exactement sa largeur déclarée moins un caractère, puis suivi du séparateur. Un seul
     champ mal aligné décale tous les suivants : l'enregistrement ne se termine plus à la longueur
     annoncée, le fichier est rejeté en bloc et le [moniteur série](../../../outils/journaux-port-serie.md)
-    affiche `Shade record length is … and should be …`.
+    affiche `Shade restore file invalid!`.
 
     Attention en particulier aux accents : le remplissage compte des **octets**, pas des
     caractères. Un nom contenant un `é` tiendra donc une colonne de moins à l'écran que les
@@ -252,8 +257,9 @@ d'enregistrements dans la capacité de l'appareil) puis, pour chaque enregistrem
 Équipement et Groupe, que la fin de ligne tombe **exactement** à la longueur annoncée dans
 l'en-tête. Si ce n'est pas le cas, la restauration est refusée. Les blocs de fin — Réglages,
 Réseau, Radio — ne sont pas contrôlés de cette façon : le lecteur s'y recale sur le caractère
-de fin de ligne s'il n'est pas tombé juste, et le signale dans le moniteur série
-(`[CFG] enregistrement … resynchronise`).
+de fin de ligne s'il n'est pas tombé juste. Seul le recalage d'un bloc ignoré (case décochée)
+est signalé dans le moniteur série : `[CFG] record … bytes declared, … actually read --
+resynced`.
 
 Quelques pointeurs pour s'y retrouver dedans — chacun des champs cités est décrit, section
 par section, dans la suite de la page :
@@ -271,10 +277,11 @@ par section, dans la suite de la page :
 * **Équipement 10** (« Lampe Terrasse ») est un **interrupteur** (type `9`) piloté non pas par
     radio mais par les broches de l'ESP32 : son protocole vaut `8` (GP_Relay), ses champs *GPIO
     Haut* et *GPIO Bas* valent `32` et `33`, et *Indicateurs GPIO* vaut `1` — déclenchement à
-    l'état bas. Ses quatre derniers champs le montrent en mode **Impulsion** (`1`) de `500` ms,
-    avec le vocabulaire **Allumé/Éteint** (`1`). Voir
+    l'état bas. Les trois champs qui précèdent ses étapes de mise en service le montrent en mode
+    **Impulsion** (`1`) de `500` ms, avec le vocabulaire **Allumé/Éteint** (`1`). Voir
     [Contrôle des moteurs avec GPIO](../../materiel/controle-moteurs-gpio.md).
-* Le **dernier champ** de chaque équipement, *Étapes de mise en service*, vaut `7` pour un
+* Le champ *Étapes de mise en service*, juste avant les huit télécommandes liées 8 à 15 et le
+    modèle de télécommande virtuelle (vide ici), vaut `7` pour un
     volet entièrement mis en service (appairage, sens, temps de course) et `31` pour le store
     vénitien, qui ajoute les lames et leur ordre.
 * **Groupe 1** (« Rez-de-chaussée ») lie 4 équipements (4, 7, 8, 9) — leurs identifiants
@@ -285,6 +292,8 @@ par section, dans la suite de la page :
     soit individuellement.
 * Le **répéteur** (ligne avant les réglages) ne porte qu'une seule adresse sur les 7 possibles —
     les six autres emplacements à `0` sont simplement inutilisés.
+* Les **deux dernières lignes de bloc** ajoutent une télécommande écoutée (« Capteur vent ») et
+    un nom au répéteur `100199` (« Répéteur garage »).
 * Le **fuseau horaire** dans l'enregistrement Réglages contient lui-même des virgules
     (`M3.5.0/02:00:00,M10.5.0/03:00:00`) : c'est exactement le cas que les guillemets d'un champ
     à longueur variable sont censés protéger.
@@ -302,12 +311,13 @@ l'ensemble des différences, toutes détaillées dans les sections qui suivent :
 
 | Enregistrement | Changement |
 | --- | --- |
-| Équipement | 19 champs ajoutés en fin de ligne : retour lumineux, temps d'inclinaison séparés, inclinaison d'abord à l'ouverture et à la fermeture, zones mortes, mode de sortie, durée d'impulsion, vocabulaire d'état, étapes de mise en service, télécommandes liées 8 à 15. Longueur : 276 → **444 octets** |
-| Groupe | Retour lumineux ajouté en fin de ligne. Longueur : 200 → **206 octets** |
-| Réglages | Couleur d'accentuation désormais comptée, et 12 champs ajoutés : affichage de l'en-tête mobile, colonnes inversées, onglet mobile par défaut, activité radio dans l'en-tête, mode d'affichage, témoin de mouvement, et les six réglages du témoin LED |
+| Équipement | 20 champs ajoutés en fin de ligne : retour lumineux, temps d'inclinaison séparés, inclinaison d'abord à l'ouverture et à la fermeture, zones mortes, mode de sortie, durée d'impulsion, vocabulaire d'état, étapes de mise en service, télécommandes liées 8 à 15, modèle de télécommande virtuelle. Longueur : 276 → **477 octets** |
+| Groupe | Retour lumineux et modèle de télécommande virtuelle ajoutés en fin de ligne. Longueur : 200 → **239 octets** |
+| Réglages | Couleur d'accentuation désormais comptée, et 14 champs ajoutés : affichage de l'en-tête mobile, deux champs lus puis ignorés, activité radio dans l'en-tête, mode d'affichage, témoin de mouvement, les six réglages du témoin LED, un emplacement inutilisé et le tableau de bord compact |
 | Réseau | Inchangé. Le protocole MQTT est encore écrit, mais n'est plus relu |
-| Radio | Déviation de fréquence retirée. Longueur : 78 → **68 octets** |
+| Radio | Déviation de fréquence retirée, fréquence de réception ajoutée. Longueur : 78 → **79 octets** |
 | Plannings | Bloc entièrement nouveau, écrit après l'enregistrement Radio |
+| Télécommandes écoutées, Noms de répéteurs | Deux blocs nouveaux, écrits après les plannings |
 
 !!! note "Note"
 
@@ -315,8 +325,7 @@ l'ensemble des différences, toutes détaillées dans les sections qui suivent :
     elle était inférieure de 14 octets à la longueur réelle — voir
     [l'anatomie du format v2](../../../v2/maintenance/anatomie-sauvegarde.md#enregistrement-réglages).
     La v3.0.0 compte tous les champs qu'elle écrit : la somme des longueurs de l'en-tête tombe
-    donc juste, et le message `File size is not correct` n'apparaît plus à la restauration
-    d'un fichier v27.
+    donc juste.
 
 ### Enregistrement d'en-tête
 
@@ -329,16 +338,16 @@ Longueur totale : **76 octets**.
 | Longueur de l'en-tête | 3 | La longueur totale de l'en-tête, en octets (76) | 1+ |
 | Longueur d'un enregistrement Pièce | 5 | 29 | 19+ |
 | Nombre d'enregistrements Pièce | 3 | | 19+ |
-| Longueur d'un enregistrement Équipement | 5 | 444 en version 27. Codée sur 3 caractères avant la version 13 | 1+ |
+| Longueur d'un enregistrement Équipement | 5 | 477 dans les dernières sauvegardes version 27, 352 à 444 dans les plus anciennes, 524 dans `/shades.cfg`. Codée sur 3 caractères avant la version 13 | 1+ |
 | Nombre d'enregistrements Équipement | 3 | | 1+ |
-| Longueur d'un enregistrement Groupe | 5 | 206 en version 27. Codée sur 3 caractères avant la version 13 | 11+ |
+| Longueur d'un enregistrement Groupe | 5 | 239 dans les dernières sauvegardes version 27, 206 dans les plus anciennes. Codée sur 3 caractères avant la version 13 | 11+ |
 | Nombre d'enregistrements Groupe | 3 | | 11+ |
 | Longueur d'un enregistrement Répéteurs | 5 | 77 | 21+ |
 | Nombre d'enregistrements Répéteurs | 3 | Toujours 1 | 21+ |
 | Longueur de l'enregistrement Réglages | 5 | 0 si absent | 14+ |
 | Longueur de l'enregistrement Réseau | 5 | 0 si absent | 14+ |
-| Longueur de l'enregistrement Radio | 5 | 0 si absent — 68 en version 27 | 14+ |
-| Identifiant serveur | 9 | 6 caractères hexadécimaux dérivés de l'adresse MAC de la puce, complétés d'espaces. Sert aussi au topic MQTT de découverte Home Assistant (`espsomfy-<id>`) — voir [MQTT](../../domotique/mqtt/topics.md#auto-découverte-mqtt) | 14+ |
+| Longueur de l'enregistrement Radio | 5 | 0 si absent — 79 dans les dernières sauvegardes version 27, 68 dans les plus anciennes | 14+ |
+| Identifiant serveur | 9 | 6 caractères hexadécimaux dérivés de l'adresse MAC de la puce, complétés d'espaces. Sert aussi de racine de topic MQTT par défaut (`espsomfy-<id>`) et d'identifiant d'appareil dans la découverte Home Assistant — voir [MQTT](../../domotique/mqtt/topics.md#auto-découverte-mqtt) | 14+ |
 
 !!! note "Note"
 
@@ -383,9 +392,10 @@ Voir [Pièces](../../habitation/pieces.md).
 ### Enregistrement Équipement
 
 Un enregistrement par équipement configuré (jusqu'à 32, dont 30 réellement atteignables
-depuis l'interface — voir la note plus haut). Longueur totale : **444 octets**, puis **477**
-avec le modèle de télécommande virtuelle ; `/shades.cfg` en est à **499** avec la vitesse
-variable. Chaque champ ajouté n'est lu que si la longueur annoncée l'inclut.
+depuis l'interface — voir la note plus haut). Longueur totale : **477 octets** dans les
+dernières sauvegardes ; `/shades.cfg` en est à **524**, avec la vitesse variable (499) puis
+les favoris. Les champs ajoutés après coup ne sont lus que si la longueur annoncée les inclut,
+voir la note plus bas.
 
 | Nom | Longueur | Commentaire | Depuis la version |
 | --- | --- | --- | --- |
@@ -433,6 +443,7 @@ variable. Chaque champ ajouté n'est lu que si la longueur annoncée l'inclut.
 | Modèle de télécommande virtuelle | 33 | Texte, vide si aucun modèle choisi. Absent d'un enregistrement de moins de 477 octets | 27+ |
 | Mi-course (montée) | 10 | En ms depuis le départ du moteur en butée basse, 0 = vitesse constante — voir [la vitesse variable](../../habitation/equipements/calibration.md#vitesse-variable). Seulement dans `/shades.cfg` (499 octets) | 27+ |
 | Mi-course (descente) | 10 | En ms depuis le départ du moteur en butée haute, 0 = vitesse constante | 27+ |
+| Favoris | 24 | 12 valeurs hexadécimales de 2 chiffres : 6 positions puis 6 inclinaisons favorites, `FF` = emplacement vide. Seulement dans `/shades.cfg` (524 octets) | 27+ |
 
 #### Indicateurs capteurs
 
@@ -472,12 +483,13 @@ n'indique ce qui a été fait, et l'interface n'affiche alors aucun état.
 
 !!! note "Note"
 
-    Ce champ et les télécommandes liées 8 à 15 sont les seuls du bloc 27 à être gardés par la
-    **taille** de l'enregistrement plutôt que par la version : ils sont apparus après les autres
-    sans nouveau numéro de version. Un enregistrement Équipement de 352 octets, produit par une
-    version de développement antérieure, s'arrête au vocabulaire d'état, un enregistrement de
-    356 octets aux étapes de mise en service ; le lecteur ne cherche alors pas à lire ce qui
-    suit, qui mordrait sur l'enregistrement suivant.
+    Dans le bloc 27, les champs qui suivent le vocabulaire d'état sont gardés par la **taille**
+    de l'enregistrement plutôt que par la version : ils sont apparus après les autres sans
+    nouveau numéro de version. Le lecteur ne lit les étapes de mise en service qu'à partir de
+    356 octets, les télécommandes 8 à 15 à partir de 444, le modèle de télécommande à partir de
+    477, la mi-course à partir de 499 et les favoris à partir de 524. Un enregistrement de
+    352 octets, produit par une version de développement antérieure, s'arrête ainsi au
+    vocabulaire d'état sans que le lecteur morde sur l'enregistrement suivant.
 
 #### Types d'équipement
 
@@ -512,7 +524,7 @@ dans le format d'origine et **Contact sec** en v2 — voir
 
 Un enregistrement par groupe (jusqu'à 16, dont 14 réellement atteignables depuis l'interface
 — voir la note plus haut), absent des fichiers antérieurs à la version 11. Longueur totale :
-**206 octets**.
+**239 octets** dans les dernières sauvegardes, 206 dans les plus anciennes.
 
 | Nom | Longueur | Commentaire | Depuis la version |
 | --- | --- | --- | --- |
@@ -527,8 +539,9 @@ Un enregistrement par groupe (jusqu'à 16, dont 14 réellement atteignables depu
 | Ordre d'affichage | 3 | | 13+ |
 | Inverser commandes | 5 | | 18+ |
 | Id Pièce | 3 | | 19+ |
-| Dernier code tournant | 5 | | 24+ |
+| Dernier code tournant | 5 | En version 23 seulement, ce champ se trouve juste après la longueur de trame | 24+ |
 | Retour lumineux | 5 | `true`/`false`, un seul éclat du [témoin LED](led-de-statut.md) par commande de groupe | 27+ |
+| Modèle de télécommande virtuelle | 33 | Texte, vide si aucun modèle choisi. Absent d'un enregistrement de moins de 239 octets | 27+ |
 
 !!! note "Note"
 
@@ -567,8 +580,8 @@ si la case **Paramètres** est cochée — voir [Restaurer le système](restaure
 | Vérification des mises à jour | 5 | `true`/`false` | 20+ |
 | Langue | 3 | 0=anglais, 1=français, 2=allemand, 3=espagnol — voir la note ci-dessous | 25+ |
 | Affichage de l'en-tête mobile | 3 | 0=Tout, 1=Réseau seul, 2=Uptime seul, 3=Aucun — plus réglable depuis l'interface | 27+ |
-| Inverser les colonnes (bureau) | 5 | `true`/`false` | 27+ |
-| Onglet par défaut (mobile) | Texte variable | `groups` ou `devices` | 27+ |
+| Inverser les colonnes (bureau) | 5 | `true`/`false`, lu puis ignoré : réglage retiré | 27+ |
+| Onglet par défaut (mobile) | Texte variable | `groups` ou `devices`, lu puis ignoré : réglage retiré | 27+ |
 | Activité radio dans l'en-tête | 5 | `true`/`false` | 27+ |
 | Mode d'affichage | 3 | 0=Système, 1=Sombre, 2=Clair | 27+ |
 | Témoin de mouvement sur les cartes | 5 | `true`/`false`, `true` par défaut | 27+ |
@@ -578,11 +591,13 @@ si la case **Paramètres** est cochée — voir [Restaurer le système](restaure
 | Ordre des couleurs | 3 | 0=GRB (standard), 1=RGB — LED RGB uniquement | 27+ |
 | Couleur d'activité | Texte variable | Au format `#rrggbb`, `#ffffff` par défaut — LED RGB uniquement | 27+ |
 | Témoin d'activité radio | 5 | `true`/`false` — la LED clignote à chaque trame radio | 27+ |
+| Emplacement inutilisé | Texte variable | Ancien identifiant de pack d'icônes, écrit vide et jamais relu | 27+ |
+| Tableau de bord compact | 3 | Masque de bits : `1` = groupes compacts, `2` = équipements compacts | 27+ |
 
 !!! note "Note"
 
-    **Tous les champs ajoutés en version 27 sont lus de façon défensive** : chacun n'est lu que
-    s'il reste des données avant la fin de l'enregistrement. Ce bloc a reçu plusieurs ajouts
+    **À partir du mode d'affichage, les champs ajoutés en version 27 sont lus de façon
+    défensive** : chacun n'est lu que s'il reste des données avant la fin de l'enregistrement. Ce bloc a reçu plusieurs ajouts
     successifs sans faire progresser le numéro de version à chaque fois ; une sauvegarde qui
     s'arrête avant l'un d'eux laisse simplement la valeur en place sur l'appareil. Une
     sauvegarde antérieure aux six champs du témoin LED conserve ainsi la LED telle qu'elle est
@@ -658,7 +673,8 @@ La première moitié n'est restaurée qu'avec la case **Réseau**, la partie MQT
 ### Enregistrement Radio (Transceiver)
 
 Un seul enregistrement, entièrement à largeur fixe — absent des fichiers antérieurs à la
-version 14. Longueur totale : **68 octets**.
+version 14. Longueur totale : **79 octets** dans les dernières sauvegardes, 68 dans les plus
+anciennes, qui n'ont pas la fréquence de réception.
 
 | Nom | Longueur | Commentaire | Depuis la version |
 | --- | --- | --- | --- |
@@ -675,13 +691,14 @@ version 14. Longueur totale : **68 octets**.
 | Fréquence | 10 | En MHz, 3 décimales | 14+ |
 | Largeur de bande RX | 9 | En kHz, 2 décimales | 14+ |
 | Puissance d'émission | 4 | En dBm | 14+ |
+| Fréquence de réception | 10 | En MHz, 3 décimales. Absente d'un enregistrement de 68 octets : elle reprend alors la fréquence d'émission | 27+ |
 
 !!! important "Important"
 
     **La déviation de fréquence a disparu** de cet enregistrement en v3.0.0 : les formats
     précédents la plaçaient entre la largeur de bande RX et la puissance d'émission. Elle n'est
     plus écrite, et n'est lue puis aussitôt jetée que dans un ancien fichier qui la porte
-    encore, reconnu à la taille annoncée de son enregistrement Radio (74 octets ou plus). La
+    encore, reconnu à la taille annoncée de son enregistrement Radio (74 à 78 octets). La
     modulation RTS est OOK, pas FSK : la déviation n'intervient pas à la réception, elle
     n'avait donc aucun effet réel — voir [Configurer la radio](../radio/index.md).
 
@@ -707,7 +724,7 @@ Suivi d'un enregistrement par planning. Longueur totale : **79 octets**.
 | Masque de jours | 3 | Un bit par jour, bit 0 = dimanche, bit 6 = samedi : `127` = tous les jours, `62` = du lundi au vendredi |
 | Heure | 3 | 0-23, ignorée si la référence est le lever ou le coucher du soleil |
 | Minute | 3 | 0-59, idem |
-| Type de cible | 3 | 0=Équipement, 1=Groupe |
+| Type de cible | 3 | 0=Équipement, 1=Groupe, 2=Scène (`/schedules.cfg` seulement, jamais dans un `.backup` positionnel) |
 | Id de la cible | 3 | |
 | Position cible | 3 | 0-100 %, utilisée seulement en mode Position |
 | Inclinaison cible | 4 | -1 = non applicable |
@@ -723,10 +740,26 @@ Suivi d'un enregistrement par planning. Longueur totale : **79 octets**.
     (documenté ici), et comme fichier autonome `/schedules.cfg` utilisé en fonctionnement
     normal. Les deux partagent exactement le même format.
 
+### Blocs Télécommandes écoutées et Noms de répéteurs
+
+Deux blocs écrits à la suite des plannings, absents des fichiers antérieurs à la version 27.
+Chacun a la même forme qu'un bloc Plannings : un en-tête (version `1`, longueur `32`, nombre
+d'enregistrements), puis un enregistrement de **32 octets** par élément.
+
+| Nom | Longueur | Commentaire |
+| --- | --- | --- |
+| Adresse | 10 | Adresse radio de la télécommande écoutée, ou du répéteur |
+| Nom | 20 | |
+
+Le bloc Télécommandes écoutées (14 au plus) n'est relu qu'avec la case **Télécommandes
+écoutées** ; absent du fichier, la liste de l'appareil est gardée. Le bloc Noms de répéteurs ne
+porte que les répéteurs nommés et n'est relu qu'avec la case **Répéteurs**.
+
 !!! warning "Avertissement"
 
-    Restaurer la case **Équipements, groupes, pièces et plannings** efface d'abord
-    systématiquement tous les plannings actuellement sur l'appareil, puis ne les recharge que si
-    ce bloc est présent et lisible dans le fichier. Restaurer une sauvegarde **v2** (ou
+    Restaurer la case **Équipements, groupes et pièces** efface d'abord systématiquement tous
+    les plannings **et toutes les scènes** actuellement sur l'appareil, puis ne recharge les
+    plannings que si ce bloc est présent et lisible dans le fichier : le format positionnel ne
+    connaît pas les scènes. Restaurer une sauvegarde **v2** (ou
     tronquée) via cette case supprime donc vos plannings actuels, même si vous ne cherchiez qu'à
     récupérer vos équipements — voir [Restaurer le système](restaurer.md).
