@@ -350,7 +350,7 @@
     "DEVICE_STEP_SIZE_MIN": "Kleiner",
     "DEVICE_STEP_SIZE_MAX": "Größer",
     "DEVICE_LL_TRIGGER": "Low-Level-Trigger",
-    "DEVICE_LL_TRIGGER_DESC": "Zur Verwendung mit GP_*-Protokollen",
+    "DEVICE_LL_TRIGGER_DESC": "Für ein Relaismodul, das bei LOW-Pegel am Pin schaltet",
     "DEVICE_SUN_SENSOR": "Sonnensensor",
     "DEVICE_SUN_SENSOR_DESC": "Aktiviert den Sonnensensor des Motors",
     "DEVICE_FLIP_COMMANDS": "Befehle umgekehrt",

@@ -350,7 +350,7 @@
     "DEVICE_STEP_SIZE_MIN": "Kleiner",
     "DEVICE_STEP_SIZE_MAX": "Groter",
     "DEVICE_LL_TRIGGER": "Activering op laag niveau",
-    "DEVICE_LL_TRIGGER_DESC": "Voor gebruik met GP_*-protocollen",
+    "DEVICE_LL_TRIGGER_DESC": "Voor een relaismodule die schakelt als de pin laag is",
     "DEVICE_SUN_SENSOR": "Zonnesensor",
     "DEVICE_SUN_SENSOR_DESC": "Activeert de zonnesensor van de motor",
     "DEVICE_FLIP_COMMANDS": "Omgekeerde commando's",

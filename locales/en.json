@@ -350,7 +350,7 @@
     "DEVICE_STEP_SIZE_MIN": "Smaller",
     "DEVICE_STEP_SIZE_MAX": "Larger",
     "DEVICE_LL_TRIGGER": "Low-level trigger",
-    "DEVICE_LL_TRIGGER_DESC": "For use with GP_* protocols",
+    "DEVICE_LL_TRIGGER_DESC": "For a relay module that switches on when the pin is low",
     "DEVICE_SUN_SENSOR": "Sun sensor",
     "DEVICE_SUN_SENSOR_DESC": "Activates the motor's sun sensor",
     "DEVICE_FLIP_COMMANDS": "Reversed commands",

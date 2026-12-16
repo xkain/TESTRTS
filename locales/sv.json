@@ -350,7 +350,7 @@
     "DEVICE_STEP_SIZE_MIN": "Mindre",
     "DEVICE_STEP_SIZE_MAX": "Större",
     "DEVICE_LL_TRIGGER": "Utlösning på låg nivå",
-    "DEVICE_LL_TRIGGER_DESC": "För användning med GP_*-protokoll",
+    "DEVICE_LL_TRIGGER_DESC": "För en relämodul som slår till när stiftet är lågt",
     "DEVICE_SUN_SENSOR": "Solsensor",
     "DEVICE_SUN_SENSOR_DESC": "Aktiverar motorns solsensor",
     "DEVICE_FLIP_COMMANDS": "Omvända kommandon",

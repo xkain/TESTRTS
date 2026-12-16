@@ -350,7 +350,7 @@
     "DEVICE_STEP_SIZE_MIN": "Kisebb",
     "DEVICE_STEP_SIZE_MAX": "Nagyobb",
     "DEVICE_LL_TRIGGER": "Alacsony szintű indítás",
-    "DEVICE_LL_TRIGGER_DESC": "A GP_* protokollokhoz",
+    "DEVICE_LL_TRIGGER_DESC": "Olyan relémodulhoz, amely alacsony szintű lábon kapcsol",
     "DEVICE_SUN_SENSOR": "Napérzékelő",
     "DEVICE_SUN_SENSOR_DESC": "Bekapcsolja a motor napérzékelőjét",
     "DEVICE_FLIP_COMMANDS": "Fordított parancsok",

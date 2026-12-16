@@ -350,7 +350,7 @@
     "DEVICE_STEP_SIZE_MIN": "Plus petit",
     "DEVICE_STEP_SIZE_MAX": "Plus grand",
     "DEVICE_LL_TRIGGER": "Déclenchement niveau bas",
-    "DEVICE_LL_TRIGGER_DESC": "Pour utilisation des protocoles GP_*",
+    "DEVICE_LL_TRIGGER_DESC": "Pour un module de relais qui s'enclenche quand la broche est à l'état bas",
     "DEVICE_SUN_SENSOR": "Capteur solaire",
     "DEVICE_SUN_SENSOR_DESC": "Active le capteur solaire du moteur",
     "DEVICE_FLIP_COMMANDS": "Commandes inversées",

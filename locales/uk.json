@@ -350,7 +350,7 @@
     "DEVICE_STEP_SIZE_MIN": "Найменший",
     "DEVICE_STEP_SIZE_MAX": "Найбільший",
     "DEVICE_LL_TRIGGER": "Спрацювання за низьким рівнем",
-    "DEVICE_LL_TRIGGER_DESC": "Для протоколів GP_*",
+    "DEVICE_LL_TRIGGER_DESC": "Для релейного модуля, що вмикається низьким рівнем на виводі",
     "DEVICE_SUN_SENSOR": "Сонячний датчик",
     "DEVICE_SUN_SENSOR_DESC": "Вмикає сонячний датчик двигуна",
     "DEVICE_FLIP_COMMANDS": "Інвертовані команди",

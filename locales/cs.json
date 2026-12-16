@@ -350,7 +350,7 @@
     "DEVICE_STEP_SIZE_MIN": "Menší",
     "DEVICE_STEP_SIZE_MAX": "Větší",
     "DEVICE_LL_TRIGGER": "Spouštění nízkou úrovní",
-    "DEVICE_LL_TRIGGER_DESC": "Pro použití s protokoly GP_*",
+    "DEVICE_LL_TRIGGER_DESC": "Pro reléový modul, který sepne při nízké úrovni na pinu",
     "DEVICE_SUN_SENSOR": "Sluneční čidlo",
     "DEVICE_SUN_SENSOR_DESC": "Zapne sluneční čidlo motoru",
     "DEVICE_FLIP_COMMANDS": "Obrácené povely",

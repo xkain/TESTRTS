@@ -350,7 +350,7 @@
     "DEVICE_STEP_SIZE_MIN": "Daha küçük",
     "DEVICE_STEP_SIZE_MAX": "Daha büyük",
     "DEVICE_LL_TRIGGER": "Düşük seviye tetikleme",
-    "DEVICE_LL_TRIGGER_DESC": "GP_* protokollerini kullanmak için",
+    "DEVICE_LL_TRIGGER_DESC": "Pin düşük seviyedeyken devreye giren röle modülü için",
     "DEVICE_SUN_SENSOR": "Güneş sensörü",
     "DEVICE_SUN_SENSOR_DESC": "Motorun güneş sensörünü etkinleştirir",
     "DEVICE_FLIP_COMMANDS": "Ters komutlar",

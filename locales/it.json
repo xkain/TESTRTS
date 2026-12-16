@@ -350,7 +350,7 @@
     "DEVICE_STEP_SIZE_MIN": "Più piccolo",
     "DEVICE_STEP_SIZE_MAX": "Più grande",
     "DEVICE_LL_TRIGGER": "Attivazione a livello basso",
-    "DEVICE_LL_TRIGGER_DESC": "Per l'uso dei protocolli GP_*",
+    "DEVICE_LL_TRIGGER_DESC": "Per un modulo relè che scatta quando il pin è a livello basso",
     "DEVICE_SUN_SENSOR": "Sensore solare",
     "DEVICE_SUN_SENSOR_DESC": "Attiva il sensore solare del motore",
     "DEVICE_FLIP_COMMANDS": "Comandi invertiti",

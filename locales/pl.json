@@ -350,7 +350,7 @@
     "DEVICE_STEP_SIZE_MIN": "Mniejszy",
     "DEVICE_STEP_SIZE_MAX": "Większy",
     "DEVICE_LL_TRIGGER": "Wyzwalanie stanem niskim",
-    "DEVICE_LL_TRIGGER_DESC": "Do użycia z protokołami GP_*",
+    "DEVICE_LL_TRIGGER_DESC": "Dla modułu przekaźnika załączanego stanem niskim na pinie",
     "DEVICE_SUN_SENSOR": "Czujnik słońca",
     "DEVICE_SUN_SENSOR_DESC": "Włącza czujnik słońca silnika",
     "DEVICE_FLIP_COMMANDS": "Odwrócone polecenia",
