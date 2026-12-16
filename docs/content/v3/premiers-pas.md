@@ -28,10 +28,11 @@ vous êtes connecté directement à l'appareil.
 
 ## 2. Le relier à votre réseau { #reseau }
 
-L'assistant tient en trois étapes.
+L'assistant tient en trois étapes, deux sur un boîtier officiel Wi-Fi, qui n'a pas d'Ethernet.
 
-1. **Connexion** : choisissez `Wi-Fi` (*Le plus courant*), ou `Ethernet` si l'appareil est relié
-   par câble.
+1. **Connexion** : choisissez `Wi-Fi` (*Le plus courant*) ; si l'appareil est relié par câble,
+   `Ethernet` ou `Ethernet + Wi-Fi de secours` (*Le câble d’abord, le Wi-Fi si le câble ne
+   répond plus.*).
 2. **Réseau** : touchez votre réseau dans la liste, saisissez son mot de passe (*celui de votre
    box, souvent inscrit dessous*), et donnez si vous le voulez un nom à l'appareil. Puis
    `Enregistrer et connecter`.
@@ -68,7 +69,8 @@ pour commencer :
 * **Position géographique** : latitude et longitude de votre domicile, pour les plannings au lever
   ou au coucher du soleil. Le plus simple : `Localisation via assistant GitHub`, puis votre ville.
 
-Puis `Enregistrer`. La langue, le thème et la couleur se règlent aussi ici, quand vous voulez.
+Puis `Enregistrer`. La langue se règle aussi ici ; le thème et la couleur, dans l'onglet
+**Apparence**, quand vous voulez.
 
 ![Préférences, onglet Langue & région](v3/img/preferences-region){ .on-glb }
 
@@ -81,8 +83,8 @@ Pour aller plus loin : [Préférences](appareil/preferences/index.md#region).
 !!! tip "Boîtier officiel : rien à régler ici"
 
     Sur un [boîtier officiel](materiel/boitiers-officiels.md), les broches de la radio sont déjà
-    assignées et la radio est déjà activée : passez directement au
-    [test de vos télécommandes](#test-telecommandes).
+    assignées : si le bandeau dit *La radio est désactivée*, passez seulement **Module radio** à
+    `Oui` et `Enregistrer`, puis allez au [test de vos télécommandes](#test-telecommandes).
 
 Sur un montage maison, la radio est **désactivée** au premier démarrage, le temps de vérifier le
 câblage.
@@ -117,7 +119,9 @@ soit, vérifiez si l'appareil entend bien les vôtres.
 * *Toutes vos télécommandes sont reconnues* — *Aucun réglage nécessaire.* : il n'y a rien à
   configurer côté fréquences, passez à la suite ;
 * *Des télécommandes demandent un ajustement* : l'assistant a mesuré leur fréquence et propose un
-  réglage ; `Voir les réglages proposés`, puis acceptez-le.
+  réglage ; `Voir les réglages proposés`, puis acceptez-le ;
+* *Une télécommande n'est pas reconnue* : voir le [test des télécommandes](appareil/radio/assistant-de-reglages.md)
+  et le [dépannage radio](appareil/radio/depannage.md).
 
 ![Radio, onglet Réception : toutes les télécommandes sont reconnues](v3/img/premiers-pas-reception){ .on-glb }
 
@@ -125,8 +129,9 @@ Pour aller plus loin : [Test des télécommandes](appareil/radio/assistant-de-re
 
 ## 4. Ajouter votre premier équipement { #equipement }
 
-De retour sur l'accueil, les trois premières cartes sont faites : `Ajouter mon premier
-équipement` ouvre l'assistant.
+De retour sur l'accueil, la radio en marche, le gros bouton devient `Ajouter mon premier
+équipement` et ouvre l'assistant. La carte des préférences peut rester *Recommandé* : elle ne
+bloque rien.
 
 ![Page d'accueil, prête pour le premier équipement](v3/img/premiers-pas-accueil-3){ .on-glb }
 
@@ -134,7 +139,7 @@ De retour sur l'accueil, les trois premières cartes sont faites : `Ajouter mon 
    garage…), puis `Oui, écouter ma télécommande` et appuyez sur une touche de sa télécommande :
    *Télécommande reconnue*. Laissez cochée la case *L’associer à cet équipement, pour que ses
    appuis mettent à jour la position affichée* : la télécommande est alors **liée**. Donnez un nom
-   à l'équipement et, si vous voulez, une pièce. `Créer l'équipement`.
+   à l'équipement et, si vous voulez, une pièce. `Créer l’équipement`.
 
     ![Assistant, page de création](v3/img/equipements-assistant-creer){ .on-glb }
 
@@ -154,7 +159,9 @@ De retour sur l'accueil, les trois premières cartes sont faites : `Ajouter mon 
 
     ![Assistant, étape Appairage](v3/img/equipements-assistant-appairage){ .on-glb }
 
-3. **Sens de rotation** : `▲ Monter`, puis dites ce qu'il a fait. `L'inverse` corrige le sens.
+3. **Sens de rotation** : `▲ Monter` (`▲ Ouvrir` ou `▲ Replier` selon le type), puis dites ce
+   qu'il a fait. `L’inverse` corrige le sens. Pour une porte de garage ou un portail à une touche,
+   l'étape devient **Test de commande**, avec `Actionner`.
 4. **Temps de course** : l'équipement complètement fermé, `Démarrer`, puis cliquez dès qu'il
    arrive en butée ; même chose dans l'autre sens. Ces temps permettent d'afficher sa position.
 5. **Options** : répondez aux dernières questions (position favorite, capteur soleil…), puis
@@ -171,8 +178,8 @@ Pour aller plus loin : [Créer un équipement](habitation/equipements/creer.md),
 
 ### Tester votre équipement { #tester }
 
-L'assistant fermé, l'équipement existe. Ouvrez sa fiche : page **Habitation**, puis un clic sur son
-nom. Le bandeau de la fiche le dessine à sa position du moment et porte ses commandes : **Ouvrir**,
+L'assistant fermé, l'équipement existe. Ouvrez sa fiche : page **Habitation**, dépliez *Pas
+encore rangés*, puis un clic sur son nom. Le bandeau de la fiche le dessine à sa position du moment et porte ses commandes : **Ouvrir**,
 **My** et **Fermer** (ou **Actionner** pour une porte de garage ou un portail à une touche).
 
 Appuyez sur **Ouvrir** ou **Fermer** et regardez l'équipement : **s'il bouge, c'est gagné.** Le
@@ -193,8 +200,8 @@ La page **Habitation**, dans le menu, rassemble tout ce que pilote l'appareil. V
 
 ![Page Habitation, le premier équipement pas encore rangé](v3/img/premiers-pas-habitation){ .on-glb }
 
-* En tête, les blocs `Ajouter Pièce`, `Ajouter Groupe` et `Ajouter équipement` créent une pièce, un
-  groupe ou un autre équipement.
+* En tête, les blocs `Ajouter équipement`, `Ajouter Groupe` et `Ajouter Pièce` créent un autre
+  équipement, un groupe ou une pièce.
 * Créer vos pièces est facultatif ; le tableau de bord regroupera alors vos équipements pièce par
   pièce.
 * Un clic sur un élément ouvre sa fiche.
@@ -203,7 +210,8 @@ Pour aller plus loin : [Habitation](habitation/index.md).
 
 ### Le tableau de bord { #tableau-de-bord }
 
-Dès le premier équipement créé, le **tableau de bord** remplace la page d'accueil. C'est là que
+Dès le premier équipement créé (ou la première pièce, ou le premier groupe), le **tableau de
+bord** remplace la page d'accueil. C'est là que
 vous piloterez au quotidien : chaque équipement a sa carte, avec son dessin, son état et ses
 commandes, et l'en-tête commande toute la maison d'un geste.
 
