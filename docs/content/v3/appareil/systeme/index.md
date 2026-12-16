@@ -7,22 +7,22 @@ dépannage. Elle se lit en cinq onglets.
 ## Le bandeau
 
 Le bandeau, à gauche sur ordinateur et en haut de la page sur tablette et téléphone, reste
-affiché quel que soit l'onglet :
+affiché quel que soit l'onglet. Son titre dit où en est la mise à jour ; la ligne en dessous
+rappelle la version installée et le canal (par exemple *v3.0.0 · Stable*).
 
-* la **version installée**, en grand, avec une pastille d'état :
+| Titre | Signifie |
+|---|---|
+| **À jour** | aucune version plus récente n'est publiée |
+| **Mise à jour disponible** | une version plus récente est publiée : voir l'onglet [Mises à jour](#update) |
+| **Vérification désactivée** | la vérification automatique est coupée ; l'icône passe au gris |
+| **Impossible de vérifier** | le navigateur n'atteint pas la liste des versions publiées ; l'icône passe à l'orange |
 
-    | Pastille | Signifie |
-    |---|---|
-    | **À jour** | aucune version plus récente n'est publiée |
-    | **vX.Y.Z disponible** | une mise à jour est proposée : voir l'onglet [Mises à jour](#update) |
-    | **Vérification désactivée** | la vérification automatique est coupée |
-    | **Impossible de vérifier** | le navigateur n'atteint pas la liste des versions publiées |
+Le bouton `Vérifier maintenant` relance la recherche. Sur tablette et téléphone, il n'est plus
+dans le bandeau : celui de la tuile **Version installée** fait la même chose.
 
-* le bouton `Vérifier maintenant`, qui relance la recherche d'une mise à jour (sur ordinateur
-    seulement : sur tablette et téléphone, le même bouton se trouve dans l'onglet Mises à jour) ;
-* le canal (stable ou développement), la durée de fonctionnement, la raison du dernier
-    redémarrage, la mémoire libre et la version du [firmware de secours](firmware-de-secours.md)
-    (directement sur ordinateur, derrière **Détails** sur tablette).
+Les détails donnent le canal, la durée de fonctionnement, la raison du dernier redémarrage, la
+mémoire libre et la version du [firmware de secours](firmware-de-secours.md) : affichés directement
+sur ordinateur, derrière **Détails** sur tablette.
 
 Sur téléphone, le bandeau ne garde qu'une ligne de résumé : son menu ⋮ propose **Détails**, qui
 ouvre ces informations dans un panneau, et **Aide sur cette page**.
@@ -76,7 +76,8 @@ MQTT ; les langues et modèles de télécommande téléchargés ; l'appairage av
 sont pas appairés à nouveau ou qu'une sauvegarde n'est pas restaurée. Elle propose une sauvegarde,
 puis deux boutons, actifs une fois la case de confirmation cochée :
 
-* `Garder réseau et radio` : l'appareil redémarre et revient sur votre réseau ;
+* `Garder réseau et radio` : l'appareil redémarre et revient sur votre réseau, sous le même nom
+    d'hôte ;
 * `Tout effacer` : l'appareil redémarre sur son point d'accès de secours.
 
 ![Panneau Remettre l'appareil à zéro](v3/img/systeme-fen-remise-a-zero){ .on-glb }
@@ -105,8 +106,8 @@ Pour aller plus loin : [Restaurer le système](restaurer.md) et
 | Profil | Signifie |
 |---|---|
 | **Générique** | N'importe quelle carte ESP32 qui n'est pas un [boîtier officiel](../../materiel/boitiers-officiels.md). Radio, LED et sorties se configurent à la main (voir [Radio](../radio/index.md)). C'est le cas de la grande majorité des installations. |
-| **Édition Wi-Fi** | Un boîtier officiel, variante Wi-Fi seul : radio et LED sont câblées et déjà reconnues. |
-| **Édition Ethernet & Wi-Fi** | La même chose, avec port Ethernet et repli Wi-Fi. |
+| **BOX Édition Wi-Fi** | Un boîtier officiel, variante Wi-Fi seul : radio et LED sont câblées et déjà reconnues. |
+| **BOX Édition Ethernet & Wi-Fi** | La même chose, avec port Ethernet et repli Wi-Fi. |
 
 !!! note "Note"
 
@@ -121,9 +122,10 @@ Pour aller plus loin : [Restaurer le système](restaurer.md) et
 | Bouton de réinitialisation | le bouton RESET de la carte a été pressé |
 | Redémarrage demandé (interface ou mise à jour) | redémarrage volontaire |
 | Erreur interne | le firmware a rencontré une exception et a redémarré pour s'en protéger |
-| Redémarrage de sécurité (interruptions / tâche bloquée) | le chien de garde (watchdog) est intervenu : une partie du code est restée bloquée trop longtemps |
+| Redémarrage de sécurité, seul ou suivi de *(interruptions)* ou *(tâche bloquée)* | le chien de garde (watchdog) est intervenu : une partie du code est restée bloquée trop longtemps |
 | Sortie de veille | réveil après une mise en veille profonde |
 | Tension d'alimentation insuffisante | l'alimentation était trop faible ou instable |
+| Cause inconnue | la puce n'a pas enregistré de raison |
 
 Les deux premières sont normales. Pour les autres, l'onglet [Dépannage](#troubleshoot) montre le
 journal du firmware et, après une erreur interne, la trace du dernier plantage.
