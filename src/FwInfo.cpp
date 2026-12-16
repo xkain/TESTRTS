@@ -30,6 +30,7 @@ void FwInfo::boardToken(char *out, size_t len) {
     // "esp32" image, an Xtensa binary that cannot boot on RISC-V.
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
     case esp_chip_model_t::CHIP_ESP32C6: strlcpy(carte, "esp32c6", sizeof(carte)); break;
+    case esp_chip_model_t::CHIP_ESP32C5: strlcpy(carte, "esp32c5", sizeof(carte)); break;
 #endif
     case esp_chip_model_t::CHIP_ESP32:
       strlcpy(carte, psramFound() ? "esp32psram" : "esp32", sizeof(carte));

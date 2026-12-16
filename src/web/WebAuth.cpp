@@ -347,9 +347,9 @@ namespace WebAuth {
     if(SysDiag::lastPreventive(prev)) {
       resp.beginObject("arLast");
       resp.addElem("cause", static_cast<uint8_t>(prev.cause));
-      resp.addElem("kb", prev.kb);
+      resp.addElem("kb", (uint32_t)prev.kb);
       resp.addElem("epoch", prev.epoch);
-      resp.addElem("count", prev.count);
+      resp.addElem("count", (uint32_t)prev.count);
       resp.endObject();
     }
     resp.endObject();

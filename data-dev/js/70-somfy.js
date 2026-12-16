@@ -163,6 +163,7 @@ class Somfy {
         const cm = (get('divContainer').getAttribute('data-chipmodel') || "").toLowerCase().trim();
         if (cm.includes("s3")) return "s3";
         if (cm.includes("c6")) return "c6";
+        if (cm.includes("c5")) return "c5";
         if (cm.includes("c3")) return "c3";
         return "esp32";
     }
@@ -498,7 +499,8 @@ class Somfy {
         // ESP32-C6: GPIO0-30. Excluded: 12/13 (USB D-/D+; cutting them kills the serial console AND flashing
         // on native-USB boards like the XIAO) and 24-30 (internal SPI flash bus). Strapping pins (4, 5, 8, 9, 15)
         // stay available: usable once booted, as on the other chips of this table.
-        { name: 'c6', maxPins: 30, inputs: [12, 13, 24, 25, 26, 27, 28, 29, 30], outputs: [12, 13, 24, 25, 26, 27, 28, 29, 30] }
+        { name: 'c6', maxPins: 30, inputs: [12, 13, 24, 25, 26, 27, 28, 29, 30], outputs: [12, 13, 24, 25, 26, 27, 28, 29, 30] },
+        { name: 'c5', maxPins: 28, inputs: [13, 14, 15, 16, 17, 18, 19, 20, 21, 22], outputs: [13, 14, 15, 16, 17, 18, 19, 20, 21, 22] }
     ];
     loadPins(type, sel, opt) {
         if (!sel) return;

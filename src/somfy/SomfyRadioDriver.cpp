@@ -673,6 +673,14 @@ void transceiver_config_t::load() {
         this->SCKPin = 19;
         this->CSNPin = 21;
         break;
+      case esp_chip_model_t::CHIP_ESP32C5:
+        this->TXPin = 4;    // GDO0
+        this->RXPin = 5;    // GDO2
+        this->MOSIPin = 8;
+        this->MISOPin = 9;
+        this->SCKPin = 10;
+        this->CSNPin = 6;
+        break;
 #endif
       default:
         this->TXPin = 13;
