@@ -12,7 +12,7 @@ Cette page va à l'essentiel ; chaque étape renvoie à sa page détaillée.
 * le nom et le mot de passe de votre réseau Wi-Fi, ou un câble Ethernet branché à votre box ;
 * une télécommande Somfy RTS qui pilote déjà l'équipement à ajouter.
 
-## 1. Se connecter à l'appareil { #connexion }
+## 1. Se connecter à l'appareil { #connect }
 
 Au tout premier démarrage, l'appareil n'est sur aucun réseau : il ouvre **son propre réseau
 Wi-Fi**, le [point d'accès](../help/access-point.md).
@@ -26,7 +26,7 @@ vous êtes connecté directement à l'appareil.
 
 ![Assistant de connexion, ouvert sur le point d'accès](v3/img/premiers-pas-assistant){ .on-glb }
 
-## 2. Le relier à votre réseau { #reseau }
+## 2. Le relier à votre réseau { #network }
 
 L'assistant tient en trois étapes, deux sur un boîtier officiel Wi-Fi, qui n'a pas d'Ethernet.
 
@@ -50,7 +50,7 @@ box et ouvrez l'adresse IP qu'elle lui a donnée.
 
 Pour aller plus loin : [Assistant de connexion](controller/network/connection-wizard.md).
 
-## 3. La page d'accueil { #accueil }
+## 3. La page d'accueil { #start-page }
 
 Sur votre réseau, l'interface s'ouvre sur la **page d'accueil** : *Prêt à démarrer ? Suivez le
 guide.* Ses quatre cartes sont les étapes de la mise en route ; la première, **Se connecter**, est
@@ -84,7 +84,7 @@ Pour aller plus loin : [Préférences](controller/preferences/index.md#region).
 
     Sur un [boîtier officiel](../boitiers/fiche-v3.md), les broches de la radio sont déjà
     assignées : si le bandeau dit *La radio est désactivée*, passez seulement **Module radio** à
-    `Oui` et `Enregistrer`, puis allez au [test de vos télécommandes](#test-telecommandes).
+    `Oui` et `Enregistrer`, puis allez au [test de vos télécommandes](#remote-test).
 
 Sur un montage maison, la radio est **désactivée** au premier démarrage, le temps de vérifier le
 câblage.
@@ -102,7 +102,7 @@ câblage.
 
 Pour aller plus loin : [Radio](controller/radio/index.md#hardware).
 
-### Vos télécommandes sont-elles reconnues ? { #test-telecommandes }
+### Vos télécommandes sont-elles reconnues ? { #remote-test }
 
 Une télécommande peut émettre un peu à côté de la fréquence d'usine. Avant de régler quoi que ce
 soit, vérifiez si l'appareil entend bien les vôtres.
@@ -127,7 +127,7 @@ soit, vérifiez si l'appareil entend bien les vôtres.
 
 Pour aller plus loin : [Test des télécommandes](controller/radio/remote-test.md).
 
-## 4. Ajouter votre premier équipement { #equipement }
+## 4. Ajouter votre premier équipement { #first-device }
 
 De retour sur l'accueil, la radio en marche, le gros bouton devient `Ajouter mon premier
 équipement` et ouvre l'assistant. La carte des préférences peut rester *Recommandé* : elle ne
@@ -174,9 +174,9 @@ Pour aller plus loin : [Créer un équipement](home/devices/create.md),
 [Temps de course et lames](home/devices/calibration.md),
 [Télécommandes liées](home/devices/edit.md#remotes).
 
-## 5. Prendre en main { #prise-en-main }
+## 5. Prendre en main { #first-steps }
 
-### Tester votre équipement { #tester }
+### Tester votre équipement { #test }
 
 L'assistant fermé, l'équipement existe. Ouvrez sa fiche : page **Habitation**, dépliez *Pas
 encore rangés*, puis un clic sur son nom. Le bandeau de la fiche le dessine à sa position du moment et porte ses commandes : **Ouvrir**,
@@ -193,7 +193,7 @@ rotation** l'inverse. Voir aussi le [dépannage radio](controller/radio/troubles
 
 Pour aller plus loin : [Modifier un équipement](home/devices/edit.md).
 
-### La page Habitation { #habitation }
+### La page Habitation { #home }
 
 La page **Habitation**, dans le menu, rassemble tout ce que pilote l'appareil. Votre premier
 équipement y attend sous **Pas encore rangés**.
@@ -208,7 +208,7 @@ La page **Habitation**, dans le menu, rassemble tout ce que pilote l'appareil. V
 
 Pour aller plus loin : [Habitation](home/index.md).
 
-### Le tableau de bord { #tableau-de-bord }
+### Le tableau de bord { #dashboard }
 
 Dès le premier équipement créé (ou la première pièce, ou le premier groupe), le **tableau de
 bord** remplace la page d'accueil. C'est là que
@@ -222,7 +222,7 @@ pour viser une position, et des favoris.
 Pour aller plus loin : [Tableau de bord](dashboard/index.md).
 
 
-## Et ensuite { #ensuite }
+## Et ensuite { #next }
 
 Votre installation tourne. Selon vos envies :
 
