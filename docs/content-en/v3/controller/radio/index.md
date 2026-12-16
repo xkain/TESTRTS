@@ -1,5 +1,5 @@
 ---
-fr_source: 09fd2196f433
+fr_source: c20659edde24
 ---
 
 # Radio
@@ -53,7 +53,7 @@ The tile sums up the result of the [remote test](remote-test.md):
 
 | What it shows | Meaning |
 |---|---|
-| *Radio is disabled* | turn on the **Radio module** in the banner, then save; if it stays disabled, the module is not responding, see [Radio troubleshooting](troubleshooting.md#1-vérifier-dabord-que-la-radio-tourne) |
+| *Radio is disabled* | turn on the **Radio module** in the banner, then save; if it stays disabled, the module is not responding, see [Radio troubleshooting](troubleshooting.md#radio-running) |
 | `Test my physical remotes` | no test yet: it opens the [remote test](remote-test.md) |
 | *All your remotes are recognized* | no setting needed |
 | *Some remotes need an adjustment* | at least one transmits outside the listening window; `See the proposed settings` |
@@ -188,7 +188,7 @@ The interface refuses two identical radio pins, but **nothing detects a conflict
 on an Ethernet board, check yourself that no radio pin is shared with it.
 
 * **SCK, CSN, MOSI, MISO**: the SPI link to the module. A module that does not respond at all
-  (see [Radio troubleshooting](troubleshooting.md#1-vérifier-dabord-que-la-radio-tourne)) almost
+  (see [Radio troubleshooting](troubleshooting.md#radio-running)) almost
   always comes from an error here.
 * **TX / RX (GDO0 / GDO2)**: the CC1101 can only **transmit** through its **GDO0** pin; reception
   works on either. Swapping the two gives a reception that works and a silent transmission.
@@ -249,7 +249,7 @@ causes: wrong checksum, address out of range, zero rolling code (except for the 
 parity of 80-bit frames, unhandled command or zero key. Noise picked up by chance almost always
 gives an invalid frame: this is not a problem in itself. A **valid** frame from an **unknown
 address**, on the other hand, signals a real link problem, see
-[Radio troubleshooting](troubleshooting.md#4-réception-ok-mais-rien-ne-bouge).
+[Radio troubleshooting](troubleshooting.md#reception-ok).
 
 ### Activity and transmitters heard { #activity }
 

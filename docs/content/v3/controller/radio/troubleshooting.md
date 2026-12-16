@@ -5,7 +5,7 @@ diagnostic radio, dans l'ordre où le mener. Pour vérifier que vos télécomman
 voir le [test des télécommandes](remote-test.md) ; pour l'outil de balayage manuel,
 voir [Balayage de fréquence](frequency-scan.md).
 
-## 1. Vérifier d'abord que la radio tourne
+## 1. Vérifier d'abord que la radio tourne { #radio-running }
 
 Un signe se lit avant même d'ouvrir la page Radio : en bas de la barre latérale, la ligne
 **Radio** affiche *Désactivée* au lieu de *Active*. Le module CC1101 n'est alors pas en service,
@@ -24,7 +24,7 @@ et aucun réglage de fréquence ne peut aider tant que ce point n'est pas régl�
     * Vérifiez que le **Modèle de carte** de l'onglet Matériel, ou les broches saisies à la main,
         correspondent bien à votre câblage physique.
 
-## 2. Le test des télécommandes { #2-le-bloc-vos-télécommandes }
+## 2. Le test des télécommandes { #remote-test }
 
 Avant tout réglage, lancez le [test des télécommandes](remote-test.md) depuis l'onglet
 **Réception** de la page Radio. Une télécommande **reconnue** a été décodée avec les réglages
@@ -33,13 +33,13 @@ de fréquence. Si toutes le sont, **les fréquences n'ont pas à changer**. Pour
 simple, le bandeau de la page Radio compte aussi les **Trames reçues**.
 
 * **Télécommande entendue mais l'équipement ne bouge toujours pas** → voir
-    [§4 Réception OK mais rien ne bouge](#4-réception-ok-mais-rien-ne-bouge).
+    [§4 Réception OK mais rien ne bouge](#reception-ok).
 * **Télécommande non reconnue** → si un ou deux appuis ne donnent rien, ce n'est le plus souvent
     ni la pile ni la portée, mais sa fréquence : choisissez `Mesurer sa fréquence`. Hors de la
     fenêtre d'écoute, le test propose un réglage ; dedans, il renvoie vers le décodage, la pile ou
     la portée. Ce chemin ne demande aucune connaissance technique.
 
-## 3. Comprendre pourquoi un décalage de fréquence empêche la réception
+## 3. Comprendre pourquoi un décalage de fréquence empêche la réception { #frequency-offset }
 
 Le CC1101 n'écoute qu'une tranche étroite autour de sa **fréquence de base**, large de sa
 **largeur de bande RX** — concrètement une fenêtre de `[fréquence − bande/2, fréquence +
@@ -69,7 +69,7 @@ dérive un peu de la valeur nominale de 433,42 MHz — rien d'anormal, le standa
     récepteur peut saturer et fausser la mesure. Le signal mesuré ne dit rien de la réception à
     l'endroit où vous utilisez d'habitude la télécommande.
 
-## 4. Réception OK, mais rien ne bouge
+## 4. Réception OK, mais rien ne bouge { #reception-ok }
 
 Si le journal (**Radio → onglet Journal**) affiche bien les trames de votre télécommande d'origine,
 le problème n'est plus la réception :
@@ -92,7 +92,7 @@ le problème n'est plus la réception :
     vient d'une télécommande que vous n'avez pas (encore)
     liée à cet équipement — voir [Liaison Télécommande](../../home/devices/edit.md#remotes).
 
-## 5. Lire le journal pour comprendre ce qui se passe
+## 5. Lire le journal pour comprendre ce qui se passe { #reading-the-log }
 
 L'onglet **Journal** de **Radio** affiche chaque trame décodée en temps réel, la plus récente en haut —
 voir l'onglet [Journal](index.md#log) pour le détail complet de chaque colonne et des boutons.

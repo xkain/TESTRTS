@@ -56,7 +56,7 @@ La tuile résume le résultat du [test des télécommandes](remote-test.md) :
 
 | Ce qu'elle affiche | Sens |
 |---|---|
-| *La radio est désactivée* | activez le **Module radio** dans le bandeau, puis enregistrez ; si elle reste désactivée, le module ne répond pas, voir [Dépannage radio](troubleshooting.md#1-vérifier-dabord-que-la-radio-tourne) |
+| *La radio est désactivée* | activez le **Module radio** dans le bandeau, puis enregistrez ; si elle reste désactivée, le module ne répond pas, voir [Dépannage radio](troubleshooting.md#radio-running) |
 | `Tester mes télécommandes physiques` | aucun test encore : il ouvre le [test des télécommandes](remote-test.md) |
 | *Toutes vos télécommandes sont reconnues* | aucun réglage nécessaire |
 | *Des télécommandes demandent un ajustement* | au moins une émet hors de la fenêtre d'écoute ; `Voir les réglages proposés` |
@@ -198,7 +198,7 @@ l'Ethernet** : sur une carte Ethernet, vérifiez vous-même qu'aucune broche rad
 avec lui.
 
 * **SCK, CSN, MOSI, MISO** : la liaison SPI vers le module. Un module qui ne répond pas du tout
-  (voir [Dépannage radio](troubleshooting.md#1-vérifier-dabord-que-la-radio-tourne)) vient presque
+  (voir [Dépannage radio](troubleshooting.md#radio-running)) vient presque
   toujours d'une erreur ici.
 * **TX / RX (GDO0 / GDO2)** : le CC1101 ne peut **émettre** que par sa broche **GDO0** ; la
   réception fonctionne sur l'une ou l'autre. Inverser les deux donne une réception qui marche et
@@ -260,7 +260,7 @@ Causes possibles : somme de contrôle fausse, adresse hors plage, code tournant 
 Sensor), parité des trames 80 bits, commande non gérée ou clé nulle. Du bruit capté par hasard
 donne presque toujours une trame invalide : ce n'est pas un problème en soi. Une trame **valide**
 d'une **adresse inconnue**, en revanche, signale un vrai problème de liaison, voir
-[Dépannage radio](troubleshooting.md#4-réception-ok-mais-rien-ne-bouge).
+[Dépannage radio](troubleshooting.md#reception-ok).
 
 ### Activité et émetteurs entendus { #activity }
 
