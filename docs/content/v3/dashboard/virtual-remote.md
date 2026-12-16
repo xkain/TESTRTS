@@ -75,7 +75,7 @@ une télécommande à molette qu'aux cibles en 80 bits. Celles qui ne conviennen
 |---|---|
 | **Sur l'appareil** | les modèles déjà disponibles : *Intégrée* (Situo 1 RTS, Keygo RTS) ou *Installée* |
 | **Catalogue en ligne** | les modèles publiés par le projet, avec leur poids : *≈ 2,6 Ko à installer*. Le navigateur doit avoir accès à Internet ; sinon : *Catalogue hors ligne.* |
-| **Depuis un fichier** | une télécommande que vous avez dessinée : voir [Dessiner une télécommande virtuelle](../contribute/draw-a-virtual-remote.md#essayer) |
+| **Depuis un fichier** | une télécommande que vous avez dessinée : voir [Dessiner une télécommande virtuelle](../contribute/draw-a-virtual-remote.md#try) |
 
 Le modèle sélectionné s'affiche en grand à gauche : *Aperçu : essayez les touches de la grande
 télécommande, rien n'est émis tant que vous n'avez pas choisi.* La ligne du bas dit ce qui va se

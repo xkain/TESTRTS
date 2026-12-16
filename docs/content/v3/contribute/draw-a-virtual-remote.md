@@ -9,7 +9,7 @@ vôtre.
 Une coque correspond à **une adresse radio** : elle n'a pas de sélecteur de canaux. Une
 télécommande à plusieurs canaux se dessine comme une télécommande à un canal.
 
-## Les fichiers { #fichiers }
+## Les fichiers { #files }
 
 Une coque est un dossier de `remotes/src/`, nommé par son identifiant :
 
@@ -114,7 +114,7 @@ traduire.
 Un seul élément `<svg>` racine, avec un `viewBox`. La coque est affichée à la taille de son
 `viewBox`, en pixels.
 
-### Les marqueurs { #marqueurs }
+### Les marqueurs { #markers }
 
 | Marqueur | Où | Effet |
 |---|---|---|
@@ -140,7 +140,7 @@ Extrait de la Telis 1, l'interrupteur soleil :
 </g>
 ```
 
-### Ce qui est permis { #permis }
+### Ce qui est permis { #allowed }
 
 Pour la sécurité, un dessin ne peut contenir ni code ni style. Le script du projet et le navigateur
 appliquent la même liste d'éléments et d'attributs, et le navigateur ignore une coque fautive.
@@ -156,14 +156,14 @@ appliquent la même liste d'éléments et d'attributs, et le navigateur ignore u
 * Nettoyez l'export de votre éditeur : il ajoute souvent des attributs refusés (`style`,
   `inkscape:…`, `sodipodi:…`).
 
-### Marques et apparence { #marques }
+### Marques et apparence { #brands }
 
 Les coques sont des **dessins inspirés** de télécommandes du commerce : formes, proportions et
 couleurs fidèles, mais **ni logo ni nom de marque** sur le dessin. Le nom s'affiche sous la forme
 *Ressemble à : …*, et l'interface rappelle que les marques citées appartiennent à leurs
 propriétaires.
 
-## Construire et vérifier { #construire }
+## Construire et vérifier { #build }
 
 Depuis la racine du dépôt :
 
@@ -183,7 +183,7 @@ Pour chaque coque, le script :
 Il affiche la taille de chaque coque, ou ses erreurs. Les coques du projet font moins de 3 Ko
 compressés. Restez sobre : l'appareil garde dans **24 Ko** toutes les coques en usage.
 
-## Essayer sur votre appareil { #essayer }
+## Essayer sur votre appareil { #try }
 
 Le fichier `remotes/<id>.json` produit par le script s'essaie sur votre appareil avant toute
 proposition :
@@ -207,7 +207,7 @@ l'essai doit donc encore passer le script avant d'être proposée. Un fichier re
 Un `id` déjà pris par une coque du catalogue ou intégrée est refusé : pour retoucher une coque du
 projet, essayez-la sous un autre `id`.
 
-## Proposer votre coque au projet { #proposer }
+## Proposer votre coque au projet { #propose }
 
 Dans votre *pull request* (voir [Contribuer](index.md#propose)), joignez :
 
@@ -219,7 +219,7 @@ L'interface lit le catalogue directement sur la branche `main` du dépôt : dès
 fusionnée, elle apparaît dans le choix de la coque de tous les appareils, sans mise à jour du
 firmware.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Télécommande virtuelle](../dashboard/virtual-remote.md)
 * [Contribuer](index.md)

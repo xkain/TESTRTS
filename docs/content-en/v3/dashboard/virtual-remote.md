@@ -1,5 +1,5 @@
 ---
-fr_source: 326f45083fcf
+fr_source: 8374c49f7460
 ---
 
 # Virtual remote
@@ -76,7 +76,7 @@ wheel only to 80-bit targets. Those that do not fit are listed at the bottom: *N
 |---|---|
 | **On the controller** | the models already available: *Built in* (Situo 1 RTS, Keygo RTS) or *Installed* |
 | **Online catalog** | the models published by the project, with their size: *≈ 2.6 KB to install*. The browser needs Internet access; otherwise: *Catalog offline.* |
-| **From a file** | a remote you have drawn: see [Drawing a virtual remote](../contribute/draw-a-virtual-remote.md#essayer) |
+| **From a file** | a remote you have drawn: see [Drawing a virtual remote](../contribute/draw-a-virtual-remote.md#try) |
 
 The selected model shows large on the left: *Preview: try the keys of the large remote, nothing
 is sent until you choose.* The bottom line says what will happen: *Bay window will use Telis 1
