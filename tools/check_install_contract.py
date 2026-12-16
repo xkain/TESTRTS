@@ -25,6 +25,11 @@ import sys
 READ_ONLY_LEGACY = {
     ("CFG", "language"): "old language index, still read by src/ to migrate to langCode",
 }
+# Written to CFG by src/ but left alone by the System settings checkbox of install/.
+CFG_KEPT = {
+    "connType": "erased by the Network checkbox",
+    "enableDebugLogs": "a troubleshooting switch, not a preference",
+}
 # Erased by install/ but no longer opened by src/: each entry says why it is still erased.
 ERASE_ONLY_LEGACY = {
     "Shades": "device storage of firmware before 1.4, may still sit in NVS; src/Recovery.cpp erases it too",
@@ -94,6 +99,18 @@ def check(root):
         for key in re.findall(r'"([A-Za-z0-9_]+)"', keys):
             if key not in legacy and not re.search(r'put[A-Za-z]*\("%s"' % re.escape(key), main):
                 errors.append('%s/%s: erased by install/, never written by src/' % (ns, key))
+
+    # The other way round: a general setting added to src/ must be erased by System settings or kept
+    # on purpose, otherwise that checkbox silently leaves it behind.
+    cfg_src = read(os.path.join(root, "src", "ConfigSettings.cpp"))
+    written = set()
+    for block in re.findall(r'pref\.begin\("CFG"\);(.*?)pref\.end\(\);', cfg_src, re.S):
+        written |= set(re.findall(r'pref\.put[A-Za-z]*\("([A-Za-z0-9_]+)"', block))
+    erased = set()
+    for keys in re.findall(r'static const char \*k\[\] = \{(.*?)\};\s*removeKeys\("CFG"', inst, re.S):
+        erased |= set(re.findall(r'"([A-Za-z0-9_]+)"', keys))
+    for key in sorted(written - erased - set(CFG_KEPT)):
+        errors.append('CFG/%s: written by src/, neither erased by install/ System settings nor in CFG_KEPT' % key)
 
     # Box status LED: same pin and polarity as the main firmware.
     rec = read(os.path.join(root, "src", "Recovery.h"))
