@@ -1070,6 +1070,8 @@
     "RADIO_TUNER_ALT": "Fenêtre d'écoute de {min} à {max} MHz, largeur {bande} kHz ; émission à {tx} MHz.",
     "RADIO_OFF_MSG": "Activez la radio en haut de cette page, puis enregistrez : sans elle, ESPSomfy-RTS n'écoute rien et ce test ne peut aboutir.",
     "RADIO_OFF_UNSAVED": "Vous avez activé la radio mais le changement n'est pas encore enregistré. Cliquez sur Enregistrer, puis relancez.",
+    "RADIO_FAULT_CHIP": "Le module radio ne répond pas : vérifiez son câblage et les broches choisies, puis enregistrez.",
+    "RADIO_FAULT_BLOCKED": "La radio n'a pas pu démarrer lors des derniers redémarrages et reste coupée. Vérifiez son câblage et les broches choisies, puis enregistrez.",
     "BOARD_DEFAULT_ESP32": "ESP32",
     "BOARD_DEFAULT_S3": "ESP32-S3",
     "BOARD_DEFAULT_C3": "ESP32-C3",

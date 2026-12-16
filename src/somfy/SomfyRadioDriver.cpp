@@ -598,6 +598,7 @@ void transceiver_config_t::toJSON(JsonFormatter &json) {
     json.addElem("proto", static_cast<uint8_t>(this->proto));
     json.addElem("enabled", this->enabled);
     json.addElem("radioInit", this->radioInit);
+    json.addElem("radioFault", this->radioFault);
     json.addElem("radioBoardType", this->radioBoardType);
 }
 void transceiver_config_t::save() {
@@ -615,7 +616,7 @@ void transceiver_config_t::save() {
     pref.putFloat("rxFrequency", this->rxFrequency);  // float
     pref.putFloat("rxBandwidth", this->rxBandwidth); // float
     pref.putBool("enabled", this->enabled);
-    pref.putBool("radioInit", true);
+    pref.putUChar("radioTries", 0);
     pref.putChar("txPower", this->txPower);
     pref.putUShort("txGap", this->txGap);
     pref.putChar("proto", static_cast<uint8_t>(this->proto));
@@ -716,6 +717,7 @@ void transceiver_config_t::load() {
     #endif
 
     this->radioBoardType = pref.getUChar("radioBoardType", defRadioBoard);
+    this->removeNVSKey("radioInit");
     this->removeNVSKey("deviation");
     this->removeNVSKey("internalCCMode");
     this->removeNVSKey("modulationMode");
@@ -746,14 +748,15 @@ void transceiver_config_t::apply() {
     somfy.transceiver.disableReceive();
     bit_length = this->type;
     if(this->enabled) {
-      bool radioInit = true;
+      // A silent CC1101 hangs Init() until the watchdog. Two boots lost in a row keep the radio
+      // off until the next save; a single reset (power cut) only costs a retry.
       pref.begin("CC1101");
-      radioInit = pref.getBool("radioInit", true);
-      // If the radio locks up then we can simply reboot and re-enable the radio.
-      pref.putBool("radioInit", false);
-      this->radioInit = false;
+      uint8_t tries = pref.getUChar("radioTries", 0);
+      if(tries < 2) pref.putUChar("radioTries", tries + 1);
       pref.end();
-      if(!radioInit) return;
+      this->radioInit = false;
+      this->radioFault = tries >= 2 ? 2 : 0;
+      if(this->radioFault) return;
       DBG_PRINT("Applying radio settings ");
       DBG_PRINTF("Setting Data Pins RX:%u TX:%u\n", this->RXPin, this->TXPin);
       // These calls essentially only set the TX/RX pin modes.
@@ -800,6 +803,7 @@ void transceiver_config_t::apply() {
       if (!ELECHOUSE_cc1101.getCC1101()) {
           Serial.println("Error setting up the radio");
           this->radioInit = false;
+          this->radioFault = 1;
       }
       else {
           DBG_PRINTLN("Successfully set up the radio");
@@ -807,7 +811,7 @@ void transceiver_config_t::apply() {
           this->radioInit = true;
       }
       pref.begin("CC1101");
-      pref.putBool("radioInit", true);
+      pref.putUChar("radioTries", 0);
       pref.end();
 
     }
@@ -815,6 +819,7 @@ void transceiver_config_t::apply() {
       if(this->radioInit) ELECHOUSE_cc1101.setSidle();
       somfy.transceiver.disableReceive();
       this->radioInit = false;
+      this->radioFault = 0;
     }
 }
 bool Transceiver::begin() {

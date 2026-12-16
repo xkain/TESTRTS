@@ -254,12 +254,17 @@ class Somfy {
         genGridSpan(tile.parentElement);
     }
 
+    _radioFaultKey() {
+        return ['', 'RADIO_FAULT_CHIP', 'RADIO_FAULT_BLOCKED'][this._radioFault] || '';
+    }
     setRadioEnabled(isEnabled) {
         const txtStatus = get('divRadioEnableStatus');
         const isActuallyEnabled = !this.radioOff;
         if (txtStatus) {
             if (isEnabled === isActuallyEnabled) {
                 txtStatus.textContent = isEnabled ? tr('RADIO_ENABLED') : tr('RADIO_DISABLED');
+            } else if (isEnabled && this._radioFaultKey()) {
+                txtStatus.textContent = tr(this._radioFaultKey());
             } else {
                 txtStatus.textContent = tr('RADIO_SAVE_REQUIRED');
             }
@@ -337,6 +342,7 @@ class Somfy {
         
                 const isRadioInit = somfy.transceiver?.config?.radioInit;
                 this.radioOff = !isRadioInit;
+                this._radioFault = somfy.transceiver?.config?.radioFault || 0;
                 setSidebarRadioState(!!isRadioInit);
                 if (row) row.classList.toggle('radioOn', !!isRadioInit);
                 this.renderRadioFleet();
@@ -463,6 +469,7 @@ class Somfy {
 
                     const init = res.config.radioInit,
                             cb = get('cbEnableRadio');
+                    this._radioFault = res.config.radioFault || 0;
                     const show = (on) => {
                         this.radioOff = !on;
                         setSidebarRadioState(!!on);
@@ -479,7 +486,11 @@ class Somfy {
                     if (cb && cb.checked && !init) {
                         let n = 0;
                         const poll = () => getJSON('/getRadio', (e, r) => {
-                            if (!e && r && r.config && r.config.radioInit) return show(true);
+                            if (!e && r && r.config) {
+                                this._radioFault = r.config.radioFault || 0;
+                                if (r.config.radioInit) return show(true);
+                                if (this._radioFault) return show(false);
+                            }
                             if (++n < 6) setTimeout(poll, 500);
                         });
                         setTimeout(poll, 500);
@@ -2821,7 +2832,7 @@ class Somfy {
     radioPrete() {
         if (!this.radioOff) return true;
         const cb = get('cbEnableRadio');
-        ui.infoMessage('RADIO_DISABLED', (cb && cb.checked) ? 'RADIO_OFF_UNSAVED' : 'RADIO_OFF_MSG');
+        ui.infoMessage('RADIO_DISABLED', this._radioFaultKey() || ((cb && cb.checked) ? 'RADIO_OFF_UNSAVED' : 'RADIO_OFF_MSG'));
         return false;
     }
     radioWizard(mode) {

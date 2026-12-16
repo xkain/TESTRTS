@@ -1070,6 +1070,8 @@
     "RADIO_TUNER_ALT": "Empfangsfenster von {min} bis {max} MHz, {bande} kHz breit; Senden auf {tx} MHz.",
     "RADIO_OFF_MSG": "Aktivieren Sie das Funkmodul oben auf dieser Seite und speichern Sie: ohne es hört ESPSomfy-RTS nichts, und dieser Test kann nicht gelingen.",
     "RADIO_OFF_UNSAVED": "Sie haben das Funkmodul aktiviert, die Änderung ist aber noch nicht gespeichert. Klicken Sie auf Speichern und starten Sie erneut.",
+    "RADIO_FAULT_CHIP": "Das Funkmodul antwortet nicht: Prüfen Sie seine Verkabelung und die gewählten Pins, dann speichern Sie.",
+    "RADIO_FAULT_BLOCKED": "Das Funkmodul konnte bei den letzten Neustarts nicht starten und bleibt ausgeschaltet. Prüfen Sie seine Verkabelung und die gewählten Pins, dann speichern Sie.",
     "BOARD_DEFAULT_ESP32": "ESP32",
     "BOARD_DEFAULT_S3": "ESP32-S3",
     "BOARD_DEFAULT_C3": "ESP32-C3",

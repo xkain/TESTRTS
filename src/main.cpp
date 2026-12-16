@@ -77,12 +77,6 @@ void setup() {
   webServer.begin();
   // Routes only: the listening sockets open later, see NetManager::loop().
   net.setup();
-  somfy.begin();
-  schedule.begin();
-  scenes.begin();
-  // After somfy.begin(): the LED pin is refused if the radio or a device relay already uses it,
-  // which requires their configuration to be loaded.
-  statusLed.begin();
 
   // The task watchdog is ALREADY initialized by the IDF startup (CONFIG_ESP_TASK_WDT=y, 5 s):
   // the code below only raises the timeout to WDT_TIMEOUT_SEC.
@@ -107,7 +101,15 @@ void setup() {
 #else
   esp_task_wdt_init(WDT_TIMEOUT_SEC, true); // enable panic so ESP32 restarts
 #endif
+  // Watched before somfy.begin(): a silent CC1101 can hang the radio init, and only a watchdog
+  // reboot lets SomfyRadioDriver count the lost boot and keep the radio off.
   esp_task_wdt_add(NULL);
+  somfy.begin();
+  schedule.begin();
+  scenes.begin();
+  // After somfy.begin(): the LED pin is refused if the radio or a device relay already uses it,
+  // which requires their configuration to be loaded.
+  statusLed.begin();
 }
 
 // A DELIBERATE restart is not a power cut: the window is closed first, otherwise the cycle

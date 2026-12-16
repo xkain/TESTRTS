@@ -1070,6 +1070,8 @@
     "RADIO_TUNER_ALT": "Luistervenster van {min} tot {max} MHz, breedte {bande} kHz; zenden op {tx} MHz.",
     "RADIO_OFF_MSG": "Schakel de radio bovenaan deze pagina in en sla op: zonder radio hoort ESPSomfy-RTS niets en kan deze test niet slagen.",
     "RADIO_OFF_UNSAVED": "Je hebt de radio ingeschakeld, maar de wijziging is nog niet opgeslagen. Klik op Opslaan en probeer het opnieuw.",
+    "RADIO_FAULT_CHIP": "De radiomodule reageert niet: controleer de bedrading en de gekozen pinnen en sla daarna op.",
+    "RADIO_FAULT_BLOCKED": "De radio kon bij de laatste herstarts niet opstarten en blijft uit. Controleer de bedrading en de gekozen pinnen en sla daarna op.",
     "BOARD_DEFAULT_ESP32": "ESP32",
     "BOARD_DEFAULT_S3": "ESP32-S3",
     "BOARD_DEFAULT_C3": "ESP32-C3",

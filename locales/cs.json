@@ -1070,6 +1070,8 @@
     "RADIO_TUNER_ALT": "Okno příjmu od {min} do {max} MHz, šířka {bande} kHz; vysílání na {tx} MHz.",
     "RADIO_OFF_MSG": "Zapněte rádio v horní části této stránky a uložte: bez něj ESPSomfy-RTS nic neslyší a tento test nemůže uspět.",
     "RADIO_OFF_UNSAVED": "Rádio jste zapnuli, ale změna ještě není uložena. Klikněte na Uložit a spusťte znovu.",
+    "RADIO_FAULT_CHIP": "Rádiový modul neodpovídá: zkontrolujte jeho zapojení a zvolené piny a poté uložte.",
+    "RADIO_FAULT_BLOCKED": "Rádio se při posledních restartech nepodařilo spustit a zůstává vypnuté. Zkontrolujte jeho zapojení a zvolené piny a poté uložte.",
     "BOARD_DEFAULT_ESP32": "ESP32",
     "BOARD_DEFAULT_S3": "ESP32-S3",
     "BOARD_DEFAULT_C3": "ESP32-C3",

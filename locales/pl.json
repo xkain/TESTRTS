@@ -1070,6 +1070,8 @@
     "RADIO_TUNER_ALT": "Okno nasłuchu od {min} do {max} MHz, szerokość {bande} kHz; nadawanie na {tx} MHz.",
     "RADIO_OFF_MSG": "Włącz radio na górze tej strony i zapisz: bez niego ESPSomfy-RTS niczego nie słyszy, a ten test nie może się udać.",
     "RADIO_OFF_UNSAVED": "Radio zostało włączone, ale zmiana nie jest jeszcze zapisana. Kliknij Zapisz i uruchom ponownie.",
+    "RADIO_FAULT_CHIP": "Moduł radiowy nie odpowiada: sprawdź jego okablowanie i wybrane piny, a następnie zapisz.",
+    "RADIO_FAULT_BLOCKED": "Radio nie mogło się uruchomić podczas ostatnich restartów i pozostaje wyłączone. Sprawdź jego okablowanie i wybrane piny, a następnie zapisz.",
     "BOARD_DEFAULT_ESP32": "ESP32",
     "BOARD_DEFAULT_S3": "ESP32-S3",
     "BOARD_DEFAULT_C3": "ESP32-C3",
