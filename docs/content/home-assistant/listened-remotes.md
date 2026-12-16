@@ -103,4 +103,4 @@ ou revient : l'entité passe alors par **Indisponible** sans qu'aucune touche n'
 
     Si la découverte MQTT de l'appareil est aussi activée, la même télécommande apparaît deux fois
     dans Home Assistant : une entité par l'intégration, une par MQTT. Choisissez l'une ou l'autre,
-    voir [Déclencheurs](../v3/home-automation/triggers.md#avec-la-decouverte-mqtt).
+    voir [Déclencheurs](../v3/home-automation/triggers.md#with-mqtt-discovery).

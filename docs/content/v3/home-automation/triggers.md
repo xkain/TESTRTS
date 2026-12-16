@@ -14,11 +14,11 @@ afficher dans l'interface et de les transmettre à votre système domotique.
     [Independant remote listener](https://github.com/xkain/ESPSomfy-RTS/issues/75) du dépôt
     ESPSomfy-RTS. Merci pour cette idée.
 
-Les appuis arrivent par deux voies, au choix : l'[intégration Home Assistant](#avec-home-assistant),
-qui les reçoit directement de l'appareil, ou [MQTT](#par-mqtt), que n'importe quel système
+Les appuis arrivent par deux voies, au choix : l'[intégration Home Assistant](#with-home-assistant),
+qui les reçoit directement de l'appareil, ou [MQTT](#over-mqtt), que n'importe quel système
 domotique peut lire (Home Assistant, Jeedom, Node-RED…).
 
-## Caractéristiques techniques
+## Caractéristiques techniques { #characteristics }
 
 * **Capacité** : jusqu'à **14 télécommandes écoutées** par appareil.
 * **Un appui = un événement** : une télécommande répète la même trame tant que le bouton est
@@ -75,7 +75,7 @@ suite, sans enregistrement.
 Sans télécommande écoutée, la page affiche *Aucune télécommande n'est écoutée* et la seule tuile
 **Capturer une télécommande**.
 
-## Ajouter une télécommande { #ajouter }
+## Ajouter une télécommande { #add }
 
 **Capturer une télécommande** ouvre une fenêtre d'écoute de **30 secondes** : *Appuyez sur une
 touche de la télécommande*. Prenez la télécommande, ou sélectionnez la zone voulue sur une
@@ -100,9 +100,9 @@ L'enregistrement est refusé, avec un message d'erreur, quand :
 | la télécommande est **répétée** | une même télécommande ne peut pas être à la fois répétée et écoutée (voir [Répéteur](../controller/radio/index.md#repeater)) |
 | l'adresse est celle d'un **équipement ou d'un groupe** de l'appareil | c'est une adresse que l'appareil émet lui-même, pas une télécommande physique |
 
-## Exploiter les appuis
+## Exploiter les appuis { #use }
 
-### Avec l'intégration Home Assistant { #avec-home-assistant }
+### Avec l'intégration Home Assistant { #with-home-assistant }
 
 L'intégration **ESPSomfy-RTS Enhanced** reçoit les appuis directement de l'appareil, par la même
 connexion que l'état des équipements : MQTT n'est pas nécessaire. Chaque télécommande écoutée y
@@ -112,13 +112,13 @@ devient un appareil, rattaché à ESPSomfy-RTS et nommé comme dans l'interface,
 * L'entité naît au **premier appui** de la télécommande, pas à sa capture : appuyez une fois sur
     une touche après l'avoir ajoutée. Elle est ensuite gardée d'un redémarrage à l'autre.
 * Chaque appui lui apporte un événement dont l'`event_type` est celui du [tableau
-    ci-dessous](#par-mqtt), traduit dans Home Assistant (*Montée*, *Descente*…), avec les
+    ci-dessous](#over-mqtt), traduit dans Home Assistant (*Montée*, *Descente*…), avec les
     attributs `rssi` et `address`.
 * `Ne plus écouter` ne retire pas cet appareil de Home Assistant : supprimez-le vous-même.
 
 Le détail côté Home Assistant est dans [Télécommandes écoutées](../../home-assistant/listened-remotes.md).
 
-L'exemple d'automatisation de la [découverte MQTT](#avec-la-decouverte-mqtt) vaut aussi pour
+L'exemple d'automatisation de la [découverte MQTT](#with-mqtt-discovery) vaut aussi pour
 cette entité : remplacez seulement `entity_id` par le sien.
 
 !!! warning "Une seule voie à la fois"
@@ -126,7 +126,7 @@ cette entité : remplacez seulement `entity_id` par le sien.
     Avec l'intégration **et** la découverte MQTT activées, la même télécommande apparaît deux fois
     dans Home Assistant. Choisissez l'une ou l'autre.
 
-### Par MQTT { #par-mqtt }
+### Par MQTT { #over-mqtt }
 
 À chaque appui reconnu, et tant que le client MQTT est connecté, l'appareil publie un message
 sur le sujet :
@@ -156,7 +156,7 @@ filtrer sur `event_type`. Le sujet racine est celui réglé dans la page
 tuile de la télécommande. Pour le détail de ce que publie l'appareil par ailleurs, voir
 [MQTT](mqtt/topics.md).
 
-### Avec la découverte MQTT de Home Assistant { #avec-la-decouverte-mqtt }
+### Avec la découverte MQTT de Home Assistant { #with-mqtt-discovery }
 
 Quand **Publier la découverte** est à `Oui`, chaque télécommande écoutée devient en plus une entité
 **`event`** (classe *button*), créée par l'auto-découverte MQTT (voir
