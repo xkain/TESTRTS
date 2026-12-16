@@ -1,5 +1,5 @@
 ---
-fr_source: aa7e3f3c258f
+fr_source: ce5bf9674845
 ---
 
 # Dashboard
@@ -31,7 +31,7 @@ menu offering `Add` (the [Create and manage](#create-manage) window) and `Custom
 
 The order of the blocks, which ones show, their layout on a computer (stacked, side by side, in
 three columns…) and on mobile (tabs or stacked) are set in
-[Customizing the dashboard](customize.md#disposition).
+[Customizing the dashboard](customize.md#layout).
 
 ## The house and the rooms { #rooms }
 
@@ -40,7 +40,7 @@ three columns…) and on mobile (tabs or stacked) are set in
 At the top of the column (or of the page on a tablet):
 
 * the **home's name**, *Home* as long as no name is given (it is set in
-    [Customize](customize.md#affichage));
+    [Customize](customize.md#display));
 * the **summary**, for example *9/13 open*. It only counts shutters, shades and curtains: a gate,
     a garage door, an awning or a switch are left out;
 * the three keys **Open all**, **Stop all** and **Close all**, which control those same devices.
@@ -91,7 +91,7 @@ Each tile shows how many items exist out of the maximum (*16 of 30*). A full til
 
 A [scene](../home/scenes/index.md) appears on the dashboard if it has at least one device and its
 **Show on the dashboard** option is set to `Yes`. Scenes follow the order set in
-[Customize](customize.md#ordre), or alphabetical order if sorting there is on **A → Z**.
+[Customize](customize.md#order), or alphabetical order if sorting there is on **A → Z**.
 
 They take two forms:
 
@@ -131,7 +131,7 @@ The keys depend on the device type:
 | ![One-button garage door card](v3/img/tableau-de-bord-carte-garage){ .on-glb width="200" } | **One-button device** (1-button garage door, 1-button gate): a single key, **Operate**, which chains the movements. |
 | ![Switch card](v3/img/tableau-de-bord-carte-interrupteur){ .on-glb width="200" } | **1-button switch**: a single key, **Operate**. A **two-button switch** has two keys, **On** and **Off**. |
 
-A **compact** card (**Compact cards** setting in [Customize](customize.md#affichage)) keeps the
+A **compact** card (**Compact cards** setting in [Customize](customize.md#display)) keeps the
 keys, but shrinks the drawing to a thumbnail next to the name, the state and a position bar.
 
 ![Compact shutter card](v3/img/tableau-de-bord-carte-volet-compact){ .on-glb width="200" }
@@ -155,7 +155,7 @@ first four members (then *+1*, *+8*… if there are more) and three keys: up, **
 the card opens the group's [control window](control-window.md#group), with the list of its
 members. A group with a sun sensor has its sun button too.
 
-With **compact cards** (see [Customize](customize.md#affichage)), the card fits on one line: the
+With **compact cards** (see [Customize](customize.md#display)), the card fits on one line: the
 keys move next to the name, and the drawings are replaced by a bar with one segment per member.
 
 ![Compact group card](v3/img/tableau-de-bord-carte-groupe-compact){ .on-glb width="380" }
@@ -164,15 +164,15 @@ keys move next to the name, and the drawings are replaced by a bar with one segm
 
 The **Groups** column carries its number of groups. In the **Devices** column, cards are sorted
 **by room**: *No room* first for devices without one, then a heading per room, with its summary.
-This sorting is turned off in [Customize](customize.md#affichage). Groups are never sorted by
+This sorting is turned off in [Customize](customize.md#display). Groups are never sorted by
 room.
 
-The order of the cards is set in [Customize](customize.md#ordre).
+The order of the cards is set in [Customize](customize.md#order).
 
 ## When something moves { #movement }
 
 * the moving card is underlined (the **movement indicator**, which is turned off in
-    [Customize](customize.md#affichage));
+    [Customize](customize.md#display));
 * the header of the **Groups** column shows *n moving*, the number of groups that are moving
     (unless the indicator is off): a click scrolls to the card;
 * a **notification** appears at the bottom: the name and the position if only one device moves,
@@ -184,7 +184,7 @@ A card is removed from the dashboard through the **Show on the dashboard** optio
 [device's page](../home/devices/edit.md#general),
 [the group's](../home/groups/edit.md#general) or
 [the scene's](../home/scenes/edit.md). It can still be controlled by schedules and home
-automation. The dashboard does not point out hidden cards: the [Order](customize.md#ordre) tab of
+automation. The dashboard does not point out hidden cards: the [Order](customize.md#order) tab of
 Customize marks them with a crossed-out eye.
 
 If all the cards of a selection are hidden, the dashboard says so (*All cards are hidden from the

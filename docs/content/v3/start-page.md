@@ -34,7 +34,7 @@ Le pied de la barre résume l'état de l'appareil :
 | Indicateur | Ce qu'il montre |
 |---|---|
 | **Wi-Fi** ou **Ethernet** | le lien actif, avec un point vert (établi) ou rouge (coupé), et la durée de fonctionnement depuis le dernier démarrage. Au survol : **Appareil** (depuis le démarrage) et le lien, **Wi-Fi**, **Ethernet / PoE** ou **Point d'accès (AP)** (depuis la connexion actuelle). |
-| **Radio** | `Active` ou `Désactivée`. Si l'indicateur d'activité radio est allumé dans [Personnaliser le tableau de bord](dashboard/customize.md#affichage), la case s'éclaire à chaque trame émise ou reçue. |
+| **Radio** | `Active` ou `Désactivée`. Si l'indicateur d'activité radio est allumé dans [Personnaliser le tableau de bord](dashboard/customize.md#display), la case s'éclaire à chaque trame émise ou reçue. |
 
 Au-dessus des pages, sauf sur le tableau de bord, une barre rappelle où vous êtes (la section,
 la page, puis l'onglet ou l'objet ouvert) et porte `Aide sur cette page`, qui ouvre la page de

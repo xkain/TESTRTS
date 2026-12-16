@@ -27,7 +27,7 @@ le bouton **Menu**, qui ouvre la [barre latérale](../start-page.md).
 
 L'ordre des blocs, ceux qui s'affichent, leur disposition sur ordinateur (empilés, côte à côte,
 en trois colonnes…) et sur mobile (onglets ou empilés) se règlent dans
-[Personnaliser le tableau de bord](customize.md#disposition).
+[Personnaliser le tableau de bord](customize.md#layout).
 
 ## La maison et les pièces { #rooms }
 
@@ -36,7 +36,7 @@ en trois colonnes…) et sur mobile (onglets ou empilés) se règlent dans
 En tête de la colonne (ou de la page sur tablette) :
 
 * le **nom du logement**, *Maison* tant qu'aucun nom n'est donné (il se règle dans
-    [Personnaliser](customize.md#affichage)) ;
+    [Personnaliser](customize.md#display)) ;
 * le **résumé**, par exemple *9/13 ouvert(s)*. Il ne compte que les volets, stores et rideaux :
     un portail, une porte de garage, un store banne ou un interrupteur n'y entrent pas ;
 * les trois touches **Tout ouvrir**, **Tout arrêter** et **Tout fermer**, qui commandent ces mêmes
@@ -88,7 +88,7 @@ affiche *Plus de place* et ne crée plus rien ; son crayon ouvre toujours la lis
 
 Une [scène](../home/scenes/index.md) apparaît au tableau de bord si elle a au moins un équipement
 et que son option **Afficher sur le tableau de bord** est à `Oui`. Elles suivent l'ordre réglé dans
-[Personnaliser](customize.md#ordre), ou l'ordre alphabétique si le tri y est sur **A → Z**.
+[Personnaliser](customize.md#order), ou l'ordre alphabétique si le tri y est sur **A → Z**.
 
 Elles prennent deux formes :
 
@@ -129,7 +129,7 @@ Les touches dépendent du type d'équipement :
 | ![Carte d'une porte de garage à un bouton](v3/img/tableau-de-bord-carte-garage){ .on-glb width="200" } | **Équipement à un bouton** (porte de garage 1 bouton, portail 1 bouton) : une seule touche, **Actionner**, qui enchaîne les mouvements. |
 | ![Carte d'un interrupteur](v3/img/tableau-de-bord-carte-interrupteur){ .on-glb width="200" } | **Interrupteur 1 bouton** : une seule touche, **Actionner**. Un **interrupteur à deux boutons** a deux touches, **Marche** et **Arrêt**. |
 
-Une carte **compacte** (réglage **Cartes compactes** de [Personnaliser](customize.md#affichage))
+Une carte **compacte** (réglage **Cartes compactes** de [Personnaliser](customize.md#display))
 garde les touches, mais réduit le dessin à une vignette à côté du nom, l'état et une barre de
 position.
 
@@ -153,7 +153,7 @@ de ses quatre premiers membres (puis *+1*, *+8*… s'il y en a d'autres) et troi
 **my**, descendre. Toucher la carte ouvre la [fenêtre de commande](control-window.md#group) du
 groupe, avec la liste de ses membres. Un groupe à capteur soleil a lui aussi son bouton soleil.
 
-Avec les **cartes compactes** (voir [Personnaliser](customize.md#affichage)), la carte tient sur
+Avec les **cartes compactes** (voir [Personnaliser](customize.md#display)), la carte tient sur
 une ligne : les touches passent à côté du nom, et les dessins sont remplacés par une barre à un
 segment par membre.
 
@@ -163,15 +163,15 @@ segment par membre.
 
 La colonne **Groupes** porte son nombre de groupes. Dans la colonne **Équipements**, les cartes sont
 rangées **par pièce** : *Sans pièce* en tête pour les équipements qui n'en ont pas, puis un titre
-par pièce, avec son résumé. Ce rangement se coupe dans [Personnaliser](customize.md#affichage). Les
+par pièce, avec son résumé. Ce rangement se coupe dans [Personnaliser](customize.md#display). Les
 groupes ne sont jamais rangés par pièce.
 
-L'ordre des cartes se règle dans [Personnaliser](customize.md#ordre).
+L'ordre des cartes se règle dans [Personnaliser](customize.md#order).
 
 ## Quand quelque chose bouge { #movement }
 
 * la carte en mouvement est soulignée (le **témoin de mouvement**, qui se coupe dans
-    [Personnaliser](customize.md#affichage)) ;
+    [Personnaliser](customize.md#display)) ;
 * l'en-tête de la colonne **Groupes** affiche *n en mouvement*, le nombre de groupes qui bougent
     (sauf si le témoin est coupé) : un clic fait défiler jusqu'à la carte ;
 * une **notification** apparaît en bas : le nom et la position s'il n'y a qu'un équipement, sinon
@@ -184,7 +184,7 @@ Une carte se retire du tableau de bord par l'option **Afficher sur le tableau de
 [du groupe](../home/groups/edit.md#general) ou
 [de la scène](../home/scenes/edit.md). Elle reste pilotable par les plannings et la
 domotique. Le tableau de bord ne signale pas les cartes masquées : l'onglet
-[Ordre](customize.md#ordre) de Personnaliser les marque d'un œil barré.
+[Ordre](customize.md#order) de Personnaliser les marque d'un œil barré.
 
 Si toutes les cartes d'une sélection sont masquées, le tableau de bord le dit (*Toutes les cartes
 sont masquées du tableau de bord.*) et propose `Personnaliser`.

@@ -1,5 +1,5 @@
 ---
-fr_source: ec84776ea0b1
+fr_source: 46dfb2d6a790
 ---
 
 # Start page
@@ -38,7 +38,7 @@ The footer of the bar sums up the controller's status:
 | Indicator | What it shows |
 |---|---|
 | **Wi-Fi** or **Ethernet** | the active link, with a green dot (up) or a red one (down), and the uptime since the last start. On hover: **Controller** (since startup) and the link, **Wi-Fi**, **Ethernet / PoE** or **Access point (AP)** (since the current connection). |
-| **Radio** | `Active` or `Disabled`. If the radio activity indicator is turned on in [Customizing the dashboard](dashboard/customize.md#affichage), the cell lights up at each frame sent or received. |
+| **Radio** | `Active` or `Disabled`. If the radio activity indicator is turned on in [Customizing the dashboard](dashboard/customize.md#display), the cell lights up at each frame sent or received. |
 
 Above the pages, except on the dashboard, a bar reminds you where you are (the section, the page,
 then the open tab or object) and carries `Help on this page`, which opens the page of this

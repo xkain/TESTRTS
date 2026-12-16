@@ -8,16 +8,16 @@ onglets, **Ordre** et **Affichage**.
 Ces réglages sont enregistrés **sur l'appareil** : ils valent pour tous les navigateurs qui s'y
 connectent.
 
-## Le volet de gauche
+## Le volet de gauche { #left-panel }
 
 À gauche, un **Aperçu** schématise la disposition du tableau de bord sur ordinateur : les blocs
 visibles, leur ordre, leur agencement et la marge des scènes. Il suit les réglages de
-[Disposition](#disposition) en direct, avant même l'enregistrement.
+[Disposition](#layout) en direct, avant même l'enregistrement.
 
 En bas, `Annuler` ferme sans rien changer ; `Enregistrer` s'active dès qu'un réglage a changé.
 Fermer la fenêtre avec des changements non enregistrés demande confirmation.
 
-## Ordre { #ordre }
+## Ordre { #order }
 
 ![Personnaliser, onglet Ordre](v3/img/tableau-de-bord-personnaliser-ordre){ .on-glb }
 
@@ -57,19 +57,19 @@ leur édition* (option **Afficher sur le tableau de bord** de leur fiche).
     **Scènes**, ni l'Aperçu. Si le tableau de bord est trié **A → Z**, les badges y restent
     verrouillés et une note le rappelle.
 
-## Affichage { #affichage }
+## Affichage { #display }
 
 ![Personnaliser, onglet Affichage](v3/img/tableau-de-bord-personnaliser-affichage){ .on-glb }
 
 L'onglet se lit en quatre parties.
 
-### Logement
+### Logement { #home }
 
 | Réglage | Ce qu'il fait |
 |---|---|
 | **Nom du logement** | *Remplace « Maison » sur le tableau de bord : appartement, chalet…* 20 caractères au plus ; vide, le nom d'origine revient. |
 
-### Cartes
+### Cartes { #cards }
 
 | Réglage | Ce qu'il fait |
 |---|---|
@@ -77,7 +77,7 @@ L'onglet se lit en quatre parties.
 | **Témoin de mouvement** | *Souligne la carte qui bouge.* `Oui` / `Non` |
 | **Ciel jour et nuit** | le ciel dessiné sur les cartes suit le lever et le coucher du soleil. Il faut la position géographique, réglée dans [Préférences › Langue & région](../controller/preferences/index.md#region). `Oui` / `Non` |
 
-### Disposition { #disposition }
+### Disposition { #layout }
 
 | Réglage | Ce qu'il fait |
 |---|---|
@@ -87,13 +87,13 @@ L'onglet se lit en quatre parties.
 | **Sur mobile** | téléphone et tablette en portrait : **Onglets** (un onglet par bloc, dans l'ordre) ou **Empilés** (l'un sous l'autre) |
 | **Équipements groupés par pièce** | `Oui` : un titre par pièce, les équipements rangés dessous. `Non` : tous les équipements à la suite. |
 
-### En-tête
+### En-tête { #header }
 
 | Réglage | Ce qu'il fait |
 |---|---|
 | **Activité radio** | *La case Radio s'illumine à chaque signal* ; sur téléphone, c'est le bas de l'en-tête qui s'anime. `Oui` / `Non` |
 
-## Pages liées
+## Pages liées { #related }
 
 * [Tableau de bord](index.md)
 * [Habitation](../home/index.md)

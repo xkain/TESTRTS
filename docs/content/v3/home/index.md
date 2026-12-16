@@ -170,7 +170,7 @@ le tableau de bord.* —, le bouton `Ajouter équipement` et le lien *ou créer 
 `Réorganiser` ouvre une fenêtre : *L'ordre de vos pièces, groupes et équipements, et la pièce de
 chacun. Le tableau de bord suit le même ordre.*
 
-C'est la fenêtre de [Personnaliser le tableau de bord](../dashboard/customize.md#ordre),
+C'est la fenêtre de [Personnaliser le tableau de bord](../dashboard/customize.md#order),
 réduite à l'ordre et titrée **Réorganiser**. Elle montre une rangée de pastilles pour les
 **Pièces**, puis un bloc par pièce avec une rangée de groupes et une rangée d'équipements, **Toute la maison** en tête pour les groupes sans pièce, s'il y en a, et
 **Pas encore rangés** en fin pour les équipements sans pièce. *Dans chaque pièce, les groupes
