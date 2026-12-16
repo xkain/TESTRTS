@@ -3,7 +3,7 @@
 Sur la page [Habitation](../index.md), le bloc `Ajouter Groupe` en tête de la liste, ou la ligne
 `Ajouter ici` d'une pièce, ouvre l'assistant **Créer un groupe**, déjà réglé sur cette pièce dans le
 second cas. La tuile **Groupes** du panneau
-[Créer et gérer](../../dashboard/index.md#creer-gerer) du tableau de bord l'ouvre aussi. Il
+[Créer et gérer](../../dashboard/index.md#create-manage) du tableau de bord l'ouvre aussi. Il
 mène en quatre étapes du nom du groupe à l'appairage de chacun de ses équipements, puis à ses
 options. Le groupe est **créé dès la fin de la deuxième étape** : l'appairage a besoin de son
 adresse.

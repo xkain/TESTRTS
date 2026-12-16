@@ -37,7 +37,7 @@ la page Habitation, par :
   existants ici` dans sa ligne `Ajouter ici`, ou un clic sur la pièce dans la liste filtrée sur les
   pièces (filtre **Pièces**, ou entrée **Pièces** de la barre latérale).
 
-Sur le [tableau de bord](../dashboard/index.md#creer-gerer), la tuile **Pièces** du panneau
+Sur le [tableau de bord](../dashboard/index.md#create-manage), la tuile **Pièces** du panneau
 **Créer et gérer** l'ouvre aussi.
 
 | Élément | Contenu |

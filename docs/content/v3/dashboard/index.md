@@ -7,7 +7,7 @@ sous forme de **cartes** : on les commande d'un geste, et un clic sur une carte 
 
 ![Tableau de bord sur ordinateur, avec la colonne des pièces](v3/img/tableau-de-bord-pc){ .on-glb }
 
-## Selon l'écran { #ecran }
+## Selon l'écran { #screen }
 
 La page se réorganise selon la largeur de l'écran :
 
@@ -20,7 +20,7 @@ La page se réorganise selon la largeur de l'écran :
 ![Tableau de bord sur tablette](v3/img/tableau-de-bord-tablette){ .on-glb }
 
 Sur téléphone, l'en-tête porte les trois touches de toute la maison, le résumé des ouvertures, un
-menu **⋯** qui propose `Ajouter` (la fenêtre [Créer et gérer](#creer-gerer)) et `Personnaliser`, et
+menu **⋯** qui propose `Ajouter` (la fenêtre [Créer et gérer](#create-manage)) et `Personnaliser`, et
 le bouton **Menu**, qui ouvre la [barre latérale](../start-page.md).
 
 ![Tableau de bord sur téléphone](v3/img/tableau-de-bord-telephone){ .on-glb }
@@ -29,9 +29,9 @@ L'ordre des blocs, ceux qui s'affichent, leur disposition sur ordinateur (empil�
 en trois colonnes…) et sur mobile (onglets ou empilés) se règlent dans
 [Personnaliser le tableau de bord](customize.md#disposition).
 
-## La maison et les pièces { #pieces }
+## La maison et les pièces { #rooms }
 
-### Toute la maison { #maison }
+### Toute la maison { #house }
 
 En tête de la colonne (ou de la page sur tablette) :
 
@@ -44,7 +44,7 @@ En tête de la colonne (ou de la page sur tablette) :
 
 Le résumé et ces touches disparaissent quand aucun équipement ne s'y prête.
 
-### Les pièces { #liste-pieces }
+### Les pièces { #room-list }
 
 Sur ordinateur, la liste **Pièces** (avec leur nombre) commence par **Tout afficher**, puis une
 ligne par pièce : son **nom**, son **nombre de cartes** (équipements et groupes rangés dans la
@@ -66,7 +66,7 @@ ferme le panneau.
 Sans aucune pièce, la colonne se réduit à la maison et les équipements s'affichent à la suite.
 Pour créer des pièces : [Pièces](../home/rooms.md).
 
-## Créer et gérer { #creer-gerer }
+## Créer et gérer { #create-manage }
 
 Le bouton **+** (sur téléphone : `Ajouter` dans le menu **⋯** de l'en-tête) ouvre le panneau
 **Créer et gérer** : *Touchez une tuile pour créer, le crayon pour ouvrir la liste.*
@@ -104,7 +104,7 @@ Si l'option **Demander confirmation** de la scène est à `Oui`, le lancement de
 Pendant l'envoi, le bouton se remplit au fil des commandes puis finit sur une coche (voir
 [Le lancement](../home/scenes/index.md#lancer)).
 
-## Les cartes d'équipement { #cartes-equipement }
+## Les cartes d'équipement { #device-cards }
 
 Une carte montre le **dessin** de l'équipement à sa position réelle, une **pastille d'état**, le
 **nom** (qui défile s'il est trop long) et ses **touches**. Toucher la carte en dehors des touches
@@ -144,7 +144,7 @@ coupe le mode soleil. Une carte compacte n'en garde qu'un voyant, sans action. L
     [fenêtre de commande](control-window.md#options), chaque touche demande d'abord
     *Envoyer la commande à … ?*.
 
-## Les cartes de groupe { #cartes-groupe }
+## Les cartes de groupe { #group-cards }
 
 ![Carte d'un groupe](v3/img/tableau-de-bord-carte-groupe){ .on-glb width="380" }
 
@@ -159,7 +159,7 @@ segment par membre.
 
 ![Carte compacte d'un groupe](v3/img/tableau-de-bord-carte-groupe-compact){ .on-glb width="380" }
 
-## Les rangements { #rangements }
+## Les rangements { #sorting }
 
 La colonne **Groupes** porte son nombre de groupes. Dans la colonne **Équipements**, les cartes sont
 rangées **par pièce** : *Sans pièce* en tête pour les équipements qui n'en ont pas, puis un titre
@@ -168,7 +168,7 @@ groupes ne sont jamais rangés par pièce.
 
 L'ordre des cartes se règle dans [Personnaliser](customize.md#ordre).
 
-## Quand quelque chose bouge { #mouvement }
+## Quand quelque chose bouge { #movement }
 
 * la carte en mouvement est soulignée (le **témoin de mouvement**, qui se coupe dans
     [Personnaliser](customize.md#affichage)) ;
@@ -177,7 +177,7 @@ L'ordre des cartes se règle dans [Personnaliser](customize.md#ordre).
 * une **notification** apparaît en bas : le nom et la position s'il n'y a qu'un équipement, sinon
     la liste, et un bouton `Voir` qui affiche la carte.
 
-## Cartes masquées { #masquees }
+## Cartes masquées { #hidden }
 
 Une carte se retire du tableau de bord par l'option **Afficher sur le tableau de bord** de la
 [fiche de l'équipement](../home/devices/edit.md#general),
@@ -189,7 +189,7 @@ domotique. Le tableau de bord ne signale pas les cartes masquées : l'onglet
 Si toutes les cartes d'une sélection sont masquées, le tableau de bord le dit (*Toutes les cartes
 sont masquées du tableau de bord.*) et propose `Personnaliser`.
 
-## Pages liées
+## Pages liées { #related }
 
 * [La fenêtre de commande](control-window.md)
 * [Personnaliser le tableau de bord](customize.md)

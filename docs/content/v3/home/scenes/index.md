@@ -47,7 +47,7 @@ depuis un tableau de bord ou une automatisation : voir
 
 On arrive sur la page **Scènes** par l'entrée **Scènes** de la barre latérale, qui rappelle leur
 nombre (*5 scène(s)*), ou par le crayon de la tuile **Scènes** du panneau
-[Créer et gérer](../../dashboard/index.md#creer-gerer) du tableau de bord.
+[Créer et gérer](../../dashboard/index.md#create-manage) du tableau de bord.
 
 ![Page Scènes](v3/img/scenes-page){ .on-glb }
 
@@ -112,7 +112,7 @@ bord, quel que soit l'endroit d'où elle est partie, plannings et domotique comp
 ## Ajouter une scène { #ajouter }
 
 La tuile `Nouvelle scène`, ou la tuile **Scènes** du panneau
-[Créer et gérer](../../dashboard/index.md#creer-gerer), ouvre la fiche d'une scène vide :
+[Créer et gérer](../../dashboard/index.md#create-manage), ouvre la fiche d'une scène vide :
 voir [Créer une scène](create.md). Une fois les 14 scènes créées, la tuile est grisée.
 
 ## Supprimer une scène { #supprimer }

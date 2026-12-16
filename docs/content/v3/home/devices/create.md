@@ -6,7 +6,7 @@ temps de course, position favorite. Il pose des questions simples, une étape à
 
 Il s'ouvre, sur la page [Habitation](../index.md), par le bloc `Ajouter équipement` en tête de la
 liste ou par la ligne `Ajouter ici` d'une pièce, qu'il choisit alors d'avance. Il s'ouvre aussi par
-la tuile **Équipements** du panneau [Créer et gérer](../../dashboard/index.md#creer-gerer) du
+la tuile **Équipements** du panneau [Créer et gérer](../../dashboard/index.md#create-manage) du
 tableau de bord, ou depuis la [page d'accueil](../../start-page.md).
 
 ![Assistant Ajouter un équipement, page de création](v3/img/equipements-assistant-creer){ .on-glb }

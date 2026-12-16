@@ -1,7 +1,7 @@
 # Créer une scène
 
 La tuile `Nouvelle scène`, en tête de la [liste des scènes](index.md#tuiles), ou la tuile
-**Scènes** du panneau [Créer et gérer](../../dashboard/index.md#creer-gerer) du tableau de
+**Scènes** du panneau [Créer et gérer](../../dashboard/index.md#create-manage) du tableau de
 bord, ouvre la fiche d'une scène vide. Il n'y a pas d'assistant : on choisit un nom, on ajoute les
 équipements, on règle la position de chacun, puis on enregistre.
 

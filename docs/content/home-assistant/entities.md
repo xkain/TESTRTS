@@ -193,7 +193,7 @@ l'intégration commande chaque membre séparément. Le détail est dans
 
 **Toute la maison** commande d'un coup les volets, stores et rideaux de l'appareil, comme les
 touches **Tout ouvrir**, **Tout arrêter** et **Tout fermer** du
-[tableau de bord](../v3/dashboard/index.md#maison) : un store banne, un portail, une porte de
+[tableau de bord](../v3/dashboard/index.md#house) : un store banne, un portail, une porte de
 garage ou un contact sec n'en font pas partie. Elle porte le nom du logement s'il est réglé dans
 **Personnaliser le tableau de bord**, sinon **Toute la maison**.
 
