@@ -1763,7 +1763,7 @@
     "LED_MODAL_ORDER_RGB": "RGB",
     "LED_MODAL_SECT_RF": "Attività radio",
     "LED_MODAL_RF_BLINK": "Spia di attività radio",
-    "LED_MODAL_RF_BLINK_DESC": "Il LED lampeggerà a ogni segnale trasmesso o ricevuto. Reagisce a qualsiasi telecomando RTS captato nelle vicinanze, compresi quelli dei vicini a seconda della portata della tua antenna.",
+    "LED_MODAL_RF_BLINK_DESC": "Il LED lampeggia a ogni segnale trasmesso o ricevuto. Reagisce a qualsiasi telecomando RTS captato nelle vicinanze, compresi quelli dei vicini a seconda della portata della tua antenna.",
     "LED_MODAL_HINT": "Non viene salvato nulla prima di «Salva».",
 
 "INDEX_OVERLAY_RESTORE": "OVERLAY RESTORE",

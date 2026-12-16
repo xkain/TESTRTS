@@ -1763,7 +1763,7 @@
     "LED_MODAL_ORDER_RGB": "RGB",
     "LED_MODAL_SECT_RF": "Aktywność radiowa",
     "LED_MODAL_RF_BLINK": "Wskaźnik aktywności radiowej",
-    "LED_MODAL_RF_BLINK_DESC": "Dioda będzie migać przy każdym nadanym lub odebranym sygnale. Reaguje na każdy pilot RTS odebrany w pobliżu, także piloty sąsiadów, zależnie od zasięgu anteny.",
+    "LED_MODAL_RF_BLINK_DESC": "Dioda miga przy każdym nadanym lub odebranym sygnale. Reaguje na każdy pilot RTS odebrany w pobliżu, także piloty sąsiadów, zależnie od zasięgu anteny.",
     "LED_MODAL_HINT": "Nic nie zostanie zapisane przed kliknięciem „Zapisz”.",
 
 "INDEX_OVERLAY_RESTORE": "OVERLAY RESTORE",

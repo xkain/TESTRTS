@@ -1763,7 +1763,7 @@
     "LED_MODAL_ORDER_RGB": "RGB",
     "LED_MODAL_SECT_RF": "Activité radio",
     "LED_MODAL_RF_BLINK": "Témoin d'activité radio",
-    "LED_MODAL_RF_BLINK_DESC": "La led clignotera à chaque signal émis ou reçu. Réagit à toute télécommande RTS captée à proximité, y compris celles du voisinage suivant la portée de votre antenne.",
+    "LED_MODAL_RF_BLINK_DESC": "La LED clignote à chaque signal émis ou reçu. Réagit à toute télécommande RTS captée à proximité, y compris celles du voisinage suivant la portée de votre antenne.",
     "LED_MODAL_HINT": "Rien n'est enregistré avant « Enregistrer ».",
 
 "INDEX_OVERLAY_RESTORE": "OVERLAY RESTORE",

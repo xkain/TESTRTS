@@ -1763,7 +1763,7 @@
     "LED_MODAL_ORDER_RGB": "RGB",
     "LED_MODAL_SECT_RF": "Actividad de radio",
     "LED_MODAL_RF_BLINK": "Indicador de actividad de radio",
-    "LED_MODAL_RF_BLINK_DESC": "El LED parpadeará con cada señal emitida o recibida. Reacciona a cualquier mando RTS captado cerca, incluidos los del vecindario según el alcance de su antena.",
+    "LED_MODAL_RF_BLINK_DESC": "El LED parpadea con cada señal emitida o recibida. Reacciona a cualquier mando RTS captado cerca, incluidos los del vecindario según el alcance de su antena.",
     "LED_MODAL_HINT": "Nada se guarda antes de «Guardar».",
 
 "INDEX_OVERLAY_RESTORE": "OVERLAY RESTORE",

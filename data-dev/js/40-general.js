@@ -1079,7 +1079,7 @@ class General {
             stateValue: tr(isGeneric ? (enabled ? 'ENABLED' : 'IS_DISABLED') : 'INTEGRATED'),
             stateNote: isGeneric ? pinText : tr('LED_MODAL_STATE_BOARD').replace('%1', this._ledBoardLabel(profile)),
             sideExtra: `
-            <span class="led-preview" id="ledPreview" style="--lc:${s.ledAddressable || !isGeneric ? color : 'var(--ok)'}" aria-hidden="true"><i></i></span>
+            <span class="led-preview" id="ledPreview" style="--lc:${!isGeneric ? (profile === 'BOX-WIFI' ? '#3b82f6' : 'var(--ok)') : s.ledAddressable ? color : 'var(--ok)'}" aria-hidden="true"><i></i></span>
             <button id="btnLedTest" type="button" class="gen-btn"><svg><use href="#svg-led"></use></svg><span>${tr('LED_MODAL_TEST')}</span></button>`,
             sectionKey: 'LED_MODAL_SECTION', hintKey: 'LED_MODAL_HINT',
             bodyHtml: isGeneric ? `

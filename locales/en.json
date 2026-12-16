@@ -1763,7 +1763,7 @@
     "LED_MODAL_ORDER_RGB": "RGB",
     "LED_MODAL_SECT_RF": "Radio activity",
     "LED_MODAL_RF_BLINK": "Radio activity indicator",
-    "LED_MODAL_RF_BLINK_DESC": "The LED will blink with every transmitted or received signal. Reacts to any RTS remote picked up nearby, including those from neighbors depending on your antenna range.",
+    "LED_MODAL_RF_BLINK_DESC": "The LED blinks with every transmitted or received signal. Reacts to any RTS remote picked up nearby, including those from neighbors depending on your antenna range.",
     "LED_MODAL_HINT": "Nothing is saved until “Save”.",
 
 "INDEX_OVERLAY_RESTORE": "OVERLAY RESTORE",
