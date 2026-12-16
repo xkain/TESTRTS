@@ -33,7 +33,7 @@ Le pied de la barre résume l'état de l'appareil :
 
 | Indicateur | Ce qu'il montre |
 |---|---|
-| **Wi-Fi** ou **Ethernet** | le lien actif, avec un point vert (établi) ou rouge (coupé), et la durée de fonctionnement depuis le dernier démarrage. Au survol : **Appareil** (depuis le démarrage) et **Réseau** (depuis la connexion actuelle). |
+| **Wi-Fi** ou **Ethernet** | le lien actif, avec un point vert (établi) ou rouge (coupé), et la durée de fonctionnement depuis le dernier démarrage. Au survol : **Appareil** (depuis le démarrage) et le lien, **Wi-Fi**, **Ethernet / PoE** ou **Point d'accès (AP)** (depuis la connexion actuelle). |
 | **Radio** | `Active` ou `Désactivée`. Si l'indicateur d'activité radio est allumé dans [Personnaliser le tableau de bord](tableau-de-bord/personnaliser.md#affichage), la case s'éclaire à chaque trame émise ou reçue. |
 
 Au-dessus des pages, sauf sur le tableau de bord, une barre rappelle où vous êtes (la section,
@@ -101,12 +101,13 @@ ancien appareil, et `Voir le guide`, qui ouvre cette page.
 | Étape | Ce qu'elle demande | Quand elle est faite |
 |---|---|---|
 | **1. Se connecter** | relier l'appareil à votre box, en Wi-Fi ou en Ethernet | *C'est fait : l'appareil a rejoint le réseau Wi-Fi* (avec son nom), ou *relié à votre réseau en Ethernet* |
-| **2. Régler vos préférences** (*Recommandé*) | l'heure et la position pour vos plannings, le thème et la couleur | le fuseau de l'appareil est celui du navigateur et la position est renseignée |
+| **2. Régler vos préférences** | l'heure et la position pour vos plannings, le thème et la couleur | le fuseau de l'appareil est celui du navigateur et la position est renseignée |
 | **3. Régler la radio** | choisir le module radio et l'activer | *La radio est activée* |
 | **4. Ajouter un équipement** | appairer votre premier équipement avec sa télécommande en main | — |
 
-Chaque carte ouvre la page qui la règle. L'étape en cours est mise en avant ; une étape faite
-affiche **Fait**.
+L'étape en cours est mise en avant. Une carte qui reste à faire, et qui n'attend pas une étape
+précédente, porte un bouton vers la page qui la règle ; une étape faite affiche **Fait**. Une fois la radio activée, les préférences encore à régler sont marquées
+*Recommandé* : elles ne bloquent pas l'ajout du premier équipement.
 
 * Tant que l'appareil n'est pas relié à votre réseau, les préférences attendent : *Disponible une
     fois l'appareil relié à internet, d'où il tire l'heure.*

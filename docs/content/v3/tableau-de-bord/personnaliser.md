@@ -1,6 +1,6 @@
 # Personnaliser le tableau de bord
 
-La fenêtre **Personnaliser le tableau de bord** règle *l'ordre des cartes et ce qu'elles montrent*.
+La fenêtre **Personnaliser le tableau de bord** règle *l’ordre des cartes et ce qu’elles montrent*.
 Elle s'ouvre par `Personnaliser`, en bas de la colonne des pièces sur ordinateur, par le crayon en
 haut de la page sur tablette, ou par le menu **⋯** de l'en-tête sur téléphone. Elle se lit en deux
 onglets, **Ordre** et **Affichage**.
@@ -10,9 +10,9 @@ connectent.
 
 ## Le volet de gauche
 
-À gauche, un **Aperçu** schématise le tableau de bord : position des groupes
-et des équipements, cartes compactes, témoin de mouvement. Il suit les réglages en direct, avant
-même l'enregistrement.
+À gauche, un **Aperçu** schématise la disposition du tableau de bord sur ordinateur : les blocs
+visibles, leur ordre, leur agencement et la marge des scènes. Il suit les réglages de
+[Disposition](#disposition) en direct, avant même l'enregistrement.
 
 En bas, `Annuler` ferme sans rien changer ; `Enregistrer` s'active dès qu'un réglage a changé.
 Fermer la fenêtre avec des changements non enregistrés demande confirmation.
@@ -46,14 +46,16 @@ commande.
 Toucher un badge ouvre un petit menu : **En premier**, **En dernier**, **Avant**, **Après** (un
 autre badge), et **Ranger dans** une autre pièce.
 
-Les cartes **masquées** du tableau de bord ont un badge barré d'un œil, et une note les liste :
-*Pour les réafficher, ouvrez leur édition* (option **Afficher sur le tableau de bord** de leur
-fiche).
+Les cartes **masquées** du tableau de bord ont un badge barré d'un œil, et une note les compte
+(*Masqués du tableau de bord : 3 équipement(s) · 1 groupe(s).*) : *Pour les réafficher, ouvrez
+leur édition* (option **Afficher sur le tableau de bord** de leur fiche).
 
 !!! note "Depuis la page Habitation"
 
     La même fenêtre s'ouvre par `Réorganiser` sur la page [Habitation](../habitation/index.md#reorganiser),
-    sans l'onglet Affichage.
+    sous le titre `Réorganiser` : sans l'onglet Affichage, ni le choix **Trier**, ni la rangée
+    **Scènes**, ni l'Aperçu. Si le tableau de bord est trié **A → Z**, les badges y restent
+    verrouillés et une note le rappelle.
 
 ## Affichage { #affichage }
 
@@ -61,11 +63,16 @@ fiche).
 
 L'onglet se lit en quatre parties.
 
-### Logement et cartes
+### Logement
 
 | Réglage | Ce qu'il fait |
 |---|---|
 | **Nom du logement** | *Remplace « Maison » sur le tableau de bord : appartement, chalet…* 20 caractères au plus ; vide, le nom d'origine revient. |
+
+### Cartes
+
+| Réglage | Ce qu'il fait |
+|---|---|
 | **Cartes compactes** | *Moins de détails pour faire tenir plus de cartes.* Trois cases, **Scènes**, **Groupes** et **Équipements**, à cocher séparément. Une carte de groupe compacte remplace les dessins de ses membres par une barre à un segment par membre ; une scène compacte devient une pastille. |
 | **Témoin de mouvement** | *Souligne la carte qui bouge.* `Oui` / `Non` |
 | **Ciel jour et nuit** | le ciel dessiné sur les cartes suit le lever et le coucher du soleil. Il faut la position géographique, réglée dans [Préférences › Langue & région](../appareil/preferences/index.md#region). `Oui` / `Non` |

@@ -29,8 +29,9 @@ au-delà de la moitié pour ouvrir ou fermer.
 ### Modifier les favoris { #favoris }
 
 Le crayon au bout d'une rangée passe les favoris en édition : **+** en ajoute un (six au plus), **×**
-en supprime un, `Terminé` sort de l'édition. Un appui long sur un favori le modifie directement ; un
-appui long sur la puce ★ ouvre l'onglet **my**. Une valeur hors de 0 à 100, déjà présente ou égale à
+en supprime un, `Terminé` sort de l'édition. Un appui long sur un favori passe aussi la rangée en
+édition. En édition, *Touchez un favori pour changer sa valeur, faites-le glisser pour le
+déplacer.* Un appui long sur la puce ★ ouvre l'onglet **my**. Une valeur hors de 0 à 100, déjà présente ou égale à
 la position **my** est refusée. Les favoris sont enregistrés **sur l'appareil** : tous les
 navigateurs les voient.
 
@@ -47,7 +48,7 @@ Le bloc **Réglage en cours** montre la valeur choisie, avec la valeur enregistr
 | Bouton | Effet |
 |---|---|
 | `Annuler` | revient à l'onglet Commandes sans rien changer |
-| `Enregistrer` | l'équipement se rend à cette position, puis le moteur la mémorise. Inactif tant que la valeur n'a pas changé. |
+| `Enregistrer` | l'équipement se rend à cette position, puis le moteur la mémorise. Si une position est déjà enregistrée, inactif tant que la valeur n'a pas changé. |
 | `Effacer "My" position` | supprime la position favorite (présent seulement si elle existe) |
 
 Si la position **my** est simulée par l'appareil (option **Position favorite simulée** de la
@@ -73,7 +74,7 @@ Le bloc **Informations** :
 | **Confirmer avant d'envoyer** | `Oui` : chaque touche de la carte et de la fenêtre demande confirmation. Ce choix est gardé **dans ce navigateur** seulement. |
 
 Le bloc **Plannings** liste les programmations de l'équipement (ou *Aucune programmation pour
-l'instant*) ; `+ Ajouter` en crée une : voir [Plannings](../habitation/plannings/index.md).
+l’instant*) ; `+ Ajouter` en crée une : voir [Plannings](../habitation/plannings/index.md).
 
 ## Un groupe { #groupe }
 
