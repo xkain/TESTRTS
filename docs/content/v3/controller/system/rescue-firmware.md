@@ -116,7 +116,7 @@ firmware de secours, le nom de l'appareil et son adresse.
 
 | Élément | Rôle |
 | :--- | :--- |
-| **Le fichier qui correspond à votre appareil** | le nom du fichier à choisir, la partie propre à votre carte en couleur, comme dans [Reconnaître le bon fichier](updates.md#mise-a-jour-manuelle-fichier-local) |
+| **Le fichier qui correspond à votre appareil** | le nom du fichier à choisir, la partie propre à votre carte en couleur, comme dans [Reconnaître le bon fichier](updates.md#manual) |
 | **Code PIN** ou **mot de passe** | présent seulement si la sécurité est activée ; demandé même après les trois coupures : seul l'écran Réinitialiser s'en passe alors |
 | Zone de dépôt | cliquez, ou glissez-y le fichier `.bin` |
 | `Installer` | envoie le fichier ; l'appareil redémarre et la page recharge l'interface habituelle |
@@ -175,7 +175,7 @@ dans son en-tête.
 
 Il n'est pas dans le fichier du firmware principal : il se met à jour à part.
 
-* **Automatiquement**, après une [mise à jour en ligne](updates.md#mise-a-jour-en-ligne) :
+* **Automatiquement**, après une [mise à jour en ligne](updates.md#online) :
     si la version installée apporte un autre firmware de secours, l'interface l'envoie à la fin
     (« Mise à jour du firmware de secours… »). En cas d'échec, le message de réussite le signale et
     l'ancien reste en place : il fonctionne toujours.

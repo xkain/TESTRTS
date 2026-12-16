@@ -135,7 +135,7 @@ dans les chemins. La carte redémarre ensuite comme après l'installateur web : 
 Sur un appareil qui tourne déjà en v3, seul le firmware change : il n'y a ni câble ni effacement.
 Dans **Système**, tuile **Installation manuelle**, **Installer depuis un fichier**, puis déposez
 `.pio/build/<environnement>/firmware.bin`. Les réglages sont conservés. Le détail est dans
-[Mise à jour manuelle](../controller/system/updates.md#mise-a-jour-manuelle-fichier-local).
+[Mise à jour manuelle](../controller/system/updates.md#manual).
 
 Par le câble, le bouton **Upload** de PlatformIO (ou `pio run -e esp32 -t upload`) écrit le
 firmware à sa place, sans toucher au firmware de secours. Il ne convient donc qu'à une carte qui

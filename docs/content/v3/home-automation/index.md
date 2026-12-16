@@ -66,7 +66,7 @@ Quand une mise à jour est proposée, Home Assistant n'affiche donc pas les note
 !!! important "Important"
 
     **Pourquoi c'est critique ?** <br>
-    Depuis la **v3.0.0**, le firmware nécessite une [mise à jour manuelle](../controller/system/updates.md#mise-a-jour-manuelle-fichier-local) (le fichier firmware à téléverser). Sans les notes de version visibles, vous risquez de lancer une mise à jour automatique qui échouera.
+    Depuis la **v3.0.0**, le firmware nécessite une [mise à jour manuelle](../controller/system/updates.md#manual) (le fichier firmware à téléverser). Sans les notes de version visibles, vous risquez de lancer une mise à jour automatique qui échouera.
 
 !!! tip "Astuce"
 

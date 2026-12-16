@@ -3,7 +3,7 @@
 Les mises à jour se font depuis l'onglet **Mises à jour** de la page **Appareil › Système** — voir
 [Système](index.md#update). Il montre où en est votre appareil et permet de lancer une mise à jour.
 
-## La tuile « Version installée »
+## La tuile « Version installée » { #installed-version }
 
 La tuile affiche en grand le numéro de la version installée, puis une ligne d'**état** :
 
@@ -29,10 +29,10 @@ Deux voies permettent de mettre à jour :
 * **En ligne**, dans la tuile **Version installée** : le bouton d'installation quand une version
     est disponible, ou la ligne **Choisir une autre version**. L'appareil est mis à jour avec une
     version publiée par le projet. C'est la voie recommandée. Voir
-    [Mise à jour en ligne](#mise-a-jour-en-ligne) ;
+    [Mise à jour en ligne](#online) ;
 * **À la main**, dans la tuile **Installation manuelle** : **Installer depuis un fichier**, quand
     vous envoyez vous-même un fichier, par exemple faute d'Internet sur le navigateur utilisé. Voir
-    [Mise à jour manuelle](#mise-a-jour-manuelle-fichier-local).
+    [Mise à jour manuelle](#manual).
 
 Dans les deux cas, une **sauvegarde** de la configuration actuelle est proposée automatiquement
 avant de lancer l'installation, sauf depuis un téléphone ou une tablette, où le téléchargement
@@ -49,7 +49,7 @@ l'interface est mise à jour du même coup. Vos équipements, groupes, pièces, 
     bouton Annuler n'est proposé pendant l'écriture, parce qu'il n'y a de toute façon plus rien à
     annuler côté appareil. Gardez-le sous tension jusqu'à la fin.
 
-## Mise à jour en ligne (recommandée) { #mise-a-jour-en-ligne }
+## Mise à jour en ligne (recommandée) { #online }
 
 **Choisir une autre version** ouvre la fenêtre **Mise à jour Logicielle**, qui liste les versions
 publiées sur le projet. Seules sont proposées celles qui existent **pour votre carte** et pour la
@@ -69,7 +69,7 @@ publiées sur le projet. Seules sont proposées celles qui existent **pour votre
     pas le cas, par exemple, quand votre téléphone est connecté au
     [point d'accès de secours](../../../help/access-point.md) de l'appareil, qui n'a pas d'Internet.
     Le bloc affiche alors **Impossible de vérifier** : passez par
-    l'[installation depuis un fichier](#mise-a-jour-manuelle-fichier-local).
+    l'[installation depuis un fichier](#manual).
 
 | Type | Tag / Nom | Utilisation recommandée |
 | :--- | :--- | :--- |
@@ -100,7 +100,7 @@ ouvre dans un panneau, en grand. Quand une mise à jour est disponible, le lien 
 
 ![Panneau Notes de version](v3/img/systeme-fen-notes){ .on-glb }
 
-### Canal Production ou Développeur
+### Canal Production ou Développeur { #channel }
 
 Dans la colonne de gauche de la fenêtre, le choix **Canal** propose deux listes (sur téléphone, dans
 le menu ⋮ en haut de la fenêtre) :
@@ -150,7 +150,7 @@ pas de numéro comparable aux autres : elle ne propose ni réinstallation ni ret
 Un bandeau d'avertissement apparaît aussi si la version sélectionnée est une pré-version ou une
 version de développement.
 
-### Le déroulement de l'installation
+### Le déroulement de l'installation { #install-steps }
 
 Après le clic sur **Mettre à jour**, une fenêtre vous demande de confirmer. Son texte change selon
 le cas : mise à jour, **réinstallation**, ou **retour en arrière** — ce dernier rappelle que la
@@ -194,7 +194,7 @@ l'interface l'envoie aussi, juste avant ce message (« Mise à jour du firmware 
     * **Garde-fou** : si l'appareil ne répond pas dans les **trois minutes** après l'envoi, la fenêtre
       se débloque et affiche une erreur, au lieu de rester bloquée.
 
-## Mise à jour manuelle (fichier local) { #mise-a-jour-manuelle-fichier-local }
+## Mise à jour manuelle (fichier local) { #manual }
 
 Utile quand le navigateur n'atteint pas la liste en ligne, ou pour installer une version qui
 n'est plus listée. **Installer depuis un fichier** ouvre la fenêtre **Mise à jour manuelle** :
@@ -212,7 +212,7 @@ plannings, et l'interface web qu'il contient.
 Le fichier se récupère sur la page [Releases](https://github.com/xkain/ESPSomfy-RTS/releases) du
 projet. Un lien direct est fourni dans la fenêtre.
 
-### Reconnaître le bon fichier
+### Reconnaître le bon fichier { #right-file }
 
 Chaque release GitHub contient plusieurs fichiers, un par carte/puce — mieux vaut s'assurer
 d'avoir le bon avant de téléverser. L'interface affiche et surligne elle-même le nom attendu
@@ -251,7 +251,7 @@ ESPSomfyRTS_[1: vX.X.X]_ota_[2: carte][3: suffixe].bin
 
     Pour mettre à jour le firmware, c'est le fichier `_ota_` qu'il faut.
 
-### Contrôles avant envoi
+### Contrôles avant envoi { #checks }
 
 Plusieurs vérifications bloquent un envoi incompatible avant même qu'il ne parte :
 

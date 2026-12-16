@@ -1,5 +1,5 @@
 ---
-fr_source: ae09845964ce
+fr_source: 846af770cd92
 ---
 
 # Home automation
@@ -70,7 +70,7 @@ When an update is offered, Home Assistant therefore does not show the notes for 
 !!! important "Important"
 
     **Why does it matter?** <br>
-    Since **v3.0.0**, the firmware needs a [manual update](../controller/system/updates.md#mise-a-jour-manuelle-fichier-local) (the firmware file to upload). Without the release notes in sight, you risk starting an automatic update that will fail.
+    Since **v3.0.0**, the firmware needs a [manual update](../controller/system/updates.md#manual) (the firmware file to upload). Without the release notes in sight, you risk starting an automatic update that will fail.
 
 !!! tip "Tip"
 
