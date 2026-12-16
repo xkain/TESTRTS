@@ -11,7 +11,7 @@ adresse.
 Si les 14 groupes existent déjà, l'assistant ne s'ouvre pas : *Limite maximale de groupes
 atteinte. Veuillez en supprimer un avant d'en créer un nouveau.*
 
-## La fenêtre
+## La fenêtre { #window }
 
 | Zone | Contenu |
 |---|---|
@@ -28,7 +28,7 @@ Tant que le groupe n'est pas créé, `Annuler` (ou la croix) ferme l'assistant s
 fois créé, ce bouton devient `Finir plus tard` : le groupe reste, avec les équipements déjà
 appairés.
 
-## Étape 1 : nom et pièce { #nom }
+## Étape 1 : nom et pièce { #name }
 
 ![Étape 1 : nom et pièce](v3/img/groupes-etape-1){ .on-glb }
 
@@ -45,7 +45,7 @@ premier libre. Il n'y a en général rien à changer ici.
 
 `Continuer` reste grisé tant que le nom est vide (*Donnez-lui un nom*).
 
-## Étape 2 : les équipements { #equipements }
+## Étape 2 : les équipements { #devices }
 
 ![Étape 2 : les équipements à réunir](v3/img/groupes-etape-2){ .on-glb }
 
@@ -69,7 +69,7 @@ décoche.
 déjà porté par un équipement ou un autre groupe, est refusé avec un message qui nomme son
 propriétaire. Le groupe créé, il n'est plus possible de revenir aux deux premières étapes.
 
-## Étape 3 : l'appairage { #appairage }
+## Étape 3 : l'appairage { #pairing }
 
 ![Étape 3 : l'appairage, un équipement après l'autre](v3/img/groupes-etape-3){ .on-glb }
 
@@ -81,7 +81,7 @@ les équipements avec leur état : *appairé*, *passé*, *en cours* ou *à faire
 
 Gardez l'équipement en vue : le seul retour du moteur est un **bref va-et-vient**.
 
-### 1. Ouvrir la mémoire de l'équipement
+### 1. Ouvrir la mémoire de l'équipement { #open-memory }
 
 *ESPSomfy-RTS envoie un appui long sur Prog avec l'adresse de cet équipement. Son moteur doit
 faire un bref va-et-vient : il est alors prêt à apprendre l'adresse du groupe.*
@@ -94,7 +94,7 @@ faire un bref va-et-vient : il est alors prêt à apprendre l'adresse du groupe.
 | Sur `Non` | *Le moteur n'a pas reçu l'appui. Vérifiez que « Porte-fenêtre » est bien appairé et à portée, puis réessayez.* `Réessayer` relance l'appui ; `J'ai ouvert la mémoire autrement` passe à la suite, si vous avez ouvert la mémoire avec la télécommande d'origine (appui long sur Prog) |
 | Sur `Oui` | *Mémoire ouverte* |
 
-### 2. Appairer le groupe
+### 2. Appairer le groupe { #pair-group }
 
 *Maintenez le bouton : le groupe envoie Prog avec sa propre adresse jusqu'à ce que le moteur fasse
 un nouveau va-et-vient. Relâchez dès qu'il bouge.*
@@ -109,7 +109,7 @@ est maintenu (souris ou doigt), le groupe répète Prog. Au relâchement :
 | `Oui, il est appairé` | l'équipement est **enregistré comme membre** du groupe, tout de suite ; l'assistant passe au suivant |
 | `Non, réessayer` | le bouton `Maintenir pour appairer` revient |
 
-### Passer un équipement
+### Passer un équipement { #skip }
 
 `Passer cette étape` (dans le pied sur ordinateur, sous le contenu sur tablette et téléphone)
 laisse l'équipement de côté, marqué *passé* : il ne fait pas partie du groupe.
@@ -117,7 +117,7 @@ laisse l'équipement de côté, marqué *passé* : il ne fait pas partie du grou
 `Continuer` reste grisé tant que chaque équipement n'a pas été appairé ou passé (*Appairez chaque
 équipement, un par un*).
 
-### Mode expert { #mode-expert }
+### Mode expert { #expert-mode }
 
 Pendant l'appairage, un menu ⋮ dans le coin de la colonne propose **Mode guidé** (*Étape par
 étape*) ou **Mode expert** (*Les commandes seules, sans étapes*). Le choix est retenu par le
@@ -162,7 +162,7 @@ Fermer l'assistant à cette étape, par `Finir plus tard` ou la croix, garde le 
 membres mais **n'enregistre pas** les options choisies : le groupe garde ses réglages d'origine,
 modifiables dans sa [fiche](edit.md#general).
 
-## Après la création
+## Après la création { #after }
 
 * Ajouter un équipement oublié ou passé : `Associer un Équipement`, dans l'onglet
   [Équipements](edit.md#devices) de la fiche.
@@ -170,7 +170,7 @@ modifiables dans sa [fiche](edit.md#general).
   [tableau de bord](../../dashboard/index.md).
 * Programmer le groupe : [Plannings](../schedules/index.md).
 
-## Pages liées
+## Pages liées { #related }
 
 * [Groupes](index.md)
 * [Modifier un groupe](edit.md)

@@ -119,7 +119,7 @@ Un clic sur la tuile d'un membre ouvre la fiche de cet [équipement](../devices/
 Les deux procédures ci-dessous s'ouvrent dans la même fenêtre que l'assistant de création, avec
 ses étapes à gauche sur ordinateur et en bandeau sur tablette et téléphone. Le menu ⋮ de la
 colonne y propose aussi le **Mode expert** (voir
-[Créer un groupe](create.md#mode-expert)). Si un membre a été ajouté ou retiré, la
+[Créer un groupe](create.md#expert-mode)). Si un membre a été ajouté ou retiré, la
 fiche se recharge à la fermeture.
 
 ### Associer un équipement { #associer }
@@ -138,7 +138,7 @@ groupe *Séjour*.
 
 2. **Mémoire.** **Ouvrir la mémoire de « Rideau gauche »**, tuile **Appui long sur Prog** :
     `Ouvrir la mémoire`, puis la question du va-et-vient, comme dans
-    l'[assistant](create.md#appairage). `Continuer` reste grisé tant que la mémoire
+    l'[assistant](create.md#pairing). `Continuer` reste grisé tant que la mémoire
     n'est pas ouverte (*Ouvrez la mémoire pour continuer*) ; `Retour` revient au choix.
 
     ![Étape 2 : ouvrir la mémoire de l'équipement](v3/img/groupes-associer-2){ .on-glb }

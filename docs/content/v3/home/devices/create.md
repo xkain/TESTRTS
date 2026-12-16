@@ -175,7 +175,7 @@ la mise en service n'est pas finie se repère :
 ## Mode expert { #expert-mode }
 
 Le menu ⋮ de la colonne bascule entre `Mode guidé` et `Mode expert`. Le choix est retenu par le
-navigateur et vaut aussi pour l'appairage depuis la fiche et pour les [groupes](../groups/create.md#mode-expert).
+navigateur et vaut aussi pour l'appairage depuis la fiche et pour les [groupes](../groups/create.md#expert-mode).
 
 En mode expert, la page de création perd ses textes d'aide et ouvre les **Options avancées**.
 `Créer l'équipement` ouvre directement la fiche, sur l'onglet **Réglages**, avec la fenêtre

@@ -1,5 +1,5 @@
 ---
-fr_source: abeb560b0848
+fr_source: d786620cf41f
 ---
 
 # Creating a device
@@ -177,7 +177,7 @@ finished can be spotted:
 
 The column's ⋮ menu switches between `Guided mode` and `Expert mode`. The choice is remembered by
 the browser and also applies to pairing from the device's page and to
-[groups](../groups/create.md#mode-expert).
+[groups](../groups/create.md#expert-mode).
 
 In expert mode, the creation page loses its help texts and opens the **Advanced options**.
 `Create the device` opens the device's page directly, on the **Settings** tab, with the pairing
