@@ -4,7 +4,7 @@ Un équipement est ce que pilote l'appareil : un store, un rideau, une porte de 
 un interrupteur. Chacun a **sa propre adresse radio**, qu'il faut apprendre à son moteur : c'est
 l'[appairage](pairing.md). **30 équipements** au plus.
 
-## La liste { #liste }
+## La liste { #list }
 
 ![Liste des équipements](v3/img/equipements-liste){ .on-glb }
 
@@ -20,13 +20,13 @@ ne garde que les équipements à finir, `Tout` revient à l'arbre par pièce. Vo
 Un clic sur une ligne ouvre la fiche de l'équipement : voir
 [Modifier un équipement](edit.md).
 
-## Ajouter un équipement { #ajouter }
+## Ajouter un équipement { #add }
 
 Le bloc `Ajouter équipement`, en tête de la liste, ouvre l'assistant de création. Il s'ouvre aussi
 par la ligne `Ajouter ici` d'une pièce, qui la choisit d'avance, et depuis le tableau de bord ou la
 page d'accueil. Voir [Créer un équipement](create.md).
 
-## Supprimer un équipement { #supprimer }
+## Supprimer un équipement { #delete }
 
 Par `Supprimer l'équipement…`, dans l'onglet [Réglages](edit.md#zone-sensible) de sa
 fiche. Pour en supprimer plusieurs à la fois, le bloc `Supprimer` de la liste : voir
@@ -42,7 +42,7 @@ fiche. Pour en supprimer plusieurs à la fois, le bloc `Supprimer` de la liste :
     Supprimer l'équipement n'efface pas l'adresse d'ESPSomfy-RTS de la mémoire du moteur. Pour
     libérer cette place, désappairez-le d'abord : voir [Désappairer](pairing.md#desappairer).
 
-## Pages liées
+## Pages liées { #related }
 
 * [Habitation](../index.md)
 * [Créer un équipement](create.md)

@@ -1,6 +1,6 @@
 # Modifier un équipement
 
-Un clic sur un équipement, dans la [liste des équipements](index.md#liste) ou la page
+Un clic sur un équipement, dans la [liste des équipements](index.md#list) ou la page
 [Habitation](../index.md), ouvre sa fiche. On y
 commande l'équipement, on change ses réglages, on gère ses télécommandes et ses plannings, et on
 refait une étape de sa mise en service. Elle se lit en un bandeau et quatre onglets : **Général**,
@@ -304,7 +304,7 @@ change que le dessin, pas les trames envoyées.
 |---|---|
 | **Code Tournant** | *Dernier code envoyé : n.* *Chaque commande l'augmente ; les moteurs ignorent un code plus ancien que le dernier reçu. À n'utiliser que pour reprendre le code d'un autre appareil.* Saisir une valeur de 0 à 65535 active `Définir…` |
 | `Définir…` | demande **Définir le code tournant de l'équipement ?** — *Le code passera de ancien à nouveau. S'il est plus bas que celui connu du moteur, il ignorera l'équipement jusqu'à ce que le compteur le dépasse ou jusqu'à un nouvel appairage.* —, puis l'applique avec `Appliquer`, hors de la barre d'enregistrement |
-| `Supprimer l'équipement…` | *Un équipement membre d'un groupe doit d'abord en être retiré. Ses plannings sont supprimés avec lui.* Voir [Supprimer un équipement](index.md#supprimer) |
+| `Supprimer l'équipement…` | *Un équipement membre d'un groupe doit d'abord en être retiré. Ses plannings sont supprimés avec lui.* Voir [Supprimer un équipement](index.md#delete) |
 
 ## Plannings { #schedules }
 
