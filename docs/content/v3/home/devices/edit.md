@@ -103,7 +103,7 @@ ESPSomfy-RTS peut la répéter. n/7 places utilisées.* et `Voir tous les répé
 La liste commence par la tuile `Lier Télécommande` (*Appuyez ensuite sur une de ses touches*),
 grisée quand les 15 places sont prises. Suit une tuile par télécommande. Une télécommande se lie
 aussi dès la création, quand l'assistant l'a entendue : voir
-[Créer un équipement](create.md#telecommande).
+[Créer un équipement](create.md#remote).
 
 ### Lier une télécommande { #lier }
 
@@ -187,7 +187,7 @@ remonte), liez-le de la même façon : il faut seulement le faire émettre penda
 ### Mise en service { #mise-en-service }
 
 La tuile titre **Mise en service · n/m**, avec une barre de progression. Chaque ligne est une étape
-de la [mise en service](create.md#taches) : son numéro, ou une coche quand elle est faite,
+de la [mise en service](create.md#setup) : son numéro, ou une coche quand elle est faite,
 son titre et ce qu'elle a réglé (*Sens normal*, *14,2 s / 13,1 s*, *My à 62 %*), ou *à faire*.
 
 Un clic sur une ligne ouvre cette seule étape dans sa fenêtre, sans repasser par tout l'assistant.

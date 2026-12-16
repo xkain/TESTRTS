@@ -1,7 +1,7 @@
 # Options et position favorite
 
 **Options** est la dernière étape de la mise en service. Elle vient en fin
-d'[assistant de création](create.md#taches), ou seule depuis la tuile
+d'[assistant de création](create.md#setup), ou seule depuis la tuile
 [Mise en service](edit.md#mise-en-service) de la fiche. La question de la position favorite se
 rouvre aussi seule par `Régler la position favorite`, dans la tuile
 [Position "My"](edit.md#my) de la fiche.

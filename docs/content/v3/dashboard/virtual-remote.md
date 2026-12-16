@@ -142,7 +142,7 @@ pas** de la fiche, qui sert au suivi de la position.
 3. Ouvrez sa fiche, puis `Télécommande`.
 4. Suivez la notice du moteur avec la télécommande et les appuis simultanés de l'onglet **Avancé** :
    appairage, sens, fins de course, comme avec une Telis ou une Situo.
-5. Revenez à la [mise en service](../home/devices/create.md#reprendre) pour les
+5. Revenez à la [mise en service](../home/devices/create.md#resume) pour les
    temps de course et les options.
 
 ## Pages liées { #related }

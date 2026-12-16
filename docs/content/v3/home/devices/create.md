@@ -11,12 +11,12 @@ tableau de bord, ou depuis la [page d'accueil](../../start-page.md).
 
 ![Assistant Ajouter un équipement, page de création](v3/img/equipements-assistant-creer){ .on-glb }
 
-## La fenêtre
+## La fenêtre { #window }
 
 | Zone | Contenu |
 |---|---|
 | **Colonne** | à gauche sur ordinateur, en bandeau sur tablette et téléphone : le titre **Ajouter un équipement**, le nom et le type de l'équipement, puis les étapes : **Créer l'équipement**, et sous **Mettre en service**, celles que son type demande |
-| **Menu ⋮** de la colonne | `Mode guidé` (*Étape par étape*) ou `Mode expert` (*Les commandes seules, sans étapes*), à la création et à l'appairage. Voir [Mode expert](#mode-expert) |
+| **Menu ⋮** de la colonne | `Mode guidé` (*Étape par étape*) ou `Mode expert` (*Les commandes seules, sans étapes*), à la création et à l'appairage. Voir [Mode expert](#expert-mode) |
 | **Pied** | `Retour`, une indication de ce qui manque, `Passer cette étape`, `Annuler` (puis `Finir plus tard` une fois l'équipement créé) et le bouton principal |
 
 La liste des étapes suit le type dès qu'il est choisi : un store vénitien à moteur unique y fait
@@ -24,7 +24,7 @@ paraître les étapes des lames avant même la création. Une étape faite ou pa
 dans la colonne. Sur téléphone, la colonne ne montre que l'étape précédente, la courante et la
 suivante, avec une barre pour l'ensemble et *Étape 2 sur 6 · Appairage*.
 
-## Décrire l'équipement { #creer }
+## Décrire l'équipement { #describe }
 
 La première page, **Décrivez l'équipement**, tient en trois sections. Les deux dernières restent
 grisées tant que le type n'est pas complet : le nom proposé et la suite en dépendent.
@@ -88,7 +88,7 @@ Un interrupteur est soit un récepteur radio, soit un relais câblé sur l'appar
     Même si votre télécommande n'a qu'une touche, essayez d'abord le type à 3 boutons : beaucoup
     de moteurs récents le comprennent, et l'état affiché est alors bien plus fiable.
 
-### Copier un équipement existant { #copier }
+### Copier un équipement existant { #copy }
 
 Sous la grille, **Ou copier un équipement existant** : *Type, protocole, sens, temps de course et
 options sont repris ; nom, pièce, ID, télécommandes et position My ne le sont pas.* Le choix d'un
@@ -96,7 +96,7 @@ options sont repris ; nom, pièce, ID, télécommandes et position My ne le sont
 nom tiré du type (*Volet 3*), et ouvre sa fiche. L'appairage et la position favorite restent à
 faire.
 
-### 2. Avez-vous déjà une télécommande physique pour cet équipement ? { #telecommande }
+### 2. Avez-vous déjà une télécommande physique pour cet équipement ? { #remote }
 
 ![Télécommande reconnue, puis le nom et la pièce](v3/img/equipements-assistant-creer-2){ .on-glb }
 
@@ -125,7 +125,7 @@ modèles` (voir [Choisir la télécommande](../../dashboard/virtual-remote.md#ch
 valeurs par défaut conviennent à la grande majorité des moteurs Somfy RTS. Ne changez l'ID que pour
 reprendre celui d'un ancien appareil.*
 
-### 3. Quel nom lui donner ? { #nom }
+### 3. Quel nom lui donner ? { #name }
 
 Le **Nom** (20 caractères au plus) est *proposé d'après le type : changez-le librement. C'est le
 nom affiché sur le tableau de bord et dans votre système domotique.* La **Pièce** se choisit dans la liste ;
@@ -135,7 +135,7 @@ nom affiché sur le tableau de bord et dans votre système domotique.* La **Piè
 service commence ici même. Vous pourrez vous arrêter à tout moment.* `Créer l'équipement` reste
 grisé tant qu'il manque le type, une réponse ou le nom, ou pendant l'écoute.
 
-## La mise en service { #taches }
+## La mise en service { #setup }
 
 ![Assistant, étape Appairage](v3/img/equipements-assistant-appairage){ .on-glb }
 
@@ -158,7 +158,7 @@ suivante une fois l'étape faite ; `Passer cette étape` la met de côté.
 Chaque étape a sa page, qui la décrit telle qu'elle se présente ici comme quand on la rouvre seule
 depuis la tuile [Mise en service](edit.md#mise-en-service) de la fiche.
 
-### Reprendre plus tard { #reprendre }
+### Reprendre plus tard { #resume }
 
 `Finir plus tard` ferme l'assistant : tout ce qui est fait est déjà enregistré. Un équipement dont
 la mise en service n'est pas finie se repère :
@@ -172,7 +172,7 @@ la mise en service n'est pas finie se repère :
 * dans l'onglet [Réglages](edit.md#mise-en-service) de sa fiche, où
   `Reprendre avec l'assistant` relance l'assistant et où chaque étape se refait seule d'un clic.
 
-## Mode expert { #mode-expert }
+## Mode expert { #expert-mode }
 
 Le menu ⋮ de la colonne bascule entre `Mode guidé` et `Mode expert`. Le choix est retenu par le
 navigateur et vaut aussi pour l'appairage depuis la fiche et pour les [groupes](../groups/create.md#mode-expert).
@@ -183,7 +183,7 @@ d'appairage par-dessus : `Prog` et `Il a refait un va-et-vient` (*Le second va-e
 retour du moteur : ce bouton l'enregistre.*). Le sens et les options sont tenus pour faits ; les
 autres étapes se règlent depuis la fiche.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Équipements](index.md)
 * [Modifier un équipement](edit.md)

@@ -1,5 +1,5 @@
 ---
-fr_source: ba92b5ea5345
+fr_source: 727f1ca5e002
 ---
 
 # Virtual remote
@@ -141,7 +141,7 @@ opening, and also applies to the remote's wheel. It has nothing to do with the d
 3. Open its page, then `Remote`.
 4. Follow the motor's manual with the remote and the simultaneous presses of the **Advanced**
    tab: pairing, direction, end limits, as with a Telis or a Situo.
-5. Go back to the [setup](../home/devices/create.md#reprendre) for the travel times and the
+5. Go back to the [setup](../home/devices/create.md#resume) for the travel times and the
    options.
 
 ## Related pages { #related }
