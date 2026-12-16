@@ -94,7 +94,9 @@ d'accès habituel**, avec le même nom et le même mot de passe ; l'appareil ré
 !!! tip "Retour automatique"
 
     Sans aucune activité pendant **10 minutes**, l'appareil revient seul sur son firmware
-    principal, s'il est intact. Une entrée involontaire ne le laisse donc pas hors service.
+    principal, s'il est intact. Une entrée involontaire ne le laisse donc pas hors service. Après
+    les trois coupures, le délai ne court pas tant qu'un téléphone reste connecté au réseau
+    **`ESPSomfy-RESCUE`**.
 
 ## 4. La page { #la-page }
 
@@ -115,7 +117,7 @@ firmware de secours, le nom de l'appareil et son adresse.
 | Élément | Rôle |
 | :--- | :--- |
 | **Le fichier qui correspond à votre appareil** | le nom du fichier à choisir, la partie propre à votre carte en couleur, comme dans [Reconnaître le bon fichier](mises-a-jour.md#mise-a-jour-manuelle-fichier-local) |
-| **Code PIN** ou **mot de passe** | présent seulement si la sécurité est activée |
+| **Code PIN** ou **mot de passe** | présent seulement si la sécurité est activée ; demandé même après les trois coupures : seul l'écran Réinitialiser s'en passe alors |
 | Zone de dépôt | cliquez, ou glissez-y le fichier `.bin` |
 | `Installer` | envoie le fichier ; l'appareil redémarre et la page recharge l'interface habituelle |
 
@@ -139,7 +141,8 @@ devient `Confirmer l'effacement`. **Rien n'est effacé avant ce second clic.** L
 ensuite sur son firmware principal.
 
 Après **Réseau** ou **Tout effacer**, l'appareil redémarre sans réseau : la page indique le Wi-Fi
-ouvert à rejoindre (le nom de l'appareil, ou `ESPSomfyRTS` après **Tout effacer**) et l'adresse
+ouvert à rejoindre (le nom de l'appareil, ou `ESPSomfyRTS` quand **Tout effacer** ou
+**Réglages système** est coché, puisque le nom est effacé) et l'adresse
 `http://192.168.4.1`. Après les trois coupures, elle vous invite à rejoindre votre réseau habituel.
 
 | Case | Ce qui est effacé |
