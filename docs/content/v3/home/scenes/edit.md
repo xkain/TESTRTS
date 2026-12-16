@@ -7,7 +7,7 @@ plannings. Elle se lit en un bandeau et trois onglets : **Équipements**, **Gén
 
 ![Fiche d'une scène, onglet Équipements](v3/img/scenes-fiche){ .on-glb }
 
-## Le bandeau
+## Le bandeau { #banner }
 
 | Élément | Contenu |
 |---|---|
@@ -19,7 +19,7 @@ plannings. Elle se lit en un bandeau et trois onglets : **Équipements**, **Gén
 
 Le sous-titre et la pastille suivent la saisie, avant même l'enregistrement.
 
-## Enregistrer { #enregistrer }
+## Enregistrer { #save }
 
 Rien ne s'applique tout de suite, pas même les équipements : dès qu'un réglage change, une barre
 d'enregistrement apparaît, avec la liste des changements (*Nom : Matin → Réveil*,
@@ -86,7 +86,7 @@ elle est grisée quand il n'en reste plus. La
 [fenêtre de programmation](../schedules/create.md#programmation) s'y ouvre avec la scène pour cible, sans
 pouvoir en changer. Voir [Une scène pour cible](../schedules/create.md#scene).
 
-## Pages liées
+## Pages liées { #related }
 
 * [Scènes](index.md)
 * [Créer une scène](create.md)
