@@ -209,7 +209,7 @@ projet, essayez-la sous un autre `id`.
 
 ## Proposer votre coque au projet { #proposer }
 
-Dans votre *pull request* (voir [Contribuer](index.md#proposer)), joignez :
+Dans votre *pull request* (voir [Contribuer](index.md#propose)), joignez :
 
 * le dossier `remotes/src/<id>/` ;
 * `remotes/<id>.json` et `remotes/manifest.json`, tels que le script les a produits ;

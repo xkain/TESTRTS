@@ -109,7 +109,7 @@ Il écrit un `<code>.json.gz` par langue dans `dist_langs/`.
 
 ## Proposer votre langue au projet { #proposer }
 
-Dans votre *pull request* (voir [Contribuer](index.md#proposer)) :
+Dans votre *pull request* (voir [Contribuer](index.md#propose)) :
 
 1. ajoutez `locales/<code>.json` ;
 2. ajoutez votre langue à `locales/manifest.json`, qui donne son nom en anglais, son nom dans la

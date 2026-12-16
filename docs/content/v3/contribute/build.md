@@ -146,4 +146,4 @@ a déjà reçu une première installation complète.
 * [Installateur web](../../tools/web-installer.md)
 * [Firmware de secours](../controller/system/rescue-firmware.md)
 * [Journaux du port série](../../tools/serial-logs.md)
-* [Proposer votre travail](index.md#proposer)
+* [Proposer votre travail](index.md#propose)

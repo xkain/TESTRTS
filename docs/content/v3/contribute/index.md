@@ -15,7 +15,7 @@ Les deux s'essaient d'abord sur votre propre appareil, sans rien flasher.
 Pour modifier le firmware lui-même, [Compiler le firmware](build.md) explique comment le construire
 et l'installer depuis les sources.
 
-## Proposer votre travail { #proposer }
+## Proposer votre travail { #propose }
 
 Le dépôt de la v3 est [xkain/ESPSomfy-RTS](https://github.com/xkain/ESPSomfy-RTS). Une contribution s'y
 propose par une *pull request* :
@@ -30,7 +30,7 @@ proposez est publié sous la même licence.
 
 Pour signaler un défaut ou poser une question, ouvrez plutôt une *issue* sur le même dépôt.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Gérer les langues](../controller/preferences/languages.md)
 * [Télécommande virtuelle](../dashboard/virtual-remote.md)
