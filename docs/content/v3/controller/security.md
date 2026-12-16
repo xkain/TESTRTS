@@ -105,8 +105,8 @@ l'adresse de votre ordinateur sur le réseau change.
 
 ## En cas d'oubli { #forgotten }
 
-Le [firmware de secours](system/rescue-firmware.md#reinitialiser) efface le code PIN ou le
+Le [firmware de secours](system/rescue-firmware.md#reset) efface le code PIN ou le
 mot de passe sans toucher au reste : cochez **Sécurité** sur son écran de réinitialisation. Sans le
 code, il faut d'abord y entrer par les
-[trois coupures d'alimentation](system/rescue-firmware.md#trois-coupures) : ce geste physique
+[trois coupures d'alimentation](system/rescue-firmware.md#three-power-cuts) : ce geste physique
 garantit que vous êtes devant l'appareil.

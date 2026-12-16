@@ -2,7 +2,7 @@
 
 Le témoin de statut est une LED que l'appareil allume pour montrer ce qu'il fait, sans ouvrir
 l'interface : un bref flash à chaque commande envoyée ou à chaque trame radio, et le signal des
-[trois coupures d'alimentation](rescue-firmware.md#trois-coupures) au démarrage.
+[trois coupures d'alimentation](rescue-firmware.md#three-power-cuts) au démarrage.
 
 Il se règle depuis l'onglet **État du système** de la page **Appareil › Système** (voir
 [Système](index.md#status)) : la ligne **Témoin LED de statut**, dont la pastille dit s'il est actif,
@@ -130,7 +130,7 @@ changez d'ordre.
 
 !!! note "Une LED RGB s'allume en bleu au démarrage"
 
-    Pendant la fenêtre des [trois coupures](rescue-firmware.md#trois-coupures), une LED RGB
+    Pendant la fenêtre des [trois coupures](rescue-firmware.md#three-power-cuts), une LED RGB
     s'allume en **bleu**, quelle que soit la couleur d'activité choisie. Cette couleur n'est pas
     réglable : c'est le seul retour visuel disponible quand plus rien d'autre ne répond, et elle
     distingue d'un coup d'œil cette phase du fonctionnement normal.
@@ -185,4 +185,4 @@ relâchée proprement.
 
 Dès qu'une broche est configurée (boîtier officiel ou carte générique réglée ici), le témoin
 affiche aussi le signal des coupures d'alimentation qui mènent au firmware de secours : voir
-[Trois coupures d'alimentation](rescue-firmware.md#trois-coupures).
+[Trois coupures d'alimentation](rescue-firmware.md#three-power-cuts).

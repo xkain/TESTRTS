@@ -8,7 +8,7 @@ disponible même quand le firmware principal est abîmé, effacé ou incapable d
 
 ![firmware de secours](v3/img/firmware-de-secours-1){ .on-glb }
 
-## Pourquoi il existe
+## Pourquoi il existe { #why }
 
 Il prend la suite de la réinitialisation par coupures d'alimentation apparue en v2.5.0, et va
 plus loin sur trois points.
@@ -34,19 +34,19 @@ il efface précisément ce qu'il faut, même quand le firmware principal ne dém
 firmware principal s'en trouve allégé d'environ 16 Ko.
 
 Il est différent du **point d'accès de secours** habituel, celui qui s'ouvre quand l'appareil n'a
-pas ou plus de Wi-Fi : voir [la comparaison plus bas](#point-d-acces).
+pas ou plus de Wi-Fi : voir [la comparaison plus bas](#access-point).
 
-## 1. Quand l'appareil y passe { #quand }
+## 1. Quand l'appareil y passe { #when }
 
 | Cas | Ce qui se passe |
 | :--- | :--- |
 | **Mise à jour** (en ligne ou par fichier) | l'interface fait passer l'appareil sur le firmware de secours, envoie l'image, puis le ramène sur le nouveau firmware ; vous n'avez rien à faire |
 | **Bouton** `Redémarrer sur le firmware de secours` | page **Appareil › Système**, onglet **Mises à jour**, tuile **Installation manuelle** ; sa page s'ouvre ensuite d'elle-même |
-| **Trois coupures d'alimentation** | pour un appareil dont l'interface ne répond plus ; voir [la section suivante](#trois-coupures) |
+| **Trois coupures d'alimentation** | pour un appareil dont l'interface ne répond plus ; voir [la section suivante](#three-power-cuts) |
 | **Nouveau firmware qui plante** | s'il plante avant d'avoir fonctionné 60 secondes, l'appareil revient seul sur le firmware de secours |
 | **Stockage illisible** | si le système de fichiers ne se monte plus, même après un formatage, l'appareil y bascule seul |
 
-## 2. Trois coupures d'alimentation { #trois-coupures }
+## 2. Trois coupures d'alimentation { #three-power-cuts }
 
 Débranchez et rebranchez l'appareil **trois fois de suite**, chaque coupure dans les 5 secondes qui
 suivent le démarrage précédent. C'est un geste physique, pas un bouton à maintenir.
@@ -77,9 +77,9 @@ reconnue. Sur une carte générique, indiquez sa broche et sa polarité dans
 
     S'il est absent ou abîmé, les trois coupures ne mènent nulle part : l'appareil démarre
     normalement. La tuile **Espace des firmwares** le signale et propose de le réinstaller,
-    voir [Version et mise à jour](#mettre-a-jour).
+    voir [Version et mise à jour](#update).
 
-## 3. Comment s'y connecter { #comment-s-y-connecter }
+## 3. Comment s'y connecter { #connect }
 
 Le firmware de secours reprend la configuration de l'appareil : même réseau Wi-Fi ou Ethernet, même
 adresse, même nom (par exemple `http://espsomfyrts.local`), même code PIN ou mot de passe.
@@ -98,7 +98,7 @@ d'accès habituel**, avec le même nom et le même mot de passe ; l'appareil ré
     les trois coupures, le délai ne court pas tant qu'un téléphone reste connecté au réseau
     **`ESPSomfy-RESCUE`**.
 
-## 4. La page { #la-page }
+## 4. La page { #page }
 
 La page s'ouvre sur une question, **Que voulez-vous faire ?**, et l'en-tête rappelle la version du
 firmware de secours, le nom de l'appareil et son adresse.
@@ -106,11 +106,11 @@ firmware de secours, le nom de l'appareil et son adresse.
 | Élément | Rôle |
 | :--- | :--- |
 | **Firmware installé** | la version du firmware principal, ou **Aucun firmware valide** |
-| `Installer un firmware` | ouvre l'écran d'installation, voir [la section suivante](#installer) |
-| `Réinitialiser` | ouvre l'écran de réinitialisation, voir [Réinitialiser](#reinitialiser) |
+| `Installer un firmware` | ouvre l'écran d'installation, voir [la section suivante](#install) |
+| `Réinitialiser` | ouvre l'écran de réinitialisation, voir [Réinitialiser](#reset) |
 | `Revenir au firmware` | quitte le firmware de secours sans rien changer ; grisé s'il n'y a aucun firmware valide |
 
-## 5. Installer un firmware { #installer }
+## 5. Installer un firmware { #install }
 
 ![Firmware de secours, écran Installer un firmware](v3/img/firmware-de-secours-installer){ .on-glb }
 
@@ -130,9 +130,9 @@ fichier.
     Cette page attend le **firmware principal** (`_ota_`). Un fichier `_rescue_` n'y est reconnu
     qu'une fois écrit à la place du firmware : il est refusé, et l'appareil reste sur le firmware
     de secours jusqu'à l'envoi du bon fichier. Pour remplacer le firmware de secours, passez par
-    l'interface, voir [Version et mise à jour](#mettre-a-jour).
+    l'interface, voir [Version et mise à jour](#update).
 
-## 6. Réinitialiser { #reinitialiser }
+## 6. Réinitialiser { #reset }
 
 ![Firmware de secours, écran Réinitialiser](v3/img/firmware-de-secours-reinitialiser){ .on-glb }
 
@@ -167,7 +167,7 @@ ouvert à rejoindre (le nom de l'appareil, ou `ESPSomfyRTS` quand **Tout effacer
     Si l'appareil fonctionne encore, faites une [sauvegarde](index.md#backup) : équipements,
     groupes et plannings ne reviennent qu'avec elle.
 
-## 7. Version et mise à jour { #mettre-a-jour }
+## 7. Version et mise à jour { #update }
 
 Le firmware de secours a sa propre version, **v1.0** pour la première. La tuile **Espace des
 firmwares** (onglet **État du système**) l'affiche avec la place qu'il occupe ; sa page la rappelle
@@ -192,7 +192,7 @@ Le firmware de secours se suffit à lui-même, sauf dans deux cas :
 * **Passage de la v2.x à la v3** : l'organisation de la mémoire change, voir [la migration](../../migration.md) ;
 * **Firmware de secours absent ou abîmé, et firmware principal qui ne démarre plus**. Tant que le
   firmware principal fonctionne, le bouton `Réinstaller` suffit, voir
-  [Version et mise à jour](#mettre-a-jour).
+  [Version et mise à jour](#update).
 
 Dans ces deux cas, utilisez l'[installateur web](../../../tools/web-installer.md).
 
@@ -215,7 +215,7 @@ v2.x, qui effaçait **sans rien montrer ni choisir**.
 | **Pour tout laisser intact** | impossible une fois lancé | `Revenir au firmware` ne change rien |
 | **Réinstaller le firmware** | par USB | depuis la même page |
 
-## 10. Différence avec le point d'accès de secours { #point-d-acces }
+## 10. Différence avec le point d'accès de secours { #access-point }
 
 Voir aussi la page [Point d'accès de secours](../../../help/access-point.md).
 
@@ -227,7 +227,7 @@ Voir aussi la page [Point d'accès de secours](../../../help/access-point.md).
 | **Ce qui tourne** | l'interface complète, normale | une page à part, sans radio ni MQTT |
 | **À quoi ça sert** | reconfigurer le réseau | installer un firmware, réinitialiser des réglages |
 
-## Étape suivante
+## Étape suivante { #next }
 
 * [Mises à jour du firmware](updates.md)
 * [Sauvegarder et restaurer](index.md#backup)

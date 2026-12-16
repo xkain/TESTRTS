@@ -1,5 +1,5 @@
 ---
-fr_source: 27f054612e2f
+fr_source: 33f3eb6bc096
 ---
 
 # Firmware updates
@@ -170,7 +170,7 @@ again fails, a message says so: the pack can then be reinstalled from
 [Manage languages](../preferences/languages.md). The installation ends with a success message,
 and the page reloads on its own.
 
-If the installed version brings another [rescue firmware](rescue-firmware.md#mettre-a-jour), the
+If the installed version brings another [rescue firmware](rescue-firmware.md#update), the
 interface sends it too, just before that message ("Updating the rescue firmware…").
 
 !!! note "What the controller checks, and how it protects itself"
@@ -241,7 +241,7 @@ ESPSomfyRTS_[1: vX.X.X]_ota_[2: board][3: suffix].bin
     * `translation_vX.X.X_<code>.json.gz`: the language packs, to import by hand.
 
     The `ESPSomfyRTS_vX.X.X_rescue_<board>.bin` file is accepted too: it only replaces the
-    [rescue firmware](rescue-firmware.md#mettre-a-jour), without touching the main firmware.
+    [rescue firmware](rescue-firmware.md#update), without touching the main firmware.
 
     To update the firmware, the `_ota_` file is the one you need.
 

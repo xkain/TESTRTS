@@ -12,7 +12,7 @@ appareil que celui-ci remplace. La fenêtre s'ouvre depuis l'onglet **Sauvegarde
     Si c'est l'**interface web elle-même** qui est endommagée (pas seulement la
     configuration), cette fenêtre ne peut pas vous aider : elle fait partie de cette même
     interface. L'interface fait partie du firmware : réinstallez-le depuis le
-    [firmware de secours](rescue-firmware.md#installer).
+    [firmware de secours](rescue-firmware.md#install).
 
 ## Le fichier est lu avant l'envoi
 

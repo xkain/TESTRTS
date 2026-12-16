@@ -1,5 +1,5 @@
 ---
-fr_source: cb5a5b1aaa67
+fr_source: d635e6a93e09
 ---
 
 # System
@@ -170,7 +170,7 @@ restart during reading.
     says where the firmware stopped.
 
 If the interface no longer responds at all, or if the firmware itself no longer starts, see the
-[rescue firmware](rescue-firmware.md#trois-coupures) (three power cuts).
+[rescue firmware](rescue-firmware.md#three-power-cuts) (three power cuts).
 
 ## About { #about }
 

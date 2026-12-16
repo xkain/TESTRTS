@@ -1,5 +1,5 @@
 ---
-fr_source: 60f987872636
+fr_source: 714be2fe353c
 ---
 
 # Network
@@ -159,7 +159,7 @@ at the controller's next restart.
     An address outside your router's range, already taken or with a wrong gateway cuts the
     controller off the network, without a message. To get out of it without losing anything else,
     the [rescue firmware](../system/rescue-firmware.md) resets the network alone: see
-    [Reset](../system/rescue-firmware.md#reinitialiser).
+    [Reset](../system/rescue-firmware.md#reset).
 
 ### The controller's fallback network { #access-point }
 

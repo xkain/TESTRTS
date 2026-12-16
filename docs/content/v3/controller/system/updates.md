@@ -175,7 +175,7 @@ renvoi échoue, un message l'indique : le pack se réinstalle ensuite depuis
 [Gérer les langues](../preferences/languages.md). L'installation se termine par un message de
 réussite, et la page se recharge d'elle-même.
 
-Si la version installée apporte un autre [firmware de secours](rescue-firmware.md#mettre-a-jour),
+Si la version installée apporte un autre [firmware de secours](rescue-firmware.md#update),
 l'interface l'envoie aussi, juste avant ce message (« Mise à jour du firmware de secours… »).
 
 !!! note "Ce que l'appareil vérifie, et comment il se protège"
@@ -247,7 +247,7 @@ ESPSomfyRTS_[1: vX.X.X]_ota_[2: carte][3: suffixe].bin
     * `translation_vX.X.X_<code>.json.gz` : les packs de langue, à importer à la main.
 
     Le fichier `ESPSomfyRTS_vX.X.X_rescue_<carte>.bin` est accepté lui aussi : il ne remplace
-    que le [firmware de secours](rescue-firmware.md#mettre-a-jour), sans toucher au firmware principal.
+    que le [firmware de secours](rescue-firmware.md#update), sans toucher au firmware principal.
 
     Pour mettre à jour le firmware, c'est le fichier `_ota_` qu'il faut.
 

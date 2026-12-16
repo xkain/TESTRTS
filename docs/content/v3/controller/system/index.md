@@ -172,7 +172,7 @@ un redémarrage pendant la lecture.
     [À propos](#about)) : elle dit où le firmware s'est arrêté.
 
 Si l'interface ne répond plus du tout, ou si le firmware lui-même ne démarre plus, voir le
-[firmware de secours](rescue-firmware.md#trois-coupures) (trois coupures d'alimentation).
+[firmware de secours](rescue-firmware.md#three-power-cuts) (trois coupures d'alimentation).
 
 ## À propos { #about }
 

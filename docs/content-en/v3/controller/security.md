@@ -1,5 +1,5 @@
 ---
-fr_source: 632cc7a9bda6
+fr_source: ceb15153c0d7
 ---
 
 # Controller security
@@ -107,8 +107,8 @@ if you close the tab, open a new one, or if your computer's address on the netwo
 
 ## If you forget it { #forgotten }
 
-The [rescue firmware](system/rescue-firmware.md#reinitialiser) erases the PIN code or the
+The [rescue firmware](system/rescue-firmware.md#reset) erases the PIN code or the
 password without touching the rest: tick **Security** on its reset screen. Without the code, you
 first have to get in through the
-[three power cuts](system/rescue-firmware.md#trois-coupures): this physical gesture guarantees
+[three power cuts](system/rescue-firmware.md#three-power-cuts): this physical gesture guarantees
 that you are in front of the controller.

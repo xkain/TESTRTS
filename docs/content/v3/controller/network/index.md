@@ -162,7 +162,7 @@ ne s'appliquent qu'au prochain redémarrage de l'appareil.
     Une adresse hors de la plage de votre box, déjà prise ou avec une mauvaise passerelle coupe
     l'appareil du réseau, sans message. Pour en sortir sans rien perdre d'autre, le
     [firmware de secours](../system/rescue-firmware.md) réinitialise le seul réseau : voir
-    [Réinitialiser](../system/rescue-firmware.md#reinitialiser).
+    [Réinitialiser](../system/rescue-firmware.md#reset).
 
 ### Réseau de secours de l'appareil { #access-point }
 

@@ -124,7 +124,7 @@ l'installation n'est alors proposée que s'il a lui-même accès à Internet.
 | *Appareil injoignable à l'adresse &lt;adresse&gt;* | l'appareil ne répond pas |
 | *Envoi du micrologiciel vers &lt;adresse&gt; interrompu : &lt;erreur&gt;* | la connexion a été coupée pendant l'envoi |
 | *L'appareil a refusé le micrologiciel (HTTP &lt;code&gt;) : &lt;détail&gt;* | l'appareil a rejeté l'image |
-| *Le firmware de secours est absent de l'appareil &lt;adresse&gt; : réinstallez-le avec le bouton Réinstaller de sa tuile Espace des firmwares* | voir [Version et mise à jour](../v3/controller/system/rescue-firmware.md#mettre-a-jour) |
+| *Le firmware de secours est absent de l'appareil &lt;adresse&gt; : réinstallez-le avec le bouton Réinstaller de sa tuile Espace des firmwares* | voir [Version et mise à jour](../v3/controller/system/rescue-firmware.md#update) |
 | *L'appareil &lt;adresse&gt; n'a pas répondu sur son firmware de secours ; il revient seul à son micrologiciel principal au bout de 10 minutes* | le firmware de secours n'a pas répondu à temps |
 | *L'appareil n'a pas répondu dans les 3 minutes suivant la mise à jour ; vérifiez-le à l'adresse &lt;adresse&gt;* | l'appareil n'est pas revenu après l'installation |
 | *L'appareil a redémarré sur &lt;version en place&gt; au lieu de &lt;version&gt; (retour à la version précédente ?)* | la nouvelle version n'a pas été validée et l'appareil est revenu à l'ancienne |

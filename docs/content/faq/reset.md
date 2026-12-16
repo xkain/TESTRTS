@@ -11,7 +11,7 @@ version.
     radio, réglages système, équipements et plannings, langues téléchargées, ou tout). Rien
     n'est effacé tant que vous n'avez pas confirmé, et `Revenir au firmware` redémarre l'appareil sans rien toucher.
 
-    Voir [Firmware de secours](../v3/controller/system/rescue-firmware.md#reinitialiser).
+    Voir [Firmware de secours](../v3/controller/system/rescue-firmware.md#reset).
 
 === "v2.x"
 
