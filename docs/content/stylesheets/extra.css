@@ -261,7 +261,8 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
 
 .md-typeset .grid.cards .twemoji.lg.rts-cat-groupe { --hc: #6d28d9; }
 .md-typeset .grid.cards .twemoji.lg.rts-cat-piece { --hc: #0f766e; }
-.md-typeset .grid.cards .twemoji.lg.rts-cat-planning { --hc: #c2410c; }
+.md-typeset .grid.cards .twemoji.lg.rts-cat-planning { --hc: #63452c; }
+.md-typeset .grid.cards .twemoji.lg.rts-cat-scene { --hc: #be185d; }
 .md-typeset .grid.cards .twemoji.lg.rts-cat-integ { --hc: #0277bd; }
 .md-typeset .grid.cards .twemoji.lg.rts-cat-systeme { --hc: #475569; }
 

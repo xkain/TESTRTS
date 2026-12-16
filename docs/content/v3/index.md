@@ -37,8 +37,8 @@ Le matériel, puis le firmware.
 
     ---
 
-    Raccordement de boutons et de commandes physiques sur les broches de la
-    carte.
+    Piloter un moteur filaire par des relais, ou une télécommande dont les
+    boutons sont câblés, depuis les broches de la carte.
 
 -   :material-usb-flash-drive:{ .lg .middle } **[Installateur web](../outils/installateur-web.md)**
 
@@ -134,11 +134,18 @@ Ce que pilote l'appareil, rangé par pièce, et ce qu'il fait seul.
 
     Plusieurs équipements sous une même commande.
 
+-   :material-movie-open-outline:{ .lg .middle .rts-cat-scene } **[Scènes](habitation/scenes/index.md)**
+
+    ---
+
+    Plusieurs équipements, chacun à sa position, en une seule commande.
+
 -   :material-calendar-clock:{ .lg .middle .rts-cat-planning } **[Plannings](habitation/plannings/index.md)**
 
     ---
 
-    Les commandes que l'appareil envoie seul, à heure fixe ou au lever et au coucher du soleil.
+    Les commandes et les scènes que l'appareil lance seul, à heure fixe ou au lever et au coucher
+    du soleil.
 
 </div>
 
@@ -168,7 +175,13 @@ Ce que pilote l'appareil, rangé par pièce, et ce qu'il fait seul.
 
     ---
 
-    Une télécommande physique devenue bouton d'automatisation, via MQTT.
+    Une télécommande physique devenue bouton d'automatisation, par Home Assistant ou MQTT.
+
+-   :material-api:{ .lg .middle .rts-cat-integ } **[API REST](domotique/api.md)**
+
+    ---
+
+    Piloter l'appareil par de simples requêtes HTTP, depuis n'importe quel système domotique.
 
 -   :material-book-open-variant:{ .lg .middle .rts-cat-integ } **[Intégration Home Assistant](../home-assistant/index.md)**
 
@@ -214,7 +227,7 @@ Ce que pilote l'appareil, rangé par pièce, et ce qu'il fait seul.
 
     ---
 
-    Matériel, mises à jour, témoin LED, sauvegarde, restauration, mémoire et stockage.
+    Mises à jour, sauvegarde, état du matériel et de la mémoire, témoin LED, dépannage.
 
 </div>
 
@@ -257,7 +270,8 @@ Ce que pilote l'appareil, rangé par pièce, et ce qu'il fait seul.
 
 ## 7. Contribuer { #contribuer }
 
-Deux contributions qui ne demandent pas de compiler le firmware : [Contribuer](contribuer/index.md).
+Deux contributions qui ne demandent pas de compiler le firmware, et la compilation pour ceux qui
+le veulent : [Contribuer](contribuer/index.md).
 
 <div class="grid cards" markdown>
 
@@ -272,6 +286,12 @@ Deux contributions qui ne demandent pas de compiler le firmware : [Contribuer](c
     ---
 
     Ajouter au catalogue l'image de votre télécommande.
+
+-   :material-hammer-wrench:{ .lg .middle } **[Compiler le firmware](contribuer/compiler.md)**
+
+    ---
+
+    Construire le firmware soi-même, pour essayer une modification ou suivre la branche `main`.
 
 </div>
 
