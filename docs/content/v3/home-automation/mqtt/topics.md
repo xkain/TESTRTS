@@ -6,7 +6,7 @@ l'intégrer à n'importe quelle plateforme domotique qui parle MQTT, pas seuleme
 Assistant. Avec Home Assistant, l'[intégration dédiée](../index.md#home-assistant) reste
 préférable : elle ne passe pas par MQTT mais parle directement à l'appareil.
 
-## Activer la connexion { #activer-la-connexion }
+## Activer la connexion { #enable-connection }
 
 La connexion se règle dans **Domotique › MQTT**, voir [MQTT](index.md). Cette page-ci décrit
 ce qui se passe une fois connecté : ce que l'appareil publie, et comment le piloter en retour.
@@ -17,7 +17,7 @@ ce qui se passe une fois connecté : ce que l'appareil publie, et comment le pil
     chiffrement TLS demanderait plus de mémoire que l'appareil ne peut en garder en
     permanence. Utilisez un courtier de votre réseau local, jamais exposé sur Internet.
 
-### Le sujet racine
+### Le sujet racine { #root-topic }
 
 Tout ce que publie ou écoute l'appareil vit sous un seul préfixe — le **sujet racine** — qui
 isole son espace de noms de celui des autres appareils sur le même courtier :
@@ -37,7 +37,7 @@ saisie.
     votre courtier, sujet par sujet — bien plus parlant que cette page pour se faire une idée
     concrète avant d'écrire la moindre ligne d'intégration.
 
-### Exemple concret
+### Exemple concret { #example }
 
 Avec le sujet racine `espsomfy-CF8CF4` et l'équipement n°1, *Baie vitrée*, voici quelques
 sujets tels qu'un explorateur MQTT les affiche :
@@ -58,12 +58,12 @@ espsomfy-CF8CF4/groups/1/direction           0
 ouvert, `100` = fermé, sauf si l'équipement a son réglage « Inverser position » activé, voir
 [Équipements](../../home/devices/index.md)).
 
-## Sujets publiés (lecture seule)
+## Sujets publiés (lecture seule) { #published }
 
 Toutes les valeurs ci-dessous sont **retenues** (`retain`) par le courtier : un client qui se
 connecte après coup lit immédiatement le dernier état, sans attendre un prochain changement.
 
-### Informations système
+### Informations système { #system }
 
 | Sujet | Contenu |
 |---|---|
@@ -76,7 +76,7 @@ connecte après coup lit immédiatement le dernier état, sans attendre un proch
 | `[racine]/uptime` | Durée de fonctionnement en secondes, republiée toutes les 60 s |
 | `[racine]/shades`, `/groups`, `/rooms`, `/schedules` | Un tableau JSON des identifiants actuellement configurés pour chaque famille — ex. `[1,2,4]` — republié à chaque (re)connexion, pratique pour construire un tableau de bord qui découvre lui-même ce qui existe |
 
-### Équipements (`[racine]/shades/[shadeId]/…`)
+### Équipements (`[racine]/shades/[shadeId]/…`) { #published-shades }
 
 | Sujet | Contenu |
 |---|---|
@@ -100,7 +100,7 @@ connecte après coup lit immédiatement le dernier état, sans attendre un proch
     sans délai. `direction`, `tiltDirection` et les drapeaux capteurs, eux, ne sont **jamais**
     retardés : ils ne changent qu'aux transitions, pas en flux continu.
 
-### Groupes (`[racine]/groups/[groupId]/…`)
+### Groupes (`[racine]/groups/[groupId]/…`) { #published-groups }
 
 | Sujet | Contenu |
 |---|---|
@@ -116,13 +116,13 @@ connecte après coup lit immédiatement le dernier état, sans attendre un proch
     fait qu'envoyer une commande que ses membres reçoivent tous, voir
     [Groupes](../../home/groups/index.md).
 
-### Pièces (`[racine]/rooms/[roomId]/…`)
+### Pièces (`[racine]/rooms/[roomId]/…`) { #published-rooms }
 
 | Sujet | Contenu |
 |---|---|
 | `roomId`, `name`, `sortOrder` | Identité et ordre d'affichage |
 
-### Plannings (`[racine]/schedules/[scheduleId]/…`)
+### Plannings (`[racine]/schedules/[scheduleId]/…`) { #published-schedules }
 
 | Sujet | Contenu |
 |---|---|
@@ -149,13 +149,13 @@ connecte après coup lit immédiatement le dernier état, sans attendre un proch
 Ces sujets sont publiés avec l'indicateur « retain » et retirés quand la scène est supprimée. Les
 consignes de chaque équipement ne sont pas publiées.
 
-### Télécommandes écoutées (`[racine]/listeners/[adresse]/event`)
+### Télécommandes écoutées (`[racine]/listeners/[adresse]/event`) { #published-listeners }
 
 Chaque appui sur une [télécommande écoutée](../triggers.md) publie un message JSON, par
 exemple `{"event_type":"up","rssi":-62}`. Il n'est **pas** retenu : un client qui se connecte
 plus tard ne voit pas les appuis passés.
 
-## Sujets d'abonnement (pilotage)
+## Sujets d'abonnement (pilotage) { #commands }
 
 L'appareil s'abonne à ces sujets pour recevoir des commandes. Le **payload doit être un
 nombre entier** — tout ce qui n'en est pas un (texte, vide, décimal) est silencieusement
@@ -169,7 +169,7 @@ ignoré plutôt que mal interprété.
     chaque redémarrage ou coupure réseau. Ces sujets sont faits pour être publiés une fois, au
     moment de la commande, jamais conservés.
 
-### Équipements (`[racine]/shades/[shadeId]/…/set`)
+### Équipements (`[racine]/shades/[shadeId]/…/set`) { #set-shades }
 
 | Sujet | Valeur | Effet |
 |---|---|---|
@@ -181,7 +181,7 @@ ignoré plutôt que mal interprété.
 | `sunFlag/set` | `0`, `1` | Active/désactive le suivi du capteur solaire |
 | `sunny/set`, `windy/set` | `0`, `1` | Simule l'état d'un capteur soleil/vent — voir [EQUIPEMENTS](../../home/devices/index.md) |
 
-### Groupes (`[racine]/groups/[groupId]/…/set`)
+### Groupes (`[racine]/groups/[groupId]/…/set`) { #set-groups }
 
 | Sujet | Valeur | Effet |
 |---|---|---|
@@ -189,19 +189,19 @@ ignoré plutôt que mal interprété.
 | `target/set` | `0`-`100` | Déplace tous les membres vers X % |
 | `sunFlag/set`, `sunny/set`, `windy/set` | `0`/`1` | Mêmes effets qu'un équipement, appliqués au groupe entier |
 
-### Plannings (`[racine]/schedules/[scheduleId]/enabled/set`)
+### Plannings (`[racine]/schedules/[scheduleId]/enabled/set`) { #set-schedules }
 
 | Sujet | Valeur | Effet |
 |---|---|---|
 | `enabled/set` | `0`, `1` | Désactive/active le planning à distance, sans passer par l'interface |
 
-### Scènes (`[racine]/scenes/[sceneId]/apply/set`)
+### Scènes (`[racine]/scenes/[sceneId]/apply/set`) { #set-scenes }
 
 | Sujet | Valeur | Effet |
 |---|---|---|
 | `apply/set` | `1` | Lance la scène, comme son bouton `Appliquer` (voir [Scènes](../../home/scenes/index.md#principle)). `0` et les scènes inexistantes sont ignorés |
 
-### Maison et pièces (`[racine]/home/[roomId]/direction/set`)
+### Maison et pièces (`[racine]/home/[roomId]/direction/set`) { #set-home }
 
 | Sujet | Valeur | Effet |
 |---|---|---|
@@ -212,7 +212,7 @@ Ouvrir et fermer ne visent que les volets roulants, stores enrouleurs, stores v�
 rideaux : jamais une porte de garage, un portail, un store banne ni un contact sec. `0` arrête
 tous les équipements visés.
 
-## Exemples de commandes
+## Exemples de commandes { #examples }
 
 En reprenant l'exemple ci-dessus (sujet racine `espsomfy-CF8CF4`, équipement n°1 *Baie vitrée*,
 groupe n°1 *Rez-de-chaussée*), voici ce que ça donne avec `mosquitto_pub` (adaptez `-h` à
@@ -254,7 +254,7 @@ MQTT Explorer) :
 mosquitto_sub -h 192.168.1.24 -t 'espsomfy-CF8CF4/#' -v
 ```
 
-## Auto-découverte MQTT { #auto-découverte-mqtt }
+## Auto-découverte MQTT { #auto-discovery }
 
 Si **Publier découverte** est activée, l'appareil publie automatiquement des fiches de
 configuration reconnues par les plateformes domotiques compatibles (dont Home Assistant,

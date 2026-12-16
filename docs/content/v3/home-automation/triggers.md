@@ -160,7 +160,7 @@ tuile de la télécommande. Pour le détail de ce que publie l'appareil par aill
 
 Quand **Publier la découverte** est à `Oui`, chaque télécommande écoutée devient en plus une entité
 **`event`** (classe *button*), créée par l'auto-découverte MQTT (voir
-[Auto-découverte MQTT](mqtt/topics.md#auto-découverte-mqtt)). Elle est rattachée à
+[Auto-découverte MQTT](mqtt/topics.md#auto-discovery)). Elle est rattachée à
 l'appareil ESPSomfy-RTS et porte le nom donné dans l'interface, ou *« Telecommande
 &lt;adresse&gt; »* à défaut. Chaque appui lui apporte un événement avec les mêmes `event_type`
 et `rssi` que ci-dessus.

@@ -1,5 +1,5 @@
 ---
-fr_source: 953088f38900
+fr_source: e0bb94c5a3a6
 ---
 
 # MQTT
@@ -54,15 +54,15 @@ the broker.
 | **Host** | required when the client is set to `Yes`; 64 characters at most |
 | **Port** | from `1` to `65535` |
 | **Credentials** | 32 characters each; empty for an open broker. The controller never sends back a saved password: the masked field means "unchanged" |
-| <span id="topics"></span>**Root topic** | by default `espsomfy-` followed by the controller's identifier (`espsomfy-CF8CF4`). It cannot be empty, contain `+` or `#`, or start with `/` or `$`: a refused value is put back to the old one, selected to be corrected, even with the client set to `No`. Two controllers on the same broker must have two different ones. See [The root topic](topics.md#le-sujet-racine) |
+| <span id="topics"></span>**Root topic** | by default `espsomfy-` followed by the controller's identifier (`espsomfy-CF8CF4`). It cannot be empty, contain `+` or `#`, or start with `/` or `$`: a refused value is put back to the old one, selected to be corrected, even with the client set to `No`. Two controllers on the same broker must have two different ones. See [The root topic](topics.md#root-topic) |
 | **Client ID** | empty, it is built from the controller's MAC address (`client-…`). Only fill it in if your broker bases its rights on it; two clients must never carry the same one |
-| <span id="decouverte"></span>**Discovery topic** | only editable with **Publish discovery** set to `Yes`. The detail of the published records is in [MQTT auto-discovery](topics.md#auto-découverte-mqtt) |
+| <span id="decouverte"></span>**Discovery topic** | only editable with **Publish discovery** set to `Yes`. The detail of the published records is in [MQTT auto-discovery](topics.md#auto-discovery) |
 
 !!! warning "The link is not encrypted"
 
     ESPSomfy-RTS only speaks **unencrypted** MQTT: user name and password travel in clear text.
     Use a broker on your local network, never exposed to the Internet, and a dedicated account.
-    See [why](topics.md#activer-la-connexion).
+    See [why](topics.md#enable-connection).
 
 ## Saving { #save }
 

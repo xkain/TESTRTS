@@ -49,15 +49,15 @@ courtier.
 | **Hôte** | obligatoire quand le client est à `Oui` ; 64 caractères au plus |
 | **Port** | de `1` à `65535` |
 | **Identifiants** | 32 caractères chacun ; vides pour un courtier ouvert. L'appareil ne renvoie jamais un mot de passe enregistré : le champ masqué veut dire « inchangé » |
-| <span id="topics"></span>**Topic racine** | par défaut `espsomfy-` suivi de l'identifiant de l'appareil (`espsomfy-CF8CF4`). Il ne peut pas être vide, contenir `+` ou `#`, ni commencer par `/` ou `$` : une valeur refusée est remise à l'ancienne, sélectionnée pour être corrigée, même client à `Non`. Deux appareils sur le même courtier doivent en avoir deux différents. Voir [Le sujet racine](topics.md#le-sujet-racine) |
+| <span id="topics"></span>**Topic racine** | par défaut `espsomfy-` suivi de l'identifiant de l'appareil (`espsomfy-CF8CF4`). Il ne peut pas être vide, contenir `+` ou `#`, ni commencer par `/` ou `$` : une valeur refusée est remise à l'ancienne, sélectionnée pour être corrigée, même client à `Non`. Deux appareils sur le même courtier doivent en avoir deux différents. Voir [Le sujet racine](topics.md#root-topic) |
 | **Identifiant client** | vide, il est fabriqué à partir de l'adresse MAC de l'appareil (`client-…`). Ne le remplissez que si votre courtier fonde ses droits dessus ; deux clients ne doivent jamais porter le même |
-| <span id="decouverte"></span>**Topic de découverte** | modifiable seulement avec **Publier la découverte** à `Oui`. Le détail des fiches publiées est dans [Auto-découverte MQTT](topics.md#auto-découverte-mqtt) |
+| <span id="decouverte"></span>**Topic de découverte** | modifiable seulement avec **Publier la découverte** à `Oui`. Le détail des fiches publiées est dans [Auto-découverte MQTT](topics.md#auto-discovery) |
 
 !!! warning "La liaison n'est pas chiffrée"
 
     ESPSomfy-RTS ne parle que le MQTT **non chiffré** : identifiant et mot de passe circulent en
     clair. Utilisez un courtier de votre réseau local, jamais exposé sur Internet, et un compte
-    dédié. Voir [pourquoi](topics.md#activer-la-connexion).
+    dédié. Voir [pourquoi](topics.md#enable-connection).
 
 ## Enregistrer { #save }
 

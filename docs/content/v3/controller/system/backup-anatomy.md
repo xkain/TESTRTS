@@ -347,7 +347,7 @@ Longueur totale : **76 octets**.
 | Longueur de l'enregistrement Réglages | 5 | 0 si absent | 14+ |
 | Longueur de l'enregistrement Réseau | 5 | 0 si absent | 14+ |
 | Longueur de l'enregistrement Radio | 5 | 0 si absent — 79 dans les dernières sauvegardes version 27, 68 dans les plus anciennes | 14+ |
-| Identifiant serveur | 9 | 6 caractères hexadécimaux dérivés de l'adresse MAC de la puce, complétés d'espaces. Sert aussi de racine de topic MQTT par défaut (`espsomfy-<id>`) et d'identifiant d'appareil dans la découverte Home Assistant — voir [MQTT](../../home-automation/mqtt/topics.md#auto-découverte-mqtt) | 14+ |
+| Identifiant serveur | 9 | 6 caractères hexadécimaux dérivés de l'adresse MAC de la puce, complétés d'espaces. Sert aussi de racine de topic MQTT par défaut (`espsomfy-<id>`) et d'identifiant d'appareil dans la découverte Home Assistant — voir [MQTT](../../home-automation/mqtt/topics.md#auto-discovery) | 14+ |
 
 !!! note "Note"
 
