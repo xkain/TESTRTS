@@ -1,11 +1,11 @@
 # Restaurer le système
 
-Réinstalle tout ou partie d'une configuration à partir d'un fichier `.backup` généré par
-**Sauvegarder**. Depuis **Firmware**, le bouton **Restaurer le système** ouvre cette fenêtre
-— voir [Firmware](index.md).
+Réinstalle tout ou partie d'un fichier `.backup` : celui de cet appareil, ou celui d'un ancien
+appareil que celui-ci remplace. La fenêtre s'ouvre depuis l'onglet **Sauvegarde** de la page
+[Système](index.md#backup), bouton `Restaurer une sauvegarde`, ou depuis le lien
+`Restaurer une sauvegarde` de l'assistant de première mise en service.
 
 ![Fenêtre Restauration](v3/img/systeme-fen-restauration){ .on-glb }
-
 
 !!! note "Note"
 
@@ -14,66 +14,89 @@ Réinstalle tout ou partie d'une configuration à partir d'un fichier `.backup` 
     interface. L'interface fait partie du firmware : réinstallez-le depuis le
     [firmware de secours](firmware-de-secours.md#installer).
 
-## Ce qu'on peut restaurer
+## Le fichier est lu avant l'envoi
 
-Une ligne `Oui` / `Non` par partie du fichier choisit précisément quoi réinstaller — seules les
-trois premières sont à `Oui` par défaut :
+Choisir un fichier n'envoie rien : votre navigateur le lit d'abord, et la fenêtre montre ce
+qu'il contient. Pour une sauvegarde v3, une carte résume le fichier (nom, taille, date) avec
+trois pastilles :
 
-| Ligne | Contenu restauré |
+| Pastille | Ce qu'elle dit |
 |---|---|
-| Équipements, groupes et pièces | Tous vos équipements déclarés et leur organisation en groupes et pièces |
-| Plannings | Vos programmations horaires |
-| Scènes | Vos [scènes](../../habitation/scenes/index.md) |
-| Répéteurs | La liste des répéteurs radio enregistrés |
-| Télécommandes écoutées | Les télécommandes et capteurs que l'appareil écoute, avec leur nom |
-| Paramètres système | Nom d'hôte, NTP, préférences d'affichage, témoin LED, sécurité… |
-| Paramètres réseau | Configuration Wi-Fi/Ethernet |
-| Paramètres MQTT | Connexion au courtier MQTT |
-| Paramètres radio | Configuration du module radio (broches, fréquence…) |
+| `Cet appareil` ou `Un autre appareil` | si la sauvegarde a été faite sur cet appareil ou sur un autre |
+| version | la version du firmware qui l'a faite, par exemple `v3.0.0` |
+| puce · carte | la puce et le modèle de carte d'origine ; en orange s'ils diffèrent de cet appareil |
 
-Au moins une case doit être cochée pour que le bouton **Téléverser** accepte la demande.
+Une sauvegarde à l'**ancien format** (v2) n'est pas lue par le navigateur : la pastille
+`Ancien format` la signale, et les lignes n'affichent ni comptes ni résumé. C'est l'appareil qui
+la lit à l'envoi.
 
-!!! warning "Avertissement"
+## Ce qu'il faut restaurer
 
-    Les **mots de passe** (Wi-Fi, MQTT) ne sont **jamais inclus** dans une sauvegarde : après
-    restauration des paramètres réseau ou MQTT concernés, il faudra les ressaisir
-    manuellement. Restaurer sur un **nouveau matériel** ignore également les réglages
-    Ethernet d'origine (broches EMAC propres à la carte précédente).
+Une ligne `Oui` / `Non` par partie du fichier. Le compteur en haut à droite (`1 sur 7`) et le
+bouton `Restaurer (1)` disent combien de parties seront réinstallées.
 
-!!! warning "Avertissement"
+| Ligne | Ce qu'elle restaure | Ce que la ligne affiche |
+|---|---|---|
+| **Équipements, groupes et pièces** | vos équipements, leurs groupes et leurs pièces | les nombres du fichier et ceux de l'appareil |
+| **Plannings** | vos programmations horaires | suit la ligne du dessus |
+| **Scènes** | vos [scènes](../../habitation/scenes/index.md) | suit la ligne du dessus |
+| **Répéteurs** | la liste des répéteurs radio | les nombres du fichier et de l'appareil |
+| **Télécommandes écoutées** | les télécommandes et capteurs écoutés, avec leur nom | idem |
+| **Paramètres système** | nom d'hôte, NTP, apparence, tableau de bord, témoin LED, position géographique, redémarrage préventif | le nom d'hôte du fichier |
+| **Paramètres réseau** | Wi-Fi ou Ethernet, DHCP ou adresse fixe | le type de connexion et l'adresse |
+| **Paramètres MQTT** | l'adresse du courtier et les topics | le courtier, ou `Désactivé` |
+| **Paramètres radio** | le module radio : broches, fréquences, puissance | la fréquence |
 
-    **Plannings** et **Scènes** suivent **Équipements, groupes et pièces** : un planning ou une
-    scène vise ses équipements par numéro, il ne peut être restauré sans eux. Restaurer les
-    équipements efface d'abord tous les plannings et toutes les scènes actuellement sur
-    l'appareil, puis ne recharge que ceux du fichier. Une sauvegarde faite avant que vos plannings
-    ou vos scènes n'existent (ou un fichier tronqué) les supprime donc, même si vous ne cherchiez
-    qu'à récupérer vos équipements : la fenêtre le signale par *Absents du fichier : Oui vide la
-    liste actuelle (n).* Un fichier à l'ancien format v2 n'a jamais de scènes : *Ancien format,
-    sans scènes : Oui efface les scènes actuelles (n).* Il en va de même des répéteurs et des
-    télécommandes écoutées quand leur ligne est à `Oui`. Voir
-    [Anatomie du fichier de sauvegarde](anatomie-sauvegarde.md#règles-de-lecture) pour le détail
-    technique.
+Par défaut, seule la première ligne est à `Oui`. Depuis l'assistant de mise en service, toutes
+le sont sauf **Paramètres réseau** : l'assistant règle le réseau juste après.
+
+!!! warning "Plannings et scènes suivent les équipements"
+
+    Un planning ou une scène vise ses équipements par numéro : ils ne peuvent être restaurés sans
+    eux, ni leur survivre. Leur interrupteur est grisé et reprend celui de **Équipements, groupes
+    et pièces**. Restaurer les équipements remplace donc aussi **tous** les plannings et toutes
+    les scènes de l'appareil par ceux du fichier, même si vous ne cherchiez qu'à récupérer vos
+    équipements. La fenêtre nomme les plannings qui disparaîtront (*Absents du fichier, donc
+    supprimés : Réveil semaine*), et une sauvegarde v2, qui n'a jamais de scènes, le signale :
+    *Ancien format, sans scènes : Oui efface les scènes actuelles (3).*
+
+Une ligne en orange signale ce qui sera perdu ou à revoir :
+
+- **Absents du fichier : Oui vide la liste actuelle (n).** : le fichier n'a aucun répéteur,
+  aucune télécommande écoutée ou aucune scène, alors que l'appareil en a. Un fichier sans aucun
+  équipement, groupe ni pièce met en plus la première ligne à `Non` d'office.
+- **Même ID** : deux équipements ou télécommandes porteraient la même adresse radio après la
+  restauration. Un équipement en double reçoit un nouvel ID et sera à réappairer ; une
+  télécommande en double est ignorée.
+- **Sauvegarde d'une autre carte** ou **d'une autre puce** (ligne radio) : avec une autre carte,
+  vérifiez les broches dans [Radio](../radio/index.md) après coup ; avec une autre puce, le
+  câblage radio de cet appareil est gardé, seuls les réglages (fréquences, puissance…) sont
+  repris.
+- **Fichier d'avant la v2.5.0** : les broches radio ne seront pas reprises correctement.
+
+!!! note "Les codes tournants ne reculent jamais"
+
+    Pour une adresse radio que l'appareil connaît déjà, il garde le plus élevé des deux codes
+    tournants : une vieille sauvegarde ne fait pas repartir un équipement en arrière, ce qui
+    l'empêcherait d'obéir. Voir les
+    [règles de lecture](anatomie-sauvegarde.md#règles-de-lecture) du fichier.
+
+!!! warning "Jamais dans une sauvegarde"
+
+    Le nom et le mot de passe du Wi-Fi, l'identifiant et le mot de passe MQTT, le code PIN ou le
+    mot de passe de l'interface, et les packs de langue ne sont jamais sauvegardés : ce sont
+    toujours ceux de cet appareil qui restent. Le câblage Ethernet d'une autre carte est aussi
+    ignoré : il ne vaut que pour elle.
 
 ## Fichier accepté
 
-Un fichier `.backup` de moins de 64 Ko, au-delà, il est automatiquement refusé comme
-invraisemblable pour un fichier de ce type. Les deux formats sont acceptés : le format
-**NDJSON** des sauvegardes v3, et l'**ancien format** des sauvegardes v2.x.x, reconnu
-automatiquement — voir [Anatomie du fichier de sauvegarde](anatomie-sauvegarde.md).
-
-Si le fichier provient d'une version **antérieure à la v2.5.0**, une fenêtre d'avertissement
-propose de continuer ou d'annuler : les réglages de broches radio qu'il contient ne seront alors
-pas restaurés correctement, à vérifier manuellement dans [Configurer la Radio](../radio/index.md)
-après coup.
+Un fichier `.backup` de 64 Ko au plus : au-delà, il est refusé comme invraisemblable pour une
+sauvegarde. Les sauvegardes v3 (NDJSON) et les anciennes sauvegardes v2, à partir de la v2.4.6,
+sont acceptées. Voir [Anatomie du fichier de sauvegarde](anatomie-sauvegarde.md).
 
 ## Déroulement
 
-Après confirmation, le fichier est envoyé et traité par l'appareil. L'appareil redémarre
-systématiquement après la fin du transfert, quelles que soient les cases cochées :
-l'interface se referme et se reconnecte d'elle-même à son retour.
-
-!!! warning "Avertissement"
-
-    Comme pour une mise à jour, le transfert ne peut plus être interrompu une fois lancé —
-    gardez l'appareil sous tension jusqu'à la fin.
-
+`Restaurer` demande une confirmation, puis envoie le fichier. Une fois lancée, la restauration
+ne peut plus être interrompue : la fenêtre ne se ferme plus, gardez l'appareil sous tension.
+L'appareil applique les parties choisies, puis **redémarre**, quelles que soient les lignes à
+`Oui`. L'interface se reconnecte d'elle-même à son retour.
