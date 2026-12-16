@@ -1,5 +1,5 @@
 ---
-fr_source: b16e02386af9
+fr_source: c853987d3d06
 ---
 
 # Editing a device
@@ -311,7 +311,7 @@ that target this device. The `Add a schedule` tile comes first, with the number 
 available on the controller (*18 trigger(s) remaining*); it is grayed out when none is left.
 
 A click opens the schedule window, with this device as a fixed target. The page stays open
-behind, with its pending changes (see [Schedules](../schedules/index.md#ailleurs)).
+behind, with its pending changes (see [Schedules](../schedules/index.md#elsewhere)).
 
 !!! note "A blank page"
 

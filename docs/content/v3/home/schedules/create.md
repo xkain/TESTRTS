@@ -1,8 +1,8 @@
 # Créer une programmation
 
 Une programmation se crée dans une fenêtre, depuis la tuile `Ajouter une programmation` de la
-[liste des plannings](index.md#liste) ou de l'onglet **Plannings** d'une fiche (voir
-[Ailleurs dans l'interface](index.md#ailleurs)). Chaque horaire s'y règle dans une seconde
+[liste des plannings](index.md#list) ou de l'onglet **Plannings** d'une fiche (voir
+[Ailleurs dans l'interface](index.md#elsewhere)). Chaque horaire s'y règle dans une seconde
 fenêtre, par-dessus la première.
 
 ## Pas à pas { #pas-a-pas }
@@ -123,7 +123,7 @@ Pour une référence solaire, la fenêtre affiche l'heure du jour (*Lever du sol
 Sans position géographique, ces lignes sont remplacées par l'avertissement *Position
 géographique non configurée. Réglez-la dans Préférences › Langue & région pour utiliser le
 lever/coucher du soleil.* L'horaire peut tout de même être enregistré, mais il ne se déclenchera
-pas (voir [Sur l'appareil](index.md#appareil)). Aux latitudes où le soleil ne se lève ou ne se couche pas
+pas (voir [Sur l'appareil](index.md#controller)). Aux latitudes où le soleil ne se lève ou ne se couche pas
 ce jour-là, la fenêtre l'indique : *Le soleil ne se lève ni ne se couche aujourd'hui à cette
 latitude (nuit ou jour polaire).*
 
@@ -181,7 +181,7 @@ version enregistrée au moment du déclenchement.
 
 | Réglage | Contenu |
 |---|---|
-| **Répéter commandes** | `Aucune répétition`, ou de `1 fois` à `10 fois` : renvois de fiabilité après le déclenchement (voir [Sur l'appareil](index.md#appareil)) |
+| **Répéter commandes** | `Aucune répétition`, ou de `1 fois` à `10 fois` : renvois de fiabilité après le déclenchement (voir [Sur l'appareil](index.md#controller)) |
 | **Horaire** | `Oui` / `Non` — *Désactivé, l'horaire reste dans la programmation mais ne se déclenche plus.* |
 
 `Confirmer` reporte l'horaire dans la fenêtre de programmation (rien n'est encore envoyé à

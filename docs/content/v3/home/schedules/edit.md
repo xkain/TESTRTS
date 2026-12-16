@@ -1,7 +1,7 @@
 # Modifier une programmation
 
-Un clic sur la tuile d'une programmation, dans la [liste des plannings](index.md#liste) ou dans
-l'onglet **Plannings** d'une fiche (voir [Ailleurs dans l'interface](index.md#ailleurs)), l'ouvre
+Un clic sur la tuile d'une programmation, dans la [liste des plannings](index.md#list) ou dans
+l'onglet **Plannings** d'une fiche (voir [Ailleurs dans l'interface](index.md#elsewhere)), l'ouvre
 dans la même fenêtre que la création : titre **Modifier la programmation** (*Ajustez les
 paramètres de cette programmation.*), bouton `Enregistrer` au lieu de `Créer`.
 
@@ -25,7 +25,7 @@ d'en changer.
 
 Pour suspendre ou supprimer toute la programmation, sans ouvrir la fenêtre, le menu ⋮ de sa tuile
 propose `Pause`, `Reprendre` et `Supprimer` (voir [La tuile d'une
-programmation](index.md#tuile)).
+programmation](index.md#tile)).
 
 ## Enregistrer { #enregistrer }
 

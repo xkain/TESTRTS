@@ -199,7 +199,7 @@ il n'en reste aucun.
 
 Un clic ouvre la fenêtre de programmation, avec ce groupe comme cible imposée. La fiche reste
 ouverte derrière, avec ses modifications en cours (voir
-[Plannings](../schedules/index.md#ailleurs)).
+[Plannings](../schedules/index.md#elsewhere)).
 
 !!! note "Une fiche vierge"
 

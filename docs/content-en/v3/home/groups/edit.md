@@ -1,5 +1,5 @@
 ---
-fr_source: d029e85652bb
+fr_source: 18d39fc531e2
 ---
 
 # Editing a group
@@ -197,7 +197,7 @@ available on the controller (*18 trigger(s) remaining*); it is grayed out when n
 ![Group page, Schedules tab](v3/img/groupes-fiche-schedules){ .on-glb }
 
 A click opens the schedule window, with this group as a fixed target. The page stays open behind,
-with its pending changes (see [Schedules](../schedules/index.md#ailleurs)).
+with its pending changes (see [Schedules](../schedules/index.md#elsewhere)).
 
 !!! note "A blank page"
 

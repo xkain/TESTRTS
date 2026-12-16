@@ -316,7 +316,7 @@ d'horaires encore disponibles sur l'appareil (*18 horaire(s) restant(s)*) ; elle
 il n'en reste aucun.
 
 Un clic ouvre la fenêtre de programmation, avec cet équipement comme cible imposée. La fiche reste
-ouverte derrière, avec ses modifications en cours (voir [Plannings](../schedules/index.md#ailleurs)).
+ouverte derrière, avec ses modifications en cours (voir [Plannings](../schedules/index.md#elsewhere)).
 
 !!! note "Une fiche vierge"
 

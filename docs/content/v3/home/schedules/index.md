@@ -15,7 +15,7 @@ page : [Créer une programmation](create.md), [Modifier une programmation](edit.
 
 ![Page Plannings](v3/img/plannings-page){ .on-glb }
 
-## Programmation et horaire
+## Programmation et horaire { #schedule-trigger }
 
 Deux mots reviennent sur toute la page :
 
@@ -36,7 +36,7 @@ les jours d'une programmation sont donc recopiés sur chacun de ses horaires à 
 
 **30 horaires** au plus, toutes cibles confondues.
 
-## Le bandeau
+## Le bandeau { #banner }
 
 Le bandeau est à gauche sur ordinateur, en haut de la page sur tablette et téléphone (sous
 1000 px).
@@ -71,7 +71,7 @@ Une pastille sur le ⋮ signale qu'un réglage masque une partie de la liste : s
 (téléphone) quand une recherche ou un filtre est actif, sur le ⋮ `Filtrer` (ordinateur, tablette)
 quand un filtre autre que **Tous** est choisi.
 
-## Rechercher, trier, filtrer { #outils }
+## Rechercher, trier, filtrer { #tools }
 
 | Outil | Effet |
 |---|---|
@@ -93,15 +93,15 @@ mêle les deux figure sous les deux filtres. Un second clic sur le filtre actif 
 Si la recherche et le filtre ne laissent rien, la liste affiche **Rien ne correspond** — *Videz la
 recherche ou choisissez un autre filtre.* — et un bouton `Tout afficher` qui efface les deux.
 
-## La liste { #liste }
+## La liste { #list }
 
-### Liste vide
+### Liste vide { #empty }
 
 Sans aucune programmation, la page affiche **Aucune programmation pour l'instant** — *Une
 programmation envoie une commande à heure fixe ou au lever et au coucher du soleil, les jours que vous choisissez.* —
 et la seule tuile d'ajout.
 
-### La tuile d'ajout
+### La tuile d'ajout { #add-tile }
 
 Toujours en tête de liste : `Ajouter une programmation`, avec *Une heure ou le soleil, une action,
 des jours* (ce sous-titre est masqué sur téléphone). Elle ouvre la
@@ -112,7 +112,7 @@ des jours* (ce sous-titre est masqué sur téléphone). Elle ouvre la
 | Les 30 horaires sont déjà utilisés | la tuile est grisée |
 | Aucun équipement, groupe ni scène n'existe | la fenêtre ne s'ouvre pas : **Aucune cible disponible** — *Une programmation doit piloter un équipement ou un groupe. Créez-en un avant de programmer un horaire.* |
 
-### La tuile d'une programmation { #tuile }
+### La tuile d'une programmation { #tile }
 
 Un clic sur la tuile ouvre la programmation pour la [modifier](edit.md).
 
@@ -144,7 +144,7 @@ Une programmation entièrement désactivée apparaît estompée.
 | `Reprendre` | réactive tous ses horaires, de la même façon |
 | `Supprimer` | demande **Supprimer cette programmation ?** (*07:30 · 21:15 – Séjour, avec tous ses horaires.*), puis supprime tous les horaires de la programmation avec `Supprimer la programmation`. Irréversible |
 
-## Ailleurs dans l'interface { #ailleurs }
+## Ailleurs dans l'interface { #elsewhere }
 
 Les programmations d'une cible se retrouvent à deux autres endroits, d'où la même fenêtre s'ouvre.
 La cible y est alors **imposée** : la fenêtre de programmation l'affiche sans permettre d'en changer.
@@ -156,7 +156,7 @@ La cible y est alors **imposée** : la fenêtre de programmation l'affiche sans 
 
 Supprimer un équipement, un groupe ou une scène supprime aussi les horaires qui le visent.
 
-## Sur l'appareil { #appareil }
+## Sur l'appareil { #controller }
 
 C'est l'appareil qui exécute les horaires : ni le navigateur ni un système domotique n'ont besoin
 d'être ouverts.
@@ -191,7 +191,7 @@ Les plannings sont aussi publiés en MQTT, où chacun peut être activé ou dés
 et les gère (voir [Plannings dans Home Assistant](../../../home-assistant/schedules.md)). Ces deux
 chemins voient des **horaires**, chacun avec son numéro, et non des programmations.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Créer une programmation](create.md)
 * [Modifier une programmation](edit.md)
