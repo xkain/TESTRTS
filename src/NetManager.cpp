@@ -166,6 +166,13 @@ conn_types_t NetManager::preferredConnType() {
   }
 }
 void NetManager::loop() {
+  if(this->apClosePending) {
+    this->apClosePending = false;
+    WiFi.softAPdisconnect(true);
+    WiFi.mode(this->connType == conn_types_t::ethernet ? WIFI_OFF : WIFI_STA);
+    this->softAPOpened = false;
+    this->apOpenedAt = 0;
+  }
   // Listeners open late: clients reconnecting while the network comes up would split the heap, their
   // temporary allocations pushing up the permanent objects allocated at the same time.
   if(!this->listenersOpen && ((this->connected() && (uint32_t)(millis() - this->connectedAt) >= LISTEN_DELAY_MS)
@@ -343,8 +350,7 @@ void NetManager::setConnected(conn_types_t connType) {
   if(this->connType == conn_types_t::wifi) {
     // Close the AP as soon as Wi-Fi is up, whatever the number of AP clients.
     if(this->softAPOpened) {
-      WiFi.softAPdisconnect(true);
-      WiFi.mode(WIFI_STA);
+      this->apClosePending = true;
     }
     this->_connecting = false;
     strlcpy(this->ssid, WiFi.SSID().c_str(), sizeof(this->ssid));
@@ -354,10 +360,7 @@ void NetManager::setConnected(conn_types_t connType) {
     this->connectAttempts++;
   }
   else if(this->connType == conn_types_t::ethernet) {
-    if(this->softAPOpened) {
-      WiFi.softAPdisconnect(true);
-      WiFi.mode(WIFI_OFF);
-    }
+    if(this->softAPOpened) this->apClosePending = true;
     this->connectAttempts++;
     this->_connecting = false;
     this->wifiFallback = false;
@@ -639,6 +642,7 @@ bool NetManager::getStrongestAP(const char *ssid, uint8_t *bssid, int32_t *chann
   // CALLING task in the watchdog (fatal from async_tcp, which legitimately blocks on the network).
   int16_t n = WiFi.scanComplete();
   for(int16_t i = 0; i < n; i++) {
+    if(this->softAPOpened && WiFi.channel(i) > 14) continue;
     if(WiFi.SSID(i).compareTo(ssid) == 0) {
       if(WiFi.RSSI(i) > strength) { 
         strength = WiFi.RSSI(i); 
@@ -664,6 +668,9 @@ bool NetManager::openSoftAP() {
   size_t apPassLen = strlen(settings.WIFI.apPassword);
   const char *apPass = (apPassLen == 0 || (apPassLen >= 8 && apPassLen < 64)) ? settings.WIFI.apPassword : "";
   WiFi.softAP(strlen(settings.hostname) > 0 ? settings.hostname : "ESPSomfy RTS", apPass);
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  WiFi.setBandMode(WIFI_BAND_MODE_2G_ONLY);
+#endif
   delay(200);
   return true;
 }

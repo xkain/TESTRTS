@@ -53,6 +53,7 @@ public:
   bool openingSoftAP = false;
   // Atomic: read by web handlers on async_tcp while written here on the main task (net.loop()).
   std::atomic<bool> softAPOpened{false};
+  std::atomic<bool> apClosePending{false};
   std::atomic<bool> needsBroadcast{true};
 
   uint32_t lastWifiScan = 0;
