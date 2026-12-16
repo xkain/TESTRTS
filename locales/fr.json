@@ -1355,7 +1355,7 @@
     "MARKETP_PURPOSE_TITLE": "À quoi sert cette intégration ?",
     "HA_BENEFITS_TITLE": "Ce qu'elle apporte",
     "HA_BENEFIT_1": "Tous vos équipements, sans rien saisir",
-    "HA_BENEFIT_1_DESC": "Volets, stores, portails… remontent tout seuls en entités cover standard, avec leur position et leur inclinaison.",
+    "HA_BENEFIT_1_DESC": "Vos équipements remontent tout seuls en entités standard, avec leur position et leur inclinaison.",
     "HA_BENEFIT_2": "Une position toujours juste",
     "HA_BENEFIT_2_DESC": "Suivie en temps réel, même quand l'équipement est piloté par une télécommande physique.",
     "HA_BENEFIT_3": "À la voix et partout",
@@ -1456,7 +1456,7 @@
     "SECURITY_CONFIRM_PASSWORD": "Confirmer le mot de passe",
     "SECURITY_PASSWORD_STORED": "Un mot de passe est déjà enregistré sur l'appareil.",
     "SECURITY_SECURE_CONFIG_ONLY": "Configuration sécurisée uniquement",
-    "SECURITY_SECURE_CONFIG_DESC": "Autorise l'accès libre au dashboard (contrôle des équipements/groupes), mais exige une authentification pour modifier les paramètres.",
+    "SECURITY_SECURE_CONFIG_DESC": "Les équipements et les groupes se commandent librement depuis le Tableau de bord ; une authentification est demandée pour modifier les réglages.",
     "SECURITY_ACCESS_NOTE": "Le même code PIN ou mot de passe sera demandé à Home Assistant et à tout autre logiciel qui pilote l'appareil, ainsi que par le firmware de secours.",
     "SECURITY_AP_LINK": "son mot de passe se règle dans Réseau › Accès",
 
