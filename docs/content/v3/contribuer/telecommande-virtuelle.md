@@ -25,7 +25,8 @@ remotes/
 
 Prenez une coque existante pour modèle : `situo-1-rts` (quatre touches), `telis-1-rts` (avec
 l'interrupteur soleil), `telis-4-modulis` (molette), `situo-1-variation-rts` (molette annulaire),
-`keygo-rts` (une seule touche, pour les portes et portails).
+`keygo-rts` (une seule touche, pour les portes et portails), `smoove-origin-rts` et
+`centralis-uno-rts` (murales, avec `shadow`).
 
 ## `remote.json` { #remote-json }
 
@@ -53,12 +54,12 @@ l'interrupteur soleil), `telis-4-modulis` (molette), `situo-1-variation-rts` (mo
 |---|---|---|
 | `contract` | oui | `1`, la version du format |
 | `id` | oui | identique au nom du dossier : minuscules, chiffres et `-`, 32 caractères au plus |
-| `name` | oui | le nom affiché : *Ressemble à : Telis 1 RTS* |
+| `name` | non, mais attendu | le nom affiché : *Ressemble à : Telis 1 RTS*. Absent, l'interface affiche l'`id` |
 | `author`, `version` | non | repris dans le catalogue |
 | `height` | non | hauteur du dessin ; la taille réelle vient du `viewBox` du SVG |
 | `fits` | non | à quels équipements la coque convient, voir ci-dessous |
 | `shadow` | non | `"wall"` pour une télécommande murale : ombre plus courte |
-| `keys` | oui | les touches, voir ci-dessous |
+| `keys` | non, mais attendu | les touches, voir ci-dessous. Sans elles, la coque n'est qu'un dessin |
 
 ### `fits` : à quoi la coque convient { #fits }
 
@@ -74,12 +75,12 @@ Le choix de la coque ne propose que celles qui conviennent à l'équipement ou a
 |---|---|---|---|
 | 0 | Store enrouleur | 9 | Interrupteur (1 bouton) |
 | 1 | Store vénitien | 10 | Interrupteur (2 boutons) |
-| 2 | Rideau (gauche) | 11 | Portail (gauche) |
-| 3 | Store banne | 12 | Portail (centre) |
-| 4 | Volet | 13 | Portail (droit) |
-| 5 | Garage (1 bouton) | 14 | Portail 1 bouton (gauche) |
-| 6 | Garage (3 boutons) | 15 | Portail 1 bouton (centre) |
-| 7 | Rideau (droit) | 16 | Portail 1 bouton (droit) |
+| 2 | Rideau (gauche) | 11 | Portail coulissant (gauche) |
+| 3 | Store banne | 12 | Portail battant |
+| 4 | Volet | 13 | Portail coulissant (droit) |
+| 5 | Garage (1 bouton) | 14 | Portail coulissant 1 bouton (gauche) |
+| 6 | Garage (3 boutons) | 15 | Portail battant 1 bouton |
+| 7 | Rideau (droit) | 16 | Portail coulissant 1 bouton (droit) |
 | 8 | Rideau (centre) | | |
 
 Une règle s'ajoute, quelle que soit `fits` : une coque qui a une touche `toggle` ne va qu'aux
@@ -119,7 +120,7 @@ Un seul élément `<svg>` racine, avec un `viewBox`. La coque est affichée à l
 |---|---|---|
 | `data-key="up"` | une forme ou un `<g>` | la zone cliquable de la touche ; la valeur renvoie à une entrée de `keys` |
 | `data-press=""` | dans une touche | visible seulement pendant l'appui : un halo, une ombre |
-| `data-led=""` | une forme | le voyant, allumé pendant l'émission, rouge si la radio est coupée |
+| `data-led=""` | une forme | le voyant : il s'allume moins d'une seconde à chaque appui, aperçu compris, et reste rouge tant que la radio est coupée |
 | `data-knob=""` `data-travel="36"` | dans une touche `switch` | la partie mobile de l'interrupteur, décalée de 36 px vers la droite quand il est actif |
 | `data-ribs=""` | dans une touche `wheel` | les stries, qui défilent à chaque cran (ou tournent de 15°, avec `axis: "x"`). Découpez-les par un `clipPath` |
 
@@ -141,8 +142,9 @@ Extrait de la Telis 1, l'interrupteur soleil :
 
 ### Ce qui est permis { #permis }
 
-Pour la sécurité, un dessin ne peut contenir ni code ni style. Les mêmes règles sont appliquées
-par le script du projet et par le navigateur, qui ignore une coque fautive.
+Pour la sécurité, un dessin ne peut contenir ni code ni style. Le script du projet et le navigateur
+appliquent la même liste d'éléments et d'attributs, et le navigateur ignore une coque fautive.
+Seule différence : le script tolère `xlink:href`, que le navigateur refuse. Écrivez `href`.
 
 | Permis | Éléments `svg`, `defs`, `g`, `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `linearGradient`, `radialGradient`, `stop`, `pattern`, `clipPath`, `mask`, `use` ; les attributs de géométrie, de remplissage, de trait, de dégradé et de découpe |
 |---|---|
@@ -179,7 +181,7 @@ Pour chaque coque, le script :
 * mesure la coque compressée : **16 Ko au plus** ;
 * écrit `remotes/<id>.json` et régénère `remotes/manifest.json`.
 
-Il affiche la taille de chaque coque, ou ses erreurs. Les coques du projet font de 2 à 3 Ko
+Il affiche la taille de chaque coque, ou ses erreurs. Les coques du projet font moins de 3 Ko
 compressés. Restez sobre : l'appareil garde dans **24 Ko** toutes les coques en usage.
 
 ## Essayer sur votre appareil { #essayer }
@@ -191,15 +193,20 @@ proposition :
    `Changer` ; ou, dans la télécommande virtuelle, `Changer de télécommande` ;
 2. dans la fenêtre **Choisir la télécommande**, section **Depuis un fichier**, choisissez votre
    fichier ;
-3. votre coque s'ajoute à la liste, si elle convient à l'équipement (voir [`fits`](#fits)). Elle
-   s'affiche en grand : **essayez ses touches**, rien n'est émis tant que vous n'avez pas choisi ;
+3. votre coque s'ajoute à la liste si elle convient à l'équipement (voir [`fits`](#fits)) ;
+   sinon, son nom apparaît dans la note *Ne conviennent pas : …*. Elle s'affiche en grand :
+   **essayez ses touches**, rien n'est émis tant que vous n'avez pas choisi. Dans cet aperçu,
+   seule la condition `sunSensor` est appliquée : une touche soumise à `tiltMy` ou `bits80` n'y
+   apparaît pas ;
 4. `Installer et choisir` l'installe sur l'appareil et l'attribue à l'équipement : vous la
    retrouvez dans sa télécommande virtuelle, cette fois en émettant pour de bon.
 
-Le navigateur contrôle le dessin et les touches comme le script ; passez tout de même le script
-avant de proposer la coque. Un fichier refusé affiche *Fichier de télécommande refusé :* suivi de
-la raison. Un fichier dont l'`id` existe déjà dans le catalogue est refusé : pour retoucher une
-coque du projet, essayez-la sous un autre `id`.
+Le navigateur contrôle moins que le script : il n'exige pas de `viewBox`, ne signale pas une
+entrée de `keys` absente du dessin et n'applique pas la limite de 16 Ko. Une coque acceptée à
+l'essai doit donc encore passer le script avant d'être proposée. Un fichier refusé affiche
+*Fichier de télécommande refusé :* suivi de la raison en anglais, par exemple `attribute style`.
+Un `id` déjà pris par une coque du catalogue ou intégrée est refusé : pour retoucher une coque du
+projet, essayez-la sous un autre `id`.
 
 ## Proposer votre coque au projet { #proposer }
 

@@ -41,7 +41,7 @@ version ultérieure ajoute des clés.
   les outils comparent votre fichier à `fr.json` ligne à ligne.
 * Encodage UTF-8, caractères accentués écrits tels quels.
 
-Le fichier compte un peu plus de 2 200 entrées.
+Le fichier compte plus de deux mille entrées.
 
 ## Les pièges des valeurs { #valeurs }
 
@@ -56,7 +56,7 @@ Le fichier compte un peu plus de 2 200 entrées.
 ## Écrire votre traduction { #ecrire }
 
 1. Copiez `locales/en.json` (ou `fr.json`) sous le nom de votre langue, avec un **code de deux
-   lettres** : `it.json` pour l'italien.
+   lettres** : `ro.json` pour le roumain.
 2. Traduisez les valeurs.
 3. Essayez-la sur votre appareil, puis vérifiez-la avec les outils.
 
@@ -66,11 +66,12 @@ Dans [Gérer les langues](../appareil/preferences/langues.md), la zone d'import 
 fichier `.json` ou `.json.gz`. L'interface le compresse, l'envoie à l'appareil, l'active et
 recharge la page.
 
-* Le code de la langue est lu dans le **nom du fichier**, qui doit finir par deux lettres puis
-  `.json` : `it.json`. Un nom comme `italien.json` est mal lu.
+* Le code de la langue est lu dans le **nom du fichier** : ce sont les deux lettres juste avant
+  `.json`. `ro.json` donne bien le roumain, mais `roumain.json` serait importé comme la langue
+  `in`, et `italien.json` remplacerait l'anglais (`en`).
 * L'appareil garde **trois langues** au plus, langue d'usine comprise : supprimez-en une si besoin.
 * Une langue qui n'est pas encore au catalogue du projet s'affiche sous son code en majuscules,
-  *IT*.
+  *RO*.
 
 ### Vérifier avec les outils { #outils }
 
@@ -90,7 +91,7 @@ projet :
 
 ```bash
 python3 tools/lang/locale_sync.py status
-python3 tools/lang/locale_sync.py apply --write --langs it
+python3 tools/lang/locale_sync.py apply --write --langs ro
 ```
 
 `apply` garde vos traductions, ajoute les clés manquantes **avec le texte français** (à traduire
@@ -115,7 +116,7 @@ Dans votre *pull request* (voir [Contribuer](index.md#proposer)) :
    langue elle-même et l'emplacement du fichier :
 
     ```json
-    "it": { "name": "Italian", "native": "Italiano", "path": "locales/it.json" }
+    "ro": { "name": "Romanian", "native": "Română", "path": "locales/ro.json" }
     ```
 
 Ce manifeste est intégré au firmware : une fois votre langue acceptée, elle apparaît dans la liste
