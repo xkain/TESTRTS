@@ -1,17 +1,18 @@
 # Le panneau ESPSomfy RTS
 
 Le panneau rassemble, dans Home Assistant, ce que l'on règle le plus souvent sur un appareil
-ESPSomfy-RTS : le nom et les temps de course des équipements, les membres des groupes, les
+ESPSomfy-RTS : le nom et les temps de course des équipements, les groupes, les scènes, les
 plannings, les sauvegardes et la mise à jour du micrologiciel.
 
 ![Panneau ESPSomfy RTS, onglet Équipements](home-assistant/img/ha-panneau-equipements){ .on-glb }
 
 ## L'ouvrir { #ouvrir }
 
-* Dans la barre latérale, entrée **ESPSomfy RTS**. Elle apparaît dès qu'un appareil est chargé et
-    disparaît avec le dernier appareil supprimé.
-* Depuis **Paramètres** › **Appareils et services** › **ESPSomfy-RTS Enhanced**, qui propose aussi
-    d'ouvrir le panneau.
+* Depuis **Paramètres** › **Appareils et services** › **ESPSomfy-RTS Enhanced** : la roue crantée
+    de l'appareil ouvre le panneau.
+* Depuis la barre latérale, entrée **ESPSomfy RTS**, si vous l'y avez mise : elle n'y est pas au
+    départ. L'interrupteur **Entrée dans la barre latérale** de l'onglet [Appareil](#appareil)
+    l'ajoute ou la retire, pour tous les utilisateurs.
 
 !!! note "Réservé aux administrateurs"
 
@@ -27,11 +28,11 @@ plannings, les sauvegardes et la mise à jour du micrologiciel.
 | **Adresse** | l'adresse de l'appareil ; masquée sur un écran étroit |
 | `Interface de l'appareil` | ouvre l'interface web de l'appareil dans un nouvel onglet |
 
-Sous l'en-tête, cinq onglets : **Équipements**, **Groupes**, **Plannings**, **Sauvegardes** et
-**Appareil**. Les trois premiers affichent leur nombre d'éléments.
+Sous l'en-tête, six onglets : **Équipements**, **Groupes**, **Scènes**, **Plannings**,
+**Sauvegardes** et **Appareil**. Les quatre premiers affichent leur nombre d'éléments.
 
 Le panneau se met à jour de lui-même quand l'appareil signale un changement : équipement ajouté
-ou retiré, groupe modifié, planning déclenché, appareil reconnecté.
+ou retiré, groupe modifié, scène lancée, planning déclenché, appareil reconnecté.
 
 ### États particuliers { #etats }
 
@@ -45,12 +46,15 @@ ou retiré, groupe modifié, planning déclenché, appareil reconnecté.
 
 Les équipements sont classés par pièce, ceux sans pièce sous **Sans pièce**. Chaque carte montre :
 
-* le nom et l'état : *Ouvert*, *Fermé*, *Ouvert à N %*, *Ouverture…*, *Fermeture…* ou
-    *Indisponible*, suivi de *Lames à N %* pour un équipement à lames orientables ;
+* le nom, qui ouvre l'entité dans Home Assistant pour la commander ;
+* l'état : *Ouvert*, *Fermé*, *Ouvert à N %*, *Ouverture…*, *Fermeture…* ou *Indisponible*, suivi
+    de *Lames à N %* pour un équipement à lames orientables ;
 * une jauge de position ;
-* les temps de course, montée ↑ et descente ↓ ;
-* trois boutons : monter, arrêter, fermer ;
+* des pastilles : les temps de course (montée ↑, descente ↓), ceux des lames, et *Commandes
+    inversées* ou *Position inversée* si l'équipement l'est ;
 * le crayon, qui ouvre la fenêtre de réglage.
+
+La carte ne porte pas de touches : on commande l'équipement depuis son entité.
 
 Les contacts secs n'apparaissent pas dans cet onglet. Sans équipement : *Aucun équipement sur cet
 appareil.*
@@ -64,7 +68,7 @@ appareil.*
 | **Nom** | *« Le même nom sur l'appareil, dans MQTT et dans Home Assistant. »* Un compteur affiche la taille sur **20** |
 | **Pièce** | la pièce de l'appareil, ou **Sans pièce** |
 | **Montée (s)** et **Descente (s)** | temps de course, de 0 à 300 s, au dixième de seconde |
-| **Lames, ouverture (s)** et **Lames, fermeture (s)** | seulement pour un équipement à lames orientables |
+| **Lames, ouverture (s)** et **Lames, fermeture (s)** | seulement pour un équipement à lames orientables ; un firmware v2, qui n'a qu'un temps pour les lames, affiche un seul champ, **Lames, ouverture et fermeture (s)** |
 | **Inverser les commandes** | *« Monter descend et inversement. »* |
 | **Inverser la position** | *« 0 % devient ouvert. »* |
 
@@ -80,9 +84,10 @@ l'appareil*.
 
 ## Groupes { #groupes }
 
-Chaque carte de groupe montre son nom, sa pièce, son nombre de membres, la liste de ses membres
-(marqués *sens inversé* s'ils ont **Inverser la position**), son état et les trois boutons de
-mouvement. Sans groupe : *Aucun groupe sur cet appareil.*
+Chaque carte de groupe montre son nom (qui ouvre son entité), sa pièce, son nombre de membres
+(*3 équipements*), une pastille par membre (marquée *sens inversé* s'il a **Inverser la
+position** ; elle ouvre l'entité du membre) et son état. Sans groupe : *Aucun groupe sur cet
+appareil.*
 
 Un groupe qui mêle des membres inversés et des membres normaux porte un bandeau : *« Membres de
 sens mélangés : une même position ne vaudrait pas la même chose pour tous. Les plannings de ce
@@ -94,7 +99,22 @@ groupe sont refusés. »*
 | :--- | :--- |
 | **Nom** | mêmes règles que pour un équipement : 20 octets au plus, non vide |
 | **Pièce** | la pièce du groupe, ou **Sans pièce** |
-| **Membres** | un interrupteur par équipement de l'appareil, avec sa pièce et la mention *sens inversé* le cas échéant |
+| **Membres** | les membres, en lecture seule : *« Pour ajouter ou retirer un équipement, passez par l'interface de l'appareil : il doit être appairé au groupe. »* |
+
+## Scènes { #scenes }
+
+Les scènes sont classées par pièce. Chaque carte montre :
+
+* le nom et le nombre d'étapes (*Étapes : 3*) ; pendant une exécution, *Étape 2 sur 3…* ;
+* `Lancer`, qui exécute la scène ; si la scène demande confirmation sur l'appareil, le panneau
+    demande d'abord *Lancer la scène « Cinéma » ?* ;
+* une pastille par étape : l'équipement et sa position (*Ouvert à 20 %*, *Position My*…) ;
+* **Dernière :**, la dernière exécution, qu'elle vienne de Home Assistant ou d'ailleurs ;
+* `Plannings : N` quand des plannings lancent la scène : il ouvre l'onglet **Plannings**.
+
+Les scènes se créent et se modifient dans l'interface de l'appareil. Sans scène : *Aucune scène
+sur cet appareil.* Sur un firmware v2 : *« Cet appareil n'a pas de scènes : elles arrivent avec
+le micrologiciel v3. »*
 
 ## Plannings { #plannings }
 
@@ -112,7 +132,8 @@ Sous **Tous les plannings**, le bouton `Ajouter` crée un planning. Chaque carte
     et le nom du planning ;
 * un interrupteur pour l'activer ou le désactiver, sans recharger l'intégration ;
 * les jours, du lundi au dimanche ;
-* la cible et l'action : *Ouvert*, *Fermé*, *Ouvert à N %*, *Position My* ou *Lames à N %* ;
+* la cible et l'action : *Ouvert*, *Fermé*, *Ouvert à N %*, *Position My*, *Lames à N %* ou
+    *Lancer la scène* ;
 * **Dernière :** (*aujourd'hui*, *hier*, une date, ou *jamais*) et **Prochaine :** (*aujourd'hui*,
     *demain*, un jour de la semaine, ou *désactivé*). Pour un planning solaire, l'heure suivante est
     précédée de ≈ : elle est estimée.
@@ -123,7 +144,7 @@ Sans planning : *Aucun planning pour l'instant.*
 
 | Champ | Rôle |
 | :--- | :--- |
-| **Équipement ou groupe** | la cible ; un groupe aux membres de sens mélangés est grisé |
+| **Équipement, groupe ou scène** | la cible ; un groupe aux membres de sens mélangés est grisé. Pour une scène, **Action** et **Position** disparaissent |
 | **Jours** | un bouton par jour ; par défaut, du lundi au vendredi |
 | **Quand** | `Heure fixe`, `Lever` ou `Coucher` |
 | **Heure** | pour une heure fixe ; 08:00 par défaut |
@@ -161,13 +182,14 @@ jour](sauvegardes-et-mises-a-jour.md).
 | Bloc | Contenu |
 | :--- | :--- |
 | **Micrologiciel installé** | la version ; puis *À jour.*, ou *La version X est disponible.* avec un bouton `Installer X`, ou *Installation en cours : N %* |
-| **Réglages de l'intégration** | **Canal développeur** : *« Propose aussi les versions de développement. Elles peuvent être instables. »* Le changer recharge l'intégration |
+| **Réglages de l'intégration** | **Canal développeur** : *« Propose aussi les versions de développement. Elles peuvent être instables. »* Le changer recharge l'intégration. Présent seulement avec un firmware qui reçoit ses mises à jour de Home Assistant (voir [Mettre à jour le micrologiciel](sauvegardes-et-mises-a-jour.md#mises-a-jour)). **Entrée dans la barre latérale** : met le panneau dans la barre latérale, pour tous les utilisateurs |
 | **Connexion** | **Adresse** de l'appareil, et `Changer l'adresse ou le PIN`, qui mène à la page de l'intégration, voir [Reconfigurer](installation.md#reconfigurer) |
 | **Dans l'interface de l'appareil** | ce qui reste à faire dans l'interface de l'appareil, et le bouton `Interface de l'appareil` |
 
 Restent à faire dans l'interface de l'appareil :
 
-* ajouter un équipement et l'appairer à son moteur ;
+* ajouter un équipement ou le lier à un groupe, avec l'appairage à son moteur ;
+* créer ou modifier une scène ;
 * radio, réseau, sécurité, MQTT ;
 * télécommandes écoutées et restauration d'une sauvegarde.
 
@@ -180,6 +202,8 @@ Restent à faire dans l'interface de l'appareil :
 | Activer ou désactiver un planning | l'appareil est modifié, rien n'est rechargé |
 | Régler la sauvegarde automatique | réglage gardé dans Home Assistant, rien n'est rechargé |
 | Changer le **Canal développeur** | réglage gardé dans Home Assistant, l'intégration se recharge |
+| **Entrée dans la barre latérale** | réglage gardé dans Home Assistant, rien n'est rechargé |
+| `Lancer` une scène | la scène s'exécute sur l'appareil, rien n'est rechargé |
 
 Pendant un rechargement, les entités de l'appareil sont brièvement indisponibles.
 

@@ -103,11 +103,12 @@ quel type de sécurité il applique, et n'affiche que les champs utiles :
 | Message | Cause |
 | :--- | :--- |
 | **Nom d'hôte ou adresse IP invalide** | l'adresse saisie n'est ni une adresse IP ni un nom d'hôte valide |
-| **Appareil non trouvé** | aucun appareil ESPSomfy-RTS ne répond à cette adresse, ou il demande des identifiants qui n'ont pas été fournis |
+| **Appareil non trouvé** | aucun appareil ESPSomfy-RTS ne répond à cette adresse (éteint, injoignable), ou il demande des identifiants qui n'ont pas été fournis |
 | **Échec de la connexion** | la connexion à l'appareil a été interrompue pendant la vérification |
 | **Code PIN invalide** | le code PIN ne correspond pas à celui de l'appareil |
 | **Nom d'utilisateur ou mot de passe invalide** | l'identifiant ou le mot de passe ne correspondent pas |
-| **Identifiant invalide** | l'appareil a refusé la connexion pour une autre raison |
+| **L'appareil a refusé la connexion** | l'appareil a refusé les identifiants sans dire s'il attendait un code PIN ou un mot de passe |
+| **Identifiant invalide** | l'appareil a répondu à la connexion par une erreur |
 | **Trop de tentatives. Réessayez dans N secondes.** | l'appareil s'est verrouillé après plusieurs essais manqués ; attendez le délai indiqué |
 | **Erreur inattendue** | erreur imprévue, détaillée dans le journal de Home Assistant |
 | **Cette adresse répond pour un autre appareil ESPSomfy-RTS** | en reconfiguration ou ré-authentification, l'adresse saisie mène à un autre appareil que celui de cette entrée |
@@ -151,20 +152,40 @@ Enregistrer recharge l'intégration. Le même réglage existe dans l'onglet **Ap
 
 ## 6. Venir de l'intégration d'origine { #migration }
 
-Si vous utilisez l'intégration d'origine de rstrouse (`ESPSomfy-RTS-HA`, domaine
-`espsomfy_rts`), le passage se fait ainsi :
+Si l'appareil est déjà dans Home Assistant par l'intégration d'origine de rstrouse
+(`ESPSomfy-RTS-HA`, domaine `espsomfy_rts`), installez **ESPSomfy-RTS Enhanced** sans retirer
+l'ancienne : à l'ajout de l'appareil, découvert ou saisi à la main, la fenêtre **Cette carte est
+déjà configurée** propose deux choix.
 
-1. Notez, ou faites une capture d'écran, du nom de vos entités actuelles.
-2. Supprimez l'ancienne intégration depuis le Marketplace (ou HACS), ou supprimez le dossier
-    `custom_components/espsomfy_rts`.
-3. Redémarrez Home Assistant.
-4. Installez **ESPSomfy-RTS Enhanced**, voir [Installer l'intégration](#installer).
-5. Redémarrez à nouveau Home Assistant, puis ajoutez l'appareil s'il n'est pas déjà découvert.
-6. Renommez si besoin vos entités à l'identique, pour que vos tableaux de bord, automatisations
-    et scripts les retrouvent.
+| Choix | Effet |
+| :--- | :--- |
+| `Reprendre ses entités…` | les entités de l'appareil passent dans ESPSomfy-RTS Enhanced avec leur nom affiché, leur historique et leur pièce : vos tableaux de bord continuent de fonctionner |
+| `L'ajouter à part…` | de nouvelles entités sont créées ; l'intégration d'origine n'est pas touchée |
+
+La reprise se fait en trois temps :
+
+1. **Désactiver d'abord l'intégration d'origine** : Home Assistant ne déplace pas une entité en
+    service. Dans **Paramètres** › **Appareils et services** › **ESPSomfy RTS**, menu ⋮ de
+    l'appareil › `Désactiver`, puis revenez valider. Désactiver ne supprime rien.
+2. **Reprise de &lt;nom&gt;** : la fenêtre détaille ce qui va changer, avant toute modification :
+    le nombre d'entités reprises, les automatisations et scripts à corriger, et les entités sans
+    équivalent, que la case **Retirer aussi les entités sans équivalent** supprime (sinon elles
+    restent, indisponibles, dans l'intégration d'origine). Cochez **J'approuve la reprise** et
+    validez.
+3. **Finir la reprise de &lt;nom&gt;**, dans **Paramètres** › **Réparations**, liste ce qui reste à
+    faire : corriger les automatisations, supprimer l'entrée d'origine devenue vide, désinstaller
+    l'intégration d'origine. Le message disparaît une fois tout cela fait.
 
 !!! important "Le domaine change"
 
     Les actions s'appellent désormais `espsomfy_rts_enhanced.<action>` et non plus
-    `espsomfy_rts.<action>`. Pensez-y dans vos automatisations, et dans celles que vous reprenez
-    ailleurs.
+    `espsomfy_rts.<action>`, avec le même nom d'action. La reprise ne modifie pas vos
+    automatisations : elle les liste, à vous de les corriger. Les actions d'appareil sont à
+    rechoisir.
+
+!!! warning "Firmware d'origine"
+
+    Un appareil en firmware antérieur à la v2.5.0 ne peut pas passer aux versions actuelles par une
+    mise à jour en ligne. Une réparation **&lt;nom&gt; tourne sur le firmware d'origine** le signale :
+    la valider enregistre une sauvegarde dans Home Assistant et donne le lien pour la télécharger,
+    avant l'installation complète par USB, qui efface la mémoire de l'appareil.

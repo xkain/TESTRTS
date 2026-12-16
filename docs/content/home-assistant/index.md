@@ -1,8 +1,8 @@
 # Présentation
 
 L'intégration **ESPSomfy-RTS Enhanced** relie un appareil ESPSomfy-RTS à Home Assistant. Elle
-reprend ses équipements, ses groupes et ses plannings, suit leur état en temps réel et ajoute un
-panneau dans la barre latérale pour les régler sans quitter Home Assistant.
+reprend ses équipements, ses groupes, ses scènes et ses plannings, suit leur état en temps réel
+et ajoute un panneau pour les régler sans quitter Home Assistant.
 
 Le domaine de l'intégration est `espsomfy_rts_enhanced` : ses actions s'appellent sous la forme
 `espsomfy_rts_enhanced.<action>`.
@@ -24,11 +24,12 @@ Seules les mises à jour du micrologiciel et leurs notes de version demandent un
 
 | Domaine | Ce que vous obtenez |
 | :--- | :--- |
-| **Équipements et groupes** | une entité `cover` par équipement et par groupe, avec position, inclinaison des lames et position favorite (My) |
+| **Équipements et groupes** | une entité `cover` par équipement et par groupe, avec position, inclinaison des lames et position favorite (My) ; et **Toute la maison**, qui ouvre, arrête ou ferme d'un coup les volets, stores et rideaux |
+| **Scènes** | une entité `scene` par scène de l'appareil, à lancer depuis un tableau de bord ou une automatisation ; un planning peut aussi en lancer une |
 | **Capteurs de l'appareil** | réseau, Wi-Fi ou Ethernet, mémoire, dernier redémarrage, voir [Diagnostics](diagnostics.md) |
 | **Plannings** | les plannings de l'appareil, à activer, créer ou modifier depuis Home Assistant, voir [Plannings](plannings.md) |
 | **Sauvegardes** | une copie de la configuration gardée dans Home Assistant, à la demande ou à jours fixes, voir [Sauvegardes et mises à jour](sauvegardes-et-mises-a-jour.md) |
-| **Mises à jour** | le micrologiciel de l'appareil se met à jour comme n'importe quel appareil de Home Assistant |
+| **Mises à jour** | le micrologiciel de l'appareil se met à jour comme n'importe quel appareil de Home Assistant, si l'appareil a **Me prévenir des mises à jour** activé |
 | **Télécommandes écoutées** | chaque appui sur une télécommande écoutée devient un événement, voir [Télécommandes écoutées](telecommandes-ecoutees.md) |
 | **Panneau ESPSomfy RTS** | une page dédiée pour renommer, régler et regrouper, voir [Le panneau ESPSomfy RTS](panneau.md) |
 
@@ -53,6 +54,8 @@ sa version :
 | Fonction | Firmware v2 | Firmware v3 |
 | :--- | :--- | :--- |
 | Équipements, groupes, capteurs de l'appareil | oui | oui |
+| **Toute la maison** | non | oui |
+| Scènes | non : le panneau affiche *« Cet appareil n'a pas de scènes : elles arrivent avec le micrologiciel v3. »* | oui |
 | Bouton `Redémarrer` | à partir de la v2.3.0 | oui |
 | Mise à jour du micrologiciel depuis Home Assistant (**Micrologiciel ESP32**) | à partir de la v2.2.1 | oui |
 | Plannings | non : le panneau affiche *« Cet appareil n'a pas de plannings : ils arrivent avec le micrologiciel v3. »* | oui |
@@ -67,9 +70,9 @@ sa version :
 | Page | Contenu |
 | :--- | :--- |
 | [Présentation](index.md) | cette page : principe, prérequis, différences v2 / v3 |
-| [Installation et connexion](installation.md) | installer, ajouter un appareil, PIN ou mot de passe, migration depuis l'intégration d'origine |
-| [Le panneau ESPSomfy RTS](panneau.md) | la page de la barre latérale et ses cinq onglets |
-| [Entités exposées](entites.md) | ce que l'intégration crée : équipements, groupes, capteurs, boutons |
+| [Installation et connexion](installation.md) | installer, ajouter un appareil, PIN ou mot de passe, reprise depuis l'intégration d'origine |
+| [Le panneau ESPSomfy RTS](panneau.md) | le panneau de l'intégration et ses six onglets |
+| [Entités exposées](entites.md) | ce que l'intégration crée : équipements, groupes, scènes, capteurs, boutons |
 | [Diagnostics](diagnostics.md) | les capteurs de l'appareil : réseau, Wi-Fi, Ethernet, mémoire |
 | [Attributs en template](attributs.md) | lire une position, la position My, la dernière commande |
 
