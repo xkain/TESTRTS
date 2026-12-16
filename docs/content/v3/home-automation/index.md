@@ -14,7 +14,7 @@ télécommandes. Il dispose pour cela de quatre moyens, tous sur votre réseau l
 L'appareil annonce aussi chaque mouvement en temps réel sur un canal WebSocket, sur le port
 `8080` : c'est lui qu'utilisent l'interface web et l'intégration Home Assistant.
 
-## Home Assistant
+## Home Assistant { #home-assistant }
 
 L'appareil fonctionne seul. L'intégration **ESPSomfy-RTS Enhanced** le relie en plus à Home
 Assistant : vos équipements et vos groupes y deviennent des entités `cover`. Vous pouvez alors
