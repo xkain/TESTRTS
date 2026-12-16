@@ -79,7 +79,7 @@ Une ligne en orange signale ce qui sera perdu ou à revoir :
     Pour une adresse radio que l'appareil connaît déjà, il garde le plus élevé des deux codes
     tournants : une vieille sauvegarde ne fait pas repartir un équipement en arrière, ce qui
     l'empêcherait d'obéir. Voir les
-    [règles de lecture](backup-anatomy.md#règles-de-lecture) du fichier.
+    [règles de lecture](backup-anatomy.md#reading-rules) du fichier.
 
 !!! warning "Jamais dans une sauvegarde"
 

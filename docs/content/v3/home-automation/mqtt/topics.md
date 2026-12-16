@@ -26,7 +26,7 @@ vide** : un sujet racine vide publierait et s'abonnerait directement à la racin
 où n'importe quel autre client pourrait piloter vos équipements. S'il n'est pas renseigné,
 l'appareil comble automatiquement le champ avec `espsomfy-<identifiant serveur>` (le même
 identifiant de 6 caractères que celui du
-[fichier de sauvegarde](../../controller/system/backup-anatomy.md#enregistrement-den-tête)). Les
+[fichier de sauvegarde](../../controller/system/backup-anatomy.md#header-record)). Les
 jokers (`+`, `#`), un `/` ou un `$` en tête, et les caractères de contrôle sont refusés à la
 saisie.
 
@@ -80,14 +80,14 @@ connecte après coup lit immédiatement le dernier état, sans attendre un proch
 
 | Sujet | Contenu |
 |---|---|
-| `shadeId`, `name`, `remoteAddress`, `shadeType`, `tiltType` | Identité — voir les [tables de valeurs](../../controller/system/backup-anatomy.md#types-déquipement) pour `shadeType`/`tiltType` |
+| `shadeId`, `name`, `remoteAddress`, `shadeType`, `tiltType` | Identité — voir les [tables de valeurs](../../controller/system/backup-anatomy.md#device-types) pour `shadeType`/`tiltType` |
 | `flipCommands`, `flipPosition` | Réglages d'inversion de l'équipement |
 | `position`, `target` | Position de levage actuelle et visée (0-100) |
 | `tiltPosition`, `tiltTarget`, `tiltDirection` | Idem pour l'inclinaison — **absents** si l'équipement n'a pas d'inclinaison |
 | `direction` | `-1` monte, `0` arrêté, `1` descend |
 | `mypos`, `myTiltPos` | Position favorite (« My »), `-1` si non définie |
 | `lastRollingCode` | Dernier code tournant utilisé |
-| `flags` | Masque brut des drapeaux capteurs (voir [Anatomie du fichier de sauvegarde](../../controller/system/backup-anatomy.md#enregistrement-équipement)) |
+| `flags` | Masque brut des drapeaux capteurs (voir [Anatomie du fichier de sauvegarde](../../controller/system/backup-anatomy.md#device-record)) |
 | `sunFlag`, `sunny` | Présents uniquement si l'équipement a un capteur solaire associé |
 | `windy` | Toujours publié, qu'un capteur vent existe ou non |
 | `remotes/[1-15]/address`, `remotes/[1-15]/rssi` | Adresse et dernier signal radio de chaque télécommande liée : uniquement les emplacements occupés |
@@ -129,7 +129,7 @@ connecte après coup lit immédiatement le dernier état, sans attendre un proch
 | `scheduleId`, `name`, `enabled` | Identité et état d'activation |
 | `targetType` | `shade`, `group` ou `scene` |
 | `targetId`, `targetPos`, `targetTilt` | Cible et position visée |
-| `dayMask` | Masque de jours (voir [Anatomie du fichier de sauvegarde](../../controller/system/backup-anatomy.md#bloc-plannings)) |
+| `dayMask` | Masque de jours (voir [Anatomie du fichier de sauvegarde](../../controller/system/backup-anatomy.md#schedules-block)) |
 | `timeRef` | `clock`, `sunrise` ou `sunset` |
 | `hour`, `minute`, `sunOffset` | Heure fixe, ou décalage en minutes si lever/coucher du soleil |
 | `positionMode` | `position`, `my` ou `tiltonly` |

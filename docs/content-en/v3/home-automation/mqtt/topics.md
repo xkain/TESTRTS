@@ -1,5 +1,5 @@
 ---
-fr_source: 9d03133f2763
+fr_source: a27860a3a53e
 ---
 
 # Published topics and commands
@@ -29,7 +29,7 @@ topic** — which isolates its namespace from that of other controllers on the s
 empty root topic would publish and subscribe directly at the broker's root, where any other
 client could drive your devices. If it is not filled in, the controller fills the field
 automatically with `espsomfy-<server identifier>` (the same 6-character identifier as in the
-[backup file](../../controller/system/backup-anatomy.md#enregistrement-den-tête)). Wildcards
+[backup file](../../controller/system/backup-anatomy.md#header-record)). Wildcards
 (`+`, `#`), a leading `/` or `$`, and control characters are refused when typed.
 
 !!! tip "Tip"
@@ -82,14 +82,14 @@ last state right away, without waiting for the next change.
 
 | Topic | Content |
 |---|---|
-| `shadeId`, `name`, `remoteAddress`, `shadeType`, `tiltType` | Identity — see the [value tables](../../controller/system/backup-anatomy.md#types-déquipement) for `shadeType`/`tiltType` |
+| `shadeId`, `name`, `remoteAddress`, `shadeType`, `tiltType` | Identity — see the [value tables](../../controller/system/backup-anatomy.md#device-types) for `shadeType`/`tiltType` |
 | `flipCommands`, `flipPosition` | The device's reverse settings |
 | `position`, `target` | Current and target lift position (0-100) |
 | `tiltPosition`, `tiltTarget`, `tiltDirection` | The same for tilt — **absent** if the device has no tilt |
 | `direction` | `-1` up, `0` stopped, `1` down |
 | `mypos`, `myTiltPos` | Favorite position ("My"), `-1` if not set |
 | `lastRollingCode` | Last rolling code used |
-| `flags` | Raw mask of the sensor flags (see [Backup file anatomy](../../controller/system/backup-anatomy.md#enregistrement-équipement)) |
+| `flags` | Raw mask of the sensor flags (see [Backup file anatomy](../../controller/system/backup-anatomy.md#device-record)) |
 | `sunFlag`, `sunny` | Only present if the device has a sun sensor paired |
 | `windy` | Always published, whether a wind sensor exists or not |
 | `remotes/[1-15]/address`, `remotes/[1-15]/rssi` | Address and last radio signal of each linked remote: occupied slots only |
@@ -131,7 +131,7 @@ last state right away, without waiting for the next change.
 | `scheduleId`, `name`, `enabled` | Identity and enabled state |
 | `targetType` | `shade`, `group` or `scene` |
 | `targetId`, `targetPos`, `targetTilt` | Target and target position |
-| `dayMask` | Day mask (see [Backup file anatomy](../../controller/system/backup-anatomy.md#bloc-plannings)) |
+| `dayMask` | Day mask (see [Backup file anatomy](../../controller/system/backup-anatomy.md#schedules-block)) |
 | `timeRef` | `clock`, `sunrise` or `sunset` |
 | `hour`, `minute`, `sunOffset` | Fixed time, or offset in minutes for sunrise/sunset |
 | `positionMode` | `position`, `my` or `tiltonly` |

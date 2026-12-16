@@ -14,7 +14,7 @@ relire les autres.
 
 L'ancien format, positionnel, n'est plus écrit, mais il est **toujours relu** : une sauvegarde
 faite sur une v2.x.x se restaure telle quelle. Sa description est conservée plus bas, dans
-[Ancien format positionnel](#ancien-format-positionnel).
+[Ancien format positionnel](#positional-format).
 
 !!! warning "Un fichier à ne jamais publier"
 
@@ -23,9 +23,9 @@ faite sur une v2.x.x se restaure telle quelle. Sa description est conservée plu
     fabriquer des commandes radio valides à la place de l'appareil, **sans passer par son code
     PIN**. Ne collez jamais une sauvegarde telle quelle dans un forum ou une demande d'aide.
 
-## Le format NDJSON
+## Le format NDJSON { #ndjson-format }
 
-### Principe
+### Principe { #principle }
 
 * **Une ligne = un objet JSON**, terminé par un retour à la ligne.
 * La clé **`rec`** dit ce que décrit la ligne : `meta`, `settings`, `shade`…
@@ -55,7 +55,7 @@ montée et 0,25 s à la descente, et une [vitesse variable](../../home/devices/c
 réglée (`upMidTime`, `downMidTime`). Il est lié à une télécommande, nommée « Télécommande salon »,
 et membre du groupe 1, que le planning 1 ferme chaque soir à 21 h 30.
 
-### Ordre des lignes
+### Ordre des lignes { #line-order }
 
 L'appareil écrit les lignes dans cet ordre, de haut en bas :
 
@@ -75,7 +75,7 @@ L'appareil écrit les lignes dans cet ordre, de haut en bas :
 | `schedule` | 0 à 30 | Plannings | Plannings, qui suivent les équipements |
 | `scene` | 0 à 14 | Scènes | Scènes, qui suivent les équipements |
 
-### Ligne `meta`
+### Ligne `meta` { #meta-line }
 
 | Clé | Contenu |
 | --- | --- |
@@ -88,7 +88,7 @@ L'appareil écrit les lignes dans cet ordre, de haut en bas :
 `fw`, `chip`, `profile` et `created` ne sont jamais restaurés : ils répondent à « d'où vient ce
 fichier ? ».
 
-### Les autres lignes
+### Les autres lignes { #other-lines }
 
 | `rec` | Clés |
 | --- | --- |
@@ -107,12 +107,12 @@ fichier ? ».
 
 Le sens de chaque valeur d'un équipement ou d'un groupe (types, protocoles, masques de bits) est
 le même que dans l'ancien format : voir
-[Enregistrement Équipement](#enregistrement-équipement) et
-[Enregistrement Groupe](#enregistrement-groupe). Les temps sont en millisecondes ; `upMidTime` et
+[Enregistrement Équipement](#device-record) et
+[Enregistrement Groupe](#group-record). Les temps sont en millisecondes ; `upMidTime` et
 `downMidTime` sont l'instant du passage à mi-course, compté depuis le départ du moteur en butée,
 `0` voulant dire « vitesse constante ».
 
-### Règles de lecture
+### Règles de lecture { #reading-rules }
 
 À la restauration, l'appareil applique ces règles :
 
@@ -140,7 +140,7 @@ le même que dans l'ancien format : voir
   fois, consigne hors bornes. Les autres scènes sont lues.
 * `repeats` est ramené à 1 au moins.
 
-### Ce qui n'est pas dans le fichier
+### Ce qui n'est pas dans le fichier { #not-in-file }
 
 * Le nom et la clé du réseau **Wi-Fi** ;
 * l'identifiant et le mot de passe du **courtier MQTT** ;
@@ -152,7 +152,7 @@ le même que dans l'ancien format : voir
 Après une restauration sur un appareil neuf, il faut donc repasser par son
 [point d'accès](../../../help/access-point.md) pour le Wi-Fi, puis ressaisir les mots de passe.
 
-## Ancien format positionnel { #ancien-format-positionnel }
+## Ancien format positionnel { #positional-format }
 
 Les versions v2.x.x, et les versions de développement de la v3 jusqu'au passage au NDJSON,
 écrivaient un fichier positionnel : un enregistrement par ligne, des champs de largeur fixe
@@ -161,7 +161,7 @@ de `{`) et le relit toujours. Ce format est décrit ci-dessous, reprise et mise 
 [Backup File Anatomy](https://github.com/rstrouse/ESPSomfy-RTS/wiki/Backup-File-Anatomy) du
 projet d'origine (rstrouse).
 
-### Versionnage
+### Versionnage { #versioning }
 
 Chaque fichier porte un numéro de version d'en-tête. Le firmware s'en sert pour continuer à
 relire correctement des sauvegardes plus anciennes à mesure que de nouveaux champs
@@ -173,7 +173,7 @@ documenté plus bas porte la version d'en-tête à partir de laquelle il est pr�
 et la v2.6.2 la 26, qui n'ajoute à la 25 que la *Couleur d'accentuation* — voir
 [l'anatomie du format v2](../../../v2/maintenance/backup-anatomy.md). Tout ce que la v3
 ajoute est regroupé dans ce bloc 27, résumé dans
-[Ce qui change par rapport au format v2](#ce-qui-change-par-rapport-au-format-v2).
+[Ce qui change par rapport au format v2](#changes-from-v2).
 
 !!! note "Note"
 
@@ -183,7 +183,7 @@ ajoute est regroupé dans ce bloc 27, résumé dans
     répéteurs et Noms de télécommandes, sans les blocs Réglages, Réseau et Radio ni le bloc
     Plannings. C'est la version complète, celle des anciens `.backup`, qui est documentée ici.
 
-### Principe général
+### Principe général { #general-principle }
 
 Comme dans le format d'origine, le fichier est entièrement en texte lisible : un en-tête sur
 la première ligne, puis un enregistrement par ligne. Chaque donnée est séparée par une
@@ -304,7 +304,7 @@ par section, dans la suite de la page :
     fixe sur un groupe, lever du soleil avec avance de 15 min du lundi au vendredi (masque `62`),
     et coucher du soleil en mode My avec un retard de 20 min.
 
-### Ce qui change par rapport au format v2
+### Ce qui change par rapport au format v2 { #changes-from-v2 }
 
 Pour qui connaît déjà le [format v2](../../../v2/maintenance/backup-anatomy.md), voici
 l'ensemble des différences, toutes détaillées dans les sections qui suivent :
@@ -327,7 +327,7 @@ l'ensemble des différences, toutes détaillées dans les sections qui suivent :
     La v3.0.0 compte tous les champs qu'elle écrit : la somme des longueurs de l'en-tête tombe
     donc juste.
 
-### Enregistrement d'en-tête
+### Enregistrement d'en-tête { #header-record }
 
 Un seul enregistrement, toujours en première ligne du fichier, entièrement à largeur fixe.
 Longueur totale : **76 octets**.
@@ -375,7 +375,7 @@ Longueur totale : **76 octets**.
     atteinte. C'est ce nombre réduit — **14, 30, 14**, et **30** pour les plannings — qui
     apparaît partout ailleurs dans cette documentation.
 
-### Enregistrement Pièce
+### Enregistrement Pièce { #room-record }
 
 Un enregistrement par pièce déclarée (jusqu'à 32, dont 30 réellement atteignables depuis
 l'interface — voir la note ci-dessus). Entièrement à largeur fixe, inchangé depuis le format
@@ -389,7 +389,7 @@ d'origine. Longueur totale : **29 octets**.
 
 Voir [Pièces](../../home/rooms.md).
 
-### Enregistrement Équipement
+### Enregistrement Équipement { #device-record }
 
 Un enregistrement par équipement configuré (jusqu'à 32, dont 30 réellement atteignables
 depuis l'interface — voir la note plus haut). Longueur totale : **477 octets** dans les
@@ -445,7 +445,7 @@ voir la note plus bas.
 | Mi-course (descente) | 10 | En ms depuis le départ du moteur en butée haute, 0 = vitesse constante | 27+ |
 | Favoris | 24 | 12 valeurs hexadécimales de 2 chiffres : 6 positions puis 6 inclinaisons favorites, `FF` = emplacement vide. Seulement dans `/shades.cfg` (524 octets) | 27+ |
 
-#### Indicateurs capteurs
+#### Indicateurs capteurs { #sensor-flags }
 
 Le champ *Indicateurs capteurs* est un masque de bits, écrit en décimal. Les valeurs
 observées dans un fichier sont donc des sommes : `131` = `0x80 | 0x02 | 0x01`.
@@ -462,7 +462,7 @@ observées dans un fichier sont donc des sommes : `131` = `0x80 | 0x02 | 0x01`.
 Les bits `0x08` et `0x40`, documentés en v2 pour la sortie lumière des types Garage, ne sont
 plus utilisés par la v3.0.0. Voir [Lier un capteur](../../home/devices/edit.md#remotes).
 
-#### Étapes de mise en service
+#### Étapes de mise en service { #setup-steps }
 
 Le champ *Étapes de mise en service* retient, un bit par étape, ce que
 l'[assistant de mise en service](../../home/devices/create.md) a déjà mené à
@@ -491,7 +491,7 @@ n'indique ce qui a été fait, et l'interface n'affiche alors aucun état.
     352 octets, produit par une version de développement antérieure, s'arrête ainsi au
     vocabulaire d'état sans que le lecteur morde sur l'enregistrement suivant.
 
-#### Types d'équipement
+#### Types d'équipement { #device-types }
 
 Un total de 17 types d'équipement :
 
@@ -520,7 +520,7 @@ libellés affichés par l'interface ont changé. Les codes 9 et 10 s'appelaient 
 dans le format d'origine et **Contact sec** en v2 — voir
 [Types d'équipement disponibles](../../home/devices/create.md#types).
 
-### Enregistrement Groupe
+### Enregistrement Groupe { #group-record }
 
 Un enregistrement par groupe (jusqu'à 16, dont 14 réellement atteignables depuis l'interface
 — voir la note plus haut), absent des fichiers antérieurs à la version 11. Longueur totale :
@@ -554,7 +554,7 @@ Un enregistrement par groupe (jusqu'à 16, dont 14 réellement atteignables depu
     dispersés dans la liste, ils se retrouvent regroupés en tête. L'ordre des identifiants dans
     le fichier n'a donc aucune importance.
 
-### Enregistrement Répéteurs
+### Enregistrement Répéteurs { #repeaters-record }
 
 Un seul enregistrement, 7 adresses à la suite — absent des fichiers antérieurs à la
 version 21. Longueur totale : **77 octets**.
@@ -563,7 +563,7 @@ version 21. Longueur totale : **77 octets**.
 | --- | --- | --- | --- |
 | Adresse répéteur 1 à 7 | 10 chacune | 0 = emplacement inutilisé. Voir [Répéteurs](../radio/index.md#repeater) | 21+ |
 
-### Enregistrement Réglages
+### Enregistrement Réglages { #settings-record }
 
 Un seul enregistrement, de longueur **variable** (elle dépend de la longueur réelle des
 textes qu'il contient). Absent des fichiers antérieurs à la version 14. Il n'est restauré que
@@ -627,7 +627,7 @@ si la case **Paramètres** est cochée — voir [Restaurer le système](restore.
     uPnP* qui suit sinon n'en a jamais. Ces fichiers se restaurent donc correctement, couleur
     comprise, comme ceux de la v2.6.2 qui annoncent la version 26.
 
-### Enregistrement Réseau
+### Enregistrement Réseau { #network-record }
 
 Un seul enregistrement, de longueur variable — absent des fichiers antérieurs à la
 version 14. Comme dans le format d'origine, **aucun mot de passe** (Wi-Fi, MQTT) n'y figure.
@@ -670,7 +670,7 @@ La première moitié n'est restaurée qu'avec la case **Réseau**, la partie MQT
     Les sept derniers champs (câblage Ethernet) ne sont restaurés que si l'identifiant serveur
     du fichier est celui de l'appareil — voir la note de l'enregistrement d'en-tête.
 
-### Enregistrement Radio (Transceiver)
+### Enregistrement Radio (Transceiver) { #radio-record }
 
 Un seul enregistrement, entièrement à largeur fixe — absent des fichiers antérieurs à la
 version 14. Longueur totale : **79 octets** dans les dernières sauvegardes, 68 dans les plus
@@ -702,7 +702,7 @@ anciennes, qui n'ont pas la fréquence de réception.
     modulation RTS est OOK, pas FSK : la déviation n'intervient pas à la réception, elle
     n'avait donc aucun effet réel — voir [Configurer la radio](../radio/index.md).
 
-### Bloc Plannings
+### Bloc Plannings { #schedules-block }
 
 **Absent du format d'origine et du format v2.** Les plannings (voir
 [Planification](../../home/schedules/index.md)) sont écrits à la suite de
@@ -740,7 +740,7 @@ Suivi d'un enregistrement par planning. Longueur totale : **79 octets**.
     (documenté ici), et comme fichier autonome `/schedules.cfg` utilisé en fonctionnement
     normal. Les deux partagent exactement le même format.
 
-### Blocs Télécommandes écoutées et Noms de répéteurs
+### Blocs Télécommandes écoutées et Noms de répéteurs { #listeners-block }
 
 Deux blocs écrits à la suite des plannings, absents des fichiers antérieurs à la version 27.
 Chacun a la même forme qu'un bloc Plannings : un en-tête (version `1`, longueur `32`, nombre

@@ -1,5 +1,5 @@
 ---
-fr_source: b1429646c470
+fr_source: 4a9c0a986efb
 ---
 
 # Restore the system
@@ -76,7 +76,7 @@ A row in orange flags what will be lost or needs checking:
 
     For a radio address the controller already knows, it keeps the higher of the two rolling
     codes: an old backup does not send a device backwards, which would keep it from obeying. See
-    the file's [reading rules](backup-anatomy.md#règles-de-lecture).
+    the file's [reading rules](backup-anatomy.md#reading-rules).
 
 !!! warning "Never in a backup"
 
