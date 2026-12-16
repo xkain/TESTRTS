@@ -8,13 +8,13 @@ Vous avez un appareil en **v2.x** et vous voulez passer à la **v3.x**&nbsp;? Le
 chemin tient en trois temps&nbsp;: **sauvegarder, flasher, restaurer**. Votre
 installation, codes tournants compris, se retrouve intacte.
 
-## Pourquoi migrer
+## Pourquoi migrer { #why }
 
 La v3 apporte une interface repensée, simplifiée et avec bon nombre de fonctionnalités en plus, comme
 les **plannings**. Le firmware a aussi beaucoup évolué, vous apportant un gain significatif de
 performance.
 
-## Ce qu'il faut savoir avant
+## Ce qu'il faut savoir avant { #before }
 
 !!! warning "Ce n'est pas une mise à jour en un clic"
 
@@ -30,7 +30,7 @@ Il vous faut&nbsp;:
   convertisseur USB-série (CP2102 ou CH340 selon la carte)&nbsp;;
 - un navigateur compatible, comme pour l'Installateur web.
 
-## 1. Sauvegarder (avant tout)
+## 1. Sauvegarder (avant tout) { #backup }
 
 Dans l'interface v2, page [Firmware](../v2/configuration/firmware.md#sauvegarde-et-restauration),
 le bouton `Sauvegarder` produit un fichier `.backup`. Gardez-le précieusement&nbsp;: il contient
@@ -47,7 +47,7 @@ lesquels vos moteurs cesseraient de répondre.
     **code PIN ou le mot de passe** de l'interface ne sont **jamais inclus** dans une
     sauvegarde. Notez-les avant de flasher&nbsp;: il faudra les ressaisir.
 
-## 2. Flasher la v3
+## 2. Flasher la v3 { #flash }
 
 Suivez la page de l'[Installateur web](../tools/web-installer.md)&nbsp;:
 connexion de la carte, choix de la version, écriture. Deux points à retenir&nbsp;:
@@ -64,7 +64,7 @@ secours](../tools/esphome-installer.md) écrit la même image avec un outil tier
 **point d'accès de secours** : connectez-vous-y pour lancer l'assistant de
 premier démarrage (voir [Assistant de connexion](controller/network/connection-wizard.md)).
 
-## 3. Restaurer la sauvegarde
+## 3. Restaurer la sauvegarde { #restore }
 
 Le plus simple est de restaurer dès l'assistant de premier démarrage&nbsp;: son lien
 `Restaurer une sauvegarde` ouvre la restauration réglée pour tout reprendre sauf le réseau, que
@@ -85,7 +85,7 @@ onglet **Sauvegarde**, bouton `Restaurer une sauvegarde`. Le détail des lignes 
     restaurés correctement&nbsp;: vérifiez-les dans
     [Configurer la radio](controller/radio/index.md).
 
-## Après la migration
+## Après la migration { #after }
 
 - **Vérifiez vos équipements** dans l'interface&nbsp;: positions, noms, etc.
 - Si vous utilisez **Home Assistant**, consultez la page de l'
