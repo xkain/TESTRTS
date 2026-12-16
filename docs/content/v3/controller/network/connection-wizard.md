@@ -10,7 +10,7 @@ La colonne de gauche suit les étapes. Sur le point d'accès, elle rappelle auss
 connecté directement à l'appareil, sur `192.168.4.1`, et qu'il faudra revenir sur votre réseau
 habituel à la fin.
 
-## 1. Connexion { #connexion }
+## 1. Connexion { #connection }
 
 ![Assistant de connexion, étape 1](v3/img/assistant-connexion-mode){ .on-glb }
 
@@ -35,7 +35,7 @@ Wi-Fi seul la saute, l'assistant ouvre directement les réglages Wi-Fi ; le boî
 propose pas **Ethernet** seul, sa carte n'ayant rien à régler. Cinq clics sur le titre de l'étape
 font réapparaître cette carte, jusqu'à la fermeture de l'assistant.
 
-## 2. Réseau { #reseau }
+## 2. Réseau { #network }
 
 Les réglages du type choisi, en tuiles numérotées dans l'ordre où on les remplit.
 
@@ -63,7 +63,7 @@ passe déjà enregistré et inchangé.
 générique, la [confirmation critique](index.md#critical-confirmation) des broches passe d'abord.
 `Retour` revient à l'étape 1.
 
-## 3. Terminé { #termine }
+## 3. Terminé { #done }
 
 ![Assistant de connexion, étape 3](v3/img/assistant-connexion-done){ .on-glb }
 
@@ -80,7 +80,7 @@ propre réseau Wi-Fi va disparaître : c'est normal. Trois tuiles disent comment
 Ouvert depuis le point d'accès, l'assistant s'arrête là : l'appareil quitte ce réseau. Relancé
 depuis la page Réseau, `Fermer` ramène à l'interface.
 
-## Ignorer l'assistant
+## Ignorer l'assistant { #skip }
 
 `Ignorer l'assistant` (ou `Ignorer`, en haut de la colonne) ferme l'assistant sans rien enregistrer
 et ne le rouvre plus au démarrage. Le réseau se règle alors depuis la page [Réseau](index.md).
