@@ -2289,6 +2289,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .rst-row .rst-dep-note { font-style: italic; }
 .gen-row.rst-dep { position: relative; margin: -6px 0 0 28px; }
 .rst-dep::before { content: ''; position: absolute; left: -16px; top: -2px; width: 12px; height: 24px; border: solid var(--border); border-width: 0 0 2px 2px; border-bottom-left-radius: 8px; }
+.rst-dep:has(+ .rst-dep)::after { content: ''; position: absolute; left: -16px; top: 12px; bottom: 0; border-left: 2px solid var(--border); }
 .rst-dep .gen-seg-bool:has(input:disabled) { opacity: .55; }
 .genmod-note.rst-never { border: 1px dashed var(--border); color: var(--text-2); }
 .rst-never svg { color: var(--text-3); }
@@ -2298,6 +2299,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .rst-file .gen-btn { grid-column: 1 / -1; grid-row: 4; }
     .gen-row.rst-dep { margin-left: 18px; }
     .rst-dep::before { left: -12px; width: 8px; }
+    .rst-dep:has(+ .rst-dep)::after { left: -12px; }
 }
 .genmod-check { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: var(--r-3); background: var(--panel); font-size: var(--fs-3); cursor: pointer; }
 .genmod-check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--color-accent); }
