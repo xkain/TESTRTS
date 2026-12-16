@@ -1,6 +1,6 @@
 # Modifier un groupe
 
-Un clic sur un groupe, dans la [liste des groupes](index.md#liste) ou la page
+Un clic sur un groupe, dans la [liste des groupes](index.md#list) ou la page
 [Habitation](../index.md), ouvre sa fiche. On y commande
 le groupe, on change ses réglages, on lui ajoute ou retire des équipements et on gère ses
 plannings. Elle se lit en un bandeau et trois onglets : **Général**, **Équipements** et
@@ -23,7 +23,7 @@ Le bandeau est à gauche sur ordinateur, en haut de la page sur tablette et tél
 | **Aide** | sur téléphone (sous 768 px), le bouton **?** (*Aide sur cette page*) en haut à droite ouvre cette page de documentation |
 
 Les commandes envoient une seule trame, avec l'adresse du groupe (voir
-[Ce qu'est un groupe](index.md#principe)). `Télécommande` ouvre la
+[Ce qu'est un groupe](index.md#principle)). `Télécommande` ouvre la
 [télécommande virtuelle](../../dashboard/virtual-remote.md) du groupe. Les quatre boutons
 sont grisés tant que le groupe n'a aucun membre.
 
@@ -95,7 +95,7 @@ appairer de nouveau.*
 |---|---|
 | **Code Tournant** | *Dernier code envoyé : n.* *Chaque commande l'augmente ; les moteurs ignorent un code plus ancien que le dernier reçu. À n'utiliser que pour reprendre le code d'un autre appareil.* Saisir une valeur de 0 à 65535 active `Définir…` |
 | `Définir…` | demande **Définir le code tournant du groupe ?** — *Le code passera de ancien à nouveau. S'il est plus bas que celui connu des moteurs, ils ignoreront le groupe jusqu'à ce que le compteur le dépasse ou jusqu'à un nouvel appairage.* —, puis l'applique avec `Appliquer`, hors de la barre d'enregistrement |
-| `Supprimer le groupe…` | *Supprimer le groupe ne supprime pas ses équipements : ils restent pilotables un par un. Retirez-les d'abord du groupe.* Voir [Supprimer un groupe](index.md#supprimer) |
+| `Supprimer le groupe…` | *Supprimer le groupe ne supprime pas ses équipements : ils restent pilotables un par un. Retirez-les d'abord du groupe.* Voir [Supprimer un groupe](index.md#delete) |
 
 ## Équipements { #devices }
 

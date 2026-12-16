@@ -4,7 +4,7 @@ Un groupe commande plusieurs équipements d'un seul geste. Il a **sa propre adre
 chacun de ses moteurs apprend en plus de la sienne : c'est l'appairage au groupe. **14 groupes** au
 plus ; un groupe peut réunir tous vos équipements.
 
-## Ce qu'est un groupe { #principe }
+## Ce qu'est un groupe { #principle }
 
 Un groupe a **sa propre adresse radio**, comme une télécommande de plus. Chaque moteur du groupe
 apprend cette adresse **en plus** de la sienne et de celles de ses télécommandes : c'est
@@ -38,7 +38,7 @@ ne peut pas être supprimé : retirez-le d'abord du groupe.
     même commande. L'interface refuse un ID déjà pris, en nommant l'équipement ou le groupe qui
     le porte.
 
-## La liste { #liste }
+## La liste { #list }
 
 ![Liste des groupes](v3/img/groupes-liste){ .on-glb }
 
@@ -56,13 +56,13 @@ la maison** s'il n'en a pas), puis *Commande :* et ses membres en pastilles, six
 La recherche et les filtres de la page Habitation restent disponibles ; `Tout` revient à l'arbre
 par pièce, où chaque groupe se range dans sa pièce. Voir [Les filtres](../index.md#filters).
 
-## Ajouter un groupe { #ajouter }
+## Ajouter un groupe { #add }
 
 Le bloc `Ajouter Groupe`, en tête de la liste, ouvre l'assistant de création. Il s'ouvre aussi par
 la ligne `Ajouter ici` d'une pièce, qui la choisit d'avance, et depuis le tableau de bord. Voir
 [Créer un groupe](create.md).
 
-## Supprimer un groupe { #supprimer }
+## Supprimer un groupe { #delete }
 
 Par `Supprimer le groupe…`, dans la tuile **Zone sensible** de sa fiche. Pour en supprimer
 plusieurs à la fois, le bloc `Supprimer` de la liste des groupes : voir
@@ -77,7 +77,7 @@ Retirer les membres passe par une vraie commande radio à chaque moteur, pour qu
 l'adresse du groupe (voir [Retirer un équipement](edit.md#retirer)). Supprimer le
 groupe ne supprime pas ses équipements.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Habitation](../index.md)
 * [Créer un groupe](create.md)
