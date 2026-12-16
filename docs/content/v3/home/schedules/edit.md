@@ -10,8 +10,8 @@ paramètres de cette programmation.*), bouton `Enregistrer` au lieu de `Créer`.
 ## Ce qui se modifie { #champs }
 
 Tout ce qui se règle à la création : cible, nom, jours, et la liste des horaires. Chaque champ
-est décrit dans [La fenêtre de programmation](create.md#programmation), chaque horaire dans
-[La fenêtre de l'horaire](create.md#horaire).
+est décrit dans [La fenêtre de programmation](create.md#schedule-window), chaque horaire dans
+[La fenêtre de l'horaire](create.md#trigger).
 
 | Geste | Effet |
 |---|---|
@@ -30,7 +30,7 @@ programmation](index.md#tile)).
 ## Enregistrer { #enregistrer }
 
 `Enregistrer` applique les mêmes contrôles qu'à la création (voir
-[Enregistrer](create.md#enregistrer)) et n'envoie à l'appareil que ce qui a changé :
+[Enregistrer](create.md#save)) et n'envoie à l'appareil que ce qui a changé :
 
 | Horaire | Ce qui part |
 |---|---|

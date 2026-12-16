@@ -5,7 +5,7 @@ Une programmation se crée dans une fenêtre, depuis la tuile `Ajouter une progr
 [Ailleurs dans l'interface](index.md#elsewhere)). Chaque horaire s'y règle dans une seconde
 fenêtre, par-dessus la première.
 
-## Pas à pas { #pas-a-pas }
+## Pas à pas { #step-by-step }
 
 L'exemple ci-dessous ouvre le séjour à 7 h 30 et le ferme un quart d'heure avant le coucher du
 soleil, tous les jours.
@@ -36,7 +36,7 @@ soleil, tous les jours.
 La nouvelle programmation apparaît aussitôt dans la liste. Le détail de chaque champ suit ; la
 même fenêtre sert à [modifier une programmation](edit.md).
 
-## La fenêtre de programmation { #programmation }
+## La fenêtre de programmation { #schedule-window }
 
 Titre **Créer une programmation** (*Définissez un ou plusieurs déclenchements horaires pour un
 équipement ou un groupe.*) ou **Modifier la programmation** (*Ajustez les paramètres de cette
@@ -60,7 +60,7 @@ et du décalage.
 
 | Geste | Effet |
 |---|---|
-| Clic sur un horaire | ouvre la [fenêtre de l'horaire](#horaire) |
+| Clic sur un horaire | ouvre la [fenêtre de l'horaire](#trigger) |
 | Corbeille d'un horaire | le retire de la liste, sans confirmation |
 | `Ajouter un horaire` | ouvre la fenêtre de l'horaire, vierge |
 | `Fermer` ou la croix | ferme la fenêtre ; s'il y a des modifications, **Modifications non enregistrées** propose `Quitter sans enregistrer` ou `Rester sur la page` |
@@ -75,7 +75,7 @@ retirés.
     Ajouter, régler ou retirer un horaire ne modifie que la fenêtre. L'appareil n'est touché
     qu'au clic sur `Créer` ou `Enregistrer` ; seuls les horaires modifiés sont alors réécrits.
 
-### Enregistrer { #enregistrer }
+### Enregistrer { #save }
 
 L'enregistrement est refusé, avec un message, dans ces cas :
 
@@ -97,13 +97,13 @@ succès*. Si l'appareil refuse une étape en cours de route, une partie des hora
 déjà enregistrée : la liste est rechargée pour montrer l'état réel avant que l'erreur
 s'affiche.
 
-## La fenêtre de l'horaire { #horaire }
+## La fenêtre de l'horaire { #trigger }
 
 Elle s'ouvre par-dessus la fenêtre de programmation : **Nouvel horaire** ou **Modifier
 l'horaire**, avec le nom de la programmation en sous-titre. Un nouvel horaire est préréglé à
 **09:00**, heure fixe, `Ouvrir`, sans répétition, actif.
 
-### Heure de déclenchement
+### Heure de déclenchement { #trigger-time }
 
 | Réglage | Contenu |
 |---|---|
@@ -127,7 +127,7 @@ pas (voir [Sur l'appareil](index.md#controller)). Aux latitudes où le soleil ne
 ce jour-là, la fenêtre l'indique : *Le soleil ne se lève ni ne se couche aujourd'hui à cette
 latitude (nuit ou jour polaire).*
 
-### Position
+### Position { #position }
 
 Cinq choix au plus, un seul actif à la fois :
 
@@ -177,7 +177,7 @@ L'action s'affiche **Appliquer la scène**.
 Pour changer ce que fait l'horaire, modifiez la scène elle-même : l'horaire lance toujours sa
 version enregistrée au moment du déclenchement.
 
-### Options
+### Options { #options }
 
 | Réglage | Contenu |
 |---|---|
@@ -189,7 +189,7 @@ l'appareil) ; il est refusé si un autre horaire de la programmation a le même 
 (*Deux horaires sont réglés sur le même déclenchement…*). `Annuler` referme sans rien reporter,
 après confirmation s'il y avait des modifications.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Plannings](index.md)
 * [Modifier une programmation](edit.md)

@@ -1,5 +1,5 @@
 ---
-fr_source: f9a31f7585a4
+fr_source: 9e2c82f37980
 ---
 
 # Dashboard
@@ -82,7 +82,7 @@ panel: *Tap a tile to add one, the pencil to open the list.*
 | **Groups** | the [Create a group](../home/groups/create.md) wizard | the Home page, filtered on groups |
 | **Rooms** | the [Add a room](../home/rooms.md#window) window | the Home page |
 | **Scenes** | the page of a [new scene](../home/scenes/create.md) | the [Scenes](../home/scenes/index.md) page |
-| **Schedules** | the [Create a schedule](../home/schedules/create.md#programmation) window | the [Schedules](../home/schedules/index.md) page |
+| **Schedules** | the [Create a schedule](../home/schedules/create.md#schedule-window) window | the [Schedules](../home/schedules/index.md) page |
 
 Each tile shows how many items exist out of the maximum (*16 of 30*). A full tile shows
 *No slot left* and no longer creates anything; its pencil still opens the list.

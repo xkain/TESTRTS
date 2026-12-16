@@ -1,5 +1,5 @@
 ---
-fr_source: 11c2ed603871
+fr_source: f57598a455b1
 ---
 
 # Editing a scene
@@ -84,7 +84,7 @@ schedules and home automation start the scene without asking.
 
 The schedules that start this scene, preceded by the `Add a schedule` tile, which shows the
 number of triggers still available on the controller (*18 trigger(s) remaining*); it is grayed
-out when none is left. The [schedule window](../schedules/create.md#programmation) opens there
+out when none is left. The [schedule window](../schedules/create.md#schedule-window) opens there
 with the scene as its target, which cannot be changed. See
 [A scene as target](../schedules/create.md#scene).
 

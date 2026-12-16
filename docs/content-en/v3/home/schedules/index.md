@@ -1,5 +1,5 @@
 ---
-fr_source: 7c1a51944bfe
+fr_source: 684d86e891b0
 ---
 
 # Schedules
@@ -35,7 +35,7 @@ therefore copied onto each of its triggers when it is saved.
 !!! note "Two schedules that merge"
 
     If you give a schedule the target and days of another one, the two become one: the interface
-    says so before saving (see [Saving](create.md#enregistrer)).
+    says so before saving (see [Saving](create.md#save)).
 
 **30 triggers** at most, all targets together.
 
@@ -105,7 +105,7 @@ time or at sunrise and sunset, on the days you choose.* — and the add tile alo
 ### The add tile { #add-tile }
 
 Always at the top of the list: `Add a schedule`, with *A time or the sun, an action, days* (this
-subtitle is hidden on a phone). It opens the [schedule window](create.md#programmation) with a
+subtitle is hidden on a phone). It opens the [schedule window](create.md#schedule-window) with a
 target to choose.
 
 | Case | What happens |

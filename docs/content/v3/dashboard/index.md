@@ -79,7 +79,7 @@ Le bouton **+** (sur téléphone : `Ajouter` dans le menu **⋯** de l'en-tête)
 | **Groupes** | l'assistant [Créer un groupe](../home/groups/create.md) | la page Habitation, filtrée sur les groupes |
 | **Pièces** | la fenêtre [Ajouter une pièce](../home/rooms.md#window) | la page Habitation |
 | **Scènes** | la fiche d'une [nouvelle scène](../home/scenes/create.md) | la page [Scènes](../home/scenes/index.md) |
-| **Plannings** | la fenêtre [Créer une programmation](../home/schedules/create.md#programmation) | la page [Plannings](../home/schedules/index.md) |
+| **Plannings** | la fenêtre [Créer une programmation](../home/schedules/create.md#schedule-window) | la page [Plannings](../home/schedules/index.md) |
 
 Chaque tuile indique combien d'éléments existent sur le maximum (*16 sur 30*). Une tuile pleine
 affiche *Plus de place* et ne crée plus rien ; son crayon ouvre toujours la liste.

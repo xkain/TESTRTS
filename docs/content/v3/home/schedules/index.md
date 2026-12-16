@@ -32,7 +32,7 @@ les jours d'une programmation sont donc recopiés sur chacun de ses horaires à 
 
     Si vous donnez à une programmation la cible et les jours d'une autre, les deux n'en font
     plus qu'une : l'interface le signale avant d'enregistrer (voir
-    [Enregistrer](create.md#enregistrer)).
+    [Enregistrer](create.md#save)).
 
 **30 horaires** au plus, toutes cibles confondues.
 
@@ -105,7 +105,7 @@ et la seule tuile d'ajout.
 
 Toujours en tête de liste : `Ajouter une programmation`, avec *Une heure ou le soleil, une action,
 des jours* (ce sous-titre est masqué sur téléphone). Elle ouvre la
-[fenêtre de programmation](create.md#programmation) avec une cible à choisir.
+[fenêtre de programmation](create.md#schedule-window) avec une cible à choisir.
 
 | Cas | Ce qui se passe |
 |---|---|
