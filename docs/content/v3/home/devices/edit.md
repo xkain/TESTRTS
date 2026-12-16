@@ -270,7 +270,7 @@ store à lames, l'**Inclinaison**, ou *Non définie*.
 | Élément | Effet |
 |---|---|
 | **Position favorite simulée** | `Oui` / `Non` : *Simule la position favorite*. ESPSomfy-RTS amène lui-même l'équipement à la position quand on demande **My**, pour un moteur qui n'en a pas |
-| `Régler la position favorite` | ouvre la question **My** de la mise en service, seule : voir [La position favorite](options.md#position-favorite) |
+| `Régler la position favorite` | ouvre la question **My** de la mise en service, seule : voir [La position favorite](options.md#favorite-position) |
 
 ### Communication { #communication }
 

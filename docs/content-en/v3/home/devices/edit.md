@@ -1,5 +1,5 @@
 ---
-fr_source: 69156ff548b9
+fr_source: b16e02386af9
 ---
 
 # Editing a device
@@ -266,7 +266,7 @@ slatted blind, the **Tilt**, or *Not set*.
 | Item | Effect |
 |---|---|
 | **Simulated favorite position** | `Yes` / `No`: *Simulate favorite position*. ESPSomfy-RTS brings the device to the position itself when **My** is asked, for a motor that has none |
-| `Set the favorite position` | opens the setup's **My** question, alone: see [The favorite position](options.md#position-favorite) |
+| `Set the favorite position` | opens the setup's **My** question, alone: see [The favorite position](options.md#favorite-position) |
 
 ### Communication { #communication }
 

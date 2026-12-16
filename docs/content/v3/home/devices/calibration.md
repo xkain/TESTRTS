@@ -157,5 +157,5 @@ avant la fermeture**, avec `Retester` et `Enregistrer`.
 
 * [Créer un équipement](create.md)
 * [Modifier un équipement](edit.md)
-* [La position favorite](options.md#position-favorite) : sa mesure demande les temps de
+* [La position favorite](options.md#favorite-position) : sa mesure demande les temps de
   course

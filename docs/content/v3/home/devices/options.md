@@ -26,7 +26,7 @@ La position favorite et le capteur soleil demandent une réponse : *Une réponse
 valider.* `Terminer` enregistre les options et ferme l'assistant : *« Store enrouleur » est prêt*, ou
 *« Store enrouleur » est créé* s'il reste des étapes.
 
-## La position favorite { #position-favorite }
+## La position favorite { #favorite-position }
 
 *Une position intermédiaire enregistrée dans le moteur : un appui sur My à l'arrêt y envoie
 l'équipement.* Avec `Je ne sais pas`, l'assistant propose de vérifier : l'équipement à l'arrêt,
@@ -63,7 +63,7 @@ curseur règle l'**Inclinaison favorite** des lames, **à l'œil** : le chrono n
 course. Le bouton devient `Enregistrer ces positions`. Pour un store à orientation seule, la
 position favorite des lames se règle depuis sa fiche.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Créer un équipement](create.md)
 * [Modifier un équipement](edit.md)

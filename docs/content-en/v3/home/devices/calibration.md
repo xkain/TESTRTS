@@ -1,5 +1,5 @@
 ---
-fr_source: 8e33c917fe1d
+fr_source: 55821deb0ded
 ---
 
 # Travel time and slats
@@ -157,4 +157,4 @@ with `Test again` and `Save`.
 
 * [Creating a device](create.md)
 * [Editing a device](edit.md)
-* [The favorite position](options.md#position-favorite): measuring it needs the travel times
+* [The favorite position](options.md#favorite-position): measuring it needs the travel times
