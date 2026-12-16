@@ -71,17 +71,22 @@ démarrage.
 
 ### Causes de redémarrage { #redemarrage }
 
-| Valeur | Signification |
-| :--- | :--- |
-| `POWERON` | mise sous tension |
-| `EXT` | broche de réinitialisation externe |
-| `SW` | redémarrage demandé par le logiciel : bouton `Redémarrer`, fin de mise à jour… |
-| `PANIC` | plantage du micrologiciel |
-| `INT_WDT`, `TASK_WDT`, `WDT` | chien de garde : une tâche est restée bloquée |
-| `BROWNOUT` | baisse de la tension d'alimentation |
-| `DEEPSLEEP` | réveil de veille profonde |
-| `SDIO` | réinitialisation par le bus SDIO |
-| `UNKNOWN` | cause non identifiée |
+Home Assistant affiche le libellé ; un modèle (template) ou une automatisation lit la valeur, en
+minuscules.
+
+| Valeur | Libellé affiché | Signification |
+| :--- | :--- | :--- |
+| `poweron` | Coupure d'alimentation | mise sous tension |
+| `ext` | Bouton de réinitialisation | broche de réinitialisation externe |
+| `sw` | Redémarrage demandé (interface ou mise à jour) | bouton `Redémarrer`, fin de mise à jour… |
+| `prevent_time` | Redémarrage préventif (heure fixe) | le [redémarrage préventif](../v3/appareil/systeme/index.md#redemarrage-preventif) programmé à heure fixe |
+| `prevent_heap` | Redémarrage préventif (mémoire basse) | le redémarrage préventif déclenché par une mémoire trop basse |
+| `panic` | Erreur interne | plantage du micrologiciel |
+| `int_wdt`, `task_wdt`, `wdt` | Redémarrage de sécurité… | chien de garde : une tâche est restée bloquée |
+| `brownout` | Tension d'alimentation insuffisante | baisse de la tension d'alimentation |
+| `deepsleep` | Sortie de veille | réveil de veille profonde |
+| `sdio` | Réinitialisation SDIO | réinitialisation par le bus SDIO |
+| `unknown` | Cause inconnue | cause non identifiée |
 
 ## Capteurs Wi-Fi { #wifi }
 
@@ -153,8 +158,9 @@ l'appareil répond :
 Pour signaler un problème, Home Assistant sait produire un fichier de diagnostic : sur la page
 de l'intégration, menu de l'entrée, puis **Télécharger les diagnostics**.
 
-Le fichier contient la configuration lue sur l'appareil, ses plannings, l'état de la liaison
-(connectée ou non, nombre de reconnexions et de refus d'authentification) et la dernière
+Le fichier contient les réglages de l'entrée, la configuration lue sur l'appareil et son
+contexte de connexion, ses plannings et ses scènes, l'état de la liaison (connectée ou non,
+nombre de reconnexions et de refus d'authentification), le mode de mise à jour et la dernière
 version de micrologiciel connue.
 
 Avant l'écriture du fichier, l'intégration masque :
@@ -273,7 +279,7 @@ actions:
   - condition: template
     value_template: >
       {{ states('sensor.<appareil>_dernier_redemarrage')
-         in ['PANIC', 'INT_WDT', 'TASK_WDT', 'WDT', 'BROWNOUT'] }}
+         in ['panic', 'int_wdt', 'task_wdt', 'wdt', 'brownout'] }}
   - action: persistent_notification.create
     data:
       title: ESPSomfy-RTS a redémarré

@@ -12,7 +12,7 @@ Toutes les entités sont actives dès leur création : aucune n'est désactivée
 
 | Appareil | Modèle affiché | Ce qu'il porte |
 | :--- | :--- | :--- |
-| **L'appareil ESPSomfy-RTS** | le modèle annoncé par l'appareil | boutons, mise à jour du micrologiciel, capteurs de diagnostic, dernière sauvegarde |
+| **L'appareil ESPSomfy-RTS** | le modèle annoncé par l'appareil | **Toute la maison**, les scènes et leurs plannings, boutons, mise à jour du micrologiciel, capteurs de diagnostic, dernière sauvegarde |
 | **Un équipement** | `ESPSomfy-RTS Device` | son entité `cover` (ou son interrupteur de contact sec), ses capteurs soleil et vent, les capteurs de signal de ses télécommandes liées, ses plannings |
 | **Un groupe** | `ESPSomfy-RTS Group` | son entité `cover`, ses capteurs soleil et vent, ses plannings |
 | **Une télécommande écoutée** | `ESPSomfy-RTS Listened Remote` | son entité `event`, voir [Télécommandes écoutées](telecommandes-ecoutees.md) |
@@ -65,20 +65,23 @@ dans Home Assistant, c'est votre nom qui reste affiché.
 L'intégration se recharge d'elle-même **5 secondes** après l'un de ces changements faits sur
 l'appareil :
 
-* un équipement ou un groupe ajouté ou supprimé ;
+* un équipement, un groupe ou une scène ajouté ou supprimé ;
+* une scène renommée ;
 * un planning ajouté, supprimé, renommé, ou dont l'heure fixe a changé ;
 * un groupe dont les membres ont changé.
 
 Au démarrage de l'intégration, les appareils et entités de ce qui n'existe plus sur l'appareil
-sont retirés : équipements et groupes supprimés, plannings disparus, télécommandes déliées.
+sont retirés : équipements, groupes et scènes supprimés, plannings disparus, télécommandes
+déliées.
 Les télécommandes écoutées font exception : leurs appareils ne sont jamais retirés, c'est à vous
 de les supprimer.
 
 ### Disponibilité { #disponibilite }
 
 Les entités suivent la liaison WebSocket avec l'appareil : elles passent **indisponibles** quand
-elle tombe et reviennent à la reconnexion. Le capteur **Dernière sauvegarde** fait exception : il
-décrit des fichiers gardés dans Home Assistant et reste lisible.
+elle tombe et reviennent à la reconnexion. Le capteur **Dernière sauvegarde** et les scènes font
+exception : le premier décrit des fichiers gardés dans Home Assistant, et une scène reste
+affichée même appareil déconnecté.
 
 ## Inventaire { #inventaire }
 
@@ -118,6 +121,9 @@ décrit des fichiers gardés dans Home Assistant et reste lisible.
 | `button` | **Sauvegarder** | toujours |
 | `button` | **Télécharger la sauvegarde** | toujours |
 | `update` | **Micrologiciel ESP32** | toujours |
+| `cover` | **Toute la maison**, ou le nom du logement réglé sur l'appareil | firmware v3, si l'appareil a au moins un volet, store ou rideau |
+| `scene` | une par scène de l'appareil, sous son nom | firmware v3 |
+| `switch` et `sensor` | les entités des plannings qui lancent une scène | un jeu par planning de scène |
 | `sensor` | **Dernière sauvegarde** | toujours |
 | `sensor` | capteurs de diagnostic | selon ce que l'appareil annonce, voir [Diagnostics](diagnostics.md) |
 
@@ -183,6 +189,31 @@ vont pas tous dans le même sens (un store banne avec des équipements ordinaire
 l'intégration commande chaque membre séparément. Le détail est dans
 [Services](services.md#actions-sur-un-groupe).
 
+## Entité `cover` Toute la maison { #toute-la-maison }
+
+**Toute la maison** commande d'un coup les volets, stores et rideaux de l'appareil, comme les
+touches **Tout ouvrir**, **Tout arrêter** et **Tout fermer** du
+[tableau de bord](../v3/tableau-de-bord/index.md#maison) : un store banne, un portail, une porte de
+garage ou un contact sec n'en font pas partie. Elle porte le nom du logement s'il est réglé dans
+**Personnaliser le tableau de bord**, sinon **Toute la maison**.
+
+* Ouvrir, fermer et arrêter partent en **une seule commande** vers l'appareil, qui les envoie à
+    chaque équipement par sa file radio ; arrêter n'agit que sur ceux qui bougent.
+* Sa position est la moyenne de celle de ses membres, et son attribut `entity_id` les liste.
+* Elle n'a ni position favorite, ni soleil et vent : les actions propres à l'intégration
+    (`set_my_position`, `set_sunny`…) ne s'y appliquent pas.
+
+## Scènes { #scenes }
+
+Chaque [scène](../v3/habitation/scenes/index.md) de l'appareil devient une entité `scene`, sur
+l'appareil ESPSomfy-RTS, avec l'icône d'un clap. L'activer lance la scène sur l'appareil, qui
+envoie lui-même chaque étape. Son état est la date de sa dernière exécution, qu'elle vienne de
+Home Assistant, de l'interface de l'appareil ou d'un planning.
+
+Une scène se crée et se modifie dans l'interface de l'appareil ; un planning qui la lance se crée
+dans le [panneau](panneau.md#plannings) ou par l'action
+[`create_scene_schedule`](plannings.md#creer).
+
 ## Interrupteur Contact sec { #contact-sec }
 
 Un équipement de type **Interrupteur** devient un interrupteur, allumé quand l'appareil le donne
@@ -230,7 +261,8 @@ télécommande.
 ## Plannings { #plannings }
 
 Chaque [planning](../v3/habitation/plannings/index.md) donne trois entités, rangées sur l'appareil de
-l'équipement ou du groupe qu'il vise. Leur nom reprend celui du planning et son heure, ou
+l'équipement ou du groupe qu'il vise ; celles d'un planning de scène, sur l'appareil
+ESPSomfy-RTS. Leur nom reprend celui du planning et son heure, ou
 « Lever du soleil » / « Coucher du soleil » : deux plannings de même nom restent ainsi distincts.
 
 | Entité | Rôle | Catégorie |

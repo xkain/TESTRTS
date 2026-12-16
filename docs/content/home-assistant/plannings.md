@@ -13,12 +13,13 @@ de les activer ou de les désactiver, et de les créer, modifier ou supprimer.
 ## Les entités d'un planning { #entites }
 
 Chaque planning donne jusqu'à trois entités, rattachées à l'**appareil de sa cible** dans Home
-Assistant (l'équipement ou le groupe qu'il pilote), et non à l'appareil ESPSomfy-RTS :
+Assistant (l'équipement ou le groupe qu'il pilote). Un planning qui lance une scène fait
+exception : ses entités sont sur l'appareil ESPSomfy-RTS.
 
 | Entité | Nom | Catégorie | Contenu |
 | :--- | :--- | :--- | :--- |
 | `switch` | **{nom} ({heure})** | configuration | allumé quand le planning est actif ; l'éteindre le désactive sur l'appareil |
-| `sensor` | **{nom} ({heure}) prochain déclenchement** | diagnostic | date et heure du prochain déclenchement ; vide pour un planning désactivé |
+| `sensor` | **{nom} ({heure}) prochain déclenchement** | diagnostic | date et heure du prochain déclenchement ; **Inconnu** pour un planning désactivé |
 | `sensor` | **{nom} ({heure}) dernier déclenchement** | diagnostic | date et heure du dernier déclenchement |
 
 **{nom}** est le nom du planning (son numéro s'il n'en a pas), **{heure}** son heure fixe, ou
@@ -43,6 +44,7 @@ On peut aussi le faire par une action, dans une automatisation ou un script :
 | Action | Cible | Effet |
 | :--- | :--- | :--- |
 | `espsomfy_rts_enhanced.create_schedule` (**Créer un planning**) | l'entité `cover` d'un équipement ou d'un groupe | crée le planning sur l'appareil et renvoie son identifiant, `schedule_id` |
+| `espsomfy_rts_enhanced.create_scene_schedule` (**Créer un planning de scène**) | l'entité `scene` d'une scène de l'appareil | crée un planning qui lance la scène ; mêmes champs que `create_schedule`, sans `action` ni `position`. Renvoie `schedule_id` |
 | `espsomfy_rts_enhanced.delete_schedule` (**Supprimer le planning**) | l'interrupteur du planning | supprime le planning de l'appareil |
 
 Leurs champs sont décrits dans [Services](services.md). Exemple : fermer le salon à 50 % au
@@ -88,3 +90,5 @@ Créez un planning par équipement. »* Dans le panneau, ce groupe est grisé da
 | *Ce firmware ne permet pas de gérer les plannings depuis Home Assistant.* | firmware v2 |
 | *L'appareil garde 20 caractères au plus ; une lettre accentuée compte pour deux.* | nom trop long |
 | *&lt;entité&gt; n'est pas un planning.* | `delete_schedule` visant un interrupteur qui n'est pas celui d'un planning |
+| *Choisissez un équipement ou un groupe.* | planning sans cible |
+| *Choisissez au moins un jour.* | planning sans jour |

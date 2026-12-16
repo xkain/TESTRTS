@@ -34,7 +34,8 @@ Le capteur de diagnostic **Dernière sauvegarde** donne la date de la plus réce
 `count` le nombre de fichiers gardés.
 
 Pour effacer des fichiers sans toucher à l'appareil, l'action
-`espsomfy_rts_enhanced.delete_backups` (**Effacer les sauvegardes**) vise le bouton `Sauvegarder` ;
+`espsomfy_rts_enhanced.delete_backups` (**Effacer les sauvegardes**) vise le bouton `Sauvegarder`
+ou `Télécharger la sauvegarde` ;
 son champ `keep` (**Conserver**) est le nombre de sauvegardes récentes à garder, **0** les efface
 toutes. Le panneau permet aussi de télécharger ou de supprimer chaque fichier, voir
 [Sauvegardes](panneau.md#sauvegardes).
@@ -55,6 +56,13 @@ Elle réessaie alors **toutes les 2 minutes** et abandonne au bout d'**une heure
 avertissement dans le journal de Home Assistant. Il en va de même si l'appareil refuse la
 sauvegarde.
 
+### Dans les sauvegardes de Home Assistant { #sauvegarde-ha }
+
+Le dossier `ESPSomfyRTS_<serverId>` fait partie de la configuration : une sauvegarde de Home
+Assistant l'emporte. Juste avant, l'intégration fait une sauvegarde fraîche de chaque appareil.
+Si un appareil ne répond pas dans les 20 secondes, est déconnecté ou a un équipement en
+mouvement, la copie précédente est emportée à la place, avec un avertissement dans le journal.
+
 ## Restaurer { #restaurer }
 
 La restauration ne se fait pas depuis Home Assistant : téléchargez le fichier, puis restaurez-le
@@ -66,6 +74,12 @@ L'entité de mise à jour **Micrologiciel ESP32** (catégorie configuration) com
 installée à la dernière publiée pour votre carte. Elle se comporte comme toute mise à jour de Home
 Assistant : elle apparaît dans **Paramètres** › **Mises à jour** quand une version est disponible,
 avec ses notes de version et une case pour faire une sauvegarde avant l'installation.
+
+!!! note "Me prévenir des mises à jour"
+
+    L'entité ne propose une version que si l'appareil a **Me prévenir des mises à jour** activé
+    dans sa page [Système](../v3/appareil/systeme/index.md#update). Sans ce réglage, elle reste à
+    l'état **Inconnu** et n'offre rien à installer.
 
 | Élément | Comportement |
 | :--- | :--- |

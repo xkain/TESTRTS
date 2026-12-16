@@ -71,7 +71,9 @@ vue pour l'équipement, quelle qu'en soit l'origine.
 | `current_tilt_position` | moyenne des inclinaisons de ses membres |
 | `entity_id` | liste des entités `cover` de ses membres |
 
-Un groupe n'a ni `my_pos`, ni attributs de commande.
+Un groupe n'a ni `my_pos`, ni attributs de commande. L'entité
+[Toute la maison](entites.md#toute-la-maison) porte les mêmes trois attributs, pour les volets,
+stores et rideaux de l'appareil.
 
 ## Entité `event` d'une télécommande écoutée { #event }
 
@@ -156,8 +158,8 @@ L'état d'une entité `cover` se lit avec `states()`. Il vaut `open`, `closed`, 
    | map(attribute='name') | list | join(', ') }}
 ```
 
-Le filtre `defined` écarte les groupes et les entités `cover` d'autres intégrations, qui n'ont
-pas d'attribut `my_pos`.
+Le filtre `defined` écarte les groupes, **Toute la maison** et les entités `cover` d'autres
+intégrations, qui n'ont pas d'attribut `my_pos`.
 
 ### En faire un capteur
 
