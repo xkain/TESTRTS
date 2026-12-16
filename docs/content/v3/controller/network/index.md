@@ -10,7 +10,7 @@ onglets ; **Wi-Fi** et **Ethernet** n'apparaissent que si le type de connexion c
     plus simple : il pose les mêmes réglages en trois étapes. Cette page sert à ajuster un réglage
     précis une fois l'appareil sur votre réseau.
 
-## Le bandeau
+## Le bandeau { #banner }
 
 Le bandeau, à gauche sur ordinateur et en haut de la page sur tablette et téléphone, décrit ce que
 fait l'appareil **maintenant**, pas ce qui est réglé :
@@ -94,7 +94,7 @@ Les préréglages :
 
     Rien ne détecte une broche déjà reliée à un autre composant (flash, radio…). Comparez chaque
     broche à la documentation du fabricant : l'enregistrement les récapitule dans une
-    [confirmation critique](#confirmation-critique) avant d'envoyer quoi que ce soit.
+    [confirmation critique](#critical-confirmation) avant d'envoyer quoi que ce soit.
 
 Sur un [boîtier officiel](../../../boitiers/fiche-v3.md), la carte est fixe : l'onglet
 Ethernet n'apparaît pas. Cinq clics sur le titre du bandeau le font apparaître pour un dépannage,
@@ -113,13 +113,13 @@ jusqu'au prochain rechargement de la page.
 La recherche ne part jamais seule : elle dure quelques secondes, pendant lesquelles l'appareil ne
 répond plus.
 
-### Réseau Wi-Fi caché { #reseau-cache }
+### Réseau Wi-Fi caché { #hidden-network }
 
 Pour un réseau qui ne diffuse pas son nom. L'appareil s'y connecte en visant directement ce nom,
 sans chercher les bornes autour de lui. Passer ce réglage à `Oui` met **Itinérance** à `Non` et la
 grise : elle repose sur une recherche que ce réseau ne permet pas.
 
-### Itinérance { #itinerance }
+### Itinérance { #roaming }
 
 Pour un réseau à plusieurs bornes (Mesh, répéteurs) qui diffusent le même nom. À `Oui`, l'appareil
 cherche toutes les **30 secondes** les bornes de son réseau, et change de borne quand une autre
@@ -127,7 +127,7 @@ capte au moins **10 dBm** mieux que la sienne. Le changement coupe le Wi-Fi le t
 reconnecter. Laissez-la à `Non` avec une seule borne, ou si votre box attache l'appareil à une borne
 précise.
 
-### Liaison surveillée { #liaison-surveillee }
+### Liaison surveillée { #monitored-link }
 
 En Wi-Fi, l'appareil interroge la box toutes les 15 secondes. Si elle ne répond plus trois fois de
 suite alors que le Wi-Fi paraît connecté, l'appareil se reconnecte de lui-même, sans redémarrer.
@@ -137,7 +137,7 @@ La surveillance ne démarre qu'une fois que la box a répondu au moins une fois.
 
 ![Réseau, onglet Accès](v3/img/reseau-advanced){ .on-glb }
 
-### Nom et découverte { #nom }
+### Nom et découverte { #name }
 
 Le **Nom d'hôte** donne l'adresse locale de l'appareil, `http://<nom>.local` : 31 caractères au
 plus, lettres, chiffres ou tiret. Il s'applique tout de suite au réseau, mais la nouvelle adresse
@@ -146,7 +146,7 @@ plus, lettres, chiffres ou tiret. Il s'applique tout de suite au réseau, mais l
 **Diffusion uPnP (SSDP)** annonce l'appareil sur le réseau local pour que les autres systèmes le
 trouvent tout seuls. Ce réglage s'applique dès le changement, sans passer par `Enregistrer`.
 
-### Adresse IP { #adresse-ip }
+### Adresse IP { #ip-address }
 
 **Adressage** `Automatique` laisse votre box attribuer l'adresse. Pour garder toujours la même
 adresse, réservez-la dans votre box, avec l'**Adresse MAC** du bandeau, plutôt que de la fixer ici.
@@ -164,7 +164,7 @@ ne s'appliquent qu'au prochain redémarrage de l'appareil.
     [firmware de secours](../system/rescue-firmware.md) réinitialise le seul réseau : voir
     [Réinitialiser](../system/rescue-firmware.md#reinitialiser).
 
-### Réseau de secours de l'appareil { #point-d-acces }
+### Réseau de secours de l'appareil { #access-point }
 
 Si aucun réseau n'est joignable (voir [ce que fait chaque type](#types)), l'appareil ouvre son
 propre point d'accès Wi-Fi, au nom de l'appareil, sur `192.168.4.1` : c'est par là qu'on le
@@ -178,14 +178,14 @@ caractères (limite du WPA2). À `Non`, le point d'accès est ouvert, c'est le r
 | `Non` | *Sans mot de passe, ce point d'accès est ouvert : toute personne à portée peut s'y connecter et piloter vos équipements tant qu'il reste actif.* |
 | `Oui` | *Si vous oubliez ce mot de passe et que le Wi-Fi principal échoue un jour, vous ne pourrez plus reconfigurer l'appareil à distance […]* : il faudra passer par le [firmware de secours](../system/rescue-firmware.md), dont le réseau `ESPSomfy-RESCUE` reste ouvert. |
 
-## Enregistrer
+## Enregistrer { #save }
 
 La barre d'enregistrement liste chaque réglage modifié, avec l'ancienne et la nouvelle valeur ;
 `Annuler` remet la page dans l'état enregistré. À l'enregistrement, le nom d'hôte, le mot de passe
 du point d'accès et l'adresse IP partent d'abord, sans redémarrage. La connexion (type, Wi-Fi,
 carte Ethernet) part en dernier, par les fenêtres ci-dessous, parce qu'elle peut couper la page.
 
-### Confirmation critique { #confirmation-critique }
+### Confirmation critique { #critical-confirmation }
 
 ![Fenêtre Confirmation critique](v3/img/reseau-fen-confirmation-ethernet){ .on-glb }
 
@@ -194,7 +194,7 @@ puce PHY, adresse PHY, horloge) et les broches (alimentation, MDC, MDIO) : *Ces 
 correspondent-elles à votre carte ?* `Continuer` passe à l'étape suivante, `Annuler` ne change
 rien. Sur un boîtier officiel Ethernet, au câblage fixe, ce panneau est sauté.
 
-### Enregistrer le réseau { #enregistrer-le-reseau }
+### Enregistrer le réseau { #save-network }
 
 ![Fenêtre Enregistrer le réseau](v3/img/reseau-fen-enregistrer){ .on-glb }
 
@@ -223,7 +223,7 @@ redémarrage.
     point d'accès. S'il est injoignable de tout côté, voir le
     [firmware de secours](../system/rescue-firmware.md).
 
-## Pages liées
+## Pages liées { #related }
 
 * [Assistant de connexion](connection-wizard.md)
 * [Se connecter au point d'accès](../../../help/access-point.md)

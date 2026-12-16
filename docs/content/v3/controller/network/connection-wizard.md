@@ -60,7 +60,7 @@ son mot de passe*, un mot de passe de moins de 8 caractères, un nom d'hôte inv
 passe déjà enregistré et inchangé.
 
 `Enregistrer et connecter` envoie le réseau et le nom en une fois. En Ethernet, sur une carte
-générique, la [confirmation critique](index.md#confirmation-critique) des broches passe d'abord.
+générique, la [confirmation critique](index.md#critical-confirmation) des broches passe d'abord.
 `Retour` revient à l'étape 1.
 
 ## 3. Terminé { #termine }
