@@ -1,5 +1,5 @@
 ---
-fr_source: 3262092983bf
+fr_source: a62f059577e3
 ---
 
 # Devices
@@ -41,7 +41,7 @@ several at once, the list's `Delete` block: see [Deleting several items](../inde
 !!! tip "Unpair before deleting"
 
     Deleting the device does not erase ESPSomfy-RTS's address from the motor's memory. To free
-    that slot, unpair it first: see [Unpairing](pairing.md#desappairer).
+    that slot, unpair it first: see [Unpairing](pairing.md#unpair).
 
 ## Related pages { #related }
 

@@ -40,7 +40,7 @@ fiche. Pour en supprimer plusieurs à la fois, le bloc `Supprimer` de la liste :
 !!! tip "Désappairer avant de supprimer"
 
     Supprimer l'équipement n'efface pas l'adresse d'ESPSomfy-RTS de la mémoire du moteur. Pour
-    libérer cette place, désappairez-le d'abord : voir [Désappairer](pairing.md#desappairer).
+    libérer cette place, désappairez-le d'abord : voir [Désappairer](pairing.md#unpair).
 
 ## Pages liées { #related }
 

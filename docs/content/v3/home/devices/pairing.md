@@ -10,7 +10,7 @@ elle se refait à tout moment depuis la ligne **Appairage** de l'onglet
     Les moteurs RTS ne renvoient aucune confirmation. Le seul signe qu'une opération a réussi est
     un **bref va-et-vient** de l'équipement.
 
-## Appairer { #appairer }
+## Appairer { #pair }
 
 Dans l'assistant, l'étape **Appairage du moteur** tient en deux tuiles : *Le moteur n'obéit
 qu'aux télécommandes qu'il connaît. On va lui apprendre à reconnaître ESPSomfy-RTS en deux temps :
@@ -31,7 +31,7 @@ Si l'équipement ne bouge pas : *Pas de panique : la mémoire s'est peut-être r
 était trop court. Maintenez Prog un peu plus longtemps. Toujours rien ? Rouvrez la mémoire avec
 votre télécommande, puis recommencez.* `Réessayer Prog` ou `Rouvrir la mémoire`.
 
-### Porte de garage, portail, interrupteur { #selon-la-notice }
+### Porte de garage, portail, interrupteur { #per-manual }
 
 Ces équipements ne répondent pas toujours par un va-et-vient : l'assistant s'en remet à leur
 notice. Pour un interrupteur, il parle du **récepteur** plutôt que du moteur (**Appairage du
@@ -60,7 +60,7 @@ d'appairage.
     Si l'appairage échoue, c'est le plus souvent que la mémoire du moteur s'est refermée trop vite,
     pas que l'appareil est trop loin.
 
-## Désappairer { #desappairer }
+## Désappairer { #unpair }
 
 Sur un équipement appairé, la fenêtre **Appairage** s'ouvre sur **Appairage fait** : *Appairé : le
 moteur reconnaît ESPSomfy-RTS.* — *Refaites l'appairage si l'équipement ne répond plus ;
@@ -76,14 +76,14 @@ télécommandes restent appairées.*
 
 L'équipement repasse *Non appairé*, et la ligne **Appairage** de la fiche redevient à faire.
 
-## Mode expert { #mode-expert }
+## Mode expert { #expert-mode }
 
 Le menu ⋮ de la fenêtre (ou de la colonne de l'assistant) bascule entre `Mode guidé` et `Mode
 expert`. En mode expert, la fenêtre ne garde que deux boutons : `Prog` et `Il a refait un
 va-et-vient` (*Le second va-et-vient est le seul retour du moteur : ce bouton l'enregistre.*). *Prog
 envoyé* confirme chaque appui. Le choix est retenu par le navigateur.
 
-## Sens de rotation { #sens-de-rotation }
+## Sens de rotation { #direction }
 
 Juste après l'appairage, l'étape **Sens de rotation** vérifie que l'équipement part dans le bon
 sens. *Si l'équipement part dans le mauvais sens, inutile de le réappairer : « L'inverse » corrige
@@ -104,7 +104,7 @@ propose `Inverser le sens` et `Retester`. Le même réglage existe dans l'onglet
 Pour un store vénitien à orientation seule, l'étape s'appelle **Sens des lames** : on teste
 `Ouvrir les lames`, et la réponse est `Les lames se sont ouvertes`.
 
-### Test de commande { #test-de-commande }
+### Test de commande { #command-test }
 
 Une porte ou un portail à une touche, et un interrupteur, n'ont pas de sens : l'étape devient un
 **Test de commande**. *Appuyez sur le bouton et regardez l'équipement.* Le bouton s'appelle
@@ -112,7 +112,7 @@ Une porte ou un portail à une touche, et un interrupteur, n'ont pas de sens : l
 `Ouvrir`, `Activer`. Puis `Rien ne s'est passé`, ou `Il a réagi` (`C'est allumé`…). La ligne
 affiche ensuite **répond**.
 
-## Pages liées
+## Pages liées { #related }
 
 * [Créer un équipement](create.md)
 * [Modifier un équipement](edit.md)

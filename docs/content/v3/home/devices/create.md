@@ -145,7 +145,7 @@ enchaîne les étapes que son type demande :
 | Étape | Quand | Page |
 |---|---|---|
 | **Appairage** (**Appairage du moteur**, ou **du récepteur** pour un interrupteur) | sauf pour un relais (`IO-Relay`, `IO_Remote`), qui n'a pas de radio | [Appairage](pairing.md) |
-| **Sens de rotation** (**Sens des lames** pour un store à orientation seule, **Test de commande** pour un type à une touche ou un interrupteur) | toujours | [Sens de rotation](pairing.md#sens-de-rotation) |
+| **Sens de rotation** (**Sens des lames** pour un store à orientation seule, **Test de commande** pour un type à une touche ou un interrupteur) | toujours | [Sens de rotation](pairing.md#direction) |
 | **Temps de course** | équipement qui a une course | [Temps de course](calibration.md) |
 | **Orientation des lames** | store vénitien qui oriente ses lames | [Orientation des lames](calibration.md#orientation-des-lames) |
 | **Ordre lames / course** | store vénitien à moteur unique | [Ordre lames / course](calibration.md#ordre-lames-course) |
