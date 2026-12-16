@@ -69,7 +69,7 @@ Dès que la connexion principale échoue ou n'existe pas encore :
     Les langues de la v3 sont des paquets **téléchargés depuis GitHub** : or le point d'accès n'a
     pas d'accès Internet, et l'appareil ne peut donc pas en télécharger un à ce moment-là.
     Vous pouvez changer de langue une fois l'appareil connecté à votre réseau, ou
-    [importer un fichier de langue](../v3/controller/preferences/languages.md#importer-un-fichier-manuellement) que
+    [importer un fichier de langue](../v3/controller/preferences/languages.md#import) que
     vous avez téléchargé vous-même.
 
 === "v2.x"

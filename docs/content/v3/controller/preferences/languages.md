@@ -15,7 +15,7 @@ l'onglet **Langue & région** de la page [Préférences](index.md#region), le bo
     - **l'anglais** sur une [carte générique](../system/status-led.md#boitier-ou-carte-generique) ;
     - **le français** sur l'un de mes [boîtiers officiels](../../../boitiers/fiche-v3.md).
 
-## La fenêtre
+## La fenêtre { #window }
 
 La colonne de gauche rappelle la **Langue active**, ou la **Langue choisie** quand vous en
 sélectionnez une autre. À droite, le compteur (`2/3 installées`, par exemple) puis une tuile par
@@ -25,19 +25,19 @@ langue proposée, avec son nom dans la langue elle-même et en anglais :
 |---|---|
 | **Active** | la langue affichée en ce moment |
 | **Installée** | présente sur l'appareil, prête à être utilisée |
-| **En attente** | choisie pour plus tard, voir [Si le navigateur n'a pas Internet](#hors-ligne) |
+| **En attente** | choisie pour plus tard, voir [Si le navigateur n'a pas Internet](#offline) |
 | *(aucun, bordure pointillée)* | proposée au téléchargement |
 
 Une langue se sélectionne d'un clic sur sa tuile ; le pied de la fenêtre propose alors l'action
 qui lui correspond. Quand trois langues sont déjà installées, un message le signale et les langues
 à télécharger sont grisées : supprimez-en une d'abord.
 
-## Changer de langue active
+## Changer de langue active { #switch }
 
 Sélectionnez une langue **Installée**, puis `Utiliser`. Comme le rappelle le pied de la fenêtre, la
 langue choisie s'applique après un rechargement de la page.
 
-## Installer une nouvelle langue
+## Installer une nouvelle langue { #install }
 
 Sélectionnez une langue sans badge, puis `Télécharger` : une barre de progression s'affiche sur sa
 tuile, puis la langue est installée et activée. Ne fermez pas la fenêtre pendant l'opération.
@@ -47,7 +47,7 @@ l'appareil : l'appareil lui-même ne se connecte pas à Internet. Le fichier est
 du firmware installé**, pour que la traduction corresponde exactement à votre interface, et à
 défaut dans la dernière version du projet.
 
-### Si le navigateur n'a pas Internet { #hors-ligne }
+### Si le navigateur n'a pas Internet { #offline }
 
 Quand le navigateur n'atteint pas GitHub (téléphone connecté au
 [point d'accès de secours](../../../help/access-point.md), par exemple), la tuile de la langue
@@ -61,7 +61,7 @@ propose deux solutions :
   l'appliquera ; un message le confirme au chargement suivant. `Annuler la mise en attente`
   retire ce choix.
 
-## Importer un fichier { #importer-un-fichier-manuellement }
+## Importer un fichier { #import }
 
 ![Zone d'import d'un pack de langue](v3/img/preferences-langue-import){ .on-glb width="660" }
 
@@ -85,7 +85,7 @@ téléchargement de GitHub (**Download raw file**).
     La structure du fichier, les outils de vérification et la façon de proposer votre langue au
     projet sont décrits dans [Créer un pack de langue](../../contribute/language-pack.md).
 
-## Supprimer une langue installée
+## Supprimer une langue installée { #delete }
 
 Sélectionnez une langue **Installée** autre que la langue active, puis `Supprimer`. La langue
 d'origine n'a pas ce bouton.
