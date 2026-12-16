@@ -20,7 +20,7 @@ La colonne de gauche (en haut sur téléphone) rappelle la **Fenêtre d'écoute 
     Utile si certains équipements seulement obéissent : c'est le signe que vos télécommandes
     n'émettent pas toutes exactement sur la même fréquence.
 
-## Déroulement
+## Déroulement { #steps }
 
 1. **Munissez-vous de toutes vos télécommandes**, puis `Commencer`. Celles que ESPSomfy-RTS
    reconnaît déjà n'ont besoin de rien ; pour les autres, il mesurera leur fréquence. Rien n'est
@@ -35,7 +35,7 @@ La colonne de gauche (en haut sur téléphone) rappelle la **Fenêtre d'écoute 
    `Non, j'ai terminé`, et ainsi de suite. Sous le résultat, la liste **Télécommandes testées**
    s'allonge.
 
-### Ce que peut répondre le test
+### Ce que peut répondre le test { #results }
 
 | Résultat | Signification |
 |---|---|
@@ -48,7 +48,7 @@ réappuyez. Seule la fréquence compte ici : le signal affiché pendant la mesur
 réception à l'endroit où vous utilisez d'habitude la télécommande. Un graphique suit le balayage en direct : la fenêtre d'écoute
 actuelle, la **Position du balayage** qui parcourt la bande, et une barre par pas, colorée selon le
 signal. Une fois la mesure faite, la **Fréquence retenue** s'affiche deux secondes au milieu des
-barres qui dépassent le seuil (voir [Comment la mesure est faite](#comment-la-mesure-est-faite)).
+barres qui dépassent le seuil (voir [Comment la mesure est faite](#how-it-is-measured)).
 Sans signal mesurable au bout de 26 secondes, environ deux passes et demie, la mesure s'arrête.
 `Annuler`, ou fermer la fenêtre, l'arrête aussi. `Passer` saute cette télécommande. La mesure dit
 ensuite :
@@ -62,7 +62,7 @@ ensuite :
 
 ![Test des télécommandes, étape Tester : une télécommande reconnue, une autre mesurée hors de la fenêtre d'écoute](v3/img/radio-fen-test-2){ .on-glb }
 
-### La fin du test
+### La fin du test { #end }
 
 - **Toutes reconnues** : *Vos 3 télécommandes sont reconnues*. Inutile de modifier les
   fréquences.
@@ -79,7 +79,7 @@ ensuite :
 
 ![Test des télécommandes, étape Réglages : les réglages proposés](v3/img/radio-fen-test-3){ .on-glb }
 
-## Le résultat reste affiché
+## Le résultat reste affiché { #result-kept }
 
 La tuile **Assistant de réception** garde le résultat pour la session : la liste des télécommandes
 testées, puis *Toutes vos télécommandes sont reconnues*, ou `Voir les réglages proposés`, ou un test
@@ -88,7 +88,7 @@ interrompu que l'on peut reprendre (`Continuer le test`). Fermer la fenêtre ne 
 Enregistrer de nouveaux réglages radio **efface ce résultat** : refaites le test pour confirmer que
 toutes vos télécommandes sont reconnues avec les nouveaux réglages.
 
-## Comment la mesure est faite
+## Comment la mesure est faite { #how-it-is-measured }
 
 L'assistant pilote le même balayage que l'outil manuel (toute la bande 433-434 MHz, par pas de
 10 kHz), mais ne retient **ni** le pic brut ni la fréquence que le balayage met en avant tout
@@ -104,7 +104,7 @@ cette largeur, ce qui rend le point le plus fort peu fiable d'une passe à l'aut
 eux, chutent nettement (environ 12 dB) dès le pas suivant — l'assistant détecte ces deux
 flancs et retient leur milieu, une mesure bien plus répétable.
 
-## Mesure isolée : garder ou exclure ?
+## Mesure isolée : garder ou exclure ? { #outlier }
 
 Si une des mesures est très éloignée des autres, l'assistant le signale avant de conclure. Il le
 fait à partir de trois télécommandes à ajuster, quand elles s'étalent sur plus de 100 kHz et que
@@ -113,7 +113,7 @@ retirer la plus éloignée réduit cet écart d'au moins 70 %. L'inclure obliger
 plutôt qu'une vraie télécommande à vous. `Retirer cette mesure` l'écarte ; `Tout garder` la
 prend en compte, si c'est bien l'une de vos télécommandes. L'assistant ne décide jamais seul.
 
-## Le calcul
+## Le calcul { #calculation }
 
 Une fois les mesures retenues :
 

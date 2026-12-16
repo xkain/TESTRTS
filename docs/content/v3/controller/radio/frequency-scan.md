@@ -36,7 +36,7 @@ Pendant le balayage :
 * **Meilleur signal** : la fréquence qui vous intéresse. Ce n'est pas la barre la plus haute : dès
   que le signal a été entendu au-dessus de −75 dBm puis est retombé de part et d'autre, c'est le
   **milieu** de cette plage, une mesure plus stable d'une passe à l'autre (voir
-  [Comment la mesure est faite](remote-test.md#comment-la-mesure-est-faite)) ;
+  [Comment la mesure est faite](remote-test.md#how-it-is-measured)) ;
 * le graphique **Signal reçu sur la bande** trace le signal mesuré, avec la fenêtre d'écoute
   actuelle en fond et la position du balayage ; le numéro de passe s'affiche au-dessus.
 
