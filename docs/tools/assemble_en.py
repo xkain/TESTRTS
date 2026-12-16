@@ -28,6 +28,11 @@ FR_ONLY_NOTE = (
     "    This page is for buyers of the official boxes, sold in France. It is available in French\n"
     "    only.\n"
 )
+STALE_NOTE = (
+    '!!! warning "Translation may be out of date"\n\n'
+    "    The French version of this page has changed since this translation. The language selector\n"
+    "    at the top of the page opens it.\n"
+)
 
 
 def with_note(text: str, note: str = NOTE) -> str:
@@ -50,6 +55,8 @@ def nav_pages(config: Path) -> list[str]:
 
 
 def main() -> int:
+    from check_doc_sync import blob_of, source_of  # check_doc_sync imports this module
+
     if OUT.exists():
         shutil.rmtree(OUT)
     translated = untranslated = 0
@@ -59,9 +66,13 @@ def main() -> int:
         if src.is_dir():
             continue
         dst.parent.mkdir(parents=True, exist_ok=True)
-        if en.is_file():
+        if en.is_file() and src.suffix == ".md":
+            text = en.read_text(encoding="utf-8")
+            stale = source_of(text) not in (None, blob_of(src))
+            dst.write_text(with_note(text, STALE_NOTE) if stale else text, encoding="utf-8")
+            translated += 1
+        elif en.is_file():
             shutil.copy2(en, dst)
-            translated += src.suffix == ".md"
         elif src.suffix == ".md" and str(rel).startswith(FR_ONLY):
             dst.write_text(with_note(src.read_text(encoding="utf-8"), FR_ONLY_NOTE), encoding="utf-8")
         elif src.suffix == ".md":

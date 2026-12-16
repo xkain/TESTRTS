@@ -133,6 +133,8 @@ python3 tools/check_doc_sync.py --mark v3/index.md    # traduction à jour : not
 `verifier.sh` lance ce contrôle : il échoue sur une structure cassée (page orpheline ou sans
 source, liste « Quoi de neuf » différente entre les deux sites, cible du bouton d'aide absente) et
 signale les traductions en retard ; `STRICT=1 ./verifier.sh` échoue aussi sur celles-ci.
+En ligne, une traduction en retard reste publiée avec un bandeau « Translation may be out of
+date » (`assemble_en.py`), qui renvoie au sélecteur de langue.
 
 ## Avant la mise en ligne (dépôt officiel)
 
