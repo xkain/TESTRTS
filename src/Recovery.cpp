@@ -196,7 +196,8 @@ void Recovery::_apply(const RecoveryTargets &t) {
     // back short of a full erase.
     static const char *k[] = {"hostname", "ssdpBroadcast", "checkForUpdate", "accentColor", "catColors", "themeMode", "sidebarMode",
                               "swShowGpio", "onboardingDone", "pendingLang", "langCode", "language",
-                              "ledPin", "ledActiveLow", "ledAddr", "ledRfBlink"};
+                              "ledPin", "ledActiveLow", "ledAddr", "ledRfBlink",
+                              "arMode", "arHour", "arMinute", "arDays", "arHeapKb"};
     removeKeys("CFG", k, sizeof(k) / sizeof(k[0]));
   }
   if(t.shades) {

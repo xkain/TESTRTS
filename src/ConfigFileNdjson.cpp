@@ -89,6 +89,11 @@ bool ShadeConfigFile::backupNdjson(SomfyShadeController *s) {
   fmt.addElem("homeName", settings.homeName);
   fmt.addElem("geoLat", settings.geoLat);
   fmt.addElem("geoLon", settings.geoLon);
+  fmt.addElem("arMode", settings.arMode);
+  fmt.addElem("arHour", settings.arHour);
+  fmt.addElem("arMinute", settings.arMinute);
+  fmt.addElem("arDays", settings.arDays);
+  fmt.addElem("arHeapKb", settings.arHeapKb);
   ok &= this->writeNdjsonLine(fmt, buff, "settings");
 
   open();
