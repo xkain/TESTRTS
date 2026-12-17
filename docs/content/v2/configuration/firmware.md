@@ -8,7 +8,7 @@ réglages sont décrits dans l'ordre où ils apparaissent à l'écran.
 
 <img width="100%" src="../img/firmware-1-clair.webp#only-light" /><img width="100%" src="../img/firmware-1-sombre.webp#only-dark" />
 
-## 1. L'état de l'appareil
+## 1. L'état de l'appareil { #status }
 
 Le premier bloc n'est pas réglable : c'est un relevé.
 
@@ -37,7 +37,7 @@ libre : une connexion chiffrée a besoin d'un bloc d'un seul morceau, et peut é
 qu'il reste de la mémoire en apparence — simplement éparpillée. Un **Bloc Max** qui s'effondre
 au fil des heures est le signe à surveiller.
 
-## 2. Le bandeau de statut
+## 2. Le bandeau de statut { #status-banner }
 
 Juste en dessous, un bandeau résume la situation.
 
@@ -58,7 +58,7 @@ Juste en dessous, un bandeau résume la situation.
 Si vous avez désactivé **Mises à jour** dans [Options](options.md), ce bandeau reste vert quoi qu'il
 arrive : sans vérification, l'appareil ne peut pas savoir qu'une version existe.
 
-## 3. Les mises à jour
+## 3. Les mises à jour { #updates }
 
 Trois boutons, qui ouvrent chacun une fenêtre.
 
@@ -77,13 +77,13 @@ Le détail de chaque fenêtre, les fichiers publiés par une *release* et le cho
 correspond à votre puce, les raisons pour lesquelles une version peut ne pas apparaître dans la
 liste, et le passage entre la v2 et la v3 : voir **[Mettre à jour](update.md)**.
 
-## 4. Vider le cache
+## 4. Vider le cache { #clear-cache }
 
 Force le navigateur à recharger l'interface. À faire systématiquement **après** une mise à jour :
 sans cela, le navigateur peut continuer d'afficher l'ancienne interface, avec des bizarreries à
 l'écran. Si cela persiste, videz le cache depuis votre navigateur lui-même.
 
-## 5. Documentation et signalement
+## 5. Documentation et signalement { #docs-reporting }
 
 * `Documentation` — ouvre ce guide de configuration.
 * `Signaler un problème` — ouvre un formulaire de rapport de bug sur GitHub, pré-rempli.
@@ -96,7 +96,7 @@ l'écran. Si cela persiste, videz le cache depuis votre navigateur lui-même.
     [forum HACF](https://forum.hacf.fr/t/espsomfy-rts-pour-la-gestion-de-vos-volets-rts-nouvelle-version/77935) :
     vous y aurez une réponse plus vite.
 
-## Sauvegarde et restauration
+## Sauvegarde et restauration { #backup-restore }
 
 <img  height="720" alt="Fenêtre de restauration" src="../img/firmware-3-clair.webp#only-light" /><img  height="720" alt="Fenêtre de restauration" src="../img/firmware-3-sombre.webp#only-dark" />
 
@@ -106,7 +106,7 @@ l'écran. Si cela persiste, videz le cache depuis votre navigateur lui-même.
 * **Restaurer le système** — ouvre la fenêtre ci-dessus : vous choisissez d'abord **ce que** vous
     voulez restaurer, puis le fichier, puis vous téléversez.
 
-### Les six cases de la restauration
+### Les six cases de la restauration { #restore-boxes }
 
 | Case | Ce qu'elle rapatrie | Cochée par défaut |
 | --- | --- | --- |
@@ -138,7 +138,7 @@ l'écran. Si cela persiste, videz le cache depuis votre navigateur lui-même.
     * **Le câblage Ethernet**, si vous restaurez sur un autre appareil que celui qui a produit le
         fichier. C'est volontaire : ce câblage décrit la carte d'origine, pas la vôtre.
 
-## Crédits
+## Crédits { #credits }
 
 * **Auteur du projet** — **xkain**, développement de cette interface et de cette version.
 * **Auteur historique** — **rstrouse**, auteur du projet ESPSomfy-RTS d'origine.
@@ -146,7 +146,7 @@ l'écran. Si cela persiste, videz le cache depuis votre navigateur lui-même.
 
 ---
 
-## Étape suivante
+## Étape suivante { #next-step }
 
 * [Mettre à jour](update.md) — les trois fenêtres en détail, et les fichiers d'une *release*.
 * [Anatomie Fichier de Sauvegarde](../maintenance/backup-anatomy.md) — le format du fichier `.backup`, enregistrement par enregistrement.

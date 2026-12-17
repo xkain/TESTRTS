@@ -1,6 +1,6 @@
 ---
 title: Moving from v2 to v3
-fr_source: 7943dd1be2c5
+fr_source: 34f06246a8ca
 ---
 
 # Moving from v2 to v3
@@ -31,7 +31,7 @@ You need:
 
 ## 1. Back up (first of all) { #backup }
 
-In the v2 interface, [Firmware](../v2/configuration/firmware.md#sauvegarde-et-restauration) page,
+In the v2 interface, [Firmware](../v2/configuration/firmware.md#backup-restore) page,
 the `Backup` button produces a `.backup` file. Keep it safe: it holds your devices, groups,
 rooms, repeaters and settings, **and the rolling codes**, without which your motors would stop
 answering.

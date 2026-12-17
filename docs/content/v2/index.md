@@ -203,8 +203,8 @@ Nom d'hôte, sécurité, firmware et mises à jour.
     ---
 
     État de l'appareil,
-    [mises à jour](configuration/firmware.md#3-les-mises-à-jour) et
-    [sauvegarde et restauration](configuration/firmware.md#sauvegarde-et-restauration).
+    [mises à jour](configuration/firmware.md#updates) et
+    [sauvegarde et restauration](configuration/firmware.md#backup-restore).
 
 -   :material-update:{ .lg .middle } **[Mettre à jour](configuration/update.md)**
 

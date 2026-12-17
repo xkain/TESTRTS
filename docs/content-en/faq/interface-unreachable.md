@@ -1,5 +1,5 @@
 ---
-fr_source: ba9259b09e83
+fr_source: f2d5edc3d3e4
 ---
 
 # The interface no longer responds
@@ -34,4 +34,4 @@ firmware version.
        the only witness left. See [Serial port logs](../tools/serial-logs.md).
     4. **A new flash**, with the [Web installer](../tools/web-installer.md) (or, if it does not
        work, the [fallback installer](../tools/esphome-installer.md)), then
-       [restoring a backup](../v2/configuration/firmware.md#sauvegarde-et-restauration).
+       [restoring a backup](../v2/configuration/firmware.md#backup-restore).

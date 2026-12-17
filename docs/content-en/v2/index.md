@@ -2,7 +2,7 @@
 title: v2.x documentation
 hide:
   - toc
-fr_source: 350e740b4fb8
+fr_source: 94127ae5f3b4
 ---
 
 # v2.x documentation
@@ -193,8 +193,8 @@ Hostname, security, firmware and updates.
     ---
 
     The controller's status,
-    [updates](configuration/firmware.md#3-les-mises-à-jour) and
-    [backup and restore](configuration/firmware.md#sauvegarde-et-restauration).
+    [updates](configuration/firmware.md#updates) and
+    [backup and restore](configuration/firmware.md#backup-restore).
 
 -   :material-update:{ .lg .middle } **[Updating](configuration/update.md)**
 

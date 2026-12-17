@@ -3,7 +3,7 @@
 !!! note "Note"
 
     Cette page documente le format binaire du fichier `.backup` produit par **Sauvegarder**
-    (voir [Sauvegarde et restauration](../configuration/firmware.md#sauvegarde-et-restauration)) —
+    (voir [Sauvegarde et restauration](../configuration/firmware.md#backup-restore)) —
     reprise et mise à jour de la page
     [Backup File Anatomy](https://github.com/rstrouse/ESPSomfy-RTS/wiki/Backup-File-Anatomy)
     du projet d'origine (rstrouse). Elle s'adresse à qui veut inspecter, éditer à la main ou

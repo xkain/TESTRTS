@@ -32,7 +32,7 @@ Il vous faut&nbsp;:
 
 ## 1. Sauvegarder (avant tout) { #backup }
 
-Dans l'interface v2, page [Firmware](../v2/configuration/firmware.md#sauvegarde-et-restauration),
+Dans l'interface v2, page [Firmware](../v2/configuration/firmware.md#backup-restore),
 le bouton `Sauvegarder` produit un fichier `.backup`. Gardez-le précieusement&nbsp;: il contient
 vos équipements, groupes, pièces, répéteurs et réglages, **et les codes tournants**, sans
 lesquels vos moteurs cesseraient de répondre.

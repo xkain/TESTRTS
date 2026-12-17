@@ -34,4 +34,4 @@ la version du firmware.
     4. **Un nouveau flash**, avec l'[Installateur web](../tools/web-installer.md) (ou, s'il ne
        fonctionne pas, l'[installateur de secours](../tools/esphome-installer.md)),
        puis la
-       [restauration d'une sauvegarde](../v2/configuration/firmware.md#sauvegarde-et-restauration).
+       [restauration d'une sauvegarde](../v2/configuration/firmware.md#backup-restore).
