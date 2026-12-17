@@ -184,16 +184,27 @@ feriez pour ajouter une télécommande physique.
     **Le va-et-vient est votre seul indicateur.** Le moteur ne renvoie aucune confirmation : la seule
     preuve qu'une étape a réussi est le bref mouvement d'aller-retour, le « jog ».
 
-1. `APPAIRER` ouvre l'assistant, qui déroule les étapes.
-2. **Ouvrez la mémoire du moteur** : sur votre télécommande d'origine, maintenez `PROG` au dos
-    jusqu'au jog.
-3. Cliquez sur `PROG` dans l'assistant. Un second jog signifie que c'est enregistré. **S'il ne
-    bouge pas, ne validez pas** : reprenez à l'étape 2.
-4. `APPAIRAGE RÉUSSI` ferme l'assistant. Le bouton `APPAIRER` devient `DÉSAPPAIRER`.
+### La procédure pas à pas { #pairing-procedure }
 
-<img width="33%" src="../img/equipements-6-clair.webp#only-light" /><img width="33%" src="../img/equipements-6-sombre.webp#only-dark" />
-<img width="33%" src="../img/equipements-7-clair.webp#only-light" /><img width="33%" src="../img/equipements-7-sombre.webp#only-dark" />
-<img width="33%" src="../img/equipements-8-clair.webp#only-light" /><img width="33%" src="../img/equipements-8-sombre.webp#only-dark" />
+1. **Lancez l'assistant** avec `APPAIRER`, sous la zone de visualisation de la fiche.
+
+2. **Ouvrez la mémoire du moteur** : sur votre télécommande d'origine, maintenez le bouton `PROG`
+    au dos jusqu'au va-et-vient, puis `SUIVANT`. Le moteur reste en mode programmation environ
+    deux minutes : vous avez le temps de poursuivre.
+
+    <img width="729" src="../img/equipements-6-clair.webp#only-light" /><img width="729" src="../img/equipements-6-sombre.webp#only-dark" />
+
+3. **Envoyez le signal d'appairage** : cliquez sur `PROG` dans l'assistant. Le moteur effectue un
+    second va-et-vient : il vient d'enregistrer l'adresse. Sur certains modèles, il faut maintenir
+    le bouton appuyé. **S'il ne bouge pas, n'allez pas plus loin** : reprenez à l'étape 2. Sinon,
+    `SUIVANT`.
+
+    <img width="729" src="../img/equipements-7-clair.webp#only-light" /><img width="729" src="../img/equipements-7-sombre.webp#only-dark" />
+
+4. **Validez** avec `APPAIRAGE RÉUSSI` : l'assistant se ferme et le bouton `APPAIRER` devient
+    `DÉSAPPAIRER`.
+
+    <img width="729" src="../img/equipements-8-clair.webp#only-light" /><img width="729" src="../img/equipements-8-sombre.webp#only-dark" />
 
 !!! warning "Avertissement"
 

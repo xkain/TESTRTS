@@ -1,5 +1,5 @@
 ---
-fr_source: d805ad39e51b
+fr_source: 7309a672b9d3
 ---
 
 # Devices
@@ -185,15 +185,25 @@ add a physical remote.
     **The jog is your only indicator.** The motor sends back no confirmation: the only proof that a
     step succeeded is the brief back-and-forth movement, the "jog".
 
-1. `PAIR` opens the wizard, which goes through the steps.
-2. **Open the motor's memory**: on your original remote, hold `PROG` on the back until the jog.
-3. Click `PROG` in the wizard. A second jog means it is saved. **If it does not move, do not
-    confirm**: go back to step 2.
-4. `PAIRING SUCCESSFUL` closes the wizard. The `PAIR` button becomes `UNPAIR`.
+### The step-by-step procedure { #pairing-procedure }
 
-<img width="33%" src="../img/equipements-6-clair.webp#only-light" /><img width="33%" src="../img/equipements-6-sombre.webp#only-dark" />
-<img width="33%" src="../img/equipements-7-clair.webp#only-light" /><img width="33%" src="../img/equipements-7-sombre.webp#only-dark" />
-<img width="33%" src="../img/equipements-8-clair.webp#only-light" /><img width="33%" src="../img/equipements-8-sombre.webp#only-dark" />
+1. **Start the wizard** with `PAIR`, under the device's preview area.
+
+2. **Open the motor's memory**: on your original remote, hold the `PROG` button on the back until
+    the jog, then `NEXT`. The motor stays in programming mode for about two minutes: you have time
+    to carry on.
+
+    <img width="729" src="../img/equipements-6-clair.webp#only-light" /><img width="729" src="../img/equipements-6-sombre.webp#only-dark" />
+
+3. **Send the pairing signal**: click `PROG` in the wizard. The motor makes a second jog: it has
+    just saved the address. On some models, the button must be held down. **If it does not move,
+    go no further**: go back to step 2. Otherwise, `NEXT`.
+
+    <img width="729" src="../img/equipements-7-clair.webp#only-light" /><img width="729" src="../img/equipements-7-sombre.webp#only-dark" />
+
+4. **Confirm** with `PAIRING SUCCESSFUL`: the wizard closes and the `PAIR` button becomes `UNPAIR`.
+
+    <img width="729" src="../img/equipements-8-clair.webp#only-light" /><img width="729" src="../img/equipements-8-sombre.webp#only-dark" />
 
 !!! warning "Warning"
 
