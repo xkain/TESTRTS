@@ -2,7 +2,7 @@
 title: v2.x documentation
 hide:
   - toc
-fr_source: 94127ae5f3b4
+fr_source: ed53c5c63444
 ---
 
 # v2.x documentation
@@ -200,9 +200,9 @@ Hostname, security, firmware and updates.
 
     ---
 
-    [The files of a release](configuration/update.md#2-les-fichiers-dune-release),
-    the [update from GitHub](configuration/update.md#3-github-mise-à-jour)
-    and [moving between v2.x.x and v3](configuration/update.md#le-passage-entre-les-v2xx-et-la-v3).
+    [The files of a release](configuration/update.md#release-files),
+    the [update from GitHub](configuration/update.md#github-update)
+    and [moving between v2.x.x and v3](configuration/update.md#v2-to-v3).
 
 </div>
 

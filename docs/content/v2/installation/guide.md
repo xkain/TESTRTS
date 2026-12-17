@@ -76,7 +76,7 @@ c'est ce fichier que vous donnerez à l'outil.
 
     Les douze autres fichiers ne servent qu'aux mises à jour d'un appareil déjà installé, et leur
     rôle est détaillé dans
-    [Les fichiers d'une release](../configuration/update.md#2-les-fichiers-dune-release).
+    [Les fichiers d'une release](../configuration/update.md#release-files).
 
 ## 4. Avant d'écraser : la sauvegarde { #backup-first }
 

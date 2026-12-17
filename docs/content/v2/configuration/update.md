@@ -6,7 +6,7 @@ statut, sauvegarde et restauration — voir [Firmware](firmware.md).
 
 ---
 
-## 1. Deux moitiés, trois fenêtres
+## 1. Deux moitiés, trois fenêtres { #two-halves }
 
 L'appareil tient en deux morceaux, dans deux partitions distinctes :
 
@@ -29,12 +29,12 @@ Les trois fenêtres se distinguent par les moitiés qu'elles écrivent.
     abîmée, à installer une version que vous avez compilée vous-même, ou à essayer un correctif
     avant sa publication.
 
-## 2. Les fichiers d'une release
+## 2. Les fichiers d'une release { #release-files }
 
 Une *release* publie **treize fichiers**, en trois familles. Les tailles ci-dessous sont celles
 de la v2.6.0, à titre d'ordre de grandeur.
 
-### Le firmware, une variante par modèle d'ESP32
+### Le firmware, une variante par modèle d'ESP32 { #firmware-variants }
 
 | Fichier | Pour |
 | --- | --- |
@@ -47,7 +47,7 @@ de la v2.6.0, à titre d'ordre de grandeur.
 
 Environ 1,1 à 1,3 Mo chacun. **C'est le fichier que réclame la fenêtre Mise à jour Firmware.**
 
-### L'interface, un seul fichier pour tous les ESP32
+### L'interface, un seul fichier pour tous les ESP32 { #interface-file }
 
 | Fichier | Pour |
 | --- | --- |
@@ -58,7 +58,7 @@ contient que des fichiers — pages, scripts, images, langues — et aucun code 
 processeur donné. C'est aussi pourquoi la fenêtre LittleFS ne vous demande pas quel modèle vous
 avez. **C'est le fichier que réclame la fenêtre Mise à jour LittleFS.**
 
-### L'image complète, pour une installation par USB
+### L'image complète, pour une installation par USB { #full-image }
 
 | Fichier | Pour |
 | --- | --- |
@@ -74,7 +74,7 @@ la seule voie pour une première installation ou pour franchir le passage entre 
     L'appareil ignore complètement ces archives : aucune mise à jour à distance ne les emploie.
     Elles ne servent qu'à un flashage par USB depuis un ordinateur.
 
-## 3. GitHub mise à jour
+## 3. GitHub mise à jour { #github-update }
 
 <img width="500" alt="Fenêtre de mise à jour GitHub" src="../img/mettre-a-jour-1-clair.webp#only-light" /><img width="500" alt="Fenêtre de mise à jour GitHub" src="../img/mettre-a-jour-1-sombre.webp#only-dark" />
 
@@ -85,7 +85,7 @@ signalés les changements qui demandent une action de votre part. Au besoin, pas
 traducteur.
 
 
-### L'appareil choisit son fichier lui-même
+### L'appareil choisit son fichier lui-même { #picks-file }
 
 Vous ne désignez pas de fichier : l'appareil lit le modèle de son ESP32 et en déduit le nom.
 
@@ -104,14 +104,14 @@ est écrite sur la flash entre les deux**, ce qui explique qu'une mise à jour l
 La barre de progression suit donc deux téléchargements à la suite. **Ne coupez pas
 l'alimentation.** À la fin, l'appareil redémarre.
 
-### Ce que contient la liste
+### Ce que contient la liste { #list-content }
 
 | Type | Étiquette | Ce que c'est |
 | --- | --- | --- |
 | **Stable** | `vX.Y.Z` | Version publiée, testée, destinée à l'usage quotidien. C'est aujourd'hui le seul type publié. |
 | **Pré-version** | `vX.Y.Z` suivi de `- Pre` | Version marquée *pre-release* sur GitHub. La sélectionner affiche un avertissement en rouge. |
 
-### Pourquoi une version peut manquer dans la liste
+### Pourquoi une version peut manquer dans la liste { #missing-version }
 
 La liste n'est pas celle des *releases* brutes de GitHub. Pour chaque version, l'appareil lit la
 **liste des noms de fichiers** publiés et en déduit les modèles couverts. Deux filtres s'appliquent
@@ -123,7 +123,7 @@ ensuite.
     GitHub : une version plus ancienne que ces cinq-là n'apparaîtra jamais, quel que soit votre
     ESP32.
 
-### Le passage entre les v2.x.x et la v3
+### Le passage entre les v2.x.x et la v3 { #v2-to-v3 }
 
 Si la version sélectionnée change de numéro majeur, le bouton `Mettre à jour` se **désactive**
 et un message rouge explique pourquoi :
@@ -133,10 +133,10 @@ et un message rouge explique pourquoi :
 
 Le blocage vaut **dans les deux sens** : une v3.x.x, et toutes les versions à venir, ne pourront
 pas redescendre en v2.x.x par cette fenêtre. La raison est dans
-[Les fichiers d'une release](#2-les-fichiers-dune-release) — seule l'image `onboard` porte la
+[Les fichiers d'une release](#release-files) — seule l'image `onboard` porte la
 table de partition, et elle ne s'installe que par USB.
 
-### Avant de lancer
+### Avant de lancer { #before-starting }
 
 !!! important "Important"
 
@@ -144,7 +144,7 @@ table de partition, et elle ne s'installe que par USB.
     `.backup` dans votre navigateur. Prenez-le. Une mise à jour conserve normalement la
     configuration, mais c'est la seule précaution qui ne coûte rien.
 
-## 4. Mise à jour Firmware
+## 4. Mise à jour Firmware { #firmware-update }
 
 <img height="500" alt="Mise à jour manuelle du firmware" src="../img/mettre-a-jour-2-clair.webp#only-light" /><img height="500" alt="Mise à jour manuelle du firmware" src="../img/mettre-a-jour-2-sombre.webp#only-dark" />
 
@@ -161,7 +161,7 @@ binaire de firmware valide.* Vous ne pouvez donc pas vous tromper de moitié.
     nom parfaitement valide et sera accepté : l'appareil devient alors muet et il faut le reflasher
     par USB. Vérifiez vous-même que la fin du nom correspond à la ligne **Puce** du relevé d'état.
 
-## 5. Mise à jour LittleFS
+## 5. Mise à jour LittleFS { #littlefs-update }
 
 <img height="500" alt="Mise à jour manuelle de l'interface" src="../img/mettre-a-jour-3-clair.webp#only-light" /><img height="500" alt="Mise à jour manuelle de l'interface" src="../img/mettre-a-jour-3-sombre.webp#only-dark" />
 
@@ -175,7 +175,7 @@ pas un fichier binaire LittleFS valide.*
     tous. Un flashage complet par USB, lui, les efface — la langue choisie peut sembler revenue à
     l'anglais le temps qu'ils soient retéléchargés.
 
-## 6. Après une mise à jour
+## 6. Après une mise à jour { #after-update }
 
 Videz le cache du navigateur — le bouton `Vider le cache` de l'onglet [Firmware](firmware.md), ou le cache
 de votre navigateur lui-même si l'affichage reste bizarre. Sans cela, le navigateur peut continuer
@@ -183,7 +183,7 @@ de servir l'ancienne interface par-dessus le nouveau firmware.
 
 ---
 
-## Étape suivante
+## Étape suivante { #next-step }
 
 * [Firmware](firmware.md) — l'onglet complet : état de l'appareil, sauvegarde et restauration.
 * [Anatomie Fichier de Sauvegarde](../maintenance/backup-anatomy.md) — ce que contient un `.backup`, champ par champ.

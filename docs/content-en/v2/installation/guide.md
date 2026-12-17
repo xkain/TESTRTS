@@ -1,5 +1,5 @@
 ---
-fr_source: 0dd2d43104b6
+fr_source: 4dd0341d66b3
 ---
 
 # Installation guide
@@ -73,7 +73,7 @@ will give the tool.
 
     The twelve other files are only used for updates of a controller already installed, and their
     role is detailed in
-    [The files of a release](../configuration/update.md#2-les-fichiers-dune-release).
+    [The files of a release](../configuration/update.md#release-files).
 
 ## 4. Before overwriting: the backup { #backup-first }
 

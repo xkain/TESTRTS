@@ -210,9 +210,9 @@ Nom d'hôte, sécurité, firmware et mises à jour.
 
     ---
 
-    [Les fichiers d'une release](configuration/update.md#2-les-fichiers-dune-release),
-    la [mise à jour depuis GitHub](configuration/update.md#3-github-mise-à-jour)
-    et [le passage entre les v2.x.x et la v3](configuration/update.md#le-passage-entre-les-v2xx-et-la-v3).
+    [Les fichiers d'une release](configuration/update.md#release-files),
+    la [mise à jour depuis GitHub](configuration/update.md#github-update)
+    et [le passage entre les v2.x.x et la v3](configuration/update.md#v2-to-v3).
 
 </div>
 
