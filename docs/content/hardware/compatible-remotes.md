@@ -18,7 +18,7 @@ le comportement avec ESPSomfy-RTS. Elle vaut aussi bien pour la v2.x que pour la
     pour autant incompatible, et un modèle listé peut se comporter différemment selon sa série ou
     celle du moteur. Les numéros entre parenthèses renvoient au ticket concerné.
 
-## La règle qui décide de tout
+## La règle qui décide de tout { #the-rule }
 
 ESPSomfy-RTS parle **le protocole RTS de Somfy, sur 433,42 MHz**. La seule question utile est donc :
 *la télécommande, et le moteur qu'elle pilote, sont-ils en RTS ?*
@@ -35,7 +35,7 @@ ESPSomfy-RTS parle **le protocole RTS de Somfy, sur 433,42 MHz**. La seule quest
     (*Situo 5 RTS Pure II* et *Situo 5 Variation A/M io Pure II*, *Smoove Origin RTS* et
     *Smoove Origin io*…). Lisez l'étiquette complète, pas seulement le nom de la gamme.
 
-## Télécommandes confirmées
+## Télécommandes confirmées { #confirmed }
 
 Ces modèles ont été vus fonctionner : leurs touches apparaissent dans le journal radio, ils se lient
 à un équipement, et pour beaucoup l'équipement a aussi été appairé avec l'appareil.
@@ -52,7 +52,7 @@ Ces modèles ont été vus fonctionner : leurs touches apparaissent dans le jour
 | **Centralis RTS** (commande centralisée murale) | Se lie normalement. Pressions sur la commande murale et sur l'appareil se mélangent si des rolling codes divergent. | [#202](https://github.com/rstrouse/ESPSomfy-RTS/issues/202), [#307](https://github.com/rstrouse/ESPSomfy-RTS/issues/307) |
 | **Chronis RTS** (programmateur) | Se lie une fois la radio accordée. Les programmations internes de la télécommande ne sont pas relayées, seules ses commandes émises le sont. | [#202](https://github.com/rstrouse/ESPSomfy-RTS/issues/202) |
 
-## Portails et portes de garage
+## Portails et portes de garage { #gates }
 
 Les télécommandes de portail ne disposent souvent pas de bouton **PROG** : la mise en
 appairage se fait sur le moteur (bouton d'alimentation maintenu environ 2 secondes), puis l'appareil
@@ -67,7 +67,7 @@ la plupart des cas signalés. Le type d'équipement à choisir est *Portail* ou 
 | **Keygo RTS** | Les Keygo à un bouton se lient et ouvrent bien le portail, mais la position d'un portail ne se déduit pas d'un `Toggle`. Un cas de trames toutes signalées invalides avec la *Keygo 4 RTS* reste ouvert. | [#156](https://github.com/rstrouse/ESPSomfy-RTS/issues/156), [#677](https://github.com/rstrouse/ESPSomfy-RTS/issues/677) |
 | Moteurs **Dexxo Pro / Optimo RTS** | Fonctionnent en mode 1 ou 3 boutons selon le réglage du moteur. | [#138](https://github.com/rstrouse/ESPSomfy-RTS/issues/138), [#143](https://github.com/rstrouse/ESPSomfy-RTS/issues/143), [#243](https://github.com/rstrouse/ESPSomfy-RTS/issues/243) |
 
-## Capteurs et accessoires radio
+## Capteurs et accessoires radio { #sensors }
 
 | Modèle | État signalé | Tickets |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ la plupart des cas signalés. Le type d'équipement à choisir est *Portail* ou 
 | **Sunis RTS** (capteur de soleil) | Réception signalée uniquement pendant le balayage de fréquence, pas dans le journal normal : cas ouvert. La version **Sunis WireFree II io** est incompatible. | [#495](https://github.com/rstrouse/ESPSomfy-RTS/issues/495), [#682](https://github.com/rstrouse/ESPSomfy-RTS/issues/682) |
 | Contact sec RTS (réf. **1841022**) | Fonctionne en mode *Garage* à un bouton ; son interface de commande est atypique (il avait d'abord répondu à `My + Haut` / `My + Bas` seulement). | [#153](https://github.com/rstrouse/ESPSomfy-RTS/issues/153) |
 
-## Télécommandes d'autres marques
+## Télécommandes d'autres marques { #other-brands }
 
 Quelques moteurs vendus sous d'autres marques parlent un **dialecte** de Somfy. Ils se pilotent en
 choisissant le protocole **RTW** ou **RTV** pour l'équipement, et leur télécommande se lie de la même
@@ -93,7 +93,7 @@ façon.
 * **Silent Gliss SG10948** : signalée sans réception à 433,42 MHz ; à essayer sur 433,92 MHz en RTV,
   sans retour de résultat ([#178](https://github.com/rstrouse/ESPSomfy-RTS/issues/178)).
 
-## Incompatibles
+## Incompatibles { #incompatible }
 
 | Modèle | Raison | Tickets |
 | --- | --- | --- |
@@ -103,7 +103,7 @@ façon.
 | Boîtiers **TaHoma** et **Connexoon** | Passerelles io-homecontrol (leur côté RTS se pilote, mais pas leurs équipements io) | [#355](https://github.com/rstrouse/ESPSomfy-RTS/issues/355), [#495](https://github.com/rstrouse/ESPSomfy-RTS/issues/495) |
 | Télécommandes à **40 bits** (type Nobily / Dooya) | Trame d'une autre famille, non décodée | [#178](https://github.com/rstrouse/ESPSomfy-RTS/issues/178) |
 
-## Si votre modèle n'est pas dans la liste
+## Si votre modèle n'est pas dans la liste { #not-listed }
 
 La méthode est toujours la même : appuyez sur une touche de la télécommande avec le journal radio
 ouvert.
