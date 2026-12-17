@@ -81,19 +81,37 @@
 ### À quoi sert cet utilitaire ?
 Par défaut, le firmware d'origine prévoit des réglages universels. Les boîtiers que je vous envoie sont **déjà entièrement préconfigurés et testés** avant expédition. Vous n'avez donc strictement rien à faire lors du premier branchement.
 
-Cependant, cet utilitaire devient indispensable dans deux situations :
+Cependant, cet utilitaire devient indispensable dans trois situations :
 
 1. Après une mise à jour si, par hasard, certains paramètres système ont été réinitialisés.
 2. Après un [Factory Reset](../v2/maintenance/factory-reset.md) (remise à zéro totale) de votre boîtier.
+3. Après la restauration d'une sauvegarde sur un boîtier remis à zéro : le fichier de sauvegarde ne contient pas le modèle de boîtier mémorisé par l'assistant.
 
-Dans le cas d'un Factory Reset complet, votre matériel repasse avec les configurations d'usine par défaut (interface en anglais, fuseau horaire Etc/UTC, broches GPIO de la radio non configurées). L'assistant applique alors tous les réglages régionaux (langue française, heure Europe/Paris), injecte la configuration matérielle exacte de votre boîtier (assignation des GPIO pour le module CC1101) et active le module radio.
+Dans le cas d'un Factory Reset complet, votre matériel repasse avec les configurations d'usine par défaut (interface en anglais, fuseau horaire Etc/UTC, broches GPIO de la radio non configurées). Repassez d'abord l'interface en **Français** : l'assistant n'apparaît que dans cette langue. Il règle ensuite le fuseau horaire Europe/Paris, injecte la configuration matérielle exacte de votre boîtier (assignation des GPIO pour le module CC1101) et active le module radio.
 
 ### Comment l'utiliser ?
-L'opération est d'une simplicité enfantine : il vous suffit de sélectionner le bon modèl de boîtier et cliquer sur le bouton `DÉMARRER`. L'assistant valide chaque étape, enregistre les paramètres en tâche de fond, puis recharge automatiquement la page. ESPSomfy-RTS est maintenant préconfiguré pour votre boîtier !
+
+1. Sélectionnez votre modèle de boîtier, **Wi-Fi** ou **Ethernet & Wi-Fi**. Aucun n'est choisi d'avance, et le bouton `DÉMARRER` reste grisé tant que vous n'avez pas fait votre choix.
+2. Cliquez sur `DÉMARRER`, puis confirmez avec `OUI`.
+3. Chaque étape n'est cochée qu'une fois enregistrée par votre boîtier. Quand les trois sont cochées, la page se recharge d'elle-même : ESPSomfy-RTS est préconfiguré pour votre boîtier.
+
+Si un enregistrement échoue, l'assistant reste ouvert, n'affiche cochées que les étapes réussies et vous propose `RÉESSAYER`.
 
 
 <img width="800px" alt="Capture d&#39;écran_20260528_112324" src="../v2/img/boitiers-preassembles-3-clair.webp#only-light" /><img width="800px" alt="Capture d&#39;écran_20260528_112324" src="../v2/img/boitiers-preassembles-3-sombre.webp#only-dark" />
 
+### Ce qui change ensuite dans l'interface
+
+L'assistant mémorise le modèle choisi. L'interface s'adapte alors à votre boîtier pour vous éviter les réglages délicats :
+
+| Où | Édition Wi-Fi | Édition Ethernet & Wi-Fi |
+|---|---|---|
+| **Radio** | Le choix des GPIO est remplacé par l'étiquette **GPIO préconfigurées** | Le choix des GPIO est remplacé par l'étiquette **GPIO préconfigurées** |
+| **Réseau › Connexion** | Le choix **Ethernet** n'est plus proposé (ce boîtier n'a pas de prise Ethernet) | Le type de carte et le secours Wi-Fi sont remplacés par une tuile de configuration automatique, voir [ci-dessous](#ethernet-wifi) |
+
+!!! tip "Astuce"
+
+    Pour retrouver le réglage manuel, cliquez **5 fois rapidement** sur l'étiquette **GPIO préconfigurées** (page Radio) ou sur le titre de la tuile **Édition Ethernet & Wi-Fi** (page Réseau). Il réapparaît jusqu'au prochain rechargement de la page.
 
 ## Où trouver l'assistant ?
 
@@ -109,26 +127,42 @@ Si votre tableau de bord est déjà configuré, pas de panique : vous trouverez 
 
 <img width="800" src="../v2/img/boitiers-preassembles-5-clair.webp#only-light" /><img width="800" src="../v2/img/boitiers-preassembles-5-sombre.webp#only-dark" />
 
-### Spécificités pour les boîtiers Ethernet & Wi-Fi
+### Spécificités pour les boîtiers Ethernet & Wi-Fi { #ethernet-wifi }
 
-Si vous possédez l'Édition Ethernet, l'assistant s'occupe de presque tout, mais deux étapes importantes restent à votre charge :
+Votre boîtier fonctionne d'abord en Wi-Fi. Le passage en Ethernet se fait en quelques clics, une fois l'assistant lancé :
 
-1. **Configuration du Wi-Fi:** Pour que le Secours Wi-Fi fonctionne, il vous faut en amont configurer votre réseau Wi-Fi **Cette étape est très fortement conseillée !** 
-2. **Activation du Secours Wi-Fi :** Il est vivement conseillé d'activer l'option `Secours Wi-Fi`, en cas de déconnexion ou de problème avec votre câble Ethernet, le boîtier basculera automatiquement sur votre Wi-Fi pour garantir la continuité du service.
-3. **Sélection du type de carte :** Dans les paramètres réseau, vous devez impérativement sélectionner le type de carte **`WT32-ETH01 - Wireless Tag`** pour que la puce Ethernet soit correctement initialisée.
+1. **Configurez d'abord votre Wi-Fi.** C'est lui qui prend le relais si le câble Ethernet est débranché. Tant qu'aucun réseau Wi-Fi n'est enregistré, la tuile Ethernet reste grisée et vous propose `CONFIGURER LE WI-FI`.
+2. **Branchez le câble Ethernet**, puis dans **Réseau › Connexion**, choisissez **Ethernet**.
+3. **Cliquez sur `CONFIGURER L'ETHERNET AUTOMATIQUEMENT`** dans la tuile **Édition Ethernet & Wi-Fi**. Elle choisit pour vous la carte **WT32-ETH01** et active le **secours Wi-Fi**. Vous n'avez rien d'autre à régler.
 
-<img width="800" src="../v2/img/boitiers-preassembles-6-clair.webp#only-light" /><img width="800" src="../v2/img/boitiers-preassembles-6-sombre.webp#only-dark" />
+    <img width="800" src="../v2/img/boitiers-preassembles-6-clair.webp#only-light" /><img width="800" src="../v2/img/boitiers-preassembles-6-sombre.webp#only-dark" />
 
-!!! important "Important"
+4. **Cliquez sur `ENREGISTRER`**, puis confirmez avec `PASSER EN ETHERNET`.
 
-    **Attention au choix de la carte :** Veillez à sélectionner rigoureusement le modèle **`WT32-ETH01 - Wireless Tag`**. Choisir un autre type de carte appliquerait une mauvaise assignation des broches (GPIO). En raison des conflits électriques que cela peut engendrer sur les lignes de communication de la puce réseau, **un mauvais paramétrage risque d'endommager le matériel de façon permanente.**
-<br>
-<br>
+!!! important "Votre boîtier change d'adresse"
+
+    Il redémarre sur l'Ethernet, et la connexion Ethernet n'est pas la même que la connexion Wi-Fi : votre box internet lui attribue une **autre adresse IP**. La page ouverte ne répondra plus. Le passage peut prendre un peu de temps : patientez un moment, puis rechargez la page si vous étiez sur **http://espsomfyrts.local** (ou le nom d'hôte que vous avez choisi), ou ouvrez cette adresse. Si cette adresse ne s'ouvre pas, cherchez **ESPSomfyRTS** dans la liste des appareils connectés de votre box internet : elle indique la nouvelle adresse IP.
+
+!!! note "Note"
+
+    Si le câble Ethernet est débranché, le boîtier repasse tout seul sur votre Wi-Fi après un court délai, et redevient joignable à son adresse Wi-Fi.
+
+!!! warning "Ne changez pas le type de carte à la main"
+
+    La tuile sélectionne d'office le bon modèle. Choisir un autre type de carte appliquerait une mauvaise assignation des broches (GPIO). En raison des conflits électriques que cela peut engendrer sur les lignes de communication de la puce réseau, **un mauvais paramétrage peut rendre l'interface inaccessible, voire endommager le matériel de façon permanente.**
+
+## 🔎 Lire le moniteur série { #serial-monitor }
+
+Le moniteur série affiche ce que fait votre boîtier en direct : utile pour un diagnostic, ou si on vous le demande en cas de problème. La page [Journaux du port série](../tools/serial-logs.md) explique pas à pas comment le lire depuis votre navigateur, sans rien installer, avec [web.esphome.io](https://web.esphome.io).
+
+!!! important "Édition Ethernet & Wi-Fi"
+
+    **Le journal reste vide tant que vous n'avez pas cliqué sur `Réinitialiser l'appareil`** dans la fenêtre des journaux. Ce n'est pas une panne : le module USB intégré est relié à la ligne de redémarrage du boîtier. Ce bouton le relance, puis le journal défile, démarrage compris.
+
+    Le boîtier redémarre donc : il quitte le réseau quelques secondes, puis revient. Les autres terminaux série (moniteur de l'IDE Arduino, `screen`, `minicom`…) le font aussi redémarrer dès l'ouverture du port.
 
 ---
 
-## Un grand merci pour votre soutien !
+## Merci pour votre confiance !
 
-Avant toute chose, je tenais à vous remercier d'avoir acheté l'un de mes boîtiers. En faisant ce choix, **vous soutenez directement mon travail de développement**. 
-
-C'est grâce à votre confiance et à votre contribution que je peux passer du temps à faire avancer ce projet open-source. **Merci à vous !**
+Merci d'avoir choisi l'un de ces boîtiers. Votre achat contribue directement au temps que je consacre au développement et au maintien de ce projet.
