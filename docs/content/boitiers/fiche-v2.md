@@ -137,7 +137,9 @@ Votre boîtier fonctionne d'abord en Wi-Fi. Le passage en Ethernet se fait en qu
 
     <img width="800" src="../v2/img/boitiers-preassembles-6-clair.webp#only-light" /><img width="800" src="../v2/img/boitiers-preassembles-6-sombre.webp#only-dark" />
 
-4. **Cliquez sur `ENREGISTRER`**, puis confirmez avec `PASSER EN ETHERNET`.
+4. **Cliquez sur `ENREGISTRER`.** Sur ce boîtier, vous n'avez **ni type de carte à choisir, ni case à cocher pour confirmer les réglages** : la tuile a déjà fait les deux. Une fenêtre **Passer en Ethernet** s'ouvre à la place et résume la suite en trois étapes : brancher le câble, l'adresse IP qui va changer, puis comment retrouver l'interface. Confirmez avec `PASSER EN ETHERNET`.
+
+    <img class="on-glb" width="600" src="../v2/img/boitiers-preassembles-7-clair.webp#only-light" /><img class="on-glb" width="600" src="../v2/img/boitiers-preassembles-7-sombre.webp#only-dark" />
 
 !!! important "Votre boîtier change d'adresse"
 

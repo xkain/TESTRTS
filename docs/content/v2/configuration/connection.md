@@ -165,8 +165,9 @@ et **masque les réglages détaillés** — vous n'avez rien d'autre à faire.
 
 !!! tip "Astuce"
 
-    **Possesseurs de mon boîtier Ethernet & Wi-Fi :** choisissez `WT32-ETH01 - Wireless Tag`.
-    C'est le seul réglage à faire.
+    **Sur un boîtier préconfiguré Édition Ethernet & Wi-Fi, cette liste n'apparaît pas.** Une
+    tuile la remplace et choisit la carte à votre place — voir
+    [Boîtiers officiels](../../boitiers/fiche-v2.md#ethernet-wifi).
 
 Le tableau ci-dessus ne liste que les broches mobilisées par la puce Ethernet. Pour savoir
 **quelles broches il vous reste** pour câbler le transmetteur CC1101 sur chacune de ces cartes,
@@ -205,6 +206,12 @@ broches retenues.
 4. **Cliquez-le** pour écrire la configuration et redémarrer l'interface réseau.
 
     <img class="on-glb" width="600" src="../img/connexion-3-clair.webp#only-light" /><img class="on-glb" width="600" src="../img/connexion-3-sombre.webp#only-dark" />
+
+!!! note "Boîtier préconfiguré"
+
+    Sur un boîtier Édition Ethernet & Wi-Fi, il n'y a ni récapitulatif ni case à cocher :
+    `ENREGISTRER` ouvre la fenêtre **Passer en Ethernet** — voir
+    [Boîtiers officiels](../../boitiers/fiche-v2.md#ethernet-wifi).
 
 Une fois validé, l'appareil tente la connexion par le câble. Vous suivez le résultat dans le
 bloc d'informations en haut de ce même onglet, qui affiche désormais `Statut:` et `Vitesse:`.
