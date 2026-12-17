@@ -1076,6 +1076,7 @@
     "BOARD_DEFAULT_S3": "ESP32-S3",
     "BOARD_DEFAULT_C3": "ESP32-C3",
     "BOARD_DEFAULT_C6": "ESP32-C6",
+    "BOARD_DEFAULT_C5": "ESP32-C5",
     "RADIO_GROUP_TX": "Trasmissione — verso i tuoi dispositivi",
     "RADIO_TX_STD_DESC": "Scegli lo standard dei tuoi motori. La maggior parte dei motori usa RTS.",
     "RADIO_TX_PRESETS": "Standard Somfy",

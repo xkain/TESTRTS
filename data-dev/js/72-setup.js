@@ -100,6 +100,8 @@ class ShadeSetup {
         if (vars) Object.keys(vars).forEach(k => { s = s.split(`{${k}}`).join(vars[k]); });
         return s;
     }
+    // The English and Turkish labels open on the lowercase movement word ("rise time").
+    timeOf(what) { const s = this.t('SETUP_TIME_OF', { what }); return s.charAt(0).toLocaleUpperCase() + s.slice(1); }
     fmt(ms) { return (ms / 1000).toLocaleString(document.documentElement.lang || undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' s'; }
     // Movement wording: a shutter rises, a curtain opens, an awning retracts.
     words(shadeType) {
@@ -1180,7 +1182,7 @@ class ShadeSetup {
             const opt = (key, lbl, desc) => `<div class="gen-row"><span class="gen-row-text"><b>${tr(lbl)}</b><span>${tr(desc)}</span></span>
                 <span class="gen-seg gen-seg-bool"><input type="checkbox" aria-label="${escAttr(tr(lbl))}"${s[key] ? ' checked' : ''} onchange="shadeSetup.manToggle('${key}', this.checked)"><span class="gen-seg-yes">${tr('BT_YES')}</span><span class="gen-seg-no">${tr('BT_NO')}</span></span></div>`;
             return `
-            <div class="setup-fields">${field('setupUpT', this.t('SETUP_TIME_OF', { what: W.upN }), v('up', 'final'))}${field('setupDownT', this.t('SETUP_TIME_OF', { what: W.downN }), v('down', 'final'))}</div>
+            <div class="setup-fields">${field('setupUpT', this.timeOf(W.upN), v('up', 'final'))}${field('setupDownT', this.timeOf(W.downN), v('down', 'final'))}</div>
             ${this.slackOk() ? `${opt('dzManual', 'SETUP_DEADTIME', 'DEVICE_DEADZONE_DESC')}
             ${s.dzManual ? `<div class="setup-fields">${field('setupDzUp', tr('DEVICE_DEADZONE_UP'), v('up', 'slack'))}${field('setupDzDown', tr('DEVICE_DEADZONE_DOWN'), v('down', 'slack'))}</div>` : ''}` : ''}
             ${this.curveOk() ? `${opt('midManual', 'DEVICE_MIDCOURSE', 'DEVICE_MIDCOURSE_DESC')}

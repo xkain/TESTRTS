@@ -5002,8 +5002,8 @@ class Somfy {
             disp('divShadeContact', this.dryContactShadeTypes.includes(type), 'flex');
             const W = typeof shadeSetup !== 'undefined' ? shadeSetup.words(type) : null;
             if (W) {
-                g('lblShadeUpTime').textContent = shadeSetup.t('SETUP_TIME_OF', { what: W.upN }).replace(/\s*\(s\)$/, '');
-                g('lblShadeDownTime').textContent = shadeSetup.t('SETUP_TIME_OF', { what: W.downN }).replace(/\s*\(s\)$/, '');
+                g('lblShadeUpTime').textContent = shadeSetup.timeOf(W.upN).replace(/\s*\(s\)$/, '');
+                g('lblShadeDownTime').textContent = shadeSetup.timeOf(W.downN).replace(/\s*\(s\)$/, '');
             }
             g('lblShadeTiltUp').textContent = tr('SETUP_TILT_OPEN');
             g('lblShadeTiltDown').textContent = tr('SETUP_TILT_CLOSE');
