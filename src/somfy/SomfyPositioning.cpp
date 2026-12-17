@@ -194,7 +194,7 @@ void SomfyShade::checkMovement() {
       // it otherwise (processFrame).
       this->settingPos = false;
       this->p_direction(0);
-      this->tiltStart = curTime;
+      this->tiltStart = millis();
       this->startTiltPos = this->currentTiltPos;
       if(this->isAtTarget()) this->commitShadePosition();
     }
@@ -246,7 +246,7 @@ void SomfyShade::checkMovement() {
       // it otherwise (processFrame).
       this->settingPos = false;
       this->p_direction(0);
-      this->tiltStart = curTime;
+      this->tiltStart = millis();
       this->startTiltPos = this->currentTiltPos;
       if(this->isAtTarget()) this->commitShadePosition();
     }
