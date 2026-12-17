@@ -9,7 +9,7 @@ Le domaine de l'intégration est `espsomfy_rts_enhanced` : ses actions s'appelle
 
 ![Page de l'intégration ESPSomfy-RTS Enhanced dans Home Assistant](home-assistant/img/ha-integration){ .on-glb }
 
-## Comment elle fonctionne
+## Comment elle fonctionne { #how-it-works }
 
 Tout passe par votre réseau local, sans cloud :
 
@@ -20,7 +20,7 @@ Tout passe par votre réseau local, sans cloud :
 
 Seules les mises à jour du micrologiciel et leurs notes de version demandent un accès à Internet.
 
-## Ce qu'elle apporte
+## Ce qu'elle apporte { #features }
 
 | Domaine | Ce que vous obtenez |
 | :--- | :--- |
@@ -33,7 +33,7 @@ Seules les mises à jour du micrologiciel et leurs notes de version demandent un
 | **Télécommandes écoutées** | chaque appui sur une télécommande écoutée devient un événement, voir [Télécommandes écoutées](listened-remotes.md) |
 | **Panneau ESPSomfy RTS** | une page dédiée pour renommer, régler et regrouper, voir [Le panneau ESPSomfy RTS](panel.md) |
 
-## Prérequis
+## Prérequis { #requirements }
 
 | Élément | Exigence |
 | :--- | :--- |
@@ -46,7 +46,7 @@ Seules les mises à jour du micrologiciel et leurs notes de version demandent un
     L'intégration rattache chaque équipement, groupe et télécommande écoutée à l'appareil
     ESPSomfy-RTS par une méthode que Home Assistant n'offre qu'à partir de la version 2026.8.0.
 
-## Firmware v2 ou v3
+## Firmware v2 ou v3 { #v2-or-v3 }
 
 L'intégration fonctionne avec les deux lignées du firmware, mais certaines fonctions dépendent de
 sa version :
@@ -63,9 +63,9 @@ sa version :
 | Télécommandes écoutées | non | oui |
 | Mise à jour par le firmware de secours | non | quand le firmware l'annonce, voir [Sauvegardes et mises à jour](backups-and-updates.md#mises-a-jour) |
 
-## Les pages de cet onglet
+## Les pages de cet onglet { #pages }
 
-### Découvrir
+### Découvrir { #discover }
 
 | Page | Contenu |
 | :--- | :--- |
@@ -76,7 +76,7 @@ sa version :
 | [Diagnostics](diagnostics.md) | les capteurs de l'appareil : réseau, Wi-Fi, Ethernet, mémoire |
 | [Attributs en template](attributes.md) | lire une position, la position My, la dernière commande |
 
-### Agir
+### Agir { #act }
 
 | Page | Contenu |
 | :--- | :--- |
