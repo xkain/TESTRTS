@@ -1,5 +1,5 @@
 ---
-fr_source: bce9f20cd8bc
+fr_source: c113b50c966b
 ---
 
 # Getting started
@@ -152,8 +152,14 @@ opens the wizard. The preferences card can stay *Recommended*: it blocks nothing
 3. **Direction**: `▲ Up` (`▲ Open` or `▲ Retract` depending on the type), then say what it did.
    `The opposite` fixes the direction. For a garage door or a one-button gate, the step becomes
    **Command test**, with `Operate`.
+
+    ![Wizard, Direction step](v3/img/equipements-assistant-etape-sens){ .on-glb }
+
 4. **Travel time**: with the device fully closed, `Start`, then click as soon as it reaches its
    end stop; same thing the other way. These times let the controller show its position.
+
+    ![Wizard, Travel time step](v3/img/equipements-assistant-etape-course){ .on-glb }
+
 5. **Options**: answer the last questions (favorite position, sun sensor…), then `Finish`.
 
 Each step is saved as soon as it is done: `Finish later` loses nothing.

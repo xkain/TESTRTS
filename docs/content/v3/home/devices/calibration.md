@@ -151,6 +151,8 @@ affiche le champ **Délai avant pivotement (s)**, `Valider` enregistre. Le même
 saisie de `Je connais déjà les temps`, et le champ dans la tuile [Temps de course](edit.md#travel-time)
 de la fiche.
 
+![Orientation des lames : le délai avant pivotement](v3/img/calibration-pivotement-1){ .on-glb }
+
 Le délai est **compris** dans les temps des lames, comme le tassement dans les temps de course :
 le chrono de la mesure part au démarrage du moteur, et ESPSomfy-RTS retire lui-même le délai. Il
 s'applique au début de chaque pivotement des lames, y compris avant ou après un déplacement ;

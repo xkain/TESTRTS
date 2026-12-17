@@ -1,5 +1,5 @@
 ---
-fr_source: 258c18781fa0
+fr_source: 2fef37f4d506
 ---
 
 # Travel time and slats
@@ -149,6 +149,8 @@ closing**: **Does the motor run for a moment before it drives the slats?** `Yes`
 **Delay before tilting (s)** field, `Confirm` saves. The same choice is in the
 `I already know the times` entry, and the field in the [Travel time](edit.md#travel-time) tile of
 the device page.
+
+![Slat tilt: the delay before tilting](v3/img/calibration-pivotement-1){ .on-glb }
 
 The delay is **included** in the slat times, like slat packing in the travel times: the
 measurement timer starts when the motor starts, and ESPSomfy-RTS takes the delay off by itself. It

@@ -162,8 +162,14 @@ bloque rien.
 3. **Sens de rotation** : `▲ Monter` (`▲ Ouvrir` ou `▲ Replier` selon le type), puis dites ce
    qu'il a fait. `L’inverse` corrige le sens. Pour une porte de garage ou un portail à une touche,
    l'étape devient **Test de commande**, avec `Actionner`.
+
+    ![Assistant, étape Sens de rotation](v3/img/equipements-assistant-etape-sens){ .on-glb }
+
 4. **Temps de course** : l'équipement complètement fermé, `Démarrer`, puis cliquez dès qu'il
    arrive en butée ; même chose dans l'autre sens. Ces temps permettent d'afficher sa position.
+
+    ![Assistant, étape Temps de course](v3/img/equipements-assistant-etape-course){ .on-glb }
+
 5. **Options** : répondez aux dernières questions (position favorite, capteur soleil…), puis
    `Terminer`.
 
