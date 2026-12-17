@@ -10,7 +10,7 @@ de les activer ou de les désactiver, et de les créer, modifier ou supprimer.
     entité de planning et l'onglet **Plannings** du panneau affiche *« Cet appareil n'a pas de
     plannings : ils arrivent avec le micrologiciel v3. »*
 
-## Les entités d'un planning { #entites }
+## Les entités d'un planning { #entities }
 
 Chaque planning donne jusqu'à trois entités, rattachées à l'**appareil de sa cible** dans Home
 Assistant (l'équipement ou le groupe qu'il pilote). Un planning qui lance une scène fait
@@ -34,7 +34,7 @@ distinguent ainsi par leur heure.
     * **Prochain déclenchement** d'un planning au lever ou au coucher du soleil peut rester
         inconnu tant que l'appareil n'a pas envoyé l'heure solaire du jour pour ce planning.
 
-## Créer ou modifier un planning { #creer }
+## Créer ou modifier un planning { #create }
 
 Le plus simple est l'onglet **Plannings** du [panneau](panel.md#schedules) : `Ajouter` pour un
 nouveau planning, le crayon d'une carte pour le modifier ou le supprimer.
@@ -65,14 +65,14 @@ response_variable: nouveau
 
 `nouveau.schedule_id` contient ensuite l'identifiant du planning créé.
 
-## Modifications faites sur l'appareil { #resynchro }
+## Modifications faites sur l'appareil { #resync }
 
 Un planning créé, modifié (nom ou heure fixe) ou supprimé depuis l'interface de l'appareil est
 repris par Home Assistant : l'intégration se recharge d'elle-même **5 secondes** après le
 changement, et les entités suivent. L'activation ou la désactivation d'un planning, elle, se voit
 aussitôt sans rechargement.
 
-## Groupes aux membres de sens mélangés { #groupes-mixtes }
+## Groupes aux membres de sens mélangés { #mixed-groups }
 
 Un planning envoie à tous les membres d'un groupe la même valeur. Si le groupe mêle des
 équipements dont la position est inversée et des équipements normaux, cette valeur ne voudrait pas
@@ -80,7 +80,7 @@ dire la même chose pour tous : l'intégration refuse alors le planning, avec le
 mélange des membres inversés et des membres normaux : l'appareil leur enverrait la même valeur.
 Créez un planning par équipement. »* Dans le panneau, ce groupe est grisé dans la liste des cibles.
 
-## Messages d'erreur { #erreurs }
+## Messages d'erreur { #errors }
 
 | Message | Cause |
 | :--- | :--- |

@@ -212,7 +212,7 @@ Home Assistant, de l'interface de l'appareil ou d'un planning.
 
 Une scène se crée et se modifie dans l'interface de l'appareil ; un planning qui la lance se crée
 dans le [panneau](panel.md#schedules) ou par l'action
-[`create_scene_schedule`](schedules.md#creer).
+[`create_scene_schedule`](schedules.md#create).
 
 ## Interrupteur Contact sec { #dry-contact }
 

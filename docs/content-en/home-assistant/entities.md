@@ -1,5 +1,5 @@
 ---
-fr_source: 0daef74ccf38
+fr_source: 3af5350090c3
 ---
 
 # Exposed entities
@@ -213,7 +213,7 @@ Assistant, from the controller's interface or from a schedule.
 
 A scene is created and edited in the controller's interface; a schedule that runs it is created in
 the [panel](panel.md#schedules) or through the
-[`create_scene_schedule`](schedules.md#creer) action.
+[`create_scene_schedule`](schedules.md#create) action.
 
 ## Dry contact switch { #dry-contact }
 
