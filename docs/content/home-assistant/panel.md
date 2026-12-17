@@ -187,7 +187,7 @@ jour](backups-and-updates.md).
 | :--- | :--- |
 | **Micrologiciel installé** | la version ; puis *À jour.*, ou *La version X est disponible.* avec un bouton `Installer X`, ou *Installation en cours : N %* |
 | **Réglages de l'intégration** | **Canal développeur** : *« Propose aussi les versions de développement. Elles peuvent être instables. »* Le changer recharge l'intégration. Présent seulement avec un firmware qui reçoit ses mises à jour de Home Assistant (voir [Mettre à jour le micrologiciel](backups-and-updates.md#mises-a-jour)). **Entrée dans la barre latérale** : met le panneau dans la barre latérale, pour tous les utilisateurs |
-| **Connexion** | **Adresse** de l'appareil, et `Changer l'adresse ou le PIN`, qui mène à la page de l'intégration, voir [Reconfigurer](installation.md#reconfigurer) |
+| **Connexion** | **Adresse** de l'appareil, et `Changer l'adresse ou le PIN`, qui mène à la page de l'intégration, voir [Reconfigurer](installation.md#reconfigure) |
 | **Dans l'interface de l'appareil** | ce qui reste à faire dans l'interface de l'appareil, et le bouton `Interface de l'appareil` |
 
 Restent à faire dans l'interface de l'appareil :

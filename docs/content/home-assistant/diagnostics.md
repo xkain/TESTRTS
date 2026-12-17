@@ -56,7 +56,7 @@ démarrage de l'intégration. Rien ne les met à jour ensuite.
 
     **Adresse IP** affiche l'adresse saisie dans l'intégration, pas celle que l'appareil
     s'attribue. Si vous avez saisi un nom d'hôte, c'est ce nom qui s'affiche. Pour changer
-    d'adresse, passez par la [reconfiguration](installation.md#reconfigurer).
+    d'adresse, passez par la [reconfiguration](installation.md#reconfigure).
 
 ## Les capteurs relus à chaque connexion { #connexion }
 

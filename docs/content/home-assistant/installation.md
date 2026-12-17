@@ -3,7 +3,7 @@
 Cette page explique comment installer **ESPSomfy-RTS Enhanced**, y ajouter un appareil, lui
 donner le code PIN ou le mot de passe de l'appareil, et changer ces réglages plus tard.
 
-## 1. Installer l'intégration { #installer }
+## 1. Installer l'intégration { #install }
 
 ### Depuis le Marketplace (anciennement HACS) { #marketplace }
 
@@ -12,7 +12,7 @@ donner le code PIN ou le mot de passe de l'appareil, et changer ces réglages pl
 2. Recherchez **ESPSomfy-RTS Enhanced**.
 3. Cliquez sur `Télécharger`, puis redémarrez Home Assistant.
 
-### À la main { #manuelle }
+### À la main { #manual }
 
 Copiez le dossier `custom_components/espsomfy_rts_enhanced/` du dépôt de l'intégration dans le
 dossier `custom_components/` de votre configuration Home Assistant, puis redémarrez Home Assistant.
@@ -22,9 +22,9 @@ dossier `custom_components/` de votre configuration Home Assistant, puis redéma
     Le Marketplace vous prévient quand une nouvelle version de l'intégration paraît. Une copie
     manuelle, elle, est à refaire à chaque version.
 
-## 2. Ajouter un appareil { #ajouter }
+## 2. Ajouter un appareil { #add }
 
-### Découverte automatique { #decouverte }
+### Découverte automatique { #discovery }
 
 Une fois l'intégration installée, Home Assistant repère de lui-même les appareils ESPSomfy-RTS
 du réseau local, qui s'annoncent par mDNS (zeroconf). Ils apparaissent comme **découverts** dans
@@ -38,14 +38,14 @@ l'appareil est ajouté sous son nom.
 ![Appareil découvert dans Paramètres › Appareils et services](home-assistant/img/ha-decouverte){ .on-glb }
 
 Si la sécurité de l'appareil est activée, Home Assistant vous demande ensuite son code PIN ou son
-mot de passe, voir [PIN ou mot de passe](#securite).
+mot de passe, voir [PIN ou mot de passe](#security).
 
 !!! tip "Adresse qui change"
 
     Un appareil déjà configuré qui réapparaît sous une autre adresse IP est mis à jour de
     lui-même : Home Assistant retient la nouvelle adresse et recharge l'intégration.
 
-### Ajout manuel { #ajout-manuel }
+### Ajout manuel { #manual-add }
 
 Si l'appareil n'est pas découvert, par exemple parce qu'il est sur un autre sous-réseau :
 
@@ -65,7 +65,7 @@ Laissez vides les champs que la sécurité de l'appareil n'utilise pas.
 
 ![Fenêtre Configurer ESPSomfy-RTS](home-assistant/img/ha-ajout-manuel){ .on-glb }
 
-## 3. PIN ou mot de passe { #securite }
+## 3. PIN ou mot de passe { #security }
 
 L'intégration utilise le code PIN ou le mot de passe définis dans la page **Sécurité** de
 l'appareil. Elle les garde dans Home Assistant et s'en sert pour obtenir une clé d'accès.
@@ -86,7 +86,7 @@ Home Assistant puisse s'y connecter. »* Une fois validée, elle se ferme sur **
 réussie** et l'intégration se recharge. Si la connexion se rétablit seule entre-temps, la demande
 disparaît d'elle-même.
 
-### Des champs adaptés à l'appareil { #champs }
+### Des champs adaptés à l'appareil { #fields }
 
 Pour la ré-authentification et la reconfiguration, l'intégration demande d'abord à l'appareil
 quel type de sécurité il applique, et n'affiche que les champs utiles :
@@ -98,7 +98,7 @@ quel type de sécurité il applique, et n'affiche que les champs utiles :
 | mot de passe | l'adresse, **Nom d'utilisateur** et **Mot de passe**, obligatoires |
 | inconnue (appareil injoignable) | l'adresse et les trois champs, tous facultatifs |
 
-### Messages d'erreur { #erreurs }
+### Messages d'erreur { #errors }
 
 | Message | Cause |
 | :--- | :--- |
@@ -124,9 +124,9 @@ quel type de sécurité il applique, et n'affiche que les champs utiles :
     l'état et les commandes des équipements fonctionnent, mais la sauvegarde, le redémarrage, la
     mise à jour du micrologiciel et la force du signal des télécommandes liées restent
     indisponibles. Saisissez le code PIN ou le mot de passe par une
-    [reconfiguration](#reconfigurer).
+    [reconfiguration](#reconfigure).
 
-## 4. Reconfigurer { #reconfigurer }
+## 4. Reconfigurer { #reconfigure }
 
 Pour changer l'adresse de l'appareil ou ses identifiants : **Paramètres** › **Appareils et
 services** › **ESPSomfy-RTS Enhanced**, menu ⋮ de l'appareil › `Reconfigurer`. Le bouton
@@ -134,7 +134,7 @@ services** › **ESPSomfy-RTS Enhanced**, menu ⋮ de l'appareil › `Reconfigur
 cette page de l'intégration.
 
 La fenêtre **Reconfigurer ESPSomfy-RTS** (*« Modifiez l'adresse de l'appareil ou les identifiants
-définis dans ESPSomfy-RTS. »*) présente les [champs adaptés](#champs) à la sécurité de l'appareil.
+définis dans ESPSomfy-RTS. »*) présente les [champs adaptés](#fields) à la sécurité de l'appareil.
 Elle se ferme sur **Reconfiguration réussie** et l'intégration se recharge.
 
 ## 5. Options { #options }
