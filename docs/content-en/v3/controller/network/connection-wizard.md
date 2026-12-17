@@ -49,7 +49,7 @@ The settings of the chosen type, in numbered tiles in the order they are filled 
 | Tile | What it asks for |
 |---|---|
 | **Choose your Ethernet board** | on Ethernet: the **Board type**, as in the [Ethernet](index.md#ethernet) tab of the Network page; with manual setting, the pins show underneath. |
-| **Choose your Wi-Fi network** (or **Choose the backup Wi-Fi**) | the wizard searches for networks as soon as this step opens and lists them from strongest to weakest. Touching a network fills in its name. `+ My network is not listed (hidden network)` lets you type it, `Search again` starts the search again. |
+| **Choose your Wi-Fi network** (or **Choose the fallback Wi-Fi**) | the wizard searches for networks as soon as this step opens and lists them from strongest to weakest. Touching a network fills in its name. `+ My network is not listed (hidden network)` lets you type it, `Search again` starts the search again. |
 | **Enter its password** | the **Network SSID** and the **Password**, *Your router’s, often printed underneath it.* |
 | **Name the controller (optional)** | the **Hostname**, letters, digits or hyphen, 31 characters at most. The `http://<name>.local` address updates live. |
 

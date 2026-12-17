@@ -15,23 +15,22 @@ the **Pairing** line of the [Settings](edit.md#setup) tab of the device's page.
 
 ## Pairing { #pair }
 
-In the wizard, the **Let’s introduce the device to the motor** step holds two tiles: *The motor
-only obeys remotes it knows: open its memory with an already paired remote, then the device
-introduces itself.* From the device's page, the **Pairing** window follows the same two steps,
+In the wizard, the **Motor pairing** step holds two tiles: *The motor only obeys remotes it knows.
+We will teach it to recognize ESPSomfy-RTS in two steps: first by opening its memory, then from
+this screen.* From the device's page, the **Pairing** window follows the same two steps,
 one after the other.
 
 1. **Open the motor’s memory.** On the remote you just used at creation, or on a remote that
    already controls this device, hold the **Prog** button (often on the back) until the device
-   makes a short back-and-forth. *The memory stays open for about 2 minutes: no need to rush.*
-   Then `It moved back and forth`.
-2. **Introduce the device.** Hold the **Prog** button on the screen for about a second (*Press
-   PROG: ESPSomfy-RTS introduces itself to the motor, which should move back and forth again.*).
-   The button stays pressed while held, as on a real remote. The wizard then asks **What did the
+   makes a short back-and-forth. *The motor then stays in programming mode for about 2 minutes,
+   the RTS standard: take your time.* Then `It moved back and forth`.
+2. **Pair from this screen.** *Hold the Prog button below for about a second: the device should
+   make another back-and-forth.* The button stays pressed while held, as on a real remote. The wizard then asks **What did the
    device do?**: `It moved back and forth` or `Nothing`.
 
 If the device does not move: *Don’t worry: the memory may have closed, or the press was too
-short. Try PROG again, holding it for a second. If nothing moves still, reopen the memory with the
-original remote and start again.* `Try PROG again` or `Reopen the memory`.
+short. Hold Prog a little longer. Still nothing? Reopen the memory with your remote, then start
+again.* `Try Prog again` or `Reopen the memory`.
 
 ### Garage door, gate, switch { #per-manual }
 
@@ -79,8 +78,8 @@ again.
 ## Expert mode { #expert-mode }
 
 The window's ⋮ menu (or the wizard column's) switches between `Guided mode` and `Expert mode`. In
-expert mode, the window keeps only two buttons: `Prog` and `It jogged again` (*The second jog is
-the motor’s only feedback: this button records it.*). *Prog sent* confirms each press. The choice
+expert mode, the window keeps only two buttons: `Prog` and `It made another back-and-forth` (*The
+second back-and-forth is the motor’s only feedback: this button records it.*). *Prog sent* confirms each press. The choice
 is remembered by the browser.
 
 ## Direction { #direction }

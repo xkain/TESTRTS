@@ -163,8 +163,8 @@ it.
 
 | Step | What you do there |
 |---|---|
-| **Memory** | *ESPSomfy-RTS sends a long Prog press with this device's address. Its motor should make a short jog: it is then ready to forget the group address.* Same buttons and same answers as for pairing |
-| **Removal** | **Remove Left curtain from the group**, **Short press on the group’s Prog** tile: *The group sends a short Prog press with its own address: the motor forgets the group and makes another jog.* A click on `Remove from the group`, then **Did “Left curtain” jog again?**: `Yes, it is removed` or `No, try again` |
+| **Memory** | *ESPSomfy-RTS sends a long Prog press with this device's address. Its motor should make a short back-and-forth: it is then ready to forget the group address.* Same buttons and same answers as for pairing |
+| **Removal** | **Remove Left curtain from the group**, **Short press on the group’s Prog** tile: *The group sends a short Prog press with its own address: the motor forgets the group and makes another back-and-forth.* A click on `Remove from the group`, then **Did “Left curtain” make another back-and-forth?**: `Yes, it is removed` or `No, try again` |
 
 The device leaves the list of members as soon as `Yes, it is removed` is pressed (*“Left curtain”
 no longer responds to the group*). `Finish` closes the window (*“Left curtain” removed from the

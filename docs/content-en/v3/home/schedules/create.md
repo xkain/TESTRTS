@@ -121,7 +121,7 @@ offset, the resulting sentence, updated live:
 | negative | *Will trigger 20 minute(s) before sunset, at 17:45.* |
 
 Without a geographic position, these lines are replaced by the warning *Geographic position not
-configured. Set it in Preferences → Position to use sunrise/sunset.* The trigger can still be
+configured. Set it in Preferences › Language & region to use sunrise/sunset.* The trigger can still be
 saved, but it will not fire (see [On the controller](index.md#controller)). At latitudes where
 the sun does not rise or set that day, the window says so: *The sun does not rise or set today at
 this latitude (polar day/night).*

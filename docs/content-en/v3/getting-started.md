@@ -100,9 +100,9 @@ To go further: [Radio](controller/radio/index.md#hardware).
 A remote may transmit slightly off the factory frequency. Before adjusting anything, check
 whether the controller hears yours properly.
 
-1. **Reception** tab, **Reception assistant** tile: `Test my physical remotes`.
+1. **Reception** tab, **Reception wizard** tile: `Test my physical remotes`.
 2. Gather all your remotes, then `Start`.
-3. For each one, a **short press** on any button, close to the controller. The assistant says
+3. For each one, a **short press** on any button, close to the controller. The wizard says
    whether it is recognized, with its ID and its signal, then asks if there is another one.
 
 ![Remote test: one remote recognized, another outside the listening window](v3/img/radio-fen-test-2){ .on-glb }
@@ -111,7 +111,7 @@ At the end, the tile sums up the result:
 
 * *All your remotes are recognized* — *No adjustment needed.*: there is nothing to set on the
   frequency side, move on;
-* *Some remotes need an adjustment*: the assistant measured their frequency and proposes a
+* *Some remotes need an adjustment*: the wizard measured their frequency and proposes a
   setting; `See the proposed settings`, then accept it;
 * *A remote is not recognized*: see the [remote test](controller/radio/remote-test.md) and
   [radio troubleshooting](controller/radio/troubleshooting.md).

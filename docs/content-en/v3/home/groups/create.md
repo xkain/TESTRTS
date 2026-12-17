@@ -86,25 +86,25 @@ Keep the device in sight: the motor's only feedback is a **short back-and-forth*
 ### 1. Open the device's memory { #open-memory }
 
 *ESPSomfy-RTS sends a long Prog press with this device's address. Its motor should make a short
-jog: it is then ready to learn the group address.*
+back-and-forth: it is then ready to learn the group address.*
 
 | Moment | What is shown |
 |---|---|
 | Before sending | the `Open the memory` button |
 | While sending (a few seconds) | *Opening the memory…* |
-| After sending | **Did “French window” make a jog?** `No` / `Yes` |
+| After sending | **Did “French window” make a back-and-forth?** `No` / `Yes` |
 | On `No` | *The motor did not receive the press. Check that “French window” is paired and in range, then try again.* `Retry` sends the press again; `I opened the memory another way` moves on, if you opened the memory with the original remote (long press on Prog) |
 | On `Yes` | *Memory open* |
 
 ### 2. Pair the group { #pair-group }
 
-*Hold the button: the group sends Prog with its own address until the motor makes another jog.
-Release as soon as it moves.*
+*Hold the button: the group sends Prog with its own address until the motor makes another
+back-and-forth. Release as soon as it moves.*
 
 The `Hold to pair` button stays grayed out as long as the memory is not open. While it is held
 (mouse or finger), the group repeats Prog. On release:
 
-**Did “French window” jog again?**
+**Did “French window” make another back-and-forth?**
 
 | Answer | Effect |
 |---|---|
@@ -131,9 +131,9 @@ In expert mode, the current device only has three buttons, with no question:
 |---|---|
 | `Open the memory` | sends the long Prog press with the device's address (*Prog sent to “French window”*) |
 | `Group PROG` | to hold: the group repeats Prog with its own address (*Group PROG sent*) |
-| `It jogged again` | saves the device as a member and moves to the next one |
+| `It made another back-and-forth` | saves the device as a member and moves to the next one |
 
-*The second jog is the motor’s only feedback: this button adds it to the group.*
+*The second back-and-forth is the motor’s only feedback: this button adds it to the group.*
 
 !!! note "This is not a device's pairing"
 

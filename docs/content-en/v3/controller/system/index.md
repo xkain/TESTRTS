@@ -41,7 +41,7 @@ restore.
 | Tile | What it shows or allows |
 |---|---|
 | **Installed version** | The version number, the state (*Your system is up to date*, *Update available*…), the time of the last check and the version of the **rescue firmware**. When a version is available, the tile shows the version offered, a link to its **release notes** and a button to install it. The **Choose another version** line lets you reinstall, go back or switch to a development build. |
-| **Automatic check** | **New version lookup**: `Yes` / `No`. The check happens each time the interface opens; nothing is installed without your consent. |
+| **Automatic check** | **Notify me of updates**: `Yes` / `No`. The check happens each time the interface opens; nothing is installed without your consent. |
 | **Channel** | **Stable release** (a published version) or **Development build** (built at each code change, without being proven). |
 | **Manual installation** | Without going through the Internet, with a file downloaded beforehand. **Install from a file** sends a `.bin` image made for your board (its name is shown under the button). **Restart on the rescue firmware** asks for confirmation, then restarts the controller on this minimal firmware, used to install a file or reset settings. |
 
@@ -60,7 +60,7 @@ To go further: [Firmware updates](updates.md) and [Rescue firmware](rescue-firmw
 
 | Tile | What it shows or allows |
 |---|---|
-| **Configuration backup** | `Backup` downloads a `.backup` file with the controller's whole configuration. The tile lists what it contains (devices, groups and rooms, schedules, repeaters, listened remotes, system, network, MQTT and radio settings) and what it never contains. |
+| **Configuration backup** | `Back up` downloads a `.backup` file with the controller's whole configuration. The tile lists what it contains (devices, groups and rooms, schedules, repeaters, listened remotes, system, network, MQTT and radio settings) and what it never contains. |
 | **Restore configuration** | `Restore a backup` reinstalls all or part of a `.backup` file, this controller's own or that of an old controller it replaces. Before sending, the window shows what the file contains and what it will replace. v3 backups and older v2 backups (v2.4.6 and later) are accepted. |
 | **Reset** | `Reset` erases the configuration to start again like a new controller. The network connection and the radio can be kept. |
 

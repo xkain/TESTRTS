@@ -50,7 +50,7 @@ As soon as the main connection fails or does not exist yet:
 === "v3.x"
 
     The interface's top bar shows an **AP** badge in place of the **WIFI** badge. Hovering over
-    it, the tooltip says “Active emergency access point”.
+    it, the tooltip says “Fallback access point active”.
 
     At the first startup, the [connection wizard](../v3/controller/network/connection-wizard.md)
     opens by itself.

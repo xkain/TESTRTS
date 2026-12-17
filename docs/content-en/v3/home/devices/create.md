@@ -181,8 +181,8 @@ the browser and also applies to pairing from the device's page and to
 
 In expert mode, the creation page loses its help texts and opens the **Advanced options**.
 `Create the device` opens the device's page directly, on the **Settings** tab, with the pairing
-window on top: `Prog` and `It jogged again` (*The second jog is the motor’s only feedback: this
-button records it.*). Direction and options are taken as done; the other steps are set from the
+window on top: `Prog` and `It made another back-and-forth` (*The second back-and-forth is the motor’s
+only feedback: this button records it.*). Direction and options are taken as done; the other steps are set from the
 device's page.
 
 ## Related pages { #related }

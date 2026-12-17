@@ -39,15 +39,15 @@ this information in a panel, and **Help on this page**.
 
 | Tile | What it shows or allows |
 |---|---|
-| **Reception assistant** | the state of your remotes, see [below](#assistant). Underneath, the **Listening frequency** the controller applies and the **Range heard**: any remote whose frequency falls between these two bounds is received. Compare it with the frequency the [remote test](remote-test.md) shows for a remote. These two lines only change on save, not when you move a slider. `Manual settings` unfolds the following tiles |
-| **Receive — from your remotes** *(manual settings)* | **Listening frequency** (433.000 to 434.399 MHz) and **RX bandwidth** (58.03 to 812.50 kHz), usually set by the assistant or the scan |
+| **Reception wizard** | the state of your remotes, see [below](#assistant). Underneath, the **Listening frequency** the controller applies and the **Range heard**: any remote whose frequency falls between these two bounds is received. Compare it with the frequency the [remote test](remote-test.md) shows for a remote. These two lines only change on save, not when you move a slider. `Manual settings` unfolds the following tiles |
+| **Receive — from your remotes** *(manual settings)* | **Listening frequency** (433.000 to 434.399 MHz) and **RX bandwidth** (58.03 to 812.50 kHz), usually set by the wizard or the scan |
 | **About reception** | what these settings and decoding do |
 | **Decoding** | **Protocol** (`RTS`, `RTW` or `RTV`) and **Bit** (`56-BIT` or `80-BIT`): what the radio expects from your remotes, and the setting offered to any new device |
 | **Back to factory values** | `Reset` restores the original radio settings, except the pins, after confirmation; the values are saved right away. The scan measurement is erased |
 
 ![Radio, Reception tab, manual settings unfolded](v3/img/radio-reception-manuel){ .on-glb }
 
-### Reception assistant { #assistant }
+### Reception wizard { #assistant }
 
 The tile sums up the result of the [remote test](remote-test.md):
 

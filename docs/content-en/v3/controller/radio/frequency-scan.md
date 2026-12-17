@@ -43,7 +43,7 @@ During the scan:
 * the **Signal received across the band** chart plots the measured signal, with the current
   listening window in the background and the scan position; the pass number shows above it.
 
-`Stop` ends it, as do `Close` or leaving the page: the scan does not outlive the window that
+`Stop scanning` ends it, as do `Close` or leaving the page: the scan does not outlive the window that
 shows it. During a scan, the controller no longer hears your remotes. If a scan is running while
 this window is not open, started from another browser for example, a *Scanning* message offers to
 `View` the window or to `Stop`.

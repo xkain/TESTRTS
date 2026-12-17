@@ -32,7 +32,7 @@ You need:
 ## 1. Back up (first of all) { #backup }
 
 In the v2 interface, [Firmware](../v2/configuration/firmware.md#backup-restore) page,
-the `Backup` button produces a `.backup` file. Keep it safe: it holds your devices, groups,
+the `Back up` button produces a `.backup` file. Keep it safe: it holds your devices, groups,
 rooms, repeaters and settings, **and the rolling codes**, without which your motors would stop
 answering.
 

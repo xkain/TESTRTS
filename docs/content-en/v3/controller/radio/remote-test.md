@@ -9,7 +9,7 @@ checks it, **one remote after another**. For those that are not recognized, it *
 frequency** and proposes a setting. **If all your remotes are recognized, no radio setting is
 needed.**
 
-It opens from the [Reception](index.md#reception) tab of the Radio page, **Reception assistant**
+It opens from the [Reception](index.md#reception) tab of the Radio page, **Reception wizard**
 tile, with `Test my physical remotes`. The radio must be enabled and saved. On its first step,
 `Scan the band without the wizard` closes the test and opens the
 [frequency scan](frequency-scan.md).
@@ -70,8 +70,8 @@ stops it too. `Skip` skips this remote. The measurement then says:
 - **All recognized**: *Your 3 remotes are recognized*. No need to change the frequencies.
 - **Some to adjust**: for example *Recognized: 1, to adjust: 2*. Of the three remotes tested, one
   was recognized as is, and two transmit outside the listening window, so their frequency was
-  measured. Next come the **Proposed settings** (listening frequency and bandwidth, with their
-  current value), on a chart of the **Measured frequencies**: current window, proposed window.
+  measured. Next come the **Suggested settings** (listening frequency and bandwidth, with their
+  current value), on a chart of the **Measured frequencies**: current window, suggested window.
   The transmit frequency to your devices does not change. `Save` applies them; then run the test
   again to confirm.
   If none was recognized, the text only says whether the factory bandwidth is enough for them
@@ -83,7 +83,7 @@ stops it too. `Skip` skips this remote. The measurement then says:
 
 ## The result stays shown { #result-kept }
 
-The **Reception assistant** tile keeps the result for the session: the list of remotes tested,
+The **Reception wizard** tile keeps the result for the session: the list of remotes tested,
 then *All your remotes are recognized*, or `See the proposed settings`, or an interrupted test
 that can be resumed (`Continue the test`). Closing the window loses nothing.
 

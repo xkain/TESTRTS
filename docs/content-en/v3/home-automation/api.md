@@ -385,7 +385,7 @@ They require the **configuration** level.
 | Route | Role |
 |---|---|
 | `POST /saveSchedule` | creates or edits a schedule trigger |
-| `GET /backup` | returns a backup of the configuration, in the same format as the `Backup` button |
+| `GET /backup` | returns a backup of the configuration, in the same format as the `Back up` button |
 | `POST /reboot` | restarts the controller |
 
 ## Related pages { #related }

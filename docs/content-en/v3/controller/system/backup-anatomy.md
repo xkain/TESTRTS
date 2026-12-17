@@ -6,7 +6,7 @@ fr_source: e8112f1d88dd
 
 !!! note "Note"
 
-    This page documents the `.backup` file produced by the `Backup` button of the **Backup** tab
+    This page documents the `.backup` file produced by the `Back up` button of the **Backup** tab
     of the **Controller › System** page (see [System](index.md#backup)). It is meant for anyone
     who wants to inspect, edit by hand or script a backup file — it is not a prerequisite for
     using [Restore the system](restore.md) day to day.

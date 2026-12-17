@@ -15,7 +15,7 @@ The tile shows the installed version number in large type, then a **state** line
 |---|---|
 | **Your system is up to date** | nothing to do; the time of the last check follows (*checked 5 min ago*) |
 | **Update available** | the installed version, an arrow, then the version offered; a **release notes** link opens its text, and an `Install v3.0.1` button starts the installation |
-| **Automatic check disabled** | **New version lookup** is on `No` in the **Automatic check** tile (see [System](index.md#update)): no check is made when the interface opens, only `Check now` starts one |
+| **Automatic check disabled** | **Notify me of updates** is on `No` in the **Automatic check** tile (see [System](index.md#update)): no check is made when the interface opens, only `Check now` starts one |
 | **Unable to check** | this browser cannot reach the catalog of versions published online |
 
 When an update is available, it is also announced **outside this page**:
