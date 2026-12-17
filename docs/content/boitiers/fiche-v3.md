@@ -101,7 +101,7 @@ GPIO radio reviennent automatiquement aux bonnes valeurs : le firmware de ces bo
 embarque déjà comme réglages par défaut, il n'y a rien à ressaisir.
 
 Avant toute réinitialisation d'usine complète, pensez à faire une
-[sauvegarde](../tools/web-installer.md#avant-dinstaller-sauvegardez) pour pouvoir restaurer votre
+[sauvegarde](../tools/web-installer.md#back-up-first) pour pouvoir restaurer votre
 configuration ensuite.
 
 ---

@@ -38,7 +38,7 @@ précisément ce qu'il faut pour une première installation.
 
 Un ordinateur avec un navigateur compatible Web Serial (Chrome, Edge, Brave, Opera, ou Firefox
 151 minimum), un **câble USB de données** et le pilote USB-série de votre carte : tout est détaillé
-dans [Ce qu'il vous faut](../../tools/web-installer.md#ce-quil-vous-faut), sur la page de
+dans [Ce qu'il vous faut](../../tools/web-installer.md#requirements), sur la page de
 l'installateur web.
 
 ## 3. Télécharger la bonne image

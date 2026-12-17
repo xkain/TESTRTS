@@ -2,7 +2,7 @@
 title: Online tools
 hide:
   - toc
-fr_source: 46983be8b42b
+fr_source: 757e9235b0eb
 ---
 
 # Online tools
@@ -16,7 +16,7 @@ Tools that work directly in the browser, without installing anything.
     ---
 
     Writes the firmware to the ESP32 over the USB cable, from the browser. It includes its own
-    serial monitor: see [the serial logs](web-installer.md#journaux).
+    serial monitor: see [the serial logs](web-installer.md#logs).
 
 -   :material-lifebuoy:{ .lg .middle } **[Fallback installer: web.esphome.io](esphome-installer.md)**
 

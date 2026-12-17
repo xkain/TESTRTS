@@ -2,7 +2,7 @@
 title: v3.x documentation
 hide:
   - toc
-fr_source: 8046c31f961b
+fr_source: 3a23181cd316
 ---
 
 # v3.x documentation
@@ -232,7 +232,7 @@ What the device controls, sorted by room, and what it does on its own.
 
     Regain control of a device whose interface no longer responds.
 
--   :material-console-line:{ .lg .middle } **[Web installer logs](../tools/web-installer.md#journaux)**
+-   :material-console-line:{ .lg .middle } **[Web installer logs](../tools/web-installer.md#logs)**
 
     ---
 

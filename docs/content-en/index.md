@@ -3,7 +3,7 @@ title: Home
 template: home.html
 hide:
   - toc
-fr_source: c1033d382369
+fr_source: 040f40a75948
 ---
 
 ## Get started in 4 steps { #get-started }
@@ -154,7 +154,7 @@ From the hardware to your first controlled device, in this order:
 
 <div class="grid cards" markdown>
 
--   :material-console-line:{ .lg .middle } **[Web installer logs](tools/web-installer.md#journaux)**
+-   :material-console-line:{ .lg .middle } **[Web installer logs](tools/web-installer.md#logs)**
 
     ---
 

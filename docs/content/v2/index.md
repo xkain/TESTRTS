@@ -252,7 +252,7 @@ Connecter vos équipements à vos serveurs et applications.
 
 <div class="grid cards" markdown>
 
--   :material-console-line:{ .lg .middle } **[Journaux de l'installateur web](../tools/web-installer.md#journaux)**
+-   :material-console-line:{ .lg .middle } **[Journaux de l'installateur web](../tools/web-installer.md#logs)**
 
     ---
 

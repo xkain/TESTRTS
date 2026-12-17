@@ -96,4 +96,4 @@ joignable depuis cet ordinateur, ou si vous préférez les coller à la main dan
 !!! tip "Une installation efface tout"
     Installer un firmware depuis l'installateur web efface la totalité de la mémoire avant
     d'écrire, y compris ces réglages. Voir
-    [Installateur web](web-installer.md#avant-dinstaller-sauvegardez).
+    [Installateur web](web-installer.md#back-up-first).

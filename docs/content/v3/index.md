@@ -241,7 +241,7 @@ Ce que pilote l'appareil, rangé par pièce, et ce qu'il fait seul.
 
     Reprendre la main sur un appareil dont l'interface ne répond plus.
 
--   :material-console-line:{ .lg .middle } **[Journaux de l'installateur web](../tools/web-installer.md#journaux)**
+-   :material-console-line:{ .lg .middle } **[Journaux de l'installateur web](../tools/web-installer.md#logs)**
 
     ---
 

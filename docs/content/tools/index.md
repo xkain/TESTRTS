@@ -15,7 +15,7 @@ Des outils qui fonctionnent directement dans le navigateur, sans rien installer.
     ---
 
     Écrit le firmware sur l'ESP32 par le câble USB, depuis le navigateur. Il intègre son propre
-    moniteur série : voir [les journaux série](web-installer.md#journaux).
+    moniteur série : voir [les journaux série](web-installer.md#logs).
 
 -   :material-lifebuoy:{ .lg .middle } **[Installateur de secours : web.esphome.io](esphome-installer.md)**
 

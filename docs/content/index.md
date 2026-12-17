@@ -160,7 +160,7 @@ Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
 
 <div class="grid cards" markdown>
 
--   :material-console-line:{ .lg .middle } **[Journaux de l'installateur web](tools/web-installer.md#journaux)**
+-   :material-console-line:{ .lg .middle } **[Journaux de l'installateur web](tools/web-installer.md#logs)**
 
     ---
 

@@ -27,7 +27,7 @@ savoir du projet pour l'installer correctement.
 
 ## Ce qu'il vous faut
 
-Les prérequis sont les mêmes que ceux de l'[installateur web](web-installer.md#ce-quil-vous-faut) :
+Les prérequis sont les mêmes que ceux de l'[installateur web](web-installer.md#requirements) :
 un navigateur compatible Web Serial, un **câble USB de données** et, selon votre carte, le pilote
 CP2102 ou CH340.
 
@@ -40,14 +40,14 @@ Il vous faut en plus **l'image complète**, **décompressée** :
 
 **Décompressez l'archive** : c'est le `.bin` qu'elle contient que vous donnerez à l'outil, pas le
 `.zip`. Le détail du nom d'un fichier v3 est expliqué dans
-[Comprendre le nom d'un fichier](web-installer.md#comprendre-le-nom-dun-fichier) ; pour la
+[Comprendre le nom d'un fichier](web-installer.md#file-names) ; pour la
 v2, voir le [guide d'installation v2.x](../v2/installation/guide.md).
 
 !!! warning "Sauvegardez avant"
 
     L'écriture efface **tout l'ESP32**, configuration comprise. Si un appareil est déjà en service,
     faites une sauvegarde d'abord : voir
-    [Avant d'installer, sauvegardez](web-installer.md#avant-dinstaller-sauvegardez).
+    [Avant d'installer, sauvegardez](web-installer.md#back-up-first).
 
 ## Pas à pas
 
@@ -98,13 +98,13 @@ v2, voir le [guide d'installation v2.x](../v2/installation/guide.md).
     Le D1 Mini se flashe tel quel, au simple branchement ; le WT32-ETH01 a besoin qu'on le mette
     en mode flash — sur l'édition Ethernet des [boîtiers officiels](../boitiers/index.md), un
     bouton-poussoir en face inférieure s'en charge. Voir
-    [le cas particulier](web-installer.md#boitier-ethernet) et
+    [le cas particulier](web-installer.md#write-mode) et
     [Composants](../hardware/components.md).
 
 ## Après l'installation
 
 L'appareil sort sans réseau : il ouvre **son propre point d'accès Wi-Fi**, pour lancer
 l'assistant de premier démarrage. La suite est décrite dans
-[Après l'installation](web-installer.md#apres) de l'installateur web, puis, selon votre
+[Après l'installation](web-installer.md#done) de l'installateur web, puis, selon votre
 lignée, dans la documentation [v3.x](../v3/controller/network/connection-wizard.md) ou
 [v2.x](../v2/configuration/connection.md).

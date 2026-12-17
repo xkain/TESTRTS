@@ -6,7 +6,7 @@
 esptool, PlatformIO et tout autre outil à installer : la page ouvre elle-même le port
 série et pilote la puce.
 
-## Pourquoi il existe
+## Pourquoi il existe { #why }
 
 La mise à jour ordinaire d'un appareil déjà en service se fait **depuis son interface**,
 par le réseau — l'appareil télécharge sa nouvelle version tout seul. L'installateur web
@@ -19,7 +19,7 @@ sert aux cas où cette voie n'existe pas ou ne répond plus :
 
 Dans tous les autres cas, la mise à jour par le réseau est plus simple et **ne perd rien**.
 
-## Ce qu'il vous faut
+## Ce qu'il vous faut { #requirements }
 
 - **Chrome, Edge, Brave, Opera, ou Firefox (à partir de la version 151, mai 2026)**, sur
     ordinateur. Safari ne sait pas parler au port série ; la page vous en avertit et propose
@@ -29,7 +29,7 @@ Dans tous les autres cas, la mise à jour par le réseau est plus simple et **ne
     chargent un téléphone mais ne transportent aucun signal. C'est la première cause d'échec.
 - Le **pilote du convertisseur USB-série** de votre carte, CP2102 ou CH340 selon le modèle.
 
-## Avant d'installer, sauvegardez
+## Avant d'installer, sauvegardez { #back-up-first }
 
 !!! danger "Attention"
 
@@ -49,13 +49,13 @@ rend votre installation intacte, codes tournants compris.
 Si l'appareil ne démarre plus, cette sauvegarde n'est évidemment plus possible — raison de
 plus pour en garder une d'avance.
 
-## Comment ça se passe
+## Comment ça se passe { #how-it-goes }
 
 L'installateur avance en **quatre étapes**, rappelées en haut de la page : `Connexion`,
 `Matériel`, `Version`, `Installation`. Chacune s'affiche à son tour, avec `Retour` pour revenir
 à la précédente et `Continuer` pour passer à la suivante.
 
-### 1. Connexion
+### 1. Connexion { #connection-step }
 
 Branchez l'appareil, puis cliquez sur `Connecter`. Le navigateur, et non la page, ouvre une
 fenêtre qui liste les ports série de votre ordinateur : choisissez le vôtre. L'installateur passe
@@ -65,13 +65,13 @@ alors de lui-même à l'étape `Matériel`.
 fils de données, pilote USB-série absent, navigateur incompatible, ou appareil branché
 *après* l'ouverture de la fenêtre. Changez de câble, vérifiez le pilote, puis réessayez.
 
-### 2. Matériel
+### 2. Matériel { #hardware-step }
 
 **Quel matériel installez-vous ?** se lit en deux onglets : **Cartes ESP32** pour les cartes
 génériques, **Boîtier officiel** pour mes boîtiers. `Continuer` reste grisé tant qu'aucune carte
 n'est choisie.
 
-#### L'onglet Cartes ESP32
+#### L'onglet Cartes ESP32 { #boards-tab }
 
 ![Installateur web, étape Matériel, onglet Cartes ESP32](tools/img/installateur-web-2){ .on-glb }
 
@@ -124,7 +124,7 @@ l'appareil est très sollicité.
     ou une **ESP32-S3** (5/5) est le meilleur choix ; une **ESP32** classique (4/5) reste
     un très bon compromis.
 
-#### L'onglet Boîtier officiel
+#### L'onglet Boîtier officiel { #box-tab }
 
 Deux cartes : **Boîtier Wi-Fi** et **Boîtier Wi-Fi & Ethernet**. Il n'y a rien d'autre
 à choisir, le matériel étant figé : l'installateur sait déjà quelle image écrire.
@@ -133,16 +133,16 @@ Deux cartes : **Boîtier Wi-Fi** et **Boîtier Wi-Fi & Ethernet**. Il n'y a rien
 
 Choisir le boîtier Wi-Fi & Ethernet fait apparaître un avertissement : ce modèle demande
 de maintenir son bouton-poussoir au début de l'écriture (voir
-[le cas particulier](#boitier-ethernet) plus bas).
+[le cas particulier](#write-mode) plus bas).
 
-### 3. Version et langue
+### 3. Version et langue { #version-step }
 
 ![Installateur web, étape Version et langue](tools/img/installateur-web-5){ .on-glb }
 
 **Version à installer** propose les **cinq dernières versions publiées** pour le matériel
 choisi, directement installables. Les plus anciennes y figurent aussi, mais grisées et
 marquées « téléversement manuel » : elles existent toujours, elles s'installent par
-[Téléverser](#televerser). Une **pré-version** affiche un avertissement : elle est publiée pour
+[Téléverser](#upload). Une **pré-version** affiche un avertissement : elle est publiée pour
 être essayée, pas pour un usage quotidien.
 
 À côté, **Langue de l'appareil** choisit la langue de l'interface dès le premier
@@ -184,9 +184,9 @@ Le lien `Voir les journaux` déroule le détail technique de chaque événement,
 
     Réessayez, ou maintenez le bouton **BOOT** de la carte enfoncé pendant que vous
     cliquez sur `Installer`. Sur le boîtier Wi-Fi & Ethernet, c'est le bouton-poussoir
-    sous le boîtier (voir [le cas particulier](#boitier-ethernet)).
+    sous le boîtier (voir [le cas particulier](#write-mode)).
 
-### Installation terminée { #apres }
+### Installation terminée { #done }
 
 ![Installateur web, installation terminée](tools/img/installateur-web-10){ .on-glb }
 
@@ -195,20 +195,20 @@ secondes son **[point d'accès de secours](../help/access-point.md)**, nommé d'
 d'hôte : `ESPSomfyRTS` par défaut. Connectez-vous-y pour lancer l'assistant de premier
 démarrage, puis restaurez votre sauvegarde.
 
-`Console série` ouvre la [console](#journaux) pour suivre ce premier démarrage ;
+`Console série` ouvre la [console](#logs) pour suivre ce premier démarrage ;
 `Recommencer` revient à l'étape `Connexion`.
 
-## Cas particulier du boîtier Wi-Fi & Ethernet { #boitier-ethernet }
+## Cas particulier du boîtier Wi-Fi & Ethernet { #write-mode }
 
 Ce modèle n'entre pas seul en mode écriture. **Maintenez le bouton poussoir sous le boîtier
 enfoncé** avant de cliquer sur `Installer`, relâchez-le une fois l'effacement terminé et
 l'écriture commencée. À la fin, il quitte ce mode en redémarrant de lui-même.
 
-## Téléverser un fichier { #televerser }
+## Téléverser un fichier { #upload }
 
 `Retour` depuis l'étape `Matériel` ramène à l'étape `Connexion`, devenue **Appareil
 connecté**. Elle propose alors `Continuer`, `Téléverser`, et deux boutons à icône : **Journaux**
-(la [console série](#journaux)) et **Déconnecter**.
+(la [console série](#logs)) et **Déconnecter**.
 
 ![Installateur web, appareil connecté](tools/img/installateur-web-6){ .on-glb }
 
@@ -223,7 +223,7 @@ ne filtrent rien : ils expliquent seulement la convention de nommage du fichier 
 Le bon onglet s'ouvre tout seul quand vous choisissez un fichier. `Installer` lance ensuite
 la même [étape Installation](#installation).
 
-### Comprendre le nom d'un fichier
+### Comprendre le nom d'un fichier { #file-names }
 
 Le **modèle de puce est déduit du nom du fichier** : gardez le nom d'origine. S'il ne
 dit rien, l'installation est refusée plutôt que devinée, car écrire l'image d'un
@@ -261,7 +261,7 @@ SomfyController.onboard.[1]_[2].bin.zip
 Exemples : `SomfyController.onboard.esp32c3.bin.zip`,
 `SomfyController.onboard.esp32s3_4mb.bin.zip`.
 
-## Les journaux série { #journaux }
+## Les journaux série { #logs }
 
 Le bouton à icône de terminal, **Journaux**, à l'étape `Connexion` une fois l'appareil connecté,
 ou `Console série` en fin d'installation, ouvre une console qui affiche, horodatée, **tout ce
@@ -283,13 +283,13 @@ texte, `Effacer` l'affichage, `Arrêter` la lecture pour libérer le port. Le po
     n'est possible — et inversement. La page ferme la console d'elle-même quand vous lancez
     une installation.
 
-## Ce qui ne quitte pas votre ordinateur
+## Ce qui ne quitte pas votre ordinateur { #stays-local }
 
 Le firmware est téléchargé depuis le site vers **votre navigateur**, puis écrit directement
 sur l'ESP32 par le câble. Il ne transite par aucun serveur intermédiaire, et rien de ce que
 l'appareil raconte dans les journaux n'est envoyé nulle part.
 
-## Si cet installateur ne fonctionne pas
+## Si cet installateur ne fonctionne pas { #if-it-fails }
 
 Votre carte n'est pas détectée, l'écriture échoue en cours de route, ou rien ne se passe malgré
 un bon câble ? Il existe une **seconde voie**, indépendante de cette page : l'outil de flashage du
