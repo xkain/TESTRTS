@@ -226,9 +226,9 @@ Connecter vos équipements à vos serveurs et applications.
 
     ---
 
-    [Vue d'ensemble](integrations/index.md#options-de-connectivité-disponibles)
+    [Vue d'ensemble](integrations/index.md#connectivity)
     des services vers d'autres systèmes, et
-    [l'interface REST](integrations/index.md#interface-rest-api).
+    [l'interface REST](integrations/index.md#rest-api).
 
 -   :material-swap-horizontal:{ .lg .middle } **[MQTT](integrations/mqtt.md)**
 

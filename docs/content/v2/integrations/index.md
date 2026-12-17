@@ -1,6 +1,6 @@
 # Intégrations
 
-# Options de connectivité disponibles
+# Options de connectivité disponibles { #connectivity }
 
 Le but premier d'ESPSomfy-RTS n'est pas seulement de proposer une interface utilisateur, mais de servir de plateforme d'intégration pour vos volets vers d'autres systèmes.
 
@@ -13,7 +13,7 @@ Le but premier d'ESPSomfy-RTS n'est pas seulement de proposer une interface util
 Les deux derniers ont leur propre page. Le reste de celle-ci documente l'**interface REST**.
 
 
-## Interface REST (API)
+## Interface REST (API) { #rest-api }
 
 L'interface REST permet le contrôle à distance via votre réseau Wi-Fi. Elle utilise deux ports distincts selon vos besoins :
 
@@ -22,11 +22,11 @@ L'interface REST permet le contrôle à distance via votre réseau Wi-Fi. Elle u
 
 
 
-## Tester vos volets immédiatement (Méthode GET)
+## Tester vos volets immédiatement (Méthode GET) { #test-get }
 
 Vous pouvez tester vos volets en tapant simplement une adresse dans votre navigateur web (Chrome, Firefox, Safari).
 
-### Exemple avec votre configuration actuelle :
+### Exemple avec votre configuration actuelle : { #test-example }
 
 * **Exemple Adresse IP** : `192.168.1.13`
 * **Port** : `8081`
@@ -44,7 +44,7 @@ Vous pouvez tester vos volets en tapant simplement une adresse dans votre naviga
 
 ---
 
-## GET /controller
+## GET /controller { #controller }
 
 Cette commande retourne la configuration publique du contrôleur (limites et versions logicielles, réglages radio et état actuel).
 
@@ -53,10 +53,10 @@ Cette commande retourne la configuration publique du contrôleur (limites et ver
 | :--- | :--- | :--- | :--- | :--- |
 | Aucun | JSON |**GET** | `80` | `http://192.168.1.13:80/controller` |
 
-### Paramètres :
+### Paramètres : { #controller-params }
 Aucun
 
-### Retour :
+### Retour : { #controller-return }
 JSON
 
 Voir le point de terminaison `GET /shades` pour la description des objets de référence des volets.
@@ -131,7 +131,7 @@ Voir le point de terminaison `GET /groups` pour la description des objets de ré
 </details>
 
 
-## GET /discovery
+## GET /discovery { #discovery }
 
 Retourne un objet de découverte contenant l'identifiant unique et la version du firmware de l'appareil ESPSomfy-RTS. Ce point de terminaison est similaire à `/controller` mais ne contient pas les informations de configuration. Utilisez-le pour obtenir une sortie plus légère. Les références aux volets et aux groupes omettent les données de configuration et la configuration du transceiver n'est pas incluse.
 
@@ -151,10 +151,10 @@ Retourne un objet de découverte contenant l'identifiant unique et la version du
 
    
 
-### Parameters
+### Parameters { #discovery-params }
 Aucun
 
-### Retour 
+### Retour  { #discovery-return }
 JSON
 
 * `authType` - Le type d'authentification requis pour une clé API valide
@@ -196,7 +196,7 @@ Voir le point de terminaison `GET /groups` pour la description des objets de ré
 ```
 </details>
 
-## GET|PUT|POST /groupCommand
+## GET|PUT|POST /groupCommand { #group-command }
 Envoie une commande pour un groupe.
 Cette commande permet de piloter simultanément tous les volets enregistrés dans un groupe spécifique. C'est l'outil idéal pour des actions globales comme "Fermer tout les volets".
 
@@ -205,7 +205,7 @@ Cette commande permet de piloter simultanément tous les volets enregistrés dan
 | :--- | :--- | :--- | :--- | :--- |
 | `groupId`, `command` | JSON | **GET** | `8081` | `http://192.168.1.13:8081/groupCommand?groupId=1&command=down` |
 
-### Paramètres
+### Paramètres { #group-command-params }
 
 * `groupId` - L'identifiant du groupe auquel envoyer la commande [1-14].
 * `command` - La commande à envoyer au groupe.
@@ -217,10 +217,10 @@ Cette commande permet de piloter simultanément tous les volets enregistrés dan
 `GET /groupCommand?groupId=1&command=up` - Déplace tous les volets du groupe vers la position d'ouverture complète.
 `GET /groupCommand?groupId=1&command=my` - Déplace tous les volets du groupe actuellement immobiles vers leur position favorite.
 
-### Retour
+### Retour { #group-command-return }
 Référence JSON du groupe.
 
-## GET /groups
+## GET /groups { #groups }
 Récupère un tableau des groupes configurés sur l'appareil.
 
 
@@ -228,10 +228,10 @@ Récupère un tableau des groupes configurés sur l'appareil.
 | :--- | :--- | :--- | :--- | :--- |
 | Aucun | JSON | **GET** | `8081` | `http://192.168.1.13:8081/groupCommand?groupId=1&command=down` |
 
-### Paramètres
+### Paramètres { #groups-params }
 Aucun
 
-### Retour
+### Retour { #groups-return }
 JSON
 
 * `proto` - Le protocole assigné au groupe pour la transmission.
@@ -315,7 +315,7 @@ Voir le point de terminaison `GET /shades` pour la description des objets `linke
 ```
 </details>
 
-## GET|PUT|POST /login
+## GET|PUT|POST /login { #login }
 Récupère une clé API pour les futurs appels sécurisés. Depuis la version 2.0.0, seuls les paramètres de configuration vérifient la clé API.
 
 | Paramètre | Retour | Méthode | Port | URL d'exemple |
@@ -323,7 +323,7 @@ Récupère une clé API pour les futurs appels sécurisés. Depuis la version 2.
 | `pin`, `user`, `password` | JSON | **GET** | `80` | `http://192.168.1.13/login?pin=1234` |
 
 
-### Paramètres
+### Paramètres { #login-params }
 Tous les paramètres sont transmis en JSON ou en tant que paramètres sur l'URL encodée. Lorsque le `authType` est "Pin Entry", le code PIN doit être fourni. Lorsque le `authType` est "Password", le nom d'utilisateur et le mot de passe doivent être fournis.
 
 
@@ -347,7 +347,7 @@ Vous pouvez transmettre les trois, mais ESPSomfy-RTS ne s'authentifiera qu'en ut
 ```
 </details>
 
-### Retour
+### Retour { #login-return }
 JSON
 
 * `type` - Le type d'authentification utilisé pour authentifier l'utilisateur
@@ -370,7 +370,7 @@ JSON
 </details>
 
 
-## GET|PUT|POST /shadeCommand
+## GET|PUT|POST /shadeCommand { #shade-command }
 Envoie une commande au volet identifié.
 
 | Paramètre | Retour | Méthode | Port | URL d'exemple |
@@ -379,7 +379,7 @@ Envoie une commande au volet identifié.
 
 
 
-### Paramètres
+### Paramètres { #shade-command-params }
 Les paramètres peuvent être fournis dans l'URL ou sous forme d'objet JSON dans le corps de la requête (body).
 
 * `shadeId` - Identifiant numérique obligatoire du volet [1-32].
@@ -428,13 +428,13 @@ or...
 
 </details>
 
-### Retour
+### Retour { #shade-command-return }
 JSON
 
 Objet du volet cible
 
 
-## GET /shades
+## GET /shades { #shades }
 Retourne une référence de tous les volets configurés.
 
 | Paramètre | Retour | Méthode | Port | URL d'exemple |
@@ -442,10 +442,10 @@ Retourne une référence de tous les volets configurés.
 | Aucun | JSON (Array) | **GET** | `8081` | `http://192.168.1.13:8081/shades` |
 
 
-### Parameters
+### Parameters { #shades-params }
 Aucun
 
-### Retour
+### Retour { #shades-return }
 JSON
 
 Un tableau d'objets de référence des volets :
@@ -643,7 +643,7 @@ Un tableau d'objets de référence des volets :
 </details>
 
 
-## GET|PUT|POST /tiltCommand
+## GET|PUT|POST /tiltCommand { #tilt-command }
 Incline les lames pour un store vénitien.
 
 | Paramètre | Retour | Méthode | Port | URL d'exemple |
@@ -651,7 +651,7 @@ Incline les lames pour un store vénitien.
 | `shadeId`, `command`, `target`, `repeat` | JSON | **GET** | `8081` | `http://192.168.1.13:8081/tiltCommand?shadeId=1&command=up` |
 
 
-### Paramètres
+### Paramètres { #tilt-command-params }
 
 * `shadeId` - L'identifiant du volet auquel envoyer la commande [1-30].
 * `command` - Commande d'inclinaison optionnelle. Vous devez fournir soit la cible (`target`), soit la commande.
@@ -667,13 +667,13 @@ Incline les lames pour un store vénitien.
 `GET /tiltCommand?shadeId=1&command=my` - Déplace les lames vers la position favorite si elles sont immobiles, ou arrête le mouvement si elles bougent.
 `GET /tiltCommand?shadeId=1&target=35` - Déplace l'inclinaison des lames à 35%.
 
-### Retour
+### Retour { #tilt-command-return }
 Référence JSON du groupe
 
-## GET|PUT|POST /setPostions
+## GET|PUT|POST /setPostions { #set-positions }
 Définit la position enregistrée du moteur sans déplacer celui-ci. Ceci est pratique dans les situations où d'autres capteurs sont utilisés pour identifier la position finale du moteur. Par exemple, si vous avez un capteur d'inclinaison sur une porte de garage ou un capteur magnétique sur un portail, vous pouvez utiliser cette commande pour indiquer à ESPSomfy RTS que la position est fermée ou ouverte en fonction de l'état du capteur.
 
-### Parameters
+### Parameters { #set-positions-params }
 
 * `shadeId` - L'identifiant du volet pour lequel définir la position [1-30].
 * `position` - Position de levage optionnelle de 0 à 100%.
@@ -695,10 +695,10 @@ Exemple de payload JSON (vous pouvez omettre soit la valeur position, soit tiltP
 ```
 </details>
 
-### Retour
+### Retour { #set-positions-return }
 Référence JSON du volet.
 
-## GET|PUT|POST /setSensor
+## GET|PUT|POST /setSensor { #set-sensor }
 Envoie une trame de capteur au moteur. Celles-ci peuvent être envoyées pour un volet ou un groupe afin de simuler un capteur Eolis (vent) ou Sunis (soleil). Vous pouvez créer vos propres capteurs de vent ou de soleil et faire en sorte que le moteur réagisse à ceux-ci. Voir la documentation du capteur Sun/Wind Sunis.
 
 Pour la plupart des moteurs, si vous indiquez qu'il y a du vent, le volet se rétractera pendant au moins 2 minutes après l'envoi du premier signal de calme. Si vous indiquez au moteur qu'il fait soleil, il déploiera le volet 2 minutes après avoir reçu ce signal et le rétractera 20 minutes après la fin de la condition d'ensoleillement. Cela fonctionne en conjonction avec le réglage "Sun Flag" (drapeau soleil) sur le moteur ; il ne se déploiera ou se rétractera que si ce mode est activé.
@@ -709,7 +709,7 @@ Cela fonctionne aussi bien pour les groupes que pour les volets, selon que vous 
 | :--- | :--- | :--- | :--- | :--- |
 | `shadeId` **OU** `groupId`, `sunny`, `windy` | JSON | **GET** | `8081` | `http://192.168.1.13:8081/setSensor?shadeId=1&windy=1` |
 
-### Paramètres
+### Paramètres { #set-sensor-params }
 
 * `shadeId` - L'identifiant du volet auquel appliquer les attributs soleil ou vent [1-30].
 * `groupId` - L'identifiant du groupe auquel appliquer les attributs soleil ou vent [1-14].
@@ -746,7 +746,7 @@ The example below tells the group members that it is sunny and calm so act accor
 </details>
 
 
-### Retour
+### Retour { #set-sensor-return }
 Référence JSON du volet ou du groupe
 
 ---

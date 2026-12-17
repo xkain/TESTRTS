@@ -2,7 +2,7 @@
 title: v2.x documentation
 hide:
   - toc
-fr_source: ed53c5c63444
+fr_source: acdf17544251
 ---
 
 # v2.x documentation
@@ -216,9 +216,9 @@ Connecting your devices to your servers and applications.
 
     ---
 
-    [Overview](integrations/index.md#options-de-connectivité-disponibles)
+    [Overview](integrations/index.md#connectivity)
     of the services to other systems, and
-    [the REST interface](integrations/index.md#interface-rest-api).
+    [the REST interface](integrations/index.md#rest-api).
 
 -   :material-swap-horizontal:{ .lg .middle } **[MQTT](integrations/mqtt.md)**
 
