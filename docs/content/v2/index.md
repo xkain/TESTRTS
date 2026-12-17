@@ -196,7 +196,7 @@ Nom d'hôte, sécurité, firmware et mises à jour.
     ---
 
     Protéger l'accès par code PIN ou mot de passe, et choisir
-    [l'étendue de la protection](configuration/security.md#2-configuration-sécurisée-uniquement).
+    [l'étendue de la protection](configuration/security.md#secure-config-only).
 
 -   :material-chip:{ .lg .middle } **[Firmware](configuration/firmware.md)**
 

@@ -2,7 +2,7 @@
 title: v2.x documentation
 hide:
   - toc
-fr_source: b96834c2ecb8
+fr_source: 350e740b4fb8
 ---
 
 # v2.x documentation
@@ -186,7 +186,7 @@ Hostname, security, firmware and updates.
     ---
 
     Protecting access with a PIN or a password, and choosing
-    [the scope of protection](configuration/security.md#2-configuration-sécurisée-uniquement).
+    [the scope of protection](configuration/security.md#secure-config-only).
 
 -   :material-chip:{ .lg .middle } **[Firmware](configuration/firmware.md)**
 

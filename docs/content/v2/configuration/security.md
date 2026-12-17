@@ -6,7 +6,7 @@ l'interface pour éviter qu'on manipule vos équipements ou votre configuration 
 ---
 <img width="100%" src="../img/securite-clair.webp#only-light" /><img width="100%" src="../img/securite-sombre.webp#only-dark" />
 
-## 1. Type de sécurité
+## 1. Type de sécurité { #security-type }
 
 Une seule liste, trois choix. Tant que **Aucun** est sélectionné, le reste de la page reste
 masqué.
@@ -23,7 +23,7 @@ masqué.
     caractère numérique par case. Ce n'est pas un secret solide ; il est là pour empêcher une
     manipulation involontaire, pas pour résister à une attaque.
 
-## 2. Configuration sécurisée uniquement
+## 2. Configuration sécurisée uniquement { #secure-config-only }
 
 Ce commutateur n'apparaît qu'une fois un type de sécurité choisi. Il décide de **l'étendue** de
 la protection, et c'est le réglage le plus important de cette page.
@@ -47,7 +47,7 @@ la protection, et c'est le réglage le plus important de cette page.
     n'a besoin que des accès que ce mode laisse ouverts.
 
 
-## 3. Enregistrer
+## 3. Enregistrer { #saving }
 
 Le bouton `Enregistrer` en bas de page applique la protection. Une fenêtre de confirmation
 s'affiche ensuite.
@@ -60,7 +60,7 @@ s'affiche ensuite.
     la radio et MQTT**. L'appareil redémarre alors sur son propre réseau `ESPSomfyRTS` et il faut
     le reconnecter. Ce n'est qu'au **sixième** cycle que tout est effacé — voir [Factory Reset](../maintenance/factory-reset.md).
 
-## 4. Ce qui se passe quand vous vous connectez
+## 4. Ce qui se passe quand vous vous connectez { #signing-in }
 
 Une fois la protection active, l'interface demande le code ou le mot de passe à l'ouverture.
 
@@ -87,7 +87,7 @@ Une fois la protection active, l'interface demande le code ou le mot de passe à
     Le verrou ne vise que **l'adresse qui se trompe**. Un autre appareil de la maison, ou Home
     Assistant, continue d'accéder normalement pendant ce temps.
 
-## Ce que la sécurité ne couvre pas
+## Ce que la sécurité ne couvre pas { #not-covered }
 
 * **Le trafic n'est pas chiffré.** L'interface est servie en HTTP simple et la liaison MQTT est
     en clair sur le réseau local. Un code PIN/mot de passe contrôle qui peut agir, il ne rend pas les échanges
@@ -100,7 +100,7 @@ Une fois la protection active, l'interface demande le code ou le mot de passe à
 
 ---
 
-## Étape suivante
+## Étape suivante { #next-step }
 
 * [Firmware](firmware.md) — état de l'appareil, mises à jour, sauvegarde et restauration.
 * [Options](options.md) — nom d'hôte, heure, langue et apparence.
