@@ -1,5 +1,5 @@
 ---
-fr_source: f9e8e5db1474
+fr_source: 89e9390d453d
 ---
 
 # Installation and connection
@@ -129,7 +129,7 @@ of security it applies, and only shows the useful fields:
 
 To change the controller's address or its credentials: **Settings** › **Devices & services** ›
 **ESPSomfy-RTS Enhanced**, the controller's ⋮ menu › `Reconfigure`. The
-`Change the address or PIN` button of the [panel](panel.md#appareil)'s **Device** tab leads to
+`Change the address or PIN` button of the [panel](panel.md#device-tab)'s **Device** tab leads to
 this page of the integration.
 
 The **Reconfigure ESPSomfy-RTS** window (*"Change the address of the device or the credentials set
@@ -147,7 +147,7 @@ have added its entry."* It carries a single setting:
 | :--- | :--- |
 | **Developer channel** | *"Firmware updates can also list the latest development build, published at each change. Meant for testing: such a build can be unstable."* |
 
-Saving reloads the integration. The same setting exists in the [panel](panel.md#appareil)'s
+Saving reloads the integration. The same setting exists in the [panel](panel.md#device-tab)'s
 **Device** tab.
 
 ## 6. Coming from the original integration { #migration }

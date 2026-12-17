@@ -36,7 +36,7 @@ distinguent ainsi par leur heure.
 
 ## Créer ou modifier un planning { #creer }
 
-Le plus simple est l'onglet **Plannings** du [panneau](panel.md#plannings) : `Ajouter` pour un
+Le plus simple est l'onglet **Plannings** du [panneau](panel.md#schedules) : `Ajouter` pour un
 nouveau planning, le crayon d'une carte pour le modifier ou le supprimer.
 
 On peut aussi le faire par une action, dans une automatisation ou un script :

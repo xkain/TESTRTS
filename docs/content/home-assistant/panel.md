@@ -6,21 +6,21 @@ plannings, les sauvegardes et la mise à jour du micrologiciel.
 
 ![Panneau ESPSomfy RTS, onglet Équipements](home-assistant/img/ha-panneau-equipements){ .on-glb }
 
-## L'ouvrir { #ouvrir }
+## L'ouvrir { #open }
 
 * Depuis **Paramètres** › **Appareils et services** › **ESPSomfy-RTS Enhanced** : le bouton en haut
     de la page, à côté de `Ajouter un hub`, ouvre le panneau. Home Assistant 2026.12 l'affiche en
     anglais : `ESPSomfy-RTS Enhanced settings`. La roue crantée de l'appareil ouvre, elle, la
     fenêtre [Options](installation.md#options).
 * Depuis la barre latérale, entrée **ESPSomfy RTS**, si vous l'y avez mise : elle n'y est pas au
-    départ. L'interrupteur **Entrée dans la barre latérale** de l'onglet [Appareil](#appareil)
+    départ. L'interrupteur **Entrée dans la barre latérale** de l'onglet [Appareil](#device-tab)
     l'ajoute ou la retire, pour tous les utilisateurs.
 
 !!! note "Réservé aux administrateurs"
 
     Le panneau n'est visible et utilisable que par un compte administrateur de Home Assistant.
 
-## L'en-tête { #en-tete }
+## L'en-tête { #header }
 
 | Élément | Rôle |
 | :--- | :--- |
@@ -36,7 +36,7 @@ Sous l'en-tête, six onglets : **Équipements**, **Groupes**, **Scènes**, **Pla
 Le panneau se met à jour de lui-même quand l'appareil signale un changement : équipement ajouté
 ou retiré, groupe modifié, scène lancée, planning déclenché, appareil reconnecté.
 
-### États particuliers { #etats }
+### États particuliers { #states }
 
 | Message | Signification |
 | :--- | :--- |
@@ -44,7 +44,7 @@ ou retiré, groupe modifié, scène lancée, planning déclenché, appareil reco
 | *Chargement…* | le panneau lit l'appareil |
 | *L'appareil ne répond pas. Les données reviendront dès qu'il sera joignable.* | l'appareil choisi est injoignable |
 
-## Équipements { #equipements }
+## Équipements { #devices }
 
 Les équipements sont classés par pièce, ceux sans pièce sous **Sans pièce**. Chaque carte montre :
 
@@ -61,7 +61,7 @@ La carte ne porte pas de touches : on commande l'équipement depuis son entité.
 Les contacts secs n'apparaissent pas dans cet onglet. Sans équipement : *Aucun équipement sur cet
 appareil.*
 
-### Fenêtre « Modifier » d'un équipement { #modifier-equipement }
+### Fenêtre « Modifier » d'un équipement { #edit-device }
 
 ![Fenêtre Modifier d'un équipement](home-assistant/img/ha-panneau-modifier){ .on-glb }
 
@@ -84,7 +84,7 @@ l'appareil*.
     accentuée compte pour deux). »*) et `Enregistrer` reste grisé. Un nom vide est refusé de même
     (*« Le nom ne peut pas être vide. »*).
 
-## Groupes { #groupes }
+## Groupes { #groups }
 
 Chaque carte de groupe montre son nom (qui ouvre son entité), sa pièce, son nombre de membres
 (*3 équipements*), une pastille par membre (marquée *sens inversé* s'il a **Inverser la
@@ -95,7 +95,7 @@ Un groupe qui mêle des membres inversés et des membres normaux porte un bandea
 sens mélangés : une même position ne vaudrait pas la même chose pour tous. Les plannings de ce
 groupe sont refusés. »*
 
-### Fenêtre « Modifier » d'un groupe { #modifier-groupe }
+### Fenêtre « Modifier » d'un groupe { #edit-group }
 
 | Champ | Rôle |
 | :--- | :--- |
@@ -120,7 +120,7 @@ Les scènes se créent et se modifient dans l'interface de l'appareil. Sans scè
 sur cet appareil.* Sur un firmware v2 : *« Cet appareil n'a pas de scènes : elles arrivent avec
 le micrologiciel v3. »*
 
-## Plannings { #plannings }
+## Plannings { #schedules }
 
 Cet onglet n'existe qu'avec un firmware v3. Sur un firmware v2, il affiche *« Cet appareil n'a pas
 de plannings : ils arrivent avec le micrologiciel v3. »*
@@ -144,7 +144,7 @@ Sous **Tous les plannings**, le bouton `Ajouter` crée un planning. Chaque carte
 
 Sans planning : *Aucun planning pour l'instant.*
 
-### Fenêtre « Nouveau planning » ou « Modifier » { #modifier-planning }
+### Fenêtre « Nouveau planning » ou « Modifier » { #edit-schedule }
 
 | Champ | Rôle |
 | :--- | :--- |
@@ -161,7 +161,7 @@ Sans planning : *Aucun planning pour l'instant.*
 En modification, `Supprimer` demande confirmation (*« Supprimer ce planning de l'appareil ? »*).
 Voir aussi [Plannings](schedules.md).
 
-## Sauvegardes { #sauvegardes }
+## Sauvegardes { #backups }
 
 ![Panneau ESPSomfy RTS, onglet Sauvegardes](home-assistant/img/ha-panneau-sauvegardes){ .on-glb }
 
@@ -181,7 +181,7 @@ la désactive. Ces réglages sont gardés dans Home Assistant (*Enregistré dans
 rechargent pas l'intégration. Le détail est dans [Sauvegardes et mises à
 jour](backups-and-updates.md).
 
-## Appareil { #appareil }
+## Appareil { #device-tab }
 
 | Bloc | Contenu |
 | :--- | :--- |
@@ -197,7 +197,7 @@ Restent à faire dans l'interface de l'appareil :
 * radio, réseau, sécurité, MQTT ;
 * télécommandes écoutées et restauration d'une sauvegarde.
 
-## Ce que fait un enregistrement { #enregistrement }
+## Ce que fait un enregistrement { #saving }
 
 | Action dans le panneau | Effet dans Home Assistant |
 | :--- | :--- |
@@ -211,7 +211,7 @@ Restent à faire dans l'interface de l'appareil :
 
 Pendant un rechargement, les entités de l'appareil sont brièvement indisponibles.
 
-### Messages d'erreur { #erreurs }
+### Messages d'erreur { #errors }
 
 | Message | Cause |
 | :--- | :--- |

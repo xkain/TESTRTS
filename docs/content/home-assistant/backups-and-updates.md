@@ -38,11 +38,11 @@ Pour effacer des fichiers sans toucher à l'appareil, l'action
 ou `Télécharger la sauvegarde` ;
 son champ `keep` (**Conserver**) est le nombre de sauvegardes récentes à garder, **0** les efface
 toutes. Le panneau permet aussi de télécharger ou de supprimer chaque fichier, voir
-[Sauvegardes](panel.md#sauvegardes).
+[Sauvegardes](panel.md#backups).
 
 ## Sauvegarde automatique { #automatique }
 
-Dans l'onglet **Sauvegardes** du [panneau](panel.md#sauvegardes), activez **Sauvegarde
+Dans l'onglet **Sauvegardes** du [panneau](panel.md#backups), activez **Sauvegarde
 automatique**, puis choisissez les **Jours** et l'**Heure** (heure de Home Assistant, 03:00 par
 défaut).
 
@@ -85,7 +85,7 @@ avec ses notes de version et une case pour faire une sauvegarde avant l'installa
 | :--- | :--- |
 | **Vérification** | le catalogue des versions est relu toutes les 6 heures, et quand l'appareil annonce son état |
 | **Version proposée** | la plus récente construite pour votre carte et sa table de partitions |
-| **Canal développeur** | activé dans les [options](installation.md#options) ou le [panneau](panel.md#appareil), il propose aussi la dernière version de développement |
+| **Canal développeur** | activé dans les [options](installation.md#options) ou le [panneau](panel.md#device-tab), il propose aussi la dernière version de développement |
 | **Notes de version** | précédées d'un rappel : ce micrologiciel est un projet distinct de l'intégration, avec ses propres numéros de version |
 | **Sauvegarde avant installation** | si la case est cochée et que la sauvegarde échoue, la mise à jour est annulée |
 

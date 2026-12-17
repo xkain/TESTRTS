@@ -130,7 +130,7 @@ quel type de sécurité il applique, et n'affiche que les champs utiles :
 
 Pour changer l'adresse de l'appareil ou ses identifiants : **Paramètres** › **Appareils et
 services** › **ESPSomfy-RTS Enhanced**, menu ⋮ de l'appareil › `Reconfigurer`. Le bouton
-`Changer l'adresse ou le PIN` de l'onglet **Appareil** du [panneau](panel.md#appareil) mène à
+`Changer l'adresse ou le PIN` de l'onglet **Appareil** du [panneau](panel.md#device-tab) mène à
 cette page de l'intégration.
 
 La fenêtre **Reconfigurer ESPSomfy-RTS** (*« Modifiez l'adresse de l'appareil ou les identifiants
@@ -149,7 +149,7 @@ la barre latérale si vous y avez ajouté son entrée. »* Elle ne porte qu'un r
 | **Canal développeur** | *« Les mises à jour du firmware peuvent aussi proposer la dernière version de développement, publiée à chaque modification. Réservé aux essais : une telle version peut être instable. »* |
 
 Enregistrer recharge l'intégration. Le même réglage existe dans l'onglet **Appareil** du
-[panneau](panel.md#appareil).
+[panneau](panel.md#device-tab).
 
 ## 6. Venir de l'intégration d'origine { #migration }
 
