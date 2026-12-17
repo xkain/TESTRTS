@@ -103,6 +103,7 @@ enum class gpio_flags_t : byte {
 // the ceiling keeps an absurd input from holding a contact closed for a minute.
 #define SWITCH_PULSE_MIN_MS 50
 #define SWITCH_PULSE_MAX_MS 10000
+#define TILT_DEAD_MAX_MS 5000
 enum class switch_output_t : byte {
   latching = 0x00,
   pulse = 0x01
@@ -281,6 +282,7 @@ class SomfyShade : public SomfyRemote {
     // single legacy tiltTime (see ConfigFile.cpp).
     uint32_t tiltTimeUp = 7000;
     uint32_t tiltTimeDown = 7000;
+    uint16_t tiltDeadTime = 0;
     // Travel dead zone: with a physical bottom limit the motor runs a few seconds AFTER the bottom
     // bar has landed (the slats compress, the position no longer changes); going up they decompress
     // BEFORE the bar lifts. One mechanical dead zone at the bottom, crossed both ways.

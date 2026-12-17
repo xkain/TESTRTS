@@ -137,6 +137,23 @@ commence à se déplacer**. `Je connais déjà les temps` permet de les saisir.
 
 Un store à **orientation seule** n'a pas de course : seule cette mesure est faite.
 
+### Délai avant pivotement { #tilt-delay }
+
+Sur certains moteurs intégrés, le moteur tourne un instant avant d'entraîner les lames.
+ESPSomfy-RTS calcule l'inclinaison au chronomètre : sans réglage, ce temps est compté comme du
+pivotement, et une petite inclinaison s'arrête avant que les lames aient vraiment bougé. Avec des
+lames qui pivotent en 1,3 s, une inclinaison à 25 % fait tourner le moteur 0,3 s : sur un moteur
+qui met 0,5 s à entraîner les lames, rien ne bouge.
+
+**Délai avant pivotement**, dans la tuile [Temps de course](edit.md#travel-time) de la fiche,
+ajoute ce temps au début de chaque pivotement des lames, y compris avant ou après un déplacement.
+Pendant ce temps, l'inclinaison affichée ne bouge pas. 0 par défaut, 5 s au plus. L'assistant ne
+le mesure pas.
+
+Pour le régler, partez de lames fermées et demandez une petite inclinaison, 10 ou 20 %. Si les
+lames ne bougent pas, augmentez le délai par pas de 0,1 s jusqu'à ce qu'elles commencent tout juste
+à pivoter. Un moteur qui entraîne les lames dès le départ garde 0.
+
 ## Ordre lames / course { #slats-travel-order }
 
 Sur un store à **moteur unique (intégré)**, l'assistant doit savoir **ce qui bouge en premier** :

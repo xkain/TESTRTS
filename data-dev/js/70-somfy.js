@@ -4997,6 +4997,8 @@ class Somfy {
             disp('divTiltSettings', st.tilt, 'flex');
             disp('shdTravelTimes', hasLift && curTilt !== 3, 'grid');
             disp('shdTiltTimes', curTilt > 0, 'grid');
+            disp('shdTiltDead', curTilt === 2, 'grid');
+            disp('pShadeTiltDead', curTilt === 2, 'block');
             disp('divShadeTimings', (hasLift && curTilt !== 3) || curTilt > 0, 'flex');
             disp('divShadeMyTile', supportsMy, 'flex');
             disp('divShadeContact', this.dryContactShadeTypes.includes(type), 'flex');
@@ -5062,7 +5064,8 @@ class Somfy {
     // Travel times: milliseconds in the firmware, seconds in the record. Outside ui.toElement/fromElement,
     // hence tracked separately in the save bar and at save time.
     static SHADE_TIMES = [['fldShadeUpTime', 'upTime'], ['fldShadeDownTime', 'downTime'], ['fldShadeTiltUp', 'tiltTimeUp'], ['fldShadeTiltDown', 'tiltTimeDown'],
-        ['fldShadeSlackUp', 'slackUp'], ['fldShadeSlackDown', 'slackDown'], ['fldShadeMidUp', 'upMidTime'], ['fldShadeMidDown', 'downMidTime']];
+        ['fldShadeSlackUp', 'slackUp'], ['fldShadeSlackDown', 'slackDown'], ['fldShadeMidUp', 'upMidTime'], ['fldShadeMidDown', 'downMidTime'],
+        ['fldShadeTiltDead', 'tiltDeadTime']];
     fillShadeTimes(shade) {
         Somfy.SHADE_TIMES.forEach(([id, k]) => { get(id).value = typeof shade[k] === 'number' && shade[k] > 0 ? shade[k] / 1000 : ''; });
         this.showShadeExtraTimes();
@@ -5369,9 +5372,9 @@ class Somfy {
         // Only modified times are sent: the others stay as the wizard measured them.
         const times = this.changedShadeTimes();
         for (const { el, k } of times) {
-            const slack = k.startsWith('slack'), mid = k.endsWith('MidTime'), v = el.value === '' && (slack || mid) ? 0 : parseFloat(el.value);
-            if (isNaN(v) || v < (slack || mid ? 0 : 0.5) || v > 180)
-                return ui.fieldError(el, tr(slack ? 'ERR_DEADZONE_INVALID' : mid ? 'ERR_MIDCOURSE_INVALID' : k.startsWith('tilt') ? 'SETUP_ERR_TILT_TIMES' : 'SETUP_ERR_TIMES'));
+            const slack = k.startsWith('slack'), mid = k.endsWith('MidTime'), dead = k === 'tiltDeadTime', v = el.value === '' && (slack || mid || dead) ? 0 : parseFloat(el.value);
+            if (isNaN(v) || v < (slack || mid || dead ? 0 : 0.5) || v > (dead ? 5 : 180))
+                return ui.fieldError(el, tr(dead ? 'ERR_TILT_DEADTIME_INVALID' : slack ? 'ERR_DEADZONE_INVALID' : mid ? 'ERR_MIDCOURSE_INVALID' : k.startsWith('tilt') ? 'SETUP_ERR_TILT_TIMES' : 'SETUP_ERR_TIMES'));
             obj[k] = Math.round(v * 1000);
         }
         if (times.some(t => !t.k.startsWith('tilt'))) {

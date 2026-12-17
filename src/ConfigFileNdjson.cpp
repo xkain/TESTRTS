@@ -174,6 +174,7 @@ bool ShadeConfigFile::backupNdjson(SomfyShadeController *s) {
     fmt.addElem("downTime", (uint32_t)shade->downTime);
     fmt.addElem("tiltTimeUp", (uint32_t)shade->tiltTimeUp);
     fmt.addElem("tiltTimeDown", (uint32_t)shade->tiltTimeDown);
+    fmt.addElem("tiltDeadTime", (uint32_t)shade->tiltDeadTime);
     fmt.addElem("stepSize", (uint32_t)shade->stepSize);
     fmt.addElem("flags", shade->flags);
     // RAW positions, no transformPosition(): flipPosition is already in the line, applying it here
@@ -340,6 +341,10 @@ static void ndjsonApplyShade(JsonObject &obj, SomfyShade *shade) {
   jget(obj, "downTime", shade->downTime);
   jget(obj, "tiltTimeUp", shade->tiltTimeUp);
   jget(obj, "tiltTimeDown", shade->tiltTimeDown);
+  if(obj.containsKey("tiltDeadTime")) {
+    uint32_t v = obj["tiltDeadTime"];
+    shade->tiltDeadTime = (uint16_t)min(v, (uint32_t)TILT_DEAD_MAX_MS);
+  }
   jget(obj, "stepSize", shade->stepSize);
   jget(obj, "flags", shade->flags);
   // Positions computed in LOCALS and stored at the very end: async_tcp writes the model without

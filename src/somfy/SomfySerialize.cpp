@@ -120,6 +120,10 @@ int8_t SomfyShade::fromJSON(JsonObject &obj) {
     if(obj.containsKey("remoteAddress")) this->setRemoteAddress(obj["remoteAddress"]);
     jget(obj, "tiltTimeUp", this->tiltTimeUp);
     jget(obj, "tiltTimeDown", this->tiltTimeDown);
+    if(obj.containsKey("tiltDeadTime")) {
+      uint32_t v = obj["tiltDeadTime"];
+      this->tiltDeadTime = (uint16_t)min(v, (uint32_t)TILT_DEAD_MAX_MS);
+    }
     // Travel dead zone. Absent from a request = unchanged, like everything here: a client unaware
     // of them does not reset them to 0 by omission.
     jget(obj, "slackUp", this->slackUp);
@@ -203,6 +207,7 @@ int8_t SomfyShade::fromJSON(JsonObject &obj) {
       this->downTime = 10000;
       this->tiltTimeUp = 7000;
       this->tiltTimeDown = 7000;
+      this->tiltDeadTime = 0;
       // Dead zone: same reasoning. 0 here is the neutral value and breaks no computation.
       this->slackUp = 0;
       this->slackDown = 0;
@@ -301,6 +306,7 @@ void SomfyShade::toJSON(JsonFormatter &json, bool secrets) {
   json.addElem("tiltDirection", this->tiltDirection);
   json.addElem("tiltTimeUp", (uint32_t)this->tiltTimeUp);
   json.addElem("tiltTimeDown", (uint32_t)this->tiltTimeDown);
+  json.addElem("tiltDeadTime", (uint32_t)this->tiltDeadTime);
   json.addElem("tiltFirstOnOpen", this->tiltFirstOnOpen);
   json.addElem("tiltFirstOnClose", this->tiltFirstOnClose);
   json.addElem("stepSize", (uint32_t)this->stepSize);

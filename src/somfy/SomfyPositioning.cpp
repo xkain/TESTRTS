@@ -48,6 +48,7 @@ void SomfyShade::checkMovement() {
   // (tiltDirection > 0, closing). Not symmetric on every motor, hence calibrated separately.
   int32_t tiltTimeUp = (int32_t)this->tiltTimeUp;
   int32_t tiltTimeDown = (int32_t)this->tiltTimeDown;
+  const int32_t tiltDead = this->tiltType == tilt_types::integrated ? (int32_t)this->tiltDeadTime : 0;
   // Lift slack (see Somfy.h): upTime/downTime stay the full MOTOR travel; the USEFUL travel is
   // derived from them and is what maps to 0-100 %.
   int32_t slackUp = (int32_t)this->slackUp;
@@ -254,7 +255,7 @@ void SomfyShade::checkMovement() {
   if(this->tiltDirection > 0) {
     if(tilt_first) this->moveStart = curTime;
     int32_t msFrom0 = (int32_t)floor((this->startTiltPos/100) * tiltTimeDown);
-    msFrom0 += (curTime - this->tiltStart);
+    msFrom0 += max((int32_t)0, (int32_t)(curTime - this->tiltStart) - tiltDead);
     msFrom0 = min(tiltTimeDown, msFrom0);
     if(msFrom0 >= tiltTimeDown) {
       this->p_currentTiltPos(100.0f);
@@ -300,7 +301,7 @@ void SomfyShade::checkMovement() {
     }
     else {
       int32_t msFrom100 = tiltTimeUp - (int32_t)floor((this->startTiltPos/100) * tiltTimeUp);
-      msFrom100 += (curTime - this->tiltStart);
+      msFrom100 += max((int32_t)0, (int32_t)(curTime - this->tiltStart) - tiltDead);
       msFrom100 = min(tiltTimeUp, msFrom100);
       float fpos = ((float)1.0 - min(max((float)0.0, (float)msFrom100 / (float)tiltTimeUp), (float)1.0)) * 100;
       if(fpos <= 0.0f) {

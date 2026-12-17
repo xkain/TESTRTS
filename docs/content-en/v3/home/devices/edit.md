@@ -1,5 +1,5 @@
 ---
-fr_source: c853987d3d06
+fr_source: a5e9e7c67cf1
 ---
 
 # Editing a device
@@ -55,6 +55,7 @@ Before saving, the interface checks:
 | **Travel time** and **slat** times between 0.5 and 180 s | *Travel times must be between 0.5 and 180 seconds.* (or *Slat times…*) |
 | **Slat packing** between 0 and 180 s, and shorter than the travel | *Slat packing must be between 0 and 180 seconds.*; *Slat packing must be shorter than the travel time: at least half a second of movement must remain.* |
 | **Halfway point** during the movement | *The halfway point must fall during the movement: after the slats have spread apart and before reaching the end stop.* |
+| **Delay before tilting** between 0 and 5 s | *The delay before tilting must be between 0 and 5 seconds.* |
 | Distinct **GPIO** pins for a relay | *For GPIO controlled motors the up and down GPIO selections must be unique.* (and the variant with **My** for IO_Remote) |
 
 A successful save shows *Saved successfully*. Leaving the page with pending changes asks for
@@ -226,7 +227,11 @@ variable speed, these fields do not appear: both are measured in the step.
 
 `Measure again` reopens the **Travel time** step (or **Slat tilt** for a tilt-only blind).
 
-Changing a time by hand counts as the step being done: its line gets checked right away.
+For a blind with a **single (integrated) motor**, **Delay before tilting** follows, in seconds,
+from 0 to 5, empty by default: see [Delay before tilting](calibration.md#tilt-delay).
+
+Changing a time by hand counts as the step being done: its line gets checked right away. The
+delay before tilting is the exception, as no step measures it.
 
 ### Contact { #contact }
 

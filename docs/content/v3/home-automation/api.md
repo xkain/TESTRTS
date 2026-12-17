@@ -156,6 +156,7 @@ entre deux commandes, en millisecondes. Voir [Radio](../controller/radio/index.m
 | `tiltType` | `0` aucune, `1` moteur d'inclinaison séparé, `2` mécanisme intégré, `3` inclinaison seule, `4` mode Europe |
 | `flags` | somme de bits : `1` Sun Flag actif, `2` capteur de soleil présent, `4` mode démo, `16` il y a du vent, `32` il y a du soleil, `128` position My simulée |
 | `upTime`, `downTime` | durées de course en millisecondes ; `tiltTimeUp`, `tiltTimeDown` pour les lames |
+| `tiltDeadTime` | [délai avant pivotement](../home/devices/calibration.md#tilt-delay) en millisecondes, de `0` à `5000` ; une valeur plus grande est ramenée à `5000`. Pris en compte pour le mécanisme intégré (`tiltType` `2`) seulement |
 | `myPos`, `myTiltPos` | position My, `-1` si aucune |
 | `linkedRemotes` | les télécommandes liées : adresse, nom, dernier signal reçu (`lastRssi`, `lastRxAgo`) |
 
@@ -181,6 +182,7 @@ entre deux commandes, en millisecondes. Voir [Radio](../controller/radio/index.m
   "tiltDirection": 0,
   "tiltTimeUp": 7000,
   "tiltTimeDown": 7000,
+  "tiltDeadTime": 0,
   "myPos": -1,
   "myTiltPos": -1,
   "shadeType": 1,
