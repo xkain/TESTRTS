@@ -72,7 +72,7 @@ vue pour l'équipement, quelle qu'en soit l'origine.
 | `entity_id` | liste des entités `cover` de ses membres |
 
 Un groupe n'a ni `my_pos`, ni attributs de commande. L'entité
-[Toute la maison](entities.md#toute-la-maison) porte les mêmes trois attributs, pour les volets,
+[Toute la maison](entities.md#whole-home) porte les mêmes trois attributs, pour les volets,
 stores et rideaux de l'appareil.
 
 ## Entité `event` d'une télécommande écoutée { #event }

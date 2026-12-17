@@ -8,7 +8,7 @@ Toutes les entités sont actives dès leur création : aucune n'est désactivée
 
 ![Appareils créés par l'intégration](home-assistant/img/ha-integration){ .on-glb }
 
-## Les appareils créés { #appareils }
+## Les appareils créés { #devices-created }
 
 | Appareil | Modèle affiché | Ce qu'il porte |
 | :--- | :--- | :--- |
@@ -51,7 +51,7 @@ pièce **du même nom** (sans tenir compte des majuscules) :
     Donnez à vos pièces sur l'appareil les mêmes noms que vos zones dans Home Assistant : un
     changement de zone d'un côté range alors l'équipement au même endroit de l'autre.
 
-### Noms { #noms }
+### Noms { #names }
 
 L'entité `cover` d'un équipement n'a pas de nom propre : elle prend le nom de son appareil, donc
 celui de l'équipement. Les autres entités ajoutent leur libellé à ce nom, par exemple
@@ -60,7 +60,7 @@ celui de l'équipement. Les autres entités ajoutent leur libellé à ce nom, pa
 Un renommage fait sur l'appareil est suivi dans Home Assistant. Si vous avez renommé l'appareil
 dans Home Assistant, c'est votre nom qui reste affiché.
 
-### Quand la liste change { #resynchronisation }
+### Quand la liste change { #resync }
 
 L'intégration se recharge d'elle-même **5 secondes** après l'un de ces changements faits sur
 l'appareil :
@@ -76,16 +76,16 @@ déliées.
 Les télécommandes écoutées font exception : leurs appareils ne sont jamais retirés, c'est à vous
 de les supprimer.
 
-### Disponibilité { #disponibilite }
+### Disponibilité { #availability }
 
 Les entités suivent la liaison WebSocket avec l'appareil : elles passent **indisponibles** quand
 elle tombe et reviennent à la reconnexion. Le capteur **Dernière sauvegarde** et les scènes font
 exception : le premier décrit des fichiers gardés dans Home Assistant, et une scène reste
 affichée même appareil déconnecté.
 
-## Inventaire { #inventaire }
+## Inventaire { #inventory }
 
-### Sur un équipement { #equipement }
+### Sur un équipement { #on-device }
 
 | Plateforme | Entité | Créée quand |
 | :--- | :--- | :--- |
@@ -104,7 +104,7 @@ affichée même appareil déconnecté.
     Un store banne dont l'option **Capteur solaire** est désactivée sur l'appareil n'a que le
     capteur **Vent** : ni **Ensoleillement**, ni interrupteur **Capteur solaire**.
 
-### Sur un groupe { #groupe }
+### Sur un groupe { #on-group }
 
 | Plateforme | Entité | Créée quand |
 | :--- | :--- | :--- |
@@ -147,7 +147,7 @@ fixe l'icône et les libellés d'état affichés par Home Assistant.
 | Portail 1 bouton (gauche, centre, droit) | `gate` | commande unique, voir plus bas |
 | Interrupteur (1 ou 2 boutons) | aucune | pas de `cover` : un interrupteur **Contact sec** |
 
-### Ce que l'entité sait faire { #capacites }
+### Ce que l'entité sait faire { #capabilities }
 
 Un équipement ordinaire s'ouvre, se ferme, s'arrête et se règle en position de 0 à 100 %, en
 convention Home Assistant : **0 = fermé, 100 = ouvert**. L'intégration fait elle-même la
@@ -172,7 +172,7 @@ Assistant ne propose que les boutons qui ont un sens dans l'état du moment. Le 
     l'arrêt, elle l'enverrait à sa position favorite. L'intégration n'envoie donc rien quand
     vous demandez l'arrêt d'un équipement qui ne bouge pas.
 
-## Entité `cover` d'un groupe { #cover-groupe }
+## Entité `cover` d'un groupe { #group-cover }
 
 Un groupe est une entité `cover` qui rassemble les entités de ses membres :
 
@@ -189,7 +189,7 @@ vont pas tous dans le même sens (un store banne avec des équipements ordinaire
 l'intégration commande chaque membre séparément. Le détail est dans
 [Services](services.md#actions-sur-un-groupe).
 
-## Entité `cover` Toute la maison { #toute-la-maison }
+## Entité `cover` Toute la maison { #whole-home }
 
 **Toute la maison** commande d'un coup les volets, stores et rideaux de l'appareil, comme les
 touches **Tout ouvrir**, **Tout arrêter** et **Tout fermer** du
@@ -214,7 +214,7 @@ Une scène se crée et se modifie dans l'interface de l'appareil ; un planning q
 dans le [panneau](panel.md#schedules) ou par l'action
 [`create_scene_schedule`](schedules.md#creer).
 
-## Interrupteur Contact sec { #contact-sec }
+## Interrupteur Contact sec { #dry-contact }
 
 Un équipement de type **Interrupteur** devient un interrupteur, allumé quand l'appareil le donne
 actif.
@@ -233,7 +233,7 @@ Son icône suit le vocabulaire d'état choisi sur la fiche de l'équipement :
 | Ouvert / Fermé | porte ouverte / fermée |
 | Actif / Inactif | lecture / arrêt |
 
-## Soleil et vent { #soleil-vent }
+## Soleil et vent { #sun-wind }
 
 | Entité | Ce qu'elle indique | Catégorie |
 | :--- | :--- | :--- |
@@ -244,7 +244,7 @@ Son icône suit le vocabulaire d'état choisi sur la fiche de l'équipement :
 Pour signaler vous-même du soleil ou du vent, passez par les actions `set_sunny` et `set_windy` :
 voir [Services](services.md#soleil-et-vent).
 
-## Télécommandes liées : Émetteur 1, 2… { #emetteurs }
+## Télécommandes liées : Émetteur 1, 2… { #transmitters }
 
 Sur un firmware v3, chaque télécommande liée à un équipement donne un capteur **Émetteur N** :
 le niveau du signal reçu de cette télécommande, en dBm. Il se met à jour à chaque appui sur la
@@ -258,7 +258,7 @@ télécommande.
 * Les capteurs sont créés au démarrage de l'intégration, d'après la liste des télécommandes liées
     à ce moment-là.
 
-## Plannings { #plannings }
+## Plannings { #schedules }
 
 Chaque [planning](../v3/home/schedules/index.md) donne trois entités, rangées sur l'appareil de
 l'équipement ou du groupe qu'il vise ; celles d'un planning de scène, sur l'appareil
@@ -273,7 +273,7 @@ ESPSomfy-RTS. Leur nom reprend celui du planning et son heure, ou
 
 Le détail est sur la page [Plannings](schedules.md).
 
-## Boutons, mise à jour et sauvegarde { #hub-entites }
+## Boutons, mise à jour et sauvegarde { #hub-entities }
 
 | Entité | Rôle | Catégorie |
 | :--- | :--- | :--- |

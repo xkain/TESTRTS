@@ -514,6 +514,6 @@ L'intégration ne fournit pas de déclencheur d'appareil.
 Un membre est dit inversé quand c'est un store banne ou que sa position est inversée dans
 ses réglages.
 
-L'entité [Toute la maison](entities.md#toute-la-maison) accepte `open_shade`, `close_shade` et
+L'entité [Toute la maison](entities.md#whole-home) accepte `open_shade`, `close_shade` et
 `stop_shade`, envoyés en une commande à l'appareil ; les autres actions de cette page ne s'y
 appliquent pas.
