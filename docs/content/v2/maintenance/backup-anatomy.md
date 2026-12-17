@@ -10,7 +10,7 @@
     scripter un fichier de sauvegarde — ce n'est pas un pré-requis pour sauvegarder et
     restaurer au quotidien.
 
-## Versionnage
+## Versionnage { #versioning }
 
 Chaque fichier porte un numéro de version d'en-tête. Le firmware s'en sert pour continuer à
 relire correctement des sauvegardes plus anciennes à mesure que de nouveaux champs
@@ -21,7 +21,7 @@ documenté plus bas porte la version d'en-tête à partir de laquelle il est pr�
 **Les versions v2.x.x écrivent la version d'en-tête 25 jusqu'à la v2.6.1, et la 26 à partir de
 la v2.6.2.** La 26 n'ajoute rien à la disposition : elle déclare enfin la *Couleur
 d'accentuation*, que le firmware écrit depuis la v2.5.1 sous la version 25 — voir
-[l'enregistrement Réglages](#enregistrement-réglages).
+[l'enregistrement Réglages](#settings-record).
 
 !!! note "Note"
 
@@ -31,7 +31,7 @@ d'accentuation*, que le firmware écrit depuis la v2.5.1 sous la version 25 — 
     n'existent que dans un `.backup` produit par **Sauvegarder**. C'est ce dernier, le plus
     complet, qui est documenté ici.
 
-## Principe général
+## Principe général { #general-principle }
 
 Comme dans le format d'origine, le fichier est entièrement en texte lisible : un en-tête sur
 la première ligne, puis un enregistrement par ligne. Chaque donnée est séparée par une
@@ -121,9 +121,9 @@ par section, dans la suite de la page :
     à longueur variable sont censés protéger.
 * La longueur de l'enregistrement Réglages annoncée dans l'en-tête est `102`, alors que la
     ligne en fait **116** : c'est l'écart de 14 octets détaillé dans
-    [l'enregistrement Réglages](#enregistrement-réglages).
+    [l'enregistrement Réglages](#settings-record).
 
-## Enregistrement d'en-tête
+## Enregistrement d'en-tête { #header-record }
 
 Un seul enregistrement, toujours en première ligne du fichier, entièrement à largeur fixe.
 
@@ -168,7 +168,7 @@ Un seul enregistrement, toujours en première ligne du fichier, entièrement à 
     atteinte. C'est ce nombre réduit — **14, 30, 14** — qui apparaît partout ailleurs sur ce
     wiki.
 
-## Enregistrement Pièce
+## Enregistrement Pièce { #room-record }
 
 Un enregistrement par pièce déclarée (jusqu'à 16, dont 14 réellement atteignables depuis
 l'interface — voir la note ci-dessus). Entièrement à largeur fixe, inchangé depuis le format
@@ -182,7 +182,7 @@ d'origine. Longueur totale : **29 octets**.
 
 Voir [Pièces (Rooms)](../somfy/rooms.md).
 
-## Enregistrement Équipement
+## Enregistrement Équipement { #device-record }
 
 Un enregistrement par équipement configuré (jusqu'à 32, dont 30 réellement atteignables
 depuis l'interface — voir la note plus haut). Longueur totale : **276 octets**.
@@ -219,7 +219,7 @@ depuis l'interface — voir la note plus haut). Longueur totale : **276 octets**
 | Indicateurs GPIO | 3 | Bit 1 (`0x01`) = déclenchement à l'état bas | 17+ |
 | Id Pièce | 3 | | 19+ |
 
-### Indicateurs capteurs
+### Indicateurs capteurs { #sensor-flags }
 
 Le champ *Indicateurs capteurs* est un masque de bits, écrit en décimal. Les valeurs
 observées dans un fichier sont donc des sommes : `131` = `0x80 | 0x02 | 0x01`.
@@ -237,7 +237,7 @@ observées dans un fichier sont donc des sommes : `131` = `0x80 | 0x02 | 0x01`.
 
 Voir [Lier un capteur](../somfy/devices.md#link-sensor).
 
-### Types d'équipement
+### Types d'équipement { #device-types }
 
 Un total de 17 types d'équipement :
 
@@ -265,7 +265,7 @@ Ces 17 codes, et leurs valeurs numériques, sont ceux du format d'origine : seul
 libellés affichés par l'interface ont changé. Voir
 [Identification et Type](../somfy/devices.md#identification) pour la description de chacun.
 
-## Enregistrement Groupe
+## Enregistrement Groupe { #group-record }
 
 Un enregistrement par groupe (jusqu'à 16, dont 14 réellement atteignables depuis l'interface
 — voir la note plus haut), absent des fichiers antérieurs à la version 11. Longueur totale :
@@ -297,7 +297,7 @@ Un enregistrement par groupe (jusqu'à 16, dont 14 réellement atteignables depu
     dispersés dans la liste, ils se retrouvent regroupés en tête. L'ordre des identifiants dans
     le fichier n'a donc aucune importance.
 
-## Enregistrement Répéteurs
+## Enregistrement Répéteurs { #repeaters-record }
 
 Un seul enregistrement, 7 adresses à la suite — absent des fichiers antérieurs à la
 version 21. Longueur totale : **77 octets**.
@@ -306,7 +306,7 @@ version 21. Longueur totale : **77 octets**.
 | --- | --- | --- | --- |
 | Adresse répéteur 1 à 7 | 10 chacune | 0 = emplacement inutilisé. Voir [RÉPÉTEUR (Repeaters)](../somfy/repeaters.md) | 21+ |
 
-## Enregistrement Réglages
+## Enregistrement Réglages { #settings-record }
 
 Un seul enregistrement, de longueur **variable** (elle dépend de la longueur réelle des
 textes qu'il contient). Absent des fichiers antérieurs à la version 14. Les champs décrits
@@ -346,7 +346,7 @@ ici sont présentés dans l'ordre où l'interface les affiche — voir
     relit correctement les anciens fichiers en reconnaissant la couleur à son guillemet et en
     sautant les blocs jusqu'à la fin de ligne.
 
-## Enregistrement Réseau
+## Enregistrement Réseau { #network-record }
 
 Un seul enregistrement, de longueur variable — absent des fichiers antérieurs à la
 version 14. Comme dans le format d'origine, **aucun mot de passe** (Wi-Fi, MQTT) n'y figure.
@@ -381,7 +381,7 @@ version 14. Comme dans le format d'origine, **aucun mot de passe** (Wi-Fi, MQTT)
     de PHY et le mode d'horloge, ne sont restaurés que si l'identifiant serveur du fichier est
     celui de l'appareil — voir la note de l'enregistrement d'en-tête.
 
-## Enregistrement Radio (Transceiver)
+## Enregistrement Radio (Transceiver) { #radio-record }
 
 Un seul enregistrement, entièrement à largeur fixe — absent des fichiers antérieurs à la
 version 14. Longueur totale : **78 octets**.

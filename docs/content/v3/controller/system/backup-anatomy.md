@@ -323,7 +323,7 @@ l'ensemble des différences, toutes détaillées dans les sections qui suivent :
 
     **La longueur annoncée de l'enregistrement Réglages est désormais exacte.** En version 25,
     elle était inférieure de 14 octets à la longueur réelle — voir
-    [l'anatomie du format v2](../../../v2/maintenance/backup-anatomy.md#enregistrement-réglages).
+    [l'anatomie du format v2](../../../v2/maintenance/backup-anatomy.md#settings-record).
     La v3.0.0 compte tous les champs qu'elle écrit : la somme des longueurs de l'en-tête tombe
     donc juste.
 

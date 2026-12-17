@@ -1,5 +1,5 @@
 ---
-fr_source: 113cf1e9bdaf
+fr_source: e8112f1d88dd
 ---
 
 # Anatomy of the backup file
@@ -309,7 +309,7 @@ all the differences, each detailed in the following sections:
 
     **The announced length of the Settings record is now exact.** In version 25, it was 14 bytes
     shorter than the real length — see
-    [the anatomy of the v2 format](../../../v2/maintenance/backup-anatomy.md#enregistrement-réglages).
+    [the anatomy of the v2 format](../../../v2/maintenance/backup-anatomy.md#settings-record).
     v3.0.0 counts all the fields it writes: the sum of the header's lengths therefore comes out
     right.
 
