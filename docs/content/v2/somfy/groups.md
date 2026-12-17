@@ -8,7 +8,7 @@ reçoivent la même trame au même instant et démarrent ensemble.
 
 <img width="100%" src="../img/groupes-groups-1-clair.webp#only-light" /><img width="100%" src="../img/groupes-groups-1-sombre.webp#only-dark" />
 
-## 1. Ce qu'un groupe fait, et ce qu'il ne fait pas
+## 1. Ce qu'un groupe fait, et ce qu'il ne fait pas { #what-a-group-does }
 
 Un groupe possède sa propre **adresse de télécommande**, exactement comme une télécommande
 physique. Chaque moteur membre enregistre cette adresse dans sa mémoire ; ensuite, une seule trame
@@ -38,7 +38,7 @@ concernés sur le [Tableau de bord](../dashboard.md) alors qu'une seule trame es
     trames et leurs répétitions sur la même fréquence, avec le risque que certaines se télescopent.
     Un groupe, c'est une trame.
 
-## 2. Créer un groupe
+## 2. Créer un groupe { #create-group }
 
 1. **Accès** : `Somfy` > `Groupes`.
 2. **Ajout** : `AJOUTER GROUPE` ouvre un panneau vierge. Donnez un nom au groupe, puis `CRÉER`.
@@ -46,7 +46,7 @@ concernés sur le [Tableau de bord](../dashboard.md) alors qu'une seule trame es
 Une fois le groupe créé, `CRÉER` devient `ENREGISTRER` pour vos modifications ultérieures. Le
 bouton `FERMER`, à côté, revient à la liste **sans rien enregistrer**.
 
-### Ce qui n'apparaît qu'après la création
+### Ce qui n'apparaît qu'après la création { #after-creation }
 
 !!! important "Important"
 
@@ -64,15 +64,15 @@ Comme un groupe sans membre ne sert à rien, `ASSOCIER UN ÉQUIPEMENT` se met à
 dès qu'il apparaît : c'est l'interface qui vous désigne la seule étape qui reste. Le halo s'éteint
 au premier équipement associé.
 
-## 3. Les paramètres
+## 3. Les paramètres { #settings }
 
-### Identification
+### Identification { #identification }
 
 * **Nom** — jusqu'à 20 caractères, n'importe quel caractère imprimable.
 * **Pièce** — range le groupe dans une pièce, **Accueil** par défaut. C'est ce qui alimente le
     filtre du [Tableau de bord](../dashboard.md) — voir [Pièces (Rooms)](rooms.md).
 
-### Radio
+### Radio { #radio }
 
 * **Protocole** — **RTS** (standard), **RTW** (marque ASA Motors en Europe) ou **RTV** (variante
     calée sur 433,92 MHz).
@@ -93,7 +93,7 @@ au premier équipement associé.
     à la fois. Elle doit par ailleurs être **unique** — parmi vos groupes, vos équipements et les
     télécommandes physiques à portée.
 
-### Comportement
+### Comportement { #behavior }
 
 * **Commandes (Inverser)** — si le groupe descend quand vous demandez de monter.
 * **Répéter commandes** — de **aucune répétition** à **7 fois**, une répétition par défaut.
@@ -113,7 +113,7 @@ au premier équipement associé.
     Une répétition prolonge la même trame, comme une touche maintenue : sur un store vénitien ou un
     BSO, plus d'une répétition peut changer la course en petit pas d'orientation des lames.
 
-### La zone de visualisation
+### La zone de visualisation { #preview-area }
 
 <img width="445" src="../img/groupes-groups-3-clair.webp#only-light" /><img width="445" src="../img/groupes-groups-3-sombre.webp#only-dark" />
 
@@ -123,7 +123,7 @@ allers-retours avec le tableau de bord.
 Ils restent **grisés** tant qu'aucun équipement n'est associé : sans membre, la trame ne ferait
 rien bouger.
 
-## 4. Associer un équipement
+## 4. Associer un équipement { #link-device }
 
 L'adresse du groupe doit entrer dans la mémoire de chaque moteur. C'est une opération radio, à
 refaire pour chaque membre.
@@ -133,7 +133,7 @@ refaire pour chaque membre.
     **Le va-et-vient est votre seul indicateur.** Le moteur ne renvoie aucune confirmation : la seule
     preuve qu'une étape a réussi est le bref mouvement d'aller-retour, le « jog ».
 
-### La procédure pas à pas
+### La procédure pas à pas { #procedure }
 
 1. **Lancez l'assistant** avec `ASSOCIER UN ÉQUIPEMENT`.
 
@@ -171,7 +171,7 @@ L'équipement apparaît dans la liste des membres, et les boutons de visualisati
 
 <img width="800" src="../img/groupes-groups-9-clair.webp#only-light" /><img width="800" src="../img/groupes-groups-9-sombre.webp#only-dark" />
 
-### Le mode expert
+### Le mode expert { #expert-mode }
 
 Un commutateur **Mode Expert** en haut de l'assistant supprime les étapes intermédiaires et
 regroupe tout sur une seule page : la liste de choix de l'équipement, `OUVRIR MÉMOIRE`,
@@ -197,7 +197,7 @@ L'assistant de retrait a le même commutateur ; il n'y laisse que `OUVRIR MÉMOI
     Sans les étapes pour vous retenir, il est plus facile de valider un appairage qui n'a pas eu
     lieu.
 
-## 5. Retirer un équipement
+## 5. Retirer un équipement { #remove-device }
 
 La **croix rouge** en face d'un membre, dans la liste des équipements associés. L'assistant
 redéroule la même procédure radio en sens inverse, et se valide avec `DÉSAPPAIRER DU GROUPE`.
@@ -211,7 +211,7 @@ redéroule la même procédure radio en sens inverse, et se valide avec `DÉSAPP
 
 ---
 
-## Étape suivante
+## Étape suivante { #next-step }
 
 * [EQUIPEMENTS](devices.md) — créer un équipement et l'appairer à son moteur.
 * [Tableau de bord](../dashboard.md) — la carte de groupe, et le filtre par pièce.
