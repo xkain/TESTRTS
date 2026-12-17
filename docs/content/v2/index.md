@@ -56,10 +56,10 @@ Préparez votre boîtier, ou fabriquez-le.
 
     ---
 
-    [Choisir la bonne image](installation/guide.md#3-télécharger-la-bonne-image),
-    [flasher par USB](installation/guide.md#5-flasher-par-usb) et
-    [démarrer](installation/guide.md#6-premier-démarrage) — y compris
-    [en venant du firmware de rstrouse](installation/guide.md#7-si-vous-veniez-du-firmware-de-rstrouse).
+    [Choisir la bonne image](installation/guide.md#download-image),
+    [flasher par USB](installation/guide.md#flash-usb) et
+    [démarrer](installation/guide.md#first-startup) — y compris
+    [en venant du firmware de rstrouse](installation/guide.md#from-rstrouse).
 
 </div>
 

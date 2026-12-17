@@ -2,7 +2,7 @@
 title: v2.x documentation
 hide:
   - toc
-fr_source: e23752ae179e
+fr_source: cf9527137dce
 ---
 
 # v2.x documentation
@@ -47,10 +47,10 @@ Writing the firmware to the board, and starting it for the first time.
 
     ---
 
-    [Choosing the right image](installation/guide.md#3-télécharger-la-bonne-image),
-    [flashing over USB](installation/guide.md#5-flasher-par-usb) and
-    [starting up](installation/guide.md#6-premier-démarrage) — including
-    [when coming from the rstrouse firmware](installation/guide.md#7-si-vous-veniez-du-firmware-de-rstrouse).
+    [Choosing the right image](installation/guide.md#download-image),
+    [flashing over USB](installation/guide.md#flash-usb) and
+    [starting up](installation/guide.md#first-startup) — including
+    [when coming from the rstrouse firmware](installation/guide.md#from-rstrouse).
 
 </div>
 

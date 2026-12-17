@@ -12,7 +12,7 @@ l'interface, en deux clics — voir [Mettre à jour](../configuration/update.md)
 
 ---
 
-## 1. Pourquoi par USB, et pas depuis l'interface
+## 1. Pourquoi par USB, et pas depuis l'interface { #why-usb }
 
 L'appareil tient en deux partitions, le firmware et l'interface web, et une **table de partition**
 qui dit où chacune commence. Les mises à jour par l'interface réécrivent les partitions, jamais la
@@ -34,14 +34,14 @@ précisément ce qu'il faut pour une première installation.
     prise en charge : elle ne remplace qu'une moitié du système, et laisse une interface et un
     firmware qui ne se comprennent pas. L'installation complète par USB est la seule voie.
 
-## 2. Prérequis
+## 2. Prérequis { #requirements }
 
 Un ordinateur avec un navigateur compatible Web Serial (Chrome, Edge, Brave, Opera, ou Firefox
 151 minimum), un **câble USB de données** et le pilote USB-série de votre carte : tout est détaillé
 dans [Ce qu'il vous faut](../../tools/web-installer.md#requirements), sur la page de
 l'installateur web.
 
-## 3. Télécharger la bonne image
+## 3. Télécharger la bonne image { #download-image }
 
 Ouvrez la page de la dernière version publiée :
 [**github.com/xkain/ESPSomfy-RTS/releases/latest**](https://github.com/xkain/ESPSomfy-RTS/releases/latest)
@@ -78,7 +78,7 @@ c'est ce fichier que vous donnerez à l'outil.
     rôle est détaillé dans
     [Les fichiers d'une release](../configuration/update.md#2-les-fichiers-dune-release).
 
-## 4. Avant d'écraser : la sauvegarde
+## 4. Avant d'écraser : la sauvegarde { #backup-first }
 
 Si un appareil est déjà en service — sous ce firmware ou sous celui de rstrouse — **prenez une
 sauvegarde avant de flasher**. L'image `onboard` efface tout l'ESP32, configuration comprise :
@@ -88,7 +88,7 @@ Depuis l'interface actuelle, onglet `Système` > sous-onglet `Firmware`, le bout
 `Sauvegarde de la configuration` télécharge un fichier `.backup` dans votre navigateur. Mettez-le
 de côté : vous le rechargerez après l'installation.
 
-## 5. Flasher par USB
+## 5. Flasher par USB { #flash-usb }
 
 Deux outils, qui écrivent la même image :
 
@@ -116,7 +116,7 @@ Deux outils, qui écrivent la même image :
     un bouton-poussoir en face inférieure s'en charge. Voir
     [Composants](../../hardware/components.md).
 
-## 6. Premier démarrage
+## 6. Premier démarrage { #first-startup }
 
 L'appareil sort d'usine sans réseau : il ouvre donc son **propre point d'accès Wi-Fi**.
 
@@ -133,7 +133,7 @@ L'appareil sort d'usine sans réseau : il ouvre donc son **propre point d'accès
     universels. L'interface embarque un assistant qui remet les quatre d'un coup — voir
     [Boîtiers préassemblés](../../boitiers/fiche-v2.md). Sans lui, la radio reste muette : rien ne sera émis.
 
-## 7. Si vous veniez du firmware de rstrouse
+## 7. Si vous veniez du firmware de rstrouse { #from-rstrouse }
 
 Rechargez votre `.backup` depuis l'onglet `Système` > sous-onglet `Firmware`. Vos **équipements,
 groupes et adresses de télécommande** sont repris : vos moteurs n'ont pas à être réappairés.
@@ -152,7 +152,7 @@ groupes et adresses de télécommande** sont repris : vos moteurs n'ont pas à �
 
 ---
 
-## Étape suivante
+## Étape suivante { #next-step }
 
 * [Connexion](../configuration/connection.md) — rejoindre votre réseau, en Wi-Fi ou en Ethernet.
 * [Tableau de bord](../dashboard.md) — la visite de l'interface, écran par écran.
