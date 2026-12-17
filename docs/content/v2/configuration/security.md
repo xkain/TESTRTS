@@ -73,7 +73,7 @@ Une fois la protection active, l'interface demande le code ou le mot de passe à
     s'efface de lui-même après 15 minutes sans aucune tentative ; un verrou déjà lancé, lui, court
     jusqu'à son terme.
 * **L'écran vous dit où vous en êtes.** Chaque échec affiche le rang de l'essai sous le
-    formulaire — `Essai 2/3`. Au verrouillage, le bouton **Connexion** se désactive et le message
+    formulaire — `Essai 2/3`. Au verrouillage, le bouton **Se connecter** se désactive et le message
     devient *Trop de tentatives. Réessayer dans 15s*, décompté chaque seconde, puis le bouton se
     réactive de lui-même à la fin du décompte.
 

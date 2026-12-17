@@ -46,7 +46,7 @@ Une fois l'équipement créé, `CRÉER` devient `ENREGISTRER` pour vos modificat
     | Icône | Nom | Description | Fonctions |
     | :---: | :--- | :--- | :--- |
     | ![Roller Shade](hardware/img/type-roller) | **Store enrouleur** | Toile pleine qui s'élève ou s'abaisse via un tube rotatif supérieur. | Haut, Bas, My |
-    | ![Shutter](hardware/img/type-shutter) | **Volet roulant** | Tablier composé de lames articulées s'enroulant dans un coffre. | Haut, Bas, My, Soleil |
+    | ![Shutter](hardware/img/type-shutter) | **Volet** | Tablier composé de lames articulées s'enroulant dans un coffre. | Haut, Bas, My, Soleil |
     | ![Blind](hardware/img/type-blind) | **Store Vénitien** | Lames reliées par des cordons. Inclut souvent un mécanisme d'inclinaison (Tilt). | Haut, Bas, My, Tilt, Soleil |
     | ![Drapery Left](hardware/img/type-drapery-left) | **Rideau (Gauche)** | Tringle coulissante qui s'ouvre de la droite vers la gauche (fixé à gauche). | Haut, Bas, My, Soleil |
     | ![Drapery Right](hardware/img/type-drapery-right) | **Rideau (Droite)** | Tringle coulissante qui s'ouvre de la gauche vers la droite (fixé à droite). | Haut, Bas, My, Soleil |

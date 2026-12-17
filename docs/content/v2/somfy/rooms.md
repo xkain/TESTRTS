@@ -35,7 +35,7 @@ Si vous possédez de nombreux volets, l'affichage sur une seule page peut vite d
 
 !!! note "Note"
 
-    Une fois la pièce créée, le bouton `AJOUTER PIÈCE` devient `SAUVEGARDER PIÈCE`. Cela vous permet de modifier le nom à tout moment. Une fois l'édition terminée, votre nouvelle pièce apparaît dans la liste.
+    Une fois la pièce créée, le bouton `AJOUTER PIÈCE` devient `ENREGISTRER`. Cela vous permet de modifier le nom à tout moment. Une fois l'édition terminée, votre nouvelle pièce apparaît dans la liste.
 
 !!! tip "Astuce"
 
