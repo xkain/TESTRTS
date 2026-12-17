@@ -18,7 +18,7 @@ Les entités de l'intégration **ESPSomfy-RTS Enhanced** portent des attributs e
 | `my_tilt_pos` | inclinaison favorite ; `None` si aucune | équipement avec inclinaison |
 | `remote_address` | adresse radio de l'équipement sur l'appareil | dès le premier état reçu |
 | `last_cmd` | dernière commande RTS vue pour cet équipement | dès la première commande |
-| `cmd_source` | origine de cette commande, voir [plus bas](#commandes) | dès la première commande |
+| `cmd_source` | origine de cette commande, voir [plus bas](#commands) | dès la première commande |
 | `cmd_address` | adresse radio de l'émetteur de cette commande | dès la première commande |
 | `cmd_fired` | moment où Home Assistant a reçu cette commande, en horodatage Unix | dès la première commande |
 
@@ -29,7 +29,7 @@ Les entités de l'intégration **ESPSomfy-RTS Enhanced** portent des attributs e
     un équipement à **Position inversée** : l'intégration fait la conversion. Vous pouvez donc
     comparer `my_pos` et `current_position` directement, sans calcul.
 
-### Quand les attributs apparaissent { #apparition }
+### Quand les attributs apparaissent { #when-present }
 
 Au démarrage de l'intégration, une entité n'a que ses attributs standard. Les autres arrivent :
 
@@ -42,7 +42,7 @@ Au démarrage de l'intégration, une entité n'a que ses attributs standard. Les
 
 Un template exécuté avant leur arrivée reçoit `None` : prévoyez toujours ce cas.
 
-### Les attributs de commande { #commandes }
+### Les attributs de commande { #commands }
 
 `last_cmd`, `cmd_source`, `cmd_address` et `cmd_fired` décrivent la **dernière commande RTS**
 vue pour l'équipement, quelle qu'en soit l'origine.
@@ -63,7 +63,7 @@ vue pour l'équipement, quelle qu'en soit l'origine.
     l'événement `espsomfy-rts_event` : il se déclenche à chaque commande, y compris quand deux
     commandes identiques se suivent. Voir [Événements](events.md).
 
-## Entité `cover` d'un groupe { #groupe }
+## Entité `cover` d'un groupe { #group }
 
 | Attribut | Contenu |
 | :--- | :--- |
@@ -110,7 +110,7 @@ L'usage de ces entités est décrit dans [Télécommandes écoutées](listened-r
 {{ state_attr('event.telis_cuisine', 'rssi') }}
 ```
 
-## Exemples { #exemples }
+## Exemples { #examples }
 
 L'état d'une entité `cover` se lit avec `states()`. Il vaut `open`, `closed`, `opening` ou
 `closing` :
@@ -122,13 +122,13 @@ L'état d'une entité `cover` se lit avec `states()`. Il vaut `open`, `closed`, 
 {{ state_attr('cover.salon', 'last_cmd') }}
 ```
 
-### Savoir si une position favorite existe
+### Savoir si une position favorite existe { #has-favorite }
 
 ```jinja
 {{ state_attr('cover.salon', 'my_pos') is not none }}
 ```
 
-### Savoir si l'équipement est à sa position favorite
+### Savoir si l'équipement est à sa position favorite { #at-favorite }
 
 ```jinja
 {% set my = state_attr('cover.salon', 'my_pos') %}
@@ -136,20 +136,20 @@ L'état d'une entité `cover` se lit avec `states()`. Il vaut `open`, `closed`, 
 {{ my is not none and pos is not none and pos == my }}
 ```
 
-### Savoir si l'équipement a été commandé à la télécommande
+### Savoir si l'équipement a été commandé à la télécommande { #from-remote }
 
 ```jinja
 {{ state_attr('cover.salon', 'cmd_source') == 'remote' }}
 ```
 
-### Date de la dernière commande, lisible
+### Date de la dernière commande, lisible { #last-command-date }
 
 ```jinja
 {% set t = state_attr('cover.salon', 'cmd_fired') %}
 {{ t | timestamp_custom('%d/%m/%Y %H:%M:%S') if t else 'aucune depuis le démarrage' }}
 ```
 
-### Lister les équipements sans position favorite
+### Lister les équipements sans position favorite { #without-favorite }
 
 ```jinja
 {{ states.cover
@@ -161,7 +161,7 @@ L'état d'une entité `cover` se lit avec `states()`. Il vaut `open`, `closed`, 
 Le filtre `defined` écarte les groupes, **Toute la maison** et les entités `cover` d'autres
 intégrations, qui n'ont pas d'attribut `my_pos`.
 
-### En faire un capteur
+### En faire un capteur { #as-sensor }
 
 Pour tracer une de ces valeurs dans un graphique ou l'historique, elle doit devenir une entité.
 Dans `configuration.yaml` :
