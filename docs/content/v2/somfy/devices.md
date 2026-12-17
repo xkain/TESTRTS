@@ -39,7 +39,7 @@ Une fois l'équipement créé, `CRÉER` devient `ENREGISTRER` pour vos modificat
 
 * **Nom** — jusqu'à 20 caractères, n'importe quel caractère imprimable.
 * **Pièce** — range l'équipement dans une pièce, **Accueil** par défaut. C'est ce qui alimente le
-    filtre du [Tableau de bord](../dashboard.md) — voir [Pièces (Rooms)](rooms.md).
+    filtre du [Tableau de bord](../dashboard.md) — voir [Pièces](rooms.md).
 * **Type** — détermine l'icône, les boutons disponibles et les fonctions offertes. Seuls les
     stores vénitiens ont une inclinaison, seuls les garages ont une lumière.
 
@@ -227,7 +227,7 @@ regroupe tout sur une seule page : il ne reste que `PROG`, `APPAIRAGE RÉUSSI` e
 quand on enchaîne beaucoup d'équipements et qu'on connaît déjà le principe du jog.
 
 C'est le même réglage que dans l'assistant d'association d'un groupe — voir
-[GROUPES (Groups)](groups.md) — et il revient au mode guidé au rechargement de la page.
+[GROUPES](groups.md) — et il revient au mode guidé au rechargement de la page.
 
 <img class="on-glb" width="400" src="../img/equipements-9-clair.webp#only-light" /><img class="on-glb" width="400" src="../img/equipements-9-sombre.webp#only-dark" />
 
@@ -291,7 +291,7 @@ qui empêche de rejouer une trame enregistrée.
 
 ## Étape suivante { #next-step }
 
-* [GROUPES (Groups)](groups.md) — commander plusieurs équipements d'une seule trame.
+* [GROUPES](groups.md) — commander plusieurs équipements d'une seule trame.
 * [Tableau de bord](../dashboard.md) — les cartes, les boutons et les fenêtres de positionnement.
 * [TÉLÉCOMMANDE VIRTUELLE(Virtual Remote)](virtual-remote.md) — émettre sans télécommande physique.
 

@@ -1,4 +1,4 @@
-# Pièces (Rooms)
+# Pièces
 
 L'onglet **Pièces** est l'outil d'organisation principal de l'ESPSomfy-RTS. Il vous permet de segmenter vos moteurs par zones ou thématiques pour une navigation fluide.
 

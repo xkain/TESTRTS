@@ -161,10 +161,10 @@ nav:
           - Journaux radio: v2/radio/logs.md
           - Balayage de fréquence: v2/radio/frequency-scan.md
       - Gestion Somfy RTS:
-          - Pièces (Rooms): v2/somfy/rooms.md
+          - Pièces: v2/somfy/rooms.md
           - Équipements: v2/somfy/devices.md
-          - Groupes (Groups): v2/somfy/groups.md
-          - Répéteurs (Repeaters): v2/somfy/repeaters.md
+          - Groupes: v2/somfy/groups.md
+          - Répéteurs: v2/somfy/repeaters.md
           - Télécommande virtuelle: v2/somfy/virtual-remote.md
       - Système:
           - Options: v2/configuration/options.md

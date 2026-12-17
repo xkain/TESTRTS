@@ -1,4 +1,4 @@
-# Groupes (Groups)
+# Groupes
 
 Un groupe commande plusieurs équipements **en une seule émission radio**, sur une adresse qui lui
 est propre. Ce n'est pas une boucle qui envoie l'ordre à chacun l'un après l'autre : les moteurs
@@ -70,7 +70,7 @@ au premier équipement associé.
 
 * **Nom** — jusqu'à 20 caractères, n'importe quel caractère imprimable.
 * **Pièce** — range le groupe dans une pièce, **Accueil** par défaut. C'est ce qui alimente le
-    filtre du [Tableau de bord](../dashboard.md) — voir [Pièces (Rooms)](rooms.md).
+    filtre du [Tableau de bord](../dashboard.md) — voir [Pièces](rooms.md).
 
 ### Radio { #radio }
 
@@ -215,5 +215,5 @@ redéroule la même procédure radio en sens inverse, et se valide avec `DÉSAPP
 
 * [EQUIPEMENTS](devices.md) — créer un équipement et l'appairer à son moteur.
 * [Tableau de bord](../dashboard.md) — la carte de groupe, et le filtre par pièce.
-* [Pièces (Rooms)](rooms.md) — ranger groupes et équipements.
+* [Pièces](rooms.md) — ranger groupes et équipements.
 

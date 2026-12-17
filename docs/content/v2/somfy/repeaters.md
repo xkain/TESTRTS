@@ -1,4 +1,4 @@
-# Répéteurs (Repeaters)
+# Répéteurs
 
 L'ESPSomfy-RTS inclut une fonction de répétition de signal. L'appareil "écoute" les trames radio de vos télécommandes physiques et les réémet instantanément.
 

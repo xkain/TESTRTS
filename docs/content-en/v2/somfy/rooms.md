@@ -1,5 +1,5 @@
 ---
-fr_source: 821ca4bac9b8
+fr_source: 2494f277b774
 ---
 
 # Rooms

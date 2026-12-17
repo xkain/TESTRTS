@@ -92,7 +92,7 @@ Une bande de pastilles en haut du tableau de bord, la première s'appelant **Acc
 
 Si la pièce choisie ne contient aucun équipement, le tableau de bord affiche *Aucun appareil n'est
 actuellement assigné à cette pièce*. L'affectation d'un équipement à une pièce se fait dans
-[EQUIPEMENTS](somfy/devices.md), et les pièces elles-mêmes dans [Pièces (Rooms)](somfy/rooms.md).
+[EQUIPEMENTS](somfy/devices.md), et les pièces elles-mêmes dans [Pièces](somfy/rooms.md).
 
 ## 7. Les cartes de groupe { #group-cards }
 
@@ -107,7 +107,7 @@ Elles sont placées au-dessus des cartes d'équipement.
 
 Une carte de groupe n'a ni indicateur de vent, ni position, ni fenêtre de positionnement : un
 groupe s'adresse à plusieurs moteurs à la fois et ne renvoie pas d'état propre. Voir
-[GROUPES (Groups)](somfy/groups.md).
+[GROUPES](somfy/groups.md).
 
 ## 8. Les cartes d'équipement { #device-cards }
 
@@ -225,8 +225,8 @@ mémorisée. Le même bouton sert donc à poser et à retirer.
 ## Étape suivante { #next-step }
 
 * [EQUIPEMENTS](somfy/devices.md) — créer un équipement, l'appairer et le rattacher à une pièce.
-* [GROUPES (Groups)](somfy/groups.md) — réunir plusieurs équipements sous une seule commande.
-* [Pièces (Rooms)](somfy/rooms.md) — organiser le tableau de bord.
+* [GROUPES](somfy/groups.md) — réunir plusieurs équipements sous une seule commande.
+* [Pièces](somfy/rooms.md) — organiser le tableau de bord.
 * [TÉLÉCOMMANDE VIRTUELLE(Virtual Remote)](somfy/virtual-remote.md) — simuler une télécommande, et les deux cases qui
     allument les témoins de soleil et de vent.
 

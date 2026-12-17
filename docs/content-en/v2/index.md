@@ -2,7 +2,7 @@
 title: v2.x documentation
 hide:
   - toc
-fr_source: 77babb159e5d
+fr_source: 6543f0c53d45
 ---
 
 # v2.x documentation

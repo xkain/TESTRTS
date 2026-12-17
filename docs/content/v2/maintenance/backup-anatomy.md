@@ -180,7 +180,7 @@ d'origine. Longueur totale : **29 octets**.
 | Nom | 20 | | 19+ |
 | Ordre d'affichage | 3 | | 19+ |
 
-Voir [Pièces (Rooms)](../somfy/rooms.md).
+Voir [Pièces](../somfy/rooms.md).
 
 ## Enregistrement Équipement { #device-record }
 
@@ -290,7 +290,7 @@ Un enregistrement par groupe (jusqu'à 16, dont 14 réellement atteignables depu
 
     Capacité réelle : le nombre maximum d'équipements sur l'appareil (30, voir la note
     plus haut) étant inférieur au nombre d'emplacements membre du format (32), au moins deux de
-    ces 32 emplacements sont toujours vides — voir [GROUPES (Groups)](../somfy/groups.md) pour la limite
+    ces 32 emplacements sont toujours vides — voir [GROUPES](../somfy/groups.md) pour la limite
     effective.
 
     À la relecture, les emplacements vides sont compactés : si les membres d'un groupe sont
@@ -304,7 +304,7 @@ version 21. Longueur totale : **77 octets**.
 
 | Nom | Longueur | Commentaire | Depuis la version |
 | --- | --- | --- | --- |
-| Adresse répéteur 1 à 7 | 10 chacune | 0 = emplacement inutilisé. Voir [RÉPÉTEUR (Repeaters)](../somfy/repeaters.md) | 21+ |
+| Adresse répéteur 1 à 7 | 10 chacune | 0 = emplacement inutilisé. Voir [RÉPÉTEUR](../somfy/repeaters.md) | 21+ |
 
 ## Enregistrement Réglages { #settings-record }
 

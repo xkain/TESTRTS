@@ -143,7 +143,7 @@ Créer votre installation, lier les moteurs et les télécommandes.
 
 <div class="grid cards" markdown>
 
--   :material-floor-plan:{ .lg .middle } **[Pièces (Rooms)](somfy/rooms.md)**
+-   :material-floor-plan:{ .lg .middle } **[Pièces](somfy/rooms.md)**
 
     ---
 
@@ -158,13 +158,13 @@ Créer votre installation, lier les moteurs et les télécommandes.
     [télécommandes](somfy/devices.md#link-remotes)
     et le [code tournant](somfy/devices.md#rolling-code).
 
--   :material-group:{ .lg .middle } **[Groupes (Groups)](somfy/groups.md)**
+-   :material-group:{ .lg .middle } **[Groupes](somfy/groups.md)**
 
     ---
 
     Centraliser plusieurs équipements derrière une seule commande.
 
--   :material-signal-distance-variant:{ .lg .middle } **[Répéteurs (Repeaters)](somfy/repeaters.md)**
+-   :material-signal-distance-variant:{ .lg .middle } **[Répéteurs](somfy/repeaters.md)**
 
     ---
 

@@ -69,7 +69,7 @@ Au démarrage, tous les sujets sont publiés, mais par la suite, ESPSomfy RTS ne
 | `[root topic]/shades/[shadeId]/windy` | Indique si le volet considère qu'il y a du vent ou non (`0` ou `1`). |
 
 
-## 3. État des Groupes (Groups - Lecture seule) { #group-state }
+## 3. État des Groupes (lecture seule) { #group-state }
 
 | Sujet MQTT (Topic) | Description |
 | :--- | :--- |
