@@ -74,8 +74,8 @@ L'écran d'accueil de l'interface, où l'on commande ses équipements.
     ---
 
     L'écran d'accueil de l'interface :
-    [les cartes d'équipement](dashboard.md#8-les-cartes-déquipement) et
-    [les deux fenêtres glissantes](dashboard.md#9-les-deux-fenêtres-glissantes).
+    [les cartes d'équipement](dashboard.md#device-cards) et
+    [les deux fenêtres glissantes](dashboard.md#sliding-windows).
 
 </div>
 

@@ -10,7 +10,7 @@ le cadre qui l'entoure, le filtre par pièce, et les cartes qui pilotent vos gro
 <img width="100%" src="img/tableau-de-bord-1-clair.webp#only-light" /><img width="100%" src="img/tableau-de-bord-1-sombre.webp#only-dark" />
 
 
-## 1. Deux présentations, selon la largeur de l'écran
+## 1. Deux présentations, selon la largeur de l'écran { #layouts }
 
 L'interface bascule à **780 pixels** de large. Ce n'est pas un réglage : c'est la largeur de la
 fenêtre qui décide, et un simple redimensionnement suffit à passer d'une présentation à l'autre.
@@ -27,7 +27,7 @@ fenêtre qui décide, et un simple redimensionnement suffit à passer d'une pré
     Sur écran étroit, le relevé *Durée de fonctionnement* disparaît avec la barre du haut. C'est
     pourquoi l'onglet [Firmware](configuration/firmware.md) le réaffiche à cette largeur-là, et seulement à celle-là.
 
-## 2. La barre du haut
+## 2. La barre du haut { #top-bar }
 
 Trois choses, à droite du logo.
 
@@ -38,7 +38,7 @@ Trois choses, à droite du logo.
     valeurs diffèrent dès que le réseau est retombé puis revenu sans que l'appareil redémarre : un
     écart entre les deux est donc un indice de liaison instable.
 
-## 3. La barre latérale
+## 3. La barre latérale { #sidebar }
 
 **Tableau de bord** en haut, puis quatre groupes dépliants — **Système**, **Réseau**, **Somfy** et
 **Radio** — qui mènent aux pages de configuration.
@@ -54,7 +54,7 @@ En bas, deux boutons :
     Si la radio est désactivée, la mention **désactivé** s'affiche à côté du groupe **Radio**. Aucune
     commande ne partira tant qu'elle le reste.
 
-## 4. Sur écran étroit
+## 4. Sur écran étroit { #narrow-screen }
 
 La barre du haut et la barre latérale disparaissent ; un en-tête prend leur place dans la page,
 avec un bouton **engrenage** à droite. Il déplie une rangée de quatre icônes — Système, Réseau,
@@ -69,7 +69,7 @@ défaut : l'engrenage se referme sur lui.
 L'avertissement de mise à jour, lui, s'affiche en bandeau au-dessus de l'en-tête, là où l'écran
 large le met dans la barre latérale.
 
-## 5. La page d'accueil des débuts
+## 5. La page d'accueil des débuts { #welcome-page }
 
 Tant qu'aucune pièce, aucun équipement et aucun groupe n'existe, le tableau de bord laisse la place
 à une page d'accueil : un mot de bienvenue, puis quatre cartes qui mènent chacune à l'étape
@@ -83,7 +83,7 @@ entrée propose l'assistant de préconfiguration aux boîtiers achetés en ligne
     Cette page **disparaît définitivement** dès qu'une pièce, un équipement ou un groupe est créé.
     Elle n'est pas un onglet : on ne peut pas y revenir, et c'est voulu.
 
-## 6. Le filtre par pièce
+## 6. Le filtre par pièce { #room-filter }
 
 Une bande de pastilles en haut du tableau de bord, la première s'appelant **Accueil**.
 
@@ -95,7 +95,7 @@ Si la pièce choisie ne contient aucun équipement, le tableau de bord affiche *
 actuellement assigné à cette pièce*. L'affectation d'un équipement à une pièce se fait dans
 [EQUIPEMENTS](somfy/devices.md), et les pièces elles-mêmes dans [Pièces (Rooms)](somfy/rooms.md).
 
-## 7. Les cartes de groupe
+## 7. Les cartes de groupe { #group-cards }
 
 Elles sont placées au-dessus des cartes d'équipement.
 
@@ -110,12 +110,12 @@ Une carte de groupe n'a ni indicateur de vent, ni position, ni fenêtre de posit
 groupe s'adresse à plusieurs moteurs à la fois et ne renvoie pas d'état propre. Voir
 [GROUPES (Groups)](somfy/groups.md).
 
-## 8. Les cartes d'équipement
+## 8. Les cartes d'équipement { #device-cards }
 
 C'est l'élément central de l'écran. De haut en bas :
 
 * la **poignée**, sur le bord gauche, avec une flèche — elle ouvre la fenêtre de positionnement
-    ([La position souhaitée](#la-position-souhaitée)). La flèche se retourne quand la fenêtre est
+    ([La position souhaitée](#target-position)). La flèche se retourne quand la fenêtre est
     ouverte ;
 * le **nom** de l'équipement ;
 * la **pièce** dans lequel l'équipement a été ajouté (optionnel)
@@ -125,7 +125,7 @@ C'est l'élément central de l'écran. De haut en bas :
 
 <img width="500" height="186" src="img/tableau-de-bord-5-clair.webp#only-light" /><img width="500" height="186" src="img/tableau-de-bord-5-sombre.webp#only-dark" />
 
-### Les boutons de commande
+### Les boutons de commande { #command-buttons }
 
 Ils ne sont pas les mêmes selon le type de l'équipement.
 
@@ -139,11 +139,11 @@ Ils ne sont pas les mêmes selon le type de l'équipement.
 
     **L'appui long de deux secondes a sa propre fonction.** Sur **Monter** ou **Descendre**, et
     uniquement si l'équipement s'incline, il envoie la commande d'**inclinaison** au lieu du
-    mouvement. Sur **My**, il ouvre la fenêtre de réglage de [La position My](#la-position-my) — à
+    mouvement. Sur **My**, il ouvre la fenêtre de réglage de [La position My](#my-position) — à
     condition que
     l'équipement soit à l'arrêt.
 
-### La barre d'état, en bas de carte
+### La barre d'état, en bas de carte { #status-bar }
 
 À gauche, les témoins et les repères :
 
@@ -160,7 +160,7 @@ Ils ne sont pas les mêmes selon le type de l'équipement.
 | --- | --- |
 | **Ampoule** | présent si l'équipement commande une lumière ; bascule son état. |
 | **Soleil** | présent si l'équipement a un capteur de soleil ; active ou désactive sa prise en compte par le moteur. |
-| `Favori` | ouvre la fenêtre de réglage de [La position My](#la-position-my). |
+| `Favori` | ouvre la fenêtre de réglage de [La position My](#my-position). |
 
 !!! note "Note"
 
@@ -176,11 +176,11 @@ Ils ne sont pas les mêmes selon le type de l'équipement.
     Pour les éteindre : retournez sur [TÉLÉCOMMANDE VIRTUELLE(Virtual Remote)](somfy/virtual-remote.md), décochez les deux
     cases et renvoyez.
 
-## 9. Les deux fenêtres glissantes
+## 9. Les deux fenêtres glissantes { #sliding-windows }
 
 Les deux sortent du bord de la carte et se referment au clic suivant ailleurs dans la page.
 
-### La position souhaitée
+### La position souhaitée { #target-position }
 
 <img width="500" src="img/tableau-de-bord-6-clair.webp#only-light" /><img width="500" src="img/tableau-de-bord-6-sombre.webp#only-dark" />
 
@@ -197,7 +197,7 @@ volet.
     Cette fenêtre **ne s'ouvre pas** pour les types à bouton unique ni pour les contacts secs. Ces
     équipements n'ont pas de position intermédiaire : il n'y aurait rien à régler.
 
-### La position My
+### La position My { #my-position }
 
 <img width="500" src="img/tableau-de-bord-7-clair.webp#only-light" /><img width="500" src="img/tableau-de-bord-7-sombre.webp#only-dark" />
 
@@ -223,7 +223,7 @@ mémorisée. Le même bouton sert donc à poser et à retirer.
 
 ---
 
-## Étape suivante
+## Étape suivante { #next-step }
 
 * [EQUIPEMENTS](somfy/devices.md) — créer un équipement, l'appairer et le rattacher à une pièce.
 * [GROUPES (Groups)](somfy/groups.md) — réunir plusieurs équipements sous une seule commande.

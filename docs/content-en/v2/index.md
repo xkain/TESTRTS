@@ -2,7 +2,7 @@
 title: v2.x documentation
 hide:
   - toc
-fr_source: cf9527137dce
+fr_source: 8bf5b538533e
 ---
 
 # v2.x documentation
@@ -65,8 +65,8 @@ The interface's home screen, where you control your devices.
     ---
 
     The interface's home screen:
-    [the device cards](dashboard.md#8-les-cartes-déquipement) and
-    [the two sliding windows](dashboard.md#9-les-deux-fenêtres-glissantes).
+    [the device cards](dashboard.md#device-cards) and
+    [the two sliding windows](dashboard.md#sliding-windows).
 
 </div>
 
