@@ -1,6 +1,6 @@
 # Factory Reset
 
-## Troubleshooting & Factory Reset
+## Troubleshooting & Factory Reset { #troubleshooting }
 
 Si vous perdez l'accès à l'interface web (erreur de configuration réseau ou mot de passe oublié) ou si l'appareil se comporte de manière erratique, vous pouvez effectuer une réinitialisation pour restaurer l'appareil à son état "out-of-the-box".
 
@@ -18,7 +18,7 @@ Si vous perdez l'accès à l'interface web (erreur de configuration réseau ou m
 
     **Le firmware ne change pas :** après un reset, vous restez sur la version que vous aviez.
 
-# La réinitialisation par cycles d'alimentation
+# La réinitialisation par cycles d'alimentation { #power-cycle-reset }
 
 Deux paliers, pour ne pas perdre inutilement vos équipements, vos pièces et le reste.
 
@@ -27,7 +27,7 @@ démarrer pour de bon. Débrancher pendant ce délai compte un cycle. Laisser pa
 secondes ne fait pas que rater le cycle : **le compteur repart de zéro**, et il faut tout
 reprendre au début.
 
-### Les deux paliers (v2.5.1+)
+### Les deux paliers (v2.5.1+) { #two-levels }
 
 1. **Réinitialisation réseau et sécurité : 3 cycles.**
    Débranchez puis rebranchez 3 fois, chaque fois dans les cinq secondes.
@@ -49,7 +49,7 @@ reprendre au début.
   firmware n'y est pour rien.</figcaption>
 </figure>
 
-### Le minutage, cycle par cycle
+### Le minutage, cycle par cycle { #timing }
 
 | Après un branchement | Ce qu'il faut faire |
 | :--- | :--- |
