@@ -12,7 +12,7 @@ modification, suivre la branche `main` ou préparer une *pull request*.
 | **Python 3** | PlatformIO et les scripts de construction |
 | **PlatformIO** | compiler : en ligne de commande (`pip install platformio`) ou l'extension VS Code |
 | **esptool** | assembler et écrire l'image (`pip install esptool`) |
-| Un **câble USB de données** et le pilote de la carte | voir [Ce qu'il vous faut](../../tools/serial-logs.md#ce-quil-vous-faut) |
+| Un **câble USB de données** et le pilote de la carte | voir [Ce qu'il vous faut](../../tools/serial-logs.md#requirements) |
 
 Trois outils sont facultatifs : `zopfli` (`pip install zopfli`), `esbuild` et `cwebp`. Ils
 réduisent l'interface intégrée au firmware et vérifient sa CSS. Sans eux, la compilation passe
@@ -126,7 +126,7 @@ dans les chemins. La carte redémarre ensuite comme après l'installateur web : 
 
     Les causes sont les mêmes que pour lire le port série : câble qui ne fait que charger,
     pilote absent, droits sous Linux, console restée ouverte. Voir
-    [Journaux du port série](../../tools/serial-logs.md#quand-rien-ne-saffiche).
+    [Journaux du port série](../../tools/serial-logs.md#nothing-shows).
     Si la carte ne passe pas en mode d'écriture, maintenez son bouton **BOOT** enfoncé au début
     de l'écriture.
 

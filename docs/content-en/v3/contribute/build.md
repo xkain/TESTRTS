@@ -1,5 +1,5 @@
 ---
-fr_source: 57325bc83734
+fr_source: 0273cd22e2ce
 ---
 
 # Build the firmware
@@ -16,7 +16,7 @@ normal path. This page is for those who want to build it themselves, to try a ch
 | **Python 3** | PlatformIO and the build scripts |
 | **PlatformIO** | compile: on the command line (`pip install platformio`) or the VS Code extension |
 | **esptool** | assemble and write the image (`pip install esptool`) |
-| A **USB data cable** and the board's driver | see [What you need](../../tools/serial-logs.md#ce-quil-vous-faut) |
+| A **USB data cable** and the board's driver | see [What you need](../../tools/serial-logs.md#requirements) |
 
 Three tools are optional: `zopfli` (`pip install zopfli`), `esbuild` and `cwebp`. They shrink the
 interface built into the firmware and check its CSS. Without them, the build goes through with a
@@ -126,7 +126,7 @@ the paths. The board then restarts as after the web installer: on its
 
     The causes are the same as for reading the serial port: a cable that only charges, missing
     driver, permissions on Linux, a console left open. See
-    [Serial port logs](../../tools/serial-logs.md#quand-rien-ne-saffiche). If the board does not
+    [Serial port logs](../../tools/serial-logs.md#nothing-shows). If the board does not
     go into write mode, hold its **BOOT** button down at the start of writing.
 
 ## Updating a board already installed { #update }

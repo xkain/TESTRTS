@@ -11,7 +11,7 @@ C'est le seul témoin qui parle encore quand l'interface web ne répond plus. Ce
 explique comment le lire **sans rien installer**, depuis une simple page web, puis donne
 les outils habituels pour ceux qui en ont déjà.
 
-## Quand en a-t-on besoin
+## Quand en a-t-on besoin { #when-needed }
 
 Jamais au quotidien. On y vient dans quatre situations :
 
@@ -26,7 +26,7 @@ Jamais au quotidien. On y vient dans quatre situations :
     qui n'est pas reconnue — l'interface a déjà sa propre vue, le **Journal Radio**, bien
     plus lisible. Le port série n'apporte quelque chose que si l'appareil lui-même va mal.
 
-## Ce qu'il vous faut
+## Ce qu'il vous faut { #requirements }
 
 | Élément | Pourquoi | Piège courant |
 |---|---|---|
@@ -46,7 +46,7 @@ Rien d'autre : pas de compte, pas de logiciel à installer.
 
 ---
 
-## La méthode simple : web.esphome.io
+## La méthode simple : web.esphome.io { #simple-method }
 
 !!! tip "La console de l'installateur web"
 
@@ -73,12 +73,12 @@ Rien d'autre : pas de compte, pas de logiciel à installer.
     Dans les deux cas, ESPSomfy-RTS, votre configuration **et vos appairages** disparaissent.
     Nous n'utiliserons que le bouton **Journaux**.
 
-### 1. Brancher l'appareil
+### 1. Brancher l'appareil { #plug-in }
 
 Reliez-le à l'ordinateur par le câble USB. Il peut rester alimenté et fonctionner
 normalement : lire le port série ne l'interrompt pas.
 
-### 2. Ouvrir la page et se connecter
+### 2. Ouvrir la page et se connecter { #connect }
 
 Allez sur **[web.esphome.io](https://web.esphome.io)**. Une carte intitulée **Appareil
 ESP** s'affiche, avec la mention **Non connecté** et un bouton **Connection**.
@@ -104,7 +104,7 @@ l'autorisation d'accéder au matériel. Choisissez votre appareil, puis **Connec
     3. le navigateur ne gère pas le port série (Safari, ou un Firefox antérieur à 151) ;
     4. l'appareil a été branché **après** l'ouverture de la fenêtre — fermez-la et recommencez.
 
-### 3. Ouvrir les journaux
+### 3. Ouvrir les journaux { #open-logs }
 
 Une fois connecté, la carte passe au vert et affiche **Connecté**. Une rangée de boutons
 remplace le bouton de connexion : un grand bouton bleu, puis trois petites icônes, puis la
@@ -114,7 +114,7 @@ Celui qu'il vous faut est **la deuxième de ces trois icônes, celle en forme de
 texte**. Son infobulle, au survol, dit **Journaux** — survolez-la pour en être sûr plutôt
 que de compter les positions. C'est le seul bouton de cette carte dont vous avez besoin.
 
-### 4. Lire
+### 4. Lire { #read }
 
 Une fenêtre noire s'ouvre, affiche d'abord *« En attente du port série… »*, puis les lignes
 arrivent au fil de l'eau, horodatées.
@@ -136,7 +136,7 @@ Quatre commandes, en haut à droite de la fenêtre :
 Pour joindre un journal à un signalement, le bon geste est : **Réinitialiser l'appareil**,
 laisser tourner jusqu'à reproduire le problème, puis **Télécharger les journaux**.
 
-### 5. Refermer
+### 5. Refermer { #close }
 
 Cliquez sur **Déconnecter** quand vous avez fini.
 
@@ -149,7 +149,7 @@ Cliquez sur **Déconnecter** quand vous avez fini.
 
 ---
 
-## Quand rien ne s'affiche
+## Quand rien ne s'affiche { #nothing-shows }
 
 | Ce que vous voyez | Cause la plus probable | Que faire |
 |---|---|---|
@@ -161,12 +161,12 @@ Cliquez sur **Déconnecter** quand vous avez fini.
 
 ---
 
-## Pour les utilisateurs avancés
+## Pour les utilisateurs avancés { #advanced }
 
 Tous les outils ci-dessous lisent exactement le même flux. Le choix est affaire
 d'habitude — à une exception près : **un seul programme à la fois** peut ouvrir le port.
 
-### VS Code
+### VS Code { #vs-code }
 
 Deux chemins, selon ce que vous avez installé :
 
@@ -178,13 +178,13 @@ Deux chemins, selon ce que vous avez installé :
     choisir le port, mettre **115200**, puis *Start Monitoring*. Plus léger si vous ne
     compilez pas le firmware vous-même.
 
-### IDE Arduino
+### IDE Arduino { #arduino-ide }
 
 **Outils → Port** pour choisir l'appareil, puis **Outils → Moniteur série**. Dans la
 fenêtre, réglez la vitesse en bas à droite sur **115200 bauds**. C'est le réflexe à avoir :
 par défaut l'IDE propose 9 600, qui ne produit que du charabia.
 
-### En ligne de commande
+### En ligne de commande { #command-line }
 
 | Système | Commande |
 |---|---|
@@ -215,7 +215,7 @@ Il faut **fermer la session et la rouvrir** pour que ce changement prenne effet.
 
 ---
 
-## Avant de publier un journal
+## Avant de publier un journal { #before-publishing }
 
 Un journal est du texte brut, et il décrit votre installation. **Aucun mot de passe n'y
 figure** — le firmware les remplace par des astérisques — mais on y trouve :
