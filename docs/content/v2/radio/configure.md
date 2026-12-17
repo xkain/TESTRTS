@@ -40,7 +40,7 @@ Ces réglages définissent les paramètres appliqués **par défaut** lors de l'
 
     Vous ne savez pas quel protocole choisir ? Ne devinez pas : manipulez votre télécommande
     d'origine et lisez la colonne **Bits** dans les
-    [Journaux Radio](logs.md#identifier-le-protocole-colonne-bits). Le suffixe affiché
+    [Journaux Radio](logs.md#identify-protocol). Le suffixe affiché
     (`-S`, `-W`, `-V`) vous donne la réponse exacte.
 
 !!! danger "Attention"
@@ -270,7 +270,7 @@ enregistrez, puis réappuyez sur les deux télécommandes récalcitrantes.
 * *Des trames apparaissent* → c'est bien un écart de fréquence. Continuez.
 * *Rien n'apparaît toujours* → le problème est ailleurs. Ces télécommandes sont peut-être hors
     service (pile), ou vous êtes sur le mauvais protocole. Allez au
-    [dépannage des Journaux](logs.md#guide-de-dépannage).
+    [dépannage des Journaux](logs.md#troubleshooting).
 
 **Étape 2 — Mesurer.** Pour chacune des huit télécommandes, relevez sa fréquence avec le
 [Balayage de Fréquence](frequency-scan.md). Supposons le résultat suivant :

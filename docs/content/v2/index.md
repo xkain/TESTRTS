@@ -126,8 +126,8 @@ Accorder la radio, et lire ce qu'elle reçoit.
     ---
 
     Lire les trames reçues,
-    [identifier le protocole](radio/logs.md#identifier-le-protocole-colonne-bits)
-    de vos moteurs et [dépanner la radio](radio/logs.md#guide-de-dépannage).
+    [identifier le protocole](radio/logs.md#identify-protocol)
+    de vos moteurs et [dépanner la radio](radio/logs.md#troubleshooting).
 
 -   :material-sine-wave:{ .lg .middle } **[Balayage de fréquence](radio/frequency-scan.md)**
 

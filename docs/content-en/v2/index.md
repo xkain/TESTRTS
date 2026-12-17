@@ -2,7 +2,7 @@
 title: v2.x documentation
 hide:
   - toc
-fr_source: 75d9bcaa8564
+fr_source: bad8ea9498c1
 ---
 
 # v2.x documentation
@@ -117,8 +117,8 @@ Tuning the radio, and reading what it receives.
     ---
 
     Reading the frames received,
-    [identifying the protocol](radio/logs.md#identifier-le-protocole-colonne-bits)
-    of your motors and [troubleshooting the radio](radio/logs.md#guide-de-dépannage).
+    [identifying the protocol](radio/logs.md#identify-protocol)
+    of your motors and [troubleshooting the radio](radio/logs.md#troubleshooting).
 
 -   :material-sine-wave:{ .lg .middle } **[Frequency scan](radio/frequency-scan.md)**
 

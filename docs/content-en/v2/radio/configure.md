@@ -1,5 +1,5 @@
 ---
-fr_source: 3b10b70bbb4a
+fr_source: 4d786616b522
 ---
 
 # Configuring the radio
@@ -31,7 +31,7 @@ affecting those already saved.
 !!! tip "Tip"
 
     Not sure which protocol to choose? Do not guess: operate your original remote and read the
-    **Bits** column in the [Radio logs](logs.md#identifier-le-protocole-colonne-bits). The suffix
+    **Bits** column in the [Radio logs](logs.md#identify-protocol). The suffix
     shown (`-S`, `-W`, `-V`) gives you the exact answer.
 
 !!! danger "Caution"
@@ -253,7 +253,7 @@ then press the two stubborn remotes again.
 * *Frames appear* → it really is a frequency gap. Carry on.
 * *Still nothing appears* → the problem is elsewhere. These remotes may be out of order (battery),
     or you are on the wrong protocol. Go to
-    [the logs troubleshooting](logs.md#guide-de-dépannage).
+    [the logs troubleshooting](logs.md#troubleshooting).
 
 **Step 2 — Measure.** For each of the eight remotes, note its frequency with the
 [Frequency scan](frequency-scan.md). Let us assume the following result:

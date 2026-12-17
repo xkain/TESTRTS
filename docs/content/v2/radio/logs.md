@@ -10,7 +10,7 @@ télécommande d'origine génère une ligne.
 
 ---
 
-# Les colonnes
+# Les colonnes { #columns }
 
 | Colonne | Contenu |
 | :--- | :--- |
@@ -30,12 +30,12 @@ télécommande d'origine génère une ligne.
 
 </details>
 
-## Les boutons
+## Les boutons { #buttons }
 
 * **`COPIER`** : copie l'intégralité du journal dans le presse-papiers.
 * **`EFFACER`** : vide la liste, pour repartir sur une session de test propre.
 
-## Demander de l'aide
+## Demander de l'aide { #asking-for-help }
 
 Le journal copié est **la pièce jointe la plus utile** que vous puissiez fournir : il contient
 l'adresse de vos télécommandes, le protocole, le RSSI et les horodatages. Commencez par
@@ -64,7 +64,7 @@ Trois endroits, selon ce que vous cherchez :
 
 ---
 
-# Identifier le protocole (colonne Bits)
+# Identifier le protocole (colonne Bits) { #identify-protocol }
 
 C'est l'usage le plus utile de cette page : savoir quoi choisir au moment d'ajouter un équipement.
 
@@ -84,7 +84,7 @@ C'est l'usage le plus utile de cette page : savoir quoi choisir au moment d'ajou
 
 ---
 
-# Interpréter le RSSI
+# Interpréter le RSSI { #reading-rssi }
 
 L'échelle des valeurs est donnée une fois pour toutes dans
 [Interpréter la qualité du signal](configure.md#rssi-quality).
@@ -97,9 +97,9 @@ emplacement.
 
 ---
 
-# Guide de dépannage
+# Guide de dépannage { #troubleshooting }
 
-## La radio est désactivée, ou l'icône radio reste barrée de rouge
+## La radio est désactivée, ou l'icône radio reste barrée de rouge { #radio-disabled }
 
 L'ESP32 ne parvient pas à dialoguer avec le module CC1101. Le problème est en amont de la radio :
 
@@ -111,7 +111,7 @@ L'ESP32 ne parvient pas à dialoguer avec le module CC1101. Le problème est en 
 * **Conflit GPIO** : sur une carte Ethernet, assurez-vous qu'aucune broche SPI n'est partagée avec
     le contrôleur réseau.
 
-## Le RSSI varie, mais rien n'apparaît dans les journaux
+## Le RSSI varie, mais rien n'apparaît dans les journaux { #rssi-no-frames }
 
 La radio capte de l'énergie sans réussir à décoder quoi que ce soit. Trois causes, dans cet ordre :
 
@@ -127,12 +127,12 @@ La radio capte de l'énergie sans réussir à décoder quoi que ce soit. Trois c
     **aucun effet sur la réception**, c'est mesuré. L'explication est dans
     [Qui fait quoi](configure.md#who-does-what).
 
-## Certaines télécommandes apparaissent, d'autres pas
+## Certaines télécommandes apparaissent, d'autres pas { #some-remotes-missing }
 
 C'est un écart de calage entre vos télécommandes, pas une panne. Le cas est traité pas à pas dans
 [« 6 équipements sur 8 répondent »](configure.md#example-6-of-8).
 
-## Réception OK mais émission impossible
+## Réception OK mais émission impossible { #no-transmission }
 
 Les trames défilent quand vous utilisez la télécommande, mais l'interface ne fait bouger aucun
 équipement :
