@@ -13,7 +13,7 @@ configurer vos équipements radio. »*
 
 ---
 
-# Procédure
+# Procédure { #procedure }
 
 1. Cliquez sur **`DÉMARRER LE BALAYAGE`**. L'appareil parcourt la bande **433,00 → 434,00 MHz**
     par pas de 100 kHz, soit une passe complète en **un peu plus de 10 secondes**, et recommence.
@@ -45,7 +45,7 @@ configurer vos équipements radio. »*
 
 ---
 
-# Lire le résultat honnêtement
+# Lire le résultat honnêtement { #reading-result }
 
 La valeur que le firmware retient est le **sommet du pic**. Or ce sommet est plat, et c'est la
 principale limite de l'outil, mesurée sur banc :
@@ -68,7 +68,7 @@ l'usage qu'on en fait : décider dans quelle fenêtre d'écoute se placer.
 
 ---
 
-# Comprendre le signal (RSSI)
+# Comprendre le signal (RSSI) { #understanding-rssi }
 
 La fenêtre de balayage affiche, sous le graphique, un rappel de l'échelle du RSSI et de ce que
 chaque palier signifie. C'est la même échelle que partout ailleurs dans l'interface, détaillée
@@ -80,7 +80,7 @@ bruit de fond que de 2 ou 3 dB n'est pas exploitable — rapprochez-vous et reco
 
 ---
 
-# Et ensuite ?
+# Et ensuite ? { #what-next }
 
 Mesurer une fréquence ne règle rien par soi-même. Ce qui compte, c'est la fenêtre dans laquelle
 vous allez vous placer, et elle doit convenir à **toutes** vos télécommandes à la fois.
