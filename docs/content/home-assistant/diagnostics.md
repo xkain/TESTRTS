@@ -15,14 +15,14 @@ ou une alerte.
     **Dernière sauvegarde** sont aussi de catégorie Diagnostic. Ils sont décrits dans
     [Entités exposées](entities.md).
 
-## Vue d'ensemble { #vue-ensemble }
+## Vue d'ensemble { #overview }
 
 | Capteur | Contenu | Unité | Mise à jour |
 | :--- | :--- | :--- | :--- |
 | **Nom d'hôte** | nom réseau de l'appareil | — | figé |
 | **Type de puce** | modèle d'ESP32, par exemple `ESP32`, `ESP32-S3` ou `ESP32-C6` | — | figé |
 | **Profil Matériel** | `BOX-ETH`, `BOX-WIFI` ou `GENERIC` | — | à chaque connexion |
-| **Dernier redémarrage** | cause du dernier redémarrage, voir [plus bas](#redemarrage) | — | à chaque connexion |
+| **Dernier redémarrage** | cause du dernier redémarrage, voir [plus bas](#restart-causes) | — | à chaque connexion |
 | **Démarré** | date et heure du démarrage de l'appareil | horodatage | à chaque connexion |
 | **Réseau connecté depuis** | date et heure de la dernière connexion de l'appareil au réseau | horodatage | à chaque connexion |
 | **Connexion** | `Wifi`, `Ethernet` ou `Unknown` | — | figé |
@@ -47,7 +47,7 @@ Tous ne sont pas toujours créés :
 
 Quand **Connexion** vaut `Unknown`, aucun capteur Wi-Fi ni Ethernet n'est créé.
 
-## Les capteurs figés { #figes }
+## Les capteurs figés { #fixed }
 
 **Nom d'hôte**, **Type de puce**, **Connexion** et **Adresse IP** sont relevés une fois, au
 démarrage de l'intégration. Rien ne les met à jour ensuite.
@@ -58,7 +58,7 @@ démarrage de l'intégration. Rien ne les met à jour ensuite.
     s'attribue. Si vous avez saisi un nom d'hôte, c'est ce nom qui s'affiche. Pour changer
     d'adresse, passez par la [reconfiguration](installation.md#reconfigure).
 
-## Les capteurs relus à chaque connexion { #connexion }
+## Les capteurs relus à chaque connexion { #on-connection }
 
 **Profil Matériel**, **Dernier redémarrage**, **Démarré** et **Réseau connecté depuis** sont
 relus à chaque fois que la liaison avec l'appareil se rétablit. Un redémarrage de l'appareil
@@ -69,7 +69,7 @@ sous la forme « il y a 3 heures » et les tient à jour seul. Un écart de moin
 avec la valeur précédente est ignoré : une simple reconnexion ne fait pas bouger l'heure de
 démarrage.
 
-### Causes de redémarrage { #redemarrage }
+### Causes de redémarrage { #restart-causes }
 
 Home Assistant affiche le libellé ; un modèle (template) ou une automatisation lit la valeur, en
 minuscules.
@@ -94,7 +94,7 @@ Les trois capteurs Wi-Fi sont alimentés par le même message de l'appareil. Il 
 le niveau de réception bouge de plus de 1 dBm ou quand le canal change.
 
 * **SSID Wi-Fi** et **Canal Wi-Fi** prennent la dernière valeur reçue, sans filtrage.
-* **Puissance Wi-Fi** est [lissée](#lissage). Sa classe « force du signal » permet à Home
+* **Puissance Wi-Fi** est [lissée](#smoothing). Sa classe « force du signal » permet à Home
     Assistant d'en tracer l'historique.
 
 Au démarrage de l'intégration, **Puissance Wi-Fi** et **Canal Wi-Fi** valent **Inconnu**, et
@@ -107,7 +107,7 @@ Au démarrage de l'intégration, **Puissance Wi-Fi** et **Canal Wi-Fi** valent *
 **Vitesse de connexion** est déclarée comme un débit, en Mbit/s : vous pouvez choisir une autre
 unité dans les paramètres de l'entité.
 
-## Capteurs de mémoire { #memoire }
+## Capteurs de mémoire { #memory }
 
 | Capteur | Ce qu'il mesure | À quoi il sert |
 | :--- | :--- | :--- |
@@ -121,7 +121,7 @@ Ko ou en Kio dans les paramètres de l'entité.
 L'écart entre **Mémoire libre** et **Plus grand bloc libre** est l'indicateur à suivre : s'il se
 creuse avec le temps, la mémoire se fragmente.
 
-## Le lissage { #lissage }
+## Le lissage { #smoothing }
 
 **Puissance Wi-Fi**, **Mémoire libre**, **Plus grand bloc libre** et **Mémoire minimale** ne
 sont pas enregistrés à chaque mesure reçue. L'intégration accumule les valeurs et n'en garde
@@ -143,7 +143,7 @@ de Home Assistant pour un signal qui n'en dit pas plus.
     Ces capteurs **retardent** d'une demi-minute environ, et une valeur isolée disparaît dans la
     médiane. Ne vous en servez pas pour repérer un événement bref.
 
-## Disponibilité { #disponibilite }
+## Disponibilité { #availability }
 
 Tous ces capteurs passent **indisponibles** quand la liaison WebSocket avec l'appareil tombe,
 et redeviennent disponibles à la reconnexion. C'est le moyen le plus simple de savoir si
@@ -153,7 +153,7 @@ l'appareil répond :
 {{ states('sensor.<appareil>_adresse_ip') not in ['unavailable', 'unknown'] }}
 ```
 
-## Télécharger les diagnostics { #telecharger }
+## Télécharger les diagnostics { #download }
 
 Pour signaler un problème, Home Assistant sait produire un fichier de diagnostic : sur la page
 de l'intégration, menu de l'entrée, puis **Télécharger les diagnostics**.
@@ -171,7 +171,7 @@ Avant l'écriture du fichier, l'intégration masque :
     télécommande ;
 * l'adresse MAC et le SSID Wi-Fi.
 
-## Lire les valeurs { #lire }
+## Lire les valeurs { #reading }
 
 Les identifiants dépendent du nom de l'appareil et de la langue de Home Assistant au moment de
 leur création : relevez-les dans **Outils de développement › États**, en filtrant sur `sensor.`.
@@ -185,20 +185,20 @@ Les exemples ci-dessous supposent une installation en français.
 {{ states('sensor.<appareil>_dernier_redemarrage') }}
 ```
 
-### Heures écoulées depuis le démarrage
+### Heures écoulées depuis le démarrage { #uptime-hours }
 
 ```jinja
 {% set depuis = states('sensor.<appareil>_demarre') | as_datetime(none) %}
 {{ ((now() - depuis).total_seconds() / 3600) | round(1) if depuis else none }} h
 ```
 
-### Mémoire libre en kilo-octets
+### Mémoire libre en kilo-octets { #free-kb }
 
 ```jinja
 {{ (states('sensor.<appareil>_memoire_libre') | int(0) / 1024) | round(1) }} Ko
 ```
 
-### Fragmentation de la mémoire
+### Fragmentation de la mémoire { #fragmentation }
 
 ```jinja
 {% set libre = states('sensor.<appareil>_memoire_libre') | int(0) %}
@@ -206,7 +206,7 @@ Les exemples ci-dessous supposent une installation en français.
 {{ ((libre - bloc) / libre * 100) | round(1) if libre > 0 else none }}
 ```
 
-### Qualité du Wi-Fi en clair
+### Qualité du Wi-Fi en clair { #wifi-quality }
 
 ```jinja
 {% set rssi = states('sensor.<appareil>_puissance_wi_fi') %}
@@ -217,9 +217,9 @@ Les exemples ci-dessous supposent une installation en français.
 {% else %}faible{% endif %}
 ```
 
-## Recettes { #recettes }
+## Recettes { #recipes }
 
-### Alerter quand la mémoire s'effondre
+### Alerter quand la mémoire s'effondre { #alert-memory }
 
 ```yaml
 alias: Mémoire ESPSomfy-RTS basse
@@ -240,7 +240,7 @@ actions:
 Le seuil est à caler sur votre installation : relevez la valeur au repos pendant quelques jours
 avant de le choisir.
 
-### Alerter quand le Wi-Fi se dégrade
+### Alerter quand le Wi-Fi se dégrade { #alert-wifi }
 
 ```yaml
 alias: Signal Wi-Fi ESPSomfy-RTS faible
@@ -258,7 +258,7 @@ actions:
         {{ states('sensor.<appareil>_canal_wi_fi') }}.
 ```
 
-### Alerter sur un redémarrage anormal
+### Alerter sur un redémarrage anormal { #alert-restart }
 
 Le capteur **Démarré** change à chaque redémarrage. La courte pause laisse à
 **Dernier redémarrage** le temps de prendre sa nouvelle valeur.
@@ -287,7 +287,7 @@ actions:
         Cause : {{ states('sensor.<appareil>_dernier_redemarrage') }}.
 ```
 
-### Alerter sur une perte de liaison
+### Alerter sur une perte de liaison { #alert-link }
 
 ```yaml
 alias: ESPSomfy-RTS injoignable
@@ -303,7 +303,7 @@ actions:
       message: La liaison avec l'appareil est coupée depuis 2 minutes.
 ```
 
-### Suivre la fragmentation dans le temps
+### Suivre la fragmentation dans le temps { #fragmentation-history }
 
 Un capteur `template`, dans `configuration.yaml`, pour en tracer la courbe :
 
