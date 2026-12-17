@@ -1,5 +1,5 @@
 ---
-fr_source: 6fddb3b1ad4a
+fr_source: 091b74853d2e
 ---
 
 # Firmware
@@ -49,7 +49,7 @@ Just below, a banner sums up the situation.
 | Red | *Update available* — *Version X is ready to be installed* | A more recent version exists. |
 | Red | *Manual action required* — *Version X requires a mandatory USB flash.* | The jump asked for cannot be done remotely — see [Updating](update.md). |
 
-<img class="on-glb" width="850" height="57" alt="Update available banner" src="../img/firmware-2-clair.webp#only-light" /><img class="on-glb" width="850" height="57" alt="Update available banner" src="../img/firmware-2-sombre.webp#only-dark" />
+<img class="on-glb" width="850" alt="Update available banner" src="../img/firmware-2-clair.webp#only-light" /><img class="on-glb" width="850" alt="Update available banner" src="../img/firmware-2-sombre.webp#only-dark" />
 
 !!! tip "Tip"
 
