@@ -124,7 +124,18 @@ L'appareil sort d'usine sans réseau : il ouvre donc son **propre point d'accès
 2. Ouvrez `http://192.168.4.1`.
 3. Si l'interface paraît incomplète, forcez le rafraîchissement du navigateur : **Ctrl + F5** sous
     Windows et Linux, **Cmd + Maj + R** sur Mac.
-4. Renseignez votre réseau — la procédure complète, Wi-Fi comme Ethernet, est dans [Connexion](../configuration/connection.md).
+4. **Choisissez la langue de l'interface.** Depuis la v2.6.5, une fenêtre la demande à la première
+    ouverture : English, Français, Deutsch ou Español. La langue de votre navigateur est cochée
+    d'avance. `CONTINUER` applique le choix et recharge la page ; la croix garde la langue
+    actuelle.
+
+    <img width="500" alt="Choix de la langue" src="../img/guide-d-installation-langue-clair.webp#only-light" /><img width="500" alt="Choix de la langue" src="../img/guide-d-installation-langue-sombre.webp#only-dark" />
+
+    Dans les deux cas, la question ne revient plus : la langue se change ensuite dans
+    [Options](../configuration/options.md). Un appareil qui avait déjà une langue enregistrée, ou
+    sur lequel une sauvegarde a été restaurée, ne la pose pas.
+
+5. Renseignez votre réseau — la procédure complète, Wi-Fi comme Ethernet, est dans [Connexion](../configuration/connection.md).
 
 !!! important "Important"
 

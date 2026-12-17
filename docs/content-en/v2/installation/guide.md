@@ -1,5 +1,5 @@
 ---
-fr_source: 4dd0341d66b3
+fr_source: c79d819c7deb
 ---
 
 # Installation guide
@@ -121,7 +121,18 @@ access point**.
 2. Open `http://192.168.4.1`.
 3. If the interface looks incomplete, force the browser to refresh: **Ctrl + F5** on Windows and
     Linux, **Cmd + Shift + R** on Mac.
-4. Enter your network — the full procedure, Wi-Fi as well as Ethernet, is in [Connection](../configuration/connection.md).
+4. **Choose the interface language.** Since v2.6.5, a window asks for it the first time the
+    interface opens: English, Français, Deutsch or Español. Your browser's language is ticked in
+    advance. `CONTINUE` applies the choice and reloads the page; the cross keeps the current
+    language.
+
+    <img width="500" alt="Language choice" src="../img/guide-d-installation-langue-clair.webp#only-light" /><img width="500" alt="Language choice" src="../img/guide-d-installation-langue-sombre.webp#only-dark" />
+
+    Either way, the question does not come back: the language is then changed in
+    [Options](../configuration/options.md). A controller that already had a saved language, or on
+    which a backup was restored, does not ask it.
+
+5. Enter your network — the full procedure, Wi-Fi as well as Ethernet, is in [Connection](../configuration/connection.md).
 
 ## 7. If you came from rstrouse's firmware { #from-rstrouse }
 
