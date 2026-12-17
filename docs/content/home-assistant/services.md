@@ -6,24 +6,24 @@ identifiant.
 
 | Famille | Action (nom affiché) | Identifiant | Cible |
 |---|---|---|---|
-| [Mouvement](#mouvement) | `Ouvrir l'équipement` | `open_shade` | équipement ou groupe |
+| [Mouvement](#movement) | `Ouvrir l'équipement` | `open_shade` | équipement ou groupe |
 | | `Fermer l'équipement` | `close_shade` | équipement ou groupe |
 | | `Arrêter l'équipement` | `stop_shade` | équipement ou groupe |
 | | `Définir la position` | `set_shade_position` | équipement ou groupe |
-| [Inclinaison](#inclinaison) | `Ouvrir l'inclinaison` | `tilt_open` | équipement ou groupe |
+| [Inclinaison](#tilt) | `Ouvrir l'inclinaison` | `tilt_open` | équipement ou groupe |
 | | `Fermer l'inclinaison` | `tilt_close` | équipement ou groupe |
 | | `Définir l'inclinaison` | `set_tilt_position` | équipement ou groupe |
-| [Recalage](#recalage-de-position) | `Forcer la position actuelle` | `set_current_position` | équipement seul |
+| [Recalage](#position-correction) | `Forcer la position actuelle` | `set_current_position` | équipement seul |
 | | `Forcer l'inclinaison actuelle` | `set_current_tilt_position` | équipement seul |
-| [Position favorite](#position-favorite-my) | `Définir la position favorite (My)` | `set_my_position` | équipement seul |
-| [Soleil et vent](#soleil-et-vent) | `Définir l'état d'ensoleillement` | `set_sunny` | équipement ou groupe |
+| [Position favorite](#favorite-position) | `Définir la position favorite (My)` | `set_my_position` | équipement seul |
+| [Soleil et vent](#sun-and-wind) | `Définir l'état d'ensoleillement` | `set_sunny` | équipement ou groupe |
 | | `Définir l'état du vent` | `set_windy` | équipement ou groupe |
-| [Commandes brutes](#commandes-brutes-rts) | `Envoyer une commande RTS` | `send_command` | équipement ou groupe |
+| [Commandes brutes](#raw-commands) | `Envoyer une commande RTS` | `send_command` | équipement ou groupe |
 | | `Envoyer une commande Pas-à-Pas` | `send_step_command` | équipement ou groupe |
-| [Plannings](#plannings) | `Créer un planning` | `create_schedule` | équipement ou groupe |
+| [Plannings](#schedules) | `Créer un planning` | `create_schedule` | équipement ou groupe |
 | | `Créer un planning de scène` | `create_scene_schedule` | scène de l'appareil |
 | | `Supprimer le planning` | `delete_schedule` | interrupteur d'un planning |
-| [Appareil](#services-de-lappareil) | `Redémarrer` | `reboot` | bouton de l'appareil |
+| [Appareil](#controller-services) | `Redémarrer` | `reboot` | bouton de l'appareil |
 | | `Sauvegarder` | `backup` | bouton de l'appareil |
 | | `Effacer les sauvegardes` | `delete_backups` | bouton de l'appareil |
 
@@ -40,9 +40,9 @@ pour les stores bannes et les équipements dont la position est inversée.
 
 ---
 
-## Mouvement
+## Mouvement { #movement }
 
-### `open_shade` / `close_shade` / `stop_shade`
+### `open_shade` / `close_shade` / `stop_shade` { #open-close-stop }
 
 Aucun paramètre.
 
@@ -56,7 +56,7 @@ target:
 d'arrêt est la touche My, qui enverrait un équipement immobile à sa position favorite.
 Sur un groupe, il ne part que si au moins un membre est en mouvement.
 
-#### Équipements à commande unique { #equipements-a-commande-unique }
+#### Équipements à commande unique { #single-command }
 
 Les portes de garage et portails à bouton unique (bascule) n'ont qu'une trame, `Toggle` :
 c'est le moteur qui choisit le sens.
@@ -67,7 +67,7 @@ c'est le moteur qui choisit le sens.
 | `close_shade` | la bascule, toujours |
 | `stop_shade` | la bascule si l'équipement bouge, rien à l'arrêt |
 
-### `set_shade_position`
+### `set_shade_position` { #set_shade_position }
 
 Envoie l'équipement à une position précise. ESPSomfy-RTS calcule la durée de course et
 émet les trames nécessaires.
@@ -89,9 +89,9 @@ Demander la position que l'équipement occupe déjà n'émet aucune trame, sans 
 
 ---
 
-## Inclinaison
+## Inclinaison { #tilt }
 
-### `tilt_open` / `tilt_close`
+### `tilt_open` / `tilt_close` { #tilt-open-close }
 
 Aucun paramètre.
 
@@ -101,7 +101,7 @@ target:
   entity_id: cover.veranda
 ```
 
-### `set_tilt_position`
+### `set_tilt_position` { #set_tilt_position }
 
 | Champ | Nom affiché | Type | Plage | Requis |
 |---|---|---|---|---|
@@ -120,13 +120,13 @@ actions aux équipements déclarés avec des lames orientables.
 
 ---
 
-## Recalage de position
+## Recalage de position { #position-correction }
 
 Ces deux actions **ne font pas bouger le moteur**. Elles corrigent la position
 qu'ESPSomfy-RTS croit être la position courante, après une manœuvre au bouton mural non
 captée, une coupure de courant ou une dérive constatée. Elles sont refusées sur un groupe.
 
-### `set_current_position`
+### `set_current_position` { #set_current_position }
 
 | Champ | Nom affiché | Type | Plage | Requis |
 |---|---|---|---|---|
@@ -140,7 +140,7 @@ data:
   position: 100
 ```
 
-### `set_current_tilt_position`
+### `set_current_tilt_position` { #set_current_tilt_position }
 
 | Champ | Nom affiché | Type | Plage | Requis |
 |---|---|---|---|---|
@@ -156,9 +156,9 @@ data:
 
 ---
 
-## Position favorite (My)
+## Position favorite (My) { #favorite-position }
 
-### `set_my_position`
+### `set_my_position` { #set_my_position }
 
 Amène l'équipement à la position demandée puis la mémorise comme position favorite,
 comme un appui long sur My.
@@ -195,14 +195,14 @@ position favorite se relit dans l'attribut `my_pos` (et `my_tilt_pos`), voir
 
 ---
 
-## Soleil et vent { #soleil-et-vent }
+## Soleil et vent { #sun-and-wind }
 
 Ces actions émettent les trames capteur du protocole RTS : elles **simulent un capteur
 Somfy** de soleil ou de vent auprès du moteur. N'importe quelle source de Home Assistant
 (station météo, capteur de luminosité, prévision) peut ainsi piloter la logique
 automatique du moteur. Elles s'appliquent à un équipement ou à un groupe.
 
-### `set_sunny`
+### `set_sunny` { #set_sunny }
 
 | Champ | Nom affiché | Type | Requis |
 |---|---|---|---|
@@ -216,7 +216,7 @@ data:
   sunny: true
 ```
 
-### `set_windy`
+### `set_windy` { #set_windy }
 
 | Champ | Nom affiché | Type | Requis |
 |---|---|---|---|
@@ -230,7 +230,7 @@ data:
   windy: true
 ```
 
-### Priorité et entités associées
+### Priorité et entités associées { #priority }
 
 L'ordre « vent » est prioritaire sur l'ordre « soleil » : tant que le vent est signalé,
 la logique soleil est neutralisée et l'équipement est ramené en position rentrée.
@@ -246,12 +246,12 @@ s'il y a du soleil. Voir [Entités](entities.md).
 
 ---
 
-## Commandes brutes RTS
+## Commandes brutes RTS { #raw-commands }
 
 La porte de sortie quand aucune action dédiée ne couvre le besoin. Sur un groupe, la
 trame part sous l'adresse du groupe.
 
-### `send_command`
+### `send_command` { #send_command }
 
 | Champ | Nom affiché | Type | Plage | Requis |
 |---|---|---|---|---|
@@ -294,7 +294,7 @@ data:
     `Prog` met le moteur en mode appairage. Ne l'utilisez jamais dans une automatisation
     périodique : une association involontaire est pénible à défaire.
 
-#### Le cas particulier de `My`
+#### Le cas particulier de `My` { #my-special-case }
 
 `My` n'est pas « aller à la position favorite » en toutes circonstances : à l'arrêt,
 l'équipement la rejoint ; en mouvement, il s'arrête sur place. C'est le comportement
@@ -309,7 +309,7 @@ conditions:
 Rien ne bouge non plus si aucune position favorite n'est enregistrée
 (`my_pos` vaut alors `None`), ou si l'équipement s'y trouve déjà.
 
-### `send_step_command`
+### `send_step_command` { #send_step_command }
 
 Déplacement par palier, pour un réglage fin.
 
@@ -328,7 +328,7 @@ data:
   step_size: 20
 ```
 
-### Le paramètre `repeat`
+### Le paramètre `repeat` { #repeat }
 
 Chaque répétition est une trame de plus dans l'air. Augmenter `repeat` aide un équipement
 éloigné, mais occupe la radio d'autant et retarde les commandes suivantes. Sans `repeat`,
@@ -336,13 +336,13 @@ ESPSomfy-RTS applique le nombre de répétitions réglé sur l'équipement ou le
 
 ---
 
-## Plannings
+## Plannings { #schedules }
 
 Les plannings s'exécutent **sur l'appareil lui-même**, sans que Home Assistant soit
 nécessaire. Chaque planning apparaît dans Home Assistant comme un interrupteur qui
 l'active ou le désactive. Voir [Plannings](schedules.md).
 
-### `create_schedule`
+### `create_schedule` { #create_schedule }
 
 | Champ | Nom affiché | Valeurs | Défaut | Requis |
 |---|---|---|---|---|
@@ -386,7 +386,7 @@ visée :
 | groupe mêlant membres inversés et normaux | l'appareil leur enverrait la même valeur : créez un planning par équipement |
 | firmware sans gestion des plannings | « Ce firmware ne permet pas de gérer les plannings depuis Home Assistant. » |
 
-### `create_scene_schedule`
+### `create_scene_schedule` { #create_scene_schedule }
 
 Crée sur l'appareil un planning qui lance une scène. La cible est l'entité `scene` de la
 scène. Mêmes champs que `create_schedule`, sans `action`, `position` ni `tilt_position` :
@@ -406,7 +406,7 @@ response_variable: planning
 Elle renvoie `schedule_id` de la même façon que `create_schedule`, et refuse les mêmes heures
 manquantes et noms trop longs.
 
-### `delete_schedule`
+### `delete_schedule` { #delete_schedule }
 
 Supprime le planning sur l'appareil. Aucun paramètre : la cible est **l'interrupteur du
 planning**, pas l'équipement. Son identifiant reprend le nom de l'équipement, celui du planning
@@ -423,7 +423,7 @@ Viser un autre interrupteur de l'intégration (**Capteur solaire**, **Contact se
 
 ---
 
-## Services de l'appareil
+## Services de l'appareil { #controller-services }
 
 Ces actions ciblent les boutons de l'appareil ESPSomfy-RTS (catégorie
 « Configuration »), pas les équipements.
@@ -439,9 +439,9 @@ Ces actions ciblent les boutons de l'appareil ESPSomfy-RTS (catégorie
     Home Assistant forme l'identifiant d'entité à partir du nom traduit : en français,
     on obtient par exemple `button.<appareil>_redemarrer`. Ne recopiez pas un identifiant
     anglais trouvé ailleurs : choisissez le bouton dans le sélecteur de l'éditeur, ou
-    utilisez les [actions d'appareil](#actions-dappareil).
+    utilisez les [actions d'appareil](#device-actions).
 
-### `reboot`
+### `reboot` { #reboot }
 
 Redémarre l'appareil. Aucun paramètre.
 
@@ -454,7 +454,7 @@ target:
 Le redémarrage coupe la liaison : les entités de l'intégration passent indisponibles le
 temps que l'appareil reparte, puis se rétablissent seules.
 
-### `backup`
+### `backup` { #backup }
 
 Télécharge la configuration de l'appareil et l'enregistre dans Home Assistant. Aucun
 paramètre.
@@ -470,7 +470,7 @@ chaque nouvelle sauvegarde. La sauvegarde automatique à jours et heure fixes se
 le panneau **ESPSomfy RTS** de la barre latérale : voir
 [Sauvegardes et mises à jour](backups-and-updates.md).
 
-### `delete_backups`
+### `delete_backups` { #delete_backups }
 
 Efface les fichiers de sauvegarde de l'appareil gardés dans Home Assistant. L'appareil
 lui-même n'est pas touché.
@@ -489,7 +489,7 @@ data:
   keep: 2
 ```
 
-### Actions d'appareil
+### Actions d'appareil { #device-actions }
 
 Dans l'éditeur d'automatisations, **Ajouter une action → Appareil**, puis l'appareil
 ESPSomfy-RTS, propose deux actions : **Reboot** et **Backup**. Elles visent le bon bouton
@@ -498,7 +498,7 @@ L'intégration ne fournit pas de déclencheur d'appareil.
 
 ---
 
-## Actions sur un groupe { #actions-sur-un-groupe }
+## Actions sur un groupe { #group-actions }
 
 | Action | Sur un groupe |
 |---|---|

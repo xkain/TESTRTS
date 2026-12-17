@@ -164,7 +164,7 @@ Le **Type d'inclinaison** ajoute ou retire des capacités :
 Les équipements à **commande unique** (Garage (1 bouton) et les portails 1 bouton) n'ont pas de
 position réglable : une seule trame commande le moteur, qui décide lui-même du sens. Home
 Assistant ne propose que les boutons qui ont un sens dans l'état du moment. Le détail est dans
-[Services](services.md#equipements-a-commande-unique).
+[Services](services.md#single-command).
 
 !!! note "Arrêter un équipement immobile ne fait rien"
 
@@ -187,7 +187,7 @@ Un groupe est une entité `cover` qui rassemble les entités de ses membres :
 Ouvrir ou fermer un groupe part en **une seule commande** vers l'appareil. Quand ses membres ne
 vont pas tous dans le même sens (un store banne avec des équipements ordinaires, par exemple),
 l'intégration commande chaque membre séparément. Le détail est dans
-[Services](services.md#actions-sur-un-groupe).
+[Services](services.md#group-actions).
 
 ## Entité `cover` Toute la maison { #whole-home }
 
@@ -242,7 +242,7 @@ Son icône suit le vocabulaire d'état choisi sur la fiche de l'équipement :
 | **Capteur solaire** | le mode soleil du moteur est actif ; l'allumer envoie la commande RTS Sun Flag, l'éteindre la commande Flag | Configuration |
 
 Pour signaler vous-même du soleil ou du vent, passez par les actions `set_sunny` et `set_windy` :
-voir [Services](services.md#soleil-et-vent).
+voir [Services](services.md#sun-and-wind).
 
 ## Télécommandes liées : Émetteur 1, 2… { #transmitters }
 

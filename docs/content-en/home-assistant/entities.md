@@ -1,5 +1,5 @@
 ---
-fr_source: 3af5350090c3
+fr_source: 1114a37c06ab
 ---
 
 # Exposed entities
@@ -166,7 +166,7 @@ The **Tilt type** adds or removes capabilities:
 **Single-command** devices (Garage (1-button) and 1-button gates) have no settable position: a
 single frame drives the motor, which decides the direction itself. Home Assistant only offers the
 buttons that make sense in the current state. The details are in
-[Services](services.md#equipements-a-commande-unique).
+[Services](services.md#single-command).
 
 !!! note "Stopping a still device does nothing"
 
@@ -188,7 +188,7 @@ A group is a `cover` entity that gathers the entities of its members:
 
 Opening or closing a group goes out as **a single command** to the controller. When its members do
 not all go the same way (an awning with ordinary devices, for example), the integration commands
-each member separately. The details are in [Services](services.md#actions-sur-un-groupe).
+each member separately. The details are in [Services](services.md#group-actions).
 
 ## The Whole home `cover` entity { #whole-home }
 
@@ -242,7 +242,7 @@ Its icon follows the state vocabulary chosen on the device's page:
 | **Sun sensor** | the motor's sun mode is on; turning it on sends the RTS Sun Flag command, turning it off the Flag command | Configuration |
 
 To report sun or wind yourself, use the `set_sunny` and `set_windy` actions: see
-[Services](services.md#soleil-et-vent).
+[Services](services.md#sun-and-wind).
 
 ## Linked remotes: Transmitter 1, 2… { #transmitters }
 

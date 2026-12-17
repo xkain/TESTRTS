@@ -29,7 +29,7 @@ l'arrêt. Pour rejoindre la position favorite, utilisez `send_command` avec `My`
 À l'arrêt, oui. En mouvement, la commande arrête l'équipement sur place : c'est le
 comportement d'une télécommande Somfy. Testez l'état avant d'envoyer la commande dans une
 automatisation, voir
-[le cas particulier de `My`](services.md#le-cas-particulier-de-my).
+[le cas particulier de `My`](services.md#my-special-case).
 
 ## La position favorite : même valeur = effacement
 
@@ -60,7 +60,7 @@ Un groupe dont tous les membres partagent la même convention reçoit une seule 
 une seule requête de position, si le firmware le permet) : c'est rapide et tous les
 membres partent ensemble. Un groupe qui mêle membres inversés et normaux est piloté
 **membre par membre** pour l'ouverture, la fermeture et la position : une requête et une
-trame par équipement, au lieu d'une seule pour tout le groupe. Voir [Actions sur un groupe](services.md#actions-sur-un-groupe).
+trame par équipement, au lieu d'une seule pour tout le groupe. Voir [Actions sur un groupe](services.md#group-actions).
 
 ## Les identifiants des boutons suivent la langue
 
