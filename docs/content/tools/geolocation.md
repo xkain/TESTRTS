@@ -4,7 +4,7 @@ Trouve les **coordonnées GPS de votre domicile** et les transmet à l'appareil,
 
 ![geolocalisation 1](tools/img/geolocalisation-1){ .on-glb }
 
-## Pourquoi il existe
+## Pourquoi il existe { #why }
 
 L'appareil sait déclencher une programmation « au lever du soleil » ou « au coucher du
 soleil » plutôt qu'à une heure fixe — un équipement qui suit la saison sans qu'on y touche. Mais
@@ -22,9 +22,9 @@ Une grande précision est inutile : la page arrondit d'ailleurs la position au c
 (environ 1 km), ce qui ne décale le lever du soleil que d'une seconde ou deux. Le nom de votre commune fait parfaitement l'affaire, inutile de
 chercher votre rue.
 
-## Deux façons d'obtenir la position
+## Deux façons d'obtenir la position { #two-ways }
 
-### Détection automatique
+### Détection automatique { #detect }
 
 **Détecter ma position** demande la position au navigateur, qui vous demandera votre accord.
 C'est le chemin le plus court, et le plus discret : la position **ne part nulle part**, elle
@@ -39,7 +39,7 @@ largement assez dans tous les cas.
 Si vous refusez l'autorisation, ou si le navigateur ne sait pas répondre, la page vous le
 dit et il reste la saisie manuelle.
 
-### Saisir manuellement
+### Saisir manuellement { #manual }
 
 Tapez une **ville ou un code postal**, éventuellement en filtrant par pays, puis choisissez
 une suggestion dans la liste. La position n'est retenue qu'à ce choix.
@@ -50,14 +50,14 @@ automatique ne l'exige pas.
 
 ![geolocalisation 3](tools/img/geolocalisation-3){ .on-glb }
 
-## Transmettre à l'appareil
+## Transmettre à l'appareil { #send }
 
 Une fois la position retenue, la tuile **Transmission à l'appareil** affiche les coordonnées et
 le badge *Position définie*. Deux voies s'offrent alors.
 
 ![geolocalisation 4](tools/img/geolocalisation-4){ .on-glb }
 
-### Transmettre directement
+### Transmettre directement { #send-directly }
 
 Le champ **Adresse de votre ESPSomfy-RTS** attend le nom ou l'IP de l'appareil sur votre
 réseau — `espsomfyrts.local` par défaut, ce qui convient à la plupart des installations.
@@ -77,12 +77,12 @@ l'appareil plutôt que d'ouvrir la page dans le vide.
 Une adresse mal écrite est refusée avant tout départ, plutôt que de vous envoyer sur une
 page inexistante.
 
-### Copier les coordonnées
+### Copier les coordonnées { #copy }
 
 **Copier les coordonnées** les place dans le presse-papiers. Utile si l'appareil n'est pas
 joignable depuis cet ordinateur, ou si vous préférez les coller à la main dans ses réglages.
 
-## En cas de refus
+## En cas de refus { #errors }
 
 | Message | Ce qu'il veut dire |
 |---|---|
