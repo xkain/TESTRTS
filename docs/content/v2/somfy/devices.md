@@ -8,7 +8,7 @@ avec vos télécommandes physiques, car le protocole RTS ne lui permet jamais d'
 
 <img width="100%" src="../img/equipements-1-clair.webp#only-light" /><img width="100%" src="../img/equipements-1-sombre.webp#only-dark" />
 
-## 1. Ce qu'il faut savoir avant de commencer
+## 1. Ce qu'il faut savoir avant de commencer { #before-you-start }
 
 | | |
 | --- | --- |
@@ -23,7 +23,7 @@ avec vos télécommandes physiques, car le protocole RTS ne lui permet jamais d'
     pourcentage, mouvement en cours — est **calculé** à partir des temps de course que vous
     renseignez. D'où l'importance des deux chapitres qui suivent.
 
-## 2. Créer l'équipement
+## 2. Créer l'équipement { #create-device }
 
 `AJOUTER ÉQUIPEMENT` ouvre la fiche. Renseignez-la, puis `CRÉER`.
 
@@ -35,7 +35,7 @@ avec vos télécommandes physiques, car le protocole RTS ne lui permet jamais d'
 
 Une fois l'équipement créé, `CRÉER` devient `ENREGISTRER` pour vos modifications ultérieures.
 
-### Identification et type
+### Identification et type { #identification }
 
 * **Nom** — jusqu'à 20 caractères, n'importe quel caractère imprimable.
 * **Pièce** — range l'équipement dans une pièce, **Accueil** par défaut. C'est ce qui alimente le
@@ -90,7 +90,7 @@ Une fois l'équipement créé, `CRÉER` devient `ENREGISTRER` pour vos modificat
     *Le firmware ne contrôle pas encore cette unicité en v2.6.0 ; il le fera à partir de la v2.6.1.
     D'ici là, c'est à vous d'y veiller.*
 
-### La zone de visualisation
+### La zone de visualisation { #preview-area }
 
 <img height="101" src="../img/equipements-2-clair.webp#only-light" /><img height="101" src="../img/equipements-2-sombre.webp#only-dark" />
 
@@ -98,7 +98,7 @@ Elle permet d'essayer vos réglages sans quitter la fiche. Les boutons sont **gr
 l'équipement n'a pas été créé, et ils n'obéissent qu'aux valeurs **enregistrées** : après une
 modification, cliquez sur `ENREGISTRER` avant d'essayer.
 
-## 3. Les temps de course
+## 3. Les temps de course { #travel-times }
 
 Tout s'exprime en **millisecondes** — 1 s = 1000 ms. La valeur par défaut est 10 000, soit dix
 secondes.
@@ -127,9 +127,9 @@ secondes.
     lente que la descente. Comme la position affichée est entièrement calculée à partir de ces deux
     nombres, une valeur approximative se traduit par un pourcentage qui dérive à chaque mouvement.
 
-## 4. Les options
+## 4. Les options { #options }
 
-### Capteurs
+### Capteurs { #sensors }
 
 * **Capteur solaire** — fait apparaître une icône soleil sur le tableau de bord, pour activer ou
     désactiver la prise en compte du soleil par le moteur.
@@ -146,7 +146,7 @@ secondes.
     moteur. Et le capteur doit aussi être lié à ESPSomfy-RTS pour que l'interface sache ce qu'il a
     déclenché — voir le chapitre 7.
 
-### Sens et affichage
+### Sens et affichage { #direction-display }
 
 * **Commandes (Inverser)** — si l'équipement descend quand vous demandez de monter.
 * **Position (Inverser %)** — par défaut **100 % = fermé**, la convention Somfy. À cocher si vous
@@ -158,7 +158,7 @@ secondes.
     son propre sens qu'il faudrait corriger, sur le moteur. La case est là pour les cas où ce n'est
     pas possible.
 
-### Fiabilité
+### Fiabilité { #reliability }
 
 * **Répéter commandes** — de **aucune répétition** à **20 fois**, une répétition par défaut.
 * **Favoris (Simuler)** — si le moteur ne sait pas mémoriser une position My, l'appareil simule
@@ -174,7 +174,7 @@ secondes.
     Une répétition prolonge la même trame, comme une touche maintenue : sur un store vénitien ou un
     BSO, plus d'une répétition peut changer la course en petit pas d'orientation des lames.
 
-## 5. Appairer le moteur
+## 5. Appairer le moteur { #pair-motor }
 
 L'appairage écrit l'adresse d'ESPSomfy-RTS dans la mémoire du moteur. C'est exactement ce que vous
 feriez pour ajouter une télécommande physique.
@@ -209,7 +209,7 @@ feriez pour ajouter une télécommande physique.
     **La portée n'est presque jamais le problème** : 150 à 200 mètres sans obstacle. Un appairage qui
     échoue vient le plus souvent du mode programmation du moteur, refermé trop vite.
 
-### Le mode expert
+### Le mode expert { #expert-mode }
 
 Un commutateur **Mode Expert** en haut de l'assistant supprime les étapes intermédiaires et
 regroupe tout sur une seule page : il ne reste que `PROG`, `APPAIRAGE RÉUSSI` et `ANNULER`. Utile
@@ -220,7 +220,7 @@ C'est le même réglage que dans l'assistant d'association d'un groupe — voir
 
 <img width="400" src="../img/equipements-9-clair.webp#only-light" /><img width="400" src="../img/equipements-9-sombre.webp#only-dark" />
 
-## 6. Lier vos télécommandes physiques
+## 6. Lier vos télécommandes physiques { #link-remotes }
 
 Sans cela, **la position affichée devient fausse dès que quelqu'un touche une télécommande
 réelle** : l'appareil n'a aucun moyen de savoir que le moteur a bougé. Lier une télécommande, c'est
@@ -247,7 +247,7 @@ Un bloc apparaît alors avec l'adresse et le code tournant de la télécommande.
 
 <img width="877" alt="Copie d&#39;écran_20260520_113114" src="../img/equipements-11-clair.webp#only-light" /><img width="877" alt="Copie d&#39;écran_20260520_113114" src="../img/equipements-11-sombre.webp#only-dark" />
 
-## 7. Lier un capteur
+## 7. Lier un capteur { #link-sensor }
 
 Un capteur de soleil ou de vent — **Soliris**, **Eolis** — se lie comme une télécommande, avec le
 même `LIER TÉLÉCOMMANDE`. Il n'envoie pas d'ordre de bouton, mais ESPSomfy-RTS intercepte ses
@@ -260,7 +260,7 @@ La difficulté est de le faire émettre pendant l'écoute :
 * couvrir le capteur solaire pour simuler un changement de luminosité ;
 * appuyer brièvement sur son bouton `PROG`, s'il en a un.
 
-## 8. Définir le code tournant
+## 8. Définir le code tournant { #rolling-code }
 
 <img width="800" src="../img/equipements-12-clair.webp#only-light" /><img width="800" src="../img/equipements-12-sombre.webp#only-dark" />
 
@@ -278,7 +278,7 @@ qui empêche de rejouer une trame enregistrée.
 
 ---
 
-## Étape suivante
+## Étape suivante { #next-step }
 
 * [GROUPES (Groups)](groups.md) — commander plusieurs équipements d'une seule trame.
 * [Tableau de bord](../dashboard.md) — les cartes, les boutons et les fenêtres de positionnement.

@@ -2,7 +2,7 @@
 title: v2.x documentation
 hide:
   - toc
-fr_source: bad8ea9498c1
+fr_source: b96834c2ecb8
 ---
 
 # v2.x documentation
@@ -145,9 +145,9 @@ Creating your installation, linking motors and remotes.
     ---
 
     Adding your shutters, blinds or garage doors, and handling
-    [pairing](somfy/devices.md#5-appairer-le-moteur),
-    [remotes](somfy/devices.md#6-lier-vos-télécommandes-physiques)
-    and the [rolling code](somfy/devices.md#8-définir-le-code-tournant).
+    [pairing](somfy/devices.md#pair-motor),
+    [remotes](somfy/devices.md#link-remotes)
+    and the [rolling code](somfy/devices.md#rolling-code).
 
 -   :material-group:{ .lg .middle } **[Groups](somfy/groups.md)**
 

@@ -199,7 +199,7 @@ depuis l'interface — voir la note plus haut). Longueur totale : **276 octets**
 | Longueur de trame | 3 | 56 ou 80 bits | 2+ |
 | Temps de montée | 10 | En ms | 1+ |
 | Temps de descente | 10 | En ms | 1+ |
-| Temps d'inclinaison | 10 | En ms — voir [Les temps de course](../somfy/devices.md#3-les-temps-de-course) | 1+ |
+| Temps d'inclinaison | 10 | En ms — voir [Les temps de course](../somfy/devices.md#travel-times) | 1+ |
 | Pas (Step Size) | 5 | 1 à 1000 | 6+ |
 | Télécommande liée 1 à 5 | 10 chacune | Adresse de la télécommande | 1+ |
 | Télécommande liée 6 et 7 | 10 chacune | | 5+ |
@@ -235,7 +235,7 @@ observées dans un fichier sont donc des sommes : `131` = `0x80 | 0x02 | 0x01`.
 | `0x40` | Lighted | Dernier état de la sortie lumière |
 | `0x80` | SimMy | La position My est simulée par le firmware |
 
-Voir [Lier un capteur](../somfy/devices.md#7-lier-un-capteur).
+Voir [Lier un capteur](../somfy/devices.md#link-sensor).
 
 ### Types d'équipement
 
@@ -263,7 +263,7 @@ Un total de 17 types d'équipement :
 
 Ces 17 codes, et leurs valeurs numériques, sont ceux du format d'origine : seuls les
 libellés affichés par l'interface ont changé. Voir
-[Identification et Type](../somfy/devices.md#identification-et-type) pour la description de chacun.
+[Identification et Type](../somfy/devices.md#identification) pour la description de chacun.
 
 ## Enregistrement Groupe
 

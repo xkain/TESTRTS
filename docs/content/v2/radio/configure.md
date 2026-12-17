@@ -331,7 +331,7 @@ seul. La méthode consiste maintenant à **ne faire varier qu'un seul paramètre
     qui en faisait fonctionner six.
 * **Ré-appairer les équipements récalcitrants** à la fréquence que vous avez retenue, depuis la
     [télécommande virtuelle](../somfy/virtual-remote.md) ou l'
-    [appairage](../somfy/devices.md#5-appairer-le-moteur). Le moteur apprend alors à écouter l'appareil
+    [appairage](../somfy/devices.md#pair-motor). Le moteur apprend alors à écouter l'appareil
     directement, et l'écart avec sa télécommande d'origine n'a plus d'importance.
 
 !!! tip "Astuce"

@@ -1,5 +1,5 @@
 ---
-fr_source: 4d786616b522
+fr_source: 7ffcf4fd8382
 ---
 
 # Configuring the radio
@@ -312,7 +312,7 @@ method now consists of **varying only one parameter**.
     that made six work.
 * **Pair the stubborn devices again** at the frequency you kept, from the
     [virtual remote](../somfy/virtual-remote.md) or through
-    [pairing](../somfy/devices.md#5-appairer-le-moteur). The motor then learns to listen to the
+    [pairing](../somfy/devices.md#pair-motor). The motor then learns to listen to the
     controller directly, and the gap with its original remote no longer matters.
 
 !!! tip "Tip"

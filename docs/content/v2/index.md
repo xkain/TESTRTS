@@ -154,9 +154,9 @@ Créer votre installation, lier les moteurs et les télécommandes.
     ---
 
     Ajouter vos volets, stores ou portes de garage, et gérer
-    l'[appairage](somfy/devices.md#5-appairer-le-moteur), les
-    [télécommandes](somfy/devices.md#6-lier-vos-télécommandes-physiques)
-    et le [code tournant](somfy/devices.md#8-définir-le-code-tournant).
+    l'[appairage](somfy/devices.md#pair-motor), les
+    [télécommandes](somfy/devices.md#link-remotes)
+    et le [code tournant](somfy/devices.md#rolling-code).
 
 -   :material-group:{ .lg .middle } **[Groupes (Groups)](somfy/groups.md)**
 
