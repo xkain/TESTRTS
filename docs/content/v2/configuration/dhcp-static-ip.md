@@ -13,7 +13,7 @@ deuxième sous-onglet, à côté de [Connexion](connection.md) et de
 
 ---
 
-# Ce que vous voyez à l'écran
+# Ce que vous voyez à l'écran { #on-screen }
 
 De haut en bas :
 
@@ -34,7 +34,7 @@ De haut en bas :
 
 ---
 
-# Pourquoi fixer l'adresse ?
+# Pourquoi fixer l'adresse ? { #why-fix }
 
 Par défaut, c'est votre box qui attribue une adresse à l'appareil, et **rien ne garantit qu'elle
 reste la même**. Après une coupure de courant ou un redémarrage de la box, l'appareil peut très
@@ -44,7 +44,7 @@ intégration Home Assistant configurée par IP se retrouve déconnectée.
 Deux méthodes permettent de régler ce problème. **Elles ne se valent pas** — la première est
 largement préférable.
 
-## La bonne méthode : la réservation DHCP
+## La bonne méthode : la réservation DHCP { #dhcp-reservation }
 
 La méthode la plus fiable n'est **pas** dans cette interface : elle consiste à créer une
 **réservation DHCP** (appelée aussi *bail statique* ou *IP fixe* selon les box) dans les
@@ -69,7 +69,7 @@ l'appareil reste joignable même si le service mDNS (`.local`) tarde à se propa
     `Secours Wi-Fi`, il vous faut **une réservation par interface** — voir
     [L'adresse IP n'est plus la même](connection.md#ip-changes).
 
-## L'IP statique (utilisateurs avancés)
+## L'IP statique (utilisateurs avancés) { #static-ip }
 
 Si vous préférez gérer l'adressage à la main, désactivez le commutateur `DHCP`, renseignez les
 cinq champs, puis `ENREGISTRER` et `REDÉMARRER`.

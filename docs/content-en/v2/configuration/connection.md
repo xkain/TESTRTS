@@ -1,5 +1,5 @@
 ---
-fr_source: d442526eb9d9
+fr_source: bacc4acd5741
 ---
 
 # Connection
@@ -32,7 +32,7 @@ depends on the active mode.
 
     Write this MAC address down somewhere. It is the one you will give your router to create a
     **DHCP reservation** — see
-    [DHCP / Static IP](dhcp-static-ip.md#la-bonne-méthode--la-réservation-dhcp).
+    [DHCP / Static IP](dhcp-static-ip.md#dhcp-reservation).
 
 ## 2. Choosing Wi-Fi or Ethernet { #wifi-or-ethernet }
 
@@ -220,7 +220,7 @@ different IP addresses**. Three practical consequences:
     address given. The hostname (`http://<hostname>.local`) stays valid in both modes and spares
     you this trouble entirely.
 * **Your reservations and bookmarks:** a browser bookmark, a Home Assistant integration set up by
-    IP or a [DHCP reservation](dhcp-static-ip.md#la-bonne-méthode--la-réservation-dhcp) made for
+    IP or a [DHCP reservation](dhcp-static-ip.md#dhcp-reservation) made for
     Wi-Fi do **not** follow the move to Ethernet. They have to be redone with the new address.
 * **The information block shows only one MAC at a time** — that of the active interface. To note
     both MAC addresses, look at this block once over Wi-Fi and once over Ethernet.
@@ -229,7 +229,7 @@ different IP addresses**. Three practical consequences:
 
     **If you use `Wi-Fi fallback`**, the address will change at each switch between the cable and
     wireless. Then create a
-    [DHCP reservation](dhcp-static-ip.md#la-bonne-méthode--la-réservation-dhcp) **for both MAC
+    [DHCP reservation](dhcp-static-ip.md#dhcp-reservation) **for both MAC
     addresses** in your router, giving them two fixed addresses you know — or better, get used to
     using the hostname.
 

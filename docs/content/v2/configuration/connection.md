@@ -28,7 +28,7 @@ contenu dépend du mode actif.
 
     Notez cette adresse MAC quelque part. C'est elle que vous devrez indiquer à votre box pour
     créer une **réservation DHCP** — voir
-    [DHCP / IP Statique](dhcp-static-ip.md#la-bonne-méthode--la-réservation-dhcp).
+    [DHCP / IP Statique](dhcp-static-ip.md#dhcp-reservation).
 
 ## 2. Choisir Wi-Fi ou Ethernet { #wifi-or-ethernet }
 
@@ -227,7 +227,7 @@ attribue **deux adresses IP différentes**. Trois conséquences pratiques :
     pour lire la nouvelle adresse attribuée. Le nom d'hôte (`http://<nom-d-hote>.local`), lui, reste
     valable dans les deux modes et vous évite complètement ce souci.
 * **Vos réservations et vos favoris :** un favori de navigateur, une intégration Home Assistant
-    configurée par IP ou une [réservation DHCP](dhcp-static-ip.md#la-bonne-méthode--la-réservation-dhcp)
+    configurée par IP ou une [réservation DHCP](dhcp-static-ip.md#dhcp-reservation)
     faite pour le Wi-Fi ne suivent **pas** le passage en Ethernet. Il faut les refaire avec la
     nouvelle adresse.
 * **Le bloc d'informations n'affiche qu'une MAC à la fois** — celle de l'interface active. Pour
@@ -237,7 +237,7 @@ attribue **deux adresses IP différentes**. Trois conséquences pratiques :
 
     **Si vous utilisez `Secours Wi-Fi`**, l'adresse changera à chaque bascule entre le câble et le
     sans-fil. Créez alors une
-    [réservation DHCP](dhcp-static-ip.md#la-bonne-méthode--la-réservation-dhcp) **pour les deux
+    [réservation DHCP](dhcp-static-ip.md#dhcp-reservation) **pour les deux
     adresses MAC** dans votre box, en leur attribuant deux adresses fixes que vous connaissez — ou
     mieux, prenez l'habitude d'utiliser le nom d'hôte.
 

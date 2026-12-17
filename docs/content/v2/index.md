@@ -100,9 +100,9 @@ Raccorder l'appareil à votre réseau, en Wi-Fi ou en Ethernet.
     ---
 
     Donner à l'appareil une adresse qui ne change plus, par
-    [réservation DHCP](configuration/dhcp-static-ip.md#la-bonne-méthode--la-réservation-dhcp)
+    [réservation DHCP](configuration/dhcp-static-ip.md#dhcp-reservation)
     ou en
-    [IP statique](configuration/dhcp-static-ip.md#lip-statique-utilisateurs-avancés).
+    [IP statique](configuration/dhcp-static-ip.md#static-ip).
 
 </div>
 

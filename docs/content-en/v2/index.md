@@ -2,7 +2,7 @@
 title: v2.x documentation
 hide:
   - toc
-fr_source: 9016fcd222b7
+fr_source: 18ecf85bd28c
 ---
 
 # v2.x documentation
@@ -91,9 +91,9 @@ Connecting the controller to your network, over Wi-Fi or Ethernet.
     ---
 
     Giving the controller an address that no longer changes, by
-    [DHCP reservation](configuration/dhcp-static-ip.md#la-bonne-méthode--la-réservation-dhcp)
+    [DHCP reservation](configuration/dhcp-static-ip.md#dhcp-reservation)
     or with a
-    [static IP](configuration/dhcp-static-ip.md#lip-statique-utilisateurs-avancés).
+    [static IP](configuration/dhcp-static-ip.md#static-ip).
 
 </div>
 
