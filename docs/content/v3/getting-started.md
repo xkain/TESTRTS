@@ -93,7 +93,7 @@ câblage.
    toute seule.
 2. **Vérifiez que ces broches correspondent à votre câblage** du module CC1101 : SCK, CSN, MOSI,
    MISO, TX et RX. Le brochage de chaque carte est décrit dans
-   [Configuration des broches](../hardware/components.md#configuration-des-broches-pins). Une
+   [Configuration des broches](../hardware/components.md#pin-configuration). Une
    broche fausse empêche la radio de démarrer.
 3. Dans le bandeau, **Module radio** : `Oui`, puis `Enregistrer`. Le bandeau affiche *La radio
    est activée*. Si elle reste désactivée, voir le [dépannage radio](controller/radio/troubleshooting.md).

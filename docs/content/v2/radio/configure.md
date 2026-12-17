@@ -152,7 +152,7 @@ configuration.
     * **Mode multiplexé :** économisez une broche en reliant uniquement GDO0 et en
         mettant le même numéro de GPIO en RX et en TX. L'appareil commute la fonction tout seul.
         Particulièrement utile sur les cartes Ethernet, où les broches libres sont rares — voir
-        [Composants → Configuration des Broches](../../hardware/components.md#configuration-des-broches-pins).
+        [Composants → Configuration des Broches](../../hardware/components.md#pin-configuration).
     * **Diagnostic express :** si le RSSI s'agite mais qu'aucune trame n'apparaît dans les
         journaux, vos broches RX et TX sont probablement inversées.
 
@@ -376,5 +376,5 @@ Le **RSSI** est l'indicateur de force du signal, affiché en haut du sous-onglet
 
 **Pages liées :** [Journaux Radio](logs.md) ·
 [Balayage de Fréquence](frequency-scan.md) ·
-[Composants → Configuration des Broches](../../hardware/components.md#configuration-des-broches-pins)
+[Composants → Configuration des Broches](../../hardware/components.md#pin-configuration)
 

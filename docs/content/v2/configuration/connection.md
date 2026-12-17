@@ -170,11 +170,11 @@ et **masque les réglages détaillés** — vous n'avez rien d'autre à faire.
 
 Le tableau ci-dessus ne liste que les broches mobilisées par la puce Ethernet. Pour savoir
 **quelles broches il vous reste** pour câbler le transmetteur CC1101 sur chacune de ces cartes,
-reportez-vous à [Composants → Configuration des Broches](../../hardware/components.md#configuration-des-broches-pins),
+reportez-vous à [Composants → Configuration des Broches](../../hardware/components.md#pin-configuration),
 qui donne le schéma complet carte par carte :
-[WT32-ETH01](../../hardware/components.md#wt32-eth01) · [Olimex ESP32-PoE/EVB](../../hardware/components.md#olimex-esp32-poeevb) ·
+[WT32-ETH01](../../hardware/components.md#wt32-eth01) · [Olimex ESP32-PoE/EVB](../../hardware/components.md#olimex-esp32-poe-evb) ·
 [LilyGO T-Internet POE](../../hardware/components.md#lilygo-t-internet-poe) · [wESP POE](../../hardware/components.md#wesp-poe) ·
-[EST-PoE-32](../../hardware/components.md#esp-poe-32).
+[EST-PoE-32](../../hardware/components.md#est-poe-32).
 
 !!! note "Note"
 

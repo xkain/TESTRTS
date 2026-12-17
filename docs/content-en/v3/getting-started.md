@@ -1,5 +1,5 @@
 ---
-fr_source: 3f5c3cea9c2d
+fr_source: bce9f20cd8bc
 ---
 
 # Getting started
@@ -86,7 +86,7 @@ On a home-made build, the radio is **disabled** on first start, until the wiring
 1. **Hardware** tab: choose the **Board model**. A known board fills in the pins by itself.
 2. **Check that these pins match your wiring** of the CC1101 module: SCK, CSN, MOSI, MISO, TX
    and RX. Each board's pinout is described in
-   [Pin configuration](../hardware/components.md#configuration-des-broches-pins). A wrong pin
+   [Pin configuration](../hardware/components.md#pin-configuration). A wrong pin
    keeps the radio from starting.
 3. In the banner, **Radio module**: `Yes`, then `Save`. The banner shows *Radio is enabled*. If
    it stays disabled, see [radio troubleshooting](controller/radio/troubleshooting.md).
