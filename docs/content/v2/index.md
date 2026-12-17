@@ -116,10 +116,10 @@ Accorder la radio, et lire ce qu'elle reçoit.
 
     ---
 
-    [Assignation des GPIO](radio/configure.md#assignation-gpio) et
-    [réglage des fréquences](radio/configure.md#accorder-la-radio), avec un
+    [Assignation des GPIO](radio/configure.md#gpio-assignment) et
+    [réglage des fréquences](radio/configure.md#tuning), avec un
     cas concret si
-    [certains équipements ne répondent pas](radio/configure.md#exemple--6-équipements-sur-8-répondent).
+    [certains équipements ne répondent pas](radio/configure.md#example-6-of-8).
 
 -   :material-text-box-search-outline:{ .lg .middle } **[Journaux radio](radio/logs.md)**
 

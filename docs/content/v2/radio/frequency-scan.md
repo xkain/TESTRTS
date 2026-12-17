@@ -3,7 +3,7 @@
 Le **balayage de fréquence** mesure la fréquence réelle d'une télécommande. C'est l'outil à
 utiliser quand une télécommande n'apparaît pas dans les [Journaux Radio](logs.md) et que
 vous soupçonnez un écart de calage — voir
-[la règle qui décide si une télécommande est entendue](configure.md#la-règle-qui-décide-si-une-télécommande-est-entendue).
+[la règle qui décide si une télécommande est entendue](configure.md#reception-rule).
 
 On l'ouvre depuis le sous-onglet **Radio**, avec le bouton **`SCANNER`**. Une fenêtre
 **Balayage Radio** s'affiche : *« Analysez les fréquences environnantes pour identifier et
@@ -72,7 +72,7 @@ l'usage qu'on en fait : décider dans quelle fenêtre d'écoute se placer.
 
 La fenêtre de balayage affiche, sous le graphique, un rappel de l'échelle du RSSI et de ce que
 chaque palier signifie. C'est la même échelle que partout ailleurs dans l'interface, détaillée
-dans [Interpréter la qualité du signal](configure.md#interpréter-la-qualité-du-signal-rssi).
+dans [Interpréter la qualité du signal](configure.md#rssi-quality).
 
 Ici, le RSSI ne sert pas à juger la qualité d'une liaison mais à **repérer le pic** : ce qui
 compte est moins sa valeur absolue que son écart avec les pas voisins. Un pic qui ne dépasse le
@@ -86,8 +86,8 @@ Mesurer une fréquence ne règle rien par soi-même. Ce qui compte, c'est la fen
 vous allez vous placer, et elle doit convenir à **toutes** vos télécommandes à la fois.
 
 Prenez donc la mesure de chacune avant de décider, puis reportez-vous à
-[Accorder la radio](configure.md#accorder-la-radio), et en particulier à l'exemple
-[« 6 équipements sur 8 répondent »](configure.md#exemple--6-équipements-sur-8-répondent)
+[Accorder la radio](configure.md#tuning), et en particulier à l'exemple
+[« 6 équipements sur 8 répondent »](configure.md#example-6-of-8)
 qui déroule le calcul complet.
 
 !!! warning "Avertissement"

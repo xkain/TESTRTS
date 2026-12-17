@@ -24,7 +24,7 @@ page couvre le sous-onglet **Radio**, où l'on déclare le câblage puis où l'o
 
 ---
 
-# Protocoles et valeurs par défaut
+# Protocoles et valeurs par défaut { #protocols-defaults }
 
 Ces réglages définissent les paramètres appliqués **par défaut** lors de l'ajout de tout nouvel
 équipement, sans affecter ceux déjà enregistrés.
@@ -51,17 +51,17 @@ Ces réglages définissent les paramètres appliqués **par défaut** lors de l'
 
 ---
 
-# Assignation GPIO
+# Assignation GPIO { #gpio-assignment }
 
 La liste déroulante **Assignation GPIO** déclare comment votre CC1101 est câblé à l'ESP32. Deux
 cas : un **profil** prêt à l'emploi, ou la **configuration manuelle**.
 
-## Les profils prêts à l'emploi
+## Les profils prêts à l'emploi { #profiles }
 
 Choisir un profil remplit les six broches et **masque les champs détaillés** : il n'y a rien
 d'autre à faire. La liste ne propose que les profils compatibles avec la puce détectée.
 
-### Par défaut (auto-détection)
+### Par défaut (auto-détection) { #default-profile }
 
 **C'est l'option recommandée**, et celle qui est active au départ. L'appareil identifie votre
 chipset et applique les broches standards correspondantes — vous n'avez aucun numéro à saisir.
@@ -84,7 +84,7 @@ chipset et applique les broches standards correspondantes — vous n'avez aucun 
 
 > Vérifiez malgré tout que votre modèle correspond bien à ces GPIO avant de câbler.
 
-### Les profils de carte
+### Les profils de carte { #board-profiles }
 
 Si votre carte figure dans cette liste, la choisir vous évite toute saisie.
 
@@ -100,7 +100,7 @@ Si votre carte figure dans cette liste, la choisir vous évite toute saisie.
 | XIAO-ESP32-C3 | 8 | 6 | 10 | 9 | 3 | 4 |
 | ESP32c3 SuperMini | 4 | 7 | 6 | 5 | 21 | 20 |
 
-## Définir manuellement (utilisateur avancé)
+## Définir manuellement (utilisateur avancé) { #manual-gpio }
 
 Cette option sert si votre carte n'est pas dans la liste, ou si vous avez câblé sur des broches
 non standards. Elle remplace les listes déroulantes par des **champs libres** : vous pouvez y
@@ -110,7 +110,7 @@ successifs**.
 
 <img width="800" alt="Sélecteur GPIO" src="../img/configurer-la-radio-2-clair.webp#only-light" /><img width="800" alt="Sélecteur GPIO" src="../img/configurer-la-radio-2-sombre.webp#only-dark" />
 
-### 1. L'interrupteur de sécurité
+### 1. L'interrupteur de sécurité { #safety-switch }
 
 En passant en mode manuel, un interrupteur apparaît sous les six champs :
 
@@ -124,7 +124,7 @@ que personne ne saisit des broches au hasard sans avoir lu l'avertissement.
 Cet interrupteur ne concerne **que** le mode manuel : avec un profil, il n'apparaît pas et
 l'enregistrement se fait directement.
 
-### 2. La demande de confirmation
+### 2. La demande de confirmation { #confirmation }
 
 Une fois l'interrupteur activé, `ENREGISTRER` ouvre une dernière question :
 
@@ -158,7 +158,7 @@ configuration.
 
 ---
 
-# Accorder la radio
+# Accorder la radio { #tuning }
 
 C'est l'étape qui décide si vos télécommandes sont entendues et si vos moteurs obéissent. Elle
 mérite d'être comprise avant d'être tentée au hasard.
@@ -170,7 +170,7 @@ mérite d'être comprise avant d'être tentée au hasard.
 Les curseurs servent aux ajustements globaux, les boutons **<** **>** à la précision fine, et les
 sélecteurs `1` `10` `100` définissent le pas d'incrémentation.
 
-## Qui fait quoi
+## Qui fait quoi { #who-does-what }
 
 | Réglage | Plage | Défaut | Ce qu'il gouverne réellement |
 | :--- | :--- | :--- | :--- |
@@ -199,7 +199,7 @@ sélecteurs `1` `10` `100` définissent le pas d'incrémentation.
     le réglage reste présent dans l'interface : tant que la question n'est pas tranchée, le retirer
     serait prématuré.
 
-## La règle qui décide si une télécommande est entendue
+## La règle qui décide si une télécommande est entendue { #reception-rule }
 
 Une télécommande n'est décodée que si sa fréquence tombe dans la fenêtre d'écoute :
 
@@ -228,14 +228,14 @@ C'est tout. Deux conséquences pratiques :
     répare la réception d'une télécommande, mais ne fera jamais obéir un moteur dont le récepteur
     est calé ailleurs. Pour l'émission, seule compte la fréquence centrale.
 
-## Procédure de réglage
+## Procédure de réglage { #tuning-procedure }
 
 1. **Partez des valeurs d'usine.** Fréquence de base `433,420 MHz`, Largeur de bande `99,97 kHz`.
     Enregistrez. Si tout fonctionne, arrêtez-vous là : il n'y a rien à optimiser.
 2. **Testez à 1 mètre.** Ouvrez les [Journaux Radio](logs.md), prenez une télécommande et
     appuyez. Une ligne doit apparaître.
 3. **Relevez le RSSI.** Plus il est proche de 0, mieux c'est — voir
-    [Interpréter le RSSI](#interpréter-la-qualité-du-signal-rssi). Un bon module type E07-M1101D
+    [Interpréter le RSSI](#rssi-quality). Un bon module type E07-M1101D
     peut descendre à −32 dBm à cette distance, un module standard tournera plutôt vers −60 dBm.
 4. **Faites le tour de toutes vos télécommandes**, une par une, avant de conclure. C'est là que
     les écarts se révèlent.
@@ -250,7 +250,7 @@ C'est tout. Deux conséquences pratiques :
     produisent masque le signal de vos équipements et aucun réglage ne compensera un mauvais
     emplacement.
 
-## Exemple : 6 équipements sur 8 répondent
+## Exemple : 6 équipements sur 8 répondent { #example-6-of-8 }
 
 Voici le cas typique, et la façon de le dénouer.
 
@@ -351,7 +351,7 @@ seul. La méthode consiste maintenant à **ne faire varier qu'un seul paramètre
 
 ---
 
-# Diagnostic RSSI
+# Diagnostic RSSI { #rssi }
 
 Le **RSSI** est l'indicateur de force du signal, affiché en haut du sous-onglet Radio :
 
@@ -359,7 +359,7 @@ Le **RSSI** est l'indicateur de force du signal, affiché en haut du sous-onglet
 * **Le compteur** : le petit nombre à côté indique le nombre de trames reçues. Pratique pour
     tester la réactivité d'une télécommande sans quitter la page.
 
-## Interpréter la qualité du signal (RSSI)
+## Interpréter la qualité du signal (RSSI) { #rssi-quality }
 
 * **🟢 −30 à −60 dBm — Excellent** : signal très fort, communication parfaite.
 * **🟡 −70 à −85 dBm — Faible** : signal limite, risques de pertes de commandes.

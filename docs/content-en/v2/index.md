@@ -2,7 +2,7 @@
 title: v2.x documentation
 hide:
   - toc
-fr_source: 18ecf85bd28c
+fr_source: 75d9bcaa8564
 ---
 
 # v2.x documentation
@@ -107,10 +107,10 @@ Tuning the radio, and reading what it receives.
 
     ---
 
-    [GPIO assignment](radio/configure.md#assignation-gpio) and
-    [frequency tuning](radio/configure.md#accorder-la-radio), with a
+    [GPIO assignment](radio/configure.md#gpio-assignment) and
+    [frequency tuning](radio/configure.md#tuning), with a
     concrete case when
-    [some devices do not respond](radio/configure.md#exemple--6-équipements-sur-8-répondent).
+    [some devices do not respond](radio/configure.md#example-6-of-8).
 
 -   :material-text-box-search-outline:{ .lg .middle } **[Radio logs](radio/logs.md)**
 

@@ -79,7 +79,7 @@ C'est l'usage le plus utile de cette page : savoir quoi choisir au moment d'ajou
 
     Vous hésitez sur le type de vos moteurs ? Ne devinez pas : ouvrez cette page, manipulez la
     télécommande d'origine, et lisez le suffixe. `-S`, `-W` ou `-V` vous donne la configuration
-    exacte à appliquer dans [Configurer la Radio](configure.md#protocoles-et-valeurs-par-défaut)
+    exacte à appliquer dans [Configurer la Radio](configure.md#protocols-defaults)
     ou sur l'équipement lui-même.
 
 ---
@@ -87,7 +87,7 @@ C'est l'usage le plus utile de cette page : savoir quoi choisir au moment d'ajou
 # Interpréter le RSSI
 
 L'échelle des valeurs est donnée une fois pour toutes dans
-[Interpréter la qualité du signal](configure.md#interpréter-la-qualité-du-signal-rssi).
+[Interpréter la qualité du signal](configure.md#rssi-quality).
 
 Ce qui est propre à cette page, c'est la lecture que l'on en fait **trame par trame** : un RSSI
 faible sur une trame qui apparaît quand même n'est pas forcément un problème, puisque la trame a
@@ -106,7 +106,7 @@ L'ESP32 ne parvient pas à dialoguer avec le module CC1101. Le problème est en 
 * **Câblage** : vérifiez les soudures et l'ordre des broches. Attention, l'ordre s'inverse
     (droite/gauche) quand on retourne le module CC1101 pour le brancher.
 * **Configuration** : vérifiez que les GPIO saisis dans
-    [Assignation GPIO](configure.md#assignation-gpio) correspondent au câblage réel,
+    [Assignation GPIO](configure.md#gpio-assignment) correspondent au câblage réel,
     SCLK/CSN/MOSI/MISO en premier.
 * **Conflit GPIO** : sur une carte Ethernet, assurez-vous qu'aucune broche SPI n'est partagée avec
     le contrôleur réseau.
@@ -118,19 +118,19 @@ La radio capte de l'énergie sans réussir à décoder quoi que ce soit. Trois c
 1. **Broches RX et TX inversées.** C'est la plus fréquente, et la plus rapide à écarter.
 2. **Fenêtre d'écoute mal placée.** Poussez la **Largeur de bande RX** au maximum
     (`812,50 kHz`) et enregistrez : si des trames apparaissent, c'est un écart de fréquence, et
-    c'est la [procédure d'accord](configure.md#accorder-la-radio) qu'il vous faut.
+    c'est la [procédure d'accord](configure.md#tuning) qu'il vous faut.
 3. **Bruit ambiant.** Micro-ondes, routeur Wi-Fi, alimentation à découpage à proximité immédiate.
 
 !!! note "Note"
 
     Ne cherchez pas du côté de la **déviation**, contrairement à ce qu'on lit souvent : elle n'a
     **aucun effet sur la réception**, c'est mesuré. L'explication est dans
-    [Qui fait quoi](configure.md#qui-fait-quoi).
+    [Qui fait quoi](configure.md#who-does-what).
 
 ## Certaines télécommandes apparaissent, d'autres pas
 
 C'est un écart de calage entre vos télécommandes, pas une panne. Le cas est traité pas à pas dans
-[« 6 équipements sur 8 répondent »](configure.md#exemple--6-équipements-sur-8-répondent).
+[« 6 équipements sur 8 répondent »](configure.md#example-6-of-8).
 
 ## Réception OK mais émission impossible
 
