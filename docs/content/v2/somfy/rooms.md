@@ -4,7 +4,7 @@ L'onglet **Pièces** est l'outil d'organisation principal de l'ESPSomfy-RTS. Il 
 
 <img width="100%" src="../img/pieces-rooms-1-clair.webp#only-light" /><img width="100%" src="../img/pieces-rooms-1-sombre.webp#only-dark" />
 
-### Pourquoi organiser votre installation ?
+### Pourquoi organiser votre installation ? { #why-organize }
 
 Si vous possédez de nombreux volets, l'affichage sur une seule page peut vite devenir confus. Créer des pièces offre plusieurs avantages :
 
@@ -13,14 +13,14 @@ Si vous possédez de nombreux volets, l'affichage sur une seule page peut vite d
     * *Exemple* : En assignant un moteur à la pièce `Cuisine`, vous pouvez simplement le nommer `Gauche` au lieu de `Volet Cuisine Gauche`.
 * **Filtrage intelligent** : Les groupes (commandes centralisées) peuvent également être assignés à des pièces spécifiques pour simplifier la gestion.
 
-### Caractéristiques techniques
+### Caractéristiques techniques { #characteristics }
 
 * **Capacité** : Vous pouvez créer jusqu'à **14 pièces**.
 * **Gestion de l'accueil** : Tous les volets non assignés à une pièce spécifique sont regroupés par défaut dans la pièce principale nommée **Accueil**.
 * **Flexibilité** : Chaque nom de pièce dispose de son propre quota de **20 caractères**.
 
 
-### Comment configurer vos pièces ?
+### Comment configurer vos pièces ? { #setup }
 
 1. Rendez-vous dans l'onglet **Somfy** > **Pièces**.
 
