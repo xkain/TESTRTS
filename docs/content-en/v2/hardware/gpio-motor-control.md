@@ -1,5 +1,5 @@
 ---
-fr_source: 33de37dea26c
+fr_source: 157aeb1ed69e
 ---
 
 # Motor control with GPIO
@@ -27,7 +27,7 @@ Select the IO-Relay protocol for the device (shade). Two drop-down menus appear 
 * **Timing**: do not forget to set your travel times so that the motor knows when to stop, especially if you have no limit switches.
 * **Dry contact**: if the type is "Dry Contact", ESPSomfy RTS simply toggles the relay (On/Off). Useful for adding simple switches (a single pin used).
 
-<img class="on-glb" width="100%" src="../img/controle-des-moteurs-avec-gpio-1.png" />
+<img class="on-glb" width="100%" src="../img/controle-des-moteurs-avec-gpio-1-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/controle-des-moteurs-avec-gpio-1-sombre.webp#only-dark" />
 
 !!! note "Note"
 

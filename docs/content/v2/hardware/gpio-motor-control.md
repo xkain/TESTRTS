@@ -23,7 +23,7 @@ Sélectionnez le protocole IO-Relay pour le volet (Shade). Deux menus déroulant
 * **Timing** : N'oubliez pas de régler vos temps de course afin que le moteur sache quand s'arrêter, surtout si vous n'avez pas de commutateurs de fin de course.
 * **Contact Sec (Dry Contact)** : Si le type est "Dry Contact", ESPSomfy RTS basculera simplement le relais (On/Off). Utile pour ajouter des interrupteurs simples (une seule broche utilisée).
 
-<img class="on-glb" width="100%" src="../img/controle-des-moteurs-avec-gpio-1.png" />
+<img class="on-glb" width="100%" src="../img/controle-des-moteurs-avec-gpio-1-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/controle-des-moteurs-avec-gpio-1-sombre.webp#only-dark" />
 
 !!! note "Note"
 
