@@ -4,7 +4,7 @@ La **Télécommande Virtuelle** vous permet d'utiliser l'interface comme une vé
 
 <img width="100%" src="../img/telecommande-virtuelle-virtual-remote-clair.webp#only-light" /><img width="100%" src="../img/telecommande-virtuelle-virtual-remote-sombre.webp#only-dark" />
 
-### Pourquoi utiliser la Télécommande Virtuelle ?
+### Pourquoi utiliser la Télécommande Virtuelle ? { #why-virtual-remote }
 Cet outil est indispensable si vous n'avez aucune télécommande physique sous la main. Il permet de :
 
 * **Appairer un moteur neuf** ou réinitialisé (Factory Reset).
@@ -13,7 +13,7 @@ Cet outil est indispensable si vous n'avez aucune télécommande physique sous l
 * **Simuler des capteurs** comme les dispositifs Sunis ou Eolis.
 
 
-### Utilisation de l'interface
+### Utilisation de l'interface { #using-interface }
 
 1.  **Sélection** : Utilisez le menu déroulant en haut de l'onglet pour choisir le volet que vous souhaitez piloter.
 2.  **Pressions longues** : Pour effectuer un appui long (ex: bouton PROG), effectuez un clic long (ou un appui long sur écran tactile) sur le bouton concerné.
@@ -25,7 +25,7 @@ Cet outil est indispensable si vous n'avez aucune télécommande physique sous l
     Assurez-vous d'avoir sélectionné le bon volet avant toute manipulation !
 
 
-### Scénario : Configuration sans télécommande physique
+### Scénario : Configuration sans télécommande physique { #without-physical-remote }
 Si vous partez de zéro avec un moteur vierge :
 
 1. Réinitialisez votre moteur (procédure constructeur).
