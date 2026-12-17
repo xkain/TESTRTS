@@ -2,7 +2,7 @@
 title: v2.x documentation
 hide:
   - toc
-fr_source: acdf17544251
+fr_source: 77babb159e5d
 ---
 
 # v2.x documentation
@@ -224,10 +224,10 @@ Connecting your devices to your servers and applications.
 
     ---
 
-    [Published topics](integrations/mqtt.md#sujets-publiés-published-topics),
-    [subscribed topics](integrations/mqtt.md#sujets-souscrits-subscribed-topics)
+    [Published topics](integrations/mqtt.md#published-topics),
+    [subscribed topics](integrations/mqtt.md#subscribed-topics)
     and
-    [auto-discovery](integrations/mqtt.md#auto-découverte-mqtt-auto-discovery).
+    [auto-discovery](integrations/mqtt.md#auto-discovery).
 
 -   :material-home-assistant:{ .lg .middle } **[Home Assistant](../home-assistant/index.md)**
 

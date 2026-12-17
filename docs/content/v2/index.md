@@ -234,10 +234,10 @@ Connecter vos équipements à vos serveurs et applications.
 
     ---
 
-    [Sujets publiés](integrations/mqtt.md#sujets-publiés-published-topics),
-    [sujets souscrits](integrations/mqtt.md#sujets-souscrits-subscribed-topics)
+    [Sujets publiés](integrations/mqtt.md#published-topics),
+    [sujets souscrits](integrations/mqtt.md#subscribed-topics)
     et
-    [auto-découverte](integrations/mqtt.md#auto-découverte-mqtt-auto-discovery).
+    [auto-découverte](integrations/mqtt.md#auto-discovery).
 
 -   :material-home-assistant:{ .lg .middle } **[Home Assistant](../home-assistant/index.md)**
 

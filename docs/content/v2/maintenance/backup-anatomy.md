@@ -142,7 +142,7 @@ Un seul enregistrement, toujours en première ligne du fichier, entièrement à 
 | Longueur de l'enregistrement Réglages | 5 | 0 si absent | 14+ |
 | Longueur de l'enregistrement Réseau | 5 | 0 si absent | 14+ |
 | Longueur de l'enregistrement Radio | 5 | 0 si absent — 78 en version 25 | 14+ |
-| Identifiant serveur | 9 | 6 caractères hexadécimaux dérivés de l'adresse MAC de la puce, complétés d'espaces. Sert aussi au topic MQTT de découverte Home Assistant (`espsomfy-<id>`) — voir [MQTT](../integrations/mqtt.md#auto-découverte-mqtt-auto-discovery) | 14+ |
+| Identifiant serveur | 9 | 6 caractères hexadécimaux dérivés de l'adresse MAC de la puce, complétés d'espaces. Sert aussi au topic MQTT de découverte Home Assistant (`espsomfy-<id>`) — voir [MQTT](../integrations/mqtt.md#auto-discovery) | 14+ |
 
 !!! note "Note"
 
