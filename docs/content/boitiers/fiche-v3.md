@@ -104,6 +104,16 @@ Avant toute réinitialisation d'usine complète, pensez à faire une
 [sauvegarde](../tools/web-installer.md#back-up-first) pour pouvoir restaurer votre
 configuration ensuite.
 
+## 🔎 Lire le moniteur série { #serial-monitor }
+
+Le moniteur série affiche ce que fait votre boîtier en direct : utile pour un diagnostic, ou si on vous le demande en cas de problème. La page [Journaux du port série](../tools/serial-logs.md) explique pas à pas comment le lire depuis votre navigateur, sans rien installer, avec [web.esphome.io](https://web.esphome.io).
+
+!!! important "Édition Ethernet & Wi-Fi"
+
+    **Le journal reste vide tant que vous n'avez pas cliqué sur `Réinitialiser l'appareil`** dans la fenêtre des journaux. Ce n'est pas une panne : le module USB intégré est relié à la ligne de redémarrage du boîtier. Ce bouton le relance, puis le journal défile, démarrage compris.
+
+    Le boîtier redémarre donc : il quitte le réseau quelques secondes, puis revient. Les autres terminaux série (moniteur de l'IDE Arduino, `screen`, `minicom`…) le font aussi redémarrer dès l'ouverture du port.
+
 ---
 
 ## Un grand merci pour votre soutien !
