@@ -6,7 +6,7 @@ directement sur Internet.**
 
 ---
 
-## Ce qu'il ne faut pas faire { #a-eviter }
+## Ce qu'il ne faut pas faire { #avoid }
 
 Une **redirection de port** sur la box vers l'appareil le rendrait joignable par n'importe qui.
 Or il n'est pas conçu pour ça&nbsp;:
@@ -32,7 +32,7 @@ chez vous.
 
 Rien à régler sur l'appareil.
 
-## Votre box a un serveur VPN { #vpn-de-la-box }
+## Votre box a un serveur VPN { #router-vpn }
 
 Un VPN relie votre téléphone à votre réseau local par un tunnel chiffré&nbsp;: une fois
 connecté, vous ouvrez l'interface de l'appareil avec la même adresse qu'à la maison. Rien
@@ -69,7 +69,7 @@ vérifiez dans l'interface de votre box, les fonctions évoluent avec ses mises 
     - **L'accès au réseau local** doit être autorisé pour cet accès VPN, et non limité à
       Internet seul.
 
-## Aucun des deux { #sinon }
+## Aucun des deux { #neither }
 
 Sans Home Assistant ni box équipée d'un serveur VPN, il n'existe pas de solution sûre sans
 matériel supplémentaire. Un routeur placé derrière la box peut porter le VPN à sa place (FRITZ!Box,
