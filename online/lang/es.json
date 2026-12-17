@@ -126,6 +126,7 @@
     "home_c_jcrespoc": "Dos correcciones integradas: los criterios de búsqueda del punto de acceso y la desambiguación del descubrimiento MQTT; una tercera sobre el tiempo del sistema incluida en la v2.6.2.",
     "home_c_sledwina": "Las mediciones en una persiana veneciana de 80 bits que permitieron corregir el paso a paso sin repetición.",
     "home_c_olliemaller": "La limpieza MQTT al reconectar limitada a los equipos eliminados, el diagnóstico de los reinicios causados por las búsquedas SSDP y una corrección de la integración de Home Assistant.",
+    "home_c_schnidrig": "La corrección de la inclinación tras un movimiento: el temporizador arranca ahora tras enviar la orden, y las lamas vuelven a abrirse por completo.",
     "home_tag_code": "Código",
     "home_tag_trad": "Traducción",
     "home_tag_tests": "Pruebas",

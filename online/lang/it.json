@@ -126,6 +126,7 @@
     "home_c_jcrespoc": "Due correzioni integrate: i criteri di ricerca dell'access point e la disambiguazione del rilevamento MQTT; una terza sull'ora di sistema ripresa nella v2.6.2.",
     "home_c_sledwina": "Le misure su una veneziana a 80 bit che hanno permesso di correggere il passo passo senza ripetizioni.",
     "home_c_olliemaller": "La pulizia MQTT alla riconnessione limitata ai dispositivi rimossi, la diagnosi dei riavvii causati dalle ricerche SSDP e una correzione dell'integrazione Home Assistant.",
+    "home_c_schnidrig": "La correzione dell'inclinazione dopo un movimento: il timer ora parte dopo l'invio del comando, e le lamelle si riaprono completamente.",
     "home_tag_code": "Codice",
     "home_tag_trad": "Traduzione",
     "home_tag_tests": "Test",

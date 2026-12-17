@@ -126,6 +126,7 @@
     "home_c_jcrespoc": "Zwei übernommene Korrekturen: die Suchkriterien des Access Points und die Eindeutigkeit der MQTT-Erkennung; eine dritte zur Systemzeit in v2.6.2 übernommen.",
     "home_c_sledwina": "Die Messungen an einer 80-Bit-Jalousie, mit denen der Schrittbetrieb ohne Wiederholung korrigiert werden konnte.",
     "home_c_olliemaller": "Die MQTT-Bereinigung beim Wiederverbinden, beschränkt auf entfernte Geräte, die Diagnose der durch SSDP-Suchen ausgelösten Neustarts und ein Fix für die Home-Assistant-Integration.",
+    "home_c_schnidrig": "Die Korrektur der Lamellenneigung nach einer Fahrt: Der Timer startet jetzt erst nach dem Senden des Befehls, die Lamellen öffnen wieder vollständig.",
     "home_tag_code": "Code",
     "home_tag_trad": "Übersetzung",
     "home_tag_tests": "Tests",
