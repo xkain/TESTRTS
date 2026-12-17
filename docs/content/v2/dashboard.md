@@ -73,8 +73,7 @@ large le met dans la barre latérale.
 
 Tant qu'aucune pièce, aucun équipement et aucun groupe n'existe, le tableau de bord laisse la place
 à une page d'accueil : un mot de bienvenue, puis quatre cartes qui mènent chacune à l'étape
-correspondante — **Réseau**, **Radio**, **Système** et **Ajouter un équipement**. Une cinquième
-entrée propose l'assistant de préconfiguration aux boîtiers achetés en ligne.
+correspondante — **Réseau**, **Radio**, **Système** et **Ajouter un équipement**.
 
 <img class="on-glb" width="100%" src="img/tableau-de-bord-4-clair.webp#only-light" /><img class="on-glb" width="100%" src="img/tableau-de-bord-4-sombre.webp#only-dark" />
 

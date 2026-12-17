@@ -1,5 +1,5 @@
 ---
-fr_source: 091b74853d2e
+fr_source: 7b624b287dd5
 ---
 
 # Firmware
@@ -144,7 +144,7 @@ cache from your browser itself.
 
 * **Project Author** — **xkain**, development of this interface and of this version.
 * **Historical Author** — **rstrouse**, author of the original ESPSomfy-RTS project.
-* **Project Contributors** — **glich34**, **dirstel** and **jcrespoc**
+* **Project Contributors** — **y-streibel-uiris**, **glich34**, **dirstel**, **Peethiplatsch**, **jcrespoc** and **olliemaller**
 
 ---
 

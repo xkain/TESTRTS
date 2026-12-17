@@ -142,7 +142,7 @@ l'écran. Si cela persiste, videz le cache depuis votre navigateur lui-même.
 
 * **Auteur du projet** — **xkain**, développement de cette interface et de cette version.
 * **Auteur historique** — **rstrouse**, auteur du projet ESPSomfy-RTS d'origine.
-* **Contributeurs du projet** — **glich34**, **dirstel** et **jcrespoc**
+* **Contributeurs du projet** — **y-streibel-uiris**, **glich34**, **dirstel**, **Peethiplatsch**, **jcrespoc** et **olliemaller**
 
 ---
 

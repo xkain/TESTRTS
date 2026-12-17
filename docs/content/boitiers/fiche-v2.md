@@ -98,7 +98,7 @@ Dans le cas d'un Factory Reset complet, votre matériel repasse avec les configu
 Si un enregistrement échoue, l'assistant reste ouvert, n'affiche cochées que les étapes réussies et vous propose `RÉESSAYER`.
 
 
-<img width="800px" alt="Capture d&#39;écran_20260528_112324" src="../v2/img/boitiers-preassembles-3-clair.webp#only-light" /><img width="800px" alt="Capture d&#39;écran_20260528_112324" src="../v2/img/boitiers-preassembles-3-sombre.webp#only-dark" />
+<img class="on-glb" width="800px" alt="Capture d&#39;écran_20260528_112324" src="../v2/img/boitiers-preassembles-3-clair.webp#only-light" /><img class="on-glb" width="800px" alt="Capture d&#39;écran_20260528_112324" src="../v2/img/boitiers-preassembles-3-sombre.webp#only-dark" />
 
 ### Ce qui change ensuite dans l'interface
 
@@ -115,17 +115,9 @@ L'assistant mémorise le modèle choisi. L'interface s'adapte alors à votre bo�
 
 ## Où trouver l'assistant ?
 
-Pour vous faciliter l'accès, l'utilitaire est disponible à deux endroits différents dans l'interface :
+L'utilitaire se lance depuis l'onglet **Options** de la page **Système**, avec le bouton **Boîtier acheté en ligne**. Il y reste disponible à tout moment, même une fois votre tableau de bord configuré.
 
-### 1. Directement sur la page d'accueil
-Tout en bas de la page d'accueil (uniquement visible lorsqu'aucune pièce, aucun équipement et aucun groupe n'ont encore été créés), un encadré vous invite à ouvrir l'utilitaire si vous possédez l'un de mes boîtiers.
-
-<img width="800" src="../v2/img/boitiers-preassembles-4-clair.webp#only-light" /><img width="800" src="../v2/img/boitiers-preassembles-4-sombre.webp#only-dark" />
-
-### 2. Dans l'onglet **Options**
-Si votre tableau de bord est déjà configuré, pas de panique : vous trouverez également un bouton dédié et très explicite dans l'onglet **Options** pour lancer l'utilitaire à tout moment.
-
-<img width="800" src="../v2/img/boitiers-preassembles-5-clair.webp#only-light" /><img width="800" src="../v2/img/boitiers-preassembles-5-sombre.webp#only-dark" />
+<img class="on-glb" width="800" src="../v2/img/boitiers-preassembles-5-clair.webp#only-light" /><img class="on-glb" width="800" src="../v2/img/boitiers-preassembles-5-sombre.webp#only-dark" />
 
 ### Spécificités pour les boîtiers Ethernet & Wi-Fi { #ethernet-wifi }
 
@@ -135,7 +127,7 @@ Votre boîtier fonctionne d'abord en Wi-Fi. Le passage en Ethernet se fait en qu
 2. **Branchez le câble Ethernet**, puis dans **Réseau › Connexion**, choisissez **Ethernet**.
 3. **Cliquez sur `CONFIGURER L'ETHERNET AUTOMATIQUEMENT`** dans la tuile **Édition Ethernet & Wi-Fi**. Elle choisit pour vous la carte **WT32-ETH01** et active le **secours Wi-Fi**. Vous n'avez rien d'autre à régler.
 
-    <img width="800" src="../v2/img/boitiers-preassembles-6-clair.webp#only-light" /><img width="800" src="../v2/img/boitiers-preassembles-6-sombre.webp#only-dark" />
+    <img class="on-glb" width="800" src="../v2/img/boitiers-preassembles-6-clair.webp#only-light" /><img class="on-glb" width="800" src="../v2/img/boitiers-preassembles-6-sombre.webp#only-dark" />
 
 4. **Cliquez sur `ENREGISTRER`.** Sur ce boîtier, vous n'avez **ni type de carte à choisir, ni case à cocher pour confirmer les réglages** : la tuile a déjà fait les deux. Une fenêtre **Passer en Ethernet** s'ouvre à la place et résume la suite en trois étapes : brancher le câble, l'adresse IP qui va changer, puis comment retrouver l'interface. Confirmez avec `PASSER EN ETHERNET`.
 
