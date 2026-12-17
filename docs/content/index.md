@@ -5,7 +5,7 @@ hide:
   - toc
 ---
 
-## Démarrer en 4 étapes { #demarrer }
+## Démarrer en 4 étapes { #get-started }
 
 Du matériel à votre premier équipement piloté, dans cet ordre&nbsp;:
 
@@ -48,7 +48,7 @@ Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
 [v2.x](boitiers/fiche-v2.md).
 </p>
 
-## Un appareil en v2.x&nbsp;?
+## Un appareil en v2.x&nbsp;? { #v2-controller }
 
 !!! tip rts-upgrade "Passez à la v3"
 
@@ -59,7 +59,7 @@ Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
     [Passer de la v2 à la v3](v3/migration.md){ .md-button .md-button--primary }
     [Documentation v2.x](v2/index.md){ .md-button }
 
-## Home Assistant
+## Home Assistant { #home-assistant }
 
 <div class="grid cards" markdown>
 
@@ -76,7 +76,7 @@ Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
 
 </div>
 
-## Documentation v3.x
+## Documentation v3.x { #v3-documentation }
 
 <div class="grid cards rts-steps" markdown>
 
@@ -118,7 +118,7 @@ Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
 
 </div>
 
-## Questions fréquentes
+## Questions fréquentes { #faq }
 
 ??? question "Quelle version de firmware ai-je&nbsp;?"
 
@@ -156,7 +156,7 @@ Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
 
 [Toutes les questions](faq/index.md) · [Obtenir de l'aide](help/index.md)
 
-## Aller plus loin
+## Aller plus loin { #going-further }
 
 <div class="grid cards" markdown>
 
@@ -176,7 +176,7 @@ Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
 
 </div>
 
-## À propos du projet
+## À propos du projet { #about }
 
 Ce projet est un fork du firmware de
 [rstrouse](https://github.com/rstrouse/ESPSomfy-RTS). Il conserve le protocole
