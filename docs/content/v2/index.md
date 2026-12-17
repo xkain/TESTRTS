@@ -90,10 +90,10 @@ Raccorder l'appareil à votre réseau, en Wi-Fi ou en Ethernet.
     ---
 
     Onglet *Réseau* — se connecter en
-    [Wi-Fi](configuration/connection.md#utiliser-une-connexion-wifi) ou en
-    [Ethernet](configuration/connection.md#utiliser-une-connexion-ethernet),
+    [Wi-Fi](configuration/connection.md#use-wifi) ou en
+    [Ethernet](configuration/connection.md#use-ethernet),
     et [que faire si la connexion
-    échoue](configuration/connection.md#lappareil-ne-rejoint-pas-mon-wi-fi).
+    échoue](configuration/connection.md#wifi-not-joining).
 
 -   :material-ip-network-outline:{ .lg .middle } **[DHCP et IP statique](configuration/dhcp-static-ip.md)**
 

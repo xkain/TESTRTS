@@ -49,7 +49,7 @@ largement préférable.
 La méthode la plus fiable n'est **pas** dans cette interface : elle consiste à créer une
 **réservation DHCP** (appelée aussi *bail statique* ou *IP fixe* selon les box) dans les
 paramètres de votre routeur, à partir de l'
-[adresse MAC](connection.md#1-le-bloc-dinformations-en-haut) de l'appareil. Vous laissez
+[adresse MAC](connection.md#info-block) de l'appareil. Vous laissez
 alors `DHCP` activé dans ESPSomfy-RTS, et c'est la box qui lui resservira toujours la même
 adresse.
 
@@ -60,14 +60,14 @@ l'appareil reste joignable même si le service mDNS (`.local`) tarde à se propa
 !!! tip "Astuce"
 
     **Où trouver l'adresse MAC ?** Dans le bloc d'informations en haut du sous-onglet
-    [Connexion](connection.md#1-le-bloc-dinformations-en-haut).
+    [Connexion](connection.md#info-block).
 
 !!! note "Note"
 
     Une réservation ne vaut que pour **une** adresse MAC. Or le Wi-Fi et l'Ethernet sont deux
     interfaces distinctes, avec chacune la sienne : si vous utilisez l'Ethernet, ou le
     `Secours Wi-Fi`, il vous faut **une réservation par interface** — voir
-    [L'adresse IP n'est plus la même](connection.md#d-ladresse-ip-nest-plus-la-même).
+    [L'adresse IP n'est plus la même](connection.md#ip-changes).
 
 ## L'IP statique (utilisateurs avancés)
 

@@ -14,7 +14,7 @@ Cette page couvre le sous-onglet **Connexion**, décrit dans l'ordre où les ré
 
 <img width="100%" src="../img/connexion-1-clair.webp#only-light" /><img width="100%" src="../img/connexion-1-sombre.webp#only-dark" />
 
-## 1. Le bloc d'informations (en haut)
+## 1. Le bloc d'informations (en haut) { #info-block }
 
 Le premier bloc n'est pas un réglage : c'est un **état des lieux** de la connexion actuelle. Son
 contenu dépend du mode actif.
@@ -30,7 +30,7 @@ contenu dépend du mode actif.
     créer une **réservation DHCP** — voir
     [DHCP / IP Statique](dhcp-static-ip.md#la-bonne-méthode--la-réservation-dhcp).
 
-## 2. Choisir Wi-Fi ou Ethernet
+## 2. Choisir Wi-Fi ou Ethernet { #wifi-or-ethernet }
 
 Juste en dessous, deux grands boutons à cocher déterminent **tout le reste de la page** :
 
@@ -45,11 +45,11 @@ l'autre mode.
     **Un seul adaptateur fonctionne à la fois.** Pour ne pas surcharger le processeur de l'ESP32,
     le Wi-Fi et l'Ethernet ne sont jamais actifs simultanément. Il n'y a pas de « double WAN ».
 
-## Utiliser une connexion WiFi
+## Utiliser une connexion WiFi { #use-wifi }
 
 Avec **Wi-Fi** sélectionné, la page affiche, de haut en bas :
 
-### a. Les deux interrupteurs
+### a. Les deux interrupteurs { #wifi-switches }
 
 **`Réseau Wi-Fi caché`** — *« Permet de se connecter à un réseau qui ne diffuse pas son nom »*
 
@@ -102,7 +102,7 @@ Laissez l'itinérance **désactivée** dans ces cas, qui couvrent la majorité d
     et que votre appareil ne bouge pas, désactivez-la : elle stabilisera la connexion sur une
     seule borne.
 
-### b. Le scan et les identifiants
+### b. Le scan et les identifiants { #wifi-scan }
 
 Le bouton **`CHERCHER RÉSEAU WI-FI`** lance une recherche des réseaux à portée. La liste
 apparaît juste au-dessus du bouton, triée par force de signal (les bornes multiples d'un même
@@ -118,9 +118,9 @@ permet de vérifier la saisie avant de valider.
     dans le champ `SSID du réseau`. C'est obligatoire pour un réseau caché.
 
 Terminez par le bouton **`ENREGISTRER`** en bas de page, puis passez à l'étape
-[Rejoindre votre réseau local](#rejoindre-votre-réseau-local).
+[Rejoindre votre réseau local](#join-network).
 
-## Utiliser une connexion Ethernet
+## Utiliser une connexion Ethernet { #use-ethernet }
 
 !!! danger "Attention"
 
@@ -130,7 +130,7 @@ Terminez par le bouton **`ENREGISTRER`** en bas de page, puis passez à l'étape
 
 Avec **Ethernet** sélectionné, la page affiche, de haut en bas :
 
-### a. `Secours Wi-Fi`
+### a. `Secours Wi-Fi` { #wifi-fallback }
 
 *« Bascule sur le Wi-Fi en cas de panne Ethernet »*
 
@@ -147,7 +147,7 @@ Permet de repasser automatiquement en Wi-Fi si le câble est débranché ou si l
 
     Sans un réseau Wi-Fi réellement enregistré, cocher la case ne sert à rien.
 
-### b. `Type de carte`
+### b. `Type de carte` { #board-type }
 
 Cette liste déroulante propose les cartes Ethernet/PoE les plus répandues. La choisir remplit
 automatiquement tous les paramètres matériels (type de PHY, mode d'horloge, adresse et broches)
@@ -192,7 +192,7 @@ pour une carte absente de la liste. Reportez-vous alors à sa documentation tech
     Même si votre carte figure dans la liste, vérifiez que le fabricant n'a pas changé de révision
     matérielle entre-temps : un brochage différent sous le même nom commercial existe.
 
-### c. Valider l'enregistrement
+### c. Valider l'enregistrement { #confirm-save }
 
 Comme un réglage Ethernet erroné peut détruire le matériel, le bouton **`ENREGISTRER`** n'écrit
 rien directement : il ouvre d'abord une fenêtre **`Paramètres Ethernet`** récapitulant les
@@ -211,7 +211,7 @@ bloc d'informations en haut de ce même onglet, qui affiche désormais `Statut:`
 
 <img width="600" src="../img/connexion-4-clair.webp#only-light" /><img width="600" src="../img/connexion-4-sombre.webp#only-dark" />
 
-### d. L'adresse IP n'est plus la même
+### d. L'adresse IP n'est plus la même { #ip-changes }
 
 !!! warning "Avertissement"
 
@@ -243,13 +243,13 @@ attribue **deux adresses IP différentes**. Trois conséquences pratiques :
 
 ---
 
-# Rejoindre votre réseau local
+# Rejoindre votre réseau local { #join-network }
 
 Enregistrer les identifiants ne suffit pas : **tant qu'un appareil reste connecté au point
 d'accès `ESPSomfyRTS`, l'appareil ne basculera pas** sur votre réseau. C'est d'ailleurs ce que
 rappelle le bandeau bleu en bas de l'onglet Connexion.
 
-### La procédure
+### La procédure { #procedure }
 
 1. **Déconnectez** votre ordinateur ou votre téléphone du réseau Wi-Fi `ESPSomfyRTS`, et
     rejoignez votre réseau habituel.
@@ -258,7 +258,7 @@ rappelle le bandeau bleu en bas de l'onglet Connexion.
 3. **L'adresse change.** `http://192.168.4.1` n'est plus accessible : c'est maintenant votre box
     qui attribue une adresse IP à l'appareil.
 
-### Retrouver l'interface
+### Retrouver l'interface { #find-interface }
 
 * **Par le nom d'hôte (le plus simple)**
     * Sur **macOS, iOS et Linux** : `http://<nom-d-hote>.local`
@@ -269,7 +269,7 @@ rappelle le bandeau bleu en bas de l'onglet Connexion.
     parfois une minute ou deux à se propager), ouvrez l'interface d'administration de votre box
     pour lire l'adresse attribuée à l'appareil.
 
-### Si rien ne répond
+### Si rien ne répond { #nothing-answers }
 
 * **Patientez 2 minutes**, puis vérifiez qu'il n'y a pas de faute de frappe dans le mot de passe
     Wi-Fi — c'est de loin la cause la plus fréquente.
@@ -277,17 +277,17 @@ rappelle le bandeau bleu en bas de l'onglet Connexion.
     pourrez vous y reconnecter pour corriger la configuration.
 * S'il reste totalement injoignable, voir [Factory Reset](../maintenance/factory-reset.md).
 * Si la connexion échoue **sans erreur de mot de passe**, lisez la section
-    [L'appareil ne rejoint pas mon Wi-Fi](#lappareil-ne-rejoint-pas-mon-wi-fi) ci-dessous.
+    [L'appareil ne rejoint pas mon Wi-Fi](#wifi-not-joining) ci-dessous.
 
 ---
 
-# L'appareil ne rejoint pas mon Wi-Fi
+# L'appareil ne rejoint pas mon Wi-Fi { #wifi-not-joining }
 
 Vous avez saisi le bon nom de réseau et le bon mot de passe, et pourtant l'appareil n'apparaît
 jamais sur votre réseau. Avant de suspecter le matériel, passez en revue les réglages de **votre
 box**, dans cet ordre.
 
-## 1. Le protocole de sécurité de la box
+## 1. Le protocole de sécurité de la box { #router-security }
 
 **C'est la cause la plus souvent rencontrée, et la moins évidente à deviner.** Les box laissées
 en mode de sécurité ancien ou trop permissif (`WPA`, `WPA/PSK`, `WPA-TKIP`) empêchent l'ESP32 de
@@ -306,21 +306,21 @@ s'associer, sans aucun message d'erreur parlant.
 À l'inverse, un réseau configuré en **WPA3 seul** peut aussi poser problème : là encore, le mode
 mixte `WPA2/WPA3` est le réglage le plus sûr.
 
-## 2. La bande de fréquence
+## 2. La bande de fréquence { #frequency-band }
 
 L'ESP32 ne fonctionne **qu'en 2,4 GHz**. Il ne verra jamais un réseau diffusé uniquement en
 5 GHz ou 6 GHz. Si votre box sépare ses bandes en deux noms distincts, sélectionnez bien celui
 du **2,4 GHz**.
 
-## 3. Les filtres et restrictions
+## 3. Les filtres et restrictions { #filters }
 
 * **Filtrage par adresse MAC** : s'il est actif sur votre box, ajoutez-y l'
-    [adresse MAC](#1-le-bloc-dinformations-en-haut) de l'appareil, ou désactivez-le le temps de la
+    [adresse MAC](#info-block) de l'appareil, ou désactivez-le le temps de la
     première connexion.
 * **Portail / contrôle d'accès invités** : un réseau « invité » exigeant une page de connexion ne
     convient pas, l'appareil n'a pas de navigateur pour s'y authentifier.
 
-## 4. Le nom et le mot de passe
+## 4. Le nom et le mot de passe { #name-password }
 
 * **Caractères spéciaux :** un mot de passe ou un SSID contenant des accents, des espaces en fin
     de chaîne ou des caractères exotiques est une source classique d'échec. En cas de doute, testez
@@ -328,7 +328,7 @@ du **2,4 GHz**.
 * **SSID caché :** si votre réseau est masqué, l'option `Réseau Wi-Fi caché` doit être activée —
     le scan ne le trouvera jamais.
 
-## 5. En dernier recours
+## 5. En dernier recours { #last-resort }
 
 Si rien n'y fait, consultez les [Journaux du port série](../../tools/serial-logs.md) : ils affichent
 en clair le motif du refus d'association, ce qui permet de distinguer un mot de passe rejeté d'un

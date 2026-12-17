@@ -2,7 +2,7 @@
 title: v2.x documentation
 hide:
   - toc
-fr_source: 8bf5b538533e
+fr_source: 9016fcd222b7
 ---
 
 # v2.x documentation
@@ -81,10 +81,10 @@ Connecting the controller to your network, over Wi-Fi or Ethernet.
     ---
 
     *Network* tab — connecting over
-    [Wi-Fi](configuration/connection.md#utiliser-une-connexion-wifi) or
-    [Ethernet](configuration/connection.md#utiliser-une-connexion-ethernet),
+    [Wi-Fi](configuration/connection.md#use-wifi) or
+    [Ethernet](configuration/connection.md#use-ethernet),
     and [what to do if the connection
-    fails](configuration/connection.md#lappareil-ne-rejoint-pas-mon-wi-fi).
+    fails](configuration/connection.md#wifi-not-joining).
 
 -   :material-ip-network-outline:{ .lg .middle } **[DHCP and static IP](configuration/dhcp-static-ip.md)**
 
