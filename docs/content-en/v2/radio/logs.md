@@ -1,5 +1,5 @@
 ---
-fr_source: f419862133b6
+fr_source: 63c9d43000a2
 ---
 
 # Radio logs
@@ -64,6 +64,39 @@ Three places, depending on what you are looking for:
     Remember to attach, on top of the log: the **firmware version** (visible in
     [Firmware](../configuration/firmware.md)), your **board model**, and your radio settings —
     base frequency, bandwidth, and so on.
+
+---
+
+# Testing transmission { #transmission-test }
+
+Since v2.6.5, the page hides a transmission tool. The log proves that a remote is **received**;
+this test checks the reverse: that the controller **transmits**.
+
+To show it, click the blue table header **five times in a row**. The **Transmission test** block
+appears between the table and the `CLEAR` / `COPY` buttons.
+
+<img width="100%" alt="Transmission test" src="../img/journaux-radio-emission-clair.webp#only-light" /><img width="100%" alt="Transmission test" src="../img/journaux-radio-emission-sombre.webp#only-dark" />
+
+* **Transmitted address**: the remote address placed in the frame, in decimal, or in hexadecimal
+    with a `0x` prefix. The default is `15066597` (`0xE5E5E5`), an address that belongs to no
+    device: nothing moves. The circular arrow restores this value.
+* **`TRANSMIT`** sends one `My` frame.
+* **`SERIES OF 10`** sends ten, 1.5 seconds apart, with consecutive rolling codes.
+* A line then shows the time, the address and the code of each transmission.
+
+A controller cannot hear itself: **read the frame in the log of another controller**, or of a test
+bench within range. Compare the address and the codes shown on both sides. With the series of 10,
+a code missing from the receiving controller's log is a lost frame.
+
+!!! warning "Warning"
+
+    Keep the default address. Another address may be one of your remotes, and the frame then goes
+    to the motors that know it.
+
+!!! note "Note"
+
+    Nothing is saved: reloading the page hides the block and restores the default address. If the
+    radio is disabled, the block says so and transmits nothing.
 
 ---
 
@@ -143,6 +176,9 @@ The frames scroll by when you use the remote, but the interface moves no device:
     lost transmission to the other motors.
 * **Motor memory**: Somfy motors have a limited number of slots. If it is full, the motor ignores
     new pairing attempts.
+
+To find out whether the controller really transmits, run the [transmission test](#transmission-test)
+and read the frame in the log of another controller.
 
 ---
 

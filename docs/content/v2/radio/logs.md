@@ -64,6 +64,41 @@ Trois endroits, selon ce que vous cherchez :
 
 ---
 
+# Tester l'émission { #transmission-test }
+
+Depuis la v2.6.5, la page cache un outil d'émission. Le journal prouve qu'une télécommande est
+bien **reçue** ; ce test vérifie l'inverse, que l'appareil **émet**.
+
+Pour l'afficher, cliquez **cinq fois de suite** sur l'en-tête bleu du tableau. Le bloc
+**Test d'émission** apparaît entre le tableau et les boutons `EFFACER` / `COPIER`.
+
+<img width="100%" alt="Test d'émission" src="../img/journaux-radio-emission-clair.webp#only-light" /><img width="100%" alt="Test d'émission" src="../img/journaux-radio-emission-sombre.webp#only-dark" />
+
+* **Adresse émise** : l'adresse de télécommande placée dans la trame, en décimal ou en
+    hexadécimal précédé de `0x`. Par défaut `15066597` (`0xE5E5E5`), une adresse qui n'appartient à
+    aucun équipement : rien ne bouge. La flèche circulaire remet cette valeur.
+* **`ÉMETTRE`** envoie une trame `My`.
+* **`SÉRIE DE 10`** en envoie dix, espacées de 1,5 seconde, avec des codes tournants qui se
+    suivent.
+* Une ligne indique ensuite l'heure, l'adresse et le code de chaque envoi.
+
+Un appareil ne s'entend pas lui-même : **la trame se lit dans le journal d'un autre appareil**,
+ou d'un banc de contrôle placé à portée. Comparez l'adresse et les codes affichés des deux côtés.
+Avec la série de 10, un code absent du journal de l'appareil récepteur correspond à une trame
+perdue.
+
+!!! warning "Attention"
+
+    Gardez l'adresse par défaut. Une autre adresse peut être celle d'une de vos télécommandes, et
+    la trame part alors vers les moteurs qui la connaissent.
+
+!!! note "Note"
+
+    Rien n'est enregistré : recharger la page masque le bloc et remet l'adresse par défaut. Si la
+    radio est désactivée, le bloc l'indique et n'émet rien.
+
+---
+
 # Identifier le protocole (colonne Bits) { #identify-protocol }
 
 C'est l'usage le plus utile de cette page : savoir quoi choisir au moment d'ajouter un équipement.
@@ -144,6 +179,9 @@ Les trames défilent quand vous utilisez la télécommande, mais l'interface ne 
     réception, vous avez peut-être perdu l'émission vers les autres moteurs.
 * **Mémoire du moteur** : les moteurs Somfy ont un nombre limité d'emplacements. S'il est plein,
     le moteur ignore les nouvelles tentatives d'appairage.
+
+Pour savoir si l'appareil émet vraiment, faites le [test d'émission](#transmission-test) et lisez
+la trame dans le journal d'un autre appareil.
 
 ---
 
