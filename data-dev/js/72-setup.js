@@ -614,6 +614,7 @@ class ShadeSetup {
             s.midManual = !!(shade.upMidTime || shade.downMidTime);
         }
         if (done('tilt') && !s.marks.tup) Object.assign(s.marks, { tup: { inter: null, final: shade.tiltTimeUp }, tdown: { inter: null, final: shade.tiltTimeDown } });
+        if (s.tdead === undefined) { s.tdead = shade.tiltDeadTime || 0; s.tdManual = !!s.tdead; }
     }
     // Unpair from the pairing view: same window, the other task.
     switchTask(id) {
@@ -735,7 +736,7 @@ class ShadeSetup {
             case 'pair': return `${tr('SETUP_S_PAIRED')}<span class="setup-hint"> · ${tr('SETUP_S_PAIRED_HINT')}</span>`;
             case 'dir': return tr(toggle ? 'SETUP_S_RESPONDS' : shade.flipCommands ? 'SETUP_V_DIR_FLIPPED' : 'SETUP_V_DIR_NORMAL');
             case 'cal': return `${f(shade.upTime)}${dz(shade.slackUp)} / ${f(shade.downTime)}${dz(shade.slackDown)}${shade.upMidTime || shade.downMidTime ? ' · ' + tr('SETUP_S_MIDCURVE') : ''}`;
-            case 'tilt': return `${f(shade.tiltTimeUp)} / ${f(shade.tiltTimeDown)}`;
+            case 'tilt': return `${f(shade.tiltTimeUp)} / ${f(shade.tiltTimeDown)}${shade.tiltType === 2 && shade.tiltDeadTime ? ' · ' + this.t('SETUP_S_TILT_DELAY', { t: f(shade.tiltDeadTime) }) : ''}`;
             case 'order': return `${first(shade.tiltFirstOnOpen)} / ${first(shade.tiltFirstOnClose)}`;
             case 'opts': {
                 const st = somfy.shadeTypes.find(x => x.type === shade.shadeType) || {}, parts = [];
@@ -1275,7 +1276,7 @@ class ShadeSetup {
         if (sub === 'dzdown') return this.afterDz();
         if (sub === 'mdown') return this.finishCal();
         if (sub === 'down' && !this.slackOk()) return this.afterDz();
-        if (sub === 'tdown') return this.finishTilt();
+        if (sub === 'tdown') return this.s.tt === 2 ? this.go('tdq') : this.finishTilt();
         this.go({ up: 'down', down: 'dzq', dzup: 'dzdown', mup: 'mdown', tup: 'tdown' }[sub]);
     }
     // "No dead zone in this direction": the simple measurement for that direction stays valid.
@@ -1340,7 +1341,7 @@ class ShadeSetup {
     }
     // A checked box redraws the inputs: what is already typed is kept as is.
     manToggle(key, on) {
-        const ids = ['#setupUpT', '#setupDownT', '#setupDzUp', '#setupDzDown', '#setupMidUp', '#setupMidDown'], keep = {};
+        const ids = ['#setupUpT', '#setupDownT', '#setupDzUp', '#setupDzDown', '#setupMidUp', '#setupMidDown', '#setupTiltUp', '#setupTiltDown', '#setupTiltDead'], keep = {};
         ids.forEach(id => { const e = this.$(id); if (e) keep[id] = e.value; });
         this.s[key] = on;
         this.render();
@@ -1368,11 +1369,17 @@ class ShadeSetup {
     bodyTilt(T) {
         const s = this.s, M = s.marks, up = T.sub === 'tup', k = M[T.sub], run = !!s.timer, integ = s.tt === 2;
         const instr = tr(up ? (integ ? 'CAL_TILT_UP_INSTRUCTION_INTEGRATED' : 'CAL_TILT_UP_INSTRUCTION') : (integ ? 'CAL_TILT_DOWN_INSTRUCTION_INTEGRATED' : 'CAL_TILT_DOWN_INSTRUCTION'));
-        const cells = `<div class="setup-meas"><div class="${T.sub === 'tup' ? 'cur' : ''}">${tr('SETUP_TILT_OPEN')}<b>${M.tup ? this.fmt(M.tup.final) : '—'}</b></div><div class="${T.sub === 'tdown' ? 'cur' : ''}">${tr('SETUP_TILT_CLOSE')}<b>${M.tdown ? this.fmt(M.tdown.final) : '—'}</b></div></div>`;
+        const dead = integ && T.sub === 'view' && s.tdManual && s.tdead ? `<div>${tr('DEVICE_TILT_DEADTIME')}<b>${this.fmt(s.tdead)}</b></div>` : '';
+        const cells = `<div class="setup-meas"><div class="${T.sub === 'tup' ? 'cur' : ''}">${tr('SETUP_TILT_OPEN')}<b>${M.tup ? this.fmt(M.tup.final) : '—'}</b></div><div class="${T.sub === 'tdown' ? 'cur' : ''}">${tr('SETUP_TILT_CLOSE')}<b>${M.tdown ? this.fmt(M.tdown.final) : '—'}</b></div>${dead}</div>`;
+        if (T.sub === 'tdq') return `${cells}
+            ${this.tiltDeadRow()}
+            <div class="setup-err" id="setupManErr"></div>
+            <div class="setup-actions"><button type="button" class="btn-success" onclick="shadeSetup.tiltDeadDone()">${tr('SETUP_VALIDATE')}</button></div>`;
         if (T.sub === 'view') return `${cells}
             <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.go('tmanual')">${tr('SETUP_EDIT_TIMES')}</button><button class="btn" type="button" onclick="shadeSetup.remeasure()">${tr('SETUP_REMEASURE')}</button></div>`;
         if (T.sub === 'tmanual') return `
             <div class="setup-fields">${this.timeField('setupTiltUp', tr('SETUP_TILT_OPEN') + ' (s)', M.tup ? M.tup.final / 1000 : '')}${this.timeField('setupTiltDown', tr('SETUP_TILT_CLOSE') + ' (s)', M.tdown ? M.tdown.final / 1000 : '')}</div>
+            ${integ ? this.tiltDeadRow() : ''}
             <div class="setup-err" id="setupManErr"></div>
             <div class="setup-actions"><button type="button" class="btn-success" onclick="shadeSetup.tiltManual()">${tr('SETUP_VALIDATE')}</button></div>`;
         if (run) return `${cells}
@@ -1396,12 +1403,35 @@ class ShadeSetup {
         const num = id => { const e = this.$(id); return e && e.value !== '' ? Math.round(parseFloat(String(e.value).replace(',', '.')) * 1000) : 0; };
         const u = num('#setupTiltUp'), d = num('#setupTiltDown');
         if (!(u >= SETUP_MIN_MS && u <= SETUP_MAX_MS) || !(d >= SETUP_MIN_MS && d <= SETUP_MAX_MS)) { this.$('#setupManErr').textContent = tr('SETUP_ERR_TILT_TIMES'); return; }
+        const err = this.s.tt === 2 ? this.readTiltDead(u, d) : null;
+        if (err) { this.$('#setupManErr').textContent = err; return; }
         Object.assign(this.s.marks, { tup: { inter: null, final: u }, tdown: { inter: null, final: d } });
         this.finishTilt();
     }
+    tiltDeadRow() {
+        const s = this.s;
+        return `<div class="gen-row"><span class="gen-row-text"><b>${tr('SETUP_TILT_DEAD_Q')}</b><span>${tr('SETUP_TILT_DEAD_EXPLAIN')}</span></span>
+            <span class="gen-seg gen-seg-bool"><input type="checkbox" aria-label="${escAttr(tr('SETUP_TILT_DEAD_Q'))}"${s.tdManual ? ' checked' : ''} onchange="shadeSetup.manToggle('tdManual', this.checked)"><span class="gen-seg-yes">${tr('BT_YES')}</span><span class="gen-seg-no">${tr('BT_NO')}</span></span></div>
+            ${s.tdManual ? `<div class="setup-fields">${this.timeField('setupTiltDead', tr('DEVICE_TILT_DEADTIME') + ' (s)', s.tdead ? s.tdead / 1000 : '')}</div>` : ''}`;
+    }
+    readTiltDead(u, d) {
+        const s = this.s, e = this.$('#setupTiltDead');
+        const v = s.tdManual && e && e.value !== '' ? Math.round(parseFloat(String(e.value).replace(',', '.')) * 1000) : 0;
+        if (isNaN(v) || v < 0 || v > 5000) return tr('ERR_TILT_DEADTIME_INVALID');
+        if (v && Math.min(u, d) - v < SETUP_MIN_MS) return tr('ERR_TILT_DEADTIME_TOO_LONG');
+        s.tdead = v;
+        return null;
+    }
+    tiltDeadDone() {
+        const M = this.s.marks, err = this.readTiltDead(M.tup.final, M.tdown.final);
+        if (err) { this.$('#setupManErr').textContent = err; return; }
+        this.finishTilt();
+    }
     finishTilt() {
-        const M = this.s.marks;
-        this.complete({ tiltTimeUp: M.tup.final, tiltTimeDown: M.tdown.final }, `${this.fmt(M.tup.final)} / ${this.fmt(M.tdown.final)}`);
+        const s = this.s, M = s.marks, integ = s.tt === 2, dead = integ && s.tdManual ? s.tdead : 0;
+        const fields = { tiltTimeUp: M.tup.final, tiltTimeDown: M.tdown.final };
+        if (integ) fields.tiltDeadTime = dead;
+        this.complete(fields, `${this.fmt(M.tup.final)} / ${this.fmt(M.tdown.final)}${dead ? ' · ' + this.t('SETUP_S_TILT_DELAY', { t: this.fmt(dead) }) : ''}`);
     }
     bodyOrder(T) {
         const s = this.s, open = T.sub === 'open', verb = open ? s.W.up : s.W.down;

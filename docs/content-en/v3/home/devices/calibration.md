@@ -1,5 +1,5 @@
 ---
-fr_source: 9ec0e02e3c6f
+fr_source: 258c18781fa0
 ---
 
 # Travel time and slats
@@ -144,14 +144,20 @@ works out the tilt from a timer: without this setting, that time counts as tilti
 tilt stops before the slats have really moved. With slats that turn in 1.3 s, a 25 % tilt runs
 the motor for 0.3 s: on a motor that takes 0.5 s to drive the slats, nothing moves.
 
-**Delay before tilting**, in the [Travel time](edit.md#travel-time) tile of the device page, adds
-this time at the start of every slat turn, including before or after a movement. During that
-time, the displayed tilt does not change. 0 by default, 5 s at most. The wizard does not measure
-it.
+For a blind with a **single (integrated) motor**, the wizard asks after measuring **Slats
+closing**: **Does the motor run for a moment before it drives the slats?** `Yes` shows the
+**Delay before tilting (s)** field, `Confirm` saves. The same choice is in the
+`I already know the times` entry, and the field in the [Travel time](edit.md#travel-time) tile of
+the device page.
+
+The delay is **included** in the slat times, like slat packing in the travel times: the
+measurement timer starts when the motor starts, and ESPSomfy-RTS takes the delay off by itself. It
+applies at the start of every slat turn, including before or after a movement; during that time,
+the displayed tilt does not change. 0 by default, 5 s at most, and at least half a second shorter
+than the slat times.
 
 To set it, start with closed slats and ask for a small tilt, 10 or 20 %. If the slats do not
-move, raise the delay in 0.1 s steps until they just start to turn. A motor that drives the slats
-straight away keeps 0.
+move, raise the delay in 0.1 s steps until they just start to turn.
 
 ## Slats / travel order { #slats-travel-order }
 

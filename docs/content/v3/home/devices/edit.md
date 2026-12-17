@@ -53,7 +53,7 @@ Avant d'enregistrer, l'interface vérifie :
 | **Temps de course** et **des lames** entre 0,5 et 180 s | *Les temps de course doivent être compris entre 0,5 et 180 secondes.* (ou *Les temps des lames…*) |
 | **Tassement** entre 0 et 180 s, et plus court que la course | *Le tassement des lames doit être compris entre 0 et 180 secondes.* ; *Le tassement doit être plus court que le temps de course : il doit rester au moins une demi-seconde de mouvement.* |
 | **Mi-course** pendant le mouvement | *Le passage à mi-course doit tomber pendant le mouvement : après le détassement des lames et avant l'arrivée en butée.* |
-| **Délai avant pivotement** entre 0 et 5 s | *Le délai avant pivotement doit être compris entre 0 et 5 secondes.* |
+| **Délai avant pivotement** entre 0 et 5 s, et plus court que les temps des lames | *Le délai avant pivotement doit être compris entre 0 et 5 secondes.* ; *Le délai avant pivotement doit être plus court que les temps des lames : il doit rester au moins une demi-seconde de pivotement.* |
 | **GPIO** d'un relais distincts | *Pour les moteurs contrôlés par GPIO, les sélections GPIO de montée et de descente doivent être uniques.* (et la variante avec **My** pour IO_Remote) |
 
 Un enregistrement réussi affiche *Enregistré avec succès*. Quitter la fiche avec des modifications
@@ -231,10 +231,9 @@ mesurent dans l'étape.
 orientation seule).
 
 Pour un store à **moteur unique (intégré)**, **Délai avant pivotement** suit, en secondes, de 0 à 5,
-vide par défaut : voir [Délai avant pivotement](calibration.md#tilt-delay).
+0 par défaut : voir [Délai avant pivotement](calibration.md#tilt-delay).
 
-Changer un temps à la main compte comme l'étape faite : sa ligne passe cochée aussitôt. Le délai
-avant pivotement fait exception, car aucune étape ne le mesure.
+Changer un temps à la main compte comme l'étape faite : sa ligne passe cochée aussitôt.
 
 ### Contact { #contact }
 

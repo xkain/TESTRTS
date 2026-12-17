@@ -145,14 +145,21 @@ pivotement, et une petite inclinaison s'arrête avant que les lames aient vraime
 lames qui pivotent en 1,3 s, une inclinaison à 25 % fait tourner le moteur 0,3 s : sur un moteur
 qui met 0,5 s à entraîner les lames, rien ne bouge.
 
-**Délai avant pivotement**, dans la tuile [Temps de course](edit.md#travel-time) de la fiche,
-ajoute ce temps au début de chaque pivotement des lames, y compris avant ou après un déplacement.
-Pendant ce temps, l'inclinaison affichée ne bouge pas. 0 par défaut, 5 s au plus. L'assistant ne
-le mesure pas.
+Pour un store à **moteur unique (intégré)**, l'assistant pose la question après la mesure de
+**Fermeture des lames** : **Le moteur tourne-t-il un instant avant d'entraîner les lames ?** `Oui`
+affiche le champ **Délai avant pivotement (s)**, `Valider` enregistre. Le même choix figure dans la
+saisie de `Je connais déjà les temps`, et le champ dans la tuile [Temps de course](edit.md#travel-time)
+de la fiche.
+
+Le délai est **compris** dans les temps des lames, comme le tassement dans les temps de course :
+le chrono de la mesure part au démarrage du moteur, et ESPSomfy-RTS retire lui-même le délai. Il
+s'applique au début de chaque pivotement des lames, y compris avant ou après un déplacement ;
+pendant ce temps, l'inclinaison affichée ne bouge pas. 0 par défaut, 5 s au plus, et au moins une
+demi-seconde de moins que les temps des lames.
 
 Pour le régler, partez de lames fermées et demandez une petite inclinaison, 10 ou 20 %. Si les
 lames ne bougent pas, augmentez le délai par pas de 0,1 s jusqu'à ce qu'elles commencent tout juste
-à pivoter. Un moteur qui entraîne les lames dès le départ garde 0.
+à pivoter.
 
 ## Ordre lames / course { #slats-travel-order }
 

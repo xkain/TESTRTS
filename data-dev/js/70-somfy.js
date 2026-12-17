@@ -4998,7 +4998,6 @@ class Somfy {
             disp('shdTravelTimes', hasLift && curTilt !== 3, 'grid');
             disp('shdTiltTimes', curTilt > 0, 'grid');
             disp('shdTiltDead', curTilt === 2, 'grid');
-            disp('pShadeTiltDead', curTilt === 2, 'block');
             disp('divShadeTimings', (hasLift && curTilt !== 3) || curTilt > 0, 'flex');
             disp('divShadeMyTile', supportsMy, 'flex');
             disp('divShadeContact', this.dryContactShadeTypes.includes(type), 'flex');
@@ -5174,7 +5173,7 @@ class Somfy {
     }
     // Setting by hand what a commissioning step sets counts as that step: it shows 'done' in the tile
     // at once, and the mask goes with the save (see saveShade).
-    static STEP_OF_FIELD = { flipCommands: 'dir', upTime: 'cal', downTime: 'cal', slackUp: 'cal', slackDown: 'cal', upMidTime: 'cal', downMidTime: 'cal', tiltTimeUp: 'tilt', tiltTimeDown: 'tilt',
+    static STEP_OF_FIELD = { flipCommands: 'dir', upTime: 'cal', downTime: 'cal', slackUp: 'cal', slackDown: 'cal', upMidTime: 'cal', downMidTime: 'cal', tiltTimeUp: 'tilt', tiltTimeDown: 'tilt', tiltDeadTime: 'tilt',
         flipPosition: 'opts', sunSensor: 'opts', repeats: 'opts', ledFeedback: 'opts', simMy: 'opts' };
     previewSetupSteps(now, times) {
         const d = this._shdData;
@@ -5384,6 +5383,10 @@ class Somfy {
             if (T.downTime - sd < SETUP_MIN_MS) return ui.fieldError(vis('fldShadeSlackDown') || 'fldShadeDownTime', tr('ERR_DEADZONE_TOO_LONG'));
             if (mu && !(mu > su && mu < T.upTime)) return ui.fieldError(vis('fldShadeMidUp') || 'fldShadeUpTime', tr('ERR_MIDCOURSE_INVALID'));
             if (md && !(md < T.downTime - sd)) return ui.fieldError(vis('fldShadeMidDown') || 'fldShadeDownTime', tr('ERR_MIDCOURSE_INVALID'));
+        }
+        if (times.some(t => t.k.startsWith('tilt')) && parseInt(obj.tiltType ?? (this._shdData || {}).tiltType, 10) === 2) {
+            const T = Object.assign({}, this._shdData, obj);
+            if (T.tiltDeadTime && Math.min(T.tiltTimeUp, T.tiltTimeDown) - T.tiltDeadTime < SETUP_MIN_MS) return ui.fieldError('fldShadeTiltDead', tr('ERR_TILT_DEADTIME_TOO_LONG'));
         }
 
         if (!obj.name || obj.name.length > 20) return ui.fieldError('fldShadeName', tr('ERR_DEVICE_NAME_INVALID'));

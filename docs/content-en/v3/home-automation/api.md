@@ -1,5 +1,5 @@
 ---
-fr_source: 6265229f026d
+fr_source: 8bd24ee22daa
 ---
 
 # REST API
@@ -159,7 +159,7 @@ between two commands, in milliseconds. See [Radio](../controller/radio/index.md)
 | `tiltType` | `0` none, `1` separate tilt motor, `2` integrated mechanism, `3` tilt only, `4` Euro mode |
 | `flags` | sum of bits: `1` Sun Flag on, `2` sun sensor present, `4` demo mode, `16` it is windy, `32` it is sunny, `128` simulated My position |
 | `upTime`, `downTime` | travel times in milliseconds; `tiltTimeUp`, `tiltTimeDown` for the slats |
-| `tiltDeadTime` | [delay before tilting](../home/devices/calibration.md#tilt-delay) in milliseconds, from `0` to `5000`; a larger value is brought back to `5000`. Only used for the integrated mechanism (`tiltType` `2`) |
+| `tiltDeadTime` | [delay before tilting](../home/devices/calibration.md#tilt-delay) in milliseconds, from `0` to `5000`, included in `tiltTimeUp` and `tiltTimeDown`; a larger value is brought back to `5000`. Only used for the integrated mechanism (`tiltType` `2`) |
 | `myPos`, `myTiltPos` | My position, `-1` if none |
 | `linkedRemotes` | the linked remotes: address, name, last signal received (`lastRssi`, `lastRxAgo`) |
 

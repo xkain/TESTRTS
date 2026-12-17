@@ -79,6 +79,8 @@ void SomfyShade::checkMovement() {
   // `upTime == 0` guards mean "no travel time configured" and stay on the raw values.
   const int32_t usefulDown = max((int32_t)1, downTime - slackDown);
   const int32_t usefulUp = max((int32_t)1, upTime - slackUp);
+  const int32_t usefulTiltUp = max((int32_t)1, tiltTimeUp - tiltDead);
+  const int32_t usefulTiltDown = max((int32_t)1, tiltTimeDown - tiltDead);
   // Ascent mid-travel is timed from the bottom stop, so the leading slack is subtracted.
   const int32_t midUp = this->upMidTime > (uint32_t)slackUp ? (int32_t)this->upMidTime - slackUp : 0;
   const uint32_t sig = (uint32_t)midUp * 2654435761u ^ this->downMidTime * 40503u ^ (uint32_t)usefulUp * 97u ^ (uint32_t)usefulDown;
@@ -254,14 +256,14 @@ void SomfyShade::checkMovement() {
   }
   if(this->tiltDirection > 0) {
     if(tilt_first) this->moveStart = curTime;
-    int32_t msFrom0 = (int32_t)floor((this->startTiltPos/100) * tiltTimeDown);
+    int32_t msFrom0 = (int32_t)floor((this->startTiltPos/100) * usefulTiltDown);
     msFrom0 += max((int32_t)0, (int32_t)(curTime - this->tiltStart) - tiltDead);
-    msFrom0 = min(tiltTimeDown, msFrom0);
-    if(msFrom0 >= tiltTimeDown) {
+    msFrom0 = min(usefulTiltDown, msFrom0);
+    if(msFrom0 >= usefulTiltDown) {
       this->p_currentTiltPos(100.0f);
     }
     else {
-      float fpos = (min(max((float)0.0, (float)msFrom0 / (float)tiltTimeDown), (float)1.0)) * 100;
+      float fpos = (min(max((float)0.0, (float)msFrom0 / (float)usefulTiltDown), (float)1.0)) * 100;
 
       if(fpos > 100.0f) {
         this->p_currentTiltPos(100.0f);
@@ -300,10 +302,10 @@ void SomfyShade::checkMovement() {
       this->p_currentTiltPos(0.0f);
     }
     else {
-      int32_t msFrom100 = tiltTimeUp - (int32_t)floor((this->startTiltPos/100) * tiltTimeUp);
+      int32_t msFrom100 = usefulTiltUp - (int32_t)floor((this->startTiltPos/100) * usefulTiltUp);
       msFrom100 += max((int32_t)0, (int32_t)(curTime - this->tiltStart) - tiltDead);
-      msFrom100 = min(tiltTimeUp, msFrom100);
-      float fpos = ((float)1.0 - min(max((float)0.0, (float)msFrom100 / (float)tiltTimeUp), (float)1.0)) * 100;
+      msFrom100 = min(usefulTiltUp, msFrom100);
+      float fpos = ((float)1.0 - min(max((float)0.0, (float)msFrom100 / (float)usefulTiltUp), (float)1.0)) * 100;
       if(fpos <= 0.0f) {
         this->p_currentTiltPos(0.0f);
       }
