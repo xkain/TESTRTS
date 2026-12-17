@@ -21,7 +21,7 @@ Type d'événement : **`espsomfy-rts_event`**
     distinctes de cet événement de bus. Voir
     [Télécommandes écoutées](listened-remotes.md).
 
-## Qui publie l'événement
+## Qui publie l'événement { #who-publishes }
 
 | Situation | Événement publié |
 |---|---|
@@ -30,7 +30,7 @@ Type d'événement : **`espsomfy-rts_event`**
 | entité `cover` de l'équipement désactivée dans Home Assistant | non |
 | contact sec | non (ce n'est pas une entité `cover`) |
 
-## Charge utile
+## Charge utile { #payload }
 
 | Champ | Contenu |
 |---|---|
@@ -43,7 +43,7 @@ Type d'événement : **`espsomfy-rts_event`**
 | `source_address` | adresse de l'émetteur **réel** de la trame |
 | `timestamp` | heure de réception par Home Assistant, en secondes Unix (nombre décimal) |
 
-### Valeurs de `source`
+### Valeurs de `source` { #source-values }
 
 | Valeur | Signification | `source_address` contient |
 |---|---|---|
@@ -55,7 +55,7 @@ C'est ce champ qui distingue « j'ai fermé l'équipement depuis Home Assistant 
 « quelqu'un l'a fermé depuis la télécommande ». Filtrer sur `source: remote` évite aussi
 qu'une automatisation se redéclenche sur ses propres ordres.
 
-### Orthographe de `command`
+### Orthographe de `command` { #command-spelling }
 
 Les commandes **reçues** dans l'événement ne s'écrivent pas toujours comme celles
 **envoyées** à [`send_command`](services.md#send_command) : les commandes composées
@@ -80,11 +80,11 @@ portent un séparateur.
 | `StepDown` | `Step Down` |
 
 En cas de doute, observez le bus plutôt que de deviner, voir
-[Observer le bus](#observer-le-bus).
+[Observer le bus](#watch-bus).
 
 ---
 
-## Déclencheur
+## Déclencheur { #trigger }
 
 ```yaml
 triggers:
@@ -105,7 +105,7 @@ conditions:
     value_template: "{{ trigger.event.data.entity_id == 'cover.salon' }}"
 ```
 
-### Deux erreurs classiques
+### Deux erreurs classiques { #classic-mistakes }
 
 **Écrire le nom de son appareil dans `event_type`.** Le type ne varie jamais. Une
 automatisation qui écoute `mon_appareil_event` ne se déclenche jamais, sans le moindre
@@ -118,7 +118,7 @@ n'agit pas, et rien ne le signale.
 
 ---
 
-## Identifier la télécommande physique
+## Identifier la télécommande physique { #identify-remote }
 
 Quand `source` vaut `remote`, **`source_address` contient l'adresse de la télécommande qui
 a émis la trame**. C'est ce qui distingue deux télécommandes agissant sur le même
@@ -129,7 +129,7 @@ a émis la trame**. C'est ce qui distingue deux télécommandes agissant sur le 
 | `remote_address` | la télécommande **virtuelle** de l'équipement ; ne dit rien de l'origine de la commande |
 | `source_address` | **l'émetteur réel** ; c'est lui qui identifie la télécommande |
 
-### Relever l'adresse d'une télécommande
+### Relever l'adresse d'une télécommande { #read-address }
 
 Dans **Outils de développement → Événements**, écoutez `espsomfy-rts_event` et actionnez
 la télécommande à identifier : notez la valeur de `source_address`. Les adresses des
@@ -142,7 +142,7 @@ d'ESPSomfy-RTS, dans la fiche de l'équipement.
     télécommande à cinq canaux se présente donc comme cinq adresses distinctes : relevez-les
     canal par canal.
 
-### Réagir à une télécommande précise
+### Réagir à une télécommande précise { #specific-remote }
 
 ```yaml
 alias: La télécommande du couloir éteint la lampe du bureau
@@ -161,7 +161,7 @@ actions:
 
 `source_address` est un entier : écrivez-le sans guillemets.
 
-### Aiguiller selon la télécommande
+### Aiguiller selon la télécommande { #branch-by-remote }
 
 ```yaml
 alias: Les deux télécommandes du salon ne font pas la même chose
@@ -194,7 +194,7 @@ actions:
 
 ---
 
-## Plusieurs appareils ESPSomfy-RTS
+## Plusieurs appareils ESPSomfy-RTS { #several-controllers }
 
 Tous les appareils publient sur le **même** type d'événement, et la charge utile ne
 contient **aucun champ identifiant l'appareil** : ni son nom, ni son identifiant.
@@ -223,7 +223,7 @@ conditions:
 
 ---
 
-## Lire les valeurs de l'événement
+## Lire les valeurs de l'événement { #event-values }
 
 Dans les actions d'une automatisation déclenchée par cet événement, tous les champs sont
 accessibles sous `trigger.event.data` :
@@ -250,7 +250,7 @@ actions:
         à {{ trigger.event.data.timestamp | timestamp_custom('%H:%M:%S') }}
 ```
 
-## Observer le bus
+## Observer le bus { #watch-bus }
 
 Pour découvrir les événements réellement émis par votre installation : **Outils de
 développement → Événements**, écoutez le type `espsomfy-rts_event` et actionnez une
