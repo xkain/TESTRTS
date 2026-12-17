@@ -8,7 +8,7 @@ hide:
 
 Un problème, une question&nbsp;? Voici où chercher, puis où demander.
 
-## Se dépanner soi-même
+## Se dépanner soi-même { #self-help }
 
 <div class="grid cards" markdown>
 
@@ -45,7 +45,7 @@ Un problème, une question&nbsp;? Voici où chercher, puis où demander.
 
 </div>
 
-## Demander de l'aide
+## Demander de l'aide { #ask }
 
 <div class="grid cards" markdown>
 
