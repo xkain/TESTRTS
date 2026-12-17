@@ -7,7 +7,7 @@ réglages apparaissent à l'écran.
 
 <img width="100%" src="../img/options-clair.webp#only-light" /><img width="100%" src="../img/options-sombre.webp#only-dark" />
 
-## 1. Les deux assistants (en haut)
+## 1. Les deux assistants (en haut) { #help-buttons }
 
 Avant les réglages, deux boutons ouvrent chacun une fenêtre d'aide. Ils ne modifient rien par
 eux-mêmes.
@@ -25,7 +25,7 @@ eux-mêmes.
     anglais, en allemand ou en espagnol, il reste masqué : l'assistant ne configure que des
     boîtiers vendus en France.
 
-## 2. Identité et heure
+## 2. Identité et heure { #identity-time }
 
 | Réglage | Ce qu'il fait |
 | --- | --- |
@@ -39,7 +39,7 @@ eux-mêmes.
     Changer la langue recharge la page immédiatement, le choix est mémorisé
     dans l'appareil sans avoir besoin de cliquer sur le bouton `Enregistrer`
 
-## 3. Réseau et mises à jour
+## 3. Réseau et mises à jour { #network-updates }
 
 Deux commutateurs.
 
@@ -55,7 +55,7 @@ Deux commutateurs.
     Ce commutateur ne gouverne que la **vérification**. Rien ne s'installe jamais tout seul :
     une mise à jour reste toujours une action que vous déclenchez.
 
-## 4. Apparence
+## 4. Apparence { #appearance }
 
 * **Mode d'affichage** — **Dépend du navigateur** (l'appareil suit la préférence claire ou
     sombre de votre système), **Mode sombre** ou **Mode clair**.
@@ -67,7 +67,7 @@ Deux commutateurs.
     enregistrée**. Sans un clic sur `Enregistrer`, elle revient à la précédente au prochain
     chargement de la page.
 
-## 5. Les deux boutons du bas
+## 5. Les deux boutons du bas { #bottom-buttons }
 
 * `Redémarrer` — redémarre l'appareil. Les réglages non enregistrés sont perdus.
 * `Enregistrer` — écrit en mémoire tout ce que vous avez modifié sur cette page. Passez les
@@ -75,7 +75,7 @@ Deux commutateurs.
 
 ---
 
-## Étape suivante
+## Étape suivante { #next-step }
 
 * [Sécurité](security.md) — protéger l'accès à l'interface.
 * [Firmware](firmware.md) — état de l'appareil, mises à jour, sauvegarde et restauration.
