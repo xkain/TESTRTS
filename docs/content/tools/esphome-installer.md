@@ -12,7 +12,7 @@ Elle vaut pour les deux lignées, v2.x comme v3.x : seul le **nom du fichier** �
     web.esphome.io est développé et maintenu par le projet ESPHome, pas par ESPSomfy-RTS. Ses
     écrans, ses libellés et ses captures ci-dessous peuvent évoluer sans que cette page le sache.
 
-## Ce que fait cet outil
+## Ce que fait cet outil { #what-it-does }
 
 Il n'installe pas ESPHome : avec l'option « choisir un fichier », il écrit sur l'ESP32 l'image
 que vous lui donnez, **telle quelle, à partir du premier octet**. C'est l'utilitaire `esptool`
@@ -25,7 +25,7 @@ publiée en **un seul fichier** : le chargeur d'amorçage, la table de partition
 secours (en v3), le firmware et l'interface y sont déjà fusionnés à leurs adresses respectives, si bien que l'outil n'a rien à
 savoir du projet pour l'installer correctement.
 
-## Ce qu'il vous faut
+## Ce qu'il vous faut { #requirements }
 
 Les prérequis sont les mêmes que ceux de l'[installateur web](web-installer.md#requirements) :
 un navigateur compatible Web Serial, un **câble USB de données** et, selon votre carte, le pilote
@@ -49,7 +49,7 @@ v2, voir le [guide d'installation v2.x](../v2/installation/guide.md).
     faites une sauvegarde d'abord : voir
     [Avant d'installer, sauvegardez](web-installer.md#back-up-first).
 
-## Pas à pas
+## Pas à pas { #step-by-step }
 
 !!! note "Langue"
 
@@ -101,7 +101,7 @@ v2, voir le [guide d'installation v2.x](../v2/installation/guide.md).
     [le cas particulier](web-installer.md#write-mode) et
     [Composants](../hardware/components.md).
 
-## Après l'installation
+## Après l'installation { #after }
 
 L'appareil sort sans réseau : il ouvre **son propre point d'accès Wi-Fi**, pour lancer
 l'assistant de premier démarrage. La suite est décrite dans
