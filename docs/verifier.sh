@@ -23,6 +23,12 @@ if [ ! -x "$ZENSICAL" ]; then
   exit 1
 fi
 
+# Les partials de overrides/ sont des copies de ceux du thème : s'il change les siens, le build
+# passe quand même. Après avoir reporté le changement, régénérer overrides/upstream.sha256.
+TEMPLATES=$(.venv/bin/python -c 'import os, zensical; print(os.path.dirname(zensical.__file__))')/templates
+(cd "$TEMPLATES" && sha256sum --quiet -c "$OLDPWD/overrides/upstream.sha256") 2>/dev/null \
+  || echo "Attention : un partial copié dans overrides/ a changé dans le thème (voir upstream.sha256)."
+
 # Le contrôle construit dans un dossier à part : un build dans site/ écraserait
 # ce que sert le serveur de prévisualisation, qui cesserait alors de se recharger.
 CHECK_CONFIG=.check-mkdocs.yml

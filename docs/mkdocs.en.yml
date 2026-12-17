@@ -68,6 +68,15 @@ plugins:
       manual: true
 
 extra:
+  docselect:
+    label: Documentation
+    items:
+      - section: v3.x documentation
+        label: v3.x
+        note: Current version
+      - section: v2.x documentation
+        label: v2.x
+        note: Previous version
   whatsnew:
     label: "What's new"
     all: "All versions"
@@ -238,7 +247,7 @@ nav:
       - Events: home-assistant/events.md
       - Automation recipes: home-assistant/automations.md
       - Pitfalls and limits: home-assistant/pitfalls-and-limits.md
-  - Hardware and integrations:
+  - Hardware:
       - hardware/index.md
       - Components: hardware/components.md
       - Compatible remotes: hardware/compatible-remotes.md

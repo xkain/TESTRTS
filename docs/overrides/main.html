@@ -23,6 +23,36 @@
   {{ super() }}
   <script>
     (() => {
+      const menuOf = b => b.rtsMenu || (b.rtsMenu = b.parentElement.querySelector(".rts-docsel__menu"));
+      const close = () => document.querySelectorAll(".rts-docsel__btn[aria-expanded=true]").forEach(b => {
+        b.setAttribute("aria-expanded", "false"); menuOf(b).hidden = true; b.parentElement.append(menuOf(b));
+      });
+      const open = b => {
+        const m = menuOf(b), r = b.getBoundingClientRect();
+        b.setAttribute("aria-expanded", "true"); document.body.append(m); m.hidden = false; m.rtsBtn = b;
+        m.style.top = r.bottom + 6 + "px";
+        m.style.left = Math.max(8, Math.min(r.left - 12, innerWidth - m.offsetWidth - 8)) + "px";
+        m.querySelector("a").focus({ preventScroll: true });
+      };
+      document.addEventListener("click", e => {
+        const b = e.target.closest(".rts-docsel__btn");
+        if (b) { const was = b.getAttribute("aria-expanded") === "true"; close(); if (!was) open(b); return; }
+        if (!e.target.closest(".rts-docsel__menu") || e.target.closest(".rts-docsel__menu a")) close();
+      });
+      document.addEventListener("keydown", e => {
+        const m = e.target.closest(".rts-docsel__menu");
+        if (e.key === "Escape" && m) { close(); m.rtsBtn.focus(); }
+        if (m && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+          const as = [...m.querySelectorAll("a")], i = as.indexOf(e.target);
+          as[(i + (e.key === "ArrowDown" ? 1 : as.length - 1)) % as.length].focus(); e.preventDefault();
+        }
+      });
+      addEventListener("scroll", close, { passive: true });
+      addEventListener("resize", close);
+    })();
+  </script>
+  <script>
+    (() => {
       const root = new URL(JSON.parse(document.getElementById("__config").textContent).base, location.href);
       const en = document.documentElement.lang === "en";
       document.addEventListener("click", e => {

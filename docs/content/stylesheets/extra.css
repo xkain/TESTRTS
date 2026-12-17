@@ -552,3 +552,47 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
 [data-md-color-scheme="default"] .rts-row a:has(> img[src$="#only-dark"]) {
   display: none;
 }
+
+/* --- Onglet « Documentations » (overrides/partials/tabs.html) ------------------ */
+
+.rts-docsel__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .15rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+.rts-docsel__chev { width: .9rem; height: .9rem; fill: currentColor; transition: transform .2s; }
+.rts-docsel__btn[aria-expanded="true"] { opacity: 1; }
+.rts-docsel__btn[aria-expanded="true"] .rts-docsel__chev { transform: rotate(180deg); }
+/* Déplacé dans <body> à l'ouverture : la liste d'onglets porte contain: content et le rognerait. */
+.rts-docsel__menu {
+  position: fixed;
+  z-index: 5;
+  min-width: 12rem;
+  margin: 0;
+  padding: .3rem 0;
+  list-style: none;
+  border-radius: .2rem;
+  background: var(--md-default-bg-color);
+  box-shadow: var(--md-shadow-z2);
+}
+.rts-docsel__link {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: .45rem .8rem;
+  font-size: .7rem;
+  color: var(--md-default-fg-color);
+  scroll-snap-align: none;
+}
+.rts-docsel__link:hover,
+.rts-docsel__link:focus-visible { background: var(--md-default-fg-color--lightest); color: var(--md-accent-fg-color); outline: none; }
+.rts-docsel__ver { font-weight: 600; }
+.rts-docsel__note { font-size: .62rem; color: var(--md-default-fg-color--light); }
+.rts-docsel__link--current .rts-docsel__ver { color: var(--md-primary-fg-color); }
+[data-md-color-scheme="slate"] .rts-docsel__link--current .rts-docsel__ver { color: var(--md-accent-fg-color); }

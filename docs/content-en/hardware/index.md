@@ -1,11 +1,11 @@
 ---
-title: Hardware and integrations
+title: Hardware
 hide:
   - toc
-fr_source: 96d9951546b9
+fr_source: 2bbb121b950c
 ---
 
-# Hardware and integrations
+# Hardware
 
 These pages apply to v2.x as well as to v3.x: they do not depend on the firmware version.
 
@@ -23,12 +23,5 @@ These pages apply to v2.x as well as to v3.x: they do not depend on the firmware
 
     The remotes, sensors and radio accessories seen working (or not) with ESPSomfy-RTS, and how
     to tell an RTS version from an io version.
-
--   :material-home-assistant:{ .lg .middle } **[Home Assistant](../home-assistant/index.md)**
-
-    ---
-
-    The dedicated integration, its installation through the Marketplace (formerly HACS) and
-    compatibility with the original integration.
 
 </div>

@@ -1,15 +1,22 @@
 ---
-title: Matériel et intégrations
+title: Matériel
 hide:
   - toc
 ---
 
-# Matériel et intégrations
+# Matériel
 
 Ces pages valent aussi bien pour la v2.x que pour la v3.x : elles ne dépendent
 pas de la version du firmware.
 
 <div class="grid cards" markdown>
+
+-   :material-package-variant-closed:{ .lg .middle } **[Boîtiers prêts à l'emploi](../boitiers/index.md)**
+
+    ---
+
+    Les boîtiers officiels, livrés préconfigurés et testés : on les branche, on
+    les connecte au réseau, on ajoute ses équipements.
 
 -   :material-chip:{ .lg .middle } **[Composants](components.md)**
 
@@ -24,12 +31,5 @@ pas de la version du firmware.
 
     Les télécommandes, capteurs et accessoires radio vus fonctionner (ou non) avec
     ESPSomfy-RTS, et comment distinguer une version RTS d'une version io.
-
--   :material-home-assistant:{ .lg .middle } **[Home Assistant](../home-assistant/index.md)**
-
-    ---
-
-    L'intégration dédiée, son installation via le Marketplace (anciennement HACS) et la compatibilité avec
-    l'intégration d'origine.
 
 </div>

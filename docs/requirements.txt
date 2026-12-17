@@ -1,6 +1,8 @@
 # Zensical embarque son thème : ni mkdocs ni mkdocs-material ne sont requis.
 # Material for MkDocs est en fin de maintenance le 5 mai 2027.
-zensical>=0.0.70
+# Version figée : overrides/partials/ copie des partials du thème, qu'une montée de version peut
+# changer sans casser le build. Monter à la main, puis ./verifier.sh (overrides/upstream.sha256).
+zensical==0.0.70
 
 # L'extension locale des images (tools/rts_images) s'installe à part, depuis la
 # racine du dépôt comme depuis docs/ :

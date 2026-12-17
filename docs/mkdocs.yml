@@ -71,6 +71,16 @@ plugins:
       manual: true
 
 extra:
+  # Onglet à menu (overrides/partials/tabs.html) : réunit ces sections du nav, dans cet ordre.
+  docselect:
+    label: Documentations
+    items:
+      - section: Documentation v3.x
+        label: v3.x
+        note: Version actuelle
+      - section: Documentation v2.x
+        label: v2.x
+        note: Version précédente
   # Sélecteur « Quoi de neuf » (overrides/partials/alternate.html), le plus récent en tête ;
   # le menu en montre 8. Même liste dans mkdocs.en.yml, une page par version dans whats-new/.
   whatsnew:
@@ -252,19 +262,18 @@ nav:
       - Événements: home-assistant/events.md
       - Recettes d'automatisation: home-assistant/automations.md
       - Pièges et limites: home-assistant/pitfalls-and-limits.md
-  # Réservé au français (acheteurs des boîtiers) : absent du site anglais, voir FR_ONLY
-  # dans tools/assemble_en.py.
-  - Boîtiers:
-      - boitiers/index.md
-      - Fiche technique v3.x: boitiers/fiche-v3.md
-      - Fiche technique v2.x: boitiers/fiche-v2.md
-
   # Pages valables pour les deux lignées : un
   # seul fichier publié, et un onglet qui le dit plutôt que deux copies à tenir
   # en phase. L'installateur web en fait partie mais reste sous « Outils en
   # ligne », où l'accueil et la page v3 pointent déjà.
-  - Matériel et intégrations:
+  - Matériel:
       - hardware/index.md
+      # Réservé au français (acheteurs des boîtiers) : absent du site anglais, voir FR_ONLY
+      # dans tools/assemble_en.py.
+      - Boîtiers:
+          - boitiers/index.md
+          - Fiche technique v3.x: boitiers/fiche-v3.md
+          - Fiche technique v2.x: boitiers/fiche-v2.md
       - Composants: hardware/components.md
       - Télécommandes compatibles: hardware/compatible-remotes.md
 
