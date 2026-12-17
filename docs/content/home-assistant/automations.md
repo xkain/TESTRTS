@@ -12,7 +12,7 @@ Home Assistant : 0 = fermé, 100 = ouvert._
 
 ---
 
-## Rejoindre la position favorite à heure fixe
+## Rejoindre la position favorite à heure fixe { #favorite-at-time }
 
 `My` arrête un équipement en mouvement au lieu de l'envoyer à sa position favorite : la
 condition écarte ce cas.
@@ -35,7 +35,7 @@ actions:
 
 ---
 
-## Rejoindre la position favorite, seulement si nécessaire
+## Rejoindre la position favorite, seulement si nécessaire { #favorite-if-needed }
 
 `my_pos` et `current_position` sont dans la même convention : on les compare
 directement. `my_pos` vaut `None` quand aucune position favorite n'est enregistrée.
@@ -63,7 +63,7 @@ actions:
 
 ---
 
-## Alerter quand aucune position favorite n'est enregistrée
+## Alerter quand aucune position favorite n'est enregistrée { #favorite-missing }
 
 ```yaml
 alias: Contrôle de la position favorite du salon
@@ -85,7 +85,7 @@ avant les premières nouvelles de l'appareil : évitez de lancer ce contrôle au
 
 ---
 
-## Définir la position favorite depuis Home Assistant
+## Définir la position favorite depuis Home Assistant { #set-favorite }
 
 `set_my_position` amène l'équipement à la position puis la mémorise, comme un appui long
 sur My. Ici, un bouton d'aide fixe la position favorite à la position actuelle de
@@ -121,7 +121,7 @@ actions:
 
 ---
 
-## Protection vent depuis une station météo
+## Protection vent depuis une station météo { #wind-protection }
 
 ```yaml
 alias: Rentrer le store par grand vent
@@ -160,7 +160,7 @@ façade.
 
 ---
 
-## Suivi solaire piloté par un capteur de luminosité
+## Suivi solaire piloté par un capteur de luminosité { #sun-tracking }
 
 ```yaml
 alias: Suivi solaire terrasse
@@ -189,7 +189,7 @@ l'interrupteur **Capteur solaire** de l'équipement est allumé.
 
 ---
 
-## Réagir à une télécommande physique
+## Réagir à une télécommande physique { #physical-remote }
 
 ```yaml
 alias: La télécommande du salon éteint aussi la lampe
@@ -213,7 +213,7 @@ Assistant déclencherait aussi l'automatisation. Voir [Événements](events.md).
 
 ---
 
-## Recaler la position après une manœuvre non captée
+## Recaler la position après une manœuvre non captée { #correct-position }
 
 Après une manœuvre au bouton mural ou une coupure de courant, la position calculée par
 ESPSomfy-RTS peut ne plus correspondre à la réalité. Une fois l'équipement amené en butée
@@ -236,7 +236,7 @@ actions:
 
 ---
 
-## Fermer à moitié, seulement si l'équipement est plus ouvert
+## Fermer à moitié, seulement si l'équipement est plus ouvert { #half-close }
 
 La position actuelle sert de condition : l'action n'est appelée que si le mouvement a un
 sens.
@@ -262,7 +262,7 @@ actions:
 
 ---
 
-## Réglage fin par paliers
+## Réglage fin par paliers { #fine-steps }
 
 ```yaml
 alias: Fermer un peu plus les lames de la véranda
@@ -280,7 +280,7 @@ actions:
 
 ---
 
-## Créer un planning et le notifier
+## Créer un planning et le notifier { #create-schedule }
 
 `create_schedule` renvoie l'identifiant du planning créé, rangé sous l'entité visée.
 
@@ -309,7 +309,7 @@ actions:
 
 ---
 
-## Sauvegarder la configuration
+## Sauvegarder la configuration { #backup }
 
 Pas besoin d'automatisation : la **sauvegarde automatique** se règle (jours et heure) dans
 le panneau **ESPSomfy RTS** de la barre latérale, et les 5 sauvegardes les plus récentes
