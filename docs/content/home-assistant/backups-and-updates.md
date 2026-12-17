@@ -3,7 +3,7 @@
 L'intégration garde dans Home Assistant une copie de la configuration de l'appareil, et installe
 les nouvelles versions de son micrologiciel.
 
-## Les boutons de l'appareil { #boutons }
+## Les boutons de l'appareil { #buttons }
 
 Trois boutons de catégorie configuration figurent sur la page de l'appareil ESPSomfy-RTS dans Home
 Assistant :
@@ -18,7 +18,7 @@ La notification de `Télécharger la sauvegarde`, intitulée **Sauvegarde de &lt
 indique : *« Télécharger : &lt;lien&gt;. Le lien reste valable 10 minutes ; le fichier se restaure
 depuis l'interface de l'appareil. »*
 
-## Les sauvegardes gardées { #fichiers }
+## Les sauvegardes gardées { #files }
 
 Chaque sauvegarde est un fichier rangé dans la configuration de Home Assistant :
 
@@ -40,7 +40,7 @@ son champ `keep` (**Conserver**) est le nombre de sauvegardes récentes à garde
 toutes. Le panneau permet aussi de télécharger ou de supprimer chaque fichier, voir
 [Sauvegardes](panel.md#backups).
 
-## Sauvegarde automatique { #automatique }
+## Sauvegarde automatique { #automatic }
 
 Dans l'onglet **Sauvegardes** du [panneau](panel.md#backups), activez **Sauvegarde
 automatique**, puis choisissez les **Jours** et l'**Heure** (heure de Home Assistant, 03:00 par
@@ -56,19 +56,19 @@ Elle réessaie alors **toutes les 2 minutes** et abandonne au bout d'**une heure
 avertissement dans le journal de Home Assistant. Il en va de même si l'appareil refuse la
 sauvegarde.
 
-### Dans les sauvegardes de Home Assistant { #sauvegarde-ha }
+### Dans les sauvegardes de Home Assistant { #ha-backup }
 
 Le dossier `ESPSomfyRTS_<serverId>` fait partie de la configuration : une sauvegarde de Home
 Assistant l'emporte. Juste avant, l'intégration fait une sauvegarde fraîche de chaque appareil.
 Si un appareil ne répond pas dans les 20 secondes, est déconnecté ou a un équipement en
 mouvement, la copie précédente est emportée à la place, avec un avertissement dans le journal.
 
-## Restaurer { #restaurer }
+## Restaurer { #restore }
 
 La restauration ne se fait pas depuis Home Assistant : téléchargez le fichier, puis restaurez-le
 dans l'interface de l'appareil, voir [Sauvegarde](../v3/controller/system/index.md#backup).
 
-## Mettre à jour le micrologiciel { #mises-a-jour }
+## Mettre à jour le micrologiciel { #updates }
 
 L'entité de mise à jour **Micrologiciel ESP32** (catégorie configuration) compare la version
 installée à la dernière publiée pour votre carte. Elle se comporte comme toute mise à jour de Home
@@ -94,7 +94,7 @@ avec ses notes de version et une case pour faire une sauvegarde avant l'installa
     Mettre à jour le micrologiciel de l'appareil ne met pas à jour l'intégration, et inversement :
     l'intégration se met à jour par le Marketplace.
 
-### Déroulement { #deroulement }
+### Déroulement { #how-it-goes }
 
 Avec un firmware récent, l'appareil ne télécharge plus rien lui-même : c'est Home Assistant qui
 récupère l'image, la vérifie, puis l'envoie. La progression affichée suit ces étapes :
@@ -113,7 +113,7 @@ firmware de secours reste en place et fonctionne toujours.
 Avec un firmware plus ancien, c'est l'appareil qui télécharge lui-même la nouvelle version :
 l'installation n'est alors proposée que s'il a lui-même accès à Internet.
 
-### Messages d'erreur { #erreurs }
+### Messages d'erreur { #errors }
 
 | Message | Cause |
 | :--- | :--- |

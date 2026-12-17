@@ -1,5 +1,5 @@
 ---
-fr_source: 20d0ae1d8ba8
+fr_source: f471adfe417e
 ---
 
 # The ESPSomfy RTS panel
@@ -186,7 +186,7 @@ integration. The details are in [Backups and updates](backups-and-updates.md).
 | Block | Content |
 | :--- | :--- |
 | **Installed firmware** | the version; then *Up to date.*, or *Version X is available.* with an `Install X` button, or *Installing: N %* |
-| **Integration settings** | **Developer channel**: *"Also offers development builds. They may be unstable."* Changing it reloads the integration. Only present with a firmware that gets its updates from Home Assistant (see [Update the firmware](backups-and-updates.md#mises-a-jour)). **Sidebar entry**: puts the panel in the sidebar, for every user |
+| **Integration settings** | **Developer channel**: *"Also offers development builds. They may be unstable."* Changing it reloads the integration. Only present with a firmware that gets its updates from Home Assistant (see [Update the firmware](backups-and-updates.md#updates)). **Sidebar entry**: puts the panel in the sidebar, for every user |
 | **Connection** | the controller's **Address**, and `Change the address or PIN`, which leads to the integration's page, see [Reconfigure](installation.md#reconfigure) |
 | **In the device interface** | what remains to be done in the controller's interface, and the `Device interface` button |
 

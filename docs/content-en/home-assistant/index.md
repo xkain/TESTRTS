@@ -1,5 +1,5 @@
 ---
-fr_source: 56cde8bbacc6
+fr_source: d366debfc162
 ---
 
 # Overview
@@ -64,7 +64,7 @@ The integration works with both firmware lines, but some features depend on its 
 | Schedules | no: the panel shows *"This device has no schedules: they come with firmware v3."* | yes |
 | Signal strength of the remotes linked to a device | no | yes |
 | Listened remotes | no | yes |
-| Update through the rescue firmware | no | when the firmware announces it, see [Backups and updates](backups-and-updates.md#mises-a-jour) |
+| Update through the rescue firmware | no | when the firmware announces it, see [Backups and updates](backups-and-updates.md#updates) |
 
 ## The pages of this tab { #pages }
 

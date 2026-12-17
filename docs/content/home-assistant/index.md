@@ -61,7 +61,7 @@ sa version :
 | Plannings | non : le panneau affiche *« Cet appareil n'a pas de plannings : ils arrivent avec le micrologiciel v3. »* | oui |
 | Force du signal des télécommandes liées à un équipement | non | oui |
 | Télécommandes écoutées | non | oui |
-| Mise à jour par le firmware de secours | non | quand le firmware l'annonce, voir [Sauvegardes et mises à jour](backups-and-updates.md#mises-a-jour) |
+| Mise à jour par le firmware de secours | non | quand le firmware l'annonce, voir [Sauvegardes et mises à jour](backups-and-updates.md#updates) |
 
 ## Les pages de cet onglet { #pages }
 
