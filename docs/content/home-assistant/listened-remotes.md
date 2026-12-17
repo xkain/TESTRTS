@@ -7,7 +7,7 @@ allumer une lumière ou activer une scène.
 La capture d'une télécommande se fait dans l'interface de l'appareil, page **Déclencheurs** : voir
 [Déclencheurs](../v3/home-automation/triggers.md). Cette fonction demande un firmware v3.
 
-## Ce que crée l'intégration { #entites }
+## Ce que crée l'intégration { #entities }
 
 | Élément | Détail |
 | :--- | :--- |
@@ -47,7 +47,7 @@ attendre un nouvel appui.
 
 Dans une automatisation, utilisez toujours la valeur de la colonne `event_type`, pas sa traduction.
 
-## Exemple d'automatisation { #exemple }
+## Exemple d'automatisation { #example }
 
 Allumer la lampe du bureau sur **Montée** et l'éteindre sur **Descente**, avec la télécommande
 écoutée `event.bureau` :
@@ -86,7 +86,7 @@ L'état d'une entité `event` est l'horodatage du dernier appui : il change à c
 répété sur la même touche. `not_from` et `not_to` évitent de réagir quand la connexion se coupe
 ou revient : l'entité passe alors par **Indisponible** sans qu'aucune touche n'ait été pressée.
 
-## À savoir { #a-savoir }
+## À savoir { #good-to-know }
 
 !!! warning "Appareils jamais supprimés automatiquement"
 
