@@ -17,7 +17,7 @@ l'intégralité du wiki du projet, page pour page.
     déclare les équipements, on règle le système, puis on relie le tout à la
     domotique.
 
-## 1. Matériel
+## 1. Matériel { #hardware }
 
 Préparez votre boîtier, ou fabriquez-le.
 
@@ -46,7 +46,7 @@ Préparez votre boîtier, ou fabriquez-le.
 
 </div>
 
-## 2. Installation
+## 2. Installation { #installation }
 
 Écrire le firmware sur la carte, et la démarrer pour la première fois.
 
@@ -63,7 +63,7 @@ Préparez votre boîtier, ou fabriquez-le.
 
 </div>
 
-## 3. Tableau de bord
+## 3. Tableau de bord { #dashboard }
 
 L'écran d'accueil de l'interface, où l'on commande ses équipements.
 
@@ -79,7 +79,7 @@ L'écran d'accueil de l'interface, où l'on commande ses équipements.
 
 </div>
 
-## 4. Réseau
+## 4. Réseau { #network }
 
 Raccorder l'appareil à votre réseau, en Wi-Fi ou en Ethernet.
 
@@ -106,7 +106,7 @@ Raccorder l'appareil à votre réseau, en Wi-Fi ou en Ethernet.
 
 </div>
 
-## 5. Radio
+## 5. Radio { #radio }
 
 Accorder la radio, et lire ce qu'elle reçoit.
 
@@ -137,7 +137,7 @@ Accorder la radio, et lire ce qu'elle reçoit.
 
 </div>
 
-## 6. Gestion Somfy RTS
+## 6. Gestion Somfy RTS { #somfy }
 
 Créer votre installation, lier les moteurs et les télécommandes.
 
@@ -178,7 +178,7 @@ Créer votre installation, lier les moteurs et les télécommandes.
 
 </div>
 
-## 7. Système
+## 7. Système { #system }
 
 Nom d'hôte, sécurité, firmware et mises à jour.
 
@@ -216,7 +216,7 @@ Nom d'hôte, sécurité, firmware et mises à jour.
 
 </div>
 
-## 8. Intégrations et domotique
+## 8. Intégrations et domotique { #integrations }
 
 Connecter vos équipements à vos serveurs et applications.
 
@@ -248,7 +248,7 @@ Connecter vos équipements à vos serveurs et applications.
 
 </div>
 
-## 9. Maintenance
+## 9. Maintenance { #maintenance }
 
 <div class="grid cards" markdown>
 
