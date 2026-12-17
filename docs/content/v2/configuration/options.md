@@ -5,7 +5,7 @@ réglages apparaissent à l'écran.
 
 ---
 
-<img width="100%" src="../img/options-clair.webp#only-light" /><img width="100%" src="../img/options-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="../img/options-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/options-sombre.webp#only-dark" />
 
 ## 1. Les deux assistants (en haut) { #help-buttons }
 

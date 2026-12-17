@@ -1,5 +1,5 @@
 ---
-fr_source: c79d819c7deb
+fr_source: dac98eb3325f
 ---
 
 # Installation guide
@@ -54,7 +54,7 @@ Open the page of the latest published version:
 Unfold its **Assets** section: it publishes thirteen files, and for an installation over USB
 **only one concerns you**, the one whose name contains `onboard`.
 
-<img height="500" alt="Assets section of a release" src="../img/guide-d-installation-1-clair.webp#only-light" /><img height="500" alt="Assets section of a release" src="../img/guide-d-installation-1-sombre.webp#only-dark" />
+<img class="on-glb" height="500" alt="Assets section of a release" src="../img/guide-d-installation-1-clair.webp#only-light" /><img class="on-glb" height="500" alt="Assets section of a release" src="../img/guide-d-installation-1-sombre.webp#only-dark" />
 
 | Your ESP32 | The file to take |
 | --- | --- |
@@ -126,7 +126,7 @@ access point**.
     advance. `CONTINUE` applies the choice and reloads the page; the cross keeps the current
     language.
 
-    <img width="500" alt="Language choice" src="../img/guide-d-installation-langue-clair.webp#only-light" /><img width="500" alt="Language choice" src="../img/guide-d-installation-langue-sombre.webp#only-dark" />
+    <img class="on-glb" width="500" alt="Language choice" src="../img/guide-d-installation-langue-clair.webp#only-light" /><img class="on-glb" width="500" alt="Language choice" src="../img/guide-d-installation-langue-sombre.webp#only-dark" />
 
     Either way, the question does not come back: the language is then changed in
     [Options](../configuration/options.md). A controller that already had a saved language, or on

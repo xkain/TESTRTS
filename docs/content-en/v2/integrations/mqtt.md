@@ -1,5 +1,5 @@
 ---
-fr_source: b50b88e799d1
+fr_source: 7c99edd0b47c
 ---
 
 # MQTT
@@ -16,7 +16,7 @@ auto-discovery. The broker's **settings** (address, port, credentials) are made 
 
 ESPSomfy-RTS publishes attributes to your MQTT broker and subscribes to topics that let you control the shades. To turn your broker on, connect it in the configuration pages under the MQTT section. This starts reporting the shades' state to your broker under the topic you assigned.
 
-<img width="100%" src="../img/mqtt-1-clair.webp#only-light" /><img width="100%" src="../img/mqtt-1-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="../img/mqtt-1-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/mqtt-1-sombre.webp#only-dark" />
 
 # Published topics { #published-topics }
 ESPSomfy RTS publishes the information about the configured shades and groups in a hierarchical tree of topics. All ESPSomfy RTS topics are published under a root topic you define in the configuration.
@@ -130,7 +130,7 @@ ESPSomfy RTS supports MQTT auto-discovery. However, if you use **Home Assistant*
 2. Tick the **Publish Discovery** option.
 3. Fill in the **Discovery Topic** (root discovery topic) in the field provided.
 
-<img width="100%" alt="Screenshot_20261014_231259" src="../img/mqtt-2-clair.webp#only-light" /><img width="100%" alt="Screenshot_20261014_231259" src="../img/mqtt-2-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" alt="Screenshot_20261014_231259" src="../img/mqtt-2-clair.webp#only-light" /><img class="on-glb" width="100%" alt="Screenshot_20261014_231259" src="../img/mqtt-2-sombre.webp#only-dark" />
 
 ---
 

@@ -3,7 +3,7 @@
 Le sous-onglet **Journaux** (`Radio → Journaux`) affiche en direct les trames radio reçues. C'est
 l'outil de diagnostic central : tant qu'une télécommande n'apparaît pas ici, rien ne fonctionnera.
 
-<img width="100%" alt="Journaux radio" src="../img/journaux-radio-clair.webp#only-light" /><img width="100%" alt="Journaux radio" src="../img/journaux-radio-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" alt="Journaux radio" src="../img/journaux-radio-clair.webp#only-light" /><img class="on-glb" width="100%" alt="Journaux radio" src="../img/journaux-radio-sombre.webp#only-dark" />
 
 Les trames les plus récentes s'affichent **en haut** de la liste. Chaque pression sur une
 télécommande d'origine génère une ligne.
@@ -72,7 +72,7 @@ bien **reçue** ; ce test vérifie l'inverse, que l'appareil **émet**.
 Pour l'afficher, cliquez **cinq fois de suite** sur l'en-tête bleu du tableau. Le bloc
 **Test d'émission** apparaît entre le tableau et les boutons `EFFACER` / `COPIER`.
 
-<img width="100%" alt="Test d'émission" src="../img/journaux-radio-emission-clair.webp#only-light" /><img width="100%" alt="Test d'émission" src="../img/journaux-radio-emission-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" alt="Test d'émission" src="../img/journaux-radio-emission-clair.webp#only-light" /><img class="on-glb" width="100%" alt="Test d'émission" src="../img/journaux-radio-emission-sombre.webp#only-dark" />
 
 * **Adresse émise** : l'adresse de télécommande placée dans la trame, en décimal ou en
     hexadécimal précédé de `0x`. Par défaut `15066597` (`0xE5E5E5`), une adresse qui n'appartient à

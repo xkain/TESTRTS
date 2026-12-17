@@ -1,5 +1,5 @@
 ---
-fr_source: a09fff89fa50
+fr_source: a307c632dcc1
 ---
 
 # DHCP and static IP
@@ -33,7 +33,7 @@ From top to bottom:
     Unlike the interface's other settings, an addressing change **only takes effect after a
     restart**. Save, then use the `REBOOT` button right next to it.
 
-<img width="1600" alt="Screenshot 2026-05-21 at 18 01 13" src="../img/dhcp-et-ip-statique-clair.webp#only-light" /><img width="1600" alt="Screenshot 2026-05-21 at 18 01 13" src="../img/dhcp-et-ip-statique-sombre.webp#only-dark" />
+<img class="on-glb" width="1600" alt="Screenshot 2026-05-21 at 18 01 13" src="../img/dhcp-et-ip-statique-clair.webp#only-light" /><img class="on-glb" width="1600" alt="Screenshot 2026-05-21 at 18 01 13" src="../img/dhcp-et-ip-statique-sombre.webp#only-dark" />
 
 ---
 

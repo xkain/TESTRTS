@@ -6,7 +6,7 @@ avec vos télécommandes physiques, car le protocole RTS ne lui permet jamais d'
 
 ---
 
-<img width="100%" src="../img/equipements-1-clair.webp#only-light" /><img width="100%" src="../img/equipements-1-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="../img/equipements-1-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/equipements-1-sombre.webp#only-dark" />
 
 ## 1. Ce qu'il faut savoir avant de commencer { #before-you-start }
 
@@ -92,7 +92,7 @@ Une fois l'équipement créé, `CRÉER` devient `ENREGISTRER` pour vos modificat
 
 ### La zone de visualisation { #preview-area }
 
-<img height="101" src="../img/equipements-2-clair.webp#only-light" /><img height="101" src="../img/equipements-2-sombre.webp#only-dark" />
+<img class="on-glb" height="101" src="../img/equipements-2-clair.webp#only-light" /><img class="on-glb" height="101" src="../img/equipements-2-sombre.webp#only-dark" />
 
 Elle permet d'essayer vos réglages sans quitter la fiche. Les boutons sont **grisés** tant que
 l'équipement n'a pas été créé, et ils n'obéissent qu'aux valeurs **enregistrées** : après une
@@ -118,7 +118,7 @@ secondes.
     d'essais pour trouver le rapport entre levée et inclinaison.
 
 <p align="center">
-  <img alt="Réglage Step Size" src="../img/equipements-3-clair.webp#only-light" /><img alt="Réglage Step Size" src="../img/equipements-3-sombre.webp#only-dark" />
+  <img class="on-glb" alt="Réglage Step Size" src="../img/equipements-3-clair.webp#only-light" /><img class="on-glb" alt="Réglage Step Size" src="../img/equipements-3-sombre.webp#only-dark" />
 </p>
 
 !!! important "Important"
@@ -134,11 +134,11 @@ secondes.
 * **Capteur solaire** — fait apparaître une icône soleil sur le tableau de bord, pour activer ou
     désactiver la prise en compte du soleil par le moteur.
 
-      <img width="471" src="../img/equipements-4-clair.webp#only-light" /><img width="471" src="../img/equipements-4-sombre.webp#only-dark" />
+      <img class="on-glb" width="471" src="../img/equipements-4-clair.webp#only-light" /><img class="on-glb" width="471" src="../img/equipements-4-sombre.webp#only-dark" />
 
 * **Capteur lumière** — réservé aux types **Garage**, fait apparaître une icône ampoule.
 
-     <img width="463" src="../img/equipements-5-clair.webp#only-light" /><img width="463" src="../img/equipements-5-sombre.webp#only-dark" />
+     <img class="on-glb" width="463" src="../img/equipements-5-clair.webp#only-light" /><img class="on-glb" width="463" src="../img/equipements-5-sombre.webp#only-dark" />
 
 !!! note "Note"
 
@@ -192,19 +192,19 @@ feriez pour ajouter une télécommande physique.
     au dos jusqu'au va-et-vient, puis `SUIVANT`. Le moteur reste en mode programmation environ
     deux minutes : vous avez le temps de poursuivre.
 
-    <img width="729" src="../img/equipements-6-clair.webp#only-light" /><img width="729" src="../img/equipements-6-sombre.webp#only-dark" />
+    <img class="on-glb" width="729" src="../img/equipements-6-clair.webp#only-light" /><img class="on-glb" width="729" src="../img/equipements-6-sombre.webp#only-dark" />
 
 3. **Envoyez le signal d'appairage** : cliquez sur `PROG` dans l'assistant. Le moteur effectue un
     second va-et-vient : il vient d'enregistrer l'adresse. Sur certains modèles, il faut maintenir
     le bouton appuyé. **S'il ne bouge pas, n'allez pas plus loin** : reprenez à l'étape 2. Sinon,
     `SUIVANT`.
 
-    <img width="729" src="../img/equipements-7-clair.webp#only-light" /><img width="729" src="../img/equipements-7-sombre.webp#only-dark" />
+    <img class="on-glb" width="729" src="../img/equipements-7-clair.webp#only-light" /><img class="on-glb" width="729" src="../img/equipements-7-sombre.webp#only-dark" />
 
 4. **Validez** avec `APPAIRAGE RÉUSSI` : l'assistant se ferme et le bouton `APPAIRER` devient
     `DÉSAPPAIRER`.
 
-    <img width="729" src="../img/equipements-8-clair.webp#only-light" /><img width="729" src="../img/equipements-8-sombre.webp#only-dark" />
+    <img class="on-glb" width="729" src="../img/equipements-8-clair.webp#only-light" /><img class="on-glb" width="729" src="../img/equipements-8-sombre.webp#only-dark" />
 
 !!! warning "Avertissement"
 
@@ -229,7 +229,7 @@ quand on enchaîne beaucoup d'équipements et qu'on connaît déjà le principe 
 C'est le même réglage que dans l'assistant d'association d'un groupe — voir
 [GROUPES (Groups)](groups.md) — et il revient au mode guidé au rechargement de la page.
 
-<img width="400" src="../img/equipements-9-clair.webp#only-light" /><img width="400" src="../img/equipements-9-sombre.webp#only-dark" />
+<img class="on-glb" width="400" src="../img/equipements-9-clair.webp#only-light" /><img class="on-glb" width="400" src="../img/equipements-9-sombre.webp#only-dark" />
 
 ## 6. Lier vos télécommandes physiques { #link-remotes }
 
@@ -241,7 +241,7 @@ lui demander d'écouter cette adresse et de mettre son calcul à jour.
 2. Appuyez sur un bouton de la télécommande réelle — `MONTER` est le plus simple.
 3. L'adresse est capturée et l'assistant se ferme seul.
 
-<img width="828" alt="Copie d&#39;écran_20260520_113543" src="../img/equipements-10-clair.webp#only-light" /><img width="828" alt="Copie d&#39;écran_20260520_113543" src="../img/equipements-10-sombre.webp#only-dark" />
+<img class="on-glb" width="828" alt="Copie d&#39;écran_20260520_113543" src="../img/equipements-10-clair.webp#only-light" /><img class="on-glb" width="828" alt="Copie d&#39;écran_20260520_113543" src="../img/equipements-10-sombre.webp#only-dark" />
 
 Un bloc apparaît alors avec l'adresse et le code tournant de la télécommande.
 
@@ -256,7 +256,7 @@ Un bloc apparaît alors avec l'adresse et le code tournant de la télécommande.
     **7 télécommandes au maximum par équipement**, capteurs compris. Pour en retirer une, la croix
     rouge dans la liste des télécommandes liées.
 
-<img width="877" alt="Copie d&#39;écran_20260520_113114" src="../img/equipements-11-clair.webp#only-light" /><img width="877" alt="Copie d&#39;écran_20260520_113114" src="../img/equipements-11-sombre.webp#only-dark" />
+<img class="on-glb" width="877" alt="Copie d&#39;écran_20260520_113114" src="../img/equipements-11-clair.webp#only-light" /><img class="on-glb" width="877" alt="Copie d&#39;écran_20260520_113114" src="../img/equipements-11-sombre.webp#only-dark" />
 
 ## 7. Lier un capteur { #link-sensor }
 
@@ -273,7 +273,7 @@ La difficulté est de le faire émettre pendant l'écoute :
 
 ## 8. Définir le code tournant { #rolling-code }
 
-<img width="800" src="../img/equipements-12-clair.webp#only-light" /><img width="800" src="../img/equipements-12-sombre.webp#only-dark" />
+<img class="on-glb" width="800" src="../img/equipements-12-clair.webp#only-light" /><img class="on-glb" width="800" src="../img/equipements-12-sombre.webp#only-dark" />
 
 Chaque commande envoyée incrémente de 1 un compteur, côté appareil **et** côté moteur. C'est ce
 qui empêche de rejouer une trame enregistrée.

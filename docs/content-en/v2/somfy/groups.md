@@ -1,5 +1,5 @@
 ---
-fr_source: d74fee12da2f
+fr_source: 50d38b58475d
 ---
 
 # Groups
@@ -10,7 +10,7 @@ same moment and start together.
 
 ---
 
-<img width="100%" src="../img/groupes-groups-1-clair.webp#only-light" /><img width="100%" src="../img/groupes-groups-1-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="../img/groupes-groups-1-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/groupes-groups-1-sombre.webp#only-dark" />
 
 ## 1. What a group does, and what it does not { #what-a-group-does }
 
@@ -57,7 +57,7 @@ next to it, goes back to the list **without saving anything**.
 
     * the preview area and its three buttons **Up**, **My** and **Down**;
     * the `LINK A DEVICE` button.
-    <img width="880" src="../img/groupes-groups-2-clair.webp#only-light" /><img width="880" src="../img/groupes-groups-2-sombre.webp#only-dark" />
+    <img class="on-glb" width="880" src="../img/groupes-groups-2-clair.webp#only-light" /><img class="on-glb" width="880" src="../img/groupes-groups-2-sombre.webp#only-dark" />
 
     They appear at the first save. Before it, the group has neither address nor member: there is
     nothing to command and nothing to link to.
@@ -114,7 +114,7 @@ device linked.
 
 ### The preview area { #preview-area }
 
-<img width="445" src="../img/groupes-groups-3-clair.webp#only-light" /><img width="445" src="../img/groupes-groups-3-sombre.webp#only-dark" />
+<img class="on-glb" width="445" src="../img/groupes-groups-3-clair.webp#only-light" /><img class="on-glb" width="445" src="../img/groupes-groups-3-sombre.webp#only-dark" />
 
 Three buttons to try the group without leaving the configuration page, which saves going back and
 forth with the dashboard.
@@ -136,24 +136,24 @@ for each member.
 
 1. **Start the wizard** with `LINK A DEVICE`.
 
-    <img width="729" src="../img/groupes-groups-4-clair.webp#only-light" /><img width="729" src="../img/groupes-groups-4-sombre.webp#only-dark" />
+    <img class="on-glb" width="729" src="../img/groupes-groups-4-clair.webp#only-light" /><img class="on-glb" width="729" src="../img/groupes-groups-4-sombre.webp#only-dark" />
 
 2. **Choose the device**, then `NEXT`.
 
-    <img width="729" src="../img/groupes-groups-5-clair.webp#only-light" /><img width="729" src="../img/groupes-groups-5-sombre.webp#only-dark" />
+    <img class="on-glb" width="729" src="../img/groupes-groups-5-clair.webp#only-light" /><img class="on-glb" width="729" src="../img/groupes-groups-5-sombre.webp#only-dark" />
 
 3. **Open the motor's memory**: on this device's individual remote, hold the `PROG` button on the
     back until the motor jogs.
 
-    <img width="729" src="../img/groupes-groups-6-clair.webp#only-light" /><img width="729" src="../img/groupes-groups-6-sombre.webp#only-dark" />
+    <img class="on-glb" width="729" src="../img/groupes-groups-6-clair.webp#only-light" /><img class="on-glb" width="729" src="../img/groupes-groups-6-sombre.webp#only-dark" />
 
 4. **Confirm** that the movement really happened.
 
-    <img width="729" src="../img/groupes-groups-7-clair.webp#only-light" /><img width="729" src="../img/groupes-groups-7-sombre.webp#only-dark" />
+    <img class="on-glb" width="729" src="../img/groupes-groups-7-clair.webp#only-light" /><img class="on-glb" width="729" src="../img/groupes-groups-7-sombre.webp#only-dark" />
 
 5. **Confirm** with `PAIR TO GROUP`. The motor makes a second jog: it has just saved the address.
 
-    <img width="768" src="../img/groupes-groups-8-clair.webp#only-light" /><img width="768" src="../img/groupes-groups-8-sombre.webp#only-dark" />
+    <img class="on-glb" width="768" src="../img/groupes-groups-8-clair.webp#only-light" /><img class="on-glb" width="768" src="../img/groupes-groups-8-sombre.webp#only-dark" />
 
 6. **Confirm** that it did make the second jog, and the wizard closes.
 
@@ -167,7 +167,7 @@ for each member.
 
 The device appears in the list of members, and the preview buttons become active.
 
-<img width="800" src="../img/groupes-groups-9-clair.webp#only-light" /><img width="800" src="../img/groupes-groups-9-sombre.webp#only-dark" />
+<img class="on-glb" width="800" src="../img/groupes-groups-9-clair.webp#only-light" /><img class="on-glb" width="800" src="../img/groupes-groups-9-sombre.webp#only-dark" />
 
 ### Expert mode { #expert-mode }
 
@@ -178,7 +178,7 @@ Useful when you go through several members in a row and already know how the jog
 
 The removal wizard has the same switch; it only leaves `OPEN MEMORY` and `UNPAIR FROM GROUP`.
 
-<img width="600" src="../img/groupes-groups-10-clair.webp#only-light" /><img width="600" src="../img/groupes-groups-10-sombre.webp#only-dark" />
+<img class="on-glb" width="600" src="../img/groupes-groups-10-clair.webp#only-light" /><img class="on-glb" width="600" src="../img/groupes-groups-10-sombre.webp#only-dark" />
 
 !!! note "Note"
 

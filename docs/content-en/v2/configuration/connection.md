@@ -1,5 +1,5 @@
 ---
-fr_source: bacc4acd5741
+fr_source: 5c2aa5f5c69f
 ---
 
 # Connection
@@ -16,7 +16,7 @@ screen.
 
 ---
 
-<img width="100%" src="../img/connexion-1-clair.webp#only-light" /><img width="100%" src="../img/connexion-1-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="../img/connexion-1-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/connexion-1-sombre.webp#only-dark" />
 
 ## 1. The information block (at the top) { #info-block }
 
@@ -180,7 +180,7 @@ The **`Set manually (advanced user)`** option, on the contrary, shows all the fi
 (`PHY Chip Type`, `PHY Address`, `Clock mode`, `Power pin`, `MDC pin`, `MDIO pin`) for a board
 missing from the list. Then refer to its technical documentation.
 
-<img width="500" src="../img/connexion-2-clair.webp#only-light" /><img width="500" src="../img/connexion-2-sombre.webp#only-dark" />
+<img class="on-glb" width="500" src="../img/connexion-2-clair.webp#only-light" /><img class="on-glb" width="500" src="../img/connexion-2-sombre.webp#only-dark" />
 
 !!! warning "Warning"
 
@@ -197,12 +197,12 @@ directly: it first opens an **`Ethernet Settings`** window summarizing the pins 
 3. The window's `SAVE` button then **becomes active**.
 4. **Click it** to write the configuration and restart the network interface.
 
-    <img width="600" src="../img/connexion-3-clair.webp#only-light" /><img width="600" src="../img/connexion-3-sombre.webp#only-dark" />
+    <img class="on-glb" width="600" src="../img/connexion-3-clair.webp#only-light" /><img class="on-glb" width="600" src="../img/connexion-3-sombre.webp#only-dark" />
 
 Once confirmed, the controller tries to connect through the cable. You follow the result in the
 information block at the top of this same tab, which now shows `Status:` and `Speed:`.
 
-<img width="600" src="../img/connexion-4-clair.webp#only-light" /><img width="600" src="../img/connexion-4-sombre.webp#only-dark" />
+<img class="on-glb" width="600" src="../img/connexion-4-clair.webp#only-light" /><img class="on-glb" width="600" src="../img/connexion-4-sombre.webp#only-dark" />
 
 ### d. The IP address is no longer the same { #ip-changes }
 

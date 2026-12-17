@@ -1,12 +1,12 @@
 ---
-fr_source: 3459c63bb32f
+fr_source: 821ca4bac9b8
 ---
 
 # Rooms
 
 The **Rooms** tab is the main organizing tool of ESPSomfy-RTS. It lets you split your motors by zone or theme for smooth navigation.
 
-<img width="100%" src="../img/pieces-rooms-1-clair.webp#only-light" /><img width="100%" src="../img/pieces-rooms-1-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="../img/pieces-rooms-1-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/pieces-rooms-1-sombre.webp#only-dark" />
 
 ### Why organize your installation? { #why-organize }
 
@@ -28,11 +28,11 @@ If you have many shutters, showing them all on a single page can quickly become 
 
 1. Go to the **Somfy** > **Rooms** tab.
 
-    <img width="800" alt="Rooms tab" src="../img/pieces-rooms-2-clair.webp#only-light" /><img width="800" alt="Rooms tab" src="../img/pieces-rooms-2-sombre.webp#only-dark" />
+    <img class="on-glb" width="800" alt="Rooms tab" src="../img/pieces-rooms-2-clair.webp#only-light" /><img class="on-glb" width="800" alt="Rooms tab" src="../img/pieces-rooms-2-sombre.webp#only-dark" />
 
 2. Click the `ADD ROOM` button, enter the name you want, then confirm by clicking `ADD ROOM` again.
 
-    <img width="800" alt="Adding a room" src="../img/pieces-rooms-3-clair.webp#only-light" /><img width="800" alt="Adding a room" src="../img/pieces-rooms-3-sombre.webp#only-dark" />
+    <img class="on-glb" width="800" alt="Adding a room" src="../img/pieces-rooms-3-clair.webp#only-light" /><img class="on-glb" width="800" alt="Adding a room" src="../img/pieces-rooms-3-sombre.webp#only-dark" />
 
 3. Once created, these rooms are available in the drop-down menus when you set up your **Shades** or your **Groups**.
 

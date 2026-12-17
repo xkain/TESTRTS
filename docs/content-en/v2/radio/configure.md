@@ -1,5 +1,5 @@
 ---
-fr_source: 7ffcf4fd8382
+fr_source: 316f8a12e7c8
 ---
 
 # Configuring the radio
@@ -13,7 +13,7 @@ the **Radio** sub-tab, where you declare the wiring and then tune the radio.
 | **[Radio logs](logs.md)** | Seeing the frames received live: the diagnostic dashboard. |
 | **[Frequency scan](frequency-scan.md)** | Measuring the real frequency of a remote. A tool started from this page. |
 
-<img width="100%" src="../img/configurer-la-radio-1-clair.webp#only-light" /><img width="100%" src="../img/configurer-la-radio-1-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="../img/configurer-la-radio-1-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/configurer-la-radio-1-sombre.webp#only-dark" />
 
 ---
 
@@ -98,7 +98,7 @@ replaces the drop-down lists with **free fields**: you can enter any pin number,
 that does not exist or is already taken. That is precisely what makes it risky, and why the
 interface sets **two safeguards in a row**.
 
-<img width="800" alt="GPIO selector" src="../img/configurer-la-radio-2-clair.webp#only-light" /><img width="800" alt="GPIO selector" src="../img/configurer-la-radio-2-sombre.webp#only-dark" />
+<img class="on-glb" width="800" alt="GPIO selector" src="../img/configurer-la-radio-2-clair.webp#only-light" /><img class="on-glb" width="800" alt="GPIO selector" src="../img/configurer-la-radio-2-sombre.webp#only-dark" />
 
 ### 1. The safety switch { #safety-switch }
 
@@ -153,7 +153,7 @@ This is the step that decides whether your remotes are heard and whether your mo
 worth understanding before trying things at random.
 
 <p align="center">
-  <img alt="Full Radio interface" src="../img/configurer-la-radio-3-clair.webp#only-light" width="800" /><img alt="Full Radio interface" src="../img/configurer-la-radio-3-sombre.webp#only-dark" width="800" />
+  <img class="on-glb" alt="Full Radio interface" src="../img/configurer-la-radio-3-clair.webp#only-light" width="800" /><img class="on-glb" alt="Full Radio interface" src="../img/configurer-la-radio-3-sombre.webp#only-dark" width="800" />
 </p>
 
 The sliders are for overall adjustments, the **<** **>** buttons for fine precision, and the `1`

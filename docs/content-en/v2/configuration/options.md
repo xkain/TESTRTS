@@ -1,5 +1,5 @@
 ---
-fr_source: 6701fbe8b5bb
+fr_source: 2f516a84cf41
 ---
 
 # Options
@@ -9,7 +9,7 @@ the settings appear on screen.
 
 ---
 
-<img width="100%" src="../img/options-clair.webp#only-light" /><img width="100%" src="../img/options-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="../img/options-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/options-sombre.webp#only-dark" />
 
 ## 1. The help button (at the top) { #help-buttons }
 

@@ -1,5 +1,5 @@
 ---
-fr_source: 53bf544a8896
+fr_source: d3a7e544e6f0
 ---
 
 # Updating
@@ -77,7 +77,7 @@ only way for a first installation or for crossing between v2.x.x and v3 (see bel
 
 ## 3. GitHub Update { #github-update }
 
-<img width="500" alt="GitHub update window" src="../img/mettre-a-jour-1-clair.webp#only-light" /><img width="500" alt="GitHub update window" src="../img/mettre-a-jour-1-sombre.webp#only-dark" />
+<img class="on-glb" width="500" alt="GitHub update window" src="../img/mettre-a-jour-1-clair.webp#only-light" /><img class="on-glb" width="500" alt="GitHub update window" src="../img/mettre-a-jour-1-sombre.webp#only-dark" />
 
 The window shows the installed version, the list of available versions, and the release notes of
 the one you select. A **Read the announcement on GitHub** link leads to the *release* page. Get
@@ -144,7 +144,7 @@ partition table, and it can only be installed over USB.
 
 ## 4. Firmware Update { #firmware-update }
 
-<img height="500" alt="Manual firmware update" src="../img/mettre-a-jour-2-clair.webp#only-light" /><img height="500" alt="Manual firmware update" src="../img/mettre-a-jour-2-sombre.webp#only-dark" />
+<img class="on-glb" height="500" alt="Manual firmware update" src="../img/mettre-a-jour-2-clair.webp#only-light" /><img class="on-glb" height="500" alt="Manual firmware update" src="../img/mettre-a-jour-2-sombre.webp#only-dark" />
 
 Installs a `SomfyController.ino.<model>.bin` you already have on your computer. **The system core
 alone**: the web interface is not touched.
@@ -162,7 +162,7 @@ file.* So you cannot get the half wrong.
 
 ## 5. LittleFS Update { #littlefs-update }
 
-<img height="500" alt="Manual interface update" src="../img/mettre-a-jour-3-clair.webp#only-light" /><img height="500" alt="Manual interface update" src="../img/mettre-a-jour-3-sombre.webp#only-dark" />
+<img class="on-glb" height="500" alt="Manual interface update" src="../img/mettre-a-jour-3-clair.webp#only-light" /><img class="on-glb" height="500" alt="Manual interface update" src="../img/mettre-a-jour-3-sombre.webp#only-dark" />
 
 Installs `SomfyController.littlefs.bin`. **The web interface alone**: useful for repairing a damaged
 display without touching the firmware. The same name check, with the message *This file is not a

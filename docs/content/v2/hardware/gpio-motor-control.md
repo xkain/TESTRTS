@@ -23,7 +23,7 @@ Sélectionnez le protocole IO-Relay pour le volet (Shade). Deux menus déroulant
 * **Timing** : N'oubliez pas de régler vos temps de course afin que le moteur sache quand s'arrêter, surtout si vous n'avez pas de commutateurs de fin de course.
 * **Contact Sec (Dry Contact)** : Si le type est "Dry Contact", ESPSomfy RTS basculera simplement le relais (On/Off). Utile pour ajouter des interrupteurs simples (une seule broche utilisée).
 
-<img width="100%" src="../img/controle-des-moteurs-avec-gpio-1.png" />
+<img class="on-glb" width="100%" src="../img/controle-des-moteurs-avec-gpio-1.png" />
 
 !!! note "Note"
 
@@ -43,7 +43,7 @@ Comme pour le protocole IO-Relay, toutes les fonctions restent disponibles. Cepe
 ## Configuration { #io-remote-setup }
 Sélectionnez IO-Remote. Selon le nombre de boutons de la télécommande que vous émulez, vous aurez entre 1 et 3 sélections de broches. Par exemple, un contact sec ou une porte de garage à un seul bouton n'affichera que la broche "Down".
 
-<img width="100%" src="../img/controle-des-moteurs-avec-gpio-2-clair.webp#only-light" /><img width="100%" src="../img/controle-des-moteurs-avec-gpio-2-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="../img/controle-des-moteurs-avec-gpio-2-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/controle-des-moteurs-avec-gpio-2-sombre.webp#only-dark" />
 
 !!! note "Note"
 

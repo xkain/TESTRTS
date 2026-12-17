@@ -30,7 +30,7 @@ De haut en bas :
     Contrairement aux autres réglages de l'interface, un changement d'adressage **ne prend effet
     qu'après redémarrage**. Enregistrez, puis utilisez le bouton `REDÉMARRER` juste à côté.
 
-<img width="1600" alt="Capture d’écran 2026-05-21 à 18 01 13" src="../img/dhcp-et-ip-statique-clair.webp#only-light" /><img width="1600" alt="Capture d’écran 2026-05-21 à 18 01 13" src="../img/dhcp-et-ip-statique-sombre.webp#only-dark" />
+<img class="on-glb" width="1600" alt="Capture d’écran 2026-05-21 à 18 01 13" src="../img/dhcp-et-ip-statique-clair.webp#only-light" /><img class="on-glb" width="1600" alt="Capture d’écran 2026-05-21 à 18 01 13" src="../img/dhcp-et-ip-statique-sombre.webp#only-dark" />
 
 ---
 

@@ -7,7 +7,7 @@ le cadre qui l'entoure, le filtre par pièce, et les cartes qui pilotent vos gro
 
 ---
 
-<img width="100%" src="img/tableau-de-bord-1-clair.webp#only-light" /><img width="100%" src="img/tableau-de-bord-1-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="img/tableau-de-bord-1-clair.webp#only-light" /><img class="on-glb" width="100%" src="img/tableau-de-bord-1-sombre.webp#only-dark" />
 
 
 ## 1. Deux présentations, selon la largeur de l'écran { #layouts }
@@ -61,8 +61,8 @@ avec un bouton **engrenage** à droite. Il déplie une rangée de quatre icônes
 Somfy, Radio — puis une seconde rangée pour le sous-onglet. Le tableau de bord reste la vue par
 défaut : l'engrenage se referme sur lui.
 
-<img width="20%" src="img/tableau-de-bord-2-clair.webp#only-light" /><img width="20%" src="img/tableau-de-bord-2-sombre.webp#only-dark" />
-<img width="20%" src="img/tableau-de-bord-3-clair.webp#only-light" /><img width="20%" src="img/tableau-de-bord-3-sombre.webp#only-dark" />
+<img class="on-glb" width="20%" src="img/tableau-de-bord-2-clair.webp#only-light" /><img class="on-glb" width="20%" src="img/tableau-de-bord-2-sombre.webp#only-dark" />
+<img class="on-glb" width="20%" src="img/tableau-de-bord-3-clair.webp#only-light" /><img class="on-glb" width="20%" src="img/tableau-de-bord-3-sombre.webp#only-dark" />
 
 
 
@@ -76,7 +76,7 @@ Tant qu'aucune pièce, aucun équipement et aucun groupe n'existe, le tableau de
 correspondante — **Réseau**, **Radio**, **Système** et **Ajouter un équipement**. Une cinquième
 entrée propose l'assistant de préconfiguration aux boîtiers achetés en ligne.
 
-<img width="100%" src="img/tableau-de-bord-4-clair.webp#only-light" /><img width="100%" src="img/tableau-de-bord-4-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="img/tableau-de-bord-4-clair.webp#only-light" /><img class="on-glb" width="100%" src="img/tableau-de-bord-4-sombre.webp#only-dark" />
 
 !!! note "Note"
 
@@ -123,7 +123,7 @@ C'est l'élément central de l'écran. De haut en bas :
     l'indicateur le plus immédiat de l'écran ;
 * la **pièce**, puis `Pos: 42%` et, si l'équipement s'incline, `Tilt: 39%`.
 
-<img width="500" height="186" src="img/tableau-de-bord-5-clair.webp#only-light" /><img width="500" height="186" src="img/tableau-de-bord-5-sombre.webp#only-dark" />
+<img class="on-glb" width="500" height="186" src="img/tableau-de-bord-5-clair.webp#only-light" /><img class="on-glb" width="500" height="186" src="img/tableau-de-bord-5-sombre.webp#only-dark" />
 
 ### Les boutons de commande { #command-buttons }
 
@@ -182,7 +182,7 @@ Les deux sortent du bord de la carte et se referment au clic suivant ailleurs da
 
 ### La position souhaitée { #target-position }
 
-<img width="500" src="img/tableau-de-bord-6-clair.webp#only-light" /><img width="500" src="img/tableau-de-bord-6-sombre.webp#only-dark" />
+<img class="on-glb" width="500" src="img/tableau-de-bord-6-clair.webp#only-light" /><img class="on-glb" width="500" src="img/tableau-de-bord-6-sombre.webp#only-dark" />
 
 Ouverte par la **poignée** du bord gauche. Un ou deux curseurs selon l'équipement : *Position
 souhaitée*, et *Position d'inclinaison cible* s'il s'incline. La commande part **au relâchement du
@@ -199,7 +199,7 @@ volet.
 
 ### La position My { #my-position }
 
-<img width="500" src="img/tableau-de-bord-7-clair.webp#only-light" /><img width="500" src="img/tableau-de-bord-7-sombre.webp#only-dark" />
+<img class="on-glb" width="500" src="img/tableau-de-bord-7-clair.webp#only-light" /><img class="on-glb" width="500" src="img/tableau-de-bord-7-sombre.webp#only-dark" />
 
 Ouverte par le bouton `Favori`, ou par un appui long sur **My**. Mêmes curseurs, mais ils ne
 commandent rien : ils **enregistrent** la position que le moteur rejoindra ensuite sur un appui

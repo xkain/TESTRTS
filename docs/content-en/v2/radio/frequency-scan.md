@@ -1,5 +1,5 @@
 ---
-fr_source: 9f79495d6b81
+fr_source: 99af87542704
 ---
 
 # Frequency scan
@@ -11,7 +11,7 @@ does not appear in the [Radio logs](logs.md) and you suspect a tuning gap — se
 It is opened from the **Radio** sub-tab, with the **`SCAN`** button. A **Radio Frequency Scan**
 window shows: *"Scan surrounding frequencies to identify and configure your radio devices."*
 
-<img width="100%" alt="Radio scanner interface" src="../img/balayage-de-frequence-clair.webp#only-light" /><img width="100%" alt="Radio scanner interface" src="../img/balayage-de-frequence-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" alt="Radio scanner interface" src="../img/balayage-de-frequence-clair.webp#only-light" /><img class="on-glb" width="100%" alt="Radio scanner interface" src="../img/balayage-de-frequence-sombre.webp#only-dark" />
 
 ---
 

@@ -1,12 +1,12 @@
 ---
-fr_source: 73ad54fde2ea
+fr_source: 469219f11e78
 ---
 
 # Virtual remote
 
 The **Virtual Remote** lets you use the interface like a real physical remote, allowing button combinations and presses of different lengths.
 
-<img width="100%" src="../img/telecommande-virtuelle-virtual-remote-clair.webp#only-light" /><img width="100%" src="../img/telecommande-virtuelle-virtual-remote-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="../img/telecommande-virtuelle-virtual-remote-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/telecommande-virtuelle-virtual-remote-sombre.webp#only-dark" />
 
 ### Why use the Virtual Remote? { #why-virtual-remote }
 This tool is essential if you have no physical remote at hand. It lets you:

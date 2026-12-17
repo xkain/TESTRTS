@@ -1,5 +1,5 @@
 ---
-fr_source: 87a07553ad4a
+fr_source: 6fddb3b1ad4a
 ---
 
 # Firmware
@@ -10,7 +10,7 @@ they appear on screen.
 
 ---
 
-<img width="100%" src="../img/firmware-1-clair.webp#only-light" /><img width="100%" src="../img/firmware-1-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="../img/firmware-1-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/firmware-1-sombre.webp#only-dark" />
 
 ## 1. The controller's status { #status }
 
@@ -49,7 +49,7 @@ Just below, a banner sums up the situation.
 | Red | *Update available* — *Version X is ready to be installed* | A more recent version exists. |
 | Red | *Manual action required* — *Version X requires a mandatory USB flash.* | The jump asked for cannot be done remotely — see [Updating](update.md). |
 
-<img width="850" height="57" alt="Update available banner" src="../img/firmware-2-clair.webp#only-light" /><img width="850" height="57" alt="Update available banner" src="../img/firmware-2-sombre.webp#only-dark" />
+<img class="on-glb" width="850" height="57" alt="Update available banner" src="../img/firmware-2-clair.webp#only-light" /><img class="on-glb" width="850" height="57" alt="Update available banner" src="../img/firmware-2-sombre.webp#only-dark" />
 
 !!! tip "Tip"
 
@@ -99,7 +99,7 @@ cache from your browser itself.
 
 ## Backup and restore { #backup-restore }
 
-<img  height="720" alt="Restore window" src="../img/firmware-3-clair.webp#only-light" /><img  height="720" alt="Restore window" src="../img/firmware-3-sombre.webp#only-dark" />
+<img class="on-glb"  height="720" alt="Restore window" src="../img/firmware-3-clair.webp#only-light" /><img class="on-glb"  height="720" alt="Restore window" src="../img/firmware-3-sombre.webp#only-dark" />
 
 * **Backup** — downloads a `.backup` file holding your whole configuration. Keep it somewhere other
     than on the controller. Its format is documented on the

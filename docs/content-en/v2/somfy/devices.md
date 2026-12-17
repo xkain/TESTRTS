@@ -1,5 +1,5 @@
 ---
-fr_source: 7309a672b9d3
+fr_source: 2fc9fa6dc0d8
 ---
 
 # Devices
@@ -10,7 +10,7 @@ because the RTS protocol never lets it query the motor.
 
 ---
 
-<img width="100%" src="../img/equipements-1-clair.webp#only-light" /><img width="100%" src="../img/equipements-1-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="../img/equipements-1-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/equipements-1-sombre.webp#only-dark" />
 
 ## 1. What to know before you start { #before-you-start }
 
@@ -94,7 +94,7 @@ Once the device is created, `CREATE` becomes `SAVE` for your later changes.
 
 ### The preview area { #preview-area }
 
-<img height="101" src="../img/equipements-2-clair.webp#only-light" /><img height="101" src="../img/equipements-2-sombre.webp#only-dark" />
+<img class="on-glb" height="101" src="../img/equipements-2-clair.webp#only-light" /><img class="on-glb" height="101" src="../img/equipements-2-sombre.webp#only-dark" />
 
 It lets you try your settings without leaving the sheet. The buttons are **grayed out** as long as
 the device has not been created, and they only obey the **saved** values: after a change, click
@@ -120,7 +120,7 @@ ten seconds.
     find the ratio between lift and tilt.
 
 <p align="center">
-  <img alt="Step Size setting" src="../img/equipements-3-clair.webp#only-light" /><img alt="Step Size setting" src="../img/equipements-3-sombre.webp#only-dark" />
+  <img class="on-glb" alt="Step Size setting" src="../img/equipements-3-clair.webp#only-light" /><img class="on-glb" alt="Step Size setting" src="../img/equipements-3-sombre.webp#only-dark" />
 </p>
 
 !!! important "Important"
@@ -136,11 +136,11 @@ ten seconds.
 * **Sun Sensor** — shows a sun icon on the dashboard, to turn the motor's handling of the sun on or
     off.
 
-      <img width="471" src="../img/equipements-4-clair.webp#only-light" /><img width="471" src="../img/equipements-4-sombre.webp#only-dark" />
+      <img class="on-glb" width="471" src="../img/equipements-4-clair.webp#only-light" /><img class="on-glb" width="471" src="../img/equipements-4-sombre.webp#only-dark" />
 
 * **Light Sensor** — for **Garage** types only, shows a bulb icon.
 
-     <img width="463" src="../img/equipements-5-clair.webp#only-light" /><img width="463" src="../img/equipements-5-sombre.webp#only-dark" />
+     <img class="on-glb" width="463" src="../img/equipements-5-clair.webp#only-light" /><img class="on-glb" width="463" src="../img/equipements-5-sombre.webp#only-dark" />
 
 !!! note "Note"
 
@@ -193,17 +193,17 @@ add a physical remote.
     the jog, then `NEXT`. The motor stays in programming mode for about two minutes: you have time
     to carry on.
 
-    <img width="729" src="../img/equipements-6-clair.webp#only-light" /><img width="729" src="../img/equipements-6-sombre.webp#only-dark" />
+    <img class="on-glb" width="729" src="../img/equipements-6-clair.webp#only-light" /><img class="on-glb" width="729" src="../img/equipements-6-sombre.webp#only-dark" />
 
 3. **Send the pairing signal**: click `PROG` in the wizard. The motor makes a second jog: it has
     just saved the address. On some models, the button must be held down. **If it does not move,
     go no further**: go back to step 2. Otherwise, `NEXT`.
 
-    <img width="729" src="../img/equipements-7-clair.webp#only-light" /><img width="729" src="../img/equipements-7-sombre.webp#only-dark" />
+    <img class="on-glb" width="729" src="../img/equipements-7-clair.webp#only-light" /><img class="on-glb" width="729" src="../img/equipements-7-sombre.webp#only-dark" />
 
 4. **Confirm** with `PAIRING SUCCESSFUL`: the wizard closes and the `PAIR` button becomes `UNPAIR`.
 
-    <img width="729" src="../img/equipements-8-clair.webp#only-light" /><img width="729" src="../img/equipements-8-sombre.webp#only-dark" />
+    <img class="on-glb" width="729" src="../img/equipements-8-clair.webp#only-light" /><img class="on-glb" width="729" src="../img/equipements-8-sombre.webp#only-dark" />
 
 !!! warning "Warning"
 
@@ -228,7 +228,7 @@ go through many devices in a row and already know how the jog works.
 It is the same setting as in a group's pairing wizard — see [Groups](groups.md) — and it goes back
 to guided mode when the page is reloaded.
 
-<img width="400" src="../img/equipements-9-clair.webp#only-light" /><img width="400" src="../img/equipements-9-sombre.webp#only-dark" />
+<img class="on-glb" width="400" src="../img/equipements-9-clair.webp#only-light" /><img class="on-glb" width="400" src="../img/equipements-9-sombre.webp#only-dark" />
 
 ## 6. Linking your physical remotes { #link-remotes }
 
@@ -240,7 +240,7 @@ that address and update its calculation.
 2. Press a button on the real remote — `UP` is the simplest.
 3. The address is captured and the wizard closes by itself.
 
-<img width="828" alt="Screenshot_20260520_113543" src="../img/equipements-10-clair.webp#only-light" /><img width="828" alt="Screenshot_20260520_113543" src="../img/equipements-10-sombre.webp#only-dark" />
+<img class="on-glb" width="828" alt="Screenshot_20260520_113543" src="../img/equipements-10-clair.webp#only-light" /><img class="on-glb" width="828" alt="Screenshot_20260520_113543" src="../img/equipements-10-sombre.webp#only-dark" />
 
 A block then appears with the remote's address and rolling code.
 
@@ -255,7 +255,7 @@ A block then appears with the remote's address and rolling code.
     **7 remotes at most per device**, sensors included. To remove one, the red cross in the list of
     linked remotes.
 
-<img width="877" alt="Screenshot_20260520_113114" src="../img/equipements-11-clair.webp#only-light" /><img width="877" alt="Screenshot_20260520_113114" src="../img/equipements-11-sombre.webp#only-dark" />
+<img class="on-glb" width="877" alt="Screenshot_20260520_113114" src="../img/equipements-11-clair.webp#only-light" /><img class="on-glb" width="877" alt="Screenshot_20260520_113114" src="../img/equipements-11-sombre.webp#only-dark" />
 
 ## 7. Linking a sensor { #link-sensor }
 
@@ -272,7 +272,7 @@ The difficulty is getting it to transmit during the listening:
 
 ## 8. Setting the rolling code { #rolling-code }
 
-<img width="800" src="../img/equipements-12-clair.webp#only-light" /><img width="800" src="../img/equipements-12-sombre.webp#only-dark" />
+<img class="on-glb" width="800" src="../img/equipements-12-clair.webp#only-light" /><img class="on-glb" width="800" src="../img/equipements-12-sombre.webp#only-dark" />
 
 Each command sent increments a counter by 1, on the controller side **and** on the motor side. This
 is what prevents a recorded frame from being replayed.

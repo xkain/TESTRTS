@@ -1,5 +1,5 @@
 ---
-fr_source: 63c9d43000a2
+fr_source: 2bd1afd2a23e
 ---
 
 # Radio logs
@@ -7,7 +7,7 @@ fr_source: 63c9d43000a2
 The **Logs** sub-tab (`Radio → Logs`) shows the radio frames received, live. It is the central
 diagnostic tool: as long as a remote does not appear here, nothing will work.
 
-<img width="100%" alt="Radio logs" src="../img/journaux-radio-clair.webp#only-light" /><img width="100%" alt="Radio logs" src="../img/journaux-radio-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" alt="Radio logs" src="../img/journaux-radio-clair.webp#only-light" /><img class="on-glb" width="100%" alt="Radio logs" src="../img/journaux-radio-sombre.webp#only-dark" />
 
 The most recent frames show **at the top** of the list. Each press on an original remote creates a
 line.
@@ -75,7 +75,7 @@ this test checks the reverse: that the controller **transmits**.
 To show it, click the blue table header **five times in a row**. The **Transmission test** block
 appears between the table and the `CLEAR` / `COPY` buttons.
 
-<img width="100%" alt="Transmission test" src="../img/journaux-radio-emission-clair.webp#only-light" /><img width="100%" alt="Transmission test" src="../img/journaux-radio-emission-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" alt="Transmission test" src="../img/journaux-radio-emission-clair.webp#only-light" /><img class="on-glb" width="100%" alt="Transmission test" src="../img/journaux-radio-emission-sombre.webp#only-dark" />
 
 * **Transmitted address**: the remote address placed in the frame, in decimal, or in hexadecimal
     with a `0x` prefix. The default is `15066597` (`0xE5E5E5`), an address that belongs to no

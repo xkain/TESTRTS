@@ -1,5 +1,5 @@
 ---
-fr_source: 96acb23251e2
+fr_source: 2ef700ebaad6
 ---
 
 # Dashboard
@@ -11,7 +11,7 @@ their own pages — see [Options](configuration/options.md), [Security](configur
 
 ---
 
-<img width="100%" src="img/tableau-de-bord-1-clair.webp#only-light" /><img width="100%" src="img/tableau-de-bord-1-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="img/tableau-de-bord-1-clair.webp#only-light" /><img class="on-glb" width="100%" src="img/tableau-de-bord-1-sombre.webp#only-dark" />
 
 
 ## 1. Two layouts, depending on the screen width { #layouts }
@@ -64,8 +64,8 @@ The top bar and the sidebar disappear; a header takes their place in the page, w
 button on the right. It unfolds a row of four icons — System, Network, Somfy, Radio — then a
 second row for the sub-tab. The dashboard stays the default view: the gear closes back onto it.
 
-<img width="20%" src="img/tableau-de-bord-2-clair.webp#only-light" /><img width="20%" src="img/tableau-de-bord-2-sombre.webp#only-dark" />
-<img width="20%" src="img/tableau-de-bord-3-clair.webp#only-light" /><img width="20%" src="img/tableau-de-bord-3-sombre.webp#only-dark" />
+<img class="on-glb" width="20%" src="img/tableau-de-bord-2-clair.webp#only-light" /><img class="on-glb" width="20%" src="img/tableau-de-bord-2-sombre.webp#only-dark" />
+<img class="on-glb" width="20%" src="img/tableau-de-bord-3-clair.webp#only-light" /><img class="on-glb" width="20%" src="img/tableau-de-bord-3-sombre.webp#only-dark" />
 
 
 
@@ -78,7 +78,7 @@ As long as no room, no device and no group exists, the dashboard gives way to a 
 word of welcome, then four cards that each lead to the matching step — **Network**, **Radio**,
 **System** and **Add a device**.
 
-<img width="100%" src="img/tableau-de-bord-4-clair.webp#only-light" /><img width="100%" src="img/tableau-de-bord-4-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="img/tableau-de-bord-4-clair.webp#only-light" /><img class="on-glb" width="100%" src="img/tableau-de-bord-4-sombre.webp#only-dark" />
 
 !!! note "Note"
 
@@ -123,7 +123,7 @@ This is the central element of the screen. From top to bottom:
     it is the most immediate indicator on the screen;
 * the **room**, then `Pos: 42%` and, if the device tilts, `Tilt: 39%`.
 
-<img width="500" height="186" src="img/tableau-de-bord-5-clair.webp#only-light" /><img width="500" height="186" src="img/tableau-de-bord-5-sombre.webp#only-dark" />
+<img class="on-glb" width="500" height="186" src="img/tableau-de-bord-5-clair.webp#only-light" /><img class="on-glb" width="500" height="186" src="img/tableau-de-bord-5-sombre.webp#only-dark" />
 
 ### The command buttons { #command-buttons }
 
@@ -179,7 +179,7 @@ Both come out of the card's edge and close at the next click elsewhere in the pa
 
 ### The target position { #target-position }
 
-<img width="500" src="img/tableau-de-bord-6-clair.webp#only-light" /><img width="500" src="img/tableau-de-bord-6-sombre.webp#only-dark" />
+<img class="on-glb" width="500" src="img/tableau-de-bord-6-clair.webp#only-light" /><img class="on-glb" width="500" src="img/tableau-de-bord-6-sombre.webp#only-dark" />
 
 Opened by the **handle** on the left edge. One or two sliders depending on the device: *Target
 position*, and *Target tilt position* if it tilts. The command goes out **when the slider is
@@ -195,7 +195,7 @@ device: an awning is open when it is unrolled, so its display is reversed compar
 
 ### The My position { #my-position }
 
-<img width="500" src="img/tableau-de-bord-7-clair.webp#only-light" /><img width="500" src="img/tableau-de-bord-7-sombre.webp#only-dark" />
+<img class="on-glb" width="500" src="img/tableau-de-bord-7-clair.webp#only-light" /><img class="on-glb" width="500" src="img/tableau-de-bord-7-sombre.webp#only-dark" />
 
 Opened by the `Favorite` button, or by a long press on **My**. The same sliders, but they command
 nothing: they **save** the position the motor will then go to on a short press on **My**.

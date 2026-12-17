@@ -51,7 +51,7 @@ Ouvrez la page de la dernière version publiée :
 Dépliez sa section **Assets** : elle publie treize fichiers, et pour une installation par USB
 **un seul vous concerne**, celui dont le nom contient `onboard`.
 
-<img height="500" alt="Section Assets d'une release" src="../img/guide-d-installation-1-clair.webp#only-light" /><img height="500" alt="Section Assets d'une release" src="../img/guide-d-installation-1-sombre.webp#only-dark" />
+<img class="on-glb" height="500" alt="Section Assets d'une release" src="../img/guide-d-installation-1-clair.webp#only-light" /><img class="on-glb" height="500" alt="Section Assets d'une release" src="../img/guide-d-installation-1-sombre.webp#only-dark" />
 
 | Votre ESP32 | Le fichier à prendre |
 | --- | --- |
@@ -129,7 +129,7 @@ L'appareil sort d'usine sans réseau : il ouvre donc son **propre point d'accès
     d'avance. `CONTINUER` applique le choix et recharge la page ; la croix garde la langue
     actuelle.
 
-    <img width="500" alt="Choix de la langue" src="../img/guide-d-installation-langue-clair.webp#only-light" /><img width="500" alt="Choix de la langue" src="../img/guide-d-installation-langue-sombre.webp#only-dark" />
+    <img class="on-glb" width="500" alt="Choix de la langue" src="../img/guide-d-installation-langue-clair.webp#only-light" /><img class="on-glb" width="500" alt="Choix de la langue" src="../img/guide-d-installation-langue-sombre.webp#only-dark" />
 
     Dans les deux cas, la question ne revient plus : la langue se change ensuite dans
     [Options](../configuration/options.md). Un appareil qui avait déjà une langue enregistrée, ou

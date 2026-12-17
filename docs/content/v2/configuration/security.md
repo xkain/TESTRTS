@@ -4,7 +4,7 @@ Cette page couvre le sous-onglet **Sécurité** de l'onglet **Système**. Il pro
 l'interface pour éviter qu'on manipule vos équipements ou votre configuration sans votre accord.
 
 ---
-<img width="100%" src="../img/securite-clair.webp#only-light" /><img width="100%" src="../img/securite-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="../img/securite-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/securite-sombre.webp#only-dark" />
 
 ## 1. Type de sécurité { #security-type }
 

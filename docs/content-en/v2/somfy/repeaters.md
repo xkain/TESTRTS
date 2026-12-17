@@ -1,12 +1,12 @@
 ---
-fr_source: 822b3f90452f
+fr_source: aabd738f66d3
 ---
 
 # Repeaters
 
 ESPSomfy-RTS includes a signal repeating feature. The controller "listens" to the radio frames of your physical remotes and retransmits them instantly.
 
-<img width="100%" src="../img/repeteur-repeaters-1-clair.webp#only-light" /><img width="100%" src="../img/repeteur-repeaters-1-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="../img/repeteur-repeaters-1-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/repeteur-repeaters-1-sombre.webp#only-dark" />
 
 ### Why use the repeater? { #why-repeater }
 This feature is useful when a physical remote is too far from a shutter to operate it directly. ESPSomfy-RTS picks up the signal and sends it again with the power of its own radio, acting as a "bridge" between the remote and the motor.
@@ -36,8 +36,8 @@ The procedure is automated thanks to the scan feature:
 2.  **Start the scan**: click the `SEARCH REMOTE` button.
 3.  **Capture**: the wizard shows. Press any button on your physical remote.
 
-    <img width="500" src="../img/repeteur-repeaters-2-clair.webp#only-light" /><img width="500" src="../img/repeteur-repeaters-2-sombre.webp#only-dark" />
+    <img class="on-glb" width="500" src="../img/repeteur-repeaters-2-clair.webp#only-light" /><img class="on-glb" width="500" src="../img/repeteur-repeaters-2-sombre.webp#only-dark" />
 
 4.  **Confirmation**: as soon as the signal is heard, the wizard closes and the remote's address is added to the list of active repeaters.
 
-    <img width="500" src="../img/repeteur-repeaters-3-clair.webp#only-light" /><img width="500" src="../img/repeteur-repeaters-3-sombre.webp#only-dark" />
+    <img class="on-glb" width="500" src="../img/repeteur-repeaters-3-clair.webp#only-light" /><img class="on-glb" width="500" src="../img/repeteur-repeaters-3-sombre.webp#only-dark" />

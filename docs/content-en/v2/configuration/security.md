@@ -1,5 +1,5 @@
 ---
-fr_source: cb233176d3ab
+fr_source: 46c44bdd6d69
 ---
 
 # Security
@@ -8,7 +8,7 @@ This page covers the **Security** sub-tab of the **System** tab. It protects acc
 interface so that nobody operates your devices or changes your configuration without your consent.
 
 ---
-<img width="100%" src="../img/securite-clair.webp#only-light" /><img width="100%" src="../img/securite-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="../img/securite-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/securite-sombre.webp#only-dark" />
 
 ## 1. Security type { #security-type }
 

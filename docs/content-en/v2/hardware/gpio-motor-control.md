@@ -1,5 +1,5 @@
 ---
-fr_source: 74e88f897788
+fr_source: 33de37dea26c
 ---
 
 # Motor control with GPIO
@@ -27,7 +27,7 @@ Select the IO-Relay protocol for the device (shade). Two drop-down menus appear 
 * **Timing**: do not forget to set your travel times so that the motor knows when to stop, especially if you have no limit switches.
 * **Dry contact**: if the type is "Dry Contact", ESPSomfy RTS simply toggles the relay (On/Off). Useful for adding simple switches (a single pin used).
 
-<img width="100%" src="../img/controle-des-moteurs-avec-gpio-1.png" />
+<img class="on-glb" width="100%" src="../img/controle-des-moteurs-avec-gpio-1.png" />
 
 !!! note "Note"
 
@@ -47,7 +47,7 @@ As with the IO-Relay protocol, all the functions remain available. However, sinc
 ## Configuration { #io-remote-setup }
 Select IO-Remote. Depending on the number of buttons of the remote you are emulating, you get between 1 and 3 pin selections. For example, a dry contact or a single-button garage door only shows the "Down" pin.
 
-<img width="100%" src="../img/controle-des-moteurs-avec-gpio-2-clair.webp#only-light" /><img width="100%" src="../img/controle-des-moteurs-avec-gpio-2-sombre.webp#only-dark" />
+<img class="on-glb" width="100%" src="../img/controle-des-moteurs-avec-gpio-2-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/controle-des-moteurs-avec-gpio-2-sombre.webp#only-dark" />
 
 !!! note "Note"
 
