@@ -5,8 +5,9 @@ l'outil de diagnostic central : tant qu'une télécommande n'apparaît pas ici, 
 
 <img class="on-glb" width="100%" alt="Journaux radio" src="../img/journaux-radio-clair.webp#only-light" /><img class="on-glb" width="100%" alt="Journaux radio" src="../img/journaux-radio-sombre.webp#only-dark" />
 
-Les trames les plus récentes s'affichent **en haut** de la liste. Chaque pression sur une
-télécommande d'origine génère une ligne.
+Les trames les plus récentes s'affichent **en haut** de la liste. Chaque trame reçue génère une
+ligne. Une télécommande répète sa trame tant que le bouton reste enfoncé : un appui bref en
+donne souvent une seule, un appui un peu plus long en donne plusieurs, avec le même code.
 
 ---
 

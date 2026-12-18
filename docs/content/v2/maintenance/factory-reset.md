@@ -11,10 +11,13 @@ Si vous perdez l'accès à l'interface web (erreur de configuration réseau ou m
 
 !!! important "Important"
 
-    **Aucune LED témoin sur les versions v2.x.x.** Quelle que soit votre carte, et quel que soit le
+    **Aucune LED témoin depuis la v2.5.4.** Quelle que soit votre carte, et quel que soit le
     boîtier, aucun voyant ne vous guidera : la procédure se fait **à l'aveugle**, en comptant les
     secondes. Le GPIO 02 a été libéré pour élargir la compatibilité entre les déclinaisons d'ESP32,
     le témoin led sera réintroduit pour la v3.0.0.
+
+    De la v2.5.1 à la v2.5.3, sur un ESP32 classique, la LED reliée au GPIO 02 clignotait pendant
+    la procédure.
 
     **Le firmware ne change pas :** après un reset, vous restez sur la version que vous aviez.
 

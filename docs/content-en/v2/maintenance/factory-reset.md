@@ -1,5 +1,5 @@
 ---
-fr_source: 4b20bc75ee18
+fr_source: dc67452160c4
 ---
 
 # Factory Reset
@@ -15,9 +15,12 @@ If you lose access to the web interface (network configuration error or forgotte
 
 !!! important "Important"
 
-    **No indicator LED on v2.x.x versions.** Whatever your board, no light will guide you: the
+    **No indicator LED since v2.5.4.** Whatever your board, no light will guide you: the
     procedure is done **blind**, counting the seconds. GPIO 02 was freed to widen compatibility
     across the ESP32 variants; the indicator LED will come back in v3.0.0.
+
+    From v2.5.1 to v2.5.3, on a classic ESP32, the LED wired to GPIO 02 blinked during the
+    procedure.
 
     **The firmware does not change:** after a reset, you stay on the version you had.
 

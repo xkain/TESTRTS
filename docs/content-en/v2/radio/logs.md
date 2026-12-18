@@ -1,5 +1,5 @@
 ---
-fr_source: 2bd1afd2a23e
+fr_source: 4c49255dd7fd
 ---
 
 # Radio logs
@@ -9,8 +9,9 @@ diagnostic tool: as long as a remote does not appear here, nothing will work.
 
 <img class="on-glb" width="100%" alt="Radio logs" src="../img/journaux-radio-clair.webp#only-light" /><img class="on-glb" width="100%" alt="Radio logs" src="../img/journaux-radio-sombre.webp#only-dark" />
 
-The most recent frames show **at the top** of the list. Each press on an original remote creates a
-line.
+The most recent frames show **at the top** of the list. Each frame received creates a line. A
+remote repeats its frame as long as the button is held: a short press often gives a single line, a
+slightly longer press gives several, with the same code.
 
 ---
 
