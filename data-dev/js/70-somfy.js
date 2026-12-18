@@ -3330,7 +3330,7 @@ class Somfy {
             <span class="rd-pulse">${svg('remote')}</span>
             <span class="rd-cta-t"><b>${tr('RADIO_FLEET_CTA')}</b><small>${tr('RADIO_FLEET_CTA_DESC')}</small></span>
             <svg class="btnArrowRight"><use href="#svg-arrowRight"></use></svg></button>`;
-        if (off) { box.innerHTML = verdict('off', svg('warning'), tr('RADIO_DISABLED'), tr('RADIO_REMOTES_OFF_DESC')); return; }
+        if (off) { box.innerHTML = verdict('off', svg('warning'), tr('RADIO_DISABLED'), tr(this._radioFaultKey() || 'RADIO_REMOTES_OFF_DESC')); return; }
         if (!f) {
             box.innerHTML = (this._radioAfterWiz ? verdict('info', svg('info'), tr('RADIO_REMOTES_WIZ_DONE'), tr('RADIO_REMOTES_WIZ_DONE_DESC')) : '') + cta;
             return;
