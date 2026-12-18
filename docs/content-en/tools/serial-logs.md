@@ -87,8 +87,8 @@ Go to **[web.esphome.io](https://web.esphome.io)**. A card titled **ESP Device**
 
 !!! note "Note"
 
-    The page follows your browser's language. The labels quoted here are those of the English
-    version; the screenshot was taken on the French version.
+    The page follows your browser's language. The labels quoted here and the screenshot below are
+    those of the English version.
 
 Click it. A small window opens, listing your computer's serial ports. This window comes **from the
 browser**, not from the site: it is the browser asking your permission to access the hardware.

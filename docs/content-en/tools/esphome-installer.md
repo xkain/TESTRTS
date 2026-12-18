@@ -57,8 +57,8 @@ details of a v3 file name are explained in
 
 !!! note "Language"
 
-    The site follows your browser's language. The labels below are those of the English version;
-    the screenshots were taken on the French version.
+    The site follows your browser's language. The labels and screenshots below are those of the
+    English version.
 
 1. **Plug the controller** into your computer with the USB cable.
 2. Open [**https://web.esphome.io/**](https://web.esphome.io/) in a compatible browser.
