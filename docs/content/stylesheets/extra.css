@@ -415,18 +415,115 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   }
 }
 
-/* Encadré « Passez à la v3 » : bleu de marque plutôt que le vert de l'admonition. */
-.md-typeset .admonition.rts-upgrade {
-  border-color: #0065bf;
-  background-color: #0065bf1a;
+/* Choix de la lignée : tuiles au gabarit des cartes de la page, capture du tableau de bord en tête.
+   Le masquage clair/sombre est redit ici : la règle display:block des images l'écraserait. */
+.rts-lines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.7rem;
+  margin: 1rem 0;
 }
 
-.md-typeset .rts-upgrade > .admonition-title {
-  background-color: #0065bf1a;
+.md-typeset a.rts-line {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #c3c9d2;
+  border-radius: 0.9rem;
+  background: #f5f7fa;
+  box-shadow: 0 1px 2px rgba(23, 24, 28, 0.06), 0 0.2rem 0.6rem rgba(23, 24, 28, 0.04);
+  color: var(--md-default-fg-color);
+  text-decoration: none;
+  transition: transform 150ms, box-shadow 150ms, border-color 150ms;
 }
 
-.md-typeset .rts-upgrade > .admonition-title::before {
-  background-color: #0065bf;
+[data-md-color-scheme="slate"] .md-typeset a.rts-line {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: #23262e;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.md-typeset a.rts-line:hover {
+  transform: translateY(-3px);
+  border-color: var(--md-accent-fg-color);
+  box-shadow: 0 0.6rem 1.4rem rgba(23, 24, 28, 0.12);
+}
+
+.rts-line__pic {
+  display: block;
+  height: 6.5rem;
+  overflow: hidden;
+  border-bottom: 1px solid #c3c9d2;
+}
+
+[data-md-color-scheme="slate"] .rts-line__pic {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.md-typeset .rts-line__pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  object-position: center top;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .rts-line__pic img[src$="#only-light"],
+[data-md-color-scheme="default"] .md-typeset .rts-line__pic img[src$="#only-dark"] {
+  display: none;
+}
+
+.rts-line__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.8rem 1rem 1rem;
+}
+
+.rts-line__eyebrow {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--md-accent-fg-color);
+}
+
+.rts-line__body strong {
+  font-size: 0.85rem;
+}
+
+.rts-line__desc {
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--md-default-fg-color--light);
+}
+
+.rts-line__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--md-accent-fg-color);
+}
+
+.rts-line__go svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 150ms;
+}
+
+.md-typeset a.rts-line:hover .rts-line__go svg {
+  transform: translateX(4px);
 }
 
 /* Les deux éditions côte à côte ; chaque bloc a l'allure d'une carte. */

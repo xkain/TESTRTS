@@ -43,22 +43,18 @@ Du matériel à votre premier équipement piloté, dans cet ordre&nbsp;:
 
 <p class="rts-aside" markdown>
 Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
-[boîtiers officiels](boitiers/index.md) — fiches
-[v3.x](boitiers/fiche-v3.md) et
-[v2.x](boitiers/fiche-v2.md).
+[boîtiers officiels](boitiers/index.md).
 </p>
 
-## Un appareil en v2.x&nbsp;? { #v2-controller }
+## Quel tableau de bord avez-vous&nbsp;? { #documentation }
 
-!!! tip rts-upgrade "Passez à la v3"
+Reconnaissez le vôtre pour ouvrir la bonne documentation.
 
-    La v3 apporte les plannings, les scènes, une interface repensée, un
-    firmware de secours et de nombreuses options en plus. Vos sauvegardes v2
-    restent compatibles, y compris celles du firmware d'origine de rstrouse
-    (à partir de la v2.4.6).
-
-    [Passer de la v2 à la v3](v3/migration.md){ .md-button .md-button--primary }
-    [Documentation v2.x](v2/index.md){ .md-button }
+<div class="rts-lines">
+  <a class="rts-line" href="v3/"><span class="rts-line__pic"><img src="assets/accueil/accueil-v3-clair.webp#only-light" alt=""><img src="assets/accueil/accueil-v3-sombre.webp#only-dark" alt=""></span><span class="rts-line__body"><span class="rts-line__eyebrow">Firmware 3.x</span><strong>Documentation v3</strong><span class="rts-line__desc">Barre latérale, cartes dessinées comme vos équipements.</span><span class="rts-line__go">Ouvrir <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+  <a class="rts-line" href="v2/"><span class="rts-line__pic"><img src="assets/accueil/accueil-v2-clair.webp#only-light" alt=""><img src="assets/accueil/accueil-v2-sombre.webp#only-dark" alt=""></span><span class="rts-line__body"><span class="rts-line__eyebrow">Firmware 2.x</span><strong>Documentation v2</strong><span class="rts-line__desc">Bandeau noir, onglets de pièces, boutons ronds bleus.</span><span class="rts-line__go">Ouvrir <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+  <a class="rts-line" href="v3/migration/"><span class="rts-line__pic"><img src="assets/accueil/accueil-migration-clair.webp#only-light" alt=""><img src="assets/accueil/accueil-migration-sombre.webp#only-dark" alt=""></span><span class="rts-line__body"><span class="rts-line__eyebrow">De la v2 à la v3</span><strong>Passer à la v3</strong><span class="rts-line__desc">Plannings, scènes, firmware de secours, et vos sauvegardes v2 restent compatibles.</span><span class="rts-line__go">Ouvrir <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+</div>
 
 ## Home Assistant { #home-assistant }
 
@@ -74,48 +70,6 @@ Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
 
     [:octicons-arrow-right-24: Installer l'intégration](home-assistant/installation.md#marketplace)
     [:octicons-arrow-right-24: Documentation de l'intégration](home-assistant/index.md)
-
-</div>
-
-## Documentation v3.x { #v3-documentation }
-
-<div class="grid cards rts-steps" markdown>
-
--   :material-usb-flash-drive:{ .lg .middle } **[Installation](v3/index.md#installation)**
-
-    ---
-
-    Boîtiers officiels, composants, installateur web, passage de la v2 à la v3.
-
--   :material-rocket-launch-outline:{ .lg .middle } **[Premiers pas](v3/getting-started.md)**
-
-    ---
-
-    Du premier allumage au premier équipement qui obéit, en une vingtaine de minutes.
-
--   :material-view-dashboard-outline:{ .lg .middle } **[Tableau de bord et habitation](v3/index.md#tableau-de-bord)**
-
-    ---
-
-    Les cartes, la télécommande virtuelle, les pièces, équipements, groupes, scènes et plannings.
-
--   :material-home-assistant:{ .lg .middle } **[Domotique](v3/index.md#domotique)**
-
-    ---
-
-    API REST, MQTT, déclencheurs et Home Assistant.
-
--   :material-cog-outline:{ .lg .middle } **[Appareil](v3/index.md#appareil)**
-
-    ---
-
-    Réseau, radio, sécurité, préférences et système.
-
--   :material-lifebuoy:{ .lg .middle } **[Maintenance](v3/index.md#maintenance)**
-
-    ---
-
-    Firmware de secours, journaux, restauration d'une sauvegarde.
 
 </div>
 

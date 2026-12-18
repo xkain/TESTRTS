@@ -3,7 +3,7 @@ title: Home
 template: home.html
 hide:
   - toc
-fr_source: 661909328d77
+fr_source: f3771944788c
 ---
 
 ## Get started in 4 steps { #get-started }
@@ -42,16 +42,15 @@ From the hardware to your first controlled device, in this order:
 
 </div>
 
-## A controller on v2.x? { #v2-controller }
+## Which dashboard do you have? { #documentation }
 
-!!! tip rts-upgrade "Move to v3"
+Recognize yours to open the right documentation.
 
-    v3 brings schedules, scenes, a redesigned interface, a rescue firmware
-    and many more options. Your v2 backups remain compatible, including
-    those from rstrouse's original firmware (from v2.4.6 on).
-
-    [Move from v2 to v3](v3/migration.md){ .md-button .md-button--primary }
-    [v2.x documentation](v2/index.md){ .md-button }
+<div class="rts-lines">
+  <a class="rts-line" href="v3/"><span class="rts-line__pic"><img src="assets/accueil/accueil-v3-clair.webp#only-light" alt=""><img src="assets/accueil/accueil-v3-sombre.webp#only-dark" alt=""></span><span class="rts-line__body"><span class="rts-line__eyebrow">Firmware 3.x</span><strong>v3 documentation</strong><span class="rts-line__desc">Sidebar, cards drawn like your devices.</span><span class="rts-line__go">Open <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+  <a class="rts-line" href="v2/"><span class="rts-line__pic"><img src="assets/accueil/accueil-v2-clair.webp#only-light" alt=""><img src="assets/accueil/accueil-v2-sombre.webp#only-dark" alt=""></span><span class="rts-line__body"><span class="rts-line__eyebrow">Firmware 2.x</span><strong>v2 documentation</strong><span class="rts-line__desc">Black banner, room tabs, round blue buttons.</span><span class="rts-line__go">Open <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+  <a class="rts-line" href="v3/migration/"><span class="rts-line__pic"><img src="assets/accueil/accueil-migration-clair.webp#only-light" alt=""><img src="assets/accueil/accueil-migration-sombre.webp#only-dark" alt=""></span><span class="rts-line__body"><span class="rts-line__eyebrow">From v2 to v3</span><strong>Move to v3</strong><span class="rts-line__desc">Schedules, scenes, rescue firmware, and your v2 backups remain compatible.</span><span class="rts-line__go">Open <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+</div>
 
 ## Home Assistant { #home-assistant }
 
@@ -67,48 +66,6 @@ From the hardware to your first controlled device, in this order:
 
     [:octicons-arrow-right-24: Install the integration](home-assistant/installation.md#marketplace)
     [:octicons-arrow-right-24: Integration documentation](home-assistant/index.md)
-
-</div>
-
-## v3.x documentation { #v3-documentation }
-
-<div class="grid cards rts-steps" markdown>
-
--   :material-usb-flash-drive:{ .lg .middle } **[Installation](v3/index.md#installation)**
-
-    ---
-
-    Components, web installer, moving from v2 to v3.
-
--   :material-rocket-launch-outline:{ .lg .middle } **[Getting started](v3/getting-started.md)**
-
-    ---
-
-    From the first power-up to the first device that obeys, in about twenty minutes.
-
--   :material-view-dashboard-outline:{ .lg .middle } **[Dashboard and home](v3/index.md#tableau-de-bord)**
-
-    ---
-
-    The cards, the virtual remote, the rooms, devices, groups, scenes and schedules.
-
--   :material-home-assistant:{ .lg .middle } **[Home automation](v3/index.md#domotique)**
-
-    ---
-
-    REST API, MQTT, triggers and Home Assistant.
-
--   :material-cog-outline:{ .lg .middle } **[Controller](v3/index.md#appareil)**
-
-    ---
-
-    Network, radio, security, preferences and system.
-
--   :material-lifebuoy:{ .lg .middle } **[Maintenance](v3/index.md#maintenance)**
-
-    ---
-
-    Rescue firmware, logs, restoring a backup.
 
 </div>
 
