@@ -1,5 +1,5 @@
 ---
-fr_source: e9add699070c
+fr_source: 1cb3ded26b61
 ---
 
 # Web installer
@@ -87,11 +87,17 @@ Each board of the catalog shows with its characteristics and a **score out of 5 
 | ESP32-C3 | single core, 400 KB | 1/5 — Limited |
 | ESP32-S3 | dual core, 512 KB, native USB | 5/5 — Recommended |
 | ESP32-C6 | single core, 512 KB, native USB | 3/5 — Workable |
+| ESP32-C5 | single core, 384 KB, native USB | 1/5 — Limited |
 
 !!! note "ESP32-C6"
 
     All ESP32-C6 boards with 4 MB of flash or more are suitable, like the other chips. See
     [Components](../hardware/components.md).
+
+!!! warning "ESP32-C5"
+
+    Limited support, not recommended: the firmware has very little working memory there. See
+    [Components](../hardware/components.md#esp32-c5-devkitc-1).
 
 **Understanding the score.** This link, under the grid, unfolds the explanation of the score and
 its three zones.

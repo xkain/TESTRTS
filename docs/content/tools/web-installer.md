@@ -84,11 +84,17 @@ Chaque carte du catalogue s'affiche avec ses caractéristiques et une **note sur
 | ESP32-C3 | cœur unique, 400 Ko | 1/5 — Limité |
 | ESP32-S3 | double cœur, 512 Ko, USB natif | 5/5 — Recommandé |
 | ESP32-C6 | cœur unique, 512 Ko, USB natif | 3/5 — Fonctionnel |
+| ESP32-C5 | cœur unique, 384 Ko, USB natif | 1/5 — Limité |
 
 !!! note "ESP32-C6"
 
     Toutes les cartes ESP32-C6 de 4 Mo de flash ou plus conviennent, comme les autres puces.
     Voir [Composants](../hardware/components.md).
+
+!!! warning "ESP32-C5"
+
+    Prise en charge limitée, déconseillé : le firmware y dispose de très peu de mémoire de
+    travail. Voir [Composants](../hardware/components.md#esp32-c5-devkitc-1).
 
 **Comprendre la note.** Ce lien, sous la grille, déplie l'explication de la note et de ses trois
 zones.

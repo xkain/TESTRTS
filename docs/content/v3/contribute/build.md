@@ -36,6 +36,7 @@ famille de puce : c'est la colonne **Secours**.
 | ESP32-C3 | `esp32c3` | `esp32c3` | `0x0` |
 | ESP32-S3 | `esp32s3` | `esp32s3` | `0x0` |
 | ESP32-C6 | `esp32c6` | `esp32c6` | `0x0` |
+| ESP32-C5 | `esp32c5` | `esp32c5` | `0x2000` |
 | [Boîtier officiel](../../boitiers/fiche-v3.md) Wi-Fi | `box_wifi` | `esp32` | `0x1000` |
 | [Boîtier officiel](../../boitiers/fiche-v3.md) Ethernet | `box_eth` | `esp32` | `0x1000` |
 
@@ -62,11 +63,11 @@ La première commande compile le firmware : `.pio/build/esp32/firmware.bin`. La 
 `install/.pio/build/esp32/firmware.bin`. L'interface web est construite au passage depuis
 `data-dev/` et intégrée au firmware : il n'y a pas d'image de système de fichiers à écrire.
 
-!!! tip "ESP32-C6"
+!!! tip "ESP32-C6 et ESP32-C5"
 
-    Le C6 utilise une autre plateforme PlatformIO que les autres puces. Après une compilation
-    pour une autre puce, `pio run -e esp32c6` échoue en quelques secondes (`TypeError`) :
-    lancez `pio pkg install -e esp32c6`, puis recompilez.
+    Le C6 et le C5 utilisent une autre plateforme PlatformIO que les autres puces. Après une
+    compilation pour une autre puce, `pio run -e esp32c6` (ou `esp32c5`) échoue en quelques
+    secondes (`TypeError`) : lancez `pio pkg install -e esp32c6` (ou `esp32c5`), puis recompilez.
 
 Avant de compiler, des scripts vérifient les fichiers de langue, la table de partitions et le
 format de la configuration. Quand l'un d'eux arrête la compilation, son message et la marche à
@@ -95,7 +96,7 @@ python3 tools/factory_layout.py partitions_common_4mb.csv otadata.bin
 Il affiche `0xe000 0x10000 0x140000` : sélection du démarrage, firmware de secours, firmware.
 
 **2. Assembler l'image.** Le premier nombre est l'adresse du chargeur, prise dans la colonne
-**Chargeur** du tableau (`0x1000` pour un ESP32, `0x0` pour les autres) :
+**Chargeur** du tableau (`0x1000` pour un ESP32, `0x2000` pour un ESP32-C5, `0x0` pour les autres) :
 
 ```bash
 esptool --chip esp32 merge-bin -o factory.bin \

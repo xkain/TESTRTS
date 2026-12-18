@@ -64,6 +64,7 @@ const HARDWARE = [
     { kind: 'diy', id: 'esp32c3', label: 'ESP32-C3', cores: 1, ramKB: 400, nativeUsb: false, psram: false },
     { kind: 'diy', id: 'esp32s3', label: 'ESP32-S3', cores: 2, ramKB: 512, nativeUsb: true, psram: false },
     { kind: 'diy', id: 'esp32c6', label: 'ESP32-C6', cores: 1, ramKB: 512, nativeUsb: true, psram: false },
+    { kind: 'diy', id: 'esp32c5', label: 'ESP32-C5', cores: 1, ramKB: 384, nativeUsb: true, psram: false },
 ];
 
 // Network reliability score out of 5, computed from four traits:
@@ -450,6 +451,7 @@ const FAMILLES = [
     [/esp32-?s2/i, 'ESP32-S2'],
     [/esp32-?c3/i, 'ESP32-C3'],
     [/esp32-?c6/i, 'ESP32-C6'],
+    [/esp32-?c5/i, 'ESP32-C5'],
     [/esp32/i, 'ESP32'],
 ];
 

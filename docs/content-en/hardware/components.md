@@ -1,5 +1,5 @@
 ---
-fr_source: 5a50cc077774
+fr_source: 55137e946380
 ---
 
 # Components
@@ -370,11 +370,17 @@ Another very compact format. Preset available directly in the board selector of 
 
 ## Espressif ESP32-C5-DevKitC-1 { #esp32-c5-devkitc-1 }
 
-!!! note "Note"
+!!! warning "Limited support, not recommended"
 
-    Newly supported board: radio reception and transmission work, but we do not have any
-    hindsight (user feedback) on this board yet. No preset: leave the default entry in the
-    board selector of the Radio page, these pins are the ones the firmware uses on the ESP32-C5.
+    The firmware works on the ESP32-C5 (radio, updates, rescue firmware), but it has very
+    little working memory there: a large configuration or several open pages can exhaust it.
+    Its only advantage, 5 GHz Wi-Fi, brings nothing to the 433 MHz radio. Prefer an ESP32-S3,
+    or failing that a classic ESP32 or an ESP32-C6.
+
+!!! note "Pinout"
+
+    No preset: leave the default entry in the board selector of the Radio page, these pins are
+    the ones the firmware uses on the ESP32-C5.
 
 !!! warning "Clones"
 

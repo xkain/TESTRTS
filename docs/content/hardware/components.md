@@ -369,12 +369,17 @@ de la page Radio.
 
 ## Espressif ESP32-C5-DevKitC-1 { #esp32-c5-devkitc-1 }
 
-!!! note "Note"
+!!! warning "Prise en charge limitée, déconseillé"
 
-    Carte nouvellement prise en charge : la réception et l'émission radio fonctionnent, mais
-    nous n'avons pas encore de recul (retours d'utilisateurs) sur cette carte. Pas de
-    préréglage : laissez « Défaut » dans le sélecteur de carte de la page Radio, ces broches
-    sont celles que le firmware utilise sur l'ESP32-C5.
+    Le firmware fonctionne sur l'ESP32-C5 (radio, mises à jour, firmware de secours), mais il y
+    dispose de très peu de mémoire de travail : une configuration chargée ou plusieurs pages
+    ouvertes peuvent l'épuiser. Son seul atout, le Wi-Fi 5 GHz, n'apporte rien à la radio
+    433 MHz. Préférez un ESP32-S3, ou à défaut un ESP32 classique ou un ESP32-C6.
+
+!!! note "Brochage"
+
+    Pas de préréglage : laissez « Défaut » dans le sélecteur de carte de la page Radio, ces
+    broches sont celles que le firmware utilise sur l'ESP32-C5.
 
 !!! warning "Clones"
 

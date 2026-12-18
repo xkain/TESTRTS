@@ -1,5 +1,5 @@
 ---
-fr_source: 0273cd22e2ce
+fr_source: 21112a26a3cb
 ---
 
 # Build the firmware
@@ -40,6 +40,7 @@ family: that is the **Rescue** column.
 | ESP32-C3 | `esp32c3` | `esp32c3` | `0x0` |
 | ESP32-S3 | `esp32s3` | `esp32s3` | `0x0` |
 | ESP32-C6 | `esp32c6` | `esp32c6` | `0x0` |
+| ESP32-C5 | `esp32c5` | `esp32c5` | `0x2000` |
 
 All boards have the same 4 MB partition table, whatever the real size of their flash memory. The
 factory language is English; the others are downloaded from the interface.
@@ -63,11 +64,11 @@ The first command builds the firmware: `.pio/build/esp32/firmware.bin`. The seco
 The web interface is built along the way from `data-dev/` and built into the firmware: there is
 no file system image to write.
 
-!!! tip "ESP32-C6"
+!!! tip "ESP32-C6 and ESP32-C5"
 
-    The C6 uses a different PlatformIO platform from the other chips. After a build for another
-    chip, `pio run -e esp32c6` fails within a few seconds (`TypeError`): run
-    `pio pkg install -e esp32c6`, then build again.
+    The C6 and the C5 use a different PlatformIO platform from the other chips. After a build for
+    another chip, `pio run -e esp32c6` (or `esp32c5`) fails within a few seconds (`TypeError`):
+    run `pio pkg install -e esp32c6` (or `esp32c5`), then build again.
 
 Before compiling, scripts check the language files, the partition table and the configuration
 format. When one of them stops the build, its message and what to do are in
@@ -95,7 +96,7 @@ python3 tools/factory_layout.py partitions_common_4mb.csv otadata.bin
 It shows `0xe000 0x10000 0x140000`: boot selection, rescue firmware, firmware.
 
 **2. Assemble the image.** The first number is the bootloader address, taken from the
-**Bootloader** column of the table (`0x1000` for an ESP32, `0x0` for the others):
+**Bootloader** column of the table (`0x1000` for an ESP32, `0x2000` for an ESP32-C5, `0x0` for the others):
 
 ```bash
 esptool --chip esp32 merge-bin -o factory.bin \

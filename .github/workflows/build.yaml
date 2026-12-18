@@ -270,7 +270,7 @@ jobs:
             obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32s3.zip
             fsname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_filesystem.bin
 
-          # ESP32-C6: bootloader at 0x0, as on every RISC-V chip and the S3.
+          # ESP32-C6: bootloader at 0x0, as on the C3 and the S3.
           - env: esp32c6
             install: esp32c6
             name: ESP32C6
@@ -280,6 +280,18 @@ jobs:
             fwname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_ota_esp32c6.bin
             obname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32c6.bin
             obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32c6.zip
+            fsname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_filesystem.bin
+
+          # ESP32-C5: bootloader at 0x2000 (CONFIG_BOOTLOADER_OFFSET_IN_FLASH).
+          - env: esp32c5
+            install: esp32c5
+            name: ESP32C5
+            chip: ESP32-C5
+            addr_bootloader: "0x2000"
+            addr_littlefs: "0x3B0000"
+            fwname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_ota_esp32c5.bin
+            obname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32c5.bin
+            obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32c5.zip
             fsname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_filesystem.bin
 
           # The two BOX products (4 MB): same empty filesystem as the other boards, their factory
