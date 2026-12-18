@@ -18,8 +18,7 @@
            overflow:hidden; background:#f9f9f9; border-radius:10px; }
   .stage img, .stage svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
   .lueur { opacity:0; transition:opacity .25s ease; }
-  .stage.on .lueur { opacity:1; animation:pulse 1s ease-in-out .2s infinite; }
-  @keyframes pulse { 50% { opacity:.65; } }
+  .stage.on .lueur { opacity:1; }
   /* Image rallongée (câble) : plus haute que la scène, les % de translation portent sur 1168 px. */
   .stage img.prise { height:auto; bottom:auto; transform:translateY(8.6%); transition:transform .3s cubic-bezier(.5,0,.25,1); }
   .stage.plugged img.prise { transform:translateY(-6.8%); }
@@ -117,7 +116,7 @@ async function loop(r) {
         badge.classList.remove('show');
         if (c === CYCLES) break;
       } else {
-        say('LED allumée', `Cycle ${c} sur ${CYCLES}`);
+        say('Moins de 5 secondes', `Cycle ${c} sur ${CYCLES}`);
         await sleep(T.plugged - T.unplugCue, r);
       }
       say('Débranchez', `Cycle ${c} sur ${CYCLES}`);
@@ -132,7 +131,7 @@ async function loop(r) {
 function restart() { run++; paused = false; $('btnPause').textContent = 'Pause'; loop(run).catch(() => {}); }
 $('btnPause').onclick = () => {
   paused = !paused; $('btnPause').textContent = paused ? 'Reprendre' : 'Pause';
-  document.querySelectorAll('.arrow g, .lueur').forEach(e => e.style.animationPlayState = paused ? 'paused' : 'running');
+  document.querySelectorAll('.arrow g').forEach(e => e.style.animationPlayState = paused ? 'paused' : 'running');
 };
 $('btnRestart').onclick = restart;
 restart();
