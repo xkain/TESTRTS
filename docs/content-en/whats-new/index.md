@@ -1,6 +1,6 @@
 ---
 title: What's new
-fr_source: 85faf1f28fdd
+fr_source: 61697cf31456
 ---
 
 # What's new
@@ -10,7 +10,7 @@ documentation that covers it.
 
 | Version | In short |
 |---|---|
-| [v3.0.0](v3.0.0.md) | New interface, scenes, multi-time schedules, dry contact, dedicated Home Assistant integration |
+| [v3.0.0](v3.0.0.md) | Schedules, scenes, new interface, rescue firmware, fourteen languages |
 
 v2.x releases are described on the
 [GitHub releases](https://github.com/xkain/ESPSomfy-RTS/releases) page.

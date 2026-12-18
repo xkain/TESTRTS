@@ -52,9 +52,9 @@ Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
 
 !!! tip rts-upgrade "Passez à la v3"
 
-    La v3 apporte une interface repensée, le contact sec, les plannings
-    multi-horaires et une intégration Home Assistant dédiée. Une sauvegarde
-    d'une v2.5.x se restaure telle quelle.
+    La v3 apporte les plannings, les scènes, une interface repensée, un
+    firmware de secours et de nombreuses options en plus. Une sauvegarde v2,
+    à partir de la v2.4.6, se restaure sans conversion.
 
     [Passer de la v2 à la v3](v3/migration.md){ .md-button .md-button--primary }
     [Documentation v2.x](v2/index.md){ .md-button }
@@ -96,7 +96,7 @@ Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
 
     ---
 
-    Les cartes, la télécommande virtuelle, les pièces, équipements, groupes et plannings.
+    Les cartes, la télécommande virtuelle, les pièces, équipements, groupes, scènes et plannings.
 
 -   :material-home-assistant:{ .lg .middle } **[Domotique](v3/index.md#domotique)**
 
@@ -122,7 +122,8 @@ Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
 
 ??? question "Quelle version de firmware ai-je&nbsp;?"
 
-    Elle est affichée dans l'interface, sous **Appareil › Système**. En 2.x.x,
+    Elle est affichée dans l'interface&nbsp;: sous **Appareil › Système** en v3,
+    sous **Système › Firmware** en v2. En 2.x.x,
     suivez la [documentation v2.x](v2/index.md)&nbsp;; en 3.x.x et plus, la
     [documentation v3.x](v3/index.md).
 
@@ -180,7 +181,7 @@ Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
 
 Ce projet est un fork du firmware de
 [rstrouse](https://github.com/rstrouse/ESPSomfy-RTS). Il conserve le protocole
-RTS d'origine et son fonctionnement radio, et repose dessus une interface
+RTS d'origine et son fonctionnement radio, et y ajoute une interface
 simplifiée et multilingue.
 
 !!! tip "Une erreur, un lien mort, une explication confuse&nbsp;?"

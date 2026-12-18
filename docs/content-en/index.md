@@ -3,7 +3,7 @@ title: Home
 template: home.html
 hide:
   - toc
-fr_source: 040f40a75948
+fr_source: e60335f754a7
 ---
 
 ## Get started in 4 steps { #get-started }
@@ -46,9 +46,9 @@ From the hardware to your first controlled device, in this order:
 
 !!! tip rts-upgrade "Move to v3"
 
-    v3 brings a redesigned interface, dry contacts, schedules with several
-    triggers and a dedicated Home Assistant integration. A backup from a
-    v2.5.x restores as is.
+    v3 brings schedules, scenes, a redesigned interface, a rescue firmware
+    and many more options. A v2 backup, from v2.4.6 on, restores without
+    conversion.
 
     [Move from v2 to v3](v3/migration.md){ .md-button .md-button--primary }
     [v2.x documentation](v2/index.md){ .md-button }
@@ -90,7 +90,7 @@ From the hardware to your first controlled device, in this order:
 
     ---
 
-    The cards, the virtual remote, the rooms, devices, groups and schedules.
+    The cards, the virtual remote, the rooms, devices, groups, scenes and schedules.
 
 -   :material-home-assistant:{ .lg .middle } **[Home automation](v3/index.md#domotique)**
 
@@ -116,7 +116,8 @@ From the hardware to your first controlled device, in this order:
 
 ??? question "Which firmware version do I have?"
 
-    It is shown in the interface, under **Controller › System**. On 2.x.x,
+    It is shown in the interface: under **Controller › System** on v3, under
+    **System › Firmware** on v2. On 2.x.x,
     follow the [v2.x documentation](v2/index.md); on 3.x.x and later, the
     [v3.x documentation](v3/index.md).
 
@@ -173,8 +174,8 @@ From the hardware to your first controlled device, in this order:
 
 This project is a fork of the firmware by
 [rstrouse](https://github.com/rstrouse/ESPSomfy-RTS). It keeps the original
-RTS protocol and its radio operation, and builds on it a simplified,
-multilingual interface.
+RTS protocol and its radio operation, and adds a simplified,
+multilingual interface on top of it.
 
 !!! tip "A mistake, a dead link, a confusing explanation?"
 
