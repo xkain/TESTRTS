@@ -39,7 +39,8 @@ lesquels vos moteurs cesseraient de répondre.
 
 !!! tip "Une sauvegarde v2 se restaure en v3"
 
-    La sauvegarde d'un appareil en v2, à partir de la v2.4.6, se relit sans conversion sur la v3.
+    Vos sauvegardes v2 sont compatibles avec la v3, y compris celles du firmware d'origine de
+    rstrouse (à partir de la v2.4.6).
 
 !!! danger "Notez ce qui n'est jamais sauvegardé"
 

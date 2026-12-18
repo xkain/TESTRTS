@@ -53,8 +53,9 @@ Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
 !!! tip rts-upgrade "Passez à la v3"
 
     La v3 apporte les plannings, les scènes, une interface repensée, un
-    firmware de secours et de nombreuses options en plus. Une sauvegarde v2,
-    à partir de la v2.4.6, se restaure sans conversion.
+    firmware de secours et de nombreuses options en plus. Vos sauvegardes v2
+    restent compatibles, y compris celles du firmware d'origine de rstrouse
+    (à partir de la v2.4.6).
 
     [Passer de la v2 à la v3](v3/migration.md){ .md-button .md-button--primary }
     [Documentation v2.x](v2/index.md){ .md-button }

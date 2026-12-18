@@ -3,7 +3,7 @@ title: Home
 template: home.html
 hide:
   - toc
-fr_source: e60335f754a7
+fr_source: 661909328d77
 ---
 
 ## Get started in 4 steps { #get-started }
@@ -47,8 +47,8 @@ From the hardware to your first controlled device, in this order:
 !!! tip rts-upgrade "Move to v3"
 
     v3 brings schedules, scenes, a redesigned interface, a rescue firmware
-    and many more options. A v2 backup, from v2.4.6 on, restores without
-    conversion.
+    and many more options. Your v2 backups remain compatible, including
+    those from rstrouse's original firmware (from v2.4.6 on).
 
     [Move from v2 to v3](v3/migration.md){ .md-button .md-button--primary }
     [v2.x documentation](v2/index.md){ .md-button }

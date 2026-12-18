@@ -1,6 +1,6 @@
 ---
 title: Moving from v2 to v3
-fr_source: 34f06246a8ca
+fr_source: 10a52bf24f3a
 ---
 
 # Moving from v2 to v3
@@ -38,7 +38,8 @@ answering.
 
 !!! tip "A v2 backup restores on v3"
 
-    The backup of a controller on v2, from v2.4.6 on, is read without conversion by v3.
+    Your v2 backups are compatible with v3, including those from rstrouse's original firmware
+    (from v2.4.6 on).
 
 !!! danger "Write down what is never backed up"
 
