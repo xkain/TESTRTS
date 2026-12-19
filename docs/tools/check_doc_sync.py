@@ -13,8 +13,7 @@ Each page of content-en/ names, in its front matter, the French text it translat
 
 PAGE is a path under content/, such as v3/home/scenes/index.md.
 
-Also checked: the "What's new" list is the same in both mkdocs files and each release has its
-page in both languages; every DOC_PAGES target of the firmware help button exists.
+Also checked: every DOC_PAGES target of the firmware help button exists.
 """
 
 from __future__ import annotations
@@ -79,11 +78,6 @@ def with_source(text: str, blob: str) -> str:
     return "".join(["---\n", *kept, f"{KEY}: {blob}\n", "---\n", *rest])
 
 
-def whatsnew(config: str) -> list[str]:
-    block = re.search(r"\n  whatsnew:\n((?:    .*\n|      .*\n)+)", (DOCS / config).read_text(encoding="utf-8"))
-    return re.findall(r"- version:\s*(\S+)", block.group(1)) if block else []
-
-
 def help_targets() -> list[str]:
     block = SHELL.read_text(encoding="utf-8").split("const DOC_PAGES = {", 1)[1].split("};", 1)[0]
     return re.findall(r"\w+:\s*'([^']*)'", block)
@@ -146,14 +140,6 @@ def main() -> int:
             new = fr.read_text(encoding="utf-8").splitlines()
             changed = sum(1 for l in difflib.ndiff(old, new) if l[:1] in "+-")
             stale.append((page, changed))
-
-    fr_list, en_list = whatsnew("mkdocs.yml"), whatsnew("mkdocs.en.yml")
-    if fr_list != en_list:
-        errors.append(f"Quoi de neuf : mkdocs.yml {fr_list} ≠ mkdocs.en.yml {en_list}")
-    for v in fr_list:
-        for root, name in ((FR, "content"), (EN, "content-en")):
-            if not (root / "whats-new" / f"{v}.md").is_file():
-                errors.append(f"Quoi de neuf : {name}/whats-new/{v}.md manque")
 
     for url in help_targets():
         p = page_exists("v3/" + url)

@@ -81,14 +81,6 @@ extra:
       - section: Documentation v2.x
         label: v2.x
         note: Version précédente
-  # Sélecteur « Quoi de neuf » (overrides/partials/alternate.html), le plus récent en tête ;
-  # le menu en montre 8. Même liste dans mkdocs.en.yml, une page par version dans whats-new/.
-  whatsnew:
-    label: "Quoi de neuf"
-    all: "Toutes les versions"
-    path: whats-new/
-    releases:
-      - version: v3.0.0
   alternate:
     - name: Français
       link: ./

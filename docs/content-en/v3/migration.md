@@ -1,6 +1,6 @@
 ---
 title: Moving from v2 to v3
-fr_source: 10a52bf24f3a
+fr_source: 05fad9c5e542
 ---
 
 # Moving from v2 to v3
@@ -10,8 +10,39 @@ You have a controller on **v2.x** and want to move to **v3.x**? The path takes t
 
 ## Why migrate { #why }
 
-v3 brings a redesigned, simpler interface with many more features, such as **schedules**. The
-firmware has also changed a lot, bringing you a significant gain in performance.
+v3 brings a redesigned, simpler interface with many more features. The firmware has also changed
+a lot, bringing you a significant gain in performance. What it adds:
+
+- **Schedules**: the controller moves its devices and groups on its own, with no home automation
+  system, at a fixed time or at sunrise and sunset, with several times per schedule.
+  → [Schedules](home/schedules/index.md)
+- **Scenes**: several devices, each at its own position, in a single command.
+  → [Scenes](home/scenes/index.md)
+- **A redesigned interface**: a dashboard of cards, commands for the whole home or one room, a
+  Home page that brings rooms, groups and devices together, and a virtual remote drawn like a
+  real one.
+  → [Dashboard](dashboard/index.md) · [Home](home/index.md) ·
+  [Virtual remote](dashboard/virtual-remote.md)
+- **Fourteen languages** instead of four.
+  → [Manage languages](controller/preferences/languages.md)
+- **A rescue firmware**: it installs updates and resets settings item by item, even when the main
+  firmware no longer starts.
+  → [Rescue firmware](controller/system/rescue-firmware.md)
+- **Updates from the browser**, checked before they are written and confirmed after 60 seconds of
+  normal operation. Every v3 release stays installable.
+  → [Updates](controller/system/updates.md)
+- **Dry contacts become switches**: On/Off instead of a percentage, and a pulse mode.
+  → [Device types](home/devices/create.md#types)
+- **Listened remotes**: presses on unpaired Somfy remotes are passed on to Home Assistant.
+  → [Triggers](home-automation/triggers.md)
+- **Troubleshooting in the interface**: the firmware's serial output, the last crash and a
+  preventive restart.
+  → [Troubleshooting](controller/system/index.md#troubleshoot)
+- **The ESP32-C6** joins the supported boards.
+  → [Components](../hardware/components.md)
+- **Home Assistant**: the integration works with v2 and v3 alike; with v3 it adds scenes,
+  schedules, the whole-home command and listened remotes.
+  → [Firmware v2 or v3](../home-assistant/index.md#v2-or-v3)
 
 ## What to know first { #before }
 

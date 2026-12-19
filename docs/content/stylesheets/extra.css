@@ -429,23 +429,9 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   background: #0f0f0f;
 }
 
-/* --- Sélecteurs « Quoi de neuf » et langue (overrides/partials/alternate.html) */
-/* Le thème les met à .8rem, plus gros que le texte et que le menu des documentations. */
+/* --- Sélecteur de langue (overrides/partials/alternate.html) ------------------ */
+/* Le thème le met à .8rem, plus gros que le texte et que le menu des documentations. */
 .md-header .md-select__list { font-size: .7rem; }
-.rts-whatsnew .md-select__inner { min-width: 13rem; }
-.rts-whatsnew__head {
-  padding: .5rem .8rem .3rem;
-  font-size: .62rem;
-  font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  color: var(--md-default-fg-color--light);
-}
-.rts-whatsnew__link { display: flex; justify-content: space-between; gap: 1rem; }
-.rts-whatsnew__ver { font-weight: 600; }
-.rts-whatsnew__date { color: var(--md-default-fg-color--light); font-variant-numeric: tabular-nums; }
-.rts-whatsnew__all { margin-top: .2rem; border-top: 1px solid var(--md-default-fg-color--lightest); }
-.rts-whatsnew__all .md-select__link { color: var(--md-accent-fg-color); }
 
 /* --- Accueil (content/index.md) --------------------------------------------- */
 

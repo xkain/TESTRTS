@@ -1,32 +1,4 @@
-{#- Remplace le sélecteur de langue du thème pour placer « Quoi de neuf » juste avant : le thème
-    n'offre aucun autre point d'insertion dans l'en-tête sans recopier header.html entier.
-    La seconde moitié est la copie du partial d'origine (zensical/templates/partials). -#}
-{% set wn = config.extra.whatsnew %}
-{% if wn %}
-<div class="md-header__option rts-whatsnew">
-  <div class="md-select">
-    <button class="md-header__button md-icon" aria-label="{{ wn.label }}">
-      {% include ".icons/material/gift-outline.svg" %}
-    </button>
-    <div class="md-select__inner">
-      <ul class="md-select__list">
-        <li class="rts-whatsnew__head">{{ wn.label }}</li>
-        {% for r in wn.releases[:8] %}
-          <li class="md-select__item">
-            <a href="{{ (wn.path ~ r.version ~ '/') | url }}" class="md-select__link rts-whatsnew__link">
-              <span class="rts-whatsnew__ver">{{ r.version }}</span>
-              <span class="rts-whatsnew__date">{{ r.date | d('') }}</span>
-            </a>
-          </li>
-        {% endfor %}
-        <li class="md-select__item rts-whatsnew__all">
-          <a href="{{ wn.path | url }}" class="md-select__link">{{ wn.all }}</a>
-        </li>
-      </ul>
-    </div>
-  </div>
-</div>
-{% endif %}
+{#- Copie du partial d'origine (zensical/templates/partials), à un lien près. -#}
 {#- Lien vers la même page dans l'autre langue : le thème ne la retrouve qu'en lisant le sitemap,
     et tant qu'il ne l'a pas lu, son lien menait à l'accueil. -#}
 <div class="md-header__option">

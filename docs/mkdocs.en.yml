@@ -77,12 +77,6 @@ extra:
       - section: v2.x documentation
         label: v2.x
         note: Previous version
-  whatsnew:
-    label: "What's new"
-    all: "All versions"
-    path: whats-new/
-    releases:
-      - version: v3.0.0
   alternate:
     - name: Français
       link: ../

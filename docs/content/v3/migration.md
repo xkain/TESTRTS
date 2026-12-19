@@ -10,9 +10,42 @@ installation, codes tournants compris, se retrouve intacte.
 
 ## Pourquoi migrer { #why }
 
-La v3 apporte une interface repensée, simplifiée et avec bon nombre de fonctionnalités en plus, comme
-les **plannings**. Le firmware a aussi beaucoup évolué, vous apportant un gain significatif de
-performance.
+La v3 apporte une interface repensée, simplifiée et avec bon nombre de fonctionnalités en plus. Le
+firmware a aussi beaucoup évolué, vous apportant un gain significatif de performance. Ce qu'elle
+ajoute :
+
+- **Les plannings** : l'appareil fait bouger seul ses équipements et ses groupes, sans domotique,
+  à heure fixe ou au lever et au coucher du soleil, avec plusieurs horaires par planning.
+  → [Plannings](home/schedules/index.md)
+- **Les scènes** : plusieurs équipements, chacun à sa position, en une seule commande.
+  → [Scènes](home/scenes/index.md)
+- **Une interface repensée** : un tableau de bord de cartes, des commandes pour toute la maison ou
+  une pièce, une page Habitation qui réunit pièces, groupes et équipements, et une télécommande
+  virtuelle dessinée comme une vraie.
+  → [Tableau de bord](dashboard/index.md) · [Habitation](home/index.md) ·
+  [Télécommande virtuelle](dashboard/virtual-remote.md)
+- **Quatorze langues** au lieu de quatre.
+  → [Gérer les langues](controller/preferences/languages.md)
+- **Un firmware de secours** : il installe les mises à jour et remet à zéro, élément par élément,
+  même quand le firmware principal ne démarre plus.
+  → [Firmware de secours](controller/system/rescue-firmware.md)
+- **Des mises à jour depuis le navigateur**, vérifiées avant d'être écrites et confirmées après
+  60 secondes de bon fonctionnement. Toute version v3 reste installable.
+  → [Mises à jour](controller/system/updates.md)
+- **Les contacts secs deviennent des interrupteurs** : Marche/Arrêt au lieu d'un pourcentage, et
+  un mode impulsion.
+  → [Les types d'équipements](home/devices/create.md#types)
+- **Les télécommandes écoutées** : les appuis des télécommandes Somfy non appairées sont transmis
+  à Home Assistant.
+  → [Déclencheurs](home-automation/triggers.md)
+- **Le dépannage dans l'interface** : la sortie série du firmware, le dernier plantage et un
+  redémarrage préventif.
+  → [Dépannage](controller/system/index.md#troubleshoot)
+- **L'ESP32-C6** rejoint les cartes prises en charge.
+  → [Composants](../hardware/components.md)
+- **Home Assistant** : l'intégration accepte la v2 comme la v3 ; avec la v3, elle ajoute les
+  scènes, les plannings, la commande de toute la maison et les télécommandes écoutées.
+  → [Firmware v2 ou v3](../home-assistant/index.md#v2-or-v3)
 
 ## Ce qu'il faut savoir avant { #before }
 
