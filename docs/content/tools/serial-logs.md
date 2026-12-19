@@ -83,7 +83,7 @@ normalement : lire le port série ne l'interrompt pas.
     Sur ce modèle, le module USB intégré est relié à la ligne de redémarrage. La fenêtre des
     journaux **reste vide** tant que vous n'avez pas cliqué sur **Réinitialiser l'appareil**
     (étape 4), et ce clic **redémarre** le boîtier : il quitte le réseau quelques secondes. Voir
-    la fiche du boîtier, [v3](../boitiers/fiche-v3.md#serial-monitor) ou
+    la notice du boîtier, [v3](../boitiers/fiche-v3.md#serial-monitor) ou
     [v2](../boitiers/fiche-v2.md#serial-monitor).
 
 ### 2. Ouvrir la page et se connecter { #connect }

@@ -265,8 +265,8 @@ nav:
       # tools/assemble_en.py.
       - Boîtiers:
           - boitiers/index.md
-          - Fiche technique v3.x: boitiers/fiche-v3.md
-          - Fiche technique v2.x: boitiers/fiche-v2.md
+          - Notice v3.x: boitiers/fiche-v3.md
+          - Notice v2.x: boitiers/fiche-v2.md
       - Composants: hardware/components.md
       - Télécommandes compatibles: hardware/compatible-remotes.md
 

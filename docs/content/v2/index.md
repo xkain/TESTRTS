@@ -27,7 +27,7 @@ Préparez votre boîtier, ou fabriquez-le.
 
     ---
 
-    Fiche technique et assistant d'auto-configuration pour un boîtier prêt à
+    Notice et assistant d'auto-configuration pour un boîtier prêt à
     l'emploi.
 
 -   :material-chip:{ .lg .middle } **[Composants](../hardware/components.md)**

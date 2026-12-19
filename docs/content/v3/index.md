@@ -24,7 +24,7 @@ Le matériel, puis le firmware.
 
     ---
 
-    Fiche technique des boîtiers officiels, livrés préconfigurés.
+    Notice des boîtiers officiels, livrés préconfigurés.
 
 -   :material-chip:{ .lg .middle } **[Composants](../hardware/components.md)**
 

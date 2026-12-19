@@ -16,7 +16,7 @@ Avec le firmware **v3.0.0**, le boîtier est reconnu nativement : l'interface es
 simplifiée pour vous.
 
 [Voir les boîtiers](https://www.leboncoin.fr/profile/77a39e2a-ddb5-44c8-828a-954652c46ee7){ .md-button .md-button--primary }
-[Fiche technique](fiche-v3.md){ .md-button }
+[Notice](fiche-v3.md){ .md-button }
 
 ## Prêt à l'emploi, vraiment
 
@@ -85,8 +85,10 @@ guide, puis vous pouvez
 
 - ESP32 D1 Mini
 - Module radio E07-M1101D-SMA (CC1101)
+- Pont USB-série CP2102, intégré à la carte D1 Mini
 - Antenne 3 dBi amovible
 - Circuit imprimé (PCB) développé sur mesure
+- Assignation des broches : [ESP32 D1 mini](../hardware/components.md#esp32-d1-mini)
 - Flash direct sans manipulation
 - USB-C
 - Voyant d'état intégré, **bleu**
@@ -111,8 +113,10 @@ guide, puis vous pouvez
 
 - ESP32 WT32-ETH01
 - Module radio E07-M1101D-SMA (CC1101)
+- Pont USB-série CH340N, soudé sur le circuit imprimé : le WT32-ETH01 n'a pas d'USB
 - Antenne 3 dBi amovible
 - Circuit imprimé (PCB) développé sur mesure
+- Assignation des broches : [WT32-ETH01](../hardware/components.md#wt32-eth01)
 - Flash par un petit bouton sous le boîtier
 - USB-C
 - Voyant d'état intégré, **vert**
@@ -122,9 +126,6 @@ guide, puis vous pouvez
 </div>
 
 </div>
-
-Le détail du matériel et des broches est sur la page
-[Composants](../hardware/components.md).
 
 ## Quelle version a mon boîtier ?
 
@@ -145,15 +146,16 @@ Vous pouvez aussi lire la version dans l'interface, sous **Appareil › Système
 ou sur la page de connexion.
 
 Un boîtier en v2.x.x peut passer en v3 : voir
-[Passer de la v2 à la v3](../v3/migration.md). En attendant, sa fiche est la
-[fiche v2.x](fiche-v2.md).
+[Passer de la v2 à la v3](../v3/migration.md). En attendant, sa notice est la
+[notice v2.x](fiche-v2.md).
 
 ## Bien alimenter son boîtier
 
-Utilisez de préférence un chargeur de téléphone stable, d'au moins 1 A pour l'édition Wi-fi. 
+Utilisez de préférence un chargeur de téléphone stable, d'au moins 1 A pour l'édition Wi-Fi.
 Pour l'édition Ethernet & Wi-Fi, un chargeur stable et de bonne qualité d'au moins
-1,5 A : le WT32-ETH01 supporte mal les micro-coupures et les sous-tensions. Vous
-pouvez aussi brancher le boîtier sur un port USB (box, TV, ordinateur).
+1,5 A : le WT32-ETH01 supporte mal les micro-coupures et les sous-tensions, qui peuvent
+l'endommager définitivement. Un petit onduleur l'en protège. Vous pouvez aussi brancher
+le boîtier sur un port USB (box, TV, ordinateur).
 
 ## Où les trouver
 

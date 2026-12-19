@@ -1,8 +1,8 @@
 ---
-title: Fiche technique v2.x
+title: Notice v2.x
 ---
 
-# Boîtiers officiels
+# Notice des boîtiers officiels (v2.x)
 
 ## À qui s'adresse cette page ?
 
@@ -12,73 +12,8 @@ title: Fiche technique v2.x
 
     Les boîtiers étant exclusivement vendus en France, toutes les références à la vente du matériel et à l'utilitaire de préconfiguration ne sont visibles dans l'interface ESPSomfy-RTS que si celle-ci est configurée en **Français**. Si vous utilisez une autre langue, ces éléments n'apparaîtront pas afin de ne pas surcharger inutilement l'interface pour les personnes non concernées.
 
-## 📦 Spécifications du Matériel
-
-<div class="rts-editions rts-editions--row" markdown>
-
-<div class="rts-edition" markdown>
-
-### Édition Wi-Fi
-
-<div class="rts-photo" markdown>
-
-![Boîtier Édition Wi-Fi](v2/img/boitiers-preassembles-1)
-
-<div class="rts-photo__thumbs" markdown>
-
-![Boîtier Wi-Fi, façade en treillis](boitiers/img/boitiers-officiels-1){ .on-glb }
-![Boîtier Wi-Fi, façade en vagues](boitiers/img/boitiers-officiels-2){ .on-glb }
-![Boîtier Wi-Fi, façade à fentes obliques](boitiers/img/boitiers-officiels-3){ .on-glb }
-![Boîtier Wi-Fi, façade à motifs triangulaires](boitiers/img/boitiers-officiels-4){ .on-glb }
-![Boîtier Wi-Fi, façade lisse](boitiers/img/boitiers-officiels-5){ .on-glb }
-
-</div>
-
-</div>
-
-- ESP32 D1 Mini
-- E07-M1101D-SMA (CC1101)
-- Pont USB-série CP2102, présent sur la carte D1 Mini
-- Antenne 3dBi (amovible)
-- PCB développé sur mesure
-- Assignation GPIO : [Voir détails](../hardware/components.md#esp32-d1-mini)
-- 💾 **Flash ultra-simple :** Se branche et se flashe directement en USB-C sans manipulation requise.
-
-</div>
-
-<div class="rts-edition" markdown>
-
-### Édition Ethernet & Wi-Fi
-
-<div class="rts-photo" markdown>
-
-![Boîtier Édition Ethernet & Wi-Fi](v2/img/boitiers-preassembles-2)
-
-<div class="rts-photo__thumbs" markdown>
-
-![Boîtier Ethernet & Wi-Fi, façade à croix gravée](boitiers/img/boitiers-officiels-6){ .on-glb }
-
-</div>
-
-</div>
-
-- ESP32 WT32-ETH01
-- E07-M1101D-SMA (CC1101)
-- Pont USB-série CH340N SOP8 : un module séparé, soudé sur le PCB, le WT32-ETH01 n'ayant pas d'USB
-- Antenne 3dBi (amovible)
-- PCB développé sur mesure
-- Assignation GPIO : [Voir détails](../hardware/components.md#wt32-eth01)
-- 💾 **Flash matériel :** Équipé d'un bouton-poussoir discret en face inférieure pour basculer en mode flash au branchement USB-C.
-
-</div>
-
-</div>
-
-!!! note "Note"
-
-    Utilisez de **préférence** un chargeur de téléphone standard pour l’alimentation (évitez les chargeurs de moins de 1A). Pour les boîtiers Ethernet & Wi-Fi (comme le WT32-ETH01), utilisez un chargeur stable et de bonne qualité d'au moins 1,5A. Ce composant supporte très mal les micro-coupures et sous-tensions, au risque d'être dégradé de manière permanente, l'utilisation d'un petit onduleur pourrait facilement vous éviter ce genre de problème. <br>
-    Vous pouvez également brancher sur n’importe quel appareil disposant d’un port USB (ex : Box / TV / PC).
-
+Les caractéristiques des deux éditions, leurs photos et le choix de l'alimentation sont
+sur la page [Boîtiers officiels](index.md).
 
 ## 🛠️ L'Assistant de Configuration Automatique
 
