@@ -69,7 +69,7 @@ sa version :
 
 | Page | Contenu |
 | :--- | :--- |
-| [Présentation](index.md) | cette page : principe, prérequis, différences v2 / v3 |
+| Présentation | cette page : principe, prérequis, différences v2 / v3 |
 | [Installation et connexion](installation.md) | installer, ajouter un appareil, PIN ou mot de passe, reprise depuis l'intégration d'origine |
 | [Le panneau ESPSomfy RTS](panel.md) | le panneau de l'intégration et ses six onglets |
 | [Entités exposées](entities.md) | ce que l'intégration crée : équipements, groupes, scènes, capteurs, boutons |

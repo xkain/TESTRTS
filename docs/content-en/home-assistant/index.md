@@ -1,5 +1,5 @@
 ---
-fr_source: d366debfc162
+fr_source: 46a9fe94bf7c
 ---
 
 # Overview
@@ -72,7 +72,7 @@ The integration works with both firmware lines, but some features depend on its 
 
 | Page | Content |
 | :--- | :--- |
-| [Overview](index.md) | this page: principle, requirements, v2 / v3 differences |
+| Overview | this page: principle, requirements, v2 / v3 differences |
 | [Installation and connection](installation.md) | install, add a controller, PIN or password, takeover from the original integration |
 | [The ESPSomfy RTS panel](panel.md) | the integration's panel and its six tabs |
 | [Exposed entities](entities.md) | what the integration creates: devices, groups, scenes, sensors, buttons |

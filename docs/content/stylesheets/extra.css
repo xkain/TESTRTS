@@ -429,7 +429,9 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   background: #0f0f0f;
 }
 
-/* --- Sélecteur « Quoi de neuf » (overrides/partials/alternate.html) -------- */
+/* --- Sélecteurs « Quoi de neuf » et langue (overrides/partials/alternate.html) */
+/* Le thème les met à .8rem, plus gros que le texte et que le menu des documentations. */
+.md-header .md-select__list { font-size: .7rem; }
 .rts-whatsnew .md-select__inner { min-width: 13rem; }
 .rts-whatsnew__head {
   padding: .5rem .8rem .3rem;
