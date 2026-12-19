@@ -110,36 +110,29 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
 }
 
 .mdx-panel {
-  display: none;
+  position: absolute;
+  top: 10%;
+  right: max(1.8vw, 1rem);
+  height: 80%;
+  aspect-ratio: 308 / 502;
 }
 
-@media screen and (min-width: 60em) {
-  .mdx-panel {
-    position: absolute;
-    top: 10%;
-    right: max(1.8vw, 1rem);
-    display: block;
-    height: 80%;
-    aspect-ratio: 308 / 502;
-  }
+.mdx-panel::before {
+  position: absolute;
+  inset: 2.8% 4.5%;
+  border-radius: 9% / 5.5%;
+  background: linear-gradient(rgba(12, 37, 80, 0.22), rgba(8, 26, 60, 0.38));
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  content: "";
+}
 
-  .mdx-panel::before {
-    position: absolute;
-    inset: 2.8% 4.5%;
-    border-radius: 9% / 5.5%;
-    background: linear-gradient(rgba(12, 37, 80, 0.22), rgba(8, 26, 60, 0.38));
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    content: "";
-  }
-
-  .mdx-panel img {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
+.mdx-panel img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .mdx-hero {
@@ -153,30 +146,6 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   margin-bottom: 1.25rem;
   font-weight: 700;
   color: currentcolor;
-}
-
-@media screen and (max-width: 29.9375em) {
-  .mdx-container {
-    padding: 0.75rem 0 1.25rem;
-  }
-
-  .mdx-hero {
-    margin: 0 0.6rem;
-  }
-
-  .mdx-hero__content {
-    padding: 1rem 1.1rem 1.1rem;
-  }
-
-  .mdx-hero h1 {
-    margin-bottom: 0.6rem;
-    font-size: 1.4rem;
-  }
-
-  .mdx-hero__content p {
-    margin: 0 0 0.4rem;
-    font-size: 0.75rem;
-  }
 }
 
 .mdx-hero__content {
@@ -215,6 +184,68 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   color: var(--md-primary-fg-color);
   background-color: var(--md-primary-bg-color);
   border-color: var(--md-primary-bg-color);
+}
+
+/* Sous 60em, la carte prenait toute la largeur et masquait la bannière : celle-ci passe en
+   bande au-dessus du texte, haute en proportion de l'écran pour rester presque entière. */
+@media screen and (max-width: 59.9375em) {
+  .mdx-container {
+    --rts-band: clamp(8.25rem, 33vw, 13rem);
+    padding: 0;
+    background: #001e4d;
+  }
+
+  .mdx-container::before {
+    display: block;
+    height: var(--rts-band);
+    background: url("../assets/banniere-accueil.webp") 100% 50% / cover no-repeat, #002c6c;
+    content: "";
+  }
+
+  /* Le panneau passe à gauche, sur la partie vide de l'image : à droite il cachait le CC1101. */
+  .mdx-panel {
+    top: calc(var(--rts-band) * 0.1);
+    right: auto;
+    left: max(1.8vw, 1rem);
+    height: calc(var(--rts-band) * 0.8);
+  }
+
+  .mdx-hero {
+    margin: 0;
+  }
+
+  .mdx-hero__content {
+    padding: 1rem 1.2rem 1.2rem;
+    border-radius: 0;
+    background: linear-gradient(#002c6c, #001e4d);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media screen and (max-width: 29.9375em) {
+  .mdx-hero__content {
+    padding: 0.8rem 0.8rem 1rem;
+  }
+
+  .mdx-hero h1 {
+    margin-bottom: 0.3rem;
+    font-size: 1.1rem;
+    line-height: 1.25;
+  }
+
+  .mdx-hero__content p {
+    margin: 0 0 0.7rem;
+    font-size: 0.7rem;
+    line-height: 1.5;
+    opacity: 0.92;
+  }
+
+  .mdx-hero .md-button {
+    margin-top: 0;
+    padding: 0.45rem 1rem;
+    font-size: 0.65rem;
+  }
 }
 
 .md-typeset .grid.cards > ul {
