@@ -3,7 +3,7 @@ title: Home
 template: home.html
 hide:
   - toc
-fr_source: 95d8b56e9912
+fr_source: 8886c7aaf068
 ---
 
 ## Which dashboard do you have? { #documentation }
@@ -11,9 +11,9 @@ fr_source: 95d8b56e9912
 Recognize yours to open the right documentation.
 
 <div class="rts-lines">
-  <a class="rts-line" href="v3/"><span class="rts-line__pic"><img src="assets/accueil/accueil-v3-clair.webp#only-light" alt=""><img src="assets/accueil/accueil-v3-sombre.webp#only-dark" alt=""></span><span class="rts-line__body"><span class="rts-line__eyebrow">Firmware 3.x</span><strong>v3 documentation</strong><span class="rts-line__desc">Sidebar, cards drawn like your devices.</span><span class="rts-line__go">Open <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
-  <a class="rts-line" href="v2/"><span class="rts-line__pic"><img src="assets/accueil/accueil-v2-clair.webp#only-light" alt=""><img src="assets/accueil/accueil-v2-sombre.webp#only-dark" alt=""></span><span class="rts-line__body"><span class="rts-line__eyebrow">Firmware 2.x</span><strong>v2 documentation</strong><span class="rts-line__desc">Black banner, room tabs, round blue buttons.</span><span class="rts-line__go">Open <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
-  <a class="rts-line" href="v3/migration/"><span class="rts-line__pic"><img src="assets/accueil/accueil-migration-clair.webp#only-light" alt=""><img src="assets/accueil/accueil-migration-sombre.webp#only-dark" alt=""></span><span class="rts-line__body"><span class="rts-line__eyebrow">From v2 to v3</span><strong>Move to v3</strong><span class="rts-line__desc">Schedules, scenes, rescue firmware, and your v2 backups remain compatible.</span><span class="rts-line__go">Open <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+  <a class="rts-line" href="v3/"><span class="rts-line__pic"><img src="assets/accueil/accueil-v3-clair.webp#only-light" alt=""><img src="assets/accueil/accueil-v3-sombre.webp#only-dark" alt=""></span><span class="rts-line__body"><span class="rts-line__eyebrow">Firmware 3.x</span><strong>v3 documentation</strong><span class="rts-line__desc">Firmware almost entirely rewritten, with a brand-new interface that goes much further than v2.</span><span class="rts-line__go">Open <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+  <a class="rts-line" href="v2/"><span class="rts-line__pic"><img src="assets/accueil/accueil-v2-clair.webp#only-light" alt=""><img src="assets/accueil/accueil-v2-sombre.webp#only-dark" alt=""></span><span class="rts-line__body"><span class="rts-line__eyebrow">Firmware 2.x</span><strong>v2 documentation</strong><span class="rts-line__desc">The legacy of rstrouse's firmware, with a slightly reworked interface.</span><span class="rts-line__go">Open <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+  <a class="rts-line" href="v3/migration/"><span class="rts-line__pic"><img src="assets/accueil/accueil-migration-clair.webp#only-light" alt=""><img src="assets/accueil/accueil-migration-sombre.webp#only-dark" alt=""></span><span class="rts-line__body"><span class="rts-line__eyebrow">From v2 to v3</span><strong>Move to v3</strong><span class="rts-line__desc">Schedules, scenes, rescue firmware… everything v3 adds, and your v2 backups remain compatible.</span><span class="rts-line__go">Open <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
 </div>
 
 ## Get started in 4 steps { #get-started }
