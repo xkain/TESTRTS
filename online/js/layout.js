@@ -36,7 +36,6 @@
     };
 
     const SITE_ROOT = new URL('../', document.currentScript.src);
-    const DOC_URL = new URL('guide/', SITE_ROOT).href;
     const HOME_URL = SITE_ROOT.href;
 
     const STORE_THEME = 'espsomfy-theme';
@@ -164,10 +163,17 @@
         return s;
     }
 
+    // The documentation exists in French and English only: every other language gets the English one.
+    function docUrl() {
+        return new URL(lang === 'fr' ? 'guide/' : 'guide/en/', SITE_ROOT).href;
+    }
+
     // innerHTML on purpose: some values hold markup (security_text, footer_credit), and the
     // dictionaries ship with the site.
     function apply() {
         document.documentElement.lang = lang;
+        const docLink = document.getElementById('siteDocLink');
+        if (docLink) docLink.href = docUrl();
         document.querySelectorAll('[data-i18n]').forEach((el) => {
             const key = el.getAttribute('data-i18n');
             if (dict[key] !== undefined) el.innerHTML = dict[key];
@@ -259,7 +265,7 @@
         </div>
         <div class="site-actions">
           <nav class="site-nav" id="siteNav">
-            <a class="site-nav-link" href="${DOC_URL}" target="_blank" rel="noopener noreferrer">
+            <a class="site-nav-link" id="siteDocLink" href="${docUrl()}" target="_blank" rel="noopener noreferrer">
               <svg class="site-nav-icon" width="18" height="18"><use href="#svg-doc"/></svg>
               <span class="site-nav-label" data-i18n="nav_doc">Documentation</span>
             </a>
