@@ -5,47 +5,6 @@ hide:
   - toc
 ---
 
-## Démarrer en 4 étapes { #get-started }
-
-Du matériel à votre premier équipement piloté, dans cet ordre&nbsp;:
-
-<div class="grid cards rts-steps" markdown>
-
--   :material-numeric-1-circle:{ .lg .middle } **[Réunir le matériel](hardware/components.md)**
-
-    ---
-
-    Un module ESP32, un module radio CC1101 et 8 câbles Dupont. Aucune
-    soudure.
-
--   :material-numeric-2-circle:{ .lg .middle } **[Flasher le firmware](tools/web-installer.md)**
-
-    ---
-
-    Depuis le navigateur, par le câble USB. Rien à installer sur
-    l'ordinateur.
-
--   :material-numeric-3-circle:{ .lg .middle } **[Se connecter au réseau](v3/controller/network/connection-wizard.md)**
-
-    ---
-
-    Un assistant guide la connexion de l'appareil à votre Wi-Fi ou à votre
-    câble Ethernet.
-
--   :material-numeric-4-circle:{ .lg .middle } **[Ajouter vos équipements](v3/home/devices/index.md)**
-
-    ---
-
-    Volets, stores, portes de garage, portails&nbsp;: appairage, télécommandes,
-    plannings.
-
-</div>
-
-<p class="rts-aside" markdown>
-Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
-[boîtiers officiels](boitiers/index.md).
-</p>
-
 ## Quel tableau de bord avez-vous&nbsp;? { #documentation }
 
 Reconnaissez le vôtre pour ouvrir la bonne documentation.
@@ -56,22 +15,17 @@ Reconnaissez le vôtre pour ouvrir la bonne documentation.
   <a class="rts-line" href="v3/migration/"><span class="rts-line__pic"><img src="assets/accueil/accueil-migration-clair.webp#only-light" alt=""><img src="assets/accueil/accueil-migration-sombre.webp#only-dark" alt=""></span><span class="rts-line__body"><span class="rts-line__eyebrow">De la v2 à la v3</span><strong>Passer à la v3</strong><span class="rts-line__desc">Plannings, scènes, firmware de secours, et vos sauvegardes v2 restent compatibles.</span><span class="rts-line__go">Ouvrir <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
 </div>
 
-## Home Assistant { #home-assistant }
+## Démarrer en 4 étapes { #get-started }
 
-<div class="grid cards" markdown>
+1. **[Réunir le matériel](hardware/components.md)**&nbsp;: un ESP32, un CC1101 et 8 câbles Dupont, sans soudure.
+2. **[Flasher le firmware](tools/web-installer.md)**&nbsp;: depuis le navigateur, par le câble USB.
+3. **[Se connecter au réseau](v3/controller/network/connection-wizard.md)**&nbsp;: un assistant guide la connexion Wi-Fi ou Ethernet.
+4. **[Ajouter vos équipements](v3/home/devices/index.md)**&nbsp;: appairage, télécommandes, plannings.
 
--   :material-home-assistant:{ .lg .middle .rts-blue } **Une intégration dédiée**
-
-    ---
-
-    Vos équipements sont reconnus comme des volets natifs de Home Assistant&nbsp;:
-    pilotage à la voix, automatisations, et des services propres au protocole
-    RTS. L'intégration s'installe par le Marketplace (anciennement HACS).
-
-    [:octicons-arrow-right-24: Installer l'intégration](home-assistant/installation.md#marketplace)
-    [:octicons-arrow-right-24: Documentation de l'intégration](home-assistant/index.md)
-
-</div>
+<p class="rts-aside" markdown>
+Vous préférez un appareil déjà assemblé et préconfiguré&nbsp;? Voir les
+[boîtiers officiels](boitiers/index.md).
+</p>
 
 ## Questions fréquentes { #faq }
 
@@ -112,6 +66,12 @@ Reconnaissez le vôtre pour ouvrir la bonne documentation.
 
 [Toutes les questions](faq/index.md) · [Obtenir de l'aide](help/index.md)
 
+## Home Assistant { #home-assistant }
+
+Une intégration dédiée reconnaît vos équipements comme des volets natifs de Home Assistant.
+[Installer l'intégration](home-assistant/installation.md#marketplace) ·
+[Documentation de l'intégration](home-assistant/index.md)
+
 ## Aller plus loin { #going-further }
 
 <div class="grid cards" markdown>
@@ -132,15 +92,8 @@ Reconnaissez le vôtre pour ouvrir la bonne documentation.
 
 </div>
 
-## À propos du projet { #about }
+## Signaler une erreur { #about }
 
-Ce projet est un fork du firmware de
-[rstrouse](https://github.com/rstrouse/ESPSomfy-RTS). Il conserve le protocole
-RTS d'origine et son fonctionnement radio, et y ajoute une interface
-simplifiée et multilingue.
-
-!!! tip "Une erreur, un lien mort, une explication confuse&nbsp;?"
-
-    Cette documentation est vivante. Signalez ce qui cloche en ouvrant une
-    [issue](https://github.com/xkain/ESPSomfy-RTS/issues) — c'est ce qui la
-    fait avancer.
+Une erreur, un lien mort, une explication confuse&nbsp;? Signalez-le en ouvrant une
+[issue](https://github.com/xkain/ESPSomfy-RTS/issues)&nbsp;: c'est ce qui fait avancer
+cette documentation. Pour découvrir le projet, voir la [présentation](../).

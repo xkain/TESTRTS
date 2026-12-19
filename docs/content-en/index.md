@@ -3,44 +3,8 @@ title: Home
 template: home.html
 hide:
   - toc
-fr_source: f3771944788c
+fr_source: 95d8b56e9912
 ---
-
-## Get started in 4 steps { #get-started }
-
-From the hardware to your first controlled device, in this order:
-
-<div class="grid cards rts-steps" markdown>
-
--   :material-numeric-1-circle:{ .lg .middle } **[Gather the hardware](hardware/components.md)**
-
-    ---
-
-    An ESP32 module, a CC1101 radio module and 8 Dupont wires. No
-    soldering.
-
--   :material-numeric-2-circle:{ .lg .middle } **[Flash the firmware](tools/web-installer.md)**
-
-    ---
-
-    From the browser, over the USB cable. Nothing to install on the
-    computer.
-
--   :material-numeric-3-circle:{ .lg .middle } **[Connect to the network](v3/controller/network/connection-wizard.md)**
-
-    ---
-
-    A wizard guides the controller's connection to your Wi-Fi or to your
-    Ethernet cable.
-
--   :material-numeric-4-circle:{ .lg .middle } **[Add your devices](v3/home/devices/index.md)**
-
-    ---
-
-    Shutters, blinds, garage doors, gates: pairing, remotes,
-    schedules.
-
-</div>
 
 ## Which dashboard do you have? { #documentation }
 
@@ -52,22 +16,17 @@ Recognize yours to open the right documentation.
   <a class="rts-line" href="v3/migration/"><span class="rts-line__pic"><img src="assets/accueil/accueil-migration-clair.webp#only-light" alt=""><img src="assets/accueil/accueil-migration-sombre.webp#only-dark" alt=""></span><span class="rts-line__body"><span class="rts-line__eyebrow">From v2 to v3</span><strong>Move to v3</strong><span class="rts-line__desc">Schedules, scenes, rescue firmware, and your v2 backups remain compatible.</span><span class="rts-line__go">Open <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
 </div>
 
-## Home Assistant { #home-assistant }
+## Get started in 4 steps { #get-started }
 
-<div class="grid cards" markdown>
+1. **[Gather the hardware](hardware/components.md)**: an ESP32, a CC1101 and 8 Dupont wires, no soldering.
+2. **[Flash the firmware](tools/web-installer.md)**: from the browser, over the USB cable.
+3. **[Connect to the network](v3/controller/network/connection-wizard.md)**: a wizard guides the Wi-Fi or Ethernet connection.
+4. **[Add your devices](v3/home/devices/index.md)**: pairing, remotes, schedules.
 
--   :material-home-assistant:{ .lg .middle .rts-blue } **A dedicated integration**
-
-    ---
-
-    Your devices are recognized as native Home Assistant covers: voice
-    control, automations, and services specific to the RTS protocol. The
-    integration is installed from the Marketplace (formerly HACS).
-
-    [:octicons-arrow-right-24: Install the integration](home-assistant/installation.md#marketplace)
-    [:octicons-arrow-right-24: Integration documentation](home-assistant/index.md)
-
-</div>
+<p class="rts-aside" markdown>
+Prefer a controller that comes assembled and preconfigured? See the
+[official enclosures](boitiers/index.md).
+</p>
 
 ## Frequently asked questions { #faq }
 
@@ -108,6 +67,12 @@ Recognize yours to open the right documentation.
 
 [All the questions](faq/index.md) · [Get help](help/index.md)
 
+## Home Assistant { #home-assistant }
+
+A dedicated integration recognizes your devices as native Home Assistant covers.
+[Install the integration](home-assistant/installation.md#marketplace) ·
+[Integration documentation](home-assistant/index.md)
+
 ## Going further { #going-further }
 
 <div class="grid cards" markdown>
@@ -127,15 +92,8 @@ Recognize yours to open the right documentation.
 
 </div>
 
-## About the project { #about }
+## Report a mistake { #about }
 
-This project is a fork of the firmware by
-[rstrouse](https://github.com/rstrouse/ESPSomfy-RTS). It keeps the original
-RTS protocol and its radio operation, and adds a simplified,
-multilingual interface on top of it.
-
-!!! tip "A mistake, a dead link, a confusing explanation?"
-
-    This documentation is alive. Report what is wrong by opening an
-    [issue](https://github.com/xkain/ESPSomfy-RTS/issues) — that is what moves
-    it forward.
+A mistake, a dead link, a confusing explanation? Report it by opening an
+[issue](https://github.com/xkain/ESPSomfy-RTS/issues): that is what moves this
+documentation forward. To discover the project, see the [overview](../../).

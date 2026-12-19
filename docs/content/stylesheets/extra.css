@@ -408,13 +408,6 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   color: var(--md-default-fg-color--light);
 }
 
-/* Quatre étapes : deux par ligne, jamais trois plus une orpheline. */
-@media (min-width: 40em) {
-  .md-typeset .grid.cards.rts-steps > ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 /* Choix de la lignée : tuiles au gabarit des cartes de la page, capture du tableau de bord en tête.
    Le masquage clair/sombre est redit ici : la règle display:block des images l'écraserait. */
 .rts-lines {
