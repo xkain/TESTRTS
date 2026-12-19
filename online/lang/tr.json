@@ -85,7 +85,7 @@
     "home_lang_eyebrow": "Diller",
     "home_lang_title": "Dilinizi konuşur",
     "home_lang_sub": "ESPSomfy-RTS arayüzü on dört dilde mevcuttur. Dilinizi seçin: bu sayfa hemen çevrilir.",
-    "home_lang_note": "Düzeltilmesi gereken bir çeviri mi var? <a href=\"https://github.com/xkain/ESPSomfy-RTS/discussions\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a> üzerinde bildirin. Diliniz eksik mi? Kendi dil paketinizi oluşturun, denetleyicinizde deneyin ve projeye önerin: <a href=\"guide/v3/controller/preferences/languages/#importer-un-fichier-manuellement\">belgeler nasıl yapılacağını anlatır</a>.",
+    "home_lang_note": "Düzeltilmesi gereken bir çeviri mi var? <a href=\"https://github.com/xkain/ESPSomfy-RTS/discussions\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a> üzerinde bildirin. Diliniz eksik mi? Kendi dil paketinizi oluşturun, denetleyicinizde deneyin ve projeye önerin: <a href=\"guide/v3/controller/preferences/languages/#import\">belgeler nasıl yapılacağını anlatır</a>.",
     "home_doc_eyebrow": "Belgeler",
     "home_doc_title": "Her ekran için bir yanıt",
     "home_doc_sub": "Arayüzün her sayfasının, açık ve koyu ekran görüntüleriyle desteklenen bir belge sayfası vardır.",

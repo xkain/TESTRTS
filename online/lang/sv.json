@@ -85,7 +85,7 @@
     "home_lang_eyebrow": "Språk",
     "home_lang_title": "Talar ditt språk",
     "home_lang_sub": "Gränssnittet i ESPSomfy-RTS finns på fjorton språk. Välj ditt: den här sidan översätts direkt.",
-    "home_lang_note": "En översättning som behöver rättas? Rapportera den på <a href=\"https://github.com/xkain/ESPSomfy-RTS/discussions\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a>. Saknas ditt språk? Skapa ditt eget språkpaket, testa det på din styrenhet och skicka in det till projektet: <a href=\"guide/v3/controller/preferences/languages/#importer-un-fichier-manuellement\">dokumentationen förklarar hur</a>.",
+    "home_lang_note": "En översättning som behöver rättas? Rapportera den på <a href=\"https://github.com/xkain/ESPSomfy-RTS/discussions\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a>. Saknas ditt språk? Skapa ditt eget språkpaket, testa det på din styrenhet och skicka in det till projektet: <a href=\"guide/v3/controller/preferences/languages/#import\">dokumentationen förklarar hur</a>.",
     "home_doc_eyebrow": "Dokumentation",
     "home_doc_title": "Ett svar för varje skärm",
     "home_doc_sub": "Varje sida i gränssnittet har en egen dokumentationssida, med skärmbilder i ljust och mörkt tema.",

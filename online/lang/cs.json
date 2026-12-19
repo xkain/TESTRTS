@@ -85,7 +85,7 @@
     "home_lang_eyebrow": "Jazyky",
     "home_lang_title": "Mluví vaším jazykem",
     "home_lang_sub": "Rozhraní ESPSomfy-RTS existuje ve čtrnácti jazycích. Vyberte si svůj: tato stránka se okamžitě přeloží.",
-    "home_lang_note": "Překlad k opravě? Nahlaste ho na <a href=\"https://github.com/xkain/ESPSomfy-RTS/discussions\" target=\"_blank\" rel=\"noopener noreferrer\">GitHubu</a>. Chybí váš jazyk? Vytvořte si jazykový balíček, vyzkoušejte ho na své jednotce a nabídněte ho projektu: <a href=\"guide/v3/controller/preferences/languages/#importer-un-fichier-manuellement\">dokumentace vysvětluje jak</a>.",
+    "home_lang_note": "Překlad k opravě? Nahlaste ho na <a href=\"https://github.com/xkain/ESPSomfy-RTS/discussions\" target=\"_blank\" rel=\"noopener noreferrer\">GitHubu</a>. Chybí váš jazyk? Vytvořte si jazykový balíček, vyzkoušejte ho na své jednotce a nabídněte ho projektu: <a href=\"guide/v3/controller/preferences/languages/#import\">dokumentace vysvětluje jak</a>.",
     "home_doc_eyebrow": "Dokumentace",
     "home_doc_title": "Odpověď pro každou obrazovku",
     "home_doc_sub": "Každá stránka rozhraní má svou stránku dokumentace se světlými i tmavými snímky.",

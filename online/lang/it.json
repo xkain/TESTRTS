@@ -85,7 +85,7 @@
     "home_lang_eyebrow": "Lingue",
     "home_lang_title": "Parla la tua lingua",
     "home_lang_sub": "L'interfaccia di ESPSomfy-RTS è disponibile in quattordici lingue. Scegli la tua: questa pagina si traduce subito.",
-    "home_lang_note": "Una traduzione da correggere? Segnalala su <a href=\"https://github.com/xkain/ESPSomfy-RTS/discussions\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a>. Manca la tua lingua? Crea il tuo pacchetto di lingua, provalo sul tuo apparecchio e proponilo al progetto: <a href=\"guide/v3/controller/preferences/languages/#importer-un-fichier-manuellement\">la documentazione spiega come</a>.",
+    "home_lang_note": "Una traduzione da correggere? Segnalala su <a href=\"https://github.com/xkain/ESPSomfy-RTS/discussions\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a>. Manca la tua lingua? Crea il tuo pacchetto di lingua, provalo sul tuo apparecchio e proponilo al progetto: <a href=\"guide/v3/controller/preferences/languages/#import\">la documentazione spiega come</a>.",
     "home_doc_eyebrow": "Documentazione",
     "home_doc_title": "Una risposta per ogni schermata",
     "home_doc_sub": "Ogni pagina dell'interfaccia ha la sua pagina di documentazione, con schermate in tema chiaro e scuro.",
