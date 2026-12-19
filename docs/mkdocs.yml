@@ -268,8 +268,9 @@ nav:
   # ligne », où l'accueil et la page v3 pointent déjà.
   - Matériel:
       - hardware/index.md
-      # Réservé au français (acheteurs des boîtiers) : absent du site anglais, voir FR_ONLY
-      # dans tools/assemble_en.py.
+      # Réservé au français (acheteurs des boîtiers) : hors du menu anglais, mais publié en
+      # français sur le site anglais avec un encadré « French only », voir FR_ONLY dans
+      # tools/assemble_en.py.
       - Boîtiers:
           - boitiers/index.md
           - Fiche technique v3.x: boitiers/fiche-v3.md
