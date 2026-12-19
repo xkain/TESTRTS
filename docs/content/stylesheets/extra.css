@@ -396,6 +396,15 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   mask-image: var(--md-admonition-icon--important);
 }
 
+/* --- Contenu : tableaux, cartes, boutons --------------------------------------- */
+/* Le thème réserve 5rem par en-tête : à 7 colonnes (les brochages), le tableau dépassait
+   de 14 px sur PC et affichait une barre de défilement pour rien. */
+.md-typeset table:not([class]):has(th:nth-child(7)) th { min-width: 4rem; }
+/* Lien dans le texte d'une carte, en sombre : 4,37:1 sur le fond de carte, sous le seuil de 4,5. */
+[data-md-color-scheme="slate"] .md-typeset .grid.cards { --md-typeset-a-color: #6496ee; }
+/* Bouton secondaire : le thème le met en gris à 55 %, 4,28:1 sur son fond clair. */
+.md-typeset .md-button:not(.md-button--primary, :hover, :focus) { color: var(--md-default-fg-color); }
+
 /* --- Contenu importé du wiki -----------------------------------------------
    Ses captures portent un width="1600" hérité de GitHub, qui déborde de la
    colonne de texte. */
