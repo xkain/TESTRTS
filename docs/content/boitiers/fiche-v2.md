@@ -1,3 +1,7 @@
+---
+title: Fiche technique v2.x
+---
+
 # Boîtiers officiels
 
 ## À qui s'adresse cette page ?
