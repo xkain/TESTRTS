@@ -164,13 +164,13 @@ const sidebar = {
                 if (i || tabs.length > 1) out.push({ k: 'page', name: `${label} › ${tl}`, sub: sect, hay: `${label} ${tl}`, hash, icon });
             });
             page.querySelectorAll('.gen-tile-title, .gen-tile > h3').forEach(h => {
-                const title = this.txt(h);
+                const title = h.dataset.ref ? tileRefs.title(h) : this.txt(h);
                 if (!title) return;
                 const panel = h.closest('[data-tab]');
                 const t = panel && tabs.find(x => x.dataset.tab === panel.dataset.tab);
                 const where = t ? `${label} › ${this.txt(t)}` : label;
                 const hash = t && t !== tabs[0] ? `${slug}/${t.dataset.slug}` : slug;
-                out.push({ k: 'setting', name: title, sub: where, hay: `${title} ${where}`, hash, el: h.closest('.gen-tile') || h });
+                out.push({ k: 'setting', name: title, sub: where, hay: `${title} ${where}`, hash, el: h.closest('.gen-tile') || h, ref: h.dataset.ref });
             });
         });
         return out;
@@ -230,6 +230,8 @@ const sidebar = {
         return out + (open ? '</mark>' : '');
     },
     run(raw) {
+        const code = raw.trim().replace(/,/g, '.');
+        if (tileRefs.isCode(code)) return tileRefs.render(raw, code);
         const norm = this.norm, words = norm(raw.trim()).split(/\s+/).filter(Boolean), q = words.join(' ');
         this.el.querySelector('.sb-search').classList.toggle('has-q', !!raw);
         this.el.classList.toggle('is-searching', !!q);
@@ -255,7 +257,8 @@ const sidebar = {
             html += `<div class="sb-res-head" style="--c:${cat.c}"><i></i>${escHtml(cat.label)}<span>${items.length}</span></div>`;
             html += shown.map(it => {
                 const n = rows.push(it) - 1;
-                const end = cat.gear ? `<span class="sb-res-gear" role="button" tabindex="-1" data-gear="${n}" title="${escAttr(`${tr('SUBTAB_SETTINGS')} · ${it.name}`)}">${ico('svg-tabSettings')}</span>` : '<svg class="sb-res-go"><use href="#svg-arrowRight"></use></svg>';
+                const end = cat.gear ? `<span class="sb-res-gear" role="button" tabindex="-1" data-gear="${n}" title="${escAttr(`${tr('SUBTAB_SETTINGS')} · ${it.name}`)}">${ico('svg-tabSettings')}</span>`
+                    : it.ref ? `<span class="sb-res-ref-badge">${it.ref}</span>` : '<svg class="sb-res-go"><use href="#svg-arrowRight"></use></svg>';
                 return `<button type="button" class="sb-res-row" style="--c:${cat.c}" data-n="${n}"><span class="sb-res-ic">${ico(it.icon || cat.icon)}</span>`
                     + `<span class="sb-res-txt"><b>${this.hl(it.name, words)}</b>${it.sub ? `<small>${escHtml(it.sub)}</small>` : ''}</span>${end}</button>`;
             }).join('');
@@ -283,7 +286,7 @@ const sidebar = {
         } else if (e.key === 'Enter') {
             e.preventDefault();
             const it = this.rows[(list[cur] || list[0]).dataset.n], CAT = Object.fromEntries(this.cats().map(c => [c.k, c]));
-            if (e.shiftKey && CAT[it.k].gear) this.openGear(it, CAT); else this.open(it);
+            if (e.shiftKey && CAT[it.k]?.gear) this.openGear(it, CAT); else this.open(it);
         }
     },
     clearSearch() {
@@ -322,6 +325,7 @@ const sidebar = {
         mo.observe(home, { childList: true });
     },
     open(it) {
+        if (it.act) return it.act();
         this.done();
         if (it.k === 'page') return this.go(it.hash);
         if (it.k === 'setting') return this.go(it.hash, () => {

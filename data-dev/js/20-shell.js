@@ -1067,6 +1067,12 @@ function bindNavigation() {
     }
     window.addEventListener('hashchange', () => {
         if (isApplyingHash) { isApplyingHash = false; return; }
+        const refCode = tileRefs.fromHash(location.hash);
+        if (refCode) {
+            history.replaceState(null, '', location.pathname + location.search + '#' + currentSlug);
+            // After the sidebar's own hashchange handler, which closes the drawer and clears the search.
+            return setTimeout(() => tileRefs.openRef(refCode));
+        }
         const target = _parseRoute(location.hash);
         mobileNav.onBrowserNav(location.hash.slice(1));
         if (isDirty) {
@@ -1635,13 +1641,16 @@ async function init() {
 
     bindNavigation();
     sidebar.init();
+    tileRefs.init();
     bindAppTooltips();
+    const refCode = tileRefs.fromHash(location.hash);
     // replaceState: no extra history entry on first load.
     const initialRoute = _parseRoute(location.hash);
     const resolvedSlug = activateGrpid(initialRoute.grpid, { updateHash: false, editor: initialRoute.editor, tab: initialRoute.tab });
     if (location.hash.slice(1) !== resolvedSlug) {
         history.replaceState(null, '', location.pathname + location.search + '#' + resolvedSlug);
     }
+    if (refCode) tileRefs.openRef(refCode);
 
     // socket.onopen skips protected data before login: load it once a login succeeds.
     get('divContainer').addEventListener('afterlogin', (evt) => {
