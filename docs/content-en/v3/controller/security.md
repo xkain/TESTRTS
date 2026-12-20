@@ -1,5 +1,5 @@
 ---
-fr_source: ceb15153c0d7
+fr_source: 1fbf2bb780b8
 ---
 
 # Controller security
@@ -50,7 +50,7 @@ it. The eye on the right of a password field shows what you type.
 Only one secret exists at a time: switching to the PIN code erases the saved password, and
 disabling protection erases both. The confirmation window reminds you of it.
 
-At the bottom of the tile, the **Controller fallback network** line says whether the
+At the bottom of the tile, the **Fallback network** line says whether the
 [fallback access point](../../help/access-point.md) is *Open* or *Protected*, and leads to the
 **Access** tab of the Network page, where its password is set: it is independent of this one.
 

@@ -43,7 +43,7 @@ ouvre ces informations dans un panneau, et **Aide sur cette page**.
 | Tuile | Ce qu'elle montre ou permet |
 |---|---|
 | **Assistant de réception** | l'état de vos télécommandes, voir [ci-dessous](#assistant). Dessous, la **Fréquence d'écoute** que l'appareil applique et la **Plage entendue** : toute télécommande dont la fréquence tombe entre ces deux bornes est reçue. Comparez-y la fréquence qu'affiche le [test des télécommandes](remote-test.md) pour une télécommande. Ces deux lignes ne changent qu'à l'enregistrement, pas quand vous bougez un curseur. `Réglages manuels` déplie les tuiles suivantes |
-| **Réception — de vos télécommandes** *(réglages manuels)* | **Fréquence d'écoute** (433,000 à 434,399 MHz) et **Largeur bande RX** (58,03 à 812,50 kHz), réglées d'ordinaire par l'assistant ou le balayage |
+| **Réception — télécommandes** *(réglages manuels)* | **Fréquence d'écoute** (433,000 à 434,399 MHz) et **Largeur bande RX** (58,03 à 812,50 kHz), réglées d'ordinaire par l'assistant ou le balayage |
 | **Comprendre la réception** | ce que font ces réglages et le décodage |
 | **Décodage** | **Protocole** (`RTS`, `RTW` ou `RTV`) et **Bit** (`56-BIT` ou `80-BIT`) : ce que la radio attend de vos télécommandes, et le réglage proposé à tout nouvel équipement |
 | **Retour aux valeurs d'origine** | `Réinitialiser` remet les réglages radio d'origine, sauf les broches, après confirmation ; les valeurs sont enregistrées aussitôt. La mesure du balayage est effacée |
@@ -113,7 +113,7 @@ puis 380,85 kHz : 68 trames décodées sur 68 dans les deux cas, au même signal
 
 | Tuile | Ce qu'elle montre ou permet |
 |---|---|
-| **Émission — vers vos équipements** | **Standard Somfy** : `433.42 MHz` (RTS, le plus courant) ou `433.92 MHz` (RTV), la fréquence sur laquelle ESPSomfy-RTS commande vos moteurs. `Réglages manuels` déplie la tuile suivante |
+| **Émission — équipements** | **Standard Somfy** : `433.42 MHz` (RTS, le plus courant) ou `433.92 MHz` (RTV), la fréquence sur laquelle ESPSomfy-RTS commande vos moteurs. `Réglages manuels` déplie la tuile suivante |
 | **Fréquence et puissance** *(réglages manuels)* | **Fréquence d'émission** (433,000 à 434,399 MHz) et **Puissance d'émission**, sur les 11 paliers du CC1101 : -30, -20, -15, -10, -6, 0, 5, 7, 10, 11 et 12 dBm |
 | **Enchaînement des commandes** | **Délai entre deux équipements** : `Aucun`, `100 ms` (par défaut), `200 ms`, `300 ms`, `500 ms` ou `1000 ms`. *Plusieurs équipements commandés d'un coup partent l'un après l'autre, séparés par ce délai.* |
 | **Comprendre l'émission** | ce que font ces trois réglages |

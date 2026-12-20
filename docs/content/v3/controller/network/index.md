@@ -164,7 +164,7 @@ ne s'appliquent qu'au prochain redémarrage de l'appareil.
     [firmware de secours](../system/rescue-firmware.md) réinitialise le seul réseau : voir
     [Réinitialiser](../system/rescue-firmware.md#reset).
 
-### Réseau de secours de l'appareil { #access-point }
+### Réseau de secours { #access-point }
 
 Si aucun réseau n'est joignable (voir [ce que fait chaque type](#types)), l'appareil ouvre son
 propre point d'accès Wi-Fi, au nom de l'appareil, sur `192.168.4.1` : c'est par là qu'on le

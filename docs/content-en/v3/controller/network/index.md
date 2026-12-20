@@ -1,5 +1,5 @@
 ---
-fr_source: b9430dde0905
+fr_source: 9d580b3a493f
 ---
 
 # Network
@@ -161,7 +161,7 @@ at the controller's next restart.
     the [rescue firmware](../system/rescue-firmware.md) resets the network alone: see
     [Reset](../system/rescue-firmware.md#reset).
 
-### The controller's fallback network { #access-point }
+### Fallback network { #access-point }
 
 If no network can be reached (see [what each type does](#types)), the controller opens its own
 Wi-Fi access point, named after the controller, on `192.168.4.1`: that is how it is

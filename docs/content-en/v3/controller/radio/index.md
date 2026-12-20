@@ -1,5 +1,5 @@
 ---
-fr_source: 3a8d4abe326d
+fr_source: 56a99be2d8ac
 ---
 
 # Radio
@@ -40,7 +40,7 @@ this information in a panel, and **Help on this page**.
 | Tile | What it shows or allows |
 |---|---|
 | **Reception wizard** | the state of your remotes, see [below](#assistant). Underneath, the **Listening frequency** the controller applies and the **Range heard**: any remote whose frequency falls between these two bounds is received. Compare it with the frequency the [remote test](remote-test.md) shows for a remote. These two lines only change on save, not when you move a slider. `Manual settings` unfolds the following tiles |
-| **Receive — from your remotes** *(manual settings)* | **Listening frequency** (433.000 to 434.399 MHz) and **RX bandwidth** (58.03 to 812.50 kHz), usually set by the wizard or the scan |
+| **Receive — remotes** *(manual settings)* | **Listening frequency** (433.000 to 434.399 MHz) and **RX bandwidth** (58.03 to 812.50 kHz), usually set by the wizard or the scan |
 | **About reception** | what these settings and decoding do |
 | **Decoding** | **Protocol** (`RTS`, `RTW` or `RTV`) and **Bit** (`56-BIT` or `80-BIT`): what the radio expects from your remotes, and the setting offered to any new device |
 | **Back to factory values** | `Reset` restores the original radio settings, except the pins, after confirmation; the values are saved right away. The scan measurement is erased |
@@ -109,7 +109,7 @@ decoded out of 68 in both cases, at the same signal.
 
 | Tile | What it shows or allows |
 |---|---|
-| **Transmit — to your devices** | **Somfy standard**: `433.42 MHz` (RTS, the most common) or `433.92 MHz` (RTV), the frequency on which ESPSomfy-RTS commands your motors. `Manual settings` unfolds the following tile |
+| **Transmit — devices** | **Somfy standard**: `433.42 MHz` (RTS, the most common) or `433.92 MHz` (RTV), the frequency on which ESPSomfy-RTS commands your motors. `Manual settings` unfolds the following tile |
 | **Frequency and power** *(manual settings)* | **Transmit frequency** (433.000 to 434.399 MHz) and **Transmit power**, on the CC1101's 11 levels: -30, -20, -15, -10, -6, 0, 5, 7, 10, 11 and 12 dBm |
 | **Command sequencing** | **Delay between two devices**: `None`, `100 ms` (default), `200 ms`, `300 ms`, `500 ms` or `1000 ms`. *Several devices commanded at once go one after the other, separated by this delay.* |
 | **About transmission** | what these three settings do |

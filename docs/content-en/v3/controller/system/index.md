@@ -1,5 +1,5 @@
 ---
-fr_source: d635e6a93e09
+fr_source: a7ed9f8c39c6
 ---
 
 # System
@@ -60,8 +60,8 @@ To go further: [Firmware updates](updates.md) and [Rescue firmware](rescue-firmw
 
 | Tile | What it shows or allows |
 |---|---|
-| **Configuration backup** | `Back up` downloads a `.backup` file with the controller's whole configuration. The tile lists what it contains (devices, groups and rooms, schedules, repeaters, listened remotes, system, network, MQTT and radio settings) and what it never contains. |
-| **Restore configuration** | `Restore a backup` reinstalls all or part of a `.backup` file, this controller's own or that of an old controller it replaces. Before sending, the window shows what the file contains and what it will replace. v3 backups and older v2 backups (v2.4.6 and later) are accepted. |
+| **Backup** | `Back up` downloads a `.backup` file with the controller's whole configuration. The tile lists what it contains (devices, groups and rooms, schedules, repeaters, listened remotes, system, network, MQTT and radio settings) and what it never contains. |
+| **Restore** | `Restore a backup` reinstalls all or part of a `.backup` file, this controller's own or that of an old controller it replaces. Before sending, the window shows what the file contains and what it will replace. v3 backups and older v2 backups (v2.4.6 and later) are accepted. |
 | **Reset** | `Reset` erases the configuration to start again like a new controller. The network connection and the radio can be kept. |
 
 **Never** in a backup: the Wi-Fi name and password, the MQTT username and password, the

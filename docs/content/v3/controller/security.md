@@ -46,7 +46,7 @@ remplace. L'œil à droite d'un champ de mot de passe montre ce que vous tapez.
 Un seul secret existe à la fois : passer au code PIN efface le mot de passe enregistré, et
 désactiver la protection efface les deux. La fenêtre de confirmation le rappelle.
 
-En bas de la tuile, la ligne **Réseau de secours de l'appareil** dit si le
+En bas de la tuile, la ligne **Réseau de secours** dit si le
 [point d'accès de secours](../../help/access-point.md) est *Ouvert* ou *Protégé*, et mène à
 l'onglet **Accès** de la page Réseau, où se règle son mot de passe : il est indépendant de celui-ci.
 

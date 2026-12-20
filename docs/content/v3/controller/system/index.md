@@ -57,7 +57,7 @@ Pour aller plus loin : [Mises à jour du firmware](updates.md) et
 
 | Tuile | Ce qu'elle montre ou permet |
 |---|---|
-| **Sauvegarde de la configuration** | `Sauvegarder` télécharge un fichier `.backup` avec toute la configuration de l'appareil. La tuile énumère ce qu'il contient (équipements, groupes et pièces, plannings, répéteurs, télécommandes écoutées, paramètres système, réseau, MQTT et radio) et ce qu'il ne contient jamais. |
+| **Sauvegarde** | `Sauvegarder` télécharge un fichier `.backup` avec toute la configuration de l'appareil. La tuile énumère ce qu'il contient (équipements, groupes et pièces, plannings, répéteurs, télécommandes écoutées, paramètres système, réseau, MQTT et radio) et ce qu'il ne contient jamais. |
 | **Restauration** | `Restaurer une sauvegarde` réinstalle tout ou partie d'un fichier `.backup`, celui de cet appareil ou celui d'un ancien appareil qu'il remplace. Avant l'envoi, la fenêtre montre ce que contient le fichier et ce qu'il remplacera. Les sauvegardes v3 et les anciennes sauvegardes v2 (v2.4.6 et suivantes) sont acceptées. |
 | **Remise à zéro** | `Remettre à zéro` efface la configuration pour repartir comme un appareil neuf. La connexion réseau et la radio peuvent être gardées. |
 
