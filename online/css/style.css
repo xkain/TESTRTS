@@ -1166,7 +1166,7 @@ select.ui option {
 }
 
 /* ──────────────────────────────────────────────
-   File picker (manual upload, converter): dashed box that turns solid and accented once a
+   File picker (manual upload): dashed box that turns solid and accented once a
    file is chosen.
    ────────────────────────────────────────────── */
 .custom-file-upload {
@@ -1228,18 +1228,10 @@ select.ui option {
 }
 
 /* ──────────────────────────────────────────────
-   Result tile (geolocation, converter): always visible; the .active class, set by the page
+   Result tile (geolocation): always visible; the .active class, set by the page
    script, reveals the green pill and gives the content its weight.
    ────────────────────────────────────────────── */
 .result-box:not(.active) .result-badge {
-    display: none;
-}
-
-.result-box:not(.active) .result-src {
-    display: none;
-}
-
-.result-box.active .result-empty {
     display: none;
 }
 
@@ -2415,7 +2407,7 @@ a.home-tile:hover .home-go svg {
 
 .home-tools {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 14px;
 }
 
@@ -2858,12 +2850,14 @@ a.home-tile:hover .home-go svg {
         grid-template-columns: 1fr 1fr;
     }
 
-    .home-tools {
-        grid-template-columns: 1fr;
-    }
-
     .home-langs {
         grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 660px) {
+    .home-tools {
+        grid-template-columns: 1fr;
     }
 }
 
