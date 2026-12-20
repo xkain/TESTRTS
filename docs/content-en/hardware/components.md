@@ -1,5 +1,5 @@
 ---
-fr_source: 48c50452839b
+fr_source: 84ab7982c846
 ---
 
 # Components
@@ -330,11 +330,12 @@ This board is ideal for projects [(see example)](https://github.com/rstrouse/ESP
 
 ### Waveshare ESP32-S3-Zero { #esp32-s3-zero }
 
-<span class="rts-fw rts-fw--v3">v3.x</span>
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
 
 A very compact format: an ESP32-S3 with 4 MB of flash. "ESP32-S3 Zero" preset in the board
 selector of the Radio page: same pinout as the ESP32-S3 Mini, on the side headers. The board's
-RGB LED (GPIO 21) has its own [preset](../v3/controller/system/status-led.md#led-pin) too.
+RGB LED (GPIO 21) has its own [preset](../v3/controller/system/status-led.md#led-pin) too. On v2, choose the
+"XIAO ESP32 S3" preset: same pinout.
 
 | Pin | Description | ESP32 Pin |
 | --- | ----------- | ------- |

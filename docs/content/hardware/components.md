@@ -326,12 +326,13 @@ Cette carte est idéale pour les projets [(voir exemple)](https://github.com/rst
 
 ### Waveshare ESP32-S3-Zero { #esp32-s3-zero }
 
-<span class="rts-fw rts-fw--v3">v3.x</span>
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
 
 Format très compact : un ESP32-S3 avec 4 Mo de flash. Préréglage « ESP32-S3 Zero » dans le
 sélecteur de carte de la page Radio : même brochage que l'ESP32-S3 Mini, sur les barrettes
 latérales. La LED RGB de la carte (GPIO 21) a aussi son
-[préréglage](../v3/controller/system/status-led.md#led-pin).
+[préréglage](../v3/controller/system/status-led.md#led-pin). En v2, choisissez le préréglage
+« XIAO ESP32 S3 » : même brochage.
 
 | Pin | Description | ESP32 Pin |
 | --- | ----------- | ------- |
