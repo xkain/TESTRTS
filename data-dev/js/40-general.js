@@ -58,6 +58,7 @@ class General {
             sel.dispatchEvent(new Event('change', { bubbles: true }));
         })));
         get('selSidebarMode').addEventListener('change', (e) => sidebar.useMode(+e.target.value));
+        get('cbTileCodes').addEventListener('change', (e) => document.documentElement.toggleAttribute('data-tile-codes', e.target.checked));
         get('genSwatches').addEventListener('click', (e) => {
             const sw = e.target.closest('.gen-swatch');
             if (!sw) return;
@@ -294,6 +295,13 @@ class General {
         this.revertThemePreview(scope);
         this.revertSidebarPreview(scope);
         this.revertCatPreview(scope);
+        this.revertTileCodesPreview(scope);
+    }
+    revertTileCodesPreview(scope) {
+        const cb = get('cbTileCodes');
+        if (scope && !scope.contains(cb)) return;
+        cb.checked = this.getTileCodes();
+        this.applyTileCodes();
     }
     applyTheme(val) {
         if (val === '1') {
