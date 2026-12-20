@@ -1,5 +1,5 @@
 ---
-fr_source: 2f516a84cf41
+fr_source: df65e7c73f89
 ---
 
 # Options
@@ -21,7 +21,7 @@ itself: it recalls what the integration is for and how to install it through the
 
 | Setting | What it does |
 | --- | --- |
-| **Hostname** | The controller's name on the network (32 characters at most). If you have several controllers, give them different names, otherwise they fight over the same name. |
+| **Hostname** | The controller's name on the network (31 characters at most). If you have several controllers, give them different names, otherwise they fight over the same name. |
 | **Time zone** | Sets the local time. It is the one shown in the [Radio logs](../radio/logs.md). |
 | **Language** | **French**, **English**, **German** or **Spanish**. |
 | **NTP Server** | The server that gives the time (32 characters at most). `pool.ntp.org` by default; enter your own if your network has no Internet access. |

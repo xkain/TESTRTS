@@ -83,7 +83,7 @@ plusieurs bornes diffusant le même nom de réseau. Une fois activé, l'appareil
 offrant le meilleur signal sans jamais couper sa radio
 Wi-Fi :
 
-* **Scan en arrière-plan :** périodiquement (environ toutes les 5 minutes), il recherche les
+* **Scan en arrière-plan :** toutes les 30 secondes, il recherche les
     autres bornes qui diffusent le même SSID, sans interrompre la connexion.
 * **Seuil de basculement :** il ne change de borne que si la connexion actuelle est
     **totalement perdue**, ou si une autre borne offre un signal supérieur d'au moins
@@ -268,10 +268,10 @@ rappelle le bandeau bleu en bas de l'onglet Connexion.
 ### Retrouver l'interface { #find-interface }
 
 * **Par le nom d'hôte (le plus simple)**
-    * Sur **macOS, iOS et Linux** : `http://<nom-d-hote>.local`
-    * Sur **Windows** : `http://<nom-d-hote>`, à condition d'avoir activé l'option **uPnP (SSDP)**
-        dans [Options](options.md). C'est aussi là que se
-        règle le nom d'hôte lui-même.
+    * `http://<nom-d-hote>.local`, sur macOS, iOS, Linux et Windows 10 ou plus récent. Le nom
+        d'hôte se règle dans [Options](options.md).
+    * Sous Windows, l'option **Diffusion uPnP (SSDP)** fait en plus apparaître l'appareil dans
+        *Explorateur de fichiers > Réseau*.
 * **Par l'adresse IP** — si le nom d'hôte ne répond pas tout de suite (le service mDNS met
     parfois une minute ou deux à se propager), ouvrez l'interface d'administration de votre box
     pour lire l'adresse attribuée à l'appareil.

@@ -1,5 +1,5 @@
 ---
-fr_source: dac98eb3325f
+fr_source: d81c4dd5870f
 ---
 
 # Installation guide
@@ -81,7 +81,7 @@ If a controller is already in service — on this firmware or on rstrouse's — 
 flashing**. The `onboard` image erases the whole ESP32, configuration included: devices, groups,
 rooms, network, everything disappears.
 
-From the current interface, `System` tab > `Firmware` sub-tab, the `Configuration backup` button
+From the current interface, `System` tab > `Firmware` sub-tab, the `Backup` button
 downloads a `.backup` file in your browser. Put it aside: you will load it again after the
 installation.
 
@@ -121,7 +121,7 @@ access point**.
 2. Open `http://192.168.4.1`.
 3. If the interface looks incomplete, force the browser to refresh: **Ctrl + F5** on Windows and
     Linux, **Cmd + Shift + R** on Mac.
-4. **Choose the interface language.** Since v2.6.5, a window asks for it the first time the
+4. **Choose the interface language.** Since v2.6.3, a window asks for it the first time the
     interface opens: English, Français, Deutsch or Español. Your browser's language is ticked in
     advance. `CONTINUE` applies the choice and reloads the page; the cross keeps the current
     language.

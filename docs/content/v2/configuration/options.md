@@ -29,7 +29,7 @@ eux-mêmes.
 
 | Réglage | Ce qu'il fait |
 | --- | --- |
-| **Nom d'hôte** | Le nom de l'appareil sur le réseau (32 caractères au maximum). Si vous avez plusieurs boîtiers, donnez-leur des noms différents, sinon ils se disputent le même nom. |
+| **Nom d'hôte** | Le nom de l'appareil sur le réseau (31 caractères au maximum). Si vous avez plusieurs boîtiers, donnez-leur des noms différents, sinon ils se disputent le même nom. |
 | **Fuseau horaire** | Détermine l'heure locale. C'est elle qui s'affiche dans les [Journaux Radio](../radio/logs.md). |
 | **Langue** | **Français**, **anglais**, **allemand** ou **espagnol**. |
 | **Serveur NTP** | Le serveur qui donne l'heure (32 caractères au maximum). `pool.ntp.org` par défaut ; indiquez le vôtre si votre réseau n'a pas accès à Internet. |

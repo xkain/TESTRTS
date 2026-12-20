@@ -1,5 +1,5 @@
 ---
-fr_source: d3a7e544e6f0
+fr_source: 225e03857685
 ---
 
 # Updating
@@ -127,7 +127,7 @@ If the selected version changes major number, the `Update` button is **disabled*
 explains why:
 
 > Upgrade to v3.0.0 is not possible due to a major partition table change. Manual USB flashing via
-> the 'onboard' image is mandatory.
+> the 'onboard' image is mandatory. Please refer to the documentation.
 
 The block applies **both ways**: a v3.x.x, and all versions to come, will not be able to go back
 down to v2.x.x through this window. The reason is in
@@ -170,9 +170,8 @@ valid LittleFS binary file.*
 
 !!! note "Note"
 
-    This partition also carries the language files: replacing LittleFS reinstalls them all. A full
-    flash over USB, on the other hand, erases them — the chosen language may seem to have gone back
-    to English until they are downloaded again.
+    This partition also carries the files of the four languages: replacing LittleFS, like a full
+    flash over USB, reinstalls them all.
 
 ## 6. After an update { #after-update }
 

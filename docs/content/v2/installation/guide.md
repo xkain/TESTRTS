@@ -85,7 +85,7 @@ sauvegarde avant de flasher**. L'image `onboard` efface tout l'ESP32, configurat
 équipements, groupes, pièces, réseau, tout disparaît.
 
 Depuis l'interface actuelle, onglet `Système` > sous-onglet `Firmware`, le bouton
-`Sauvegarde de la configuration` télécharge un fichier `.backup` dans votre navigateur. Mettez-le
+`Sauvegarder` télécharge un fichier `.backup` dans votre navigateur. Mettez-le
 de côté : vous le rechargerez après l'installation.
 
 ## 5. Flasher par USB { #flash-usb }
@@ -124,7 +124,7 @@ L'appareil sort d'usine sans réseau : il ouvre donc son **propre point d'accès
 2. Ouvrez `http://192.168.4.1`.
 3. Si l'interface paraît incomplète, forcez le rafraîchissement du navigateur : **Ctrl + F5** sous
     Windows et Linux, **Cmd + Maj + R** sur Mac.
-4. **Choisissez la langue de l'interface.** Depuis la v2.6.5, une fenêtre la demande à la première
+4. **Choisissez la langue de l'interface.** Depuis la v2.6.3, une fenêtre la demande à la première
     ouverture : English, Français, Deutsch ou Español. La langue de votre navigateur est cochée
     d'avance. `CONTINUER` applique le choix et recharge la page ; la croix garde la langue
     actuelle.

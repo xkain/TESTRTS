@@ -129,7 +129,7 @@ Si la version sélectionnée change de numéro majeur, le bouton `Mettre à jour
 et un message rouge explique pourquoi :
 
 > Passage à la v3.0.0 impossible en raison d'un changement majeur de la table de partition.
-> Flashage manuel par USB obligatoire via l'image 'onboard'.
+> Flashage manuel par USB obligatoire via l'image 'onboard'. Reportez-vous à la documentation.
 
 Le blocage vaut **dans les deux sens** : une v3.x.x, et toutes les versions à venir, ne pourront
 pas redescendre en v2.x.x par cette fenêtre. La raison est dans
@@ -171,9 +171,8 @@ pas un fichier binaire LittleFS valide.*
 
 !!! note "Note"
 
-    Cette partition porte aussi les fichiers de langue : un remplacement de LittleFS les réinstalle
-    tous. Un flashage complet par USB, lui, les efface — la langue choisie peut sembler revenue à
-    l'anglais le temps qu'ils soient retéléchargés.
+    Cette partition porte aussi les fichiers des quatre langues : un remplacement de LittleFS,
+    comme un flashage complet par USB, les réinstalle tous.
 
 ## 6. Après une mise à jour { #after-update }
 

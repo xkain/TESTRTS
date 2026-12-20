@@ -1,5 +1,5 @@
 ---
-fr_source: 749084e18f79
+fr_source: 21618cb547c7
 ---
 
 # Connection
@@ -84,7 +84,7 @@ scan is of no use: you will have to type the `Network SSID` by hand.
 broadcasting the same network name. Once turned on, the controller follows the access point with
 the best signal without ever turning its Wi-Fi radio off:
 
-* **Background scan:** periodically (about every 5 minutes), it looks for the other access points
+* **Background scan:** every 30 seconds, it looks for the other access points
     broadcasting the same SSID, without interrupting the connection.
 * **Switching threshold:** it only changes access point if the current connection is **completely
     lost**, or if another access point offers a signal at least **10 dBm** stronger. This
@@ -253,9 +253,10 @@ the bottom of the Connection tab reminds you.
 ### Finding the interface { #find-interface }
 
 * **By hostname (the simplest)**
-    * On **macOS, iOS and Linux**: `http://<hostname>.local`
-    * On **Windows**: `http://<hostname>`, provided the **uPnP Broadcast (SSDP)** option is turned
-        on in [Options](options.md). That is also where the hostname itself is set.
+    * `http://<hostname>.local`, on macOS, iOS, Linux and Windows 10 or later. The hostname is set
+        in [Options](options.md).
+    * On Windows, the **uPnP Broadcast (SSDP)** option also shows the controller in
+        *File Explorer > Network*.
 * **By IP address** — if the hostname does not answer right away (the mDNS service sometimes takes
     a minute or two to spread), open your router's administration interface to read the address
     given to the controller.
