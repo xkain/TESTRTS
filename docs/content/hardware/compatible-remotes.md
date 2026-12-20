@@ -25,8 +25,9 @@ ESPSomfy-RTS parle **le protocole RTS de Somfy, sur 433,42 MHz**. La seule quest
 
 * Le sigle **RTS** figure sur le produit ou sur sa notice : **compatible**.
 * Le sigle **io** (io-homecontrol) figure sur le produit : **incompatible**. C'est une autre
-  technologie, sur 868 MHz, que le CC1101 ne sait ni recevoir ni émettre et que le firmware ne
-  décode pas ([#99](https://github.com/rstrouse/ESPSomfy-RTS/issues/99),
+  technologie, sur 868 MHz, bidirectionnelle et sécurisée, que le firmware ne sait ni décoder ni
+  émettre. La puce CC1101 couvre aussi la bande 868 MHz, mais les modules vendus pour 433 MHz sont
+  accordés pour cette seule bande ([#99](https://github.com/rstrouse/ESPSomfy-RTS/issues/99),
   [#503](https://github.com/rstrouse/ESPSomfy-RTS/issues/503)).
 
 !!! warning "Attention aux gammes à deux versions"
@@ -43,7 +44,7 @@ Ces modèles ont été vus fonctionner : leurs touches apparaissent dans le jour
 | Modèle | Remarques | Tickets |
 | --- | --- | --- |
 | **Telis 1 RTS Pure** | Une voie. Pilote très répandu pour les stores bannes. | [#307](https://github.com/rstrouse/ESPSomfy-RTS/issues/307), [#399](https://github.com/rstrouse/ESPSomfy-RTS/issues/399), [#417](https://github.com/rstrouse/ESPSomfy-RTS/issues/417) |
-| **Telis 4 RTS Pure** | Cinq voies : la cinquième commande l'ensemble. Une même télécommande se lie à plusieurs équipements ; plusieurs télécommandes se lient au même (jusqu'à 7). | [#25](https://github.com/rstrouse/ESPSomfy-RTS/issues/25), [#131](https://github.com/rstrouse/ESPSomfy-RTS/issues/131), [#256](https://github.com/rstrouse/ESPSomfy-RTS/issues/256) |
+| **Telis 4 RTS Pure** | Cinq voies : la cinquième commande l'ensemble. Une même télécommande se lie à plusieurs équipements ; plusieurs télécommandes se lient au même (jusqu'à 7 en v2, 15 en v3). | [#25](https://github.com/rstrouse/ESPSomfy-RTS/issues/25), [#131](https://github.com/rstrouse/ESPSomfy-RTS/issues/131), [#256](https://github.com/rstrouse/ESPSomfy-RTS/issues/256) |
 | **Telis 4 Modulis** (molette centrale) | Envoie des commandes de pas haut/bas : régler la longueur de trame sur **80 bits** pour que l'appareil les reproduise. | [#161](https://github.com/rstrouse/ESPSomfy-RTS/issues/161), [#237](https://github.com/rstrouse/ESPSomfy-RTS/issues/237) |
 | **Telis 16 RTS Pure** | Ne pas donner la même adresse à un équipement et à un groupe (rolling codes désynchronisés). | [#371](https://github.com/rstrouse/ESPSomfy-RTS/issues/371), [#655](https://github.com/rstrouse/ESPSomfy-RTS/issues/655) |
 | **Situo 1 RTS Pure II** et **Situo 5 RTS Pure II** | Les modèles les plus cités. | [#20](https://github.com/rstrouse/ESPSomfy-RTS/issues/20), [#32](https://github.com/rstrouse/ESPSomfy-RTS/issues/32), [#72](https://github.com/rstrouse/ESPSomfy-RTS/issues/72), [#120](https://github.com/rstrouse/ESPSomfy-RTS/issues/120), [#127](https://github.com/rstrouse/ESPSomfy-RTS/issues/127) |

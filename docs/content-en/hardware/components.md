@@ -1,12 +1,12 @@
 ---
-fr_source: 55137e946380
+fr_source: 48c50452839b
 ---
 
 # Components
 
 This guide explains how to build an ESPSomfy-RTS controller. Neither a soldering iron nor advanced development knowledge is required: a few components and Dupont connectors are all it takes.
 
-### Required components { #required-components }
+## Required components { #required-components }
 
 * 1 - ESP32 module
 * 1 - CC1101 transceiver module
@@ -24,10 +24,12 @@ Most meet the specifications above.
 
 The supported boards:
 
-* ESP-WROOM-32
-* ESP32s2
-* ESP32s3
-* ESP32c3.
+* ESP32 (ESP-WROOM-32, D1 mini) <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+* ESP32-S3 <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+* ESP32-C3 <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+* ESP32-C6 <span class="rts-fw rts-fw--v3">v3.x</span>
+* ESP32-C5, not recommended <span class="rts-fw rts-fw--v3">v3.x</span>
+* ESP32-S2 <span class="rts-fw">v2.x</span>
 
 ### Ethernet { #ethernet }
 The supported Ethernet boards (PoE or wired):
@@ -64,7 +66,12 @@ Although the 5 cm "duck" antenna supplied by default performs surprisingly well,
 * **Antennas to avoid**: beware of cheap 433 MHz antennas or ones meant for other uses (e.g. gate motors). Tests have shown that some badly tuned antennas can literally "kill" the ESPSomfy's range.
 * **Recommended antennas**: a 3 dBi antenna of 10 cm (4 inches) takes a signal for example from -56 dBm to -31 dBm (the closer the number is to zero, the better the signal).
 
-Thanks to this simple change, the controller can be placed in a metal patch cabinet or behind several load-bearing walls without a single failed command. The gain in reception is massive, far beyond the original Somfy hardware. It makes it possible to pick up remotes from the most remote areas of the house and beyond (up to 150-200 meters at most without obstacles or electromagnetic interference).
+Thanks to this simple change, the controller can be placed in a metal patch cabinet or behind several load-bearing walls without a single failed command.
+
+Range works in two directions:
+
+* **When transmitting**, when the controller commands a motor, it depends on the module and its antenna. The maker of the E07-M1101D-SMA states about 500 meters in open field; indoors, the walls decide. The controller reaches much further than a Somfy remote.
+* **When receiving**, when the controller listens to a remote, the remote is the limit: its antenna is a simple trace on the circuit board, with no amplifier. A better antenna on the controller hears it from further away, but does not make the remote any stronger.
 
 If you still have reception problems after this change, the antenna is not to blame: check your frequency settings instead.
 
@@ -72,7 +79,7 @@ If you still have reception problems after this change, the antenna is not to bl
 
     [Example of a suitable 3 dBi antenna](https://fr.aliexpress.com/item/1005005200440286.html)
 
-### Assembling the hardware { #assembly }
+## Assembling the hardware { #assembly }
 Assembly is extremely simple and needs no soldering or breadboard. Eight female-female Dupont wires (10 cm) are enough to connect the CC1101 transceiver directly to the ESP32.
 
 Connection tips:
@@ -87,9 +94,11 @@ Connection tips:
     If you use a classic Wi-Fi model, you do not even need to unplug the radio to program the controller. Everything is handled transparently by the software.
 
 
-# Pin configuration { #pin-configuration }
+## Pin configuration { #pin-configuration }
 
-The settings below are suggestions suited to the most common ESP32 models.
+The settings below are suggestions suited to the most common ESP32 models. Most of them are also presets in the board selector of the **Radio** page (on v2 since v2.5.3, and on v3): one choice in the drop-down list is enough, no need to enter the pins one by one.
+
+Under each board, the <span class="rts-fw">v2.x</span> and <span class="rts-fw rts-fw--v3">v3.x</span> badges show which firmware supports it.
 
 ESPSomfy-RTS can use one and the same pin for transmission (TX) and reception (RX). The software switches the pin's state automatically as needed.
 
@@ -107,7 +116,10 @@ The diagrams below show, for each board, where to connect the eight wires. Each 
 
 <sup>E07-M1101D module seen from above: pin 1 at the top left, antenna on the right. The D-SUN module, not recommended, has another order: 1 GND, 2 VCC, 3 MOSI, 4 SCK, 5 MISO, 6 GDO0, 7 GDO2, 8 CSN.</sup>
 
-## ESP-WROOM-32 / ESP32S { #esp-wroom-32 }
+### ESP-WROOM-32 / ESP32S { #esp-wroom-32 }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
 This is the simplest, most reliable and cheapest option for a Wi-Fi connection. These boards usually include a USB port, which makes the initial programming much easier.
 
 | Pin | Description | ESP32 Pin |
@@ -132,8 +144,11 @@ Installation tips:
 ![CC1101 wiring on an ESP32 DevKit](hardware/img/cablage-devkit.svg)
 
 
-## ESP32 D1 mini { #esp32-d1-mini }
-This miniature ESP32 variant combines the compactness of the old D1 Mini format (ESP8266) with all the power and Bluetooth of the standard ESP32. Its small, standardized format makes it the ideal choice, while offering a native USB-C/Micro-USB port.
+### ESP32 D1 mini { #esp32-d1-mini }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
+This miniature ESP32 variant combines the compactness of the old D1 Mini format (ESP8266) with all the power of the standard ESP32. Its small, standardized format makes it the ideal choice, while offering a native USB-C/Micro-USB port.
 
 | Pin | Description | ESP32 Pin |
 | --- | ----------- | ------- |
@@ -154,7 +169,10 @@ The eight wires go on the two inner rows. The "VCC" pin on the right is 5 V: tak
 
 
 
-## WT32-ETH01 { #wt32-eth01 }
+### WT32-ETH01 { #wt32-eth01 }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
 The WT32-ETH01 model allows a connection over Ethernet cable or Wi-Fi. Beware: the Ethernet port takes up a large share of the ESP32's pins, which considerably reduces the number of ports available for the transceiver.
 
 !!! important "Important"
@@ -179,7 +197,10 @@ The WT32-ETH01 model allows a connection over Ethernet cable or Wi-Fi. Beware: t
 
 ![CC1101 wiring on a WT32-ETH01](hardware/img/cablage-wt32-eth01.svg)
 
-## Olimex ESP32-PoE/EVB { #olimex-esp32-poe-evb }
+### Olimex ESP32-PoE/EVB { #olimex-esp32-poe-evb }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
 These boards support Power over Ethernet (PoE), powering the controller and carrying the data over a single network cable. They offer more flexibility than the WT32-ETH01 model thanks to the UEXT connector.
 
 | Pin | Description | ESP32 Pin |
@@ -209,7 +230,10 @@ Tips and safety:
 * **Beware (non-ISO models)**: if you do not have the isolated (ISO) version, never connect the PoE Ethernet cable and the USB cable at the same time, or you may damage the board.
     
     
-## LilyGO T-Internet POE { #lilygo-t-internet-poe }
+### LilyGO T-Internet POE { #lilygo-t-internet-poe }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
 Another compact option supporting power over Ethernet (PoE). Although the number of available pins is limited, it is still enough to connect the CC1101 transceiver.
 
 ![CC1101 wiring on a LilyGO T-Internet-POE](hardware/img/cablage-lilygo-t-internet-poe.svg)
@@ -234,7 +258,10 @@ GPIO 14 and 15 are also used by the microSD reader: leave it empty.
     **Programming**: this board needs a small interface board (the "programmer card") for the first firmware flash. Once this step is done, the controller can be updated remotely (OTA).
 
 
-## wESP POE { #wesp-poe }
+### wESP POE { #wesp-poe }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
 This board is interesting because it offers more available pins than most other Ethernet options.
 
 | Pin | Description | ESP32 Pin |
@@ -258,7 +285,10 @@ Everything connects to the JP1 connector. Pin 20 (V+) carries the board's supply
 
     **Programming**: as with other compact models, you will need a serial converter (USB dongle) for the initial firmware flash. Later updates can be done over the network (OTA).
     
-## ESP-PoE-32 { #est-poe-32 }
+### ESP-PoE-32 { #est-poe-32 }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
 A robust solution for a wired Ethernet connection with PoE support. Here is the recommended pin configuration:
 
 ![CC1101 wiring on an EST-PoE-32](hardware/img/cablage-est-poe-32.svg)
@@ -277,7 +307,10 @@ A robust solution for a wired Ethernet connection with PoE support. Here is the 
 <sup><sub>Note: diagram based on the E07-M1101D module. If you use another model, go by the functions in the middle column.</sub></sup>
 
 
-# ESP32s3 Mini { #esp32s3-mini }
+### ESP32-S3 Mini (XIAO ESP32-S3) { #esp32s3-mini }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
 This board is ideal for projects [(see example)](https://github.com/rstrouse/ESPSomfy-RTS/wiki/Mini-ESP32s3-Device-Build) of extreme miniaturization ("postage stamp" format). Despite its small size, it performs excellently.
 
 ![CC1101 wiring on a XIAO ESP32-S3](hardware/img/cablage-xiao-esp32s3.svg)
@@ -295,15 +328,33 @@ This board is ideal for projects [(see example)](https://github.com/rstrouse/ESP
 
 <sup><sub>Note: diagram based on the E07-M1101D module. If you use another model, go by the functions in the middle column.</sub></sup>
 
-# Only compatible with v3.x and later { #v3-only }
+### Waveshare ESP32-S3-Zero { #esp32-s3-zero }
 
-This part only applies to firmware **v3.x and later**. The 2.x versions have neither the board presets nor the boards below.
+<span class="rts-fw rts-fw--v3">v3.x</span>
 
-## Presets in the board selector { #board-presets }
+A very compact format: an ESP32-S3 with 4 MB of flash. "ESP32-S3 Zero" preset in the board
+selector of the Radio page: same pinout as the ESP32-S3 Mini, on the side headers. The board's
+RGB LED (GPIO 21) has its own [preset](../v3/controller/system/status-led.md#led-pin) too.
 
-Most of the pinouts described above are directly available as presets in the board selector of the **Radio** page: no more entering them pin by pin, one choice in the drop-down list is enough.
+| Pin | Description | ESP32 Pin |
+| --- | ----------- | ------- |
+| 1 | GND | GND |
+| 2 | VCC | 3v3 |
+| 3 | GDO0 - this is the TX pin | GPIO 03 |
+| 4 | CSN | GPIO 06 |
+| 5 | SCK | GPIO 07 |
+| 6 | MOSI | GPIO 09 |
+| 7 | MISO | GPIO 08 |
+| 8 | GDO2 - this is the RX pin | GPIO 04 |
 
-## XIAO ESP32-C3 { #xiao-esp32-c3 }
+<sup><sub>Note: diagram based on the E07-M1101D module. If you use another model, go by the functions in the middle column.</sub></sup>
+
+![CC1101 wiring on an ESP32-S3-Zero](hardware/img/cablage-esp32-s3-zero.svg)
+
+### XIAO ESP32-C3 { #xiao-esp32-c3 }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
 
 Another very compact format. Preset available directly in the board selector of the Radio page.
 
@@ -322,7 +373,33 @@ Another very compact format. Preset available directly in the board selector of 
 
 ![CC1101 wiring on a XIAO ESP32-C3](hardware/img/cablage-xiao-esp32c3.svg)
 
-## XIAO ESP32-C6 { #xiao-esp32-c6 }
+### ESP32-C3 SuperMini { #esp32-c3-supermini }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
+A small, widespread and cheap board. "ESP32-C3 SuperMini" preset in the board selector of the
+Radio page. The two radio wires go to GPIO 20 and 21, the RX and TX pins of the serial port: the
+controller's console goes through USB and leaves them free.
+
+| Pin | Description | ESP32 Pin |
+| --- | ----------- | ------- |
+| 1 | GND | GND |
+| 2 | VCC | 3v3 |
+| 3 | GDO0 - this is the TX pin | GPIO 21 |
+| 4 | CSN | GPIO 07 |
+| 5 | SCK | GPIO 04 |
+| 6 | MOSI | GPIO 06 |
+| 7 | MISO | GPIO 05 |
+| 8 | GDO2 - this is the RX pin | GPIO 20 |
+
+<sup><sub>Note: diagram based on the E07-M1101D module. If you use another model, go by the functions in the middle column.</sub></sup>
+
+![CC1101 wiring on an ESP32-C3 SuperMini](hardware/img/cablage-esp32-c3-supermini.svg)
+
+### XIAO ESP32-C6 { #xiao-esp32-c6 }
+
+<span class="rts-fw rts-fw--v3">v3.x</span>
+
 
 !!! note "Note"
 
@@ -345,7 +422,10 @@ Another very compact format. Preset available directly in the board selector of 
 
 ![CC1101 wiring on a XIAO ESP32-C6](hardware/img/cablage-xiao-esp32c6.svg)
 
-## Waveshare ESP32-C6-Zero { #esp32-c6-zero }
+### Waveshare ESP32-C6-Zero { #esp32-c6-zero }
+
+<span class="rts-fw rts-fw--v3">v3.x</span>
+
 
 !!! note "Note"
 
@@ -368,7 +448,10 @@ Another very compact format. Preset available directly in the board selector of 
 
 ![CC1101 wiring on an ESP32-C6-Zero](hardware/img/cablage-esp32-c6-zero.svg)
 
-## Espressif ESP32-C5-DevKitC-1 { #esp32-c5-devkitc-1 }
+### Espressif ESP32-C5-DevKitC-1 { #esp32-c5-devkitc-1 }
+
+<span class="rts-fw rts-fw--v3">v3.x</span>
+
 
 !!! warning "Limited support, not recommended"
 

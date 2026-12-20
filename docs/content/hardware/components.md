@@ -2,7 +2,7 @@
 
 Ce guide explique comment fabriquer un appareil ESPSomfy-RTS. Aucun fer à souder ni connaissances avancées en développement ne sont requis : il suffit de quelques composants et de connecteurs Dupont.
 
-### Composants Requis { #required-components }
+## Composants requis { #required-components }
 
 * 1 - ESP32 Module
 * 1 - Module Transmetteur CC1101
@@ -20,10 +20,12 @@ La plupart répondent aux spécifications mentionnées ci-dessus.
 
 Les cartes supportées :
 
-* ESP-WROOM-32 
-* ESP32s2 
-* ESP32s3 
-* ESP32c3.
+* ESP32 (ESP-WROOM-32, D1 mini) <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+* ESP32-S3 <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+* ESP32-C3 <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+* ESP32-C6 <span class="rts-fw rts-fw--v3">v3.x</span>
+* ESP32-C5, déconseillé <span class="rts-fw rts-fw--v3">v3.x</span>
+* ESP32-S2 <span class="rts-fw">v2.x</span>
 
 ### Ethernet { #ethernet }
 Les cartes Ethernet supportées (PoE ou filaire) :
@@ -60,7 +62,12 @@ Bien que l'antenne "duck" de 5 cm fournie par défaut offre des performances ét
 * **Antennes à éviter** : Méfiez-vous des antennes 433 MHz bon marché ou destinées à d'autres usages (ex: motorisations de portail). Des tests ont montré que certaines antennes mal calibrées peuvent littéralement "tuer" la portée de l'ESPSomfy.
 * **Antennes recommandé** : L'utilisation d'une antenne 3dBi de 10 cm (4 pouces) permet de passer par exemple d'un signal de -56 dBm à -31 dBm (plus le chiffre est proche de zéro, meilleur est le signal).
 
-Grâce à ce simple changement, l'appareil peut être placé dans une baie de brassage métallique ou derrière plusieurs murs porteurs sans aucun échec de commande. Le gain en réception est massif, surpassant de loin le matériel Somfy d'origine. Cela permet de capter les télécommandes depuis les zones les plus reculées de la maison et au-delà (jusqu'à 150-200 mètres maximum sans obstacles ni interférences électromagnétiques).
+Grâce à ce simple changement, l'appareil peut être placé dans une baie de brassage métallique ou derrière plusieurs murs porteurs sans aucun échec de commande.
+
+La portée se lit dans les deux sens :
+
+* **À l'émission**, quand l'appareil commande un moteur, elle dépend du module et de son antenne. Le fabricant du E07-M1101D-SMA annonce environ 500 mètres en champ libre ; à l'intérieur, ce sont les murs qui décident. L'appareil porte bien plus loin qu'une télécommande Somfy.
+* **À la réception**, quand l'appareil écoute une télécommande, c'est la télécommande qui limite : son antenne est un simple tracé sur le circuit, sans amplificateur. Une meilleure antenne sur l'appareil l'entend de plus loin, mais ne rend pas la télécommande plus puissante.
 
 Si vous rencontrez toujours des problèmes de réception après ce changement, l'antenne ne sera pas en cause : vérifiez plutôt vos réglages de fréquences.
 
@@ -68,7 +75,7 @@ Si vous rencontrez toujours des problèmes de réception après ce changement, l
 
     [Exemple d'antenne 3dBi adaptée](https://fr.aliexpress.com/item/1005005200440286.html)
 
-### Assemblage du matériel { #assembly }
+## Assemblage du matériel { #assembly }
 Le montage est extrêmement simple et ne nécessite aucune soudure ni plaque d'essai (breadboard). Huit câbles Dupont femelle-femelle (10 cm) suffisent pour relier directement le transmetteur CC1101 à l'ESP32.
 
 Conseils de connexion :
@@ -83,9 +90,11 @@ Conseils de connexion :
     Si vous utilisez un modèle Wi-Fi classique, vous n'avez même pas besoin de débrancher la radio pour programmer l'appareil. Tout est géré de manière transparente par le logiciel.
 
 
-# Configuration des Broches (Pins) { #pin-configuration }
+## Configuration des broches { #pin-configuration }
 
-Les réglages ci-dessous sont des suggestions adaptées aux modèles d'ESP32 les plus courants.
+Les réglages ci-dessous sont des suggestions adaptées aux modèles d'ESP32 les plus courants. La plupart sont aussi des préréglages du sélecteur de carte de la page **Radio** (en v2 depuis la v2.5.3, et en v3) : un choix dans le menu déroulant suffit, plus besoin de saisir les broches une à une.
+
+Sous chaque carte, les badges <span class="rts-fw">v2.x</span> et <span class="rts-fw rts-fw--v3">v3.x</span> indiquent les firmwares qui la prennent en charge.
 
 ESPSomfy-RTS permet d'utiliser une seule et même broche pour l'émission (TX) et la réception (RX). Le logiciel bascule automatiquement l'état de la broche selon le besoin.
 
@@ -103,7 +112,10 @@ Les schémas ci-dessous montrent, pour chaque carte, où brancher les huit fils.
 
 <sup>Module E07-M1101D vu de dessus : broche 1 en haut à gauche, antenne à droite. Le module D-SUN, déconseillé, a un autre ordre : 1 GND, 2 VCC, 3 MOSI, 4 SCK, 5 MISO, 6 GDO0, 7 GDO2, 8 CSN.</sup>
 
-## ESP-WROOM-32 / ESP32S { #esp-wroom-32 }
+### ESP-WROOM-32 / ESP32S { #esp-wroom-32 }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
 C'est l'option la plus simple, la plus fiable et la plus économique pour une connexion Wi-Fi. Ces cartes intègrent généralement un port USB, ce qui facilite grandement la programmation initiale.
 
 | Pin | Description | ESP32 Pin |
@@ -128,8 +140,11 @@ Conseils d'installation :
 ![Câblage du CC1101 sur un ESP32 DevKit](hardware/img/cablage-devkit.svg)
 
 
-## ESP32 D1 mini { #esp32-d1-mini }
-Cette variante miniature de l'ESP32 combine la compacité de l'ancien format D1 Mini (ESP8266) avec toute la puissance et le Bluetooth de l'ESP32 standard. Son format réduit et standardisé en fait le choix idéal, tout en offrant un port USB-C/Micro-USB natif.
+### ESP32 D1 mini { #esp32-d1-mini }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
+Cette variante miniature de l'ESP32 combine la compacité de l'ancien format D1 Mini (ESP8266) avec toute la puissance de l'ESP32 standard. Son format réduit et standardisé en fait le choix idéal, tout en offrant un port USB-C/Micro-USB natif.
 
 | Pin | Description | ESP32 Pin |
 | --- | ----------- | ------- |
@@ -150,7 +165,10 @@ Les huit fils vont sur les deux rangées intérieures. La broche « VCC » de dr
 
 
 
-## WT32-ETH01 { #wt32-eth01 }
+### WT32-ETH01 { #wt32-eth01 }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
 Le modèle WT32-ETH01 permet une connexion via câble Ethernet ou Wi-Fi. Attention : le port Ethernet mobilise une grande partie des broches de l'ESP32, ce qui réduit considérablement le nombre de ports disponibles pour le transmetteur.
 
 !!! important "Important"
@@ -175,7 +193,10 @@ Le modèle WT32-ETH01 permet une connexion via câble Ethernet ou Wi-Fi. Attenti
 
 ![Câblage du CC1101 sur un WT32-ETH01](hardware/img/cablage-wt32-eth01.svg)
 
-## Olimex ESP32-PoE/EVB { #olimex-esp32-poe-evb }
+### Olimex ESP32-PoE/EVB { #olimex-esp32-poe-evb }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
 Ces cartes supportent le Power over Ethernet (PoE), permettant d'alimenter l'appareil et de transmettre les données via un seul câble réseau. Elles offrent plus de flexibilité que le modèle WT32-ETH01 grâce au connecteur UEXT.
 
 | Pin | Description | ESP32 Pin |
@@ -205,7 +226,10 @@ Conseils et Sécurité :
 * **Attention (Modèles non-ISO)** : Si vous ne possédez pas la version isolée (ISO), ne connectez jamais simultanément le câble Ethernet PoE et le câble USB sous peine d'endommager la carte.
     
     
-## LilyGO T-Internet POE { #lilygo-t-internet-poe }
+### LilyGO T-Internet POE { #lilygo-t-internet-poe }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
 Une autre option compacte supportant l'alimentation par Ethernet (PoE). Bien que le nombre de broches disponibles soit limité, il reste suffisant pour connecter le transmetteur CC1101.
 
 ![Câblage du CC1101 sur une LilyGO T-Internet-POE](hardware/img/cablage-lilygo-t-internet-poe.svg)
@@ -230,7 +254,10 @@ GPIO 14 et 15 servent aussi au lecteur microSD : laissez-le vide.
     **Programmation** : Cette carte nécessite une petite carte d'interface (le "programmer card") pour le premier flashage du firmware. Une fois cette étape terminée, l'appareil peut être mis à jour à distance (OTA).
 
 
-## wESP POE { #wesp-poe }
+### wESP POE { #wesp-poe }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
 Cette carte est intéressante car elle offre un nombre de broches disponibles plus important que la plupart des autres options Ethernet.
 
 | Pin | Description | ESP32 Pin |
@@ -254,7 +281,10 @@ Tout se branche sur le connecteur JP1. La broche 20 (V+) porte la tension d'alim
 
     **Programmation** : Comme pour d'autres modèles compacts, vous devrez utiliser un convertisseur série (dongle USB) pour le flashage initial du firmware. Les mises à jour suivantes pourront être effectuées via le réseau (OTA).
     
-## ESP-PoE-32 { #est-poe-32 }
+### ESP-PoE-32 { #est-poe-32 }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
 Une solution robuste pour une connexion Ethernet filaire avec support PoE. Voici la configuration recommandée pour les broches :
 
 ![Câblage du CC1101 sur un EST-PoE-32](hardware/img/cablage-est-poe-32.svg)
@@ -273,8 +303,9 @@ Une solution robuste pour une connexion Ethernet filaire avec support PoE. Voici
 <sup><sub>Note : Schéma basé sur le module E07-M1101D. Si vous utilisez un autre modèle, fiez-vous aux fonctions de la colonne centrale.</sub></sup>
 
 
-# ESP32s3 Mini { #esp32s3-mini }
-This is a tiny little postage stamp sized board.  Visit the following [wiki](https://github.com/rstrouse/ESPSomfy-RTS/wiki/Mini-ESP32s3-Device-Build) for an act of miniaturization build.  Here are the pinouts below that work really well.
+### ESP32-S3 Mini (XIAO ESP32-S3) { #esp32s3-mini }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
 
 Cette carte est idéale pour les projets [(voir exemple)](https://github.com/rstrouse/ESPSomfy-RTS/wiki/Mini-ESP32s3-Device-Build) de miniaturisation extrême (format "timbre-poste"). Malgré sa taille réduite, elle offre d'excellentes performances.
 
@@ -293,15 +324,34 @@ Cette carte est idéale pour les projets [(voir exemple)](https://github.com/rst
 
 <sup><sub>Note : Schéma basé sur le module E07-M1101D. Si vous utilisez un autre modèle, fiez-vous aux fonctions de la colonne centrale.</sub></sup>
 
-# Uniquement compatible avec la v3.x et plus { #v3-only }
+### Waveshare ESP32-S3-Zero { #esp32-s3-zero }
 
-Cette partie ne vaut que pour le firmware **v3.x et suivants**. Les versions 2.x n'ont ni les préréglages de cartes ni les cartes ci-dessous.
+<span class="rts-fw rts-fw--v3">v3.x</span>
 
-## Préréglages dans le sélecteur de carte { #board-presets }
+Format très compact : un ESP32-S3 avec 4 Mo de flash. Préréglage « ESP32-S3 Zero » dans le
+sélecteur de carte de la page Radio : même brochage que l'ESP32-S3 Mini, sur les barrettes
+latérales. La LED RGB de la carte (GPIO 21) a aussi son
+[préréglage](../v3/controller/system/status-led.md#led-pin).
 
-La plupart des brochages décrits plus haut sont directement disponibles comme préréglages dans le sélecteur de carte de la page **Configurer la Radio** : plus besoin de les saisir broche par broche, un choix dans le menu déroulant suffit.
+| Pin | Description | ESP32 Pin |
+| --- | ----------- | ------- |
+| 1 | GND | GND |
+| 2 | VCC | 3v3 |
+| 3 | GDO0 - c'est la broche TX | GPIO 03 |
+| 4 | CSN | GPIO 06 |
+| 5 | SCK | GPIO 07 |
+| 6 | MOSI | GPIO 09 |
+| 7 | MISO | GPIO 08 |
+| 8 | GDO2 - c'est la broche RX | GPIO 04 |
 
-## XIAO ESP32-C3 { #xiao-esp32-c3 }
+<sup><sub>Note : Schéma basé sur le module E07-M1101D. Si vous utilisez un autre modèle, fiez-vous aux fonctions de la colonne centrale.</sub></sup>
+
+![Câblage du CC1101 sur un ESP32-S3-Zero](hardware/img/cablage-esp32-s3-zero.svg)
+
+### XIAO ESP32-C3 { #xiao-esp32-c3 }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
 
 Autre format très compact. Préréglage disponible directement dans le sélecteur de carte
 de la page Radio.
@@ -321,7 +371,33 @@ de la page Radio.
 
 ![Câblage du CC1101 sur un XIAO ESP32-C3](hardware/img/cablage-xiao-esp32c3.svg)
 
-## XIAO ESP32-C6 { #xiao-esp32-c6 }
+### ESP32-C3 SuperMini { #esp32-c3-supermini }
+
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
+Une petite carte très répandue et bon marché. Préréglage « ESP32-C3 SuperMini » dans le
+sélecteur de carte de la page Radio. Les deux fils radio vont sur GPIO 20 et 21, les broches
+RX et TX du port série : la console de l'appareil passe par l'USB et les laisse libres.
+
+| Pin | Description | ESP32 Pin |
+| --- | ----------- | ------- |
+| 1 | GND | GND |
+| 2 | VCC | 3v3 |
+| 3 | GDO0 - c'est la broche TX | GPIO 21 |
+| 4 | CSN | GPIO 07 |
+| 5 | SCK | GPIO 04 |
+| 6 | MOSI | GPIO 06 |
+| 7 | MISO | GPIO 05 |
+| 8 | GDO2 - c'est la broche RX | GPIO 20 |
+
+<sup><sub>Note : Schéma basé sur le module E07-M1101D. Si vous utilisez un autre modèle, fiez-vous aux fonctions de la colonne centrale.</sub></sup>
+
+![Câblage du CC1101 sur un ESP32-C3 SuperMini](hardware/img/cablage-esp32-c3-supermini.svg)
+
+### XIAO ESP32-C6 { #xiao-esp32-c6 }
+
+<span class="rts-fw rts-fw--v3">v3.x</span>
+
 
 !!! note "Note"
 
@@ -344,7 +420,10 @@ de la page Radio.
 
 ![Câblage du CC1101 sur un XIAO ESP32-C6](hardware/img/cablage-xiao-esp32c6.svg)
 
-## Waveshare ESP32-C6-Zero { #esp32-c6-zero }
+### Waveshare ESP32-C6-Zero { #esp32-c6-zero }
+
+<span class="rts-fw rts-fw--v3">v3.x</span>
+
 
 !!! note "Note"
 
@@ -367,7 +446,10 @@ de la page Radio.
 
 ![Câblage du CC1101 sur un ESP32-C6-Zero](hardware/img/cablage-esp32-c6-zero.svg)
 
-## Espressif ESP32-C5-DevKitC-1 { #esp32-c5-devkitc-1 }
+### Espressif ESP32-C5-DevKitC-1 { #esp32-c5-devkitc-1 }
+
+<span class="rts-fw rts-fw--v3">v3.x</span>
+
 
 !!! warning "Prise en charge limitée, déconseillé"
 

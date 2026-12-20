@@ -1,5 +1,5 @@
 ---
-fr_source: 96abaf0554a7
+fr_source: da535ddcd646
 ---
 
 # Groups
@@ -161,8 +161,8 @@ for each member.
 
     **If the motor does not move, do not confirm.** Answer `NO` to the confirmation request: the
     wizard stays where it is, and you can open the motor's memory again and retry. Its programming
-    mode had simply closed too quickly. Range is almost never the cause — 150 to 200 meters without
-    obstacles.
+    mode had simply closed too quickly. Range is almost never the cause: when transmitting, the
+    controller reaches much further than a Somfy remote.
 
 
 The device appears in the list of members, and the preview buttons become active.

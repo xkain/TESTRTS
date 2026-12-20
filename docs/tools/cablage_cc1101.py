@@ -217,6 +217,12 @@ BOARDS = {
         + rj45(62, 312, 104, 120) + usb(-10, 360, 30, 40) + '<rect x="176" y="380" width="40" height="30" fill="#2e9b47"/>'),
     "xiao-esp32s3": dict(preset="ESP32-S3 Mini", **xiao("ESP32S3", ["D0:1", "D1:2", "D2:3", "D3:4", "D4:5", "D5:6", "D6:43"], ["5V", "GND", "3V3", "D10:9", "D9:8", "D8:7", "D7:44"])),
     "xiao-esp32c3": dict(preset="XIAO-ESP32-C3", **xiao("ESP32C3", ["D0:2", "D1:3", "D2:4", "D3:5", "D4:6", "D5:7", "D6:21"], ["5V", "GND", "3V3", "D10:10", "D9:9", "D8:8", "D7:20"])),
+    "esp32-c3-supermini": dict(
+        preset="ESP32-C3 SuperMini", W=150, H=204, use={"VCC": "R2", "GND": "R1"},
+        pins=column(["GP5:5", "GP6:6", "GP7:7", "GP8:8", "GP9:9", "GP10:10", "GP20:20", "GP21:21"], 0, 28, 22, "L", 14, "L")
+        + column(["5V", "GND", "3V3", "GP4:4", "GP3:3", "GP2:2", "GP1:1", "GP0:0"], 150, 28, 22, "R", 136, "R"),
+        body=lambda b: pcb(0, 0, b["W"], b["H"]) + usb(48, -16, 54, 32) + btn(58, 88, "BOOT") + btn(92, 88, "RST")
+        + chip(52, 112, 46, "ESP32-C3")),
     "xiao-esp32c6": dict(preset="XIAO-ESP32-C6", **xiao("ESP32C6", ["D0:0", "D1:1", "D2:2", "D3:21", "D4:22", "D5:23", "D6:16"], ["5V", "GND", "3V3", "D10:18", "D9:20", "D8:19", "D7:17"])),
     "esp32-c6-zero": dict(
         preset="ESP32-C6-Zero", W=150, H=214, use={"GND": "L1", "VCC": "L2"},
@@ -224,6 +230,12 @@ BOARDS = {
         + column(["TX:16", "RX:17", "GP14:14", "GP15:15", "GP18:18", "GP19:19", "GP20:20", "GP21:21", "GP22:22"], 150, 28, 22, "R", 136, "R"),
         body=lambda b: pcb(0, 0, b["W"], b["H"], "#2b63c4", 14) + usb(48, -16, 54, 32) + btn(56, 44, "RST", "#fff") + btn(94, 44, "BOOT", "#fff")
         + chip(52, 92, 46, "ESP32-C6") + '<rect x="69" y="174" width="12" height="12" rx="2" fill="#fff"/><text x="75" y="200" text-anchor="middle" font-size="7" fill="#fff">RGB</text>'),
+    "esp32-s3-zero": dict(
+        preset="ESP32-S3 Zero", W=150, H=214, use={"GND": "L1", "VCC": "L2"},
+        pins=column(["5V", "GND", "3V3", "GP1:1", "GP2:2", "GP3:3", "GP4:4", "GP5:5", "GP6:6"], 0, 28, 22, "L", 14, "L")
+        + column(["TX:43", "RX:44", "GP13:13", "GP12:12", "GP11:11", "GP10:10", "GP9:9", "GP8:8", "GP7:7"], 150, 28, 22, "R", 136, "R"),
+        body=lambda b: pcb(0, 0, b["W"], b["H"], "#2b63c4", 14) + usb(48, -16, 54, 32) + btn(56, 44, "BOOT", "#fff") + btn(94, 44, "RST", "#fff")
+        + chip(52, 92, 46, "ESP32-S3") + '<rect x="69" y="174" width="12" height="12" rx="2" fill="#fff"/><text x="75" y="200" text-anchor="middle" font-size="7" fill="#fff">RGB</text>'),
     "esp32-c5-devkitc-1": dict(
         # DEFAULT radio pins of the ESP32-C5 (SomfyRadioDriver.cpp): there is no preset to read.
         preset={"GDO0": 4, "GDO2": 5, "CSN": 6, "SCK": 10, "MOSI": 8, "MISO": 9},
@@ -243,8 +255,8 @@ BOARDS = {
 TITLES = {"devkit": "ESP32 DevKit", "d1mini": "ESP32 D1 mini", "wt32-eth01": "WT32-ETH01",
           "olimex-esp32-poe": "Olimex ESP32-PoE", "olimex-uext": "le connecteur UEXT Olimex",
           "lilygo-t-internet-poe": "LilyGO T-Internet-POE", "wesp32": "wESP32", "est-poe-32": "EST-PoE-32",
-          "xiao-esp32s3": "XIAO ESP32-S3", "xiao-esp32c3": "XIAO ESP32-C3", "xiao-esp32c6": "XIAO ESP32-C6",
-          "esp32-c6-zero": "ESP32-C6-Zero", "esp32-c5-devkitc-1": "ESP32-C5-DevKitC-1"}
+          "xiao-esp32s3": "XIAO ESP32-S3", "xiao-esp32c3": "XIAO ESP32-C3", "esp32-c3-supermini": "ESP32-C3 SuperMini", "xiao-esp32c6": "XIAO ESP32-C6",
+          "esp32-c6-zero": "ESP32-C6-Zero", "esp32-s3-zero": "ESP32-S3-Zero", "esp32-c5-devkitc-1": "ESP32-C5-DevKitC-1"}
 
 
 def read_presets() -> dict[str, dict[str, int]]:

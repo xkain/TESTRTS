@@ -163,8 +163,8 @@ refaire pour chaque membre.
 
     **Si le moteur ne bouge pas, ne confirmez pas.** Répondez `NON` à la demande de confirmation :
     l'assistant reste où il est, et vous pouvez rouvrir la mémoire du moteur puis réessayer. Son mode
-    programmation s'était simplement refermé trop vite. La portée n'est presque jamais en cause —
-    150 à 200 mètres sans obstacle.
+    programmation s'était simplement refermé trop vite. La portée n'est presque jamais en cause : à
+    l'émission, l'appareil porte bien plus loin qu'une télécommande Somfy.
 
 
 L'équipement apparaît dans la liste des membres, et les boutons de visualisation s'activent.

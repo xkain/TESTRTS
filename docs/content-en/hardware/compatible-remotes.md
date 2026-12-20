@@ -1,6 +1,6 @@
 ---
 title: Compatible remotes
-fr_source: 0c6fb3a5c7ee
+fr_source: fb85b7bbdfb1
 ---
 
 # Compatible remotes
@@ -25,8 +25,9 @@ ESPSomfy-RTS speaks **Somfy's RTS protocol, on 433.42 MHz**. The only useful que
 
 * The **RTS** label appears on the product or in its manual: **compatible**.
 * The **io** label (io-homecontrol) appears on the product: **incompatible**. It is another
-  technology, on 868 MHz, which the CC1101 can neither receive nor transmit and which the firmware
-  does not decode ([#99](https://github.com/rstrouse/ESPSomfy-RTS/issues/99),
+  technology, on 868 MHz, two-way and secured, which the firmware can neither decode nor transmit.
+  The CC1101 chip also covers the 868 MHz band, but the modules sold for 433 MHz are tuned for
+  that band only ([#99](https://github.com/rstrouse/ESPSomfy-RTS/issues/99),
   [#503](https://github.com/rstrouse/ESPSomfy-RTS/issues/503)).
 
 !!! warning "Beware of ranges with two versions"
@@ -43,7 +44,7 @@ and for many the device was also paired with the controller.
 | Model | Remarks | Tickets |
 | --- | --- | --- |
 | **Telis 1 RTS Pure** | One channel. A very common control for awnings. | [#307](https://github.com/rstrouse/ESPSomfy-RTS/issues/307), [#399](https://github.com/rstrouse/ESPSomfy-RTS/issues/399), [#417](https://github.com/rstrouse/ESPSomfy-RTS/issues/417) |
-| **Telis 4 RTS Pure** | Five channels: the fifth controls them all. One remote links to several devices; several remotes link to the same one (up to 7). | [#25](https://github.com/rstrouse/ESPSomfy-RTS/issues/25), [#131](https://github.com/rstrouse/ESPSomfy-RTS/issues/131), [#256](https://github.com/rstrouse/ESPSomfy-RTS/issues/256) |
+| **Telis 4 RTS Pure** | Five channels: the fifth controls them all. One remote links to several devices; several remotes link to the same one (up to 7 on v2, 15 on v3). | [#25](https://github.com/rstrouse/ESPSomfy-RTS/issues/25), [#131](https://github.com/rstrouse/ESPSomfy-RTS/issues/131), [#256](https://github.com/rstrouse/ESPSomfy-RTS/issues/256) |
 | **Telis 4 Modulis** (central wheel) | Sends up/down step commands: set the frame length to **80 bits** for the controller to reproduce them. | [#161](https://github.com/rstrouse/ESPSomfy-RTS/issues/161), [#237](https://github.com/rstrouse/ESPSomfy-RTS/issues/237) |
 | **Telis 16 RTS Pure** | Do not give the same address to a device and to a group (rolling codes out of sync). | [#371](https://github.com/rstrouse/ESPSomfy-RTS/issues/371), [#655](https://github.com/rstrouse/ESPSomfy-RTS/issues/655) |
 | **Situo 1 RTS Pure II** and **Situo 5 RTS Pure II** | The most cited models. | [#20](https://github.com/rstrouse/ESPSomfy-RTS/issues/20), [#32](https://github.com/rstrouse/ESPSomfy-RTS/issues/32), [#72](https://github.com/rstrouse/ESPSomfy-RTS/issues/72), [#120](https://github.com/rstrouse/ESPSomfy-RTS/issues/120), [#127](https://github.com/rstrouse/ESPSomfy-RTS/issues/127) |

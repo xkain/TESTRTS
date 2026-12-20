@@ -217,7 +217,8 @@ feriez pour ajouter une télécommande physique.
 
     **Désappairer** suit exactement la même procédure.
 
-    **La portée n'est presque jamais le problème** : 150 à 200 mètres sans obstacle. Un appairage qui
+    **La portée n'est presque jamais le problème** : à l'émission, l'appareil porte bien plus loin
+    qu'une télécommande Somfy. Un appairage qui
     échoue vient le plus souvent du mode programmation du moteur, refermé trop vite.
 
 ### Le mode expert { #expert-mode }

@@ -1,5 +1,5 @@
 ---
-fr_source: 1d5875038019
+fr_source: f8d2087f0c83
 ---
 
 # Devices
@@ -216,7 +216,8 @@ add a physical remote.
 
     **Unpair** follows exactly the same procedure.
 
-    **Range is almost never the problem**: 150 to 200 meters without obstacles. A pairing that
+    **Range is almost never the problem**: when transmitting, the controller reaches much further
+    than a Somfy remote. A pairing that
     fails most often comes from the motor's programming mode, closed too quickly.
 
 ### Expert mode { #expert-mode }
