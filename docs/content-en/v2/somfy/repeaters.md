@@ -1,5 +1,5 @@
 ---
-fr_source: 8d4f048e3908
+fr_source: 9cddab85389b
 ---
 
 # Repeaters
@@ -9,7 +9,7 @@ ESPSomfy-RTS includes a signal repeating feature. The controller "listens" to th
 <img class="on-glb" width="100%" src="../img/repeteur-repeaters-1-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/repeteur-repeaters-1-sombre.webp#only-dark" />
 
 ### Why use the repeater? { #why-repeater }
-This feature is useful when a physical remote is too far from a shutter to operate it directly. ESPSomfy-RTS picks up the signal and sends it again with the power of its own radio, acting as a "bridge" between the remote and the motor.
+This feature is useful when a physical remote is too far from a device to operate it directly. ESPSomfy-RTS picks up the signal and sends it again with the power of its own radio, acting as a "bridge" between the remote and the motor.
 
 ### ⚙️ How it works { #how-it-works }
 
@@ -32,7 +32,7 @@ Using repeaters increases radio traffic. Excessive use can saturate the 433 MHz 
 
 The procedure is automated thanks to the scan feature:
 
-1.  **Access**: go to the `Somfy` section > `Repeater` tab.
+1.  **Access**: go to the `Somfy` section > `Repeater` tab. It takes 7 remotes at most.
 2.  **Start the scan**: click the `SEARCH REMOTE` button.
 3.  **Capture**: the wizard shows. Press any button on your physical remote.
 

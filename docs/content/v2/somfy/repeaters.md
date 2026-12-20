@@ -5,7 +5,7 @@ L'ESPSomfy-RTS inclut une fonction de répétition de signal. L'appareil "écout
 <img class="on-glb" width="100%" src="../img/repeteur-repeaters-1-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/repeteur-repeaters-1-sombre.webp#only-dark" />
 
 ### Pourquoi utiliser le Répéteur ? { #why-repeater }
-Cette fonction est utile lorsqu'une télécommande physique est située trop loin d'un volet pour l'actionner directement. L'ESPSomfy-RTS capte le signal et le renvoie avec la puissance de sa propre radio, servant ainsi de "pont" entre la télécommande et le moteur.
+Cette fonction est utile lorsqu'une télécommande physique est située trop loin d'un équipement pour l'actionner directement. L'ESPSomfy-RTS capte le signal et le renvoie avec la puissance de sa propre radio, servant ainsi de "pont" entre la télécommande et le moteur.
 
 ### ⚙️ Fonctionnement technique { #how-it-works }
 
@@ -28,7 +28,7 @@ L'utilisation de répéteurs augmente le trafic radio. Un usage excessif peut sa
 
 La procédure est automatisée grâce à la fonction de scan :
 
-1.  **Accès** : Allez dans la section `Somfy` > Onglet `Repeaters`.
+1.  **Accès** : Allez dans la section `Somfy` > Onglet `Répéteur`. Il accepte 7 télécommandes au plus.
 2.  **Lancer le scan** : Cliquez sur le bouton `CHERCHER TÉLÉCOMMANDE` (*Scan Remote*).
 3.  **Capture** : L'assistant s'affiche. Appuyez sur n'importe quel bouton de votre télécommande physique.
 

@@ -87,8 +87,8 @@ Une fois l'équipement créé, `CRÉER` devient `ENREGISTRER` pour vos modificat
     Et elle ne doit **jamais changer après l'appairage** : c'est elle que le moteur a retenue. La
     modifier revient à perdre le lien, qu'il faudra refaire.
 
-    *Le firmware ne contrôle pas encore cette unicité en v2.6.0 ; il le fera à partir de la v2.6.1.
-    D'ici là, c'est à vous d'y veiller.*
+    *Depuis la v2.6.1, l'appareil refuse une adresse déjà prise par un autre équipement ou par un
+    groupe. Il ne connaît pas vos télécommandes physiques : pour elles, c'est à vous d'y veiller.*
 
 ### La zone de visualisation { #preview-area }
 
@@ -160,7 +160,7 @@ secondes.
 
 ### Fiabilité { #reliability }
 
-* **Répéter commandes** — de **aucune répétition** à **20 fois**, une répétition par défaut.
+* **Répétitions de trame** — de **aucune répétition** à **20 fois**, une répétition par défaut.
 * **Favoris (Simuler)** — si le moteur ne sait pas mémoriser une position My, l'appareil simule
     l'arrêt en calculant le temps de trajet. Cela repose entièrement sur vos temps de course.
 
@@ -249,7 +249,7 @@ Un bloc apparaît alors avec l'adresse et le code tournant de la télécommande.
 !!! important "Important"
 
     **Une télécommande de groupe doit être liée à chaque équipement qu'elle commande.** Un canal de
-    Telis qui pilote quatre volets se lie quatre fois, une fois par équipement — sinon seuls ceux que
+    Telis qui pilote quatre équipements se lie quatre fois, une fois par équipement — sinon seuls ceux que
     vous avez liés suivront l'affichage.
 
 !!! note "Note"

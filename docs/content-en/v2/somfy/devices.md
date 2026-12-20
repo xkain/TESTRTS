@@ -1,5 +1,5 @@
 ---
-fr_source: f8d2087f0c83
+fr_source: 6c5a7a94cca6
 ---
 
 # Devices
@@ -89,8 +89,8 @@ Once the device is created, `CREATE` becomes `SAVE` for your later changes.
     And it must **never change after pairing**: it is the one the motor has remembered. Changing it
     amounts to losing the link, which will have to be made again.
 
-    *The firmware does not check this uniqueness yet in v2.6.0; it will from v2.6.1. Until then, it
-    is up to you to see to it.*
+    *Since v2.6.1, the controller refuses an address already taken by another device or by a group.
+    It does not know your physical remotes: for them, it is up to you to see to it.*
 
 ### The preview area { #preview-area }
 
@@ -248,7 +248,7 @@ A block then appears with the remote's address and rolling code.
 !!! important "Important"
 
     **A group remote must be linked to each device it controls.** A Telis channel that drives four
-    shutters is linked four times, once per device — otherwise only the ones you linked will follow
+    devices is linked four times, once per device — otherwise only the ones you linked will follow
     the display.
 
 !!! note "Note"

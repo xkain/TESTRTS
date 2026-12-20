@@ -96,7 +96,7 @@ au premier équipement associé.
 ### Comportement { #behavior }
 
 * **Commandes (Inverser)** — si le groupe descend quand vous demandez de monter.
-* **Répéter commandes** — de **aucune répétition** à **7 fois**, une répétition par défaut.
+* **Répétitions de trame** — de **aucune répétition** à **7 fois**, une répétition par défaut.
 
 !!! tip "Astuce"
 

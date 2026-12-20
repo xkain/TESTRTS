@@ -1,5 +1,5 @@
 ---
-fr_source: 469219f11e78
+fr_source: 756cc7cee5f8
 ---
 
 # Virtual remote
@@ -19,20 +19,20 @@ This tool is essential if you have no physical remote at hand. It lets you:
 
 ### Using the interface { #using-interface }
 
-1.  **Selection**: use the drop-down menu at the top of the tab to choose the shutter you want to drive.
+1.  **Selection**: use the drop-down menu at the top of the tab to choose the device or group you want to drive.
 2.  **Long presses**: to make a long press (e.g. the PROG button), long-click (or long-press on a touch screen) the button concerned.
-3.  **Combinations**: you can click several buttons at the same time to send complex commands (e.g. Up + Down, or Down + My).
+3.  **Combinations**: dedicated buttons send them, such as **My + Up** and **My + Down**.
 4.  **Extended commands (80-bit)**: specific commands such as *Step*, *Favorite* or *Stop* only show if your motor is set to **80-bit** mode in its settings.
 
 !!! important "Important"
 
-    Make sure you have selected the right shutter before doing anything!
+    Make sure you have selected the right device before doing anything!
 
 
 ### Scenario: setting up without a physical remote { #without-physical-remote }
 If you start from scratch with a blank motor:
 
 1. Reset your motor (manufacturer's procedure).
-2. Create a shutter in the **Devices** tab of ESPSomfy-RTS.
-3. Go to **Virtual Remote**, select this shutter.
+2. Create a device in the **Devices** tab of ESPSomfy-RTS.
+3. Go to **Virtual Remote**, select this device.
 4. Use the virtual buttons to carry out the pairing procedure and set the limits as you would with a Telis or Situo remote.
