@@ -1324,7 +1324,10 @@ class Somfy {
                 clearTimeout(settle);
                 settle = setTimeout(() => {
                     const cl = c.getBoundingClientRect().left, dist = x => Math.abs(x.getBoundingClientRect().left - cl);
-                    const col = [...c.querySelectorAll('.dashboard-column')].filter(x => x.offsetParent !== null).reduce((a, x) => dist(x) < dist(a) ? x : a);
+                    // Left the dashboard within the 90 ms: no column is visible any more.
+                    const cols = [...c.querySelectorAll('.dashboard-column')].filter(x => x.offsetParent !== null);
+                    if (!cols.length) return;
+                    const col = cols.reduce((a, x) => dist(x) < dist(a) ? x : a);
                     const tab = col.classList.contains('column-scenes') ? 'scenes' : col.classList.contains('column-shades') ? 'devices' : 'groups';
                     if (tab === this._mobileTab) return;
                     this._mobileTab = this._wantTab = tab;
