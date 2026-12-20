@@ -1,5 +1,5 @@
 ---
-fr_source: 4e8439b1f8fa
+fr_source: 186820eb563b
 ---
 
 # The fallback access point
@@ -49,8 +49,16 @@ As soon as the main connection fails or does not exist yet:
 
 === "v3.x"
 
-    The interface's top bar shows an **AP** badge in place of the **WIFI** badge. Hovering over
-    it, the tooltip says “Fallback access point active”.
+    **On a computer**, the foot of the sidebar shows **Access point** in place of **Wi-Fi**, with
+    an antenna icon. The **Network** page says so too: “Controller access point”, followed by the
+    controller's name.
+
+    **On a phone**, a banner appears under the header:
+
+    - at the very first startup, it says “You are connected to the controller's own network.
+      Choose your Wi-Fi in Menu › Network.”;
+    - when the controller can no longer join your saved network, it says “Backup access point:
+      “MyHome” is not responding”. Tap it to open the **Network** page.
 
     At the first startup, the [connection wizard](../v3/controller/network/connection-wizard.md)
     opens by itself.
@@ -64,11 +72,13 @@ As soon as the main connection fails or does not exist yet:
 
 === "v3.x"
 
-    The access point's interface is **in English**.
+    The access point's interface is in the **language chosen at installation** with the
+    [web installer](../tools/web-installer.md#version-step). Without a choice, it is **in
+    English**.
 
-    The v3 languages are packs **downloaded from GitHub**: but the access point has no Internet
-    access, so the controller cannot download one at that moment. You can change the language
-    once the controller is connected to your network, or
+    Adding another language needs Internet access: the browser downloads the language packs, and
+    it has no Internet access while it is connected to the access point. Add it once the
+    controller is connected to your network, or
     [import a language file](../v3/controller/preferences/languages.md#import) that you have
     downloaded yourself.
 

@@ -2,7 +2,7 @@
 title: Help
 hide:
   - toc
-fr_source: ab93a97e44a1
+fr_source: 8b86430538ab
 ---
 
 # Help
@@ -41,8 +41,9 @@ A problem, a question? Here is where to look, then where to ask.
 
     ---
 
-    Take back control of an unreachable controller. On v2.x: the
-    [Factory Reset](../v2/maintenance/factory-reset.md), and what it became from v3.x on: the [rescue firmware](../v3/controller/system/rescue-firmware.md)
+    Take back control of an unreachable controller. It succeeds the v2
+    [Factory Reset](../v2/maintenance/factory-reset.md) and goes much further: installing a
+    firmware, resetting item by item, even when the main firmware no longer starts.
 
 </div>
 
@@ -75,6 +76,7 @@ A problem, a question? Here is where to look, then where to ask.
 
 !!! tip "For a useful report"
 
-    Give the **firmware version** (Controller › System), the board model, and
-    attach the controller's logs (see
-    [Serial port logs](../tools/serial-logs.md)).
+    Give the **firmware version** (**Controller › System** on v3, **System › Firmware** on v2) and
+    the board model. Attach the controller's logs: on v3, the
+    [Troubleshooting](../v3/controller/system/index.md#troubleshoot) tab shows them in the
+    interface; otherwise, see [Serial port logs](../tools/serial-logs.md).

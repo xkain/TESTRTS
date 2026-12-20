@@ -40,8 +40,10 @@ Un problème, une question&nbsp;? Voici où chercher, puis où demander.
 
     ---
 
-    Reprendre la main sur un appareil injoignable. En v2.x : le
-    [Factory Reset](../v2/maintenance/factory-reset.md) et son évolution à partir de la v3.x : le [firmware de secours](../v3/controller/system/rescue-firmware.md)
+    Reprendre la main sur un appareil injoignable. Il succède au
+    [Factory Reset](../v2/maintenance/factory-reset.md) de la v2 et va beaucoup plus loin&nbsp;:
+    installer un firmware, remettre à zéro élément par élément, même quand le firmware principal ne
+    démarre plus.
 
 </div>
 
@@ -75,6 +77,7 @@ Un problème, une question&nbsp;? Voici où chercher, puis où demander.
 
 !!! tip "Pour un signalement utile"
 
-    Indiquez la **version du firmware** (Appareil › Système), le modèle de
-    carte, et joignez les journaux de l'appareil (voir
-    [Journaux du port série](../tools/serial-logs.md)).
+    Indiquez la **version du firmware** (**Appareil › Système** en v3, **Système › Firmware** en
+    v2) et le modèle de carte. Joignez les journaux de l'appareil&nbsp;: en v3, l'onglet
+    [Dépannage](../v3/controller/system/index.md#troubleshoot) les affiche dans l'interface&nbsp;;
+    sinon, voir [Journaux du port série](../tools/serial-logs.md).

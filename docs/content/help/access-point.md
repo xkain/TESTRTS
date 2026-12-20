@@ -48,8 +48,16 @@ Dès que la connexion principale échoue ou n'existe pas encore :
 
 === "v3.x"
 
-    La barre du haut de l'interface affiche un badge **AP** à la place du badge **WIFI**. En le
-    survolant, l'infobulle indique « Point d'accès de secours actif ».
+    **Sur un ordinateur**, le pied de la barre latérale affiche **Point d'accès** à la place de
+    **Wi-Fi**, avec l'icône d'une antenne. La page **Réseau** l'indique aussi : « Point d'accès de
+    l'appareil », suivi du nom de l'appareil.
+
+    **Sur un téléphone**, un bandeau s'affiche sous l'en-tête :
+
+    - au tout premier démarrage, il indique « Vous êtes connecté au réseau de l'appareil.
+      Choisissez votre Wi-Fi dans Menu › Réseau. » ;
+    - quand l'appareil ne parvient plus à rejoindre votre réseau enregistré, il indique « Point
+      d'accès de secours : « MaMaison » ne répond pas ». Touchez-le pour ouvrir la page **Réseau**.
 
     Au premier démarrage, l'[assistant de connexion](../v3/controller/network/connection-wizard.md)
     s'ouvre de lui-même.
@@ -63,13 +71,14 @@ Dès que la connexion principale échoue ou n'existe pas encore :
 
 === "v3.x"
 
-    L'interface du point d'accès est **en anglais** par défaut. Seuls les [boîtiers officiels](../boitiers/index.md)
-    sont **en français** dès le tout premier démarrage.
+    L'interface du point d'accès est dans la **langue choisie à l'installation** avec
+    l'[installateur web](../tools/web-installer.md#version-step). Sans choix, elle est **en
+    anglais** ; un [boîtier officiel](../boitiers/index.md) démarre **en français**.
 
-    Les langues de la v3 sont des paquets **téléchargés depuis GitHub** : or le point d'accès n'a
-    pas d'accès Internet, et l'appareil ne peut donc pas en télécharger un à ce moment-là.
-    Vous pouvez changer de langue une fois l'appareil connecté à votre réseau, ou
-    [importer un fichier de langue](../v3/controller/preferences/languages.md#import) que
+    Ajouter une autre langue demande Internet : c'est le navigateur qui télécharge les paquets de
+    langue, et il n'a pas d'accès Internet tant qu'il est connecté au point d'accès. Ajoutez-la
+    une fois l'appareil connecté à votre réseau, ou
+    [importez un fichier de langue](../v3/controller/preferences/languages.md#import) que
     vous avez téléchargé vous-même.
 
 === "v2.x"
