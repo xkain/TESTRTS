@@ -181,8 +181,6 @@ lire depuis votre navigateur, sans rien installer, avec [web.esphome.io](https:/
 
     Le boîtier redémarre donc : il quitte le réseau quelques secondes, puis revient. Les autres terminaux série (moniteur de l'IDE Arduino, `screen`, `minicom`…) le font aussi redémarrer dès l'ouverture du port.
 
-## Merci
+## Merci pour votre confiance !
 
-Merci d'avoir choisi un boîtier officiel. Votre achat finance directement le temps que je
-consacre à ESPSomfy-RTS : nouvelles fonctions, corrections et documentation, dont profitent
-aussi tous ceux qui montent leur propre carte.
+Merci d'avoir choisi l'un de ces boîtiers. Votre achat contribue directement au temps que je consacre au développement et au maintien de ce projet.
