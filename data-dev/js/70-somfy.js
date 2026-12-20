@@ -82,16 +82,18 @@ class Somfy {
         { val: 6, label: 'ESP-PoE-32', showGPIO: false, chips: ['esp32'], pins: { SCKPin: 14, CSNPin: 5, MOSIPin: 13, MISOPin: 32, TXPin: 4, RXPin: 35 } },
         { val: 7, label: 'ESP32-S3 Mini', showGPIO: false, chips: ['s3'], pins: { SCKPin: 7, CSNPin: 6, MOSIPin: 9, MISOPin: 8, TXPin: 3, RXPin: 4 } },
         { val: 8, label: 'XIAO-ESP32-C3', showGPIO: false, chips: ['c3'], pins: { SCKPin: 8, CSNPin: 6, MOSIPin: 10, MISOPin: 9, TXPin: 3, RXPin: 4 } },
-        // Waveshare ESP32-C6-Zero (8 MB C6 board). Pinout from lenoxys/somfy-thread, which drives a CC1101
-        // from this board. Avoid 12/13 (USB), 14 (RF antenna switch), 8 (RGB LED), 23 (back pad) and 24-30
-        // (in-package flash). GPIO4/5 (external JTAG) are free: the console uses the internal USB-Serial-JTAG.
-        // Must match the default in SomfyRadioDriver.cpp.
-        { val: 9, label: 'ESP32-C6-Zero', showGPIO: false, chips: ['c6'], pins: { SCKPin: 19, CSNPin: 21, MOSIPin: 4, MISOPin: 20, TXPin: 22, RXPin: 5 } },
+        // Same number and pinout as the v2 preset, so a v2 backup restores the same board.
+        { val: 9, label: 'ESP32-C3 SuperMini', showGPIO: false, chips: ['c3'], pins: { SCKPin: 4, CSNPin: 7, MOSIPin: 6, MISOPin: 5, TXPin: 21, RXPin: 20 } },
         // Waveshare ESP32-S3 Zero: same pinout as the S3 Mini, all six pins on its side headers (GPIO1-13),
         // unlike the S3 default where 14/15 are not. Avoid 0 (BOOT), 19/20 (USB), 21 (RGB LED) and 26-37
         // (flash and PSRAM). Tested on the board.
         { val: 10, label: 'ESP32-S3 Zero', showGPIO: false, chips: ['s3'], pins: { SCKPin: 7, CSNPin: 6, MOSIPin: 9, MISOPin: 8, TXPin: 3, RXPin: 4 } },
         { val: 11, label: 'XIAO-ESP32-C6', showGPIO: false, chips: ['c6'], pins: { SCKPin: 19, CSNPin: 21, MOSIPin: 18, MISOPin: 20, TXPin: 1, RXPin: 2 } },
+        // Waveshare ESP32-C6-Zero (8 MB C6 board). Pinout from lenoxys/somfy-thread, which drives a CC1101
+        // from this board. Avoid 12/13 (USB), 14 (RF antenna switch), 8 (RGB LED), 23 (back pad) and 24-30
+        // (in-package flash). GPIO4/5 (external JTAG) are free: the console uses the internal USB-Serial-JTAG.
+        // Must match the default in SomfyRadioDriver.cpp.
+        { val: 12, label: 'ESP32-C6-Zero', showGPIO: false, chips: ['c6'], pins: { SCKPin: 19, CSNPin: 21, MOSIPin: 4, MISOPin: 20, TXPin: 22, RXPin: 5 } },
         { val: 255, label: 'MANUAL_SETTINGS', showGPIO: true }
     ];
     ledBoardTypes = [
