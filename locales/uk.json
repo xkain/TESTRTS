@@ -1511,6 +1511,8 @@
     "GENERAL_OPT_THEME_LIGHT": "Світла",
     "GENERAL_OPT_THEME_DARK": "Темна",
     "GENERAL_DISPLAY_MODE_DESC": "«Автоматично» відповідає світлому чи темному режиму браузера.",
+    "GENERAL_TILE_CODES": "Коди плиток",
+    "GENERAL_TILE_CODES_DESC": "Код у правому верхньому куті кожної плитки, який варто назвати, коли просите про допомогу. Введений у пошуку, він працює й прихованим. Лише в цьому браузері.",
     "GENERAL_SIDEBAR": "Бічна панель",
     "GENERAL_OPT_SIDEBAR_OPEN": "Розгорнута",
     "GENERAL_OPT_SIDEBAR_MINI": "Згорнута",

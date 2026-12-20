@@ -2403,6 +2403,7 @@ body.is-home-welcome .container {
     cursor: help;
 }
 .gen-tile-ref-badge:hover { border-color: var(--color-accent); color: var(--color-accent); }
+html:not([data-tile-codes]) .gen-tile-ref-badge { display: none; }
 .gen-tile-desc {
     margin: 0;
     font-size: var(--fs-3);

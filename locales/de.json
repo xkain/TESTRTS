@@ -1511,6 +1511,8 @@
     "GENERAL_OPT_THEME_LIGHT": "Hell",
     "GENERAL_OPT_THEME_DARK": "Dunkel",
     "GENERAL_DISPLAY_MODE_DESC": "„Automatisch“ folgt der hellen oder dunklen Einstellung des Browsers.",
+    "GENERAL_TILE_CODES": "Kachelcodes",
+    "GENERAL_TILE_CODES_DESC": "Ein Code oben rechts auf jeder Kachel, den Sie nennen, wenn Sie um Hilfe bitten. In die Suche eingegeben, funktioniert er auch ausgeblendet. Nur in diesem Browser.",
     "GENERAL_SIDEBAR": "Seitenleiste",
     "GENERAL_OPT_SIDEBAR_OPEN": "Ausgeklappt",
     "GENERAL_OPT_SIDEBAR_MINI": "Eingeklappt",

@@ -1511,6 +1511,8 @@
     "GENERAL_OPT_THEME_LIGHT": "Világos",
     "GENERAL_OPT_THEME_DARK": "Sötét",
     "GENERAL_DISPLAY_MODE_DESC": "Az „Automatikus” a böngésző világos vagy sötét beállítását követi.",
+    "GENERAL_TILE_CODES": "Csempekódok",
+    "GENERAL_TILE_CODES_DESC": "Egy kód minden csempe jobb felső sarkában, amelyet segítségkéréskor megadhatsz. A keresőbe írva rejtve is működik. Csak ebben a böngészőben.",
     "GENERAL_SIDEBAR": "Oldalsáv",
     "GENERAL_OPT_SIDEBAR_OPEN": "Kinyitva",
     "GENERAL_OPT_SIDEBAR_MINI": "Összecsukva",

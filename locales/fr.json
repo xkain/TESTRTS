@@ -1511,6 +1511,8 @@
     "GENERAL_OPT_THEME_LIGHT": "Clair",
     "GENERAL_OPT_THEME_DARK": "Sombre",
     "GENERAL_DISPLAY_MODE_DESC": "« Automatique » suit le réglage clair ou sombre du navigateur.",
+    "GENERAL_TILE_CODES": "Codes de tuiles",
+    "GENERAL_TILE_CODES_DESC": "Un code en haut à droite de chaque tuile, à donner quand vous demandez de l’aide. Tapé dans la recherche, il fonctionne même masqué. Propre à ce navigateur.",
     "GENERAL_SIDEBAR": "Barre latérale",
     "GENERAL_OPT_SIDEBAR_OPEN": "Dépliée",
     "GENERAL_OPT_SIDEBAR_MINI": "Repliée",

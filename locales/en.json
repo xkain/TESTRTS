@@ -1511,6 +1511,8 @@
     "GENERAL_OPT_THEME_LIGHT": "Light",
     "GENERAL_OPT_THEME_DARK": "Dark",
     "GENERAL_DISPLAY_MODE_DESC": "“Automatic” follows the browser's light or dark setting.",
+    "GENERAL_TILE_CODES": "Tile codes",
+    "GENERAL_TILE_CODES_DESC": "A code at the top right of each tile, to give when you ask for help. Typed in the search, it works even when hidden. This browser only.",
     "GENERAL_SIDEBAR": "Sidebar",
     "GENERAL_OPT_SIDEBAR_OPEN": "Expanded",
     "GENERAL_OPT_SIDEBAR_MINI": "Collapsed",

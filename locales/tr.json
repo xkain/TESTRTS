@@ -1511,6 +1511,8 @@
     "GENERAL_OPT_THEME_LIGHT": "Açık",
     "GENERAL_OPT_THEME_DARK": "Koyu",
     "GENERAL_DISPLAY_MODE_DESC": "“Otomatik”, tarayıcının açık ya da koyu ayarını izler.",
+    "GENERAL_TILE_CODES": "Kutucuk kodları",
+    "GENERAL_TILE_CODES_DESC": "Her kutucuğun sağ üstünde, yardım isterken belirteceğiniz bir kod. Aramaya yazıldığında gizliyken de çalışır. Yalnızca bu tarayıcıda.",
     "GENERAL_SIDEBAR": "Kenar çubuğu",
     "GENERAL_OPT_SIDEBAR_OPEN": "Genişletilmiş",
     "GENERAL_OPT_SIDEBAR_MINI": "Daraltılmış",

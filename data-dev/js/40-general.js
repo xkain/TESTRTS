@@ -35,6 +35,7 @@ class General {
         this.bindAccentColor(savedColor || this._defaultAccent);
         this._initCatColors();
         this.applyFeedbackPrefs();
+        this.applyTileCodes();
         this.setAppVersion();
         this.setTimeZones();
         this._bindGeneralPage();
@@ -133,7 +134,8 @@ class General {
             field('FEEDBACK_VISUAL_COMMANDS', radios('genFbCommands'), fbStyle(fb.visualCommands, fb.styleCommands), radioVal('genFbCommands'), radioText('genFbCommands')),
             field('FEEDBACK_VISUAL_UI', radios('genFbUi'), fbStyle(fb.visualUI, fb.style), radioVal('genFbUi'), radioText('genFbUi')),
             field('FEEDBACK_VISUAL_FORMS', [get('cbFeedbackForms')], !!fb.visualForms, get('cbFeedbackForms').checked, yesNo),
-            field('FEEDBACK_HAPTIC_TOGGLE', [get('cbFeedbackHaptic')], !!fb.haptic, get('cbFeedbackHaptic').checked, yesNo)
+            field('FEEDBACK_HAPTIC_TOGGLE', [get('cbFeedbackHaptic')], !!fb.haptic, get('cbFeedbackHaptic').checked, yesNo),
+            field('GENERAL_TILE_CODES', [get('cbTileCodes')], this.getTileCodes(), get('cbTileCodes').checked, yesNo)
         ];
     }
     // A field set back to its saved value loses .is-dirty too, so the leave guard
@@ -162,6 +164,7 @@ class General {
         if (this._lastSettings) ui.toElement(get('divSystemOptions'), { general: this._lastSettings });
         this._renderGeo();
         this._renderFeedback();
+        this._renderTileCodes();
         this.revertClientPreviews();
         this._clearPageDirty();
         this._renderHero();
@@ -391,6 +394,15 @@ class General {
             visualForms: get('cbFeedbackForms').checked
         };
     }
+    // Tile codes (81-tile-refs.js) stay searchable when hidden; the badge is opt-in, per browser,
+    // so the documentation screenshots match the default screen.
+    getTileCodes() { try { return localStorage.getItem('tileCodes') === '1'; } catch (e) { return false; } }
+    setTileCodes(on) {
+        try { localStorage.setItem('tileCodes', on ? '1' : '0'); } catch (e) { /* storage denied */ }
+        this.applyTileCodes();
+    }
+    applyTileCodes() { document.documentElement.toggleAttribute('data-tile-codes', this.getTileCodes()); }
+    _renderTileCodes() { get('cbTileCodes').checked = this.getTileCodes(); }
     reload() {
         let addMetaTag = (name, content) => {
             let meta = document.createElement('meta');
@@ -546,6 +558,7 @@ class General {
             this._geoSettings = { geoLat: settings.geoLat, geoLon: settings.geoLon };
             this._renderGeo();
             this._renderFeedback();
+            this._renderTileCodes();
             this._lastSettings = settings;
             firmware.renderAutoReboot(settings);
 
@@ -665,6 +678,7 @@ class General {
                     this._renderGeo();
                     this._lastSettings = Object.assign(this._lastSettings || {}, obj);
                     this.setFeedbackPrefs(this._readFeedback());
+                    this.setTileCodes(get('cbTileCodes').checked);
                     this._clearPageDirty();
                 }
                 if (typeof done === 'function') done(err);

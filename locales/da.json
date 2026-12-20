@@ -1511,6 +1511,8 @@
     "GENERAL_OPT_THEME_LIGHT": "Lyst",
     "GENERAL_OPT_THEME_DARK": "Mørkt",
     "GENERAL_DISPLAY_MODE_DESC": "»Automatisk« følger browserens lyse eller mørke indstilling.",
+    "GENERAL_TILE_CODES": "Flisekoder",
+    "GENERAL_TILE_CODES_DESC": "En kode øverst til højre på hver flise, som du oplyser, når du beder om hjælp. Skrevet i søgningen virker den også skjult. Kun i denne browser.",
     "GENERAL_SIDEBAR": "Sidebjælke",
     "GENERAL_OPT_SIDEBAR_OPEN": "Udvidet",
     "GENERAL_OPT_SIDEBAR_MINI": "Skjult",
