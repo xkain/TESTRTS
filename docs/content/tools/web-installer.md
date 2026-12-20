@@ -145,9 +145,10 @@ de maintenir son bouton-poussoir au début de l'écriture (voir
 
 ![Installateur web, étape Version et langue](tools/img/installateur-web-5){ .on-glb }
 
-**Version à installer** propose les **cinq dernières versions publiées** pour le matériel
-choisi, directement installables. Les plus anciennes y figurent aussi, mais grisées et
-marquées « téléversement manuel » : elles existent toujours, elles s'installent par
+**Version à installer** propose les **cinq dernières versions publiées**, directement
+installables ; celles qui n'ont pas d'image pour le matériel choisi apparaissent grisées. Les
+plus anciennes y figurent aussi, grisées et marquées « téléversement manuel » : elles existent
+toujours, elles s'installent par
 [Téléverser](#upload). Une **pré-version** affiche un avertissement : elle est publiée pour
 être essayée, pas pour un usage quotidien.
 
@@ -244,7 +245,7 @@ ESPSomfyRTS_[1]_factory_[2]_[3].zip
 ```
 
 1. **Version** de l'image, par exemple `v3.0.0` ;
-2. **Carte** : `esp32`, `esp32psram`, `esp32c3`, `esp32c6` ou `esp32s3` ;
+2. **Carte** : `esp32`, `esp32psram`, `esp32c3`, `esp32c5`, `esp32c6` ou `esp32s3` ;
 3. **Option** : `BOX_wifi` ou `BOX_eth`, réservé à mes boîtiers. Cette partie est
    **absente** des images pour cartes génériques, et une future variante matérielle
    pourra occuper cette même position.

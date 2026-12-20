@@ -1,5 +1,5 @@
 ---
-fr_source: 1cb3ded26b61
+fr_source: b3ace7d0ee6b
 ---
 
 # Web installer
@@ -140,8 +140,9 @@ This tab is for ready-made controllers. For a board you built yourself, stay on
 
 ![Web installer, Version and language step](tools/img/installateur-web-5){ .on-glb }
 
-**Version to install** offers the **last five published versions** for the chosen hardware,
-directly installable. Older ones are listed too, but grayed out and marked "manual upload": they
+**Version to install** offers the **last five published versions**, directly installable; those
+with no image for the chosen hardware are grayed out. Older ones are listed too, grayed out and
+marked "manual upload": they
 still exist, and are installed through [Upload](#upload). A **pre-release** shows a warning: it is
 published to be tried out, not for everyday use.
 
@@ -234,7 +235,7 @@ ESPSomfyRTS_[1]_factory_[2]_[3].zip
 ```
 
 1. **Version** of the image, for example `v3.0.0`;
-2. **Board**: `esp32`, `esp32psram`, `esp32c3`, `esp32c6` or `esp32s3`;
+2. **Board**: `esp32`, `esp32psram`, `esp32c3`, `esp32c5`, `esp32c6` or `esp32s3`;
 3. **Option**: a hardware variant. This part is **absent** from images for generic boards.
 
 Example: `ESPSomfyRTS_v3.0.0_factory_esp32.zip`.

@@ -23,7 +23,7 @@ Jamais au quotidien. On y vient dans quatre situations :
 !!! note "Note"
 
     Pour les problèmes de radio uniquement — un moteur qui ne répond pas, une télécommande
-    qui n'est pas reconnue — l'interface a déjà sa propre vue, le **Journal Radio**, bien
+    qui n'est pas reconnue — l'interface a déjà sa propre vue, le **Journal radio**, bien
     plus lisible. Le port série n'apporte quelque chose que si l'appareil lui-même va mal.
 
 ## Ce qu'il vous faut { #requirements }
@@ -99,7 +99,7 @@ ESP** s'affiche, avec la mention **Non connecté** et un bouton **Connection**.
 
 Cliquez dessus. Une petite fenêtre s'ouvre, qui liste les ports série de votre ordinateur.
 Cette fenêtre vient **du navigateur**, pas du site : c'est lui qui vous demande
-l'autorisation d'accéder au matériel. Choisissez votre appareil, puis **Connecter**.
+l'autorisation d'accéder au matériel. Choisissez votre appareil, puis **Connexion**.
 
 <img height="500" src="img/journaux-du-port-serie-2-clair.webp#only-light" /><img height="500" src="img/journaux-du-port-serie-2-sombre.webp#only-dark" />
 
