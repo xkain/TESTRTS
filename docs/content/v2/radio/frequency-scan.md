@@ -16,7 +16,7 @@ configurer vos équipements radio. »*
 # Procédure { #procedure }
 
 1. Cliquez sur **`DÉMARRER LE BALAYAGE`**. L'appareil parcourt la bande **433,00 → 434,00 MHz**
-    par pas de 100 kHz, soit une passe complète en **un peu plus de 10 secondes**, et recommence.
+    par pas de 10 kHz toutes les 100 ms, soit une passe complète en **un peu plus de 10 secondes**, et recommence.
 2. Quand le balayage croise la fréquence de la télécommande, un **pic** apparaît sur le graphique
     et la fréquence s'affiche (par exemple `433,19 MHz`), accompagnée du RSSI.
 3. Cliquez sur **`ARRÊTER LE BALAYAGE`**.

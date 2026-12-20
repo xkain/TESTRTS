@@ -96,17 +96,21 @@ Si votre carte figure dans cette liste, la choisir vous évite toute saisie.
 | LilyGO T-Internet POE | 14 | 12 | 15 | 16 | 4 | 35 |
 | wESP POE | 18 | 5 | 13 | 32 | 4 | 39 |
 | ESP-PoE-32 | 14 | 5 | 13 | 32 | 4 | 35 |
-| ESP32s3 Mini | 7 | 6 | 9 | 8 | 3 | 4 |
-| XIAO-ESP32-C3 | 8 | 6 | 10 | 9 | 3 | 4 |
+| XIAO ESP32 S3 | 7 | 6 | 9 | 8 | 3 | 4 |
+| XIAO ESP32 C3 | 8 | 6 | 10 | 9 | 3 | 4 |
 | ESP32c3 SuperMini | 4 | 7 | 6 | 5 | 21 | 20 |
 
 ## Définir manuellement (utilisateur avancé) { #manual-gpio }
 
 Cette option sert si votre carte n'est pas dans la liste, ou si vous avez câblé sur des broches
-non standards. Elle remplace les listes déroulantes par des **champs libres** : vous pouvez y
-saisir n'importe quel numéro de broche, y compris une broche qui n'existe pas ou qui est déjà
-occupée. C'est précisément ce qui la rend risquée, et pourquoi l'interface pose **deux garde-fous
-successifs**.
+non standards. Elle remplace les listes déroulantes par des **champs libres**.
+
+Depuis la v2.6.1, l'appareil y refuse une broche qui n'existe pas sur votre puce, une broche
+donnée deux fois (TX et RX peuvent partager la même : c'est le mode multiplexé), une broche de la
+mémoire flash ou de la PSRAM, une broche en entrée seule (34 à 39) sur une ligne de sortie, et un
+TX au-delà de GPIO31. Il accepte en revanche les broches qui servent au démarrage de l'ESP32 et
+celles de la puce Ethernet : c'est ce qui rend ce mode risqué, et pourquoi l'interface pose
+**deux garde-fous successifs**.
 
 <img class="on-glb" width="800" alt="Sélecteur GPIO" src="../img/configurer-la-radio-2-clair.webp#only-light" /><img class="on-glb" width="800" alt="Sélecteur GPIO" src="../img/configurer-la-radio-2-sombre.webp#only-dark" />
 

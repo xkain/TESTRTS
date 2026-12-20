@@ -1,5 +1,5 @@
 ---
-fr_source: 316f8a12e7c8
+fr_source: 0d0aef748b93
 ---
 
 # Configuring the radio
@@ -87,16 +87,20 @@ If your board is in this list, choosing it spares you any typing.
 | LilyGO T-Internet POE | 14 | 12 | 15 | 16 | 4 | 35 |
 | wESP POE | 18 | 5 | 13 | 32 | 4 | 39 |
 | ESP-PoE-32 | 14 | 5 | 13 | 32 | 4 | 35 |
-| ESP32s3 Mini | 7 | 6 | 9 | 8 | 3 | 4 |
-| XIAO-ESP32-C3 | 8 | 6 | 10 | 9 | 3 | 4 |
+| XIAO ESP32 S3 | 7 | 6 | 9 | 8 | 3 | 4 |
+| XIAO ESP32 C3 | 8 | 6 | 10 | 9 | 3 | 4 |
 | ESP32c3 SuperMini | 4 | 7 | 6 | 5 | 21 | 20 |
 
 ## Set manually (advanced user) { #manual-gpio }
 
 This option is for when your board is not in the list, or when you wired to non-standard pins. It
-replaces the drop-down lists with **free fields**: you can enter any pin number, including a pin
-that does not exist or is already taken. That is precisely what makes it risky, and why the
-interface sets **two safeguards in a row**.
+replaces the drop-down lists with **free fields**.
+
+Since v2.6.1, the controller refuses there a pin that does not exist on your chip, a pin given
+twice (TX and RX may share one: that is multiplexed mode), a flash or PSRAM pin, an input-only pin
+(34 to 39) on an output line, and a TX above GPIO31. It does accept the pins the ESP32 uses at
+boot and those of the Ethernet chip: that is what makes this mode risky, and why the interface
+sets **two safeguards in a row**.
 
 <img class="on-glb" width="800" alt="GPIO selector" src="../img/configurer-la-radio-2-clair.webp#only-light" /><img class="on-glb" width="800" alt="GPIO selector" src="../img/configurer-la-radio-2-sombre.webp#only-dark" />
 

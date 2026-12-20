@@ -1,5 +1,5 @@
 ---
-fr_source: 99af87542704
+fr_source: 5fc1d769c8fc
 ---
 
 # Frequency scan
@@ -17,7 +17,7 @@ window shows: *"Scan surrounding frequencies to identify and configure your radi
 
 # Procedure { #procedure }
 
-1. Click **`START`**. The controller sweeps the **433.00 → 434.00 MHz** band in 100 kHz steps,
+1. Click **`START`**. The controller sweeps the **433.00 → 434.00 MHz** band in 10 kHz steps every 100 ms,
     that is a full pass in **a little over 10 seconds**, and starts again.
 2. When the scan crosses the remote's frequency, a **peak** appears on the graph and the frequency
     shows (for example `433.19 MHz`), along with the RSSI.
