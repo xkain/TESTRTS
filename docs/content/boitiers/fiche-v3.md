@@ -21,6 +21,19 @@ Au premier démarrage, l'assistant de connexion propose un choix entre deux mode
 
 Le dernier est recommandé : en cas de déconnexion ou de problème sur le câble Ethernet, le boîtier bascule automatiquement après un certain temps sur votre réseau Wi-Fi pour garantir la continuité du service. En le choisissant, l'assistant vous demande directement vos identifiants Wi-Fi.
 
+### 🔧 Radio et carte réseau : câblées d'usine
+
+La radio de votre boîtier, et la carte réseau de l'édition Ethernet & Wi-Fi, sont câblées
+d'usine. Il n'y a rien à y régler : l'onglet **Matériel** de la page
+[Radio](../v3/controller/radio/index.md#hardware) et l'onglet **Ethernet** de la page
+[Réseau](../v3/controller/network/index.md#ethernet) n'apparaissent donc pas.
+
+!!! warning "Vous n'avez pas besoin d'y toucher"
+
+    Cinq clics sur l'icône du bandeau de la page font apparaître l'onglet, pour un dépannage,
+    jusqu'au prochain rechargement de la page. Tout y est déjà câblé d'usine : n'y modifiez rien,
+    sauf si on vous le demande en cas de problème.
+
 ### En cas de besoin de remise à zéro
 
 Le boîtier dispose d'un [firmware de secours](../v3/controller/system/rescue-firmware.md) : trois

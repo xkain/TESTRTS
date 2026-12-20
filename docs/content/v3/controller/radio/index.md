@@ -13,7 +13,7 @@ Somfy. Elle se lit en cinq onglets : **Réception**, **Émission**, **Matériel*
 !!! note "Sur un boîtier officiel"
 
     Sur l'un de mes [boîtiers officiels](../../../boitiers/fiche-v3.md), la radio est câblée
-    et réglée d'usine : l'onglet **Matériel** l'indique en lecture seule, il n'y a rien à y régler.
+    d'usine : il n'y a rien à régler, et l'onglet **Matériel** n'apparaît pas.
 
 ## Le bandeau { #banner }
 
@@ -152,8 +152,9 @@ commande(s) refusée(s) depuis le démarrage : trop d'ordres en attente.*
 
 ![Radio, onglet Matériel](v3/img/radio-hardware){ .on-glb }
 
-Sur un boîtier officiel, la tuile **Votre appareil** indique que la radio est *câblée et réglée
-d'usine*, et **Broches du module radio** liste les broches en lecture seule.
+Sur un boîtier officiel, l'onglet n'apparaît qu'après cinq clics sur l'icône du bandeau, pour un
+dépannage, jusqu'au prochain rechargement de la page. La tuile **Votre appareil** avertit alors que
+la radio est *câblée d'usine* et liste ses broches en lecture seule, au-dessus du **Modèle de carte**.
 
 Sur une carte générique, la tuile **Assignation GPIO** propose un **Modèle de carte**, qui remplit
 les six broches, rappelées en dessous. Elle ne montre que les modèles de la puce de votre appareil :
@@ -282,9 +283,9 @@ ne s'y voit pas, car l'appareil ne s'entend pas lui-même. Une antenne absente o
 donc passer inaperçue : l'appareil reçoit bien, mais ses ordres portent mal. Ce test sert à le
 vérifier. Ses trames se lisent dans le journal d'un **autre** appareil ESPSomfy-RTS placé à portée.
 
-La tuile est cachée. Pour l'afficher, touchez **cinq fois de suite l'icône d'antenne** du bandeau,
-sans laisser plus de deux secondes entre deux touches. La page passe sur l'onglet Journal et
-affiche *Test d'émission affiché*. Un rechargement de la page la cache de nouveau et remet
+La tuile est cachée. Pour l'afficher, touchez **cinq fois de suite la tuile Émetteurs entendus**,
+ailleurs que sur un émetteur, sans laisser plus de deux secondes entre deux touches. Le test
+apparaît au-dessus, avec le message *Test d'émission affiché*. Un rechargement de la page la cache de nouveau et remet
 l'adresse par défaut. Rien n'est enregistré.
 
 | Élément | Rôle |

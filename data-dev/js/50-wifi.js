@@ -49,9 +49,9 @@ class Wifi {
         }
         this.loadETHDropdown(get('selETHAddress'), addr);
 
-        // Five clicks on the hero name reveal the Ethernet board on BOX-ETH (main.css). Same
+        // Five clicks on the hero icon reveal the Ethernet board on BOX-ETH (main.css). Same
         // `show-expert-gpio` class as the radio pins; the Ethernet tab depends on it, hence the re-render.
-        initMultiClickToggle('#netHeroName', () => {
+        initMultiClickToggle('#netHeroHalo', () => {
             document.body.classList.add('show-expert-gpio');
             ui.toast(tr('MSG_ADVANCED_UNLOCKED'));
             this.useEthernetClicked();

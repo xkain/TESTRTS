@@ -97,7 +97,7 @@ Les préréglages :
     [confirmation critique](#critical-confirmation) avant d'envoyer quoi que ce soit.
 
 Sur un [boîtier officiel](../../../boitiers/fiche-v3.md), la carte est fixe : l'onglet
-Ethernet n'apparaît pas. Cinq clics sur le titre du bandeau le font apparaître pour un dépannage,
+Ethernet n'apparaît pas. Cinq clics sur l'icône du bandeau le font apparaître pour un dépannage,
 jusqu'au prochain rechargement de la page.
 
 ## Wi-Fi { #wifi }

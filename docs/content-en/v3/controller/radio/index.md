@@ -1,5 +1,5 @@
 ---
-fr_source: c20659edde24
+fr_source: 3a8d4abe326d
 ---
 
 # Radio
@@ -272,9 +272,9 @@ screwed antenna can therefore go unnoticed: the controller receives well, but it
 poorly. This test is for checking it. Its frames are read in the log of **another** ESPSomfy-RTS
 controller placed within range.
 
-The tile is hidden. To show it, touch the banner's **antenna icon five times in a row**, without
-leaving more than two seconds between two touches. The page switches to the Log tab and shows
-*Transmission test shown*. Reloading the page hides it again and puts back the default address.
+The tile is hidden. To show it, touch the **Transmitters heard tile five times in a row**,
+anywhere but on a transmitter, without leaving more than two seconds between two touches. The
+test appears above it, with the message *Transmission test shown*. Reloading the page hides it again and puts back the default address.
 Nothing is saved.
 
 | Item | Role |

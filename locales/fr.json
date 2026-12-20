@@ -1039,7 +1039,7 @@
     "RADIO_ASSIST_TITLE": "Assistant de réception",
     "RADIO_ASSIST_DESC": "Testez vos télécommandes une à une : l'assistant règle l'écoute si besoin.",
     "RADIO_BOX_TITLE": "Votre appareil",
-    "RADIO_BOX_PRESET": "Câblé et réglé d'usine : rien à régler ici.",
+    "RADIO_BOX_PRESET": "Câblé d'usine : rien à régler ici.",
     "RADIO_READ_ONLY": "Lecture seule",
     "RADIO_GPIO_ASSIGN": "Assignation GPIO",
     "RADIO_GPIO_BOARD_ASSIGN": "Modèle de carte",

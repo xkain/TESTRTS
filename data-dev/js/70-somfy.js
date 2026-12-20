@@ -125,8 +125,12 @@ class Somfy {
         if (this.initialized) return;
         this.bindCarouselNavFeedback();
         this.bindVRKeyboard();
-        initMultiClickToggle('#rdcTitle', 'show-expert-gpio', 5);
-        initMultiClickToggle('#rdcHalo', () => this.revealTxTest(), 5);
+        initMultiClickToggle('#rdcHalo', () => {
+            document.body.classList.add('show-expert-gpio');
+            ui.toast(tr('MSG_ADVANCED_UNLOCKED'));
+            this.syncRadioHardwareTab();
+        }, 5);
+        initMultiClickToggle('#rdcSrcTile', () => this.revealTxTest(), 5);
         initMultiClickToggle('.sidebar-logo', () => this.vwLayer(), 5);
         this.initialized = true;
     }
@@ -2731,12 +2735,14 @@ class Somfy {
         if (typeof f !== 'number' || !btn || btn.getAttribute('aria-expanded') === 'true') return;
         if (Math.round(f * 1000) !== Math.round(this.nearestTxStandard(f) * 1000)) this.toggleRadioManual(btn);
     }
-    // BOX profile: the board is known and fixed; the Hardware tab shows it read-only (the board
-    // selector is hidden by main.css), except in expert mode.
+    // BOX profile: the board is wired at the factory, so the Hardware tab is hidden. Five clicks on
+    // the hero icon (expert mode) show it: the factory wiring, then the board selector (main.css).
     syncRadioHardwareTab() {
         if (!this._radioTabs) return;
         const profile = get('divContainer').getAttribute('data-hardwareprofile') || '';
-        const box = profile.startsWith('BOX') && !document.body.classList.contains('show-expert-gpio');
+        const box = profile.startsWith('BOX'), tab = get('rdcTabs').querySelector('[data-tab="2"]');
+        tab.hidden = box && !document.body.classList.contains('show-expert-gpio');
+        if (tab.hidden && this._radioTabs.current() === 2) this._radioTabs.show(0);
         const tile = get('divRadioBoxInfo'), c = this._radioApplied;
         if (tile) {
             tile.hidden = !box;

@@ -68,7 +68,8 @@ function initMultiClickToggle(triggerSelector, action, requiredClicks = 3) {
     };
 
     triggers.forEach((trigger) => trigger.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0) return;
+        // A control inside the trigger (a tile's buttons) keeps its own job and counts for nothing.
+        if (e.button !== 0 || e.target.closest('button, a, input, select, textarea')) return;
 
         clickCount++;
         clearTimeout(clickTimeout);
