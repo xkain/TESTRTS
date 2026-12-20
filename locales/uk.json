@@ -12,6 +12,7 @@
     "TOPBAR_NET_WIFI": "Wi-Fi:",
     "TOPBAR_NET_ETH": "Ethernet / PoE:",
     "TOPBAR_NET_AP": "Точка доступу (AP):",
+    "TOPBAR_NET_AP_SHORT": "Точка доступу",
     "RADIO_ACTIVITY_TOOLTIP": "Активність радіо / рух",
     "NETBANNER_AP": "Резервна точка доступу: «{SSID}» не відповідає",
     "NETBANNER_FIRST": "Ви підключені до мережі контролера. Оберіть свою мережу Wi-Fi у розділі Меню › Мережа.",

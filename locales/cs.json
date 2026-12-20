@@ -12,6 +12,7 @@
     "TOPBAR_NET_WIFI": "Wi-Fi:",
     "TOPBAR_NET_ETH": "Ethernet / PoE:",
     "TOPBAR_NET_AP": "Přístupový bod (AP):",
+    "TOPBAR_NET_AP_SHORT": "Přístupový bod",
     "RADIO_ACTIVITY_TOOLTIP": "Rádiová aktivita / pohyb",
     "NETBANNER_AP": "Záložní přístupový bod: „{SSID}“ neodpovídá",
     "NETBANNER_FIRST": "Jste připojeni k vlastní síti jednotky. Vyberte svou Wi-Fi v Nabídka › Síť.",

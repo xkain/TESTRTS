@@ -12,6 +12,7 @@
     "TOPBAR_NET_WIFI": "Wi-Fi:",
     "TOPBAR_NET_ETH": "Ethernet / PoE:",
     "TOPBAR_NET_AP": "Ponto de acesso (AP):",
+    "TOPBAR_NET_AP_SHORT": "Ponto de acesso",
     "RADIO_ACTIVITY_TOOLTIP": "Atividade de rádio / movimento",
     "NETBANNER_AP": "Ponto de acesso de emergência: «{SSID}» não responde",
     "NETBANNER_FIRST": "Está ligado à rede do próprio controlador. Escolha o seu Wi-Fi em Menu › Rede.",

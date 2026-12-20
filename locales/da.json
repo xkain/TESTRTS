@@ -12,6 +12,7 @@
     "TOPBAR_NET_WIFI": "Wi-Fi:",
     "TOPBAR_NET_ETH": "Ethernet / PoE:",
     "TOPBAR_NET_AP": "Adgangspunkt (AP):",
+    "TOPBAR_NET_AP_SHORT": "Adgangspunkt",
     "RADIO_ACTIVITY_TOOLTIP": "Radio-/bevægelsesaktivitet",
     "NETBANNER_AP": "Nødadgangspunkt: »{SSID}« svarer ikke",
     "NETBANNER_FIRST": "Du er forbundet til controllerens eget netværk. Vælg dit Wi-Fi under Menu › Netværk.",

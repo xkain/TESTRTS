@@ -12,6 +12,7 @@
     "TOPBAR_NET_WIFI": "Wi-Fi:",
     "TOPBAR_NET_ETH": "Ethernet / PoE:",
     "TOPBAR_NET_AP": "Toegangspunt (AP):",
+    "TOPBAR_NET_AP_SHORT": "Toegangspunt",
     "RADIO_ACTIVITY_TOOLTIP": "Radio- / bewegingsactiviteit",
     "NETBANNER_AP": "Noodtoegangspunt: “{SSID}” reageert niet",
     "NETBANNER_FIRST": "Je bent verbonden met het eigen netwerk van de controller. Kies je Wi-Fi in Menu › Netwerk.",

@@ -12,6 +12,7 @@
     "TOPBAR_NET_WIFI": "Wi-Fi:",
     "TOPBAR_NET_ETH": "Ethernet / PoE:",
     "TOPBAR_NET_AP": "Hozzáférési pont (AP):",
+    "TOPBAR_NET_AP_SHORT": "Hozzáférési pont",
     "RADIO_ACTIVITY_TOOLTIP": "Rádió- / mozgásaktivitás",
     "NETBANNER_AP": "Tartalék hozzáférési pont: a(z) „{SSID}” nem válaszol",
     "NETBANNER_FIRST": "A vezérlő saját hálózatához csatlakozol. Válaszd ki a Wi-Fi-hálózatodat a Menü › Hálózat alatt.",

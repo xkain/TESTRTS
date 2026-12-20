@@ -12,6 +12,7 @@
     "TOPBAR_NET_WIFI": "WLAN:",
     "TOPBAR_NET_ETH": "Ethernet / PoE:",
     "TOPBAR_NET_AP": "Zugangspunkt (AP):",
+    "TOPBAR_NET_AP_SHORT": "Zugangspunkt",
     "RADIO_ACTIVITY_TOOLTIP": "Funk-/Bewegungsaktivität",
     "NETBANNER_AP": "Notfall-Zugangspunkt: „{SSID}“ antwortet nicht",
     "NETBANNER_FIRST": "Sie sind mit dem Netzwerk des Geräts verbunden. Wählen Sie Ihr WLAN unter Menü › Netzwerk.",

@@ -306,7 +306,7 @@ class Wifi {
         get('sidebarNetIcon')?.setAttribute('href', ICONS[live] || '#svg-wifi');
         get('sidebarNetDot')?.classList.toggle('is-up', up);
         get('sidebarNetDot')?.classList.toggle('is-down', !up);
-        document.querySelector('#sidebarNetStatus .sb-foot-lbl').textContent = tr(live === 'lan' || live === 'poe' ? 'CONNEXION_ETHERNET' : 'CONNEXION_WIFI');
+        document.querySelector('#sidebarNetStatus .sb-foot-lbl').textContent = tr(live === 'lan' || live === 'poe' ? 'CONNEXION_ETHERNET' : live === 'hotspot' ? 'TOPBAR_NET_AP_SHORT' : 'CONNEXION_WIFI');
         this.updateNetBanner(type);
         if (!use || !dot) return;
         use.setAttribute('href', ICONS[live] || '#svg-wifi');

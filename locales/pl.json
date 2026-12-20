@@ -12,6 +12,7 @@
     "TOPBAR_NET_WIFI": "Wi-Fi:",
     "TOPBAR_NET_ETH": "Ethernet / PoE:",
     "TOPBAR_NET_AP": "Punkt dostępowy (AP):",
+    "TOPBAR_NET_AP_SHORT": "Punkt dostępowy",
     "RADIO_ACTIVITY_TOOLTIP": "Aktywność radiowa / ruch",
     "NETBANNER_AP": "Zapasowy punkt dostępowy: „{SSID}” nie odpowiada",
     "NETBANNER_FIRST": "Masz połączenie z własną siecią sterownika. Wybierz swoje Wi-Fi w Menu › Sieć.",

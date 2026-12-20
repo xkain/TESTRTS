@@ -12,6 +12,7 @@
     "TOPBAR_NET_WIFI": "Wi-Fi:",
     "TOPBAR_NET_ETH": "Ethernet / PoE:",
     "TOPBAR_NET_AP": "Åtkomstpunkt (AP):",
+    "TOPBAR_NET_AP_SHORT": "Åtkomstpunkt",
     "RADIO_ACTIVITY_TOOLTIP": "Radio- / rörelseaktivitet",
     "NETBANNER_AP": "Reservåtkomstpunkt: ”{SSID}” svarar inte",
     "NETBANNER_FIRST": "Du är ansluten till styrenhetens eget nätverk. Välj ditt Wi-Fi under Meny › Nätverk.",

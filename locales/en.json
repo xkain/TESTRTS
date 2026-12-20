@@ -12,6 +12,7 @@
     "TOPBAR_NET_WIFI": "Wi-Fi:",
     "TOPBAR_NET_ETH": "Ethernet / PoE:",
     "TOPBAR_NET_AP": "Access point (AP):",
+    "TOPBAR_NET_AP_SHORT": "Access point",
     "RADIO_ACTIVITY_TOOLTIP": "Radio / movement activity",
     "NETBANNER_AP": "Backup access point: “{SSID}” is not responding",
     "NETBANNER_FIRST": "You are connected to the controller's own network. Choose your Wi-Fi in Menu › Network.",
