@@ -234,6 +234,7 @@ nav:
               - Témoin LED de statut: v3/controller/system/status-led.md
               - Restaurer le système: v3/controller/system/restore.md
               - Anatomie du fichier de sauvegarde: v3/controller/system/backup-anatomy.md
+      - Codes de tuiles: v3/tile-codes.md
       - Contribuer:
           - v3/contribute/index.md
           - Créer un pack de langue: v3/contribute/language-pack.md

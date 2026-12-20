@@ -73,7 +73,7 @@ lever ou au coucher du soleil restent alors inactifs.
 
 | Tuile | Ce qu'elle montre ou permet |
 |---|---|
-| **Mode d'affichage** | `Automatique` (suit le réglage clair ou sombre du navigateur), `Clair` ou `Sombre` |
+| **Mode d'affichage** | `Automatique` (suit le réglage clair ou sombre du navigateur), `Clair` ou `Sombre`. Dessous, **Codes de tuiles** (`Non` par défaut) affiche à `Oui` le code de chaque tuile en haut à droite de son titre, propre à ce navigateur : voir [Codes de tuiles](../../tile-codes.md) |
 | **Barre latérale** | `Automatique`, `Dépliée` ou `Repliée`, voir [Barre latérale](#sidebar) |
 | **Couleur d'accentuation** | six teintes au choix, ou `Autre…` pour n'importe quelle couleur |
 | **Couleurs des catégories** | une couleur par catégorie (**Équipements**, **Groupes**, **Pièces**, **Scènes**, **Plannings**), qui teinte les pages, les fenêtres et les entrées de cette catégorie ; à `Non`, les couleurs d'origine |

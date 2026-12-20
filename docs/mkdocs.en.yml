@@ -221,6 +221,7 @@ nav:
               - Status LED: v3/controller/system/status-led.md
               - Restoring the system: v3/controller/system/restore.md
               - Anatomy of the backup file: v3/controller/system/backup-anatomy.md
+      - Tile codes: v3/tile-codes.md
       - Contributing:
           - v3/contribute/index.md
           - Creating a language pack: v3/contribute/language-pack.md

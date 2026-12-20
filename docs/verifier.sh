@@ -49,6 +49,7 @@ check() {  # $1 = configuration, $2 = nom du site
   fi
 }
 
+python3 tools/tile_codes.py --check || exit 1
 check mkdocs.yml français
 python3 tools/assemble_en.py --check || exit 1
 python3 tools/check_doc_sync.py ${STRICT:+--strict} || exit 1
