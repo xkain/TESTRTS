@@ -55,15 +55,9 @@ Le bouton de l'en-tête de la barre change ce même réglage.
 
 #### Rechercher { #search }
 
-La touche `/` ou ++ctrl+k++ place le curseur dans la recherche, d'où que vous soyez. Les
-résultats se rangent par catégorie : **Pages**, **Équipements**, **Groupes**, **Pièces**,
-**Scènes**, **Plannings** et **Réglages**, quatre par catégorie, avec un bouton pour voir les
-autres.
-
-* ++arrow-up++ et ++arrow-down++ passent d'un résultat à l'autre, ++enter++ l'ouvre, ++esc++
-    efface la recherche.
-* Un équipement ou un groupe ouvre sa fenêtre de commande. La roue dentée au bout de la ligne,
-    ou ++shift+enter++, ouvre plutôt ses réglages.
+La touche `/` ou ++ctrl+k++ place le curseur dans la recherche, d'où que vous soyez. Elle trouve
+une page, un réglage, un équipement, un groupe, une pièce, une scène ou un planning, et accepte les
+codes de tuiles : voir [La recherche](search.md).
 
 ### Sur téléphone : l'en-tête et le menu { #phone }
 

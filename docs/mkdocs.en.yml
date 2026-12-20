@@ -163,6 +163,7 @@ nav:
           - Motor control with GPIO: v3/hardware/gpio-motor-control.md
           - Moving from v2 to v3: v3/migration.md
       - Getting started: v3/getting-started.md
+      - Search: v3/search.md
       - Dashboard:
           - v3/dashboard/index.md
           - Start page: v3/start-page.md
@@ -221,7 +222,6 @@ nav:
               - Status LED: v3/controller/system/status-led.md
               - Restoring the system: v3/controller/system/restore.md
               - Anatomy of the backup file: v3/controller/system/backup-anatomy.md
-      - Tile codes: v3/tile-codes.md
       - Contributing:
           - v3/contribute/index.md
           - Creating a language pack: v3/contribute/language-pack.md

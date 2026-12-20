@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 # Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-"""Write the tile code tables of v3/tile-codes.md, French and English, from the firmware UI.
+"""Write the tile code tables of v3/search.md, French and English, from the firmware UI.
 
 The tables sit between two markers of each page and are never edited by hand: codes and titles
 come from data-dev/index.html (data-ref, data-ref-page, tr key of the title), labels from
@@ -21,7 +21,7 @@ from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent.parent
 ROOT = DOCS.parent
-PAGE = "v3/tile-codes.md"
+PAGE = "v3/search.md"
 START, END = "<!-- tile-codes:start -->", "<!-- tile-codes:end -->"
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
@@ -136,7 +136,7 @@ def tables(lang: str) -> str:
                      " run tools/check_tile_refs.py")
         label = tr(ui.nav.get(pid) or OBJ_LABELS[pid])
         doc = _doc_page(doc_pages.get(pid, ""))
-        out.append(f"## {n} · {label} {{ #page-{n} }}\n")
+        out.append(f"### {n} · {label} {{ #page-{n} }}\n")
         if doc:
             out.append(T["see"].format(label=label, doc=doc) + "\n")
         tiles = sorted((t for t in ui.tiles if t["page"] == pid), key=lambda t: _num(t["code"]))
@@ -162,11 +162,11 @@ def tables(lang: str) -> str:
             out.append(f"| `{t['code']}` | {tr(t['key'])} | {cell} |")
         out.append("")
     if moved:
-        out.append(f"## {T['moved']} {{ #moved }}\n\n{T['moved_t']}\n\n{T['moved_head']}\n|---|---|")
+        out.append(f"### {T['moved']} {{ #moved }}\n\n{T['moved_t']}\n\n{T['moved_head']}\n|---|---|")
         out += [f"| `{a}` | [`{b}`](#page-{b.split('.')[0]}) |" for a, b in sorted(moved, key=lambda m: _num(m[0]))]
         out.append("")
     if retired:
-        out.append(f"## {T['retired']} {{ #retired }}\n\n{T['retired_t']}\n")
+        out.append(f"### {T['retired']} {{ #retired }}\n\n{T['retired_t']}\n")
         out.append(", ".join(f"`{c}`" for c in sorted(retired, key=_num)) + "\n")
     return "\n".join(out).rstrip() + "\n"
 

@@ -1,5 +1,5 @@
 ---
-fr_source: 0d4489900742
+fr_source: 0b74e32d6318
 ---
 
 # Preferences
@@ -76,7 +76,7 @@ inactive.
 
 | Tile | What it shows or allows |
 |---|---|
-| **Display mode** | `Automatic` (follows the browser's light or dark setting), `Light` or `Dark`. Below, **Tile codes** (`No` by default) shows, on `Yes`, the code of each tile at the top right of its title, for this browser only: see [Tile codes](../../tile-codes.md) |
+| **Display mode** | `Automatic` (follows the browser's light or dark setting), `Light` or `Dark`. Below, **Tile codes** (`No` by default) shows, on `Yes`, the code of each tile at the top right of its title, for this browser only: see [Tile codes](../../search.md#codes) |
 | **Sidebar** | `Automatic`, `Expanded` or `Collapsed`, see [Sidebar](#sidebar) |
 | **Accent color** | six shades to choose from, or `Other…` for any color |
 | **Category colors** | one color per category (**Devices**, **Groups**, **Rooms**, **Scenes**, **Schedules**), which tints the pages, the windows and the entries of that category; on `No`, the original colors |

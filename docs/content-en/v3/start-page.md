@@ -1,5 +1,5 @@
 ---
-fr_source: 46dfb2d6a790
+fr_source: 47f6b6fc102a
 ---
 
 # Start page
@@ -59,14 +59,9 @@ The button in the bar's header changes this same setting.
 
 #### Search { #search }
 
-The `/` key or ++ctrl+k++ puts the cursor in the search, wherever you are. The results are sorted
-by category: **Pages**, **Devices**, **Groups**, **Rooms**, **Scenes**, **Schedules** and
-**Settings**, four per category, with a button to see the others.
-
-* ++arrow-up++ and ++arrow-down++ move from one result to the next, ++enter++ opens it, ++esc++
-    clears the search.
-* A device or a group opens its control window. The gear at the end of the line, or
-    ++shift+enter++, opens its settings instead.
+The `/` key or ++ctrl+k++ puts the cursor in the search, wherever you are. It finds a page, a
+setting, a device, a group, a room, a scene or a schedule, and takes tile codes too: see
+[Search](search.md).
 
 ### On a phone: the header and the menu { #phone }
 
