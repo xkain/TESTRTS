@@ -1,5 +1,5 @@
 ---
-fr_source: a2c36aee1be5
+fr_source: 3b24c36f671a
 ---
 
 # Components
@@ -47,6 +47,24 @@ The supported Ethernet boards (PoE or wired):
 !!! important "Important"
 
     Always check your board's configuration. Although these settings are based on the latest manufacturer data, technical specifications can vary from one batch to another. A wrong Ethernet configuration can cause irreversible hardware damage to your ESP32.
+
+??? note "Comparing the chips: why the C3 and the C5 are not recommended"
+
+    The chips are scored as in the [web installer](../tools/web-installer.md#boards-tab).
+
+    | Board | Particularity | Score | Firmware |
+    |---|---|---|---|
+    | ESP32 (ESP-WROOM-32, D1 mini) | dual core, 520 KB of RAM | 4/5 — Workable | <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span> |
+    | ESP32 + PSRAM | dual core, 520 KB, with PSRAM | 5/5 — Recommended | <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span> |
+    | ESP32-C3 | single core, 400 KB | 1/5 — Limited | <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span> |
+    | ESP32-S3 | dual core, 512 KB, native USB | 5/5 — Recommended | <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span> |
+    | ESP32-C6 | single core, 512 KB, native USB | 3/5 — Workable | <span class="rts-fw rts-fw--v3">v3.x</span> |
+    | ESP32-C5 | single core, 384 KB, native USB | 1/5 — Limited | <span class="rts-fw rts-fw--v3">v3.x</span> |
+    | ESP32-S2 | single core | not scored | <span class="rts-fw">v2.x</span> |
+
+    The score combines the number of cores and the internal RAM (network connection stability),
+    native USB (installation without a driver) and PSRAM. The ESP32-S2 is no longer supported on
+    v3: it is less capable than the ESP32-C3, which is already at the limit for the firmware.
 
 ## Choosing the CC1101 module { #choosing-cc1101 }
 Preferred model: the E07-M1101D-SMA (recognizable by its blue PCB). It is the most reliable module for this project, offering the best reception sensitivity and optimal range.

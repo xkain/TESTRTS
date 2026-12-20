@@ -44,6 +44,24 @@ Les cartes Ethernet supportées (PoE ou filaire) :
 
     Vérifiez systématiquement la configuration de votre carte. Bien que ces paramètres soient basés sur les dernières données constructeurs, les spécifications techniques peuvent varier d'une série à l'autre. Une configuration Ethernet erronée peut provoquer des dommages matériels irréversibles sur votre ESP32.
 
+??? note "Comparer les puces : pourquoi le C3 et le C5 sont déconseillés"
+
+    Les puces sont notées comme dans l'[installateur web](../tools/web-installer.md#boards-tab).
+
+    | Carte | Particularité | Note | Firmware |
+    |---|---|---|---|
+    | ESP32 (ESP-WROOM-32, D1 mini) | double cœur, 520 Ko de mémoire vive | 4/5 — Fonctionnel | <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span> |
+    | ESP32 + PSRAM | double cœur, 520 Ko, avec PSRAM | 5/5 — Recommandé | <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span> |
+    | ESP32-C3 | cœur unique, 400 Ko | 1/5 — Limité | <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span> |
+    | ESP32-S3 | double cœur, 512 Ko, USB natif | 5/5 — Recommandé | <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span> |
+    | ESP32-C6 | cœur unique, 512 Ko, USB natif | 3/5 — Fonctionnel | <span class="rts-fw rts-fw--v3">v3.x</span> |
+    | ESP32-C5 | cœur unique, 384 Ko, USB natif | 1/5 — Limité | <span class="rts-fw rts-fw--v3">v3.x</span> |
+    | ESP32-S2 | cœur unique | non noté | <span class="rts-fw">v2.x</span> |
+
+    La note combine le nombre de cœurs et la mémoire vive interne (stabilité de la connexion réseau),
+    l'USB natif (installation sans pilote) et la PSRAM. L'ESP32-S2 n'est plus pris en charge en
+    v3 : il est moins bien doté que l'ESP32-C3, déjà à la limite pour le firmware.
+
 ## Choix du module CC1101 { #choosing-cc1101 }
 Modèle privilégié : Le E07-M1101D-SMA (reconnaissable à son PCB bleu). C'est le module le plus fiable pour ce projet, offrant la meilleure sensibilité de réception et une portée optimale.
 
