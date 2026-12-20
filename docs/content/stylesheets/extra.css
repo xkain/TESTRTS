@@ -758,3 +758,10 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   background: rgba(91,155,240,.14);
   color: #8dbaf5;
 }
+.md-typeset .rts-fw--untested {
+  border-style: dashed;
+  background: none;
+}
+[data-md-color-scheme="slate"] .md-typeset .rts-fw--untested {
+  background: none;
+}

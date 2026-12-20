@@ -22,7 +22,7 @@ Les cartes supportées :
 
 * ESP32 (ESP-WROOM-32, D1 mini) <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
 * ESP32-S3 <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
-* ESP32-C3 <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+* ESP32-C3, déconseillé <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
 * ESP32-C6 <span class="rts-fw rts-fw--v3">v3.x</span>
 * ESP32-C5, déconseillé <span class="rts-fw rts-fw--v3">v3.x</span>
 * ESP32-S2 <span class="rts-fw">v2.x</span>
@@ -30,12 +30,12 @@ Les cartes supportées :
 ### Ethernet { #ethernet }
 Les cartes Ethernet supportées (PoE ou filaire) :
 
-* Wireless Tag WT32-ETH01
-* Olimex ESP32-POE
-* Olimex ESP32-EVB
-* LILYGO T-Internet POE
-* Silicognition wESP32 (toutes les versions)
-* Everything Smart EST-PoE-32
+* Wireless Tag WT32-ETH01 <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+* Olimex ESP32-POE <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Pas encore éprouvée sur un appareil en v3">v3.x · non testé</span>
+* Olimex ESP32-EVB <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Pas encore éprouvée sur un appareil en v3">v3.x · non testé</span>
+* LILYGO T-Internet POE <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Pas encore éprouvée sur un appareil en v3">v3.x · non testé</span>
+* Silicognition wESP32 (toutes les versions) <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Pas encore éprouvée sur un appareil en v3">v3.x · non testé</span>
+* Everything Smart EST-PoE-32 <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Pas encore éprouvée sur un appareil en v3">v3.x · non testé</span>
 
 
 > Note : Les modèles Ethernet ont souvent moins de broches disponibles et peuvent nécessiter de débrancher le CC1101 lors du premier flashage série.
@@ -94,7 +94,7 @@ Conseils de connexion :
 
 Les réglages ci-dessous sont des suggestions adaptées aux modèles d'ESP32 les plus courants. La plupart sont aussi des préréglages du sélecteur de carte de la page **Radio** (en v2 depuis la v2.5.3, et en v3) : un choix dans le menu déroulant suffit, plus besoin de saisir les broches une à une.
 
-Sous chaque carte, les badges <span class="rts-fw">v2.x</span> et <span class="rts-fw rts-fw--v3">v3.x</span> indiquent les firmwares qui la prennent en charge.
+Sous chaque carte, les badges <span class="rts-fw">v2.x</span> et <span class="rts-fw rts-fw--v3">v3.x</span> indiquent les firmwares qui la prennent en charge. Une carte Ethernet marquée <span class="rts-fw rts-fw--v3 rts-fw--untested">v3.x · non testé</span> a été éprouvée en v2 par la communauté, mais pas encore sur un appareil en v3 : rien ne laisse penser qu'elle n'y fonctionne pas.
 
 ESPSomfy-RTS permet d'utiliser une seule et même broche pour l'émission (TX) et la réception (RX). Le logiciel bascule automatiquement l'état de la broche selon le besoin.
 
@@ -195,7 +195,7 @@ Le modèle WT32-ETH01 permet une connexion via câble Ethernet ou Wi-Fi. Attenti
 
 ### Olimex ESP32-PoE/EVB { #olimex-esp32-poe-evb }
 
-<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Pas encore éprouvée sur un appareil en v3">v3.x · non testé</span>
 
 Ces cartes supportent le Power over Ethernet (PoE), permettant d'alimenter l'appareil et de transmettre les données via un seul câble réseau. Elles offrent plus de flexibilité que le modèle WT32-ETH01 grâce au connecteur UEXT.
 
@@ -228,7 +228,7 @@ Conseils et Sécurité :
     
 ### LilyGO T-Internet POE { #lilygo-t-internet-poe }
 
-<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Pas encore éprouvée sur un appareil en v3">v3.x · non testé</span>
 
 Une autre option compacte supportant l'alimentation par Ethernet (PoE). Bien que le nombre de broches disponibles soit limité, il reste suffisant pour connecter le transmetteur CC1101.
 
@@ -256,7 +256,7 @@ GPIO 14 et 15 servent aussi au lecteur microSD : laissez-le vide.
 
 ### wESP POE { #wesp-poe }
 
-<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Pas encore éprouvée sur un appareil en v3">v3.x · non testé</span>
 
 Cette carte est intéressante car elle offre un nombre de broches disponibles plus important que la plupart des autres options Ethernet.
 
@@ -283,7 +283,7 @@ Tout se branche sur le connecteur JP1. La broche 20 (V+) porte la tension d'alim
     
 ### ESP-PoE-32 { #est-poe-32 }
 
-<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Pas encore éprouvée sur un appareil en v3">v3.x · non testé</span>
 
 Une solution robuste pour une connexion Ethernet filaire avec support PoE. Voici la configuration recommandée pour les broches :
 
@@ -353,6 +353,12 @@ latérales. La LED RGB de la carte (GPIO 21) a aussi son
 
 <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
 
+!!! warning "Déconseillé"
+
+    L'ESP32-C3 n'a qu'un seul cœur et peu de mémoire de travail : une configuration chargée
+    ou plusieurs pages ouvertes peuvent l'épuiser. Préférez un ESP32-S3, ou à défaut un ESP32
+    classique.
+
 
 Autre format très compact. Préréglage disponible directement dans le sélecteur de carte
 de la page Radio.
@@ -375,6 +381,12 @@ de la page Radio.
 ### ESP32-C3 SuperMini { #esp32-c3-supermini }
 
 <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
+!!! warning "Déconseillé"
+
+    L'ESP32-C3 n'a qu'un seul cœur et peu de mémoire de travail : une configuration chargée
+    ou plusieurs pages ouvertes peuvent l'épuiser. Préférez un ESP32-S3, ou à défaut un ESP32
+    classique.
 
 Une petite carte très répandue et bon marché. Préréglage « ESP32-C3 SuperMini » dans le
 sélecteur de carte de la page Radio. Les deux fils radio vont sur GPIO 20 et 21, les broches

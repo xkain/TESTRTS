@@ -1,5 +1,5 @@
 ---
-fr_source: 84ab7982c846
+fr_source: a2c36aee1be5
 ---
 
 # Components
@@ -26,7 +26,7 @@ The supported boards:
 
 * ESP32 (ESP-WROOM-32, D1 mini) <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
 * ESP32-S3 <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
-* ESP32-C3 <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+* ESP32-C3, not recommended <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
 * ESP32-C6 <span class="rts-fw rts-fw--v3">v3.x</span>
 * ESP32-C5, not recommended <span class="rts-fw rts-fw--v3">v3.x</span>
 * ESP32-S2 <span class="rts-fw">v2.x</span>
@@ -34,12 +34,12 @@ The supported boards:
 ### Ethernet { #ethernet }
 The supported Ethernet boards (PoE or wired):
 
-* Wireless Tag WT32-ETH01
-* Olimex ESP32-POE
-* Olimex ESP32-EVB
-* LILYGO T-Internet POE
-* Silicognition wESP32 (all versions)
-* Everything Smart EST-PoE-32
+* Wireless Tag WT32-ETH01 <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+* Olimex ESP32-POE <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Not yet tried on a controller running v3">v3.x · untested</span>
+* Olimex ESP32-EVB <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Not yet tried on a controller running v3">v3.x · untested</span>
+* LILYGO T-Internet POE <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Not yet tried on a controller running v3">v3.x · untested</span>
+* Silicognition wESP32 (all versions) <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Not yet tried on a controller running v3">v3.x · untested</span>
+* Everything Smart EST-PoE-32 <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Not yet tried on a controller running v3">v3.x · untested</span>
 
 
 > Note: Ethernet models often have fewer pins available and may require unplugging the CC1101 for the first serial flash.
@@ -98,7 +98,7 @@ Connection tips:
 
 The settings below are suggestions suited to the most common ESP32 models. Most of them are also presets in the board selector of the **Radio** page (on v2 since v2.5.3, and on v3): one choice in the drop-down list is enough, no need to enter the pins one by one.
 
-Under each board, the <span class="rts-fw">v2.x</span> and <span class="rts-fw rts-fw--v3">v3.x</span> badges show which firmware supports it.
+Under each board, the <span class="rts-fw">v2.x</span> and <span class="rts-fw rts-fw--v3">v3.x</span> badges show which firmware supports it. An Ethernet board marked <span class="rts-fw rts-fw--v3 rts-fw--untested">v3.x · untested</span> was tried on v2 by the community, but not yet on a controller running v3: nothing suggests it does not work there.
 
 ESPSomfy-RTS can use one and the same pin for transmission (TX) and reception (RX). The software switches the pin's state automatically as needed.
 
@@ -199,7 +199,7 @@ The WT32-ETH01 model allows a connection over Ethernet cable or Wi-Fi. Beware: t
 
 ### Olimex ESP32-PoE/EVB { #olimex-esp32-poe-evb }
 
-<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Not yet tried on a controller running v3">v3.x · untested</span>
 
 These boards support Power over Ethernet (PoE), powering the controller and carrying the data over a single network cable. They offer more flexibility than the WT32-ETH01 model thanks to the UEXT connector.
 
@@ -232,7 +232,7 @@ Tips and safety:
     
 ### LilyGO T-Internet POE { #lilygo-t-internet-poe }
 
-<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Not yet tried on a controller running v3">v3.x · untested</span>
 
 Another compact option supporting power over Ethernet (PoE). Although the number of available pins is limited, it is still enough to connect the CC1101 transceiver.
 
@@ -260,7 +260,7 @@ GPIO 14 and 15 are also used by the microSD reader: leave it empty.
 
 ### wESP POE { #wesp-poe }
 
-<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Not yet tried on a controller running v3">v3.x · untested</span>
 
 This board is interesting because it offers more available pins than most other Ethernet options.
 
@@ -287,7 +287,7 @@ Everything connects to the JP1 connector. Pin 20 (V+) carries the board's supply
     
 ### ESP-PoE-32 { #est-poe-32 }
 
-<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+<span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3 rts-fw--untested" title="Not yet tried on a controller running v3">v3.x · untested</span>
 
 A robust solution for a wired Ethernet connection with PoE support. Here is the recommended pin configuration:
 
@@ -356,6 +356,11 @@ RGB LED (GPIO 21) has its own [preset](../v3/controller/system/status-led.md#led
 
 <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
 
+!!! warning "Not recommended"
+
+    The ESP32-C3 has a single core and little working memory: a busy configuration or several
+    open pages can exhaust it. Prefer an ESP32-S3, or failing that a classic ESP32.
+
 
 Another very compact format. Preset available directly in the board selector of the Radio page.
 
@@ -377,6 +382,11 @@ Another very compact format. Preset available directly in the board selector of 
 ### ESP32-C3 SuperMini { #esp32-c3-supermini }
 
 <span class="rts-fw">v2.x</span> <span class="rts-fw rts-fw--v3">v3.x</span>
+
+!!! warning "Not recommended"
+
+    The ESP32-C3 has a single core and little working memory: a busy configuration or several
+    open pages can exhaust it. Prefer an ESP32-S3, or failing that a classic ESP32.
 
 A small, widespread and cheap board. "ESP32-C3 SuperMini" preset in the board selector of the
 Radio page. The two radio wires go to GPIO 20 and 21, the RX and TX pins of the serial port: the
