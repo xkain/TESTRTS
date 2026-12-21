@@ -57,7 +57,7 @@ content/
   tools/                  online tools (web installer, geolocation)
   faq/, help/             frequently asked questions, where to ask for help
   boitiers/               official boxes: French only
-  assets/                 logo, favicon, banners
+  assets/                 favicon, home banner and images, icon panel
   stylesheets/extra.css   palette, hero, cards, admonitions
 content-en/               English pages, same paths as content/
 mkdocs.yml                French site
@@ -65,13 +65,13 @@ mkdocs.en.yml             English site, built from .content-en/ (see assemble_en
 overrides/
   main.html, home.html    announcement bar, home page hero
   partials/               copies of two theme partials (tabs, language selector)
-  upstream.sha256         theme checksums: verifier.sh warns when the theme changes them
 tools/
   rts_images/             Markdown extension for image paths
   assemble_en.py          lays content-en/ over content/ for the English build
   check_doc_sync.py       keeps the English pages in step with the French ones
   tile_codes.py           tile code tables of v3/search.md, from the firmware UI
   cablage_cc1101.py       ESP32 <-> CC1101 wiring diagrams, from the radio presets
+  theme-partials.sha256   theme checksums: verifier.sh warns when the theme changes them
 verifier.sh               strict check of both sites
 ```
 
@@ -95,7 +95,9 @@ extension resolves it:
 - when `x-clair.webp` **and** `x-sombre.webp` both exist, the citation `x` becomes two images and
   the theme shows only the right one; otherwise the cited file is used as is;
 - a missing image is reported and `./verifier.sh` fails;
-- relative paths (`../img/x.png`) and HTML `<img>` tags are left alone.
+- relative paths (`../img/x.png`) and HTML `<img>` tags are left alone;
+- a path is read from the root whenever its first folder exists at the root of `content/`: never
+  create `content/img/`, or every page's relative `img/...` path would break.
 
 Naming: base name, then `-clair` or `-sombre`, as `.webp`. No accent, space or capital letter in
 a file name: GitHub Pages is case-sensitive. An English capture has the same name as the French

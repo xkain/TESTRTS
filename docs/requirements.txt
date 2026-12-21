@@ -1,6 +1,6 @@
 # Zensical ships its own theme: neither mkdocs nor mkdocs-material is needed.
 # Pinned: overrides/partials/ copies theme partials that an upgrade can change without breaking
-# the build. Upgrade by hand, then run ./verifier.sh (overrides/upstream.sha256).
+# the build. Upgrade by hand, then run ./verifier.sh (tools/theme-partials.sha256).
 zensical==0.0.70
 
 # The local image extension is installed separately:
