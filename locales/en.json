@@ -860,7 +860,7 @@
     "GSETUP_FLIP_DESC": "Only reverse it if every device in the group goes the wrong way when the group goes up.",
     "GSETUP_FLIP_NORMAL": "Normal",
     "GSETUP_FLIP_INV": "Reversed",
-    "GSETUP_REACH_DESC": "“Strong” stretches each transmission (3 repeats), for a group with a distant device. Avoid it if the group contains a device with tilting slats.",
+    "GSETUP_REACH_DESC": "“Boosted” stretches each transmission (3 repeats), for a group with a distant device. Avoid it if the group contains a device with tilting slats.",
     "GSETUP_LED_Q": "Blink the status LED on each group command?",
     "GSETUP_LED_Q_BOX_WIFI": "Blink the controller's blue LED on each group command?",
     "GSETUP_LED_Q_BOX_ETH": "Blink the controller's green LED on each group command?",

@@ -152,7 +152,7 @@ not part of it: pair them later with “Link a Device” on the group's form.*
 | Tile | Choice |
 |---|---|
 | **Command direction** | `Normal` or `Reversed`. *Only reverse it if every device in the group goes the wrong way when the group goes up.* |
-| **Radio range** | `Normal` (*1 time*) or `Boosted`: *“Strong” stretches each transmission (3 repeats), for a group with a distant device. Avoid it if the group contains a device with tilting slats.* **Choose the number of repeats** (collapsed) offers 1 to 7 times. *If unsure, leave it on “Normal”: you can raise it later from its form if a device does not always respond.* |
+| **Radio range** | `Normal` (*1 time*) or `Boosted`: *“Boosted” stretches each transmission (3 repeats), for a group with a distant device. Avoid it if the group contains a device with tilting slats.* **Choose the number of repeats** (collapsed) offers 1 to 7 times. *If unsure, leave it on “Normal”: you can raise it later from its form if a device does not always respond.* |
 | **LED feedback** | `Yes` / `No`: blink the controller's LED on each group command. Only present if a status LED is configured |
 | **Virtual remote of the group** | *Optional. Only remotes that suit every device of the group are offered.* Three models, then `Other models` (see [Choosing the remote](../../dashboard/virtual-remote.md#choose)). The choice only changes the drawing, not the frames sent |
 
