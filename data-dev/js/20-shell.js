@@ -933,6 +933,9 @@ function _activateGrpid(grpid, { updateHash = true, editor = null, tab = '', rep
         if (typeof security !== 'undefined' && security.type !== 0 && !security.authenticated) {
             const configOnly = (security.permissions & 0x01) === 0x01;
             if (!configOnly) {
+                get('divContainer').addEventListener('afterlogin', () => {
+                    if (security.authenticated) activateGrpid(grpid, { updateHash });
+                }, { once: true });
                 security.authUser();
                 return 'dashboard';
             }
