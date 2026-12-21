@@ -10,12 +10,12 @@ Le **paramétrage** du courtier (adresse, port, identifiants) se fait dans l'int
     Vous cherchez plutôt l'API HTTP ou Home Assistant ? Voir
     [Intégrations](index.md#rest-api) et [Home Assistant](../../home-assistant/index.md).
 
-ESPSomfy-RTS publie des attributs sur votre broker MQTT et s'abonne à des sujets (topics) qui vous permettent de contrôler les volets. Pour activer votre broker, connectez-le dans les pages de configuration sous la section MQTT. Cela lancera le rapport d'état des volets vers votre broker sous le sujet que vous avez assigné.
+ESPSomfy-RTS publie des attributs sur votre broker MQTT et s'abonne à des sujets (topics) qui vous permettent de contrôler les équipements. Pour activer votre broker, connectez-le dans les pages de configuration sous la section MQTT. Cela lancera le rapport d'état des équipements vers votre broker sous le sujet que vous avez assigné.
 
 <img class="on-glb" width="100%" src="../img/mqtt-1-clair.webp#only-light" /><img class="on-glb" width="100%" src="../img/mqtt-1-sombre.webp#only-dark" />
 
 # Sujets publiés (Published Topics) { #published-topics }
-ESPSomfy RTS publie les informations relatives aux volets et aux groupes configurés dans une arborescence hiérarchique de sujets. Tous les sujets ESPSomfy RTS sont publiés sous un sujet racine (root topic) que vous définissez dans la configuration.
+ESPSomfy RTS publie les informations relatives aux équipements et aux groupes configurés dans une arborescence hiérarchique de sujets. Tous les sujets ESPSomfy RTS sont publiés sous un sujet racine (root topic) que vous définissez dans la configuration.
 Au démarrage, tous les sujets sont publiés, mais par la suite, ESPSomfy RTS ne publiera des données que lorsqu'un changement survient. Vous pouvez ainsi vous abonner au sujet et recevoir des mises à jour en temps réel. Bien qu'une liste complète des sujets disponibles soit fournie ci-dessous, il est fortement recommandé d'utiliser un outil tel que **MQTT Explorer** lors de vos développements. Cela vous évitera de nombreuses heures d'essais et d'erreurs.
 
 
@@ -36,12 +36,11 @@ Au démarrage, tous les sujets sont publiés, mais par la suite, ESPSomfy RTS ne
 ### Identification et Configuration { #identification }
 | Sujet MQTT (Topic) | Description |
 | :--- | :--- |
-| `[root topic]/shades/[shadeId]/shadeId` | L'ID numérique du volet. |
-| `[root topic]/shades/[shadeId]/name` | Le nom défini pour le volet. |
-| `[root topic]/shades/[shadeId]/remoteAddress` | L'adresse radio assignée au volet. |
-| `[root topic]/shades/[shadeId]/shadeType` | **Type de volet** : <br> `0` = Store enrouleur, `1` = Store vénitien, `2` = Rideau (gauche), `3` = Store banne, `4` = Volet, `5` = Garage (1 bouton), `6` = Garage (3 boutons), `7` = Rideau (droit), `8` = Rideau (central), `9` = Contact sec, `10` = Contact sec (2 bouton), `11` = Portail (gauche), `12` = Portail (centre), `13` = Portail (droit), `14` = Portail 1 bouton (gauche), `15` = Portail 1 bouton (centre), `16` = Portail 1 bouton (droit) |
-
-| `[root topic]/shades/[shadeId]/tiltType` | **Type d'inclinaison** (si store) : <br> `0` = Aucun, `1` = Moteur inclinaison, `2`= Inclinaison intégrée, `3` = Inclinaison seule. |
+| `[root topic]/shades/[shadeId]/shadeId` | L'ID numérique de l'équipement. |
+| `[root topic]/shades/[shadeId]/name` | Le nom défini pour l'équipement. |
+| `[root topic]/shades/[shadeId]/remoteAddress` | L'adresse radio assignée à l'équipement. |
+| `[root topic]/shades/[shadeId]/shadeType` | **Type d'équipement** : <br> `0` = Store enrouleur, `1` = Store vénitien, `2` = Rideau (gauche), `3` = Store banne, `4` = Volet, `5` = Garage (1 bouton), `6` = Garage (3 boutons), `7` = Rideau (droit), `8` = Rideau (central), `9` = Contact sec, `10` = Contact sec (2 bouton), `11` = Portail (gauche), `12` = Portail (centre), `13` = Portail (droit), `14` = Portail 1 bouton (gauche), `15` = Portail 1 bouton (centre), `16` = Portail 1 bouton (droit) |
+| `[root topic]/shades/[shadeId]/tiltType` | **Type d'inclinaison** (si store) : <br> `0` = Aucun, `1` = Moteur inclinaison, `2`= Inclinaison intégrée, `3` = Inclinaison seule, `4` = Inclinaison Euro. |
 | `[root topic]/shades/[shadeId]/flipCommands` | Indique si les commandes sont inversées (Haut=Bas). `true` ou `false`. |
 | `[root topic]/shades/[shadeId]/flipPosition` | Indique si 100% signifie ouvert ou fermé. `true` ou `false`. |
 
@@ -53,8 +52,8 @@ Au démarrage, tous les sujets sont publiés, mais par la suite, ESPSomfy RTS ne
 | `[root topic]/shades/[shadeId]/position` | Position actuelle de levage en pourcentage (0-100%). |
 | `[root topic]/shades/[shadeId]/tiltPosition` | Position actuelle d'inclinaison en pourcentage (0-100%). |
 | `[root topic]/shades/[shadeId]/direction` | **Direction actuelle** : `-1` (Monte), `0` (Arrêté), `1` (Descend). |
-| `[root topic]/shades/[shadeId]/target` | Position de levage cible que le volet cherche à atteindre. |
-| `[root topic]/shades/[shadeId]/tiltTarget` | Position d'inclinaison cible que le volet cherche à atteindre. |
+| `[root topic]/shades/[shadeId]/target` | Position de levage cible que l'équipement cherche à atteindre. |
+| `[root topic]/shades/[shadeId]/tiltTarget` | Position d'inclinaison cible que l'équipement cherche à atteindre. |
 | `[root topic]/shades/[shadeId]/lastRollingCode` | Dernier code tournant utilisé pour la dernière commande envoyée. |
 | `[root topic]/shades/[shadeId]/mypos` | Position favorite actuelle (levage). `-1` si non défini. |
 | `[root topic]/shades/[shadeId]/myTiltPos` | Position favorite actuelle (inclinaison). `-1` si non défini. |
@@ -65,8 +64,8 @@ Au démarrage, tous les sujets sont publiés, mais par la suite, ESPSomfy RTS ne
 | :--- | :--- |
 | `[root topic]/shades/[shadeId]/sunSensor` | Indique l'existence d'un capteur solaire (`true`/`false`). |
 | `[root topic]/shades/[shadeId]/sunFlag` | Indique si le capteur solaire est activé ou non (`0` ou `1`). |
-| `[root topic]/shades/[shadeId]/sunny` | Indique si le volet considère qu'il y a du soleil (`0` ou `1`). |
-| `[root topic]/shades/[shadeId]/windy` | Indique si le volet considère qu'il y a du vent ou non (`0` ou `1`). |
+| `[root topic]/shades/[shadeId]/sunny` | Indique si l'équipement considère qu'il y a du soleil (`0` ou `1`). |
+| `[root topic]/shades/[shadeId]/windy` | Indique si l'équipement considère qu'il y a du vent ou non (`0` ou `1`). |
 
 
 ## 3. État des Groupes (lecture seule) { #group-state }
@@ -97,7 +96,7 @@ ESPSomfy-RTS s'abonne aux sujets de votre broker MQTT. Ces sujets reçoivent une
 ### Contrôle Individuel { #individual-control }
 | Sujet MQTT (Topic) | Valeur (Payload) | Action |
 | :--- | :--- | :--- |
-| `[root topic]/shades/[shadeId]/direction/set` | `-1`, `0`, `1` | Déplace le volet dans la direction : -1 (Haut), 1 (Bas), 0 (Stop ou Toggle). |
+| `[root topic]/shades/[shadeId]/direction/set` | `-1`, `0`, `1` | Déplace l'équipement dans la direction : -1 (Haut), 1 (Bas), 0 (Stop ou Toggle). |
 | `[root topic]/shades/[shadeId]/target/set` | `0` à `100` | Déplace à X % (0 = Ouvert, 100 = Fermé). |
 | `[root topic]/shades/[shadeId]/tiltTarget/set` | `0` à `100` | Incline à X % (0 = Ouvert, 100 = Fermé). |
 | `[root topic]/shades/[shadeId]/mypos/set` | `0` à `100` | Définit la position "My" ou l'efface si la valeur est identique à l'actuelle. |
@@ -124,7 +123,7 @@ ESPSomfy RTS prend en charge l'auto-découverte MQTT. Cependant, si vous utilise
 
 1. Accédez à la section **Réseau** de l'interface de configuration.
 2. Cochez l'option **Publier découverte**.
-3. Renseignez le **sujet racine de découverte** (root discovery topic) dans le champ prévu à cet effet.
+3. Renseignez le champ **Discovery Topic** (par exemple `homeassistant`).
 
 <img class="on-glb" width="100%" alt="Capture d&#39;écran_20261014_231259" src="../img/mqtt-2-clair.webp#only-light" /><img class="on-glb" width="100%" alt="Capture d&#39;écran_20261014_231259" src="../img/mqtt-2-sombre.webp#only-dark" />
 

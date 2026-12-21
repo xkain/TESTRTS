@@ -1,12 +1,12 @@
 ---
-fr_source: ee8573a7a2f3
+fr_source: 513ee8f8208a
 ---
 
 # Integrations
 
 # Available connectivity options { #connectivity }
 
-The primary aim of ESPSomfy-RTS is not only to offer a user interface, but to serve as an integration platform for your shades towards other systems.
+The primary aim of ESPSomfy-RTS is not only to offer a user interface, but to serve as an integration platform for your devices towards other systems.
 
 * **REST commands**: using HTTP commands (GET, POST, PUT) — **described on this page**.
 * **Websockets**: real-time notifications during movements.
@@ -19,22 +19,43 @@ The last two have their own page. The rest of this one documents the **REST inte
 
 ## REST interface (API) { #rest-api }
 
-The REST interface allows remote control over your Wi-Fi network. It uses two separate ports depending on your needs:
+The REST interface allows remote control from your local network. It answers on two ports:
 
-* **Port 80**: used for configuration and system state (can be secured with an `apikey`).
-* **Port 8081**: dedicated exclusively to movement commands (e.g. `shadeCommand`).
+* **Port 80**: every route, configuration included.
+* **Port 8081**: only part of them. The commands and state of devices, groups and rooms, `/login`
+    and `/discovery`, plus backup, firmware download and reboot.
+
+Commands and state therefore answer on both ports.
+
+## Security and API key { #security }
+
+Without security, every route answers without a key. Since v2.6.0, as soon as a PIN code or a
+password is set in [Security](../configuration/security.md), every request must carry the
+`apikey` HTTP header, obtained through [`/login`](#login). Only the interface itself, `/login` and
+the language stay open. Without a valid key, the controller answers `401 Unauthorized API Key`.
+
+With the **Secure configuration only** option, reading the state and sending commands stay open
+(`/controller`, `/discovery`, `/shades`, `/groups`, `/rooms`, `/shadeCommand`, `/groupCommand`,
+`/tiltCommand`, `/setPositions`, `/setSensor`, among others). Everything else needs the key.
+
+!!! note "Note"
+
+    When security is set, a request without a valid key gets the devices without their radio
+    secrets: `remoteAddress` and `lastRollingCode` are `0`, and `linkedRemotes` is empty. These two
+    values would be enough to forge a valid frame and drive the motors without going through the
+    controller.
 
 
 
-## Testing your shades right away (GET method) { #test-get }
+## Testing your devices right away (GET method) { #test-get }
 
-You can test your shades by simply typing an address into your web browser (Chrome, Firefox, Safari).
+You can test your devices by simply typing an address into your web browser (Chrome, Firefox, Safari).
 
 ### Example with your current configuration: { #test-example }
 
 * **Example IP address**: `192.168.1.13`
 * **Port**: `8081`
-* **Shade ID**: `1`
+* **Device ID**: `1`
 
 | Action wanted | URL to copy into your browser |
 | :--- | :--- |
@@ -44,7 +65,10 @@ You can test your shades by simply typing an address into your web browser (Chro
 
 !!! important "Important"
 
-    **Security**: if you turn on security in the settings, you will have to provide an `apikey` in the HTTP header. In that case, a tool like **Postman** is essential for testing your requests.
+    **Security**: if security is set without the **Secure configuration only** option, these
+    addresses answer `401`. The key goes in the `apikey` HTTP header, which a browser does not send
+    from the address bar: use `curl` or a tool like **Postman** instead. See
+    [Security and API key](#security).
 
 ---
 
@@ -63,7 +87,7 @@ None
 ### Return: { #controller-return }
 JSON
 
-See the `GET /shades` endpoint for the description of the shade reference objects.
+See the `GET /shades` endpoint for the description of the device reference objects.
 
 See the `GET /groups` endpoint for the description of the group reference objects.
 
@@ -137,7 +161,7 @@ See the `GET /groups` endpoint for the description of the group reference object
 
 ## GET /discovery { #discovery }
 
-Returns a discovery object holding the unique identifier and the firmware version of the ESPSomfy-RTS controller. This endpoint is similar to `/controller` but does not hold the configuration information. Use it to get a lighter output. The shade and group references leave out the configuration data, and the transceiver configuration is not included.
+Returns a discovery object holding the unique identifier and the firmware version of the ESPSomfy-RTS controller. This endpoint is similar to `/controller` but does not hold the configuration information. Use it to get a lighter output. The device and group references leave out the configuration data, and the transceiver configuration is not included.
 
 
 | Parameter | Return | Method | Port | Example URL |
@@ -169,12 +193,12 @@ JSON
     * `0x00` - All permissions, including configuration
     * `0x01` - Only the configuration functions require authentication
 
-See the `GET /shades` endpoint for the description of the shade reference objects.
+See the `GET /shades` endpoint for the description of the device reference objects.
 
 See the `GET /groups` endpoint for the description of the group reference objects.
 
 <details markdown="1">
-<summary>Return Example</summary>
+<summary>Return example</summary>
 
 ```json
 {
@@ -202,7 +226,7 @@ See the `GET /groups` endpoint for the description of the group reference object
 
 ## GET|PUT|POST /groupCommand { #group-command }
 Sends a command to a group.
-This command drives all the shades saved in a specific group at the same time. It is the ideal tool for global actions such as "Close all the shades".
+This command drives all the devices saved in a specific group at the same time. It is the ideal tool for global actions such as "Close everything".
 
 
 | Parameter | Return | Method | Port | Example URL (Group 1) |
@@ -218,8 +242,8 @@ This command drives all the shades saved in a specific group at the same time. I
     * `d | Down | down` - Down
 * `repeat` - The number of repeats to send for the group. ESPSomfy RTS sends 1 frame plus 1 repeat for a total of 2 frames.
 
-`GET /groupCommand?groupId=1&command=up` - Moves all the shades of the group to the fully open position.
-`GET /groupCommand?groupId=1&command=my` - Moves all the group's shades that are currently still to their favorite position.
+`GET /groupCommand?groupId=1&command=up` - Moves all the devices of the group to the fully open position.
+`GET /groupCommand?groupId=1&command=my` - Moves all the group's devices that are currently still to their favorite position.
 
 ### Return { #group-command-return }
 JSON reference of the group.
@@ -230,7 +254,7 @@ Retrieves an array of the groups set up on the controller.
 
 | Parameter | Return | Method | Port | Example URL (Group 1) |
 | :--- | :--- | :--- | :--- | :--- |
-| None | JSON | **GET** | `8081` | `http://192.168.1.13:8081/groupCommand?groupId=1&command=down` |
+| None | JSON | **GET** | `8081` | `http://192.168.1.13:8081/groups` |
 
 ### Parameters { #groups-params }
 None
@@ -242,7 +266,7 @@ JSON
     * `0` = RTS
     * `1` = RTW
     * `2` = RTV
-* `linkedShades` - An array of references to the shades/motors that are members of the group.
+* `linkedShades` - An array of references to the member devices of the group.
 
 See the `GET /shades` endpoint for the description of the `linkedShade` objects.
 
@@ -320,7 +344,7 @@ See the `GET /shades` endpoint for the description of the `linkedShade` objects.
 </details>
 
 ## GET|PUT|POST /login { #login }
-Retrieves an API key for future secured calls. Since version 2.0.0, only the configuration settings check the API key.
+Retrieves an API key for the following calls: it goes in the `apikey` header of each request (see [Security and API key](#security)).
 
 | Parameter | Return | Method | Port | Example URL |
 | :--- | :--- | :--- | :--- | :--- |
@@ -343,8 +367,8 @@ You can pass all three, but ESPSomfy-RTS will only authenticate using the applic
 
 ```json
 {
-   "pin": 1234
-   "username": "myUser"
+   "pin": "1234",
+   "username": "myUser",
    "password": "myPassword"
 }
 
@@ -357,7 +381,7 @@ JSON
 * `type` - The type of authentication used to authenticate the user
 * `success` - true if the login succeeded
 * `msg` - A message shown for the login
-* `apiKey` - The SHA-256 hash of the API key generated for the login
+* `apiKey` - The token to pass in the `apikey` header: an HMAC-SHA256 signature of the PIN code (or of the username and password) and of the client's IP address. It is only valid from that address, and as long as the code or password does not change.
 
 <details markdown="1">
 <summary>Return example</summary>
@@ -375,7 +399,7 @@ JSON
 
 
 ## GET|PUT|POST /shadeCommand { #shade-command }
-Sends a command to the identified shade.
+Sends a command to the identified device.
 
 | Parameter | Return | Method | Port | Example URL |
 | :--- | :--- | :--- | :--- | :--- |
@@ -386,8 +410,8 @@ Sends a command to the identified shade.
 ### Parameters { #shade-command-params }
 The parameters can be given in the URL or as a JSON object in the request body.
 
-* `shadeId` - Required numeric identifier of the shade [1-32].
-* `target` - Optional target percentage [0-100] the shade should move to if the command is not provided.
+* `shadeId` - Required numeric identifier of the device [1-32].
+* `target` - Optional target percentage [0-100] the device should move to if the command is not provided.
 * `command` - Optional command value, required if `target` is not sent. You can use any of the '|'-separated forms below:
     * `m | My | my` - My (favorite position)
     * `u | Up | up` - Up
@@ -406,9 +430,9 @@ The parameters can be given in the URL or as a JSON object in the request body.
 * `repeat` - Optional number of repeats to send. By default, ESPSomfy RTS sends 1 repeat (2 commands in total).
 * `stepSize` - Optional number between 1 and 127 giving the size of the step command (80-bit only, on compatible motors).
 
-`GET /shadeCommand?shadeId=1&command=up` - Moves the shade to the fully open position.
-`GET /shadeCommand?shadeId=1&target=50` - Moves the shade to 50% closed.
-`GET /shadeCommand?shadeId=1&command=prog&repeat=40` - Opens the shade's memory so that it can learn a remote.
+`GET /shadeCommand?shadeId=1&command=up` - Moves the device to the fully open position.
+`GET /shadeCommand?shadeId=1&target=50` - Moves the device to 50% closed.
+`GET /shadeCommand?shadeId=1&command=prog&repeat=40` - Opens the motor's memory so that it can learn a remote.
 
 If you include the command structure in the request body:
 
@@ -435,11 +459,11 @@ or...
 ### Return { #shade-command-return }
 JSON
 
-Object of the target shade
+Object of the target device
 
 
 ## GET /shades { #shades }
-Returns a reference of all the shades set up.
+Returns a reference of all the devices set up.
 
 | Parameter | Return | Method | Port | Example URL |
 | :--- | :--- | :--- | :--- | :--- |
@@ -452,9 +476,9 @@ None
 ### Return { #shades-return }
 JSON
 
-An array of shade reference objects:
+An array of device reference objects:
 
-* `shadeType` - The type of shade referenced
+* `shadeType` - The type of device referenced
 
     * `0` - Roller shade
     * `1` - Blind
@@ -478,14 +502,15 @@ An array of shade reference objects:
     * `1` - Separate tilt motor
     * `2` - Integrated tilt mechanism
     * `3` - Tilt only
+    * `4` - Euro Tilt
 * `myPos` - The percentage position of the favorite (-1 if not set)
 * `myTiltPos` - The percentage tilt position of the favorite (-1 if not set)
-* `position` - The shade's current lift position
+* `position` - The device's current lift position
 * `tiltPosition` - The slats' current tilt position
-* `direction` - The direction the shade is moving in
-    * `-1` - The shade is going up
-    * `0` - The shade is stopped
-    * `1` - The shade is going down
+* `direction` - The direction the device is moving in
+    * `-1` - The device is going up
+    * `0` - The device is stopped
+    * `1` - The device is going down
 * `tiltDirection` - The direction the slats are moving in
     * `-1` - The slats are opening
     * `0` - The slats are stopped
@@ -495,14 +520,14 @@ An array of shade reference objects:
     * `0x04` - The sensor is in demo mode
     * `0x10` - It is windy
     * `0x20` - It is sunny
-* `inGroup` - Whether the shade is a member of a group (true if it is)
+* `inGroup` - Whether the device is a member of a group (true if it is)
 * `proto` - The protocol assigned to the motor
     * `0` - RTS
     * `1` - RTW
     * `2` - RTV
-* `target` - The target lift position for the shade [0-100]. If the shade is moving, this shows where it should stop. If it is stopped, this value equals `position`.
+* `target` - The target lift position for the device [0-100]. If it is moving, this shows where it should stop. If it is stopped, this value equals `position`.
 * `tiltTarget` - The target tilt position for the slats [0-100]. This is the final position of the slats once the movement is over.
-* `linkedRemotes` - An array of the linked remotes associated with the shade.
+* `linkedRemotes` - An array of the remotes linked to the device. It is empty when security is set and the request has no valid key (see [Security and API key](#security)).
 
 <details markdown="1">
 <summary>Return example</summary>
@@ -657,7 +682,7 @@ Tilts the slats of a blind.
 
 ### Parameters { #tilt-command-params }
 
-* `shadeId` - The identifier of the shade to send the command to [1-30].
+* `shadeId` - The identifier of the device to send the command to [1-30].
 * `command` - Optional tilt command. You must provide either the target (`target`) or the command.
     * `m | My | my` - My (favorite position)
     * `u | Up | up` - Up (open the tilt)
@@ -672,14 +697,14 @@ Tilts the slats of a blind.
 `GET /tiltCommand?shadeId=1&target=35` - Moves the slats' tilt to 35%.
 
 ### Return { #tilt-command-return }
-JSON reference of the group
+JSON reference of the device.
 
-## GET|PUT|POST /setPostions { #set-positions }
+## GET|PUT|POST /setPositions { #set-positions }
 Sets the motor's recorded position without moving it. This is handy in situations where other sensors are used to identify the motor's final position. For example, if you have a tilt sensor on a garage door or a magnetic sensor on a gate, you can use this command to tell ESPSomfy RTS that the position is closed or open depending on the sensor's state.
 
 ### Parameters { #set-positions-params }
 
-* `shadeId` - The identifier of the shade to set the position for [1-30].
+* `shadeId` - The identifier of the device to set the position for [1-30].
 * `position` - Optional lift position from 0 to 100%.
 * `tiltPosition` - Optional tilt position from 0 to 100%.
 
@@ -689,7 +714,10 @@ Sets the motor's recorded position without moving it. This is handy in situation
 You can also send this information as a JSON payload.
 
 <details markdown="1">
-Example of a JSON payload (you can leave out either the position value or tiltPosition)
+<summary>JSON payload example</summary>
+
+You can leave out `position` or `tiltPosition`.
+
 ```json
 {
    "shadeId": 1,
@@ -700,14 +728,14 @@ Example of a JSON payload (you can leave out either the position value or tiltPo
 </details>
 
 ### Return { #set-positions-return }
-JSON reference of the shade.
+JSON reference of the device.
 
 ## GET|PUT|POST /setSensor { #set-sensor }
-Sends a sensor frame to the motor. These can be sent for a shade or a group to simulate an Eolis (wind) or Sunis (sun) sensor. You can build your own wind or sun sensors and have the motor react to them. See the documentation of the Sunis Sun/Wind sensor.
+Sends a sensor frame to the motor. These can be sent for a device or a group to simulate an Eolis (wind) or Sunis (sun) sensor. You can build your own wind or sun sensors and have the motor react to them. See the documentation of the Sunis Sun/Wind sensor.
 
-For most motors, if you report wind, the shade will retract for at least 2 minutes after the first calm signal is sent. If you tell the motor it is sunny, it will extend the shade 2 minutes after receiving this signal and retract it 20 minutes after the sunny condition ends. This works together with the "Sun Flag" setting on the motor; it only extends or retracts if this mode is on.
+For most motors, if you report wind, the device will retract for at least 2 minutes after the first calm signal is sent. If you tell the motor it is sunny, it will extend it 2 minutes after receiving this signal and retract it 20 minutes after the sunny condition ends. This works together with the "Sun Flag" setting on the motor; it only extends or retracts if this mode is on.
 
-This works for groups as well as for shades, depending on whether you send the group's identifier or the shade's.
+This works for groups as well as for devices, depending on whether you send the group's identifier or the device's.
 
 | Available parameters | Return | Method | Port | Example URL |
 | :--- | :--- | :--- | :--- | :--- |
@@ -715,23 +743,26 @@ This works for groups as well as for shades, depending on whether you send the g
 
 ### Parameters { #set-sensor-params }
 
-* `shadeId` - The identifier of the shade to apply the sun or wind attributes to [1-30].
+* `shadeId` - The identifier of the device to apply the sun or wind attributes to [1-30].
 * `groupId` - The identifier of the group to apply the sun or wind attributes to [1-14].
 * `sunny` - 1 for sunny, 0 for not sunny.
 * `windy` - 1 for windy, 0 for calm.
 
-`GET /setSensor?shadeId=1&windy=1` - Tells the shade it is windy.
+`GET /setSensor?shadeId=1&windy=1` - Tells the device it is windy.
 `GET /setSensor?groupId=1&windy=1` - Tells a group it is windy.
-`GET /setSensor?shadeId=1&windy=0&sunny=1` - Tells the shade it is sunny and the weather is calm.
+`GET /setSensor?shadeId=1&windy=0&sunny=1` - Tells the device it is sunny and the weather is calm.
 `GET /setSensor?groupId=1&windy=0&sunny=1` - Tells a group it is sunny and the weather is calm.
 
 
 You can also send this information through a JSON payload.
 
 <details markdown="1">
-Example of a json payload send either a groupId or a shadeId.  Either or both sunny and windy values can be sent.
+<summary>JSON payload examples</summary>
 
-The example below tells the motor that it is sunny and calm so act accordingly.
+Send either `groupId` or `shadeId`, with `sunny`, `windy` or both.
+
+This example tells the motor that it is sunny and calm:
+
 ```json
 {
    "shadeId": 1,
@@ -739,7 +770,8 @@ The example below tells the motor that it is sunny and calm so act accordingly.
    "sunny": 1
 }
 ```
-The example below tells the group members that it is sunny and calm so act accordingly.
+This one gives the same information to the group members:
+
 ```json
 {
    "groupId": 1,
@@ -751,7 +783,7 @@ The example below tells the group members that it is sunny and calm so act accor
 
 
 ### Return { #set-sensor-return }
-JSON reference of the shade or group
+JSON reference of the device or group
 
 ---
 

@@ -2,7 +2,7 @@
 
 # Options de connectivité disponibles { #connectivity }
 
-Le but premier d'ESPSomfy-RTS n'est pas seulement de proposer une interface utilisateur, mais de servir de plateforme d'intégration pour vos volets vers d'autres systèmes.
+Le but premier d'ESPSomfy-RTS n'est pas seulement de proposer une interface utilisateur, mais de servir de plateforme d'intégration pour vos équipements vers d'autres systèmes.
 
 * **Commandes REST** : utilisation des commandes HTTP (GET, POST, PUT) — **décrit sur cette page**.
 * **Websockets** : notifications en temps réel lors des mouvements.
@@ -15,22 +15,46 @@ Les deux derniers ont leur propre page. Le reste de celle-ci documente l'**inter
 
 ## Interface REST (API) { #rest-api }
 
-L'interface REST permet le contrôle à distance via votre réseau Wi-Fi. Elle utilise deux ports distincts selon vos besoins :
+L'interface REST permet le contrôle à distance depuis votre réseau local. Elle répond sur deux
+ports :
 
-* **Port 80** : Utilisé pour la configuration et l'état du système (peut être sécurisé par `apikey`).
-* **Port 8081** : Dédié exclusivement aux commandes de mouvement (ex: `shadeCommand`).
+* **Port 80** : toutes les routes, configuration comprise.
+* **Port 8081** : une partie seulement. Les commandes et l'état des équipements, des groupes et des
+    pièces, `/login` et `/discovery`, ainsi que la sauvegarde, le téléchargement du firmware et le
+    redémarrage.
+
+Les commandes et l'état répondent donc sur les deux ports.
+
+## Sécurité et clé API { #security }
+
+Sans sécurité, toutes les routes répondent sans clé. Depuis la v2.6.0, dès qu'un code PIN ou un
+mot de passe est défini dans [Sécurité](../configuration/security.md), chaque requête doit porter
+l'en-tête HTTP `apikey`, obtenu par [`/login`](#login). Seules l'interface elle-même, `/login` et
+la langue restent libres. Sans clé valide, l'appareil répond `401 Unauthorized API Key`.
+
+Avec l'option **Configuration sécurisée uniquement**, la lecture de l'état et les commandes restent
+libres (`/controller`, `/discovery`, `/shades`, `/groups`, `/rooms`, `/shadeCommand`,
+`/groupCommand`, `/tiltCommand`, `/setPositions`, `/setSensor`, notamment). Tout le reste demande
+la clé.
+
+!!! note "Note"
+
+    Quand une sécurité est définie, une requête sans clé valide reçoit les équipements sans leurs
+    secrets radio :
+    `remoteAddress` et `lastRollingCode` valent `0`, et `linkedRemotes` est vide. Ces deux valeurs
+    suffiraient à fabriquer une trame valide et à piloter les moteurs sans passer par l'appareil.
 
 
 
-## Tester vos volets immédiatement (Méthode GET) { #test-get }
+## Tester vos équipements immédiatement (Méthode GET) { #test-get }
 
-Vous pouvez tester vos volets en tapant simplement une adresse dans votre navigateur web (Chrome, Firefox, Safari).
+Vous pouvez tester vos équipements en tapant simplement une adresse dans votre navigateur web (Chrome, Firefox, Safari).
 
 ### Exemple avec votre configuration actuelle : { #test-example }
 
 * **Exemple Adresse IP** : `192.168.1.13`
 * **Port** : `8081`
-* **ID du volet** : `1`
+* **ID de l'équipement** : `1`
 
 | Action souhaitée | URL à copier dans votre navigateur |
 | :--- | :--- |
@@ -40,7 +64,10 @@ Vous pouvez tester vos volets en tapant simplement une adresse dans votre naviga
 
 !!! important "Important"
 
-    **Sécurité** : Si vous activez la sécurité dans les réglages, vous devrez fournir un `apikey` dans l'en-tête (header) HTTP. Dans ce cas, l'utilisation d'un outil comme **Postman** est indispensable pour tester vos requêtes.
+    **Sécurité** : si une sécurité est définie sans l'option **Configuration sécurisée
+    uniquement**, ces adresses répondent `401`. La clé se passe dans l'en-tête HTTP `apikey`, ce
+    qu'un navigateur ne fait pas depuis la barre d'adresse : utilisez alors `curl` ou un outil comme
+    **Postman**. Voir [Sécurité et clé API](#security).
 
 ---
 
@@ -59,7 +86,7 @@ Aucun
 ### Retour : { #controller-return }
 JSON
 
-Voir le point de terminaison `GET /shades` pour la description des objets de référence des volets.
+Voir le point de terminaison `GET /shades` pour la description des objets de référence des équipements.
 
 Voir le point de terminaison `GET /groups` pour la description des objets de référence des groupes.
 
@@ -133,7 +160,7 @@ Voir le point de terminaison `GET /groups` pour la description des objets de ré
 
 ## GET /discovery { #discovery }
 
-Retourne un objet de découverte contenant l'identifiant unique et la version du firmware de l'appareil ESPSomfy-RTS. Ce point de terminaison est similaire à `/controller` mais ne contient pas les informations de configuration. Utilisez-le pour obtenir une sortie plus légère. Les références aux volets et aux groupes omettent les données de configuration et la configuration du transceiver n'est pas incluse.
+Retourne un objet de découverte contenant l'identifiant unique et la version du firmware de l'appareil ESPSomfy-RTS. Ce point de terminaison est similaire à `/controller` mais ne contient pas les informations de configuration. Utilisez-le pour obtenir une sortie plus légère. Les références aux équipements et aux groupes omettent les données de configuration et la configuration du transceiver n'est pas incluse.
 
 
 | Paramètre | Retour | Méthode | Port | URL d'exemple |
@@ -151,7 +178,7 @@ Retourne un objet de découverte contenant l'identifiant unique et la version du
 
    
 
-### Parameters { #discovery-params }
+### Paramètres { #discovery-params }
 Aucun
 
 ### Retour  { #discovery-return }
@@ -165,12 +192,12 @@ JSON
     * `0x00` - Toutes les permissions, y compris la configuration
     * `0x01` - Seules les fonctions de configuration nécessitent une authentification
 
-Voir le point de terminaison `GET /shades` pour la description des objets de référence des volets.
+Voir le point de terminaison `GET /shades` pour la description des objets de référence des équipements.
 
 Voir le point de terminaison `GET /groups` pour la description des objets de référence des groupes.
 
 <details markdown="1">
-<summary>Return Example</summary>
+<summary>Exemple de retour</summary>
 
 ```json
 {
@@ -198,7 +225,7 @@ Voir le point de terminaison `GET /groups` pour la description des objets de ré
 
 ## GET|PUT|POST /groupCommand { #group-command }
 Envoie une commande pour un groupe.
-Cette commande permet de piloter simultanément tous les volets enregistrés dans un groupe spécifique. C'est l'outil idéal pour des actions globales comme "Fermer tout les volets".
+Cette commande permet de piloter simultanément tous les équipements enregistrés dans un groupe spécifique. C'est l'outil idéal pour des actions globales comme « Tout fermer ».
 
 
 | Paramètre | Retour | Méthode | Port | URL d'exemple (Groupe 1) |
@@ -214,8 +241,8 @@ Cette commande permet de piloter simultanément tous les volets enregistrés dan
     * `d | Down | down` - Descendre (Down)
 * `repeat` - Le nombre de répétitions à envoyer pour le groupe. ESPSomfy RTS envoie 1 trame plus 1 répétition pour un total de 2 trames.
 
-`GET /groupCommand?groupId=1&command=up` - Déplace tous les volets du groupe vers la position d'ouverture complète.
-`GET /groupCommand?groupId=1&command=my` - Déplace tous les volets du groupe actuellement immobiles vers leur position favorite.
+`GET /groupCommand?groupId=1&command=up` - Déplace tous les équipements du groupe vers la position d'ouverture complète.
+`GET /groupCommand?groupId=1&command=my` - Déplace tous les équipements du groupe actuellement immobiles vers leur position favorite.
 
 ### Retour { #group-command-return }
 Référence JSON du groupe.
@@ -226,7 +253,7 @@ Récupère un tableau des groupes configurés sur l'appareil.
 
 | Paramètre | Retour | Méthode | Port | URL d'exemple (Groupe 1) |
 | :--- | :--- | :--- | :--- | :--- |
-| Aucun | JSON | **GET** | `8081` | `http://192.168.1.13:8081/groupCommand?groupId=1&command=down` |
+| Aucun | JSON | **GET** | `8081` | `http://192.168.1.13:8081/groups` |
 
 ### Paramètres { #groups-params }
 Aucun
@@ -238,7 +265,7 @@ JSON
     * `0` = RTS
     * `1` = RTW
     * `2` = RTV
-* `linkedShades` - Un tableau de références de volets/moteurs qui sont membres du groupe.
+* `linkedShades` - Un tableau de références des équipements membres du groupe.
 
 Voir le point de terminaison `GET /shades` pour la description des objets `linkedShade`.
 
@@ -316,7 +343,7 @@ Voir le point de terminaison `GET /shades` pour la description des objets `linke
 </details>
 
 ## GET|PUT|POST /login { #login }
-Récupère une clé API pour les futurs appels sécurisés. Depuis la version 2.0.0, seuls les paramètres de configuration vérifient la clé API.
+Récupère une clé API pour les appels suivants : elle se passe dans l'en-tête `apikey` de chaque requête (voir [Sécurité et clé API](#security)).
 
 | Paramètre | Retour | Méthode | Port | URL d'exemple |
 | :--- | :--- | :--- | :--- | :--- |
@@ -339,8 +366,8 @@ Vous pouvez transmettre les trois, mais ESPSomfy-RTS ne s'authentifiera qu'en ut
 
 ```json
 {
-   "pin": 1234
-   "username": "myUser"
+   "pin": "1234",
+   "username": "myUser",
    "password": "myPassword"
 }
 
@@ -353,7 +380,7 @@ JSON
 * `type` - Le type d'authentification utilisé pour authentifier l'utilisateur
 * `success` - true si la connexion a réussi
 * `msg` - Un message affiché pour la connexion
-* `apiKey` - Le hachage SHA-256 de la clé API générée pour la connexion
+* `apiKey` - Le jeton à passer dans l'en-tête `apikey` : une signature HMAC-SHA256 du code PIN (ou de l'identifiant et du mot de passe) et de l'adresse IP du client. Il ne vaut que depuis cette adresse, et tant que le code ou le mot de passe ne change pas.
 
 <details markdown="1">
 <summary>Exemple de retour</summary>
@@ -371,7 +398,7 @@ JSON
 
 
 ## GET|PUT|POST /shadeCommand { #shade-command }
-Envoie une commande au volet identifié.
+Envoie une commande à l'équipement identifié.
 
 | Paramètre | Retour | Méthode | Port | URL d'exemple |
 | :--- | :--- | :--- | :--- | :--- |
@@ -382,8 +409,8 @@ Envoie une commande au volet identifié.
 ### Paramètres { #shade-command-params }
 Les paramètres peuvent être fournis dans l'URL ou sous forme d'objet JSON dans le corps de la requête (body).
 
-* `shadeId` - Identifiant numérique obligatoire du volet [1-32].
-* `target` - Pourcentage cible optionnel [0-100] vers lequel le volet doit se déplacer si la commande n'est pas fournie.
+* `shadeId` - Identifiant numérique obligatoire de l'équipement [1-32].
+* `target` - Pourcentage cible optionnel [0-100] vers lequel l'équipement doit se déplacer si la commande n'est pas fournie.
 * `command` - Valeur de commande optionnelle requise si `target` n'est pas envoyé. Vous pouvez utiliser l'une des formes séparées par '|' ci-dessous :
     * `m | My | my` - My (Position favorite)
     * `u | Up | up` - Monter (Up)
@@ -402,9 +429,9 @@ Les paramètres peuvent être fournis dans l'URL ou sous forme d'objet JSON dans
 * `repeat` - Nombre optionnel de répétitions à envoyer. Par défaut, ESPSomfy RTS envoie 1 répétition (soit 2 commandes au total).
 * `stepSize` - Nombre optionnel entre 1 et 127 pour indiquer la taille de la commande d'étape (80-bit uniquement, sur les moteurs compatibles).
 
-`GET /shadeCommand?shadeId=1&command=up` - Déplace le volet vers la position d'ouverture complète.
-`GET /shadeCommand?shadeId=1&target=50` - Déplace le volet à 50% de fermeture.
-`GET /shadeCommand?shadeId=1&command=prog&repeat=40` - Ouvre la mémoire du volet pour qu'il puisse mémoriser une télécommande.
+`GET /shadeCommand?shadeId=1&command=up` - Déplace l'équipement vers la position d'ouverture complète.
+`GET /shadeCommand?shadeId=1&target=50` - Déplace l'équipement à 50% de fermeture.
+`GET /shadeCommand?shadeId=1&command=prog&repeat=40` - Ouvre la mémoire du moteur pour qu'il puisse mémoriser une télécommande.
 
 Si vous incluez la structure de commande dans le corps de la requête :
 
@@ -418,7 +445,7 @@ Si vous incluez la structure de commande dans le corps de la requête :
   "repeat": 2
 }
 ```
-or...
+ou…
 ```json
 {
   "shadeId":1,
@@ -431,26 +458,26 @@ or...
 ### Retour { #shade-command-return }
 JSON
 
-Objet du volet cible
+Objet de l'équipement cible
 
 
 ## GET /shades { #shades }
-Retourne une référence de tous les volets configurés.
+Retourne une référence de tous les équipements configurés.
 
 | Paramètre | Retour | Méthode | Port | URL d'exemple |
 | :--- | :--- | :--- | :--- | :--- |
 | Aucun | JSON (Array) | **GET** | `8081` | `http://192.168.1.13:8081/shades` |
 
 
-### Parameters { #shades-params }
+### Paramètres { #shades-params }
 Aucun
 
 ### Retour { #shades-return }
 JSON
 
-Un tableau d'objets de référence des volets :
+Un tableau d'objets de référence des équipements :
 
-* `shadeType` - Le type de volet référencé
+* `shadeType` - Le type d'équipement référencé
 
     * `0` - Store enrouleur
     * `1` - Store vénitien
@@ -474,14 +501,15 @@ Un tableau d'objets de référence des volets :
     * `1` - Moteur d'inclinaison séparé
     * `2` - Mécanisme d'inclinaison intégré
     * `3` - Inclinaison uniquement
+    * `4` - Inclinaison Euro
 * `myPos` - La position en pourcentage pour le favori (-1 si non défini)
 * `myTiltPos` - La position d'inclinaison en pourcentage pour le favori (-1 si non défini)
-* `position` - La position de levage actuelle du volet
+* `position` - La position de levage actuelle de l'équipement
 * `tiltPosition` - La position d'inclinaison actuelle des lames
-* `direction` - La direction dans laquelle le volet se déplace
-    * `-1` - Le volet monte
-    * `0` - Le volet est à l'arrêt
-    * `1` - Le volet descend
+* `direction` - La direction dans laquelle l'équipement se déplace
+    * `-1` - L'équipement monte
+    * `0` - L'équipement est à l'arrêt
+    * `1` - L'équipement descend
 * `tiltDirection` - La direction dans laquelle les lames se déplacent
     * `-1` - Les lames s'ouvrent
     * `0` - Les lames sont à l'arrêt
@@ -491,14 +519,14 @@ Un tableau d'objets de référence des volets :
     * `0x04` - Le capteur est en mode démo
     * `0x10` - Il y a du vent
     * `0x20` - Il y a du soleil
-* `inGroup` - Indique si le volet est membre d'un groupe (true si c'est le cas)
+* `inGroup` - Indique si l'équipement est membre d'un groupe (true si c'est le cas)
 * `proto` - Le protocole assigné au moteur
     * `0` - RTS
     * `1` - RTW
     * `2` - RTV
-* `target` - La position de levage cible pour le volet [0-100]. Si le volet est en mouvement, cela indique l'endroit où il doit s'arrêter. S'il est arrêté, cette valeur est égale à `position`.
+* `target` - La position de levage cible pour l'équipement [0-100]. S'il est en mouvement, cela indique l'endroit où il doit s'arrêter. S'il est arrêté, cette valeur est égale à `position`.
 * `tiltTarget` - La position d'inclinaison cible pour les lames [0-100]. C'est la position finale des lames une fois le mouvement terminé.
-* `linkedRemotes` - Un tableau des télécommandes liées associées au volet.
+* `linkedRemotes` - Un tableau des télécommandes liées à l'équipement. Il est vide quand une sécurité est définie et que la requête n'a pas de clé valide (voir [Sécurité et clé API](#security)).
 
 <details markdown="1">
 <summary>Exemple de retour</summary>
@@ -653,7 +681,7 @@ Incline les lames pour un store vénitien.
 
 ### Paramètres { #tilt-command-params }
 
-* `shadeId` - L'identifiant du volet auquel envoyer la commande [1-30].
+* `shadeId` - L'identifiant de l'équipement auquel envoyer la commande [1-30].
 * `command` - Commande d'inclinaison optionnelle. Vous devez fournir soit la cible (`target`), soit la commande.
     * `m | My | my` - My (Position favorite)
     * `u | Up | up` - Monter (Ouvrir l'inclinaison)
@@ -668,14 +696,14 @@ Incline les lames pour un store vénitien.
 `GET /tiltCommand?shadeId=1&target=35` - Déplace l'inclinaison des lames à 35%.
 
 ### Retour { #tilt-command-return }
-Référence JSON du groupe
+Référence JSON de l'équipement.
 
-## GET|PUT|POST /setPostions { #set-positions }
+## GET|PUT|POST /setPositions { #set-positions }
 Définit la position enregistrée du moteur sans déplacer celui-ci. Ceci est pratique dans les situations où d'autres capteurs sont utilisés pour identifier la position finale du moteur. Par exemple, si vous avez un capteur d'inclinaison sur une porte de garage ou un capteur magnétique sur un portail, vous pouvez utiliser cette commande pour indiquer à ESPSomfy RTS que la position est fermée ou ouverte en fonction de l'état du capteur.
 
-### Parameters { #set-positions-params }
+### Paramètres { #set-positions-params }
 
-* `shadeId` - L'identifiant du volet pour lequel définir la position [1-30].
+* `shadeId` - L'identifiant de l'équipement pour lequel définir la position [1-30].
 * `position` - Position de levage optionnelle de 0 à 100%.
 * `tiltPosition` - Position d'inclinaison optionnelle de 0 à 100%.
 
@@ -685,7 +713,10 @@ Définit la position enregistrée du moteur sans déplacer celui-ci. Ceci est pr
 Vous pouvez également envoyer ces informations sous forme de payload JSON.
 
 <details markdown="1">
-Exemple de payload JSON (vous pouvez omettre soit la valeur position, soit tiltPosition)
+<summary>Exemple de payload JSON</summary>
+
+Vous pouvez omettre `position` ou `tiltPosition`.
+
 ```json
 {
    "shadeId": 1,
@@ -696,14 +727,14 @@ Exemple de payload JSON (vous pouvez omettre soit la valeur position, soit tiltP
 </details>
 
 ### Retour { #set-positions-return }
-Référence JSON du volet.
+Référence JSON de l'équipement.
 
 ## GET|PUT|POST /setSensor { #set-sensor }
-Envoie une trame de capteur au moteur. Celles-ci peuvent être envoyées pour un volet ou un groupe afin de simuler un capteur Eolis (vent) ou Sunis (soleil). Vous pouvez créer vos propres capteurs de vent ou de soleil et faire en sorte que le moteur réagisse à ceux-ci. Voir la documentation du capteur Sun/Wind Sunis.
+Envoie une trame de capteur au moteur. Celles-ci peuvent être envoyées pour un équipement ou un groupe afin de simuler un capteur Eolis (vent) ou Sunis (soleil). Vous pouvez créer vos propres capteurs de vent ou de soleil et faire en sorte que le moteur réagisse à ceux-ci. Voir la documentation du capteur Sun/Wind Sunis.
 
-Pour la plupart des moteurs, si vous indiquez qu'il y a du vent, le volet se rétractera pendant au moins 2 minutes après l'envoi du premier signal de calme. Si vous indiquez au moteur qu'il fait soleil, il déploiera le volet 2 minutes après avoir reçu ce signal et le rétractera 20 minutes après la fin de la condition d'ensoleillement. Cela fonctionne en conjonction avec le réglage "Sun Flag" (drapeau soleil) sur le moteur ; il ne se déploiera ou se rétractera que si ce mode est activé.
+Pour la plupart des moteurs, si vous indiquez qu'il y a du vent, l'équipement se rétractera pendant au moins 2 minutes après l'envoi du premier signal de calme. Si vous indiquez au moteur qu'il fait soleil, il le déploiera 2 minutes après avoir reçu ce signal et le rétractera 20 minutes après la fin de la condition d'ensoleillement. Cela fonctionne en conjonction avec le réglage "Sun Flag" (drapeau soleil) sur le moteur ; il ne se déploiera ou se rétractera que si ce mode est activé.
 
-Cela fonctionne aussi bien pour les groupes que pour les volets, selon que vous envoyez l'identifiant du groupe ou celui du volet.
+Cela fonctionne aussi bien pour les groupes que pour les équipements, selon que vous envoyez l'identifiant du groupe ou celui de l'équipement.
 
 | Paramètres disponibles | Retour | Méthode | Port | URL d'exemple |
 | :--- | :--- | :--- | :--- | :--- |
@@ -711,23 +742,26 @@ Cela fonctionne aussi bien pour les groupes que pour les volets, selon que vous 
 
 ### Paramètres { #set-sensor-params }
 
-* `shadeId` - L'identifiant du volet auquel appliquer les attributs soleil ou vent [1-30].
+* `shadeId` - L'identifiant de l'équipement auquel appliquer les attributs soleil ou vent [1-30].
 * `groupId` - L'identifiant du groupe auquel appliquer les attributs soleil ou vent [1-14].
 * `sunny` - 1 pour ensoleillé, 0 pour non ensoleillé.
 * `windy` - 1 pour venteux, 0 pour calme.
 
-`GET /setSensor?shadeId=1&windy=1` - Indique au volet qu'il y a du vent.
+`GET /setSensor?shadeId=1&windy=1` - Indique à l'équipement qu'il y a du vent.
 `GET /setSensor?groupId=1&windy=1` - Indique à un groupe qu'il y a du vent.
-`GET /setSensor?shadeId=1&windy=0&sunny=1` - Indique au volet qu'il fait soleil et que le temps est calme.
+`GET /setSensor?shadeId=1&windy=0&sunny=1` - Indique à l'équipement qu'il fait soleil et que le temps est calme.
 `GET /setSensor?groupId=1&windy=0&sunny=1` - Indique à un groupe qu'il fait soleil et que le temps est calme.
 
 
 Vous pouvez également envoyer ces informations via un payload JSON.
 
 <details markdown="1">
-Example of a json payload send either a groupId or a shadeId.  Either or both sunny and windy values can be sent.
+<summary>Exemples de payload JSON</summary>
 
-The example below tells the motor that it is sunny and calm so act accordingly.
+Envoyez soit `groupId`, soit `shadeId`, avec `sunny`, `windy` ou les deux.
+
+Cet exemple indique au moteur qu'il fait soleil et que le temps est calme :
+
 ```json
 {
    "shadeId": 1,
@@ -735,7 +769,8 @@ The example below tells the motor that it is sunny and calm so act accordingly.
    "sunny": 1
 }
 ```
-The example below tells the group members that it is sunny and calm so act accordingly.
+Celui-ci donne la même information aux membres du groupe :
+
 ```json
 {
    "groupId": 1,
@@ -747,7 +782,7 @@ The example below tells the group members that it is sunny and calm so act accor
 
 
 ### Retour { #set-sensor-return }
-Référence JSON du volet ou du groupe
+Référence JSON de l'équipement ou du groupe
 
 ---
 
