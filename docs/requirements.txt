@@ -1,10 +1,8 @@
-# Zensical embarque son thème : ni mkdocs ni mkdocs-material ne sont requis.
-# Material for MkDocs est en fin de maintenance le 5 mai 2027.
-# Version figée : overrides/partials/ copie des partials du thème, qu'une montée de version peut
-# changer sans casser le build. Monter à la main, puis ./verifier.sh (overrides/upstream.sha256).
+# Zensical ships its own theme: neither mkdocs nor mkdocs-material is needed.
+# Pinned: overrides/partials/ copies theme partials that an upgrade can change without breaking
+# the build. Upgrade by hand, then run ./verifier.sh (overrides/upstream.sha256).
 zensical==0.0.70
 
-# L'extension locale des images (tools/rts_images) s'installe à part, depuis la
-# racine du dépôt comme depuis docs/ :
-#   pip install ./tools/rts_images        (depuis docs/)
-#   pip install docs/tools/rts_images     (depuis la racine, comme pages.yml)
+# The local image extension is installed separately:
+#   pip install ./tools/rts_images        (from docs/)
+#   pip install docs/tools/rts_images     (from the repository root, as pages.yml does)

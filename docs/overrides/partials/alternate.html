@@ -1,6 +1,5 @@
-{#- Copie du partial d'origine (zensical/templates/partials), à un lien près. -#}
-{#- Lien vers la même page dans l'autre langue : le thème ne la retrouve qu'en lisant le sitemap,
-    et tant qu'il ne l'a pas lu, son lien menait à l'accueil. -#}
+{#- Copy of the theme partial (zensical/templates/partials), but for one link: the same page in
+    the other language. The theme finds it from the sitemap only, and until then linked home. -#}
 <div class="md-header__option">
   <div class="md-select">
     {% set icon = config.theme.icon.alternate or "material/translate" %}

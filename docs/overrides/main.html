@@ -1,8 +1,6 @@
 {% extends "base.html" %}
 
-<!-- Bandeau tout en haut, au-dessus de l'en-tête, sur toutes les pages.
-     Material le rend repliable : le visiteur peut le fermer, et le thème
-     retient son choix tant que le texte ne change pas. -->
+<!-- Announcement bar on every page. The theme remembers a dismissal until the text changes. -->
 {% block announce %}
   <div class="mdx-announce">
   {% if config.theme.language == "en" %}

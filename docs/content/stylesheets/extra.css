@@ -3,18 +3,8 @@
  * Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
  */
 /* --- Palette ---------------------------------------------------------------
-   Couleurs reprises de docs/css/style.css (flasher web ESPSomfy-RTS) pour une
-   identité visuelle cohérente entre le flasher et cette documentation :
-   --accent-blue (#1a5fb4) et --accent-green (#16a34a). Material n'offrant pas
-   cette teinte exacte dans ses palettes nommées, on surcharge directement ses
-   variables CSS plutôt que d'approcher avec "indigo".
-   Ciblage : Material pose data-md-color-primary/-accent sur <body>, pas <html>
-   — un ":root" (qui vise <html>) est donc plus ÉLOIGNÉ de .md-header que la
-   règle [data-md-color-primary="indigo"] du thème, et perd malgré un ordre de
-   chargement plus tardif (l'héritage des custom properties suit l'ancêtre le
-   plus proche, pas l'ordre des feuilles). On reprend donc le même sélecteur
-   qu'utilise le thème, pour gagner à spécificité égale par ordre de
-   chargement. */
+   Brand blue #1a5fb4, as in online/css/style.css. The theme sets the palette on <body>, so a
+   :root rule loses to it: the same selector as the theme's wins by loading later. */
 
 [data-md-color-primary="indigo"] {
   --md-primary-fg-color: #1a5fb4;
@@ -27,8 +17,7 @@
   --md-accent-fg-color--transparent: rgba(26, 95, 180, 0.1);
 }
 
-/* Le bleu de marque est trop sombre sur fond sombre : le mode sombre en prend
-   une teinte plus claire. */
+/* The brand blue is too dark on the dark scheme. */
 [data-md-color-scheme="slate"] {
   --md-accent-fg-color: #62a0ea;
   --md-accent-fg-color--transparent: rgba(98, 160, 234, 0.1);
@@ -38,8 +27,7 @@
   --md-default-fg-color--lightest: #d1d2d4;
 }
 
-/* Bas du dégradé du hero : le bleu de marque glisse vers le vert d'accent en
-   passant par le turquoise, plutôt que de juxtaposer les deux teintes. */
+/* End of the hero gradient: teal, between the brand blue and the accent green. */
 :root {
   --rts-hero-gradient-end: #0d9488;
 }
@@ -48,7 +36,7 @@
   --rts-hero-gradient-end: #0f766e;
 }
 
-/* --- Bandeau d'annonce (overrides/main.html) ------------------------------ */
+/* --- Announcement bar (overrides/main.html) ------------------------------- */
 
 .mdx-announce {
   padding: 0.6rem 0.8rem;
@@ -63,25 +51,23 @@
   text-underline-offset: 0.2em;
 }
 
-/* --- Page d'accueil : hero (overrides/home.html) ---------------------------
-   Material ne pose pas de classe par page sur <body> : le ciblage de l'accueil
-   passe par le hero lui-même, qui n'existe que là. */
+/* --- Home page hero (overrides/home.html) -----------------------------------
+   The theme sets no per-page class on <body>: the home page is targeted through the hero. */
 
 body:has(.mdx-container) .md-header {
-  position: initial;           /* l'en-tête ne flotte pas au-dessus du hero */
+  position: initial;           /* the header does not float over the hero */
 }
 
 body:has(.mdx-container) .md-main__inner {
   margin-top: 0;
 }
 
-/* Le titre est déjà celui du hero ; Material en réinsère un second, faute d'en
-   trouver un dans index.md. Lui seul n'a pas d'id de sommaire. */
+/* The theme adds a second title when index.md has none; it is the only one without a toc id. */
 body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   display: none;
 }
 
-/* Sur l'accueil, le contenu tient seul : ni sommaire ni arborescence. */
+/* No toc or nav sidebar on the home page. */
 @media screen and (min-width: 60em) {
   body:has(.mdx-container) .md-sidebar--secondary {
     display: none;
@@ -97,8 +83,7 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
 .mdx-container {
   position: relative;
   padding: 1.25rem 0 2.5rem;
-  /* Bannière en fond ; le voile sombre à gauche garde le texte lisible, et le
-     dégradé de marque reste dessous tant que l'image n'est pas chargée. */
+  /* The dark veil keeps the text readable; the gradient shows until the image loads. */
   background:
     linear-gradient(to right, rgba(2, 28, 72, 0.55), rgba(2, 28, 72, 0) 50%),
     url("../assets/banniere-accueil.webp") right 30% / cover no-repeat,
@@ -136,7 +121,7 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
 }
 
 .mdx-hero {
-  position: relative;          /* passe devant la vague */
+  position: relative;          /* above the wave */
   z-index: 1;
   margin: 0 1rem;
   color: var(--md-primary-bg-color);
@@ -186,8 +171,7 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   border-color: var(--md-primary-bg-color);
 }
 
-/* Sous 60em, la carte prenait toute la largeur et masquait la bannière : celle-ci passe en
-   bande au-dessus du texte, haute en proportion de l'écran pour rester presque entière. */
+/* Under 60em the card hid the banner: the banner becomes a strip above the text. */
 @media screen and (max-width: 59.9375em) {
   .mdx-container {
     --rts-band: clamp(8.25rem, 33vw, 13rem);
@@ -202,7 +186,7 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
     content: "";
   }
 
-  /* Le panneau passe à gauche, sur la partie vide de l'image : à droite il cachait le CC1101. */
+  /* Panel on the left, over the empty part of the image: on the right it hid the CC1101. */
   .mdx-panel {
     top: calc(var(--rts-band) * 0.1);
     right: auto;
@@ -356,8 +340,7 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   border-radius: 0.6rem;
 }
 
-/* Teinte posée sur l'icône (attr_list) et non sur la grille : deux grilles
-   séparées empileraient les cartes au lieu de les mettre côte à côte. */
+/* Tint set on the icon (attr_list), not the grid: two grids would stack the cards. */
 .md-typeset .rts-blue {
   color: var(--md-primary-fg-color);
 }
@@ -366,14 +349,13 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   color: var(--md-accent-fg-color);
 }
 
-/* En mode sombre, le bleu de marque manque de contraste sur le fond ardoise. */
+/* The brand blue lacks contrast on the dark scheme. */
 [data-md-color-scheme="slate"] .md-typeset .rts-blue {
   color: var(--md-primary-fg-color--light);
 }
 
 /* --- Admonitions -----------------------------------------------------------
-   Material traite "important" comme un alias de "tip" et le teinte en vert :
-   les > [!IMPORTANT] du wiki deviendraient indiscernables d'un conseil. */
+   The theme makes "important" a green alias of "tip": it would look like a plain tip. */
 
 :root {
   --md-admonition-icon--important: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2m1 15h-2v-2h2Zm0-4h-2V7h2Z'/></svg>");
@@ -396,18 +378,16 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   mask-image: var(--md-admonition-icon--important);
 }
 
-/* --- Contenu : tableaux, cartes, boutons --------------------------------------- */
-/* Le thème réserve 5rem par en-tête : à 7 colonnes (les brochages), le tableau dépassait
-   de 14 px sur PC et affichait une barre de défilement pour rien. */
+/* --- Content: tables, cards, buttons ------------------------------------------ */
+/* The theme gives each header 5rem: the 7-column pinout tables overflowed by 14 px. */
 .md-typeset table:not([class]):has(th:nth-child(7)) th { min-width: 4rem; }
-/* Lien dans le texte d'une carte, en sombre : 4,37:1 sur le fond de carte, sous le seuil de 4,5. */
+/* Link in a card, dark scheme: 4.37:1 on the card, under the 4.5 threshold. */
 [data-md-color-scheme="slate"] .md-typeset .grid.cards { --md-typeset-a-color: #6496ee; }
-/* Bouton secondaire : le thème le met en gris à 55 %, 4,28:1 sur son fond clair. */
+/* Secondary button: the theme's 55 % grey gives 4.28:1 on the light background. */
 .md-typeset .md-button:not(.md-button--primary, :hover, :focus) { color: var(--md-default-fg-color); }
 
-/* --- Contenu importé du wiki -----------------------------------------------
-   Ses captures portent un width="1600" hérité de GitHub, qui déborde de la
-   colonne de texte. */
+/* --- Images ----------------------------------------------------------------
+   Some captures from the old wiki still carry width="1600", wider than the text column. */
 
 .md-typeset img,
 .md-typeset svg {
@@ -419,10 +399,8 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   border-radius: 0.2rem;
 }
 
-/* --- Logo de l'en-tête ------------------------------------------------------
-   Le logo est une icône du thème (overrides/.icons/espsomfy/logo.svg), donc
-   inséré en ligne : il hérite de currentcolor et suit l'en-tête dans les deux
-   thèmes. Le favicon (assets/favicon.svg) est un fichier distinct. */
+/* --- Header logo -------------------------------------------------------------
+   A theme icon (overrides/.icons/espsomfy/logo.svg), inlined, so it follows currentcolor. */
 
 .md-header__button.md-logo {
   padding: 0;
@@ -438,21 +416,20 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   background: #0f0f0f;
 }
 
-/* --- Sélecteur de langue (overrides/partials/alternate.html) ------------------ */
-/* Le thème le met à .8rem, plus gros que le texte et que le menu des documentations. */
+/* --- Language selector (overrides/partials/alternate.html) -------------------- */
+/* The theme's .8rem is larger than the text and the documentation menu. */
 .md-header .md-select__list { font-size: .7rem; }
 
-/* --- Accueil (content/index.md) --------------------------------------------- */
+/* --- Home page (content/index.md) -------------------------------------------- */
 
-/* Mention discrète des boîtiers préassemblés, sous les étapes de démarrage. */
+/* Pre-assembled boxes note, under the getting-started steps. */
 .rts-aside {
   margin-top: 0.8rem;
   font-size: 0.7rem;
   color: var(--md-default-fg-color--light);
 }
 
-/* Choix de la lignée : tuiles au gabarit des cartes de la page, capture du tableau de bord en tête.
-   Le masquage clair/sombre est redit ici : la règle display:block des images l'écraserait. */
+/* Firmware line tiles. The light/dark hiding is repeated: display:block would override it. */
 .rts-lines {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
@@ -562,7 +539,7 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   transform: translateX(4px);
 }
 
-/* Les deux éditions côte à côte ; chaque bloc a l'allure d'une carte. */
+/* The two editions side by side, each as a card. */
 .rts-editions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
@@ -570,15 +547,13 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   margin: 1rem 0;
 }
 
-/* Variante qui reste sur deux colonnes même quand la page est étroite (pages à table
-   des matières) ; elle ne s'empile que sur téléphone. */
+/* Stays on two columns on pages with a toc; stacks on phones only. */
 @media (min-width: 30em) {
   .rts-editions.rts-editions--row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* Vignettes deux fois plus petites dans la variante étroite. */
 .rts-editions--row .rts-photo__thumbs > p {
   gap: 0.2rem;
 }
@@ -603,8 +578,7 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   margin-top: 0;
 }
 
-/* Photo d'une édition (boitiers/index.md) : la grande photo de l'intérieur, non
-   cliquable, avec les façades en petites vignettes cliquables posées dessus. */
+/* Edition photo (boitiers/index.md): the inside, not clickable, with clickable thumbnails on it. */
 .rts-photo {
   position: relative;
   margin: 0.6rem 0;
@@ -649,24 +623,22 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   box-shadow: 0 0.1rem 0.4rem rgba(0, 0, 0, 0.4);
 }
 
-/* Un liseré blanc franc jure sur le thème sombre : on l'adoucit. */
+/* A plain white border clashes with the dark scheme. */
 [data-md-color-scheme="slate"] .rts-photo__thumbs img {
   border-color: rgba(255, 255, 255, 0.3);
 }
 
-/* Images côte à côte (<div class="rts-row" markdown> autour d'images sur des lignes
-   consécutives : elles tombent dans un seul <p>, qui forme la grille). Les
-   images à variantes clair/sombre sont enveloppées chacune dans un lien : celui de
-   l'autre thème est masqué, sans quoi il garderait une cellule vide. */
+/* Images side by side: <div class="rts-row" markdown> around consecutive lines gives one <p>,
+   the grid. The other theme's link is hidden, or it would keep an empty cell. */
 .rts-row > p {
   display: grid;
-  grid-auto-flow: column;      /* une colonne par image, quel qu'en soit le nombre */
-  grid-auto-columns: 1fr;      /* de largeur égale : 4 images = un quart chacune */
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 0.6rem;
   margin: 1rem 0;
 }
 
-/* Petit écran : deux images par ligne plutôt qu'une rangée illisible. */
+/* Small screens: two images per line. */
 @media screen and (max-width: 40em) {
   .rts-row > p {
     grid-auto-flow: row;
@@ -686,7 +658,7 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   display: none;
 }
 
-/* --- Onglet « Documentations » (overrides/partials/tabs.html) ------------------ */
+/* --- Documentation menu tab (overrides/partials/tabs.html) ---------------------- */
 
 .rts-docsel__btn {
   display: inline-flex;
@@ -701,7 +673,7 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
 .rts-docsel__chev { width: .9rem; height: .9rem; fill: currentColor; transition: transform .2s; }
 .rts-docsel__btn[aria-expanded="true"] { opacity: 1; }
 .rts-docsel__btn[aria-expanded="true"] .rts-docsel__chev { transform: rotate(180deg); }
-/* Déplacé dans <body> à l'ouverture : la liste d'onglets porte contain: content et le rognerait. */
+/* Moved into <body> when opened: the tab list has contain: content and would clip it. */
 .rts-docsel__menu {
   position: fixed;
   z-index: 5;

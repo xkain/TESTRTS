@@ -1,6 +1,5 @@
-{#- Copie du partial du thème (zensical/templates/partials/tabs.html) : les sections nommées
-    dans extra.docselect sont réunies en un seul onglet à menu. Elles restent séparées dans
-    le nav, donc chacune garde sa barre latérale. -#}
+{#- Copy of the theme partial (zensical/templates/partials/tabs.html): the extra.docselect
+    sections share one menu tab, but stay apart in the nav so each keeps its own sidebar. -#}
 {% import "partials/tabs-item.html" as item with context %}
 {% set ds = config.extra.docselect %}
 {% set ds_titles = ds.items | map(attribute="section") | list if ds else [] %}

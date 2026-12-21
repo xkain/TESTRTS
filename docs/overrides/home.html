@@ -1,9 +1,7 @@
 {% extends "main.html" %}
 
-<!-- Page d'accueil : un hero pleine largeur à la place du contenu habituel,
-     puis le corps de content/index.md sous la vague. On greffe le hero dans le
-     bloc "tabs" parce que c'est le seul point d'insertion situé entre l'en-tête
-     et la zone de contenu ; le super() conserve la barre d'onglets. -->
+<!-- Home page hero, grafted into the "tabs" block: the only one between the header and the
+     content area. super() keeps the tab bar. -->
 {% block tabs %}
   {{ super() }}
   <section class="mdx-container">

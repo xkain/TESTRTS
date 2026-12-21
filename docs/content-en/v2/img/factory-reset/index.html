@@ -13,13 +13,13 @@
   html, body { height:100%; margin:0; background:transparent; }
   body { font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--txt); }
   .card { height:100%; display:flex; flex-direction:column; background:#fff; border-radius:12px; padding:12px 12px 10px; }
-  /* La scène prend la hauteur que laisse le texte : l'iframe peut changer de largeur sans rogner. */
+  /* The stage takes the height the text leaves, so the iframe can change width without clipping. */
   .stage { position:relative; flex:1 1 auto; min-height:0; max-width:100%; aspect-ratio:960/908; margin:0 auto;
            overflow:hidden; background:#f9f9f9; border-radius:10px; }
   .stage img, .stage svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
   .lueur { opacity:0; transition:opacity .25s ease; }
   .stage.on .lueur { opacity:1; }
-  /* Image rallongée (câble) : plus haute que la scène, les % de translation portent sur 1168 px. */
+  /* Image extended by the cable: taller than the stage, translate percentages apply to 1168 px. */
   .stage img.prise { height:auto; bottom:auto; transform:translateY(8.6%); transition:transform .3s cubic-bezier(.5,0,.25,1); }
   .stage.plugged img.prise { transform:translateY(-6.8%); }
 
@@ -55,7 +55,7 @@
     <img class="prise" src="prise.webp" alt="">
     <img src="appareil.webp" alt="">
     <img class="lueur" src="lueur.webp" alt="">
-    <!-- Repères dans les coordonnées des images (960 × 908) -->
+    <!-- Markers in image coordinates (960 × 908) -->
     <svg viewBox="0 0 960 908" aria-hidden="true">
       <g class="arrow up" id="arUp"><g>
         <line x1="760" y1="640" x2="760" y2="500"/><path d="M718 540 L760 498 L802 540"/>

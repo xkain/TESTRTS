@@ -12,7 +12,7 @@ copyright: >
 
 repo_url: https://github.com/xkain/ESPSomfy-RTS
 repo_name: xkain/ESPSomfy-RTS
-# Pas de bouton « modifier cette page » : la documentation s'édite dans le dépôt.
+# No "edit this page" button: the documentation is edited in the repository.
 edit_uri: ""
 
 docs_dir: content
@@ -65,13 +65,12 @@ extra_css:
 plugins:
   - search:
       lang: fr
-  # Zoom au clic, seulement sur les images marquées { .on-glb } : les icônes et
-  # les petites captures de tableaux n'en ont pas besoin.
+  # Zoom on click only for images marked { .on-glb }: icons and small table captures need none.
   - glightbox:
       manual: true
 
 extra:
-  # Onglet à menu (overrides/partials/tabs.html) : réunit ces sections du nav, dans cet ordre.
+  # Menu tab (overrides/partials/tabs.html): gathers these nav sections, in this order.
   docselect:
     label: Documentations
     items:
@@ -101,15 +100,12 @@ markdown_extensions:
   - footnotes
   - md_in_html
   - tables
-  # Les ancres du wiki (#la-bonne-méthode--la-réservation-dhcp) sont celles que
-  # GitHub génère : accents conservés, ponctuation retirée. Le slugify par
-  # défaut de Python-Markdown dépouille les accents et casserait tous les liens
-  # internes importés ; celui de pymdownx reproduit la règle de GitHub.
+  # Only for headings without an explicit { #id }: pymdownx keeps accents in the anchor, as
+  # GitHub does, where Python-Markdown's default strips them.
   - toc:
       permalink: true
       slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
-  # Images citées depuis la racine de content/ (tools/rts_images) : plus de ../../..,
-  # et dédoublement automatique en clair/sombre quand les deux variantes existent.
+  # Image paths from the root of content/, split into light/dark variants: see tools/rts_images.
   - rts_images
   - pymdownx.betterem
   - pymdownx.details
@@ -128,9 +124,7 @@ markdown_extensions:
   - pymdownx.tasklist:
       custom_checkbox: true
 
-# Zensical valide liens et ancres par défaut ; on l'écrit quand même, parce que
-# c'est ce filet qui a rattrapé 4 ancres mortes dans les pages v3, et qu'un
-# réglage tacite se perd.
+# Already Zensical's default, written out so it cannot be lost: it caught 4 dead anchors in v3.
 validation:
   invalid_links: true
   invalid_link_anchors: true
@@ -255,15 +249,12 @@ nav:
       - Événements: home-assistant/events.md
       - Recettes d'automatisation: home-assistant/automations.md
       - Pièges et limites: home-assistant/pitfalls-and-limits.md
-  # Pages valables pour les deux lignées : un
-  # seul fichier publié, et un onglet qui le dit plutôt que deux copies à tenir
-  # en phase. L'installateur web en fait partie mais reste sous « Outils en
-  # ligne », où l'accueil et la page v3 pointent déjà.
+  # Pages shared by both firmware lines: one file each, not two copies to keep in step. The web
+  # installer is one of them but stays under the online tools, where home and v3 link to it.
   - Matériel:
       - hardware/index.md
-      # Réservé au français (acheteurs des boîtiers) : hors du menu anglais, mais publié en
-      # français sur le site anglais avec un encadré « French only », voir FR_ONLY dans
-      # tools/assemble_en.py.
+      # French only (buyers of the boxes): out of the English nav, still built there with a
+      # "French only" note; see FR_ONLY in tools/assemble_en.py.
       - Boîtiers:
           - boitiers/index.md
           - Notice v3.x: boitiers/fiche-v3.md

@@ -1,23 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 # Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
-"""Extension Markdown : images citées depuis la racine de content/.
+"""Markdown extension: image paths written from the root of content/.
 
-    ![Tableau de bord](v3/img/tableau-de-bord.webp){ width="500" }
-    ![Boîtier](hardware/img/boitier){ width="50%" }
+    ![Dashboard](v3/img/tableau-de-bord){ width="500" }
 
-Un chemin qui commence par un dossier de content/ (v2/, v3/, hardware/…) est
-résolu depuis la racine du site : plus de « ../../../ » à compter selon la
-profondeur de la page. L'extension peut être omise.
-
-Si x-clair.webp ET x-sombre.webp existent à côté de l'image citée, la référence
-est dédoublée en deux images que Material n'affiche que dans le bon thème
-(#only-light / #only-dark) ; sinon l'image citée est utilisée telle quelle. Les
-attributs (largeur, hauteur…) sont repris sur chaque image.
-
-Un chemin qui ne commence pas par un dossier de content/ (./x, ../x, URL) n'est
-pas touché : les pages existantes continuent de fonctionner. Une image
-introuvable est signalée, ce qui fait échouer un build strict.
+A path starting with a folder of content/ (v2/, v3/, hardware/...) is resolved from the site
+root, and its extension may be left out. When x-clair.webp and x-sombre.webp both exist, the
+image is split into two, shown by the theme as #only-light and #only-dark, with the same
+attributes. Other paths (./x, ../x, URLs) are left alone. A missing image is logged as
+"image introuvable", which verifier.sh treats as an error.
 """
 
 from __future__ import annotations
@@ -44,7 +36,7 @@ THEMES = (("clair", "only-light"), ("sombre", "only-dark"))
 
 
 class RtsImagesTreeprocessor(Treeprocessor):
-    """Résout les images citées depuis la racine de content/."""
+    """Resolves the image paths written from the root of content/."""
 
     def __init__(self, md: Markdown, docs_dir: Path) -> None:
         super().__init__(md)
@@ -57,7 +49,7 @@ class RtsImagesTreeprocessor(Treeprocessor):
         return context.page.path if context else None
 
     def _stem(self, ref: str) -> str:
-        """Le chemin sans extension d'image, s'il en porte une."""
+        """The path without its image extension, if it has one."""
         base, dot, ext = ref.rpartition(".")
         return base if dot and f".{ext.lower()}" in EXTENSIONS else ref
 
@@ -69,7 +61,7 @@ class RtsImagesTreeprocessor(Treeprocessor):
         return None
 
     def _single(self, ref: str) -> str | None:
-        """Chemin (depuis content/) du fichier cité, extension facultative."""
+        """Path under content/ of the cited file, extension optional."""
         if (self.docs_dir / ref).is_file():
             return ref
         for ext in EXTENSIONS:
@@ -121,12 +113,11 @@ class RtsImagesExtension(Extension):
         from zensical.config import get_config  # noqa: PLC0415
 
         config = get_config()
-        # docs_dir est relatif au dossier du mkdocs.yml, pas au dossier courant :
-        # le serveur de prévisualisation est lancé depuis la racine du dépôt.
+        # Relative to the mkdocs.yml folder, not the working one: the preview server runs from
+        # the repository root.
         docs_dir = (Path(config["root_dir"]) / config["docs_dir"]).resolve()
-        # Après attr_list (8), AVANT glightbox (7) : celui-ci enveloppe l'image
-        # d'un lien qui reprend son src, qui doit donc déjà être résolu. Avant
-        # aussi la réécriture des liens relatifs (0).
+        # After attr_list (8), before glightbox (7), whose link copies the src, and before the
+        # relative link rewrite (0).
         md.treeprocessors.register(
             RtsImagesTreeprocessor(md, docs_dir), "rts_images", 7.5
         )
