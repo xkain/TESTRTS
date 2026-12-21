@@ -8,6 +8,23 @@ var connecting = false;
 var connects = 0;
 var connectFailed = 0;
 var sockLastRx = 0, sockPingAt = 0, sockPongOk = false, sockWatch = null;
+// Set by a flow that restarts the device: the device closes the socket itself, which moves the
+// wait steps on instead of raising the lost-connection banner. onGone: the device will not come
+// back on this network (full reset), so the page stops reconnecting.
+var rebootWait = null;
+function expectReboot(onGone = null) {
+    rebootWait = { onGone, gone: false, advanced: false };
+    // Socket already down when the request left: no close will come.
+    if (onGone) setTimeout(() => { if (rebootWait && rebootWait.onGone) rebootGone(); }, 15000);
+}
+function rebootGone() {
+    const f = rebootWait.onGone;
+    rebootWait.onGone = null;
+    rebootWait.gone = true;
+    if (tConnect) clearTimeout(tConnect);
+    tConnect = null;
+    f();
+}
 function checkSocket() {
     if (!socket || socket.readyState !== WebSocket.OPEN) return;
     const now = Date.now();
@@ -28,6 +45,7 @@ function dropSocket() {
 }
 async function initSockets() {
     if (!sockWatch) sockWatch = setInterval(checkSocket, 5000);
+    if (rebootWait && rebootWait.gone) return;
     if (connecting) return;
     if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
     logger.debug('Connecting to socket...');
@@ -120,6 +138,7 @@ async function initSockets() {
             if (ws !== socket) { ws.close(); return; }
             if (tConnect) clearTimeout(tConnect);
             tConnect = null;
+            rebootWait = null;
             logger.debug('Socket connected');
 
             if (evt.target && evt.target.url && evt.target.url.includes('192.168.4.1')) {
@@ -173,8 +192,13 @@ async function initSockets() {
             if (ws !== socket) return;
             wifi.procWifiStrength({ ssid: '', channel: -1, strength: -100 });
             wifi.procEthernet({ connected: false, speed: 0, fullduplex: false });
+            if (rebootWait) {
+                if (rebootWait.onGone) rebootGone();
+                if (rebootWait.gone) { connecting = false; return; }
+                if (!rebootWait.advanced) { rebootWait.advanced = true; ui.advanceWaitSteps(document.querySelector('.socket-wait')); }
+            }
             // Page already loaded and unwanted drop (3000 = requested restart): banner.
-            const lost = connects > 0 && evt.code !== 3000;
+            const lost = connects > 0 && evt.code !== 3000 && !rebootWait;
             if (!lost && document.getElementsByClassName('socket-wait').length === 0)
                 ui.waitMessage(get('divContainer'), 'WAIT_MSG_CONNECTING').classList.add('socket-wait');
             if (evt.wasClean) {

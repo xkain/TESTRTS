@@ -232,6 +232,12 @@ class UIBinder {
         this.setWaitMessage(div, msgKey);
         return div;
     }
+    advanceWaitSteps(overlay) {
+        const cur = overlay && overlay.querySelector('.wait-overlay-steps .is-cur');
+        if (!cur) return;
+        cur.className = 'is-done';
+        if (cur.nextElementSibling) cur.nextElementSibling.className = 'is-cur';
+    }
     // Without a key the label is hidden: the spinner alone suits waits too short or too generic
     // for a text.
     setWaitMessage(overlay, msgKey) {

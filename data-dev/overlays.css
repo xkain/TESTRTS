@@ -131,6 +131,11 @@ div.wait-overlay.overlay-entered {
 .wait-overlay-steps .is-cur { color: #fff; font-weight: 700; }
 .wait-overlay-steps .is-cur::before { content: '●  '; }
 .wait-overlay-note { margin: 0; font-size: var(--fs-2); color: #9a999e; }
+div.wait-overlay.is-final { cursor: default; }
+.wait-overlay-done { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(123, 209, 127, .15); color: #7bd17f; }
+.wait-overlay-done svg { width: 24px; height: 24px; fill: currentColor; }
+.wait-overlay-lead { margin: 0; font-size: var(--fs-3); color: #c9ccd3; line-height: 1.45; }
+.wait-overlay-em { color: #fff; font-weight: 700; }
 @media (max-width: 767px) {
     /* Bottom sheet with no handle or close button: it cannot be dismissed while waiting. */
     div.wait-overlay.has-text { align-items: flex-end; }

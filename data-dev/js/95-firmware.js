@@ -562,12 +562,27 @@ class Firmware {
                 ui.waitMessage(get('divContainer'), 'WAIT_MSG_FACTORY', {
                     steps: keepNetwork
                         ? [['WAIT_STEP_ERASE', 'cur'], ['WAIT_STEP_REBOOT', 'todo'], ['WAIT_STEP_RECONNECT', 'todo']]
-                        : [['WAIT_STEP_ERASE', 'cur'], ['WAIT_STEP_REBOOT', 'todo']],
-                    note: keepNetwork ? 'WAIT_MSG_DONT_UNPLUG' : 'WAIT_MSG_FACTORY_AP'
+                        : [['WAIT_STEP_ERASE', 'cur']],
+                    note: keepNetwork ? 'WAIT_MSG_DONT_UNPLUG' : ''
                 }).classList.add('socket-wait');
-                if (typeof socket !== 'undefined') socket.close(3000, 'reboot');
+                expectReboot(keepNetwork ? null : () => this.factoryGoneWait());
             });
         });
+    }
+    // Full reset: the device comes back as new on its own access point, never on this network.
+    factoryGoneWait() {
+        const ov = document.querySelector('.socket-wait');
+        const inner = ov && ov.querySelector('.wait-overlay-inner');
+        if (!inner) return;
+        ov.classList.add('is-final');
+        const em = (t) => `<b class="wait-overlay-em">${t}</b>`;
+        inner.innerHTML = `<span class="wait-overlay-done"><svg><use href="#svg-wifi"></use></svg></span>
+        <div class="wait-overlay-text">${tr('WAIT_MSG_FACTORY_DONE')}</div>
+        <p class="wait-overlay-lead">${tr('WAIT_MSG_FACTORY_DONE_DESC')}</p>
+        <ul class="wait-overlay-steps">
+        <li class="is-todo">${tr('WAIT_STEP_JOIN_AP').replace('{NAME}', em('ESPSomfyRTS'))}</li>
+        <li class="is-todo">${tr('WAIT_STEP_OPEN_AP').replace('{URL}', em('http://192.168.4.1'))}</li>
+        </ul>`;
     }
     // Task window (GitHub, upload, restore): the genmod- shell, full screen on mobile
     // (genmod-task, overlays.css).

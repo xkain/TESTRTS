@@ -1451,7 +1451,7 @@ class General {
         ui.waitMessage(get('divContainer'), 'WAIT_MSG_REBOOTING', {
             steps: [['WAIT_STEP_REBOOT', 'cur'], ['WAIT_STEP_RECONNECT', 'todo']]
         }).classList.add('socket-wait');
-        if (typeof socket !== 'undefined') socket.close(3000, 'reboot');
+        expectReboot();
         putJSONSync('/reboot', {}, (err, response) => {
             logger.debug('Reboot requested:', response);
         });
