@@ -90,8 +90,9 @@ def list_releases(repo):
         check=True, capture_output=True, text=True,
     ).stdout
     releases = [json.loads(l) for l in out.splitlines() if l.strip()]
-    releases = [r for r in releases if not r["draft"] and r.get("date")]
-    releases.sort(key=lambda r: r["date"], reverse=True)
+    # The dev build is a draft (see build.yaml): kept, without a publication date.
+    releases = [r for r in releases if r["tag"] == DEV_TAG or (not r["draft"] and r.get("date"))]
+    releases.sort(key=lambda r: r.get("date") or "", reverse=True)
     return releases
 
 
@@ -202,7 +203,7 @@ def main():
         # date of its assets, the only one that tells when the build was made.
         date = r["date"]
         if tag == DEV_TAG:
-            date = max([a.get("updated_at") or "" for a in r["assets"]] + [date])
+            date = max([a.get("updated_at") or "" for a in r["assets"]] + [date or ""])
         versions.append({
             "tag": tag,
             "name": r.get("nom") or tag,

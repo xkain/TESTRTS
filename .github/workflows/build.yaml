@@ -5,7 +5,7 @@ name: ESPSomfy-RTS Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'v3.0.0']
     tags: ['v*']
     # GitHub ignores paths on a tag push: a v* tag always builds.
     paths:
@@ -45,12 +45,12 @@ jobs:
     steps:
       # On a pull_request, github.ref_name is "<pr>/merge": its slash would turn file names into a
       # missing subfolder. The sanitised name (slash -> dash) is shared with the arduino job through
-      # needs.littlefs.outputs.safe_ref. A push or manual run on main is a dev build: its assets use
-      # the fixed tag "dev", the one tools/pages/mirror_ota.py publishes in the OTA catalogue.
+      # needs.littlefs.outputs.safe_ref. A push or manual run on main or on the v3.0.0 beta branch is
+      # a dev build: its assets use the fixed tag "dev", the one tools/pages/mirror_ota.py publishes.
       - name: Compute safe ref name
         id: safe_ref
         run: |
-          if [ "${{ github.ref }}" = "refs/heads/main" ] && [ "${{ github.event_name }}" != "pull_request" ]; then
+          if { [ "${{ github.ref }}" = "refs/heads/main" ] || [ "${{ github.ref }}" = "refs/heads/v3.0.0" ]; } && [ "${{ github.event_name }}" != "pull_request" ]; then
             echo "name=dev" >> "$GITHUB_OUTPUT"
             echo "devbuild=true" >> "$GITHUB_OUTPUT"
           else
@@ -500,9 +500,11 @@ jobs:
           gh release upload "${{ github.ref_name }}" "$NAME" --repo "$GITHUB_REPOSITORY" --clobber
 
   # =======================================================================
-  # JOB 3: publish the "dev" pre-release (push on main / manual run)
+  # JOB 3: publish the "dev" build (push on main or v3.0.0 / manual run)
   # =======================================================================
-  # One pre-release at the fixed tag "dev": the tag is moved to the commit, the release recreated.
+  # One DRAFT at the fixed tag "dev": the tag is moved to the commit, the draft recreated. A draft is
+  # absent from the anonymous release list that v2.6.x devices read (2 entries, pre-releases skipped):
+  # published, it would push their last stable release out. pages.yml still mirrors it (authenticated).
   # Created with GITHUB_TOKEN, it triggers neither this workflow nor pages.yml through a release
   # event (the pages job below dispatches pages.yml).
   devbuild:
@@ -530,7 +532,7 @@ jobs:
           REPO="$GITHUB_REPOSITORY"
           SHORT="${GITHUB_SHA:0:7}"
           {
-            echo "**Development build of \`main\`**, commit [\`$SHORT\`](https://github.com/$REPO/commit/$GITHUB_SHA) ($VER)"
+            echo "**Development build of \`$GITHUB_REF_NAME\`**, commit [\`$SHORT\`](https://github.com/$REPO/commit/$GITHUB_SHA) ($VER)"
             echo
             echo "Built automatically and never tested. Install it only if you accept that the device may stop working and need a USB reflash."
             LAST=$(gh release view --repo "$REPO" --json tagName --jq .tagName 2>/dev/null || true)
@@ -541,7 +543,7 @@ jobs:
           } > notes.md
           cat notes.md
 
-      - name: Publish dev pre-release
+      - name: Publish dev draft
         env:
           GH_TOKEN: ${{ github.token }}
           VER: ${{ needs.littlefs.outputs.dev_ver }}
@@ -555,7 +557,7 @@ jobs:
           # deleting also drops assets a build no longer produces (--clobber never removes any).
           # No --cleanup-tag: the tag was just moved to this commit and must survive.
           gh release delete dev --repo "$REPO" --yes 2>/dev/null || true
-          gh release create dev --repo "$REPO" --title "$TITLE" --notes-file notes.md --prerelease --latest=false
+          gh release create dev --repo "$REPO" --title "$TITLE" --notes-file notes.md --draft --prerelease
           ls -l assets
           gh release upload dev --repo "$REPO" assets/* --clobber
 

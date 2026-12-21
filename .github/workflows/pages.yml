@@ -28,7 +28,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # write, not read: the API lists the dev draft only to a token with push access.
+  contents: write
   actions: read
   pages: write
   id-token: write
