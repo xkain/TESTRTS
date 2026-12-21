@@ -1,6 +1,6 @@
 ---
 title: Moving from v2 to v3
-fr_source: 05fad9c5e542
+fr_source: cf67b597e132
 ---
 
 # Moving from v2 to v3
@@ -102,7 +102,8 @@ button. The rows are detailed on the [Restoring the system](controller/system/re
 - Set to `Yes` what you want back: devices, MQTT, radio…
 - The controller **restarts** once the chosen parts are applied.
 - **Then type in again** the MQTT username and password, and turn the interface's security back
-  on if you used it.
+  on if you used it. If your v2 PIN code contained letters, choose one made of digits: v3 only
+  accepts digits.
 
 !!! note "Backup older than v2.5.0"
 

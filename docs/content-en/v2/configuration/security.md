@@ -1,5 +1,5 @@
 ---
-fr_source: 46c44bdd6d69
+fr_source: 7151f3f5b119
 ---
 
 # Security
@@ -17,14 +17,18 @@ A single list, three choices. As long as **None** is selected, the rest of the p
 | Choice | What is asked |
 | --- | --- |
 | **None** | Nothing. The interface is open to anyone on your local network. This is the factory setting. |
-| **Pin Code** | Four digits, entered in four separate boxes. |
+| **Pin Code** | Four characters, entered in four separate boxes. |
 | **Password** | A username and a password, 32 characters at most each. The password must be entered twice; the eye icon lets you check what you type. |
 
 !!! note "Note"
 
-    The PIN code is exactly **4 digits**, no more, no less — the interface only accepts one digit
-    per box. It is not a strong secret; it is there to prevent an accidental operation, not to
-    withstand an attack.
+    The PIN code is exactly **4 characters**, no more, no less. On a phone, the interface shows a
+    numeric keypad; on a computer, it also accepts letters and symbols. This is inherited from
+    rstrouse's firmware, which already accepted them: **it is not advisable**. Choose four digits,
+    which you can type again from any device, and which v3 requires.
+
+    It is not a strong secret; it is there to prevent an accidental operation, not to withstand
+    an attack.
 
 ## 2. Secure configuration only { #secure-config-only }
 

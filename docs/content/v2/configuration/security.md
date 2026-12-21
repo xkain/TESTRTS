@@ -14,14 +14,19 @@ masqué.
 | Choix | Ce qui est demandé |
 | --- | --- |
 | **Aucun** | Rien. L'interface est libre d'accès pour toute personne présente sur votre réseau local. C'est le réglage d'usine. |
-| **Code Pin** | Quatre chiffres, saisis dans quatre cases séparées. |
+| **Code Pin** | Quatre caractères, saisis dans quatre cases séparées. |
 | **Mot de Passe** | Un nom d'utilisateur et un mot de passe, 32 caractères au maximum chacun. Le mot de passe doit être saisi deux fois ; l'icône en forme d'œil permet de vérifier ce que vous tapez. |
 
 !!! note "Note"
 
-    Le code PIN fait exactement **4 chiffres**, ni plus ni moins — l'interface n'accepte qu'un
-    caractère numérique par case. Ce n'est pas un secret solide ; il est là pour empêcher une
-    manipulation involontaire, pas pour résister à une attaque.
+    Le code PIN fait exactement **4 caractères**, ni plus ni moins. Sur téléphone, l'interface
+    affiche un pavé numérique ; sur ordinateur, elle accepte aussi les lettres et les symboles.
+    C'est un héritage du firmware de rstrouse, qui les acceptait déjà : **ce n'est pas conseillé**.
+    Choisissez quatre chiffres, que vous pourrez retaper depuis n'importe quel appareil, et que la
+    v3 exige.
+
+    Ce n'est pas un secret solide ; il est là pour empêcher une manipulation involontaire, pas
+    pour résister à une attaque.
 
 ## 2. Configuration sécurisée uniquement { #secure-config-only }
 

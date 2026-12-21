@@ -111,7 +111,8 @@ onglet **Sauvegarde**, bouton `Restaurer une sauvegarde`. Le détail des lignes 
 - Mettez à `Oui` ce que vous voulez retrouver&nbsp;: équipements, MQTT, radio…
 - L'appareil **redémarre** une fois les parties choisies appliquées.
 - **Ressaisissez ensuite** l'identifiant et le mot de passe MQTT, et réactivez la sécurité de
-  l'interface si vous l'utilisiez.
+  l'interface si vous l'utilisiez. Si votre code PIN v2 contenait des lettres, choisissez-en un
+  en chiffres&nbsp;: la v3 n'accepte que des chiffres.
 
 !!! note "Sauvegarde antérieure à la v2.5.0"
 
