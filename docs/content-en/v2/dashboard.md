@@ -1,5 +1,5 @@
 ---
-fr_source: 44c8ff79ea22
+fr_source: bd746da9602d
 ---
 
 # Dashboard
@@ -61,8 +61,9 @@ At the bottom, two buttons:
 ## 4. On a narrow screen { #narrow-screen }
 
 The top bar and the sidebar disappear; a header takes their place in the page, with a **gear**
-button on the right. It unfolds a row of four icons — System, Network, Somfy, Radio — then a
-second row for the sub-tab. The dashboard stays the default view: the gear closes back onto it.
+button on the right. It opens the **System › Options** page: a row of four icons — System,
+Network, Somfy, Radio — then a second row for the sub-tab. The gear then turns into a **house**,
+which takes you back to the dashboard.
 
 <img class="on-glb" width="20%" src="img/tableau-de-bord-2-clair.webp#only-light" /><img class="on-glb" width="20%" src="img/tableau-de-bord-2-sombre.webp#only-dark" />
 <img class="on-glb" width="20%" src="img/tableau-de-bord-3-clair.webp#only-light" /><img class="on-glb" width="20%" src="img/tableau-de-bord-3-sombre.webp#only-dark" />

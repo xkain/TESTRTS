@@ -57,9 +57,9 @@ En bas, deux boutons :
 ## 4. Sur écran étroit { #narrow-screen }
 
 La barre du haut et la barre latérale disparaissent ; un en-tête prend leur place dans la page,
-avec un bouton **engrenage** à droite. Il déplie une rangée de quatre icônes — Système, Réseau,
-Somfy, Radio — puis une seconde rangée pour le sous-onglet. Le tableau de bord reste la vue par
-défaut : l'engrenage se referme sur lui.
+avec un bouton **engrenage** à droite. Il ouvre la page **Système › Options** : une rangée de
+quatre icônes — Système, Réseau, Somfy, Radio — puis une seconde rangée pour le sous-onglet.
+L'engrenage devient alors une **maison**, qui ramène au tableau de bord.
 
 <img class="on-glb" width="20%" src="img/tableau-de-bord-2-clair.webp#only-light" /><img class="on-glb" width="20%" src="img/tableau-de-bord-2-sombre.webp#only-dark" />
 <img class="on-glb" width="20%" src="img/tableau-de-bord-3-clair.webp#only-light" /><img class="on-glb" width="20%" src="img/tableau-de-bord-3-sombre.webp#only-dark" />
