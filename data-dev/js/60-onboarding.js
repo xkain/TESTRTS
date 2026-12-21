@@ -309,7 +309,7 @@ class Onboarding {
             <div class="wiz-grid onb-done">
             <div class="gen-tile">${h('FIRST_CONNECT_DONE_BACK_T')}<p class="gen-tile-desc">${tr('FIRST_CONNECT_DONE_BACK_D')}</p></div>
             <div class="gen-tile">${h('FIRST_CONNECT_DONE_OPEN_T')}
-            <a class="onb-addr onb-addr-big" href="${escAttr(url)}" target="_blank" rel="noopener" style="--chars: ${url.length}"><span>${escHtml(url)}</span><svg aria-hidden="true"><use href="#svg-linkOut"></use></svg></a>
+            <a class="onb-addr onb-addr-big" href="${escAttr(url)}" style="--chars: ${url.length}"><span>${escHtml(url)}</span><svg aria-hidden="true"><use href="#svg-arrowRight"></use></svg></a>
             <p class="gen-tile-desc">${tr('FIRST_CONNECT_DONE_OPEN_D')}</p></div>
             <div class="gen-tile">${h('FIRST_CONNECT_DONE_IP_T')}
             <p class="gen-tile-desc">${tr('FIRST_CONNECT_DONE_IP_D').replace('{host}', escHtml(this._host || 'espsomfyrts'))}</p></div>
