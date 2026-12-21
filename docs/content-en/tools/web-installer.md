@@ -1,5 +1,5 @@
 ---
-fr_source: 30078276c9db
+fr_source: 733f84fcef68
 ---
 
 # Web installer
@@ -78,15 +78,16 @@ opened. Change the cable, check the driver, then try again.
 
 ![Web installer, Hardware step, ESP32 boards](tools/img/installateur-web-2){ .on-glb }
 
-Each board of the catalog shows with its characteristics and a **score out of 5 stars**.
+Each board of the catalog shows with its characteristics and a **score out of 5 stars**,
+from the best scored to the lowest.
 
 | Board | Particularity | Score |
 |---|---|---|
-| ESP32 | dual core, 520 KB of RAM | 4/5 — Workable |
-| ESP32 + PSRAM | dual core, 520 KB, with PSRAM | 5/5 — Recommended |
-| ESP32-C3 | single core, 400 KB | 1/5 — Limited |
+| ESP32 + PSRAM | dual core, 520 KB of RAM, with PSRAM | 5/5 — Recommended |
 | ESP32-S3 | dual core, 512 KB, native USB | 5/5 — Recommended |
+| ESP32 | dual core, 520 KB | 4/5 — Workable |
 | ESP32-C6 | single core, 512 KB, native USB | 3/5 — Workable |
+| ESP32-C3 | single core, 400 KB | 1/5 — Limited |
 | ESP32-C5 | single core, 384 KB, native USB | 1/5 — Limited |
 
 !!! note "ESP32-C6"

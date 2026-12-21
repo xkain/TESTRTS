@@ -76,15 +76,16 @@ reste grisé tant qu'aucune carte n'est choisie.
 
 ![Installateur web, étape Matériel, onglet Cartes ESP32](tools/img/installateur-web-2){ .on-glb }
 
-Chaque carte du catalogue s'affiche avec ses caractéristiques et une **note sur 5 étoiles**.
+Chaque carte du catalogue s'affiche avec ses caractéristiques et une **note sur 5 étoiles**,
+de la mieux notée à la moins bien notée.
 
 | Carte | Particularité | Note |
 |---|---|---|
-| ESP32 | double cœur, 520 Ko de mémoire vive | 4/5 — Fonctionnel |
-| ESP32 + PSRAM | double cœur, 520 Ko, avec PSRAM | 5/5 — Recommandé |
-| ESP32-C3 | cœur unique, 400 Ko | 1/5 — Limité |
+| ESP32 + PSRAM | double cœur, 520 Ko de mémoire vive, avec PSRAM | 5/5 — Recommandé |
 | ESP32-S3 | double cœur, 512 Ko, USB natif | 5/5 — Recommandé |
+| ESP32 | double cœur, 520 Ko | 4/5 — Fonctionnel |
 | ESP32-C6 | cœur unique, 512 Ko, USB natif | 3/5 — Fonctionnel |
+| ESP32-C3 | cœur unique, 400 Ko | 1/5 — Limité |
 | ESP32-C5 | cœur unique, 384 Ko, USB natif | 1/5 — Limité |
 
 !!! note "ESP32-C6"
