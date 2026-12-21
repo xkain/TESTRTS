@@ -7,8 +7,11 @@ import glob
 import hashlib
 import os
 import re
+import sys
 
 Import("env")
+sys.path.insert(0, os.path.join(env.subst("$PROJECT_DIR"), "..", "tools"))
+from repo_identity import detect_repo, pages_root
 
 HEADER = os.path.join(env.subst("$PROJECT_DIR"), "..", "src", "ConfigSettings.h")
 WANTED = {
@@ -60,6 +63,10 @@ if recorded != digest_id:
         env.Exit(1)
     print(msg + " (local build: %s+)" % label)
     label += "+"
+# Outside the fingerprint: the same code built by a test repository or the official one is the same
+# rescue firmware, only its help link differs.
+repo = detect_repo(os.path.join(project, ".."))
+defines.append(("INSTALL_DOC_URL", env.StringifyMacro(pages_root(repo) + "guide/v3/controller/system/rescue-firmware/")))
 defines.append(("INSTALL_ID", env.StringifyMacro(digest_id)))
 defines.append(("INSTALL_VER", env.StringifyMacro(label)))
 env.Append(CPPDEFINES=defines)

@@ -72,6 +72,15 @@ jobs:
         with:
           fetch-depth: ${{ github.event_name == 'release' && 0 || 1 }}
 
+      # The repository is injected at build time (tools/repo_identity.py): a name written by hand
+      # would send the devices of one repository to the catalogues of the other.
+      - name: No repository name written by hand
+        run: |
+          if git grep -n 'TESTRTS' -- data-dev src install .github ':!.github/workflows/build.yaml'; then
+            echo "::error::Hard-coded repository name above: derive it from GITHUB_REPO / INSTALL_DOC_URL."
+            exit 1
+          fi
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -495,7 +504,7 @@ jobs:
   # =======================================================================
   # One pre-release at the fixed tag "dev": the tag is moved to the commit, the release recreated.
   # Created with GITHUB_TOKEN, it triggers neither this workflow nor pages.yml through a release
-  # event (pages.yml still runs on this workflow's completion).
+  # event (the pages job below dispatches pages.yml).
   devbuild:
     name: Publish dev build
     needs: [littlefs, arduino]
@@ -549,3 +558,25 @@ jobs:
           gh release create dev --repo "$REPO" --title "$TITLE" --notes-file notes.md --prerelease --latest=false
           ls -l assets
           gh release upload dev --repo "$REPO" assets/* --clobber
+
+  # =======================================================================
+  # JOB 4: refresh GitHub Pages (update catalogue, installer images)
+  # =======================================================================
+  # Dispatched rather than left to a workflow_run trigger in pages.yml, which GitHub runs only from
+  # the default branch: on a repository whose main branch carries another line, Pages would never
+  # see a v3 release. A dispatch made with GITHUB_TOKEN does start the workflow.
+  pages:
+    name: Refresh GitHub Pages
+    needs: [arduino, devbuild]
+    if: >-
+      always() && needs.arduino.result == 'success' &&
+      (github.event_name == 'release' || needs.devbuild.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+
+    steps:
+      - name: Dispatch pages.yml on the ref just built
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"

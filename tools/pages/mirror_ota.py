@@ -114,7 +114,9 @@ def main():
     args = ap.parse_args()
 
     releases = list_releases(args.repo)
-    non_dev = [r for r in releases if r["tag"] != DEV_TAG]
+    # v3 and later only, BEFORE counting: v2 releases have no image here, and in the same repository
+    # they would take the places of the v3 ones.
+    non_dev = [r for r in releases if r["tag"] != DEV_TAG and version_key(r["tag"])[0] >= 3]
     stable = [r for r in non_dev if not r["pre"]][:args.count]
     pre = [r for r in non_dev if r["pre"]][:args.pre]
     dev = [r for r in releases if r["tag"] == DEV_TAG][:1]

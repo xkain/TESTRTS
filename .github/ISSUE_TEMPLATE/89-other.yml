@@ -89,7 +89,7 @@ body:
     label: Firmware log
     description: |-
       `Settings › Maintenance › Troubleshooting` → turn **Debug logs** on → reproduce → **Copy** → paste here.
-      **Interface unreachable, or the device keeps restarting?** Read the log over the USB cable instead, from a web page, nothing to install: [how to get the serial log](https://xkain.github.io/TESTRTS/guide/tools/serial-logs/).
+      **Interface unreachable, or the device keeps restarting?** Read the log over the USB cable instead, from a web page, nothing to install: [how to get the serial log](https://xkain.github.io/ESPSomfy-RTS/guide/tools/serial-logs/).
     render: text
   validations:
     required: true

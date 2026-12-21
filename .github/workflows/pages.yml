@@ -10,18 +10,21 @@ name: GitHub Pages
 #
 # Every deployment recomputes the whole set: a push touching only online/ also republishes the
 # latest firmware. Only the archive cache survives between deployments, to save downloads.
+# `v3.0.0`: the v3 line on a repository whose main branch still carries v2 (official repository
+# during the beta). It must be gone before the v3.0.0 tag exists: a branch and a tag of the same
+# name make every ref lookup ambiguous. After a build, build.yaml dispatches this workflow on the
+# ref it built: workflow_run would only ever run from the default branch.
 on:
   push:
-    branches: [main]
+    branches: [main, 'v3.0.0']
     # tools/pages/ and this file are listed so that a change to the publishing chain redeploys.
     paths:
       - 'online/**'
       - 'docs/**'
+      - 'locales/**'
+      - 'remotes/**'
       - 'tools/pages/**'
       - '.github/workflows/pages.yml'
-  workflow_run:
-    workflows: ["ESPSomfy-RTS Build"]
-    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -36,12 +39,6 @@ concurrency:
 
 jobs:
   build:
-    # Skips failed builds and PR builds. A push build counts: it republishes the `dev` pre-release,
-    # which the OTA catalogue (mirror_ota.py) must reflect for the Developer mode.
-    if: >-
-      github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       (github.event.workflow_run.event == 'release' || github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
@@ -52,6 +49,10 @@ jobs:
           python3 tools/version_docs.py
           mkdir -p site/firmware site/manifests
           cp -r online/. site/
+          # Read by the interface and the integration whatever the branch (see PAGES_ROOT).
+          mkdir -p site/locales site/remotes
+          cp locales/*.json site/locales/
+          cp remotes/*.json site/remotes/
 
       # Bundles esp-web-tools flash.js into one self-contained ESM file for online/js/installer.js.
       # On-the-fly CDN conversion (unpkg?module, esm.sh) breaks on the atob-lite dependency; a real
@@ -137,8 +138,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # OTA_SOURCE_REPO (repository variable, optional): a test repository can serve the
+          # releases of another one, for the devices it already shipped. Its dev channel then goes.
           python3 tools/pages/mirror_ota.py \
-            --repo "$GITHUB_REPOSITORY" --site site --cache .fwcache/ota --count 5
+            --repo "${{ vars.OTA_SOURCE_REPO || github.repository }}" --site site --cache .fwcache/ota --count 5
 
       # Minifies the deployed copy only, never online/. Deliberately separate from the firmware's
       # minifier (build_data_image.py).

@@ -16,16 +16,21 @@ let LANG_FALLBACK = {};
 // to the real device at `hst`.
 const isDevHost = window.location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(window.location.hostname);
 var baseUrl = isDevHost ? `http://${hst}` : '';
+// Replaced at build time by the repository that builds the image (tools/repo_identity.py): a test
+// repository reads its own catalogues, the official one its own. Kept as is in data-dev/.
+const GITHUB_REPO = 'xkain/ESPSomfy-RTS';
+const PAGES_ROOT = `https://${GITHUB_REPO.split('/')[0].toLowerCase()}.github.io/${GITHUB_REPO.split('/')[1]}/`;
+const GITHUB_RAW_ROOT = `https://raw.githubusercontent.com/${GITHUB_REPO}/`;
+const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_REPO}/releases`;
 // Published on Pages by tools/pages/mirror_ota.py. The browser downloads the image and posts it to
 // /updateFirmware: Pages sends Access-Control-Allow-Origin: *, GitHub release assets do not.
 // Paths in the catalogue are relative to this URL.
-const OTA_CATALOG_URL = 'https://xkain.github.io/TESTRTS/ota/index.json';
-const GITHUB_RAW_ROOT = 'https://raw.githubusercontent.com/xkain/TESTRTS/';
+const OTA_CATALOG_URL = PAGES_ROOT + 'ota/index.json';
 // navigator.geolocation needs a secure context, and the device serves plain HTTP: location is
 // detected on this HTTPS page (online/geolocalisation/, renaming that folder breaks this URL).
-const GEO_HELPER_URL = 'https://xkain.github.io/TESTRTS/geolocalisation/';
+const GEO_HELPER_URL = PAGES_ROOT + 'geolocalisation/';
 const GEO_HELPER_ORIGIN = new URL(GEO_HELPER_URL).origin;
-const DOC_BASE_URL = 'https://xkain.github.io/TESTRTS/guide/';
+const DOC_BASE_URL = PAGES_ROOT + 'guide/';
 // Fallback for when postMessage cannot be used (popup blocked, page opened by hand, opener
 // dropped): ?lat=&lon= is kept for general.loadGeneral() and removed from the URL at once so a
 // reload does not apply it again.
@@ -57,9 +62,9 @@ window.addEventListener('message', (event) => {
     event.source?.postMessage({ source: 'espsomfy-geo-ack' }, event.origin);
 });
 // Native names of every project language, including ones the loaded translation lacks. Read from
-// `main` on purpose: unlike language content (fetchGithubRawContent), it is not pinned to the
-// firmware tag.
-const LANG_MANIFEST_URL = GITHUB_RAW_ROOT + 'main/locales/manifest.json';
+// the Pages copy on purpose (pages.yml): unlike language content (fetchGithubRawContent), it is not
+// pinned to the firmware tag, and no branch has to carry it.
+const LANG_MANIFEST_URL = PAGES_ROOT + 'locales/manifest.json';
 // Same cap as MAX_INSTALLED_LANGS (WebI18n.cpp), factory language included.
 const LANG_MAX_INSTALLED = 3;
 // Default IP of the device's own access point (first boot, no Wi-Fi configured).

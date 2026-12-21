@@ -617,7 +617,7 @@ class Firmware {
             ${isRestore ? drop : `
             <div class="vertical-steps-container">
             ${step(1, `<div><b>${tr('FIRMWARE_MA_UPDATE_GET_FILE')}</b>
-            <a href="https://github.com/xkain/TESTRTS/releases" target="_blank" class="link genmod-link">${tr('FIRMWARE_MA_UPDATE_FROM_GITHUB')}<svg class="svgInTextSmall"><use href="#svg-linkOut"></use></svg></a>
+            <a href="${GITHUB_RELEASES_URL}" target="_blank" class="link genmod-link">${tr('FIRMWARE_MA_UPDATE_FROM_GITHUB')}<svg class="svgInTextSmall"><use href="#svg-linkOut"></use></svg></a>
             ${this.fileIdCard()}</div>`)}
             ${step(2, drop)}
             ${step(3, this.backupRow())}
@@ -781,7 +781,7 @@ class Firmware {
     // Side panel (bottom sheet on mobile). Not ui.infoMessage(): that is a critical alert, which
     // does not close on an outside click.
     notesModal(tag, html) {
-        const url = `https://github.com/xkain/TESTRTS/releases/tag/${encodeURIComponent(tag)}`;
+        const url = `${GITHUB_RELEASES_URL}/tag/${encodeURIComponent(tag)}`;
         const div = document.createElement('div');
         div.className = 'side-panel-overlay';
         div.innerHTML = `
@@ -1211,7 +1211,7 @@ class Firmware {
                 <div class="icon-pack-label"><span id="gitCount"></span>
                 ${/* Releases page as the initial href, never "#" (resolved against the current
                      page): updateNotes() narrows it to the selected version. */ ''}
-                <a id="lnkGithubRelease" href="https://github.com/xkain/TESTRTS/releases" target="_blank" class="link genmod-link">${tr('FIRMWARE_OTA_NOTE_GITHUB')}<svg class="svgInTextSmall"><use href="#svg-linkOut"></use></svg></a></div>
+                <a id="lnkGithubRelease" href="${GITHUB_RELEASES_URL}" target="_blank" class="link genmod-link">${tr('FIRMWARE_OTA_NOTE_GITHUB')}<svg class="svgInTextSmall"><use href="#svg-linkOut"></use></svg></a></div>
                 <select id="selVersion" data-bind="version" hidden>${optsHtml}</select>
                 <div class="icon-pack-grid" id="gitVersions"></div>
                 <p id="divPrereleaseWarning" class="gen-tile-desc is-warning" style="display:none"><span id="spanUpdateWarning"></span></p>
@@ -1258,7 +1258,7 @@ class Firmware {
 
                 // Link set before the fetch: if it fails, the link stays right, which is what the
                 // FIRMWARE_OTA_NOTE_UPDATE error message tells the user to click.
-                if (lnk) lnk.href = `https://github.com/xkain/TESTRTS/releases/tag/${encodeURIComponent(sel.value)}`;
+                if (lnk) lnk.href = `${GITHUB_RELEASES_URL}/tag/${encodeURIComponent(sel.value)}`;
 
                 try {
                     const r = await firmware.getReleaseInfo(sel.value, true);
@@ -1369,7 +1369,7 @@ class Firmware {
             const v = (cat.versions || []).find(x => x.tag === tag);
             if (!v || !v.notes) return { resp: { ok: false }, info: null };
             const resp = await fetch(new URL(v.notes, OTA_CATALOG_URL), { cache: 'no-cache' });
-            const info = resp.ok ? { body: await resp.text(), html_url: `https://github.com/xkain/TESTRTS/releases/tag/${encodeURIComponent(tag)}` } : null;
+            const info = resp.ok ? { body: await resp.text(), html_url: `${GITHUB_RELEASES_URL}/tag/${encodeURIComponent(tag)}` } : null;
             return { resp, info };
         }
         catch (err) {

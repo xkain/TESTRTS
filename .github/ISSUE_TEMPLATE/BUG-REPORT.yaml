@@ -101,7 +101,7 @@ body:
   id: log
   attributes:
     label: Firmware log
-    description: 'v2 has no log page: read the serial log over the USB cable, from power-on to the problem. From a web page, nothing to install: [how to get the serial log](https://xkain.github.io/TESTRTS/guide/tools/serial-logs/).'
+    description: 'v2 has no log page: read the serial log over the USB cable, from power-on to the problem. From a web page, nothing to install: [how to get the serial log](https://xkain.github.io/ESPSomfy-RTS/guide/tools/serial-logs/).'
     render: text
   validations:
     required: true

@@ -28,9 +28,12 @@ import re
 import shutil
 import subprocess
 import json
+import sys
 from SCons.Script import Import
 
 Import("env")
+sys.path.insert(0, os.path.join(env.subst("$PROJECT_DIR"), "tools"))
+from repo_identity import detect_repo
 
 # ──────────────────────────────────────────────
 # Config
@@ -448,8 +451,12 @@ JS_CHUNKS = (
     "95-firmware.js",     # class Firmware
 )
 
+REPO_LITERAL = re.compile(r"const GITHUB_REPO = '[^']*';")
+
 def concat_js_chunks(src_dir: str, dst_dir: str):
     js_dir = os.path.join(src_dir, JS_CHUNKS_DIR)
+    repo = detect_repo(_project_dir())
+    print(f"[data-image] GitHub repository of this image: {repo}")
     parts = []
     total = 0
     for name in JS_CHUNKS:
@@ -458,7 +465,12 @@ def concat_js_chunks(src_dir: str, dst_dir: str):
             raise RuntimeError(f"concat_js_chunks: missing chunk: {JS_CHUNKS_DIR}/{name}")
         total += os.path.getsize(path)
         with open(path, "r", encoding="utf-8", errors="ignore") as f:
-            parts.append(minify_js(f.read()))
+            text = f.read()
+        if name == "00-bootstrap.js":
+            text, n = REPO_LITERAL.subn(f"const GITHUB_REPO = '{repo}';", text)
+            if n != 1:
+                raise RuntimeError("concat_js_chunks: GITHUB_REPO literal not found once in 00-bootstrap.js")
+        parts.append(minify_js(text))
     gz_path = os.path.join(dst_dir, "index.js.gz")
     # Joined with a line break: ASI needs a real line break between the last statement of a
     # chunk and the first statement of the next one.

@@ -298,16 +298,17 @@ async function gzipCompress(text) {
     return await new Response(stream).blob();
 }
 // Pinned to the running firmware's tag (window.__fwVersionTag) so an older firmware does not get
-// newer keys and labels from `main`. `main` only when the tag lacks the file or no tag is known.
+// newer keys and labels from the latest copy, published on Pages: used only when the tag lacks the
+// file or no tag is known.
 async function fetchGithubRawContent(path) {
     const tag = window.__fwVersionTag;
     if (tag) {
         const pinnedUrl = `${GITHUB_RAW_ROOT}${tag}/${path}`;
         const r = await fetch(pinnedUrl);
         if (r.ok) return r.text();
-        logger.debug(`Language source absent at tag ${tag}, falling back to main:`, pinnedUrl);
+        logger.debug(`Language source absent at tag ${tag}, falling back to the Pages copy:`, pinnedUrl);
     }
-    const fallbackUrl = `${GITHUB_RAW_ROOT}main/${path}`;
+    const fallbackUrl = PAGES_ROOT + path;
     const r2 = await fetch(fallbackUrl);
     if (!r2.ok) throw new Error('HTTP ' + r2.status);
     return r2.text();

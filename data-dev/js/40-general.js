@@ -1674,7 +1674,7 @@ class General {
         // github-fetch-failed (relayLangDownload): offer manual import or "apply later" instead
         // of an error.
         else if (this._manualImportPending.has(sel)) {
-            const rawUrl = manifestInfo && manifestInfo.path ? `${GITHUB_RAW_ROOT}main/${manifestInfo.path}` : '';
+            const rawUrl = manifestInfo && manifestInfo.path ? PAGES_ROOT + manifestInfo.path : '';
             info = `
             <div class="lang-catalog-manual-import">
                 <p class="lang-catalog-manual-import-info">${tr('MSG_LANG_MANUAL_IMPORT_INFO')}</p>

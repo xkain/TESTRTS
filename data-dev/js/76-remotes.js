@@ -50,7 +50,7 @@ const remotePacks = {
     get(id) { return this.installed[id] || this.builtin[id] || this.preview[id]; },
     fetchCatalog(id) {
         if (this.preview[id]) return Promise.resolve(this.preview[id]);
-        return fetch(GITHUB_RAW_ROOT + 'main/remotes/' + encodeURIComponent(id) + '.json', { cache: 'no-store' })
+        return fetch(PAGES_ROOT + 'remotes/' + encodeURIComponent(id) + '.json', { cache: 'no-store' })
             .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
             .then(p => { if (p.id !== id) throw new Error('id mismatch'); this.sanitize(p); return (this.preview[id] = p); });
     },
@@ -261,7 +261,7 @@ const remotePicker = {
     async catalog() {
         if (this._cat !== null) return this._cat;
         try {
-            const r = await fetch(GITHUB_RAW_ROOT + 'main/remotes/manifest.json', { cache: 'no-store' });
+            const r = await fetch(PAGES_ROOT + 'remotes/manifest.json', { cache: 'no-store' });
             if (!r.ok) throw new Error('HTTP ' + r.status);
             const m = await r.json();
             this._cat = (m && m.contract === 1 && m.remotes) || {};
