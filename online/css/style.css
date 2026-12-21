@@ -635,7 +635,6 @@ body[data-nav="home"] .site-home-link {
     display: flex;
     justify-content: flex-end;
     gap: 10px;
-    border-top: 1px solid var(--divider);
     padding-top: 14px;
     margin-top: auto;
 }
@@ -982,7 +981,7 @@ select.ui option {
     padding: 14px;
     border: 1px solid var(--border);
     border-radius: 18px;
-    background-color: var(--surface);
+    background-color: var(--surface-2);
     cursor: pointer;
     text-align: left;
     font: inherit;
@@ -1029,20 +1028,65 @@ select.ui option {
     color: var(--border);
 }
 
+.box-only-notice {
+    margin-bottom: 12px;
+}
+
+/* Width capped: both tab panels share one cell above 700px, and full-width photos would make the
+   board tab inherit a tall empty space. */
 .box-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+    max-width: 520px;
 }
 
-/* aspect-ratio reserves the space before the image loads, so the page does not jump. */
+/* Picture flush to the card edges, name and radio mark underneath. aspect-ratio matches the
+   4:3 photos and reserves the space before they load, so the page does not jump. */
+.box-card {
+    padding: 0;
+    gap: 0;
+    align-items: stretch;
+    overflow: hidden;
+}
+
 .box-card-img {
+    display: block;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 4 / 3;
     object-fit: cover;
-    border-radius: 12px;
-    border: 1px solid var(--divider);
     background-color: var(--surface-2);
+    border-bottom: 1px solid var(--divider);
+}
+
+.box-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+}
+
+.box-card-label {
+    font-size: 15px;
+}
+
+.box-card-radio {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.box-card:hover .box-card-radio {
+    border-color: var(--accent);
+}
+
+.box-card.is-selected .box-card-radio {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 4px var(--surface-2), inset 0 0 0 10px var(--accent);
 }
 
 /* "Understand the rating" accordion: native <details>, rotating arrow. */
@@ -2563,7 +2607,7 @@ a.home-tile:hover .home-go svg {
 /* Both tab panels overlap in one grid cell: the container keeps the height of the tallest, so
    switching tabs does not make the footer jump. The inactive one is hidden with visibility, which
    takes it out of the tab order without emptying its cell. */
-@media (min-width: 601px) {
+@media (min-width: 701px) {
     .hw-panels {
         display: grid;
     }
@@ -2709,8 +2753,7 @@ a.home-tile:hover .home-go svg {
         flex: 0 0 auto;
     }
 
-    .hw-grid,
-    .box-grid {
+    .hw-grid {
         grid-template-columns: minmax(0, 1fr);
     }
 
@@ -2825,6 +2868,12 @@ a.home-tile:hover .home-go svg {
 
     .site-footer-sep {
         display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .box-grid {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 

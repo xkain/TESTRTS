@@ -57,8 +57,8 @@ const SITE_ROOT = new URL('../', import.meta.url);
 //     -D BOARD_HAS_PSRAM, set only on [env:esp32psram] (S3 builds ignore their PSRAM); the C3
 //     build uses esp32-c3-devkitm-1, the variant with a CP2102N bridge, hence nativeUsb false.
 const HARDWARE = [
-    { kind: 'box', id: 'box_wifi', titleKey: 'installer_box_wifi_title', image: new URL('img/box-wifi.webp', SITE_ROOT).href, alt: 'ESPSomfy-RTS BOX-Wifi' },
-    { kind: 'box', id: 'box_eth', titleKey: 'installer_box_eth_title', image: new URL('img/box-eth.webp', SITE_ROOT).href, alt: 'ESPSomfy-RTS BOX-Wifi & Ethernet' },
+    { kind: 'box', id: 'box_wifi', titleKey: 'installer_box_wifi_title', image: new URL('img/box-wifi.webp', SITE_ROOT).href, alt: 'ESPSomfy-RTS, Wi-Fi edition' },
+    { kind: 'box', id: 'box_eth', titleKey: 'installer_box_eth_title', image: new URL('img/box-eth.webp', SITE_ROOT).href, alt: 'ESPSomfy-RTS, Ethernet & Wi-Fi edition' },
     { kind: 'diy', id: 'esp32', label: 'ESP32', cores: 2, ramKB: 520, nativeUsb: false, psram: false },
     { kind: 'diy', id: 'esp32psram', label: 'ESP32 + PSRAM', cores: 2, ramKB: 520, nativeUsb: false, psram: true },
     { kind: 'diy', id: 'esp32c3', label: 'ESP32-C3', cores: 1, ramKB: 400, nativeUsb: false, psram: false },
@@ -104,6 +104,7 @@ const $ = (id) => document.getElementById(id);
 function onTranslationsChanged() {
     t = SiteLayout.dict;
     updateRatingLabels();
+    majOngletBoitier();
 }
 
 document.addEventListener('i18n:changed', onTranslationsChanged);
@@ -212,6 +213,15 @@ function activerOnglet(btn) {
     if (change && fenetre.closest('#step2')) oublierMateriel();
 }
 
+// The boxes are sold in France only: elsewhere a visitor could flash a box image onto a board
+// that is not one.
+function majOngletBoitier() {
+    const fr = SiteLayout.lang === 'fr';
+    $('tabBox').closest('.tabs').hidden = !fr;
+    $('boxPanel').hidden = !fr;
+    if (!fr && $('tabBox').classList.contains('active')) activerOnglet($('tabDiy'));
+}
+
 // Nothing selected: no card marked, no version, buttons disabled. Used on connect and on tab
 // change.
 function oublierMateriel() {
@@ -246,8 +256,11 @@ function renderHardware() {
         if (item.kind === 'box') {
             card.className = 'box-card';
             card.innerHTML = `
-        <span class="box-card-label" data-i18n="${item.titleKey}"></span>
         <img class="box-card-img" src="${item.image}" alt="${item.alt}" loading="lazy">
+        <span class="box-card-foot">
+            <span class="box-card-label" data-i18n="${item.titleKey}"></span>
+            <span class="box-card-radio" aria-hidden="true"></span>
+        </span>
         `;
             boxGrid.appendChild(card);
         } else {
@@ -981,6 +994,7 @@ async function init() {
     // before (it does when the dictionary is cached) and leave the cards empty: run it again.
     await SiteLayout.ready;
     SiteLayout.apply();
+    majOngletBoitier();
 }
 
 document.addEventListener('DOMContentLoaded', init);
