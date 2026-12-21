@@ -1,5 +1,5 @@
 ---
-fr_source: 4057d86dbc53
+fr_source: cf3dd7b9f2e3
 ---
 
 # Anatomy of the backup file
@@ -59,7 +59,7 @@ text is wrapped in quotes (which lets it contain a comma itself without ambiguit
   7,true ,  4,    100107,Lounge shutter R    ,  0,  0, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   14,128,    26.00000,    -1.00000,    26.00000,     0.00000,false,false,  0,  6,  0,  0,  0,  0,  1
   8,true ,  4,    100108,Kitchen shutter R   ,  0,  0, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   11,128,    -1.00000,    -1.00000,     0.00000,     0.00000,false,false,  0,  7,  0,  0,  0,  0,  2
   9,true ,  4,    100109,Kitchen shutter L   ,  0,  0, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   16,128,    -1.00000,    -1.00000,    19.00000,     0.00000,false,false,  0,  8,  0,  0,  0,  0,  2
- 10,true ,  9,    100110,Terrace lamp        ,  0,  8, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,    0,  8,    -1.00000,    -1.00000,     0.00000,     0.00000,false,false,  0,  9, 32, 33,  0,  1,  1
+ 10,true ,  9,    100110,Terrace lamp        ,  0,  8, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,    0,  0,    -1.00000,    -1.00000,     0.00000,     0.00000,false,false,  0,  9, 32, 33,  0,  1,  1
   1,  0,    200101,Ground floor        ,  0, 56,  4,  7,  8,  9,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  2,  0,false,  0,    0
   2,  0,    200102,Bedrooms            ,  0, 56,  1,  2,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  1,false,  3,    0
   3,  0,    200103,Openings            ,  0, 56,  6, 10,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  3,  2,false,  0,    0
@@ -159,7 +159,7 @@ A single record, always on the first line of the file, entirely fixed-width.
     from the interface, whatever number is declared in the file. Rather than let the user run into
     this low-level failure without explanation, the interface sets this reduced ceiling itself
     upstream, so it can show a clear message saying the limit is reached. It is this reduced
-    number — **14, 30, 14** — that appears everywhere else on this wiki.
+    number — **14, 30, 14** — that appears everywhere else in this documentation.
 
 ## Room record { #room-record }
 
@@ -366,8 +366,8 @@ original format, **no password** (Wi-Fi, MQTT) appears in it.
 !!! note "Note"
 
     Ethernet board type 7 (**EST-PoE-32**) is new compared with the original format; the seven
-    previous values are unchanged. The last four fields, as well as the PHY type and the clock
-    mode, are only restored if the file's server identifier is that of the controller — see the
+    previous values are unchanged. The board type, the PHY type, the clock mode and the last
+    four fields are only restored if the file's server identifier is that of the controller — see the
     note on the header record.
 
 ## Radio record (Transceiver) { #radio-record }

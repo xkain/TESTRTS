@@ -61,7 +61,7 @@ guillemets (ce qui lui permet de contenir lui-même une virgule sans ambiguïté
   7,true ,  4,    100107,Volet Salon Droit   ,  0,  0, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   14,128,    26.00000,    -1.00000,    26.00000,     0.00000,false,false,  0,  6,  0,  0,  0,  0,  1
   8,true ,  4,    100108,Volet Cuisine Droit ,  0,  0, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   11,128,    -1.00000,    -1.00000,     0.00000,     0.00000,false,false,  0,  7,  0,  0,  0,  0,  2
   9,true ,  4,    100109,Volet Cuisine Gauche,  0,  0, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,   16,128,    -1.00000,    -1.00000,    19.00000,     0.00000,false,false,  0,  8,  0,  0,  0,  0,  2
- 10,true ,  9,    100110,Lampe Terrasse      ,  0,  8, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,    0,  8,    -1.00000,    -1.00000,     0.00000,     0.00000,false,false,  0,  9, 32, 33,  0,  1,  1
+ 10,true ,  9,    100110,Lampe Terrasse      ,  0,  8, 56,     10000,     10000,      7000,  100,         0,         0,         0,         0,         0,         0,         0,    0,  0,    -1.00000,    -1.00000,     0.00000,     0.00000,false,false,  0,  9, 32, 33,  0,  1,  1
   1,  0,    200101,Rez-de-chaussée    ,  0, 56,  4,  7,  8,  9,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  2,  0,false,  0,    0
   2,  0,    200102,Chambres            ,  0, 56,  1,  2,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  1,false,  3,    0
   3,  0,    200103,Ouvertures          ,  0, 56,  6, 10,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  3,  2,false,  0,    0
@@ -165,8 +165,8 @@ Un seul enregistrement, toujours en première ligne du fichier, entièrement à 
     l'interface, quel que soit le nombre déclaré dans le fichier. Plutôt que de laisser
     l'utilisateur buter sur cet échec bas niveau sans explication, l'interface pose elle-même ce
     plafond réduit en amont, pour pouvoir afficher un message clair indiquant que la limite est
-    atteinte. C'est ce nombre réduit — **14, 30, 14** — qui apparaît partout ailleurs sur ce
-    wiki.
+    atteinte. C'est ce nombre réduit — **14, 30, 14** — qui apparaît partout ailleurs dans
+    cette documentation.
 
 ## Enregistrement Pièce { #room-record }
 
@@ -377,8 +377,8 @@ version 14. Comme dans le format d'origine, **aucun mot de passe** (Wi-Fi, MQTT)
 !!! note "Note"
 
     Le type de carte Ethernet 7 (**EST-PoE-32**) est nouveau par rapport au format d'origine ;
-    les sept valeurs précédentes sont inchangées. Les quatre derniers champs, ainsi que le type
-    de PHY et le mode d'horloge, ne sont restaurés que si l'identifiant serveur du fichier est
+    les sept valeurs précédentes sont inchangées. Le type de carte, le type de PHY,
+    le mode d'horloge et les quatre derniers champs ne sont restaurés que si l'identifiant serveur du fichier est
     celui de l'appareil — voir la note de l'enregistrement d'en-tête.
 
 ## Enregistrement Radio (Transceiver) { #radio-record }

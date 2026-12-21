@@ -131,8 +131,8 @@ Ils ne sont pas les mêmes selon le type de l'équipement.
 | Type | Boutons affichés |
 | --- | --- |
 | La plupart des types | **Monter**, **My**, **Descendre** |
-| *Garage (1-button)*, *Gate (1-button …)*, *Dry Contact (1-button)* | un seul bouton **bascule**, large |
-| *Dry Contact (2-button)* | **Monter** et **Descendre**, sans **My** |
+| *Garage (1 bouton)*, *Portail 1 bouton (…)*, *Contact sec (1 bouton)* | un seul bouton **bascule**, large |
+| *Contact sec (2 boutons)* | **Monter** et **Descendre**, sans **My** |
 
 !!! tip "Astuce"
 

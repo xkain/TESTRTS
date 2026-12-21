@@ -487,9 +487,9 @@ Un tableau d'objets de référence des équipements :
     * `5` - Garage (1 bouton)
     * `6` - Garage (3 boutons)
     * `7` - Rideau (droit)
-    * `8` - Rideau (central)
-    * `9` - Contact sec
-    * `10` - Contact sec (2 bouton)
+    * `8` - Rideau (centre)
+    * `9` - Contact sec (1 bouton)
+    * `10` - Contact sec (2 boutons)
     * `11` - Portail (gauche)
     * `12` - Portail (centre)
     * `13` - Portail (droit)

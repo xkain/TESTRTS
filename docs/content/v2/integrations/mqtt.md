@@ -39,7 +39,7 @@ Au démarrage, tous les sujets sont publiés, mais par la suite, ESPSomfy RTS ne
 | `[root topic]/shades/[shadeId]/shadeId` | L'ID numérique de l'équipement. |
 | `[root topic]/shades/[shadeId]/name` | Le nom défini pour l'équipement. |
 | `[root topic]/shades/[shadeId]/remoteAddress` | L'adresse radio assignée à l'équipement. |
-| `[root topic]/shades/[shadeId]/shadeType` | **Type d'équipement** : <br> `0` = Store enrouleur, `1` = Store vénitien, `2` = Rideau (gauche), `3` = Store banne, `4` = Volet, `5` = Garage (1 bouton), `6` = Garage (3 boutons), `7` = Rideau (droit), `8` = Rideau (central), `9` = Contact sec, `10` = Contact sec (2 bouton), `11` = Portail (gauche), `12` = Portail (centre), `13` = Portail (droit), `14` = Portail 1 bouton (gauche), `15` = Portail 1 bouton (centre), `16` = Portail 1 bouton (droit) |
+| `[root topic]/shades/[shadeId]/shadeType` | **Type d'équipement** : <br> `0` = Store enrouleur, `1` = Store vénitien, `2` = Rideau (gauche), `3` = Store banne, `4` = Volet, `5` = Garage (1 bouton), `6` = Garage (3 boutons), `7` = Rideau (droit), `8` = Rideau (centre), `9` = Contact sec (1 bouton), `10` = Contact sec (2 boutons), `11` = Portail (gauche), `12` = Portail (centre), `13` = Portail (droit), `14` = Portail 1 bouton (gauche), `15` = Portail 1 bouton (centre), `16` = Portail 1 bouton (droit) |
 | `[root topic]/shades/[shadeId]/tiltType` | **Type d'inclinaison** (si store) : <br> `0` = Aucun, `1` = Moteur inclinaison, `2`= Inclinaison intégrée, `3` = Inclinaison seule, `4` = Inclinaison Euro. |
 | `[root topic]/shades/[shadeId]/flipCommands` | Indique si les commandes sont inversées (Haut=Bas). `true` ou `false`. |
 | `[root topic]/shades/[shadeId]/flipPosition` | Indique si 100% signifie ouvert ou fermé. `true` ou `false`. |

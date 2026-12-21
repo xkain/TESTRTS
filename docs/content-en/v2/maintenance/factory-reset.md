@@ -1,5 +1,5 @@
 ---
-fr_source: dc67452160c4
+fr_source: b110d80d31da
 ---
 
 # Factory Reset
@@ -17,7 +17,7 @@ If you lose access to the web interface (network configuration error or forgotte
 
     **No indicator LED since v2.5.4.** Whatever your board, no light will guide you: the
     procedure is done **blind**, counting the seconds. GPIO 02 was freed to widen compatibility
-    across the ESP32 variants; the indicator LED will come back in v3.0.0.
+    across the ESP32 variants; the indicator LED came back with v3.0.0.
 
     From v2.5.1 to v2.5.3, on a classic ESP32, the LED wired to GPIO 02 blinked during the
     procedure.
@@ -38,14 +38,15 @@ the beginning.
 1. **Network and security reset: 3 cycles.**
    Unplug then plug back in 3 times, each time within five seconds.
 
-    *Result: Wi-Fi erased and security turned off. Your devices and MQTT are kept. The controller
-    restarts in Access Point mode (SSID: `ESPSomfyRTS`).*
+    *Result: Wi-Fi erased, Ethernet choice forgotten, IP address back to DHCP and security
+    turned off. Your devices, MQTT and the hostname are kept. The controller restarts in Access
+    Point mode: the network carries its hostname, `ESPSomfyRTS` if you have not changed it.*
 
 2. **Full reset: 6 cycles.**
    Carry on at the same pace up to the 6th plug-in.
 
     *Result: back to the "out-of-the-box" state, all configurations are lost. The controller
-    restarts in Access Point mode (SSID: `ESPSomfyRTS`).*
+    restarts in Access Point mode, under the default name `ESPSomfyRTS`.*
 
 <figure>
   <iframe src="../img/factory-reset/index.html" title="Animation of the reset sequence" loading="lazy"

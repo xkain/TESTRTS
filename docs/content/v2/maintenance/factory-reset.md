@@ -14,7 +14,7 @@ Si vous perdez l'accès à l'interface web (erreur de configuration réseau ou m
     **Aucune LED témoin depuis la v2.5.4.** Quelle que soit votre carte, et quel que soit le
     boîtier, aucun voyant ne vous guidera : la procédure se fait **à l'aveugle**, en comptant les
     secondes. Le GPIO 02 a été libéré pour élargir la compatibilité entre les déclinaisons d'ESP32,
-    le témoin led sera réintroduit pour la v3.0.0.
+    le témoin est revenu avec la v3.0.0.
 
     De la v2.5.1 à la v2.5.3, sur un ESP32 classique, la LED reliée au GPIO 02 clignotait pendant
     la procédure.
@@ -35,14 +35,16 @@ reprendre au début.
 1. **Réinitialisation réseau et sécurité : 3 cycles.**
    Débranchez puis rebranchez 3 fois, chaque fois dans les cinq secondes.
 
-    *Résultat : Wi-Fi effacé et sécurité désactivée. Vos équipements et MQTT sont conservés.
-    L'appareil redémarre en mode Access Point (SSID : `ESPSomfyRTS`).*
+    *Résultat : Wi-Fi effacé, choix de l'Ethernet oublié, adresse IP repassée en DHCP et
+    sécurité désactivée. Vos équipements, MQTT et le nom d'hôte sont conservés. L'appareil
+    redémarre en mode Access Point : le réseau porte son nom d'hôte, `ESPSomfyRTS` si vous ne
+    l'avez pas changé.*
 
 2. **Réinitialisation complète : 6 cycles.**
    Continuez au même rythme jusqu'au 6ème branchement.
 
     *Résultat : retour à l'état « out-of-the-box », toutes les configurations sont perdues.
-    L'appareil redémarre en mode Access Point (SSID : `ESPSomfyRTS`).*
+    L'appareil redémarre en mode Access Point, sous le nom par défaut `ESPSomfyRTS`.*
 
 <figure>
   <iframe src="../img/factory-reset/index.html" title="Animation de la séquence de reset" loading="lazy"
