@@ -1,9 +1,9 @@
-# Site de documentation ESPSomfy-RTS
+# docs/
 
-Site regroupant les deux lignées de firmware : la **v2.x**, importée du wiki
-GitHub, et la **v3.x**, rédigée directement ici.
+Sources of the ESPSomfy-RTS documentation site, built with [Zensical](https://zensical.org). It
+covers both firmware lines, v3.x and v2.x, in French and English.
 
-## Démarrer
+## Getting started
 
 ```bash
 python3 -m venv .venv
@@ -12,147 +12,114 @@ python3 -m venv .venv
 .venv/bin/zensical serve
 ```
 
-Le site est servi sur <http://127.0.0.1:8000> et se recharge à chaque
-enregistrement. Depuis Claude Code, la configuration `zensical-site` de
-`.claude/launch.json` fait la même chose sur le port 8767.
-
-Pour contrôler le site après une modification (liens, ancres, images), sans
-perturber le serveur de prévisualisation :
+The French site is served on <http://127.0.0.1:8000> and reloads on every save. For the English
+site, assemble its sources first:
 
 ```bash
-./verifier.sh            # build strict, dans un dossier temporaire
-./verifier.sh --serve    # idem, puis servir sur 127.0.0.1:8767
+python3 tools/assemble_en.py
+.venv/bin/zensical serve -f mkdocs.en.yml
 ```
 
-Pour produire le site statique dans `site/` :
+To check both sites after a change, without disturbing the preview server:
 
 ```bash
-.venv/bin/zensical build --strict
+./verifier.sh            # strict build of both sites, in a temporary folder
+./verifier.sh --serve    # same, then serve the French site on 127.0.0.1:8767
+STRICT=1 ./verifier.sh   # also fail on an out-of-date translation (before a release)
 ```
 
-Zensical valide les liens et les ancres internes à chaque build, et `--strict`
-en fait une erreur bloquante — indispensable vu le nombre de liens croisés
-hérités du wiki.
+It fails on a dead link, anchor or image, an out-of-date tile code table or a broken
+translation structure. The GitHub Pages workflow builds without `--strict`, so that a dead
+anchor never blocks publishing the firmware: this local check is what catches them.
 
-## Pourquoi Zensical et pas MkDocs
+## Why Zensical
 
-[Zensical](https://zensical.org) est le successeur de Material for MkDocs,
-écrit par la même équipe. Material for MkDocs est en fin de maintenance le
-**5 mai 2027**, et MkDocs 1.x n'est déjà plus maintenu.
+Zensical is the successor of Material for MkDocs, by the same team. Material for MkDocs reaches
+end of maintenance on **5 May 2027**, and MkDocs 1.x is no longer maintained.
 
-Zensical lit le `mkdocs.yml` que voici — c'est volontaire, et officiellement
-supporté sans limite de durée ; passer à `zensical.toml` reste possible plus
-tard, sans urgence. Il embarque son thème, donc ni `mkdocs` ni
-`mkdocs-material` ne sont installés.
+Zensical reads `mkdocs.yml` as is, which is officially supported, and ships its own theme: neither
+`mkdocs` nor `mkdocs-material` is installed. Two things not to bring back:
 
-**Deux choses à ne pas réintroduire :**
+- MkDocs `hooks`: Zensical does not support them;
+- MkDocs validation keys (`anchors`, `unrecognized_links`...): they do nothing here. Zensical has
+  its own, `invalid_links` and `invalid_link_anchors`.
 
-- le mécanisme `hooks` de MkDocs — Zensical ne le reprend pas ;
-- les clés de validation de MkDocs (`anchors`, `unrecognized_links`…) — elles
-  sont inertes ici. Zensical a les siennes, `invalid_links` et
-  `invalid_link_anchors`.
+## Layout
 
-## Organisation
-
-`content/` est la **seule source** de la documentation : on l'édite directement.
-Il n'y a plus de génération depuis le wiki GitHub, qui ne garde qu'un lien vers
-ce site.
+`content/` is the only source, in French; `content-en/` holds the English pages at the same paths.
 
 ```
 content/
-  index.md              accueil : démarrage en 4 étapes, v2/v3, Home Assistant, FAQ
-  v3/                   documentation de la lignée v3.x (dont la migration depuis la v2)
-  v2/                   documentation de la lignée v2.x
-  hardware/             pages valables pour les deux lignées
-  tools/                outils en ligne (installateur web, géolocalisation)
-  boitiers/             boîtiers officiels et leurs fiches : réservé au français
-  faq/, help/           questions fréquentes, où demander de l'aide
-content-en/             pages traduites, mêmes chemins que content/
-  assets/               logo, favicon, bannière du hero
-  stylesheets/extra.css palette, hero, cartes, admonitions
+  index.md                home page
+  v3/, v2/                one folder per firmware line
+  hardware/               pages shared by both lines
+  home-assistant/         the Home Assistant integration
+  tools/                  online tools (web installer, geolocation)
+  faq/, help/             frequently asked questions, where to ask for help
+  boitiers/               official boxes: French only
+  assets/                 logo, favicon, banners
+  stylesheets/extra.css   palette, hero, cards, admonitions
+content-en/               English pages, same paths as content/
+mkdocs.yml                French site
+mkdocs.en.yml             English site, built from .content-en/ (see assemble_en.py)
 overrides/
-  main.html             bandeau d'annonce, en haut de toutes les pages
-  home.html             gabarit du hero de l'accueil
-  .icons/espsomfy/      logo de l'en-tête (SVG en ligne, suit la couleur du thème)
-tools/cablage_cc1101.py schémas de câblage ESP32 ↔ CC1101 (SVG générés)
-verifier.sh             contrôle strict et service local
+  main.html, home.html    announcement bar, home page hero
+  partials/               copies of two theme partials (tabs, language selector)
+  upstream.sha256         theme checksums: verifier.sh warns when the theme changes them
+tools/
+  rts_images/             Markdown extension for image paths
+  assemble_en.py          lays content-en/ over content/ for the English build
+  check_doc_sync.py       keeps the English pages in step with the French ones
+  tile_codes.py           tile code tables of v3/search.md, from the firmware UI
+  cablage_cc1101.py       ESP32 <-> CC1101 wiring diagrams, from the radio presets
+verifier.sh               strict check of both sites
 ```
 
-Les chemins des dossiers et des pages sont en anglais, dans les deux langues : le site
-anglais ne diffère que par son préfixe `en/`, et le bouton d'aide du firmware (`DOC_PAGES`
-dans `data-dev/js/20-shell.js`) vise le même chemin dans les deux. Seuls les noms d'images et
-les pages de `boitiers/` restent en français.
+Folder and page paths are in English in both languages: the English site only adds the `en/`
+prefix, and the firmware help button (`DOC_PAGES` in `data-dev/js/20-shell.js`) targets the same
+path in both. Image names and the `boitiers/` pages stay in French. A page targeted by
+`DOC_PAGES` is never renamed without updating it, and once released, without a redirect.
 
 ## Images
 
-Chaque lignée a son dossier `img/` (`v2/img/`, `v3/img/`, `hardware/img/`). On cite
-une image par son chemin **depuis la racine de `content/`**, sans compter les
-`../` — c'est l'extension locale `tools/rts_images` qui le résout :
+Each section has its own `img/` folder (`v2/img/`, `v3/img/`, `hardware/img/`...). An image is
+cited by its path **from the root of `content/`**, without counting `../`; the `rts_images`
+extension resolves it:
 
 ```markdown
-![Tableau de bord](v3/img/tableau-de-bord.webp){ width="500" }
-![Matériel](hardware/img/materiel-1){ width="50%" }
+![Dashboard](v3/img/tableau-de-bord){ width="500" }
 ```
 
-- l'extension peut être omise ; `width`, `height` et les autres attributs se
-  posent entre accolades, collées à l'image ;
-- si `x-clair.webp` **et** `x-sombre.webp` existent à côté, la citation `x` est
-  dédoublée en deux images dont le thème n'affiche que la bonne ; sinon l'image
-  citée est utilisée telle quelle, quelle que soit son extension ;
-- une image introuvable est signalée, et `./verifier.sh` échoue ;
-- les citations en chemin relatif (`../img/x.png`) et les balises `<img>` HTML
-  ne sont pas touchées : elles continuent de fonctionner.
+- the extension may be left out; `width`, `height` and other attributes go in braces, right
+  after the image;
+- when `x-clair.webp` **and** `x-sombre.webp` both exist, the citation `x` becomes two images and
+  the theme shows only the right one; otherwise the cited file is used as is;
+- a missing image is reported and `./verifier.sh` fails;
+- relative paths (`../img/x.png`) and HTML `<img>` tags are left alone.
 
-Nommage : le nom de base, puis `-clair` ou `-sombre`, en `.webp`. Une image
-partagée entre lignées se range dans `hardware/img/` ; ne pas mettre d'accent ni
-d'espace dans un nom de fichier (GitHub Pages distingue les majuscules).
+Naming: base name, then `-clair` or `-sombre`, as `.webp`. No accent, space or capital letter in
+a file name: GitHub Pages is case-sensitive. An English capture has the same name as the French
+one, at the same path under `content-en/`; without it, the English page shows the French one.
 
-Les schémas de câblage de *Composants* (`hardware/img/cablage-*.svg`) sont générés :
-ne pas les retoucher à la main. Ils lisent les GPIO dans les préréglages radio
-(`data-dev/js/70-somfy.js`) ; après un changement de préréglage ou du dessin d'une
-carte, relancer `python3 docs/tools/cablage_cc1101.py`. L'option `--check` dit si une
-image n'est plus à jour. Ces SVG valent pour les deux thèmes : pas de paire
-`-clair`/`-sombre`.
+The wiring diagrams (`hardware/img/cablage-*.svg`) are generated: never edit them by hand. They
+read the GPIO from the radio presets (`data-dev/js/70-somfy.js`); after changing a preset or the
+drawing of a board, run `python3 tools/cablage_cc1101.py` (`--check` tells whether one is out of
+date). They suit both themes: no `-clair`/`-sombre` pair.
 
-## Traduction anglaise
+## English translation
 
-Une page de `content-en/` porte, dans son en-tête, le texte français qu'elle traduit :
-`fr_source: <blob git de la page française>`. Une page sans traduction est servie en français
-avec un bandeau « Not translated yet » ; les pages de `boitiers/` restent en français
-(`FR_ONLY` dans `tools/assemble_en.py`).
+Each page of `content-en/` names, in its front matter, the French text it translates:
+`fr_source: <git blob of the French page>`. A page with no translation is served in French with a
+"Not translated yet" banner; the `boitiers/` pages stay in French (`FR_ONLY` in
+`tools/assemble_en.py`).
 
-Quand une page française change, sa traduction change dans le même commit :
+When a French page changes, its translation changes in the same commit:
 
 ```bash
-python3 tools/check_doc_sync.py                       # pages en retard
-python3 tools/check_doc_sync.py --diff v3/index.md    # ce qui a changé en français depuis
-python3 tools/check_doc_sync.py --mark v3/index.md    # traduction à jour : noter la source
+python3 tools/check_doc_sync.py                       # pages behind
+python3 tools/check_doc_sync.py --diff v3/index.md    # what changed in French since
+python3 tools/check_doc_sync.py --mark v3/index.md    # translation up to date: record the source
 ```
 
-`verifier.sh` lance ce contrôle : il échoue sur une structure cassée (page orpheline ou sans
-source, cible du bouton d'aide absente) et
-signale les traductions en retard ; `STRICT=1 ./verifier.sh` échoue aussi sur celles-ci.
-En ligne, une traduction en retard reste publiée avec un bandeau « Translation may be out of
-date » (`assemble_en.py`), qui renvoie au sélecteur de langue.
-
-## Avant la mise en ligne (dépôt officiel)
-
-À passer en revue au moment de déplacer la documentation du dépôt de test vers
-le dépôt officiel :
-
-- [ ] **Le workflow et l'extension partent ensemble.** `.github/workflows/pages.yml`
-      (la ligne `pip install docs/tools/rts_images`) et le dossier
-      `docs/tools/rts_images/` doivent arriver avec `docs/`. Sinon la construction
-      échoue sur « No module named 'rts_images' » et le site n'est pas mis à jour.
-- [ ] `./verifier.sh` répond OK. Le workflow construit **sans** `--strict` (pour ne
-      pas bloquer les binaires de l'installateur web) : c'est ce contrôle local qui
-      attrape liens, ancres et images mortes.
-- [ ] Le bandeau d'annonce (`overrides/main.html`) dit vrai le jour de la sortie :
-      « La v3.0.0 est disponible ».
-- [ ] Les images de *Journaux du port série* sont terminées, et aucun fichier
-      d'image n'a d'accent, d'espace ou de majuscule dans son nom (GitHub Pages
-      distingue les majuscules) — `content/assets/Écosystème domotique
-      connecté.png` est à renommer.
-- [ ] La page d'accueil du wiki GitHub porte le lien vers le site.
-- [ ] Le lien « Ouvrir dans Home Assistant » (badge `hacs_repository`) fonctionne
-      encore avec le Marketplace de Home Assistant 2026.11.
+Interface labels quoted in a page come from `locales/en.json`, never translated by hand. Online,
+an out-of-date translation stays published with a "Translation may be out of date" banner.
