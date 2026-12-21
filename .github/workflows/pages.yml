@@ -10,13 +10,11 @@ name: GitHub Pages
 #
 # Every deployment recomputes the whole set: a push touching only online/ also republishes the
 # latest firmware. Only the archive cache survives between deployments, to save downloads.
-# `v3.0.0`: the v3 line on a repository whose main branch still carries v2 (official repository
-# during the beta). It must be gone before the v3.0.0 tag exists: a branch and a tag of the same
-# name make every ref lookup ambiguous. After a build, build.yaml dispatches this workflow on the
-# ref it built: workflow_run would only ever run from the default branch.
+# After a build, build.yaml dispatches this workflow on the ref it built: workflow_run would only
+# ever run from the default branch.
 on:
   push:
-    branches: [main, 'v3.0.0']
+    branches: [main]
     # tools/pages/ and this file are listed so that a change to the publishing chain redeploys.
     paths:
       - 'online/**'
