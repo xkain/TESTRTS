@@ -30,6 +30,11 @@
     --error-bg: #f9e4e6;
 
     --star: #e8a13c;
+    /* Stars of the board grid: further apart than --warn / --error, whose brown and red (orange
+       and salmon in dark) read alike at star size. */
+    --star-good: #1f9a3c;
+    --star-mid: #d99a00;
+    --star-low: #d11a2a;
     --bar-bg: #141619;
     --bar-link: #c9ccd3;
     --bar-hover: #1e2228;
@@ -71,6 +76,9 @@
     --ok: #7bd17f;
     --error: #ff8089;
     --error-bg: #3a2024;
+    --star-good: #5fd16a;
+    --star-mid: #ffc83d;
+    --star-low: #ff4d5a;
 }
 
 * {
@@ -974,7 +982,7 @@ select.ui option {
    ────────────────────────────────────────────── */
 .hw-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
 }
 
@@ -1006,16 +1014,36 @@ select.ui option {
     box-shadow: 0 0 0 2px var(--accent);
 }
 
+.hw-card {
+    gap: 8px;
+    align-items: stretch;
+    padding: 14px 16px;
+}
+
+.hw-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
 .hw-card-label,
 .box-card-label {
     font-weight: 700;
-    font-size: 14px;
+    font-size: 15px;
 }
 
-.hw-card-desc {
-    color: var(--text-3);
-    font-size: 12.5px;
-    line-height: 1.35;
+.hw-card-traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+}
+
+.hw-card-trait {
+    color: var(--text-2);
+    font-size: 11.5px;
+    line-height: 1.5;
+    white-space: nowrap;
 }
 
 .hw-card-rating {
@@ -1073,11 +1101,7 @@ select.ui option {
     padding: 14px 16px;
 }
 
-.box-card-label {
-    font-size: 15px;
-}
-
-.box-card-radio {
+.card-radio {
     flex: none;
     width: 20px;
     height: 20px;
@@ -1086,11 +1110,13 @@ select.ui option {
     transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.box-card:hover .box-card-radio {
+.hw-card:hover .card-radio,
+.box-card:hover .card-radio {
     border-color: var(--accent);
 }
 
-.box-card.is-selected .box-card-radio {
+.hw-card.is-selected .card-radio,
+.box-card.is-selected .card-radio {
     border-color: var(--accent);
     box-shadow: inset 0 0 0 4px var(--surface-2), inset 0 0 0 10px var(--accent);
 }
@@ -1203,10 +1229,12 @@ select.ui option {
     color: var(--border);
 }
 
-.hw-card-rating.tier-good svg:not(.is-empty) { color: var(--ok); }
-.hw-card-rating.tier-mid svg:not(.is-empty) { color: var(--warn); }
-.hw-card-rating.tier-low svg:not(.is-empty) { color: var(--error); }
-.hw-rating-zone .hw-rating-sample svg:not(.is-empty) { color: inherit; }
+.hw-card-rating.tier-good svg:not(.is-empty),
+.hw-rating-zone.tier-good .hw-rating-sample svg:not(.is-empty) { color: var(--star-good); }
+.hw-card-rating.tier-mid svg:not(.is-empty),
+.hw-rating-zone.tier-mid .hw-rating-sample svg:not(.is-empty) { color: var(--star-mid); }
+.hw-card-rating.tier-low svg:not(.is-empty),
+.hw-rating-zone.tier-low .hw-rating-sample svg:not(.is-empty) { color: var(--star-low); }
 
 .inline-icon {
     width: 1.1em;
@@ -2698,6 +2726,13 @@ a.home-tile:hover .home-go svg {
     }
 }
 
+@media (max-width: 760px) {
+    /* Three board cards no longer leave room for their traits on one line. */
+    .hw-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 700px) {
     /* Project name and full navigation no longer fit side by side: icons only. */
     .site-nav-label {
@@ -2759,10 +2794,6 @@ a.home-tile:hover .home-go svg {
         flex: 0 0 auto;
     }
 
-    .hw-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
     .result-actions {
         flex-direction: column;
     }
@@ -2774,6 +2805,30 @@ a.home-tile:hover .home-go svg {
 }
 
 @media (max-width: 600px) {
+    .hw-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    /* Low cards: name, stars and radio on one row, traits below. */
+    .hw-card {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        grid-template-areas: "name rate radio" "traits traits traits";
+        gap: 8px 10px;
+        align-items: center;
+        padding: 12px 14px;
+    }
+
+    .hw-card-head {
+        display: contents;
+    }
+
+    .hw-card-label { grid-area: name; }
+    .hw-card-rating { grid-area: rate; }
+    .hw-card .card-radio { grid-area: radio; }
+    .hw-card-traits { grid-area: traits; }
+
     /* The upload window takes the full screen, like the firmware windows. */
     .inst-overlay:not([hidden]) {
         padding: 0;

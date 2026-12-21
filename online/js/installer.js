@@ -56,14 +56,15 @@ const SITE_ROOT = new URL('../', import.meta.url);
 //   - nativeUsb/psram describe THIS project's builds, not the chip: psram comes from
 //     -D BOARD_HAS_PSRAM, set only on [env:esp32psram] (S3 builds ignore their PSRAM); the C3
 //     build uses esp32-c3-devkitm-1, the variant with a CP2102N bridge, hence nativeUsb false.
+// Boards are listed best score first: the grid shows them in this order.
 const HARDWARE = [
     { kind: 'box', id: 'box_wifi', titleKey: 'installer_box_wifi_title', image: new URL('img/box-wifi.webp', SITE_ROOT).href, alt: 'ESPSomfy-RTS, Wi-Fi edition' },
     { kind: 'box', id: 'box_eth', titleKey: 'installer_box_eth_title', image: new URL('img/box-eth.webp', SITE_ROOT).href, alt: 'ESPSomfy-RTS, Ethernet & Wi-Fi edition' },
-    { kind: 'diy', id: 'esp32', label: 'ESP32', cores: 2, ramKB: 520, nativeUsb: false, psram: false },
     { kind: 'diy', id: 'esp32psram', label: 'ESP32 + PSRAM', cores: 2, ramKB: 520, nativeUsb: false, psram: true },
-    { kind: 'diy', id: 'esp32c3', label: 'ESP32-C3', cores: 1, ramKB: 400, nativeUsb: false, psram: false },
     { kind: 'diy', id: 'esp32s3', label: 'ESP32-S3', cores: 2, ramKB: 512, nativeUsb: true, psram: false },
+    { kind: 'diy', id: 'esp32', label: 'ESP32', cores: 2, ramKB: 520, nativeUsb: false, psram: false },
     { kind: 'diy', id: 'esp32c6', label: 'ESP32-C6', cores: 1, ramKB: 512, nativeUsb: true, psram: false },
+    { kind: 'diy', id: 'esp32c3', label: 'ESP32-C3', cores: 1, ramKB: 400, nativeUsb: false, psram: false },
     { kind: 'diy', id: 'esp32c5', label: 'ESP32-C5', cores: 1, ramKB: 384, nativeUsb: true, psram: false },
 ];
 
@@ -259,22 +260,25 @@ function renderHardware() {
         <img class="box-card-img" src="${item.image}" alt="${item.alt}" loading="lazy">
         <span class="box-card-foot">
             <span class="box-card-label" data-i18n="${item.titleKey}"></span>
-            <span class="box-card-radio" aria-hidden="true"></span>
+            <span class="card-radio" aria-hidden="true"></span>
         </span>
         `;
             boxGrid.appendChild(card);
         } else {
             card.className = 'hw-card';
             const { score, tier } = coreReliability(item);
-            // Stars are fixed here; the accessible label and the traits line are filled by
+            // Stars are fixed here; the accessible label and the traits are filled by
             // updateRatingLabels(), since data-i18n does not interpolate tokens.
             const stars = Array.from({ length: 5 }, (_, i) =>
                 `<svg width="13" height="13"${i >= score ? ' class="is-empty"' : ''}><use href="#svg-star"/></svg>`
             ).join('');
             card.innerHTML = `
-            <span class="hw-card-label">${item.label}</span>
+            <span class="hw-card-head">
+                <span class="hw-card-label">${item.label}</span>
+                <span class="card-radio" aria-hidden="true"></span>
+            </span>
             <span class="hw-card-rating tier-${tier}" data-score="${score}">${stars}</span>
-            <span class="hw-card-desc"></span>
+            <span class="hw-card-traits"></span>
         `;
             diyGrid.appendChild(card);
         }
@@ -283,7 +287,7 @@ function renderHardware() {
     updateRatingLabels();
 }
 
-// Traits line of each board, derived from the same fields as the score.
+// Traits of each board, derived from the same fields as the score.
 function hwTraits(item) {
     const parts = [
         tr(item.cores >= 2 ? 'installer_trait_dual' : 'installer_trait_single'),
@@ -291,7 +295,7 @@ function hwTraits(item) {
     ];
     if (item.nativeUsb) parts.push(tr('installer_trait_usb'));
     if (item.psram) parts.push(tr('installer_trait_psram'));
-    return parts.join(' · ');
+    return parts;
 }
 
 // Called on first render AND on every language change (onTranslationsChanged): renderHardware()
@@ -299,8 +303,14 @@ function hwTraits(item) {
 function updateRatingLabels() {
     document.querySelectorAll('.hw-card').forEach((card) => {
         const item = HARDWARE.find((h) => h.id === card.dataset.id);
-        const desc = card.querySelector('.hw-card-desc');
-        if (item && desc) desc.textContent = hwTraits(item);
+        const traits = card.querySelector('.hw-card-traits');
+        if (!item || !traits) return;
+        traits.replaceChildren(...hwTraits(item).map((text) => {
+            const el = document.createElement('span');
+            el.className = 'hw-card-trait';
+            el.textContent = text;
+            return el;
+        }));
     });
     document.querySelectorAll('.hw-card-rating').forEach((el) => {
         const label = tr('installer_hw_rating_aria', { score: el.dataset.score });
