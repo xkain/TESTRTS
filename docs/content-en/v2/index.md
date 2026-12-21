@@ -2,14 +2,13 @@
 title: v2.x documentation
 hide:
   - toc
-fr_source: c71610c5835e
+fr_source: 447685160351
 ---
 
 # v2.x documentation
 
-This section covers the **v2.x** line of the firmware, from version 2.5.x to 2.6.0 — the one that
-runs on the controllers in service today. It takes up the whole of the project's wiki, page by
-page.
+This section covers the **v2.x** line of the firmware, from version 2.5.x to 2.6.6 — the one that
+runs on the controllers in service today.
 
 !!! tip "In which order to read?"
 
@@ -144,7 +143,7 @@ Creating your installation, linking motors and remotes.
 
     ---
 
-    Adding your shutters, blinds or garage doors, and handling
+    Adding your devices (blinds, gates, garage doors…), and handling
     [pairing](somfy/devices.md#pair-motor),
     [remotes](somfy/devices.md#link-remotes)
     and the [rolling code](somfy/devices.md#rolling-code).

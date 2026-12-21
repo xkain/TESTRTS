@@ -1,5 +1,5 @@
 ---
-fr_source: 513ee8f8208a
+fr_source: 227dc13e8b20
 ---
 
 # Integrations
@@ -21,7 +21,7 @@ The last two have their own page. The rest of this one documents the **REST inte
 
 The REST interface allows remote control from your local network. It answers on two ports:
 
-* **Port 80**: every route, configuration included.
+* **Port 80**: every route except `/discovery`, configuration included.
 * **Port 8081**: only part of them. The commands and state of devices, groups and rooms, `/login`
     and `/discovery`, plus backup, firmware download and reboot.
 

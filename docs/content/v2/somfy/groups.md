@@ -213,7 +213,7 @@ redéroule la même procédure radio en sens inverse, et se valide avec `DÉSAPP
 
 ## Étape suivante { #next-step }
 
-* [EQUIPEMENTS](devices.md) — créer un équipement et l'appairer à son moteur.
+* [Équipements](devices.md) — créer un équipement et l'appairer à son moteur.
 * [Tableau de bord](../dashboard.md) — la carte de groupe, et le filtre par pièce.
 * [Pièces](rooms.md) — ranger groupes et équipements.
 

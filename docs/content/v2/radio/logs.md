@@ -187,5 +187,5 @@ la trame dans le journal d'un autre appareil.
 ---
 
 **Pages liées :** [Configurer la Radio](configure.md) ·
-[Balayage de Fréquence](frequency-scan.md) · [EQUIPEMENTS](../somfy/devices.md)
+[Balayage de Fréquence](frequency-scan.md) · [Équipements](../somfy/devices.md)
 

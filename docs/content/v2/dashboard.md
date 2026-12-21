@@ -92,7 +92,7 @@ Une bande de pastilles en haut du tableau de bord, la première s'appelant **Acc
 
 Si la pièce choisie ne contient aucun équipement, le tableau de bord affiche *Aucun appareil n'est
 actuellement assigné à cette pièce*. L'affectation d'un équipement à une pièce se fait dans
-[EQUIPEMENTS](somfy/devices.md), et les pièces elles-mêmes dans [Pièces](somfy/rooms.md).
+[Équipements](somfy/devices.md), et les pièces elles-mêmes dans [Pièces](somfy/rooms.md).
 
 ## 7. Les cartes de groupe { #group-cards }
 
@@ -107,7 +107,7 @@ Elles sont placées au-dessus des cartes d'équipement.
 
 Une carte de groupe n'a ni indicateur de vent, ni position, ni fenêtre de positionnement : un
 groupe s'adresse à plusieurs moteurs à la fois et ne renvoie pas d'état propre. Voir
-[GROUPES](somfy/groups.md).
+[Groupes](somfy/groups.md).
 
 ## 8. Les cartes d'équipement { #device-cards }
 
@@ -117,10 +117,10 @@ C'est l'élément central de l'écran. De haut en bas :
     ([La position souhaitée](#target-position)). La flèche se retourne quand la fenêtre est
     ouverte ;
 * le **nom** de l'équipement ;
-* la **pièce** dans lequel l'équipement a été ajouté (optionnel)
 * l'**icône**, qui dépend du type et **se remplit à la hauteur de la position courante** : c'est
     l'indicateur le plus immédiat de l'écran ;
-* la **pièce**, puis `Pos: 42%` et, si l'équipement s'incline, `Tilt: 39%`.
+* la **pièce**, puis `Pos: 42%` et, si l'équipement s'incline, `Tilt: 39%`. Ces deux valeurs ne
+    s'affichent pas pour les portails à un bouton ni pour les contacts secs.
 
 <img class="on-glb" width="500" height="186" src="img/tableau-de-bord-5-clair.webp#only-light" /><img class="on-glb" width="500" height="186" src="img/tableau-de-bord-5-sombre.webp#only-dark" />
 
@@ -159,7 +159,7 @@ Ils ne sont pas les mêmes selon le type de l'équipement.
 | --- | --- |
 | **Ampoule** | présent si l'équipement commande une lumière ; bascule son état. |
 | **Soleil** | présent si l'équipement a un capteur de soleil ; active ou désactive sa prise en compte par le moteur. |
-| `Favori` | ouvre la fenêtre de réglage de [La position My](#my-position). |
+| Icône de favori | ouvre la fenêtre de réglage de [La position My](#my-position). |
 
 !!! note "Note"
 
@@ -172,7 +172,7 @@ Ils ne sont pas les mêmes selon le type de l'équipement.
     toujours de la télécommande virtuelle. Ses deux cases **Soleil** et **Vent**, validées par le
     bouton **Envoyer**, posent ces états sur l'équipement sélectionné — qu'il ait un capteur ou
     non, puisque c'est précisément le rôle de cette page que de simuler ce qu'un capteur enverrait.
-    Pour les éteindre : retournez sur [TÉLÉCOMMANDE VIRTUELLE(Virtual Remote)](somfy/virtual-remote.md), décochez les deux
+    Pour les éteindre : retournez sur [Télécommande virtuelle](somfy/virtual-remote.md), décochez les deux
     cases et renvoyez.
 
 ## 9. Les deux fenêtres glissantes { #sliding-windows }
@@ -200,7 +200,7 @@ volet.
 
 <img class="on-glb" width="500" src="img/tableau-de-bord-7-clair.webp#only-light" /><img class="on-glb" width="500" src="img/tableau-de-bord-7-sombre.webp#only-dark" />
 
-Ouverte par le bouton `Favori`, ou par un appui long sur **My**. Mêmes curseurs, mais ils ne
+Ouverte par l'icône de favori, ou par un appui long sur **My**. Mêmes curseurs, mais ils ne
 commandent rien : ils **enregistrent** la position que le moteur rejoindra ensuite sur un appui
 court sur **My**.
 
@@ -224,9 +224,9 @@ mémorisée. Le même bouton sert donc à poser et à retirer.
 
 ## Étape suivante { #next-step }
 
-* [EQUIPEMENTS](somfy/devices.md) — créer un équipement, l'appairer et le rattacher à une pièce.
-* [GROUPES](somfy/groups.md) — réunir plusieurs équipements sous une seule commande.
+* [Équipements](somfy/devices.md) — créer un équipement, l'appairer et le rattacher à une pièce.
+* [Groupes](somfy/groups.md) — réunir plusieurs équipements sous une seule commande.
 * [Pièces](somfy/rooms.md) — organiser le tableau de bord.
-* [TÉLÉCOMMANDE VIRTUELLE(Virtual Remote)](somfy/virtual-remote.md) — simuler une télécommande, et les deux cases qui
+* [Télécommande virtuelle](somfy/virtual-remote.md) — simuler une télécommande, et les deux cases qui
     allument les témoins de soleil et de vent.
 

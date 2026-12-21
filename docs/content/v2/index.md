@@ -7,8 +7,7 @@ hide:
 # Documentation v2.x
 
 Cette section couvre la lignée **v2.x** du firmware, de la version 2.5.x à la
-2.6.0 — celle qui équipe les appareils en service aujourd'hui. Elle reprend
-l'intégralité du wiki du projet, page pour page.
+2.6.6 — celle qui équipe les appareils en service aujourd'hui.
 
 !!! tip "Dans quel ordre lire&nbsp;?"
 
@@ -153,7 +152,7 @@ Créer votre installation, lier les moteurs et les télécommandes.
 
     ---
 
-    Ajouter vos volets, stores ou portes de garage, et gérer
+    Ajouter vos équipements (stores, portails, portes de garage…), et gérer
     l'[appairage](somfy/devices.md#pair-motor), les
     [télécommandes](somfy/devices.md#link-remotes)
     et le [code tournant](somfy/devices.md#rolling-code).

@@ -1,5 +1,5 @@
 ---
-fr_source: 6c5a7a94cca6
+fr_source: 46e9eebaab17
 ---
 
 # Devices

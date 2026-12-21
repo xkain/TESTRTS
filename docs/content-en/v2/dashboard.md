@@ -1,5 +1,5 @@
 ---
-fr_source: 33781fb304fe
+fr_source: 6ebd4f778701
 ---
 
 # Dashboard
@@ -118,10 +118,10 @@ This is the central element of the screen. From top to bottom:
 * the **handle**, on the left edge, with an arrow — it opens the positioning window
     ([The target position](#target-position)). The arrow turns over when the window is open;
 * the device's **name**;
-* the **room** the device was added to (optional)
 * the **icon**, which depends on the type and **fills up to the height of the current position**:
     it is the most immediate indicator on the screen;
-* the **room**, then `Pos: 42%` and, if the device tilts, `Tilt: 39%`.
+* the **room**, then `Pos: 42%` and, if the device tilts, `Tilt: 39%`. These two values are not
+    shown for 1-button gates or for dry contacts.
 
 <img class="on-glb" width="500" height="186" src="img/tableau-de-bord-5-clair.webp#only-light" /><img class="on-glb" width="500" height="186" src="img/tableau-de-bord-5-sombre.webp#only-dark" />
 
@@ -158,7 +158,7 @@ On the right, the buttons:
 | --- | --- |
 | **Bulb** | present if the device controls a light; toggles its state. |
 | **Sun** | present if the device has a sun sensor; turns its handling by the motor on or off. |
-| `Favorite` | opens the window for setting [The My position](#my-position). |
+| Favorite icon | opens the window for setting [The My position](#my-position). |
 
 !!! note "Note"
 
@@ -197,7 +197,7 @@ device: an awning is open when it is unrolled, so its display is reversed compar
 
 <img class="on-glb" width="500" src="img/tableau-de-bord-7-clair.webp#only-light" /><img class="on-glb" width="500" src="img/tableau-de-bord-7-sombre.webp#only-dark" />
 
-Opened by the `Favorite` button, or by a long press on **My**. The same sliders, but they command
+Opened by the favorite icon, or by a long press on **My**. The same sliders, but they command
 nothing: they **save** the position the motor will then go to on a short press on **My**.
 
 The confirm button changes depending on what you set: **Set "My" Position** as a rule, and

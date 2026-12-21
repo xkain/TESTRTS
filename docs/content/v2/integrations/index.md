@@ -18,7 +18,7 @@ Les deux derniers ont leur propre page. Le reste de celle-ci documente l'**inter
 L'interface REST permet le contrôle à distance depuis votre réseau local. Elle répond sur deux
 ports :
 
-* **Port 80** : toutes les routes, configuration comprise.
+* **Port 80** : toutes les routes sauf `/discovery`, configuration comprise.
 * **Port 8081** : une partie seulement. Les commandes et l'état des équipements, des groupes et des
     pièces, `/login` et `/discovery`, ainsi que la sauvegarde, le téléchargement du firmware et le
     redémarrage.
