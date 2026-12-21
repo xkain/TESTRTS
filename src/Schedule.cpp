@@ -555,7 +555,7 @@ void ScheduleController::_publishIndex() {
 }
 void ScheduleController::_publishRuleDisco(const mqtt_rule_t &snap) {
   if(!mqtt.connected() || !settings.MQTT.pubDisco) return;
-  char topic[128];
+  char object[16];
   char base[96];
   char buf[72];
   snprintf(base, sizeof(base), "%s/schedules/%u", settings.MQTT.rootTopic, snap.id);
@@ -592,8 +592,8 @@ void ScheduleController::_publishRuleDisco(const mqtt_rule_t &snap) {
   obj["icon"] = "mdi:calendar-clock";
   obj["entity_category"] = "config";
   obj["enabled_by_default"] = true;
-  snprintf(topic, sizeof(topic), "%s/switch/sched%u/config", settings.MQTT.discoTopic, snap.id);
-  mqtt.publishDisco(topic, obj, true);
+  snprintf(object, sizeof(object), "sched%u", snap.id);
+  mqtt.publishEntityDisco("switch", object, obj);
 
   doc.clear();
   obj = doc.to<JsonObject>();
@@ -607,8 +607,8 @@ void ScheduleController::_publishRuleDisco(const mqtt_rule_t &snap) {
   obj["icon"] = "mdi:clock-outline";
   obj["entity_category"] = "diagnostic";
   obj["enabled_by_default"] = true;
-  snprintf(topic, sizeof(topic), "%s/sensor/sched%unext/config", settings.MQTT.discoTopic, snap.id);
-  mqtt.publishDisco(topic, obj, true);
+  snprintf(object, sizeof(object), "sched%unext", snap.id);
+  mqtt.publishEntityDisco("sensor", object, obj);
 
   doc.clear();
   obj = doc.to<JsonObject>();
@@ -622,18 +622,18 @@ void ScheduleController::_publishRuleDisco(const mqtt_rule_t &snap) {
   obj["device_class"] = "timestamp";
   obj["entity_category"] = "diagnostic";
   obj["enabled_by_default"] = true;
-  snprintf(topic, sizeof(topic), "%s/sensor/sched%urun/config", settings.MQTT.discoTopic, snap.id);
-  mqtt.publishDisco(topic, obj, true);
+  snprintf(object, sizeof(object), "sched%urun", snap.id);
+  mqtt.publishEntityDisco("sensor", object, obj);
 }
 void ScheduleController::_unpublishRuleDisco(uint8_t id) {
   if(!mqtt.connected()) return;
-  char topic[128];
-  snprintf(topic, sizeof(topic), "%s/switch/sched%u/config", settings.MQTT.discoTopic, id);
-  mqtt.unpublishDisco(topic);
-  snprintf(topic, sizeof(topic), "%s/sensor/sched%unext/config", settings.MQTT.discoTopic, id);
-  mqtt.unpublishDisco(topic);
-  snprintf(topic, sizeof(topic), "%s/sensor/sched%urun/config", settings.MQTT.discoTopic, id);
-  mqtt.unpublishDisco(topic);
+  char object[16];
+  snprintf(object, sizeof(object), "sched%u", id);
+  mqtt.unpublishEntityDisco("switch", object);
+  snprintf(object, sizeof(object), "sched%unext", id);
+  mqtt.unpublishEntityDisco("sensor", object);
+  snprintf(object, sizeof(object), "sched%urun", id);
+  mqtt.unpublishEntityDisco("sensor", object);
 }
 void ScheduleController::unpublishDisco() {
   for(uint8_t id = 1; id <= SOMFY_MAX_SCHEDULES; id++) {

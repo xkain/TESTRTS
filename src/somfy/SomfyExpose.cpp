@@ -209,9 +209,9 @@ void SomfyShade::publishRemotes() {
 }
 void SomfyShade::publishRemoteDisco(uint8_t slot, bool present) {
   if(!mqtt.connected()) return;
-  char topic[128];
-  snprintf(topic, sizeof(topic), "%s/sensor/%ur%u/config", settings.MQTT.discoTopic, this->shadeId, slot);
-  if(!present) { mqtt.unpublishDisco(topic); return; }
+  char object[8];
+  snprintf(object, sizeof(object), "%ur%u", this->shadeId, slot);
+  if(!present) { mqtt.unpublishEntityDisco("sensor", object); return; }
   if(!settings.MQTT.pubDisco) return;
   char buf[96];   // rootTopic (64) + "/shades/" + id
   DynamicJsonDocument doc(1024);
@@ -234,14 +234,14 @@ void SomfyShade::publishRemoteDisco(uint8_t slot, bool present) {
   obj["state_class"] = "measurement";
   obj["entity_category"] = "diagnostic";
   obj["enabled_by_default"] = true;
-  mqtt.publishDisco(topic, obj, true);
+  mqtt.publishEntityDisco("sensor", object, obj);
 }
 void SomfyShade::unpublishRemoteDisco(uint8_t id) {
   if(!mqtt.connected()) return;
-  char topic[128];
+  char object[8];
   for(uint8_t slot = 1; slot <= SOMFY_MAX_LINKED_REMOTES; slot++) {
-    snprintf(topic, sizeof(topic), "%s/sensor/%ur%u/config", settings.MQTT.discoTopic, id, slot);
-    mqtt.unpublishDisco(topic);
+    snprintf(object, sizeof(object), "%ur%u", id, slot);
+    mqtt.unpublishEntityDisco("sensor", object);
   }
 }
 void SomfyShade::publishRemoteState() {
@@ -321,7 +321,6 @@ void SomfyShade::publishDisco() {
       obj["tilt_command_topic"] = "~/tiltTarget/set";
       obj["tilt_status_topic"] = "~/tiltPosition";
     }
-    snprintf(topic, sizeof(topic), "%s/cover/%d/config", settings.MQTT.discoTopic, this->shadeId);
   }
   else {
     obj["payload_on"] = 100;
@@ -330,18 +329,16 @@ void SomfyShade::publishDisco() {
     obj["state_on"] = 100;
     obj["state_topic"] = "~/position";
     obj["command_topic"] = "~/target/set";
-    snprintf(topic, sizeof(topic), "%s/switch/%d/config", settings.MQTT.discoTopic, this->shadeId);
   }
 
   obj["enabled_by_default"] = true;
-  mqtt.publishDisco(topic, obj, true);
+  const bool isSwitch = this->shadeType == shade_types::drycontact || this->shadeType == shade_types::drycontact2;
+  char object[4];
+  snprintf(object, sizeof(object), "%u", this->shadeId);
+  mqtt.publishEntityDisco(isSwitch ? "switch" : "cover", object, obj);
   // Clear the entry of the OTHER family: a device can switch between cover and drycontact
   // (switch), and the old retained entry would stay as a ghost entity in Home Assistant.
-  if(this->shadeType != shade_types::drycontact && this->shadeType != shade_types::drycontact2)
-    snprintf(topic, sizeof(topic), "%s/switch/%d/config", settings.MQTT.discoTopic, this->shadeId);
-  else
-    snprintf(topic, sizeof(topic), "%s/cover/%d/config", settings.MQTT.discoTopic, this->shadeId);
-  mqtt.unpublishDisco(topic);
+  mqtt.unpublishEntityDisco(isSwitch ? "cover" : "switch", object);
 }
 // Removes this device's discovery entries; called by /connectmqtt when discovery is disabled or
 // its prefix changes. Must run BEFORE the new settings are applied: pubDisco and discoTopic must
@@ -349,20 +346,15 @@ void SomfyShade::publishDisco() {
 // can leave an entry of the other family.
 void SomfyShade::unpublishDisco() {
   if(!mqtt.connected() || !settings.MQTT.pubDisco) return;
-  char topic[128] = "";
-  snprintf(topic, sizeof(topic), "%s/cover/%d/config", settings.MQTT.discoTopic, this->shadeId);
-  mqtt.unpublishDisco(topic);
-  snprintf(topic, sizeof(topic), "%s/switch/%d/config", settings.MQTT.discoTopic, this->shadeId);
-  mqtt.unpublishDisco(topic);
+  char object[4];
+  snprintf(object, sizeof(object), "%u", this->shadeId);
+  mqtt.unpublishEntityDisco("cover", object);
+  mqtt.unpublishEntityDisco("switch", object);
   SomfyShade::unpublishRemoteDisco(this->shadeId);
 }
 // Sweep of every entry, for /connectmqtt.
 void SomfyShadeController::unpublishDisco() {
-  if(mqtt.connected() && settings.MQTT.pubDisco) {
-    char topic[128];
-    snprintf(topic, sizeof(topic), "%s/cover/home/config", settings.MQTT.discoTopic);
-    mqtt.unpublishDisco(topic);
-  }
+  if(mqtt.connected() && settings.MQTT.pubDisco) mqtt.unpublishEntityDisco("cover", "home");
   for(uint8_t i = 0; i < SOMFY_MAX_SHADES; i++) {
     if(this->shades[i].getShadeId() == 255) continue;
     this->shades[i].unpublishDisco();
@@ -447,11 +439,10 @@ void SomfyShade::unpublish(uint8_t id) {
     // the slot is empty), so it is cleared unconditionally.
     SomfyShade::unpublish(id, "sunFlag");
     if(settings.MQTT.pubDisco) {
-      char topic[128] = "";
-      snprintf(topic, sizeof(topic), "%s/cover/%d/config", settings.MQTT.discoTopic, id);
-      mqtt.unpublishDisco(topic);
-      snprintf(topic, sizeof(topic), "%s/switch/%d/config", settings.MQTT.discoTopic, id);
-      mqtt.unpublishDisco(topic);
+      char object[4];
+      snprintf(object, sizeof(object), "%u", id);
+      mqtt.unpublishEntityDisco("cover", object);
+      mqtt.unpublishEntityDisco("switch", object);
       SomfyShade::unpublishRemoteDisco(id);
     }
   }
@@ -676,8 +667,7 @@ void SomfyShadeController::publishHomeDisco() {
   obj["payload_close"] = "1";
   obj["payload_stop"] = "0";
   obj["enabled_by_default"] = true;
-  snprintf(topic, sizeof(topic), "%s/cover/home/config", settings.MQTT.discoTopic);
-  mqtt.publishDisco(topic, obj, true);
+  mqtt.publishEntityDisco("cover", "home", obj);
 }
 
 // --- Listened remotes ---

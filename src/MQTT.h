@@ -54,6 +54,11 @@ public:
   // Counterpart of publishDisco(): clears a discovery config on the ABSOLUTE topic, and on its old
   // root-prefixed form to clean up installs that still carry it.
   bool unpublishDisco(const char *topic);
+  // Entities of this device: <discoTopic>/<component>/<serverId>/<object>/config, as v2.6.1+ does.
+  // Each call also clears the form without serverId (v2.6.0 and older, v3 betas): it carries the
+  // same unique_id, and while it stays retained Home Assistant ignores the new entry.
+  bool publishEntityDisco(const char *component, const char *object, JsonObject &obj);
+  void unpublishEntityDisco(const char *component, const char *object);
   bool subscribe(const char *topic);
   bool unsubscribe(const char *topic);
   static void receive(const char *topic, byte *payload, uint32_t length);

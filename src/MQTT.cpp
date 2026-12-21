@@ -475,13 +475,7 @@ bool MQTTClass::publishDisco(const char *topic, JsonObject &obj, bool retain) {
     Serial.printf("[MQTT] discovery config %s too large (%u bytes), not published\n", topic, (unsigned)n);
     return false;
   }
-  bool ok = this->publishBuffer(topic, (uint8_t *)g_content, n, retain, true);
-  // Purge the old root-prefixed form of the SAME topic. unpublishDisco() only covers configs being
-  // removed, never the one just published, so the prefixed copy would stay at the broker forever
-  // and Home Assistant would see the entity twice if its discovery prefix changed. An empty message
-  // on a topic with nothing retained costs nothing at the broker.
-  if(mqttClient.connected()) mqttClient.publish(makeTopic(topic), (const uint8_t *)"", 0, true);
-  return ok;
+  return this->publishBuffer(topic, (uint8_t *)g_content, n, retain, true);
 }
 bool MQTTClass::unpublishDisco(const char *topic) {
   MqttLockGuard lock;
@@ -492,6 +486,27 @@ bool MQTTClass::unpublishDisco(const char *topic) {
   // ever clear it. Same reasoning as the `SunSensor` alias in SomfyExpose.cpp.
   mqttClient.publish(makeTopic(topic), (const uint8_t *)"", 0, true);
   return ok;
+}
+static void entityDiscoTopic(char *topic, size_t len, const char *component, const char *object, bool withServerId) {
+  if(withServerId) snprintf(topic, len, "%s/%s/%s/%s/config", settings.MQTT.discoTopic, component, settings.serverId, object);
+  else snprintf(topic, len, "%s/%s/%s/config", settings.MQTT.discoTopic, component, object);
+}
+bool MQTTClass::publishEntityDisco(const char *component, const char *object, JsonObject &obj) {
+  char topic[128];
+  // The old form goes FIRST: published after, it would make Home Assistant drop the entity.
+  entityDiscoTopic(topic, sizeof(topic), component, object, false);
+  this->unpublishDisco(topic);
+  entityDiscoTopic(topic, sizeof(topic), component, object, true);
+  return this->publishDisco(topic, obj, true);
+}
+void MQTTClass::unpublishEntityDisco(const char *component, const char *object) {
+  MqttLockGuard lock;
+  if(!mqttClient.connected()) return;
+  char topic[128];
+  entityDiscoTopic(topic, sizeof(topic), component, object, true);
+  mqttClient.publish(topic, (const uint8_t *)"", 0, true);
+  entityDiscoTopic(topic, sizeof(topic), component, object, false);
+  this->unpublishDisco(topic);
 }
 
 bool MQTTClass::connected() { MqttLockGuard lock; return settings.MQTT.enabled && mqttClient.connected(); }
