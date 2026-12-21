@@ -228,20 +228,22 @@ nav:
           - Drawing a virtual remote: v3/contribute/draw-a-virtual-remote.md
           - Building the firmware: v3/contribute/build.md
 
-  - Home Assistant integration:
-      - home-assistant/index.md
-      - Installation and connection: home-assistant/installation.md
-      - The ESPSomfy RTS panel: home-assistant/panel.md
-      - Entities: home-assistant/entities.md
-      - Diagnostics: home-assistant/diagnostics.md
-      - Attributes in templates: home-assistant/attributes.md
-      - Schedules: home-assistant/schedules.md
-      - Backups and updates: home-assistant/backups-and-updates.md
-      - Listened remotes: home-assistant/listened-remotes.md
-      - Services: home-assistant/services.md
-      - Events: home-assistant/events.md
-      - Automation recipes: home-assistant/automations.md
-      - Pitfalls and limits: home-assistant/pitfalls-and-limits.md
+  - Integrations:
+      - integrations/index.md
+      - Home Assistant:
+          - home-assistant/index.md
+          - Installation and connection: home-assistant/installation.md
+          - The ESPSomfy RTS panel: home-assistant/panel.md
+          - Entities: home-assistant/entities.md
+          - Diagnostics: home-assistant/diagnostics.md
+          - Attributes in templates: home-assistant/attributes.md
+          - Schedules: home-assistant/schedules.md
+          - Backups and updates: home-assistant/backups-and-updates.md
+          - Listened remotes: home-assistant/listened-remotes.md
+          - Services: home-assistant/services.md
+          - Events: home-assistant/events.md
+          - Automation recipes: home-assistant/automations.md
+          - Pitfalls and limits: home-assistant/pitfalls-and-limits.md
   - Hardware:
       - hardware/index.md
       - Components: hardware/components.md

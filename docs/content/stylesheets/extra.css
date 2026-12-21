@@ -340,6 +340,33 @@ body:has(.mdx-container) .md-content__inner > h1:not([id]) {
   border-radius: 0.6rem;
 }
 
+/* A card with no link yet: dashed and flat, so it never reads as clickable. */
+.md-typeset .grid.cards > ul > li:has(.rts-soon) {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+}
+
+.md-typeset .grid.cards > ul > li:has(.rts-soon) .twemoji.lg {
+  --hc: #64748b;
+}
+
+.md-typeset .rts-soon {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.6rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #475569;
+  background: #e2e8f0;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .rts-soon {
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.1);
+}
+
 /* Tint set on the icon (attr_list), not the grid: two grids would stack the cards. */
 .md-typeset .rts-blue {
   color: var(--md-primary-fg-color);
