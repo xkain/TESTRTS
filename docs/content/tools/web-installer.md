@@ -68,8 +68,9 @@ fils de données, pilote USB-série absent, navigateur incompatible, ou appareil
 ### 2. Matériel { #hardware-step }
 
 **Quel matériel installez-vous ?** se lit en deux onglets : **Cartes ESP32** pour les cartes
-génériques, **Boîtier officiel** pour mes boîtiers. `Continuer` reste grisé tant qu'aucune carte
-n'est choisie.
+génériques, **Boîtier officiel** pour les boîtiers que je vends tout montés. Ce second onglet
+n'apparaît que sur la page en français, les boîtiers n'étant vendus qu'en France. `Continuer`
+reste grisé tant qu'aucune carte n'est choisie.
 
 #### L'onglet Cartes ESP32 { #boards-tab }
 
@@ -132,12 +133,15 @@ l'appareil est très sollicité.
 
 #### L'onglet Boîtier officiel { #box-tab }
 
-Deux cartes : **Boîtier Wi-Fi** et **Boîtier Wi-Fi & Ethernet**. Il n'y a rien d'autre
-à choisir, le matériel étant figé : l'installateur sait déjà quelle image écrire.
+Réservé aux [boîtiers que je vends tout montés](../boitiers/index.md), comme le rappelle
+l'encadré bleu en tête d'onglet : pour une carte assemblée vous-même, restez sur **Cartes ESP32**.
+
+Deux tuiles : **Édition Wi-Fi** et **Édition Ethernet & Wi-Fi**. Il n'y a rien d'autre à
+choisir, le matériel étant figé : l'installateur sait déjà quelle image écrire.
 
 ![Installateur web, onglet Boîtier officiel](tools/img/installateur-web-4){ .on-glb }
 
-Choisir le boîtier Wi-Fi & Ethernet fait apparaître un avertissement : ce modèle demande
+Choisir l'édition Ethernet & Wi-Fi fait apparaître un avertissement : ce modèle demande
 de maintenir son bouton-poussoir au début de l'écriture (voir
 [le cas particulier](#write-mode) plus bas).
 

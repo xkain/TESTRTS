@@ -1,5 +1,5 @@
 ---
-fr_source: b3ace7d0ee6b
+fr_source: 30078276c9db
 ---
 
 # Web installer
@@ -71,12 +71,12 @@ opened. Change the cable, check the driver, then try again.
 
 ### 2. Hardware { #hardware-step }
 
-**Which hardware are you installing?** lists the generic boards in the **ESP32 boards** tab.
+**Which hardware are you installing?** lists the generic ESP32 boards.
 `Continue` stays grayed out as long as no board is chosen.
 
-#### The ESP32 boards tab { #boards-tab }
+#### ESP32 boards { #boards-tab }
 
-![Web installer, Hardware step, ESP32 boards tab](tools/img/installateur-web-2){ .on-glb }
+![Web installer, Hardware step, ESP32 boards](tools/img/installateur-web-2){ .on-glb }
 
 Each board of the catalog shows with its characteristics and a **score out of 5 stars**.
 
@@ -130,11 +130,6 @@ heavy load.
     ESPSomfy-RTS will run **comfortably**, than to look for the cheapest and live with its
     limits. An **ESP32 with PSRAM (WROVER)** or an **ESP32-S3** (5/5) is the best choice; a
     classic **ESP32** (4/5) remains a very good compromise.
-
-#### The Official box tab { #box-tab }
-
-This tab is for ready-made controllers. For a board you built yourself, stay on
-**ESP32 boards**.
 
 ### 3. Version and language { #version-step }
 
