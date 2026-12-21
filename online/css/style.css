@@ -162,12 +162,6 @@ a:hover {
     flex-shrink: 0;
 }
 
-/* Doubled selector: .site-nav-link sets display: flex at the same specificity and would beat
-   .site-menu-btn alone. */
-.site-nav-link.site-menu-btn {
-    display: none;
-}
-
 .site-nav {
     display: flex;
     align-items: center;
@@ -226,26 +220,38 @@ body[data-nav="home"] .site-home-link {
 }
 
 .site-lang {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 0 6px 0 10px;
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 999px;
     color: var(--bar-link);
+    transition: background-color 0.15s, color 0.15s;
+}
+
+/* The select is invisible, so its keyboard focus shows on the pill. Not an outline: Chrome
+   counts a mouse click on a select as focus-visible and the ring would stay after the click. */
+.site-lang:hover,
+.site-lang:has(.site-lang-select:focus-visible) {
+    background-color: var(--bar-hover);
+    color: #ffffff;
+}
+
+.site-lang-code {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #ffffff;
 }
 
 .site-lang-select {
-    border: none;
-    border-radius: 999px;
-    background-color: transparent;
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: 600;
-    padding: 6px 4px;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
     cursor: pointer;
-}
-
-.site-lang-select:hover {
-    background-color: var(--bar-hover);
 }
 
 /* The open option list is drawn by the system: without these two lines the options inherit the
@@ -2789,60 +2795,6 @@ a.home-tile:hover .home-go svg {
         padding: 0 10px 0 14px;
     }
 
-    /* Navigation folded behind the menu button: the language selector alone took 130px at this
-       width. */
-    .site-nav-link.site-menu-btn {
-        display: flex;
-    }
-
-    .site-nav {
-        display: none;
-        position: absolute;
-        top: calc(var(--site-header-h) - 6px);
-        right: 8px;
-        min-width: 210px;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 2px;
-        padding: 8px;
-        background-color: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.35);
-    }
-
-    .site-nav.is-open {
-        display: flex;
-    }
-
-    /* In the panel the background is no longer the dark bar: the bar colors would be unreadable
-       there. */
-    .site-nav .site-nav-link,
-    .site-nav .site-lang {
-        color: var(--text);
-        padding: 10px 12px;
-        border-radius: 10px;
-    }
-
-    .site-nav .site-nav-link:hover {
-        background-color: var(--surface-2);
-        color: var(--text);
-    }
-
-    .site-nav.is-open .site-nav-label {
-        display: inline;
-    }
-
-    .site-lang-select {
-        color: var(--text);
-        flex: 1;
-        font-weight: 600;
-    }
-
-    .site-lang-select:hover {
-        background-color: var(--surface-2);
-    }
-
     /* Single row: the text wraps onto as many lines as it needs, the credit stays on the right. */
     .site-footer {
         justify-content: space-between;
@@ -2927,6 +2879,26 @@ a.home-tile:hover .home-go svg {
 
     .home-team {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 400px) {
+    .site-header {
+        padding: 0 8px 0 12px;
+    }
+
+    .site-actions,
+    .site-nav {
+        gap: 0;
+    }
+
+    .site-nav-link,
+    .site-lang {
+        padding: 0 7px;
+    }
+
+    .site-lang {
+        gap: 4px;
     }
 }
 

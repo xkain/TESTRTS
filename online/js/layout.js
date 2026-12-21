@@ -195,6 +195,8 @@
             el.setAttribute('aria-label', dict[key]);
             if (el.hasAttribute('title')) el.setAttribute('title', dict[key]);
         });
+        const code = document.querySelector('.site-lang-code');
+        if (code) code.textContent = lang.toUpperCase();
         updateThemeButton();
         document.dispatchEvent(new CustomEvent('i18n:changed', { detail: { lang } }));
     }
@@ -245,9 +247,6 @@
           <symbol id="svg-moon" viewBox="0 0 24 24">
             <path fill="currentColor" d="M12.34 2.02A10 10 0 1 0 22 13.66A8 8 0 0 1 12.34 2.02"/>
           </symbol>
-          <symbol id="svg-menu" viewBox="0 0 24 24">
-            <path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/>
-          </symbol>
           <symbol id="svg-lock" viewBox="0 0 24 24">
             <path fill="currentColor" d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2m-6 9c-1.1 0-2-.9-2-2s.9-2 2-2s2 .9 2 2s-.9 2-2 2M9 8V6c0-1.66 1.34-3 3-3s3 1.34 3 3v2z"/>
           </symbol>
@@ -257,9 +256,8 @@
         return frag;
     }
 
-    // On mobile, <nav> collapses behind the menu button (.site-nav.is-open in style.css): at
-    // 360px the language select alone pushed the project name under it. Theme toggle and home
-    // link always stay in the bar.
+    // The language shows as its code ("FR") with the real <select> invisible on top: the open
+    // list keeps the full names, and the bar fits at 360px without a folded menu.
     function buildHeader() {
         const header = document.createElement('header');
         header.className = 'site-header';
@@ -269,25 +267,22 @@
           <span class="site-brand-name">ESPSomfy-RTS</span>
         </div>
         <div class="site-actions">
-          <nav class="site-nav" id="siteNav">
-            <a class="site-nav-link" href="${DOC_URL}" target="_blank" rel="noopener noreferrer">
+          <nav class="site-nav">
+            <a class="site-nav-link" href="${DOC_URL}" target="_blank" rel="noopener noreferrer"
+               title="" data-i18n-label="nav_doc">
               <svg class="site-nav-icon" width="18" height="18"><use href="#svg-doc"/></svg>
               <span class="site-nav-label" data-i18n="nav_doc">Documentation</span>
             </a>
             <div class="site-lang">
               <svg class="site-nav-icon" width="18" height="18"><use href="#svg-globe"/></svg>
-              <select class="site-lang-select" id="siteLangSelect" data-i18n-label="nav_lang"></select>
+              <span class="site-lang-code" aria-hidden="true"></span>
+              <select class="site-lang-select" id="siteLangSelect" title="" data-i18n-label="nav_lang"></select>
             </div>
           </nav>
           <button type="button" class="site-nav-link is-icon-only" id="siteThemeBtn" title=""></button>
-          <button type="button" class="site-nav-link is-icon-only site-menu-btn" id="siteMenuBtn"
-                  aria-expanded="false" aria-controls="siteNav" title="" data-i18n-label="nav_menu">
-            <svg class="site-nav-icon" width="22" height="22"><use href="#svg-menu"/></svg>
-          </button>
-          <a class="site-nav-link site-home-link" id="siteHomeLink" href="${HOME_URL}"
+          <a class="site-nav-link is-icon-only site-home-link" id="siteHomeLink" href="${HOME_URL}"
              title="" data-i18n-label="nav_home">
             <svg class="site-nav-icon" width="20" height="20"><use href="#svg-home"/></svg>
-            <span class="site-nav-label" data-i18n="nav_home">Accueil</span>
           </a>
         </div>`;
         return header;
@@ -323,45 +318,6 @@
         return footer;
     }
 
-    // is-open has no effect above the mobile breakpoint; it is still cleared when crossing it, so
-    // the panel is not found open when going back to a narrow width.
-    function closeMenu() {
-        const nav = document.getElementById('siteNav');
-        const btn = document.getElementById('siteMenuBtn');
-        if (!nav || !btn) return;
-        nav.classList.remove('is-open');
-        btn.setAttribute('aria-expanded', 'false');
-    }
-
-    function initMenu() {
-        const nav = document.getElementById('siteNav');
-        const btn = document.getElementById('siteMenuBtn');
-
-        btn.addEventListener('click', (ev) => {
-            // Otherwise the click bubbles to the "click outside" handler below, which closes the
-            // panel right after opening it.
-            ev.stopPropagation();
-            const open = !nav.classList.contains('is-open');
-            nav.classList.toggle('is-open', open);
-            btn.setAttribute('aria-expanded', String(open));
-        });
-
-        document.addEventListener('click', (ev) => {
-            if (!nav.contains(ev.target)) closeMenu();
-        });
-        document.addEventListener('keydown', (ev) => {
-            if (ev.key === 'Escape') closeMenu();
-        });
-        nav.addEventListener('click', (ev) => {
-            if (ev.target.closest('a')) closeMenu();
-        });
-
-        if (!window.matchMedia) return;
-        const mq = window.matchMedia('(min-width: 601px)');
-        if (mq.addEventListener) mq.addEventListener('change', closeMenu);
-        else if (mq.addListener) mq.addListener(closeMenu);
-    }
-
     function buildLangSelect() {
         const sel = document.getElementById('siteLangSelect');
         if (!sel) return;
@@ -373,7 +329,7 @@
             sel.appendChild(opt);
         });
         sel.value = lang;
-        sel.addEventListener('change', () => { closeMenu(); setLang(sel.value); });
+        sel.addEventListener('change', () => setLang(sel.value));
     }
 
     function injectChrome() {
@@ -393,7 +349,6 @@
             if (link) link.setAttribute('aria-current', 'page');
         }
         document.getElementById('siteThemeBtn').addEventListener('click', toggleTheme);
-        initMenu();
     }
 
     /* ------------------------------------------------------------------ Startup */
