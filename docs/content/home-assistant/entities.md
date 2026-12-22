@@ -166,11 +166,12 @@ position réglable : une seule trame commande le moteur, qui décide lui-même d
 Assistant ne propose que les boutons qui ont un sens dans l'état du moment. Le détail est dans
 [Services](services.md#single-command).
 
-!!! note "Arrêter un équipement immobile ne fait rien"
+!!! note "Arrêter un équipement immobile l'envoie à sa position favorite"
 
-    La touche Stop d'une télécommande RTS est la touche My : envoyée à un équipement déjà à
-    l'arrêt, elle l'enverrait à sa position favorite. L'intégration n'envoie donc rien quand
-    vous demandez l'arrêt d'un équipement qui ne bouge pas.
+    La touche Stop d'une télécommande RTS est la touche My : elle arrête un équipement en
+    mouvement et envoie un équipement à l'arrêt à sa position favorite. L'arrêt demandé dans
+    Home Assistant fait de même, sauf pour un équipement à commande unique : à l'arrêt, il ne
+    reçoit rien.
 
 ## Entité `cover` d'un groupe { #group-cover }
 

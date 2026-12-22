@@ -1,5 +1,5 @@
 ---
-fr_source: 1114a37c06ab
+fr_source: 1cab95d4f157
 ---
 
 # Exposed entities
@@ -168,11 +168,11 @@ single frame drives the motor, which decides the direction itself. Home Assistan
 buttons that make sense in the current state. The details are in
 [Services](services.md#single-command).
 
-!!! note "Stopping a still device does nothing"
+!!! note "Stopping a still device sends it to its favorite position"
 
-    An RTS remote's Stop button is the My button: sent to a device already stopped, it would send
-    it to its favorite position. The integration therefore sends nothing when you ask to stop a
-    device that is not moving.
+    An RTS remote's Stop button is the My button: it stops a moving device and sends a stopped
+    device to its favorite position. Stopping from Home Assistant does the same, except for a
+    single-command device: when stopped, it receives nothing.
 
 ## A group's `cover` entity { #group-cover }
 

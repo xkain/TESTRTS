@@ -1,5 +1,5 @@
 ---
-fr_source: a8e24c49d99a
+fr_source: b0b51ed9dc2e
 ---
 
 # Pitfalls and limits
@@ -20,12 +20,16 @@ Asking a device for the position ESPSomfy-RTS already gives it sends no frame, w
 message: the action succeeds, nothing moves. If the device is not really at this position, the
 computed position has drifted: correct it first.
 
-## `stop_shade` does nothing when stopped { #stop-when-stopped }
+## `stop_shade` when stopped goes to the favorite position { #stop-when-stopped }
 
 On a Somfy motor, stop and the favorite position share the My button: a stop order sent to a still
-device would send it to its favorite position. The integration therefore transmits nothing when
-the device (or, for a group, each of its members) is stopped. To go to the favorite position, use
-`send_command` with `My`.
+device sends it to its favorite position. The order always goes out, because the stopped state
+shown is computed: the motor may still be running. In an automation that must not move anything,
+first test that the device is moving. Stopping a group also sends the members that are already
+still to their favorite position.
+
+Two exceptions: a [single-command](services.md#single-command) device receives nothing when
+stopped, and the whole-home entity only stops the devices that are moving.
 
 ## `My` does not mean "go to the favorite position" in all circumstances { #my-not-always-favorite }
 

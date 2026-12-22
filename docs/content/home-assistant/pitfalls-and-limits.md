@@ -17,12 +17,16 @@ Demander à un équipement la position qu'ESPSomfy-RTS lui attribue déjà n'env
 trame, sans erreur ni message : l'action réussit, rien ne bouge. Si l'équipement n'est pas
 réellement à cette position, c'est la position calculée qui a dérivé : recalez-la d'abord.
 
-## `stop_shade` ne fait rien à l'arrêt { #stop-when-stopped }
+## `stop_shade` à l'arrêt envoie à la position favorite { #stop-when-stopped }
 
 Sur un moteur Somfy, l'arrêt et la position favorite partagent la touche My : un ordre
-d'arrêt envoyé à un équipement immobile l'enverrait à sa position favorite. L'intégration
-n'émet donc rien quand l'équipement (ou, pour un groupe, chacun de ses membres) est à
-l'arrêt. Pour rejoindre la position favorite, utilisez `send_command` avec `My`.
+d'arrêt envoyé à un équipement immobile l'envoie à sa position favorite. L'ordre part toujours,
+car l'arrêt affiché est calculé : le moteur peut encore tourner. Dans une automatisation qui ne
+doit rien déplacer, testez d'abord que l'équipement est en mouvement. Arrêter un groupe envoie
+aussi à leur favorite les membres déjà immobiles.
+
+Deux exceptions : un équipement à [commande unique](services.md#single-command) ne reçoit rien
+à l'arrêt, et l'entité de toute la maison n'arrête que les équipements en mouvement.
 
 ## `My` n'est pas « aller à la position favorite » en toutes circonstances { #my-not-always-favorite }
 

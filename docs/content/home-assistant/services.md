@@ -52,9 +52,9 @@ target:
   entity_id: cover.salon
 ```
 
-`stop_shade` **ne fait rien si l'équipement est à l'arrêt** : sur un moteur Somfy, l'ordre
-d'arrêt est la touche My, qui enverrait un équipement immobile à sa position favorite.
-Sur un groupe, il ne part que si au moins un membre est en mouvement.
+`stop_shade` envoie la touche My, comme une télécommande Somfy : elle arrête un équipement en
+mouvement et **envoie un équipement à l'arrêt à sa position favorite**. Sur un groupe, chaque
+membre réagit selon son propre état.
 
 #### Équipements à commande unique { #single-command }
 
@@ -503,7 +503,7 @@ L'intégration ne fournit pas de déclencheur d'appareil.
 | Action | Sur un groupe |
 |---|---|
 | `open_shade` / `close_shade` | une seule trame pour le groupe ; sens inversé si **tous** les membres sont inversés ; membre par membre si le groupe mêle membres inversés et normaux |
-| `stop_shade` | une trame d'arrêt, seulement si un membre bouge |
+| `stop_shade` | une trame d'arrêt (My) |
 | `set_shade_position` | une seule requête si le firmware sait viser une position de groupe et qu'aucun membre n'est inversé ; sinon membre par membre |
 | `tilt_open` / `tilt_close` / `set_tilt_position` | membre par membre |
 | `set_sunny` / `set_windy` | trame capteur envoyée au groupe |

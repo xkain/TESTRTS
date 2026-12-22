@@ -1,5 +1,5 @@
 ---
-fr_source: f9dd9cf82d2f
+fr_source: 91f7290fcd3d
 ---
 
 # Services
@@ -55,9 +55,9 @@ target:
   entity_id: cover.lounge
 ```
 
-`stop_shade` **does nothing if the device is stopped**: on a Somfy motor, the stop order is the My
-button, which would send a still device to its favorite position. On a group, it only goes out if
-at least one member is moving.
+`stop_shade` sends the My button, like a Somfy remote: it stops a moving device and **sends a
+stopped device to its favorite position**. On a group, each member reacts according to its own
+state.
 
 #### Single-command devices { #single-command }
 
@@ -498,7 +498,7 @@ makes them immune to language and renames. The integration provides no device tr
 | Action | On a group |
 |---|---|
 | `open_shade` / `close_shade` | a single frame for the group; reversed direction if **all** members are reversed; member by member if the group mixes reversed and normal members |
-| `stop_shade` | a stop frame, only if a member is moving |
+| `stop_shade` | a stop frame (My) |
 | `set_shade_position` | a single request if the firmware can target a group position and no member is reversed; otherwise member by member |
 | `tilt_open` / `tilt_close` / `set_tilt_position` | member by member |
 | `set_sunny` / `set_windy` | sensor frame sent to the group |
