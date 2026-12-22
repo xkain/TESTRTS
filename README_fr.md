@@ -50,14 +50,17 @@
 - **Un répéteur pour les moteurs éloignés** : l'appareil réémet les ordres de vos télécommandes vers les moteurs qui les captent mal.
 - **La position favorite « My »** est prise en charge, et simulée par l'appareil si le moteur n'en a pas : il retient la position et y conduit l'équipement.
 - **Rangez par pièces et par groupes** : jusqu'à 30 équipements, 30 pièces et 14 groupes, avec pour chacun une télécommande virtuelle à l'image de la vôtre ([ajoutez la vôtre au catalogue](https://xkain.github.io/TESTRTS/guide/v3/contribute/draw-a-virtual-remote/#propose)).
+- **Des scènes** : un seul appui met plusieurs équipements chacun à sa position, à la main, par un planning ou depuis votre domotique ([ce que fait une scène](https://xkain.github.io/TESTRTS/guide/v3/home/scenes/)).
 - **Une interface à votre goût** : disposition du tableau de bord (cartes détaillées ou compactes, en une colonne ou côte à côte), thème clair ou sombre, couleur d'accent, effet à l'appui sur les boutons et vibration au toucher sur les téléphones qui la permettent.
 - **Des cartes qui suivent le soleil** : le ciel derrière les fenêtres passe du bleu du jour aux teintes orangées du lever et du coucher du soleil, puis à la nuit. Activé par défaut, il suffit d'indiquer la position géographique de l'appareil.
+- **Tout se retrouve par la recherche** : un réglage, un équipement, une pièce ou un planning, depuis la barre latérale ([la recherche](https://xkain.github.io/TESTRTS/guide/v3/search/)).
+- **Un code pour chaque réglage** : chaque tuile de l'interface a le sien, le même dans toutes les langues. Tapez `9.8` dans la recherche et la tuile **Fréquence et puissance** s'ouvre : pratique pour retrouver une option, ou pour indiquer à quelqu'un où elle se trouve ([les codes de tuiles](https://xkain.github.io/TESTRTS/guide/v3/search/#codes)).
 - **Programmez des horaires**, à heure fixe ou au lever et au coucher du soleil, sans serveur domotique.
 - **Laissez-vous guider.** Des assistants vous accompagnent pour configurer le réseau, l'écoute de vos télécommandes, puis la création de chaque équipement et groupe.
 - **La documentation à portée de clic** : chaque page de l'interface a un bouton d'aide qui ouvre directement la page qui lui est consacrée dans la documentation.
 - **Branchez-le comme vous voulez** : Wi-Fi, Ethernet ou PoE, sur la plupart des cartes ESP32.
 - **Une LED témoin**, si vous l'activez, clignote à chaque commande envoyée et à chaque signal radio reçu, sur la LED intégrée de votre ESP32 ou une LED ajoutée, en couleur si elle est RGB ([réglages](https://xkain.github.io/TESTRTS/guide/v3/controller/system/status-led/)).
-- **Mises à jour en ligne** en un clic, sur toutes les cartes prises en charge : ESP32, ESP32-S3, ESP32-C3 et ESP32-C6.
+- **Mises à jour en ligne** en un clic, sur toutes les cartes prises en charge : ESP32, ESP32-S3, ESP32-C3, ESP32-C6 et ESP32-C5.
 - **Protégez-le** par un code PIN ou un mot de passe.
 - **Sauvegarde et secours.** Sauvegardez votre configuration et restaurez-la en choisissant ce qui revient. En cas de pépin, un [firmware de secours](https://xkain.github.io/TESTRTS/guide/v3/controller/system/rescue-firmware/) permet de réinstaller le firmware ou de réinitialiser seulement ce qui bloque.
 - **Dans votre langue** : 14 langues, téléchargées depuis l'interface, et [de quoi en ajouter](https://xkain.github.io/TESTRTS/guide/v3/contribute/language-pack/).
@@ -92,7 +95,8 @@
 > - **Orientation des lames** selon quatre modes (moteur d'inclinaison, intégré, inclinaison seule, inclinaison Euro), temps d'orientation distincts à la montée et à la descente, orientation avant ou après la course, et une orientation favorite.
 > - **Position calculée à partir des temps de course**, suivie quand on appuie sur une télécommande physique, avec une position favorite « My ». La vitesse variable entre les butées est prise en compte, avec une zone morte près de la butée basse.
 > - **Contacts secs en interrupteurs** : Marche/Arrêt, mode impulsion, mode de sortie et vocabulaire d'état propres à chaque équipement.
-> - **30 équipements, 30 pièces, 14 groupes, 30 plannings.**
+> - **30 équipements, 30 pièces, 14 groupes, 14 scènes, 30 plannings.**
+> - **Scènes** : pour chaque équipement, une position, une inclinaison ou sa position « My ». Les commandes partent l'une après l'autre ; un Arrêter sur un équipement le retire de la scène en cours, les autres continuent.
 > - **Ouvrir / Arrêter / Fermer toute la maison ou une pièce**, exécuté par l'appareil en une seule requête.
 > - **Une télécommande virtuelle par équipement et par groupe**, dont la coque se choisit dans un catalogue téléchargeable ; [proposer une coque](https://xkain.github.io/TESTRTS/guide/v3/contribute/draw-a-virtual-remote/#propose).
 > - La fiche de chaque équipement affiche **la dernière commande envoyée et la dernière télécommande entendue**.
@@ -100,7 +104,7 @@
 > #### Plannings
 > - **Exécutés par l'appareil, sur sa propre horloge** : aucun serveur domotique nécessaire.
 > - À heure fixe, ou au **lever et au coucher du soleil** avec un décalage, calculés à partir de la latitude et de la longitude de l'appareil.
-> - Plusieurs horaires par planning, jours au choix, cible de position ou d'orientation, pour un équipement ou un groupe.
+> - Plusieurs horaires par planning, jours au choix, cible de position ou d'orientation pour un équipement ou un groupe, ou une scène à lancer.
 > - Heure réseau avec fuseau horaire, fuseaux à la demi-heure compris.
 >
 > #### Réseau
@@ -121,7 +125,7 @@
 >
 > #### Intégrations
 > - **[ESPSomfy-RTS Enhanced](https://github.com/xkain/ESPSomfy-RTS-enhanced)** pour Home Assistant, qui sait aussi se connecter à un appareil protégé.
-> - **MQTT avec découverte Home Assistant** : position pendant le mouvement, force du signal des télécommandes, durée de fonctionnement, plannings, groupes réglables en pourcentage et commande de toute la maison.
+> - **MQTT avec découverte Home Assistant** : position pendant le mouvement, force du signal des télécommandes, durée de fonctionnement, plannings, scènes, groupes réglables en pourcentage et commande de toute la maison.
 > - **API REST**, et un **canal WebSocket en temps réel** pour 10 clients au plus.
 >
 > #### Firmware et maintenance
@@ -132,9 +136,11 @@
 > - **Sauvegarde et restauration sélective** : le contenu du fichier est affiché élément par élément, et vous cochez ce qui revient.
 > - **14 langues** : celle choisie au flash est intégrée, jusqu'à trois autres s'installent en packs, téléchargés ou importés depuis un fichier.
 > - **Dépannage dans le navigateur** : sortie série, dernier plantage et cause du dernier redémarrage.
-> - **ESP32, ESP32-S3 et ESP32-C3** sur le cœur Arduino 2.0.17 ; **ESP32-C6** sur le cœur Arduino 3 (3.3.12, ESP-IDF 5.5).
+> - **ESP32, ESP32-S3 et ESP32-C3** sur le cœur Arduino 2.0.17 ; **ESP32-C6 et ESP32-C5** sur le cœur Arduino 3 (3.3.12, ESP-IDF 5.5).
 > - **LED témoin** simple ou RGB adressable, sur la LED de la carte ou une LED ajoutée : un flash à chaque commande ou trame reçue, couleur au choix en RGB.
 > - **Interface réglable** : thème clair ou sombre, couleur d'accent, tableau de bord et en-tête, effet à l'appui et vibration au toucher ; chaque page a sa propre adresse.
+> - **Barre latérale** automatique, dépliée ou repliée, avec une recherche (`/` ou Ctrl+K).
+> - **Codes de tuiles** fixes pour toute la v3 : à taper dans la recherche, ou à ouvrir par un lien direct (`http://<adresse>/#ref/9.8`). Leur affichage sur les titres s'active dans les préférences.
 >
 > </details>
 
@@ -203,7 +209,7 @@ Sans activité pendant 10 minutes, l'appareil revient seul sur son firmware prin
 
 ## Matériel
 
-ESP32 classique, ESP32-S3, ESP32-C3 et ESP32-C6 sont pris en charge. La radio est un module CC1101 433 MHz. Les schémas de câblage de chaque carte sont sur la [page des composants](https://xkain.github.io/TESTRTS/guide/hardware/components/).
+ESP32 classique, ESP32-S3, ESP32-C3, ESP32-C6 et ESP32-C5 sont pris en charge. La radio est un module CC1101 433 MHz. Les schémas de câblage de chaque carte sont sur la [page des composants](https://xkain.github.io/TESTRTS/guide/hardware/components/).
 
 La note de chaque carte combine quatre caractéristiques : le nombre de cœurs et la mémoire vive interne, qui font la stabilité de la connexion réseau ; l'USB natif, qui évite d'installer un pilote ; la PSRAM, qui accueille le Wi-Fi et les gros blocs de mémoire et libère ainsi la mémoire interne. Le détail est dans [l'installateur web](https://xkain.github.io/TESTRTS/installer/), sous « Comprendre la note ».
 
@@ -214,10 +220,11 @@ La note de chaque carte combine quatre caractéristiques : le nombre de cœurs e
 | **ESP32** | <img src="images/etoiles-4-clair.svg#gh-light-mode-only" alt="4/5" height="16"><img src="images/etoiles-4-sombre.svg#gh-dark-mode-only" alt="4/5" height="16"> Fonctionnel | Double cœur · 520 Ko RAM |
 | **ESP32-C6** | <img src="images/etoiles-3-clair.svg#gh-light-mode-only" alt="3/5" height="16"><img src="images/etoiles-3-sombre.svg#gh-dark-mode-only" alt="3/5" height="16"> Fonctionnel | Cœur unique · 512 Ko RAM · USB natif |
 | **ESP32-C3** | <img src="images/etoiles-1-clair.svg#gh-light-mode-only" alt="1/5" height="16"><img src="images/etoiles-1-sombre.svg#gh-dark-mode-only" alt="1/5" height="16"> Limité | Cœur unique · 400 Ko RAM |
+| **ESP32-C5** | <img src="images/etoiles-1-clair.svg#gh-light-mode-only" alt="1/5" height="16"><img src="images/etoiles-1-sombre.svg#gh-dark-mode-only" alt="1/5" height="16"> Limité | Cœur unique · 384 Ko RAM · USB natif |
 
 - **Recommandé** (5/5) : double cœur et mémoire vive complète, plus un atout (USB natif ou PSRAM). La pile réseau tourne sur son propre cœur, avec une bonne marge.
 - **Fonctionnel** (3-4/5) : un compromis. Double cœur sans atout, ou cœur unique compensé par une mémoire vive généreuse et un USB natif. Marge correcte, sans être optimale.
-- **Limité** (1-2/5) : cœur unique peu compensé. La pile réseau partage le cœur de l'application, avec la marge la plus faible.
+- **Limité** (1-2/5) : cœur unique peu compensé. La pile réseau partage le cœur de l'application, avec la marge la plus faible : cartes déconseillées.
 
 ## Besoin d'aide ?
 

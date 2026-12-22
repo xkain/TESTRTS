@@ -50,14 +50,17 @@
 - **A repeater for distant motors**: the device re-sends your remotes' orders to the motors that hear them poorly.
 - **The "My" favourite position** is supported, and simulated by the device when the motor has none: it remembers the position and drives the device there.
 - **Organise by rooms and groups**: up to 30 devices, 30 rooms and 14 groups, each with a virtual remote that looks like yours ([add yours to the catalogue](https://xkain.github.io/TESTRTS/guide/en/v3/contribute/draw-a-virtual-remote/#propose)).
+- **Scenes**: one press sends several devices each to its own position, by hand, from a schedule or from your home automation ([what a scene does](https://xkain.github.io/TESTRTS/guide/en/v3/home/scenes/)).
 - **An interface to your taste**: dashboard layout (detailed or compact cards, in one column or side by side), light or dark theme, accent colour, a press effect on buttons and touch vibration on the phones that support it.
 - **Cards that follow the sun**: the sky behind the windows goes from daytime blue to the orange tones of sunrise and sunset, then to night. On by default; just set the device's location.
+- **Search finds everything**: a setting, a device, a room or a schedule, from the sidebar ([search](https://xkain.github.io/TESTRTS/guide/en/v3/search/)).
+- **A code for every setting**: each tile of the interface has its own, the same in every language. Type `9.8` in the search and the **Frequency and power** tile opens: handy to find an option again, or to tell someone where it is ([tile codes](https://xkain.github.io/TESTRTS/guide/en/v3/search/#codes)).
 - **Schedule times**, fixed or at sunrise and sunset, without a home automation server.
 - **Let yourself be guided.** Wizards walk you through the network, listening to your remotes, then creating each device and group.
 - **The documentation one click away**: every page of the interface has a help button that opens its own page in the documentation.
 - **Connect it your way**: Wi-Fi, Ethernet or PoE, on most ESP32 boards.
 - **A status LED**, if you turn it on, flashes for every command sent and every radio signal received, on your ESP32's built-in LED or one you add, in colour if it is RGB ([settings](https://xkain.github.io/TESTRTS/guide/en/v3/controller/system/status-led/)).
-- **Online updates** in one click, on every supported board: ESP32, ESP32-S3, ESP32-C3 and ESP32-C6.
+- **Online updates** in one click, on every supported board: ESP32, ESP32-S3, ESP32-C3, ESP32-C6 and ESP32-C5.
 - **Protect it** with a PIN code or a password.
 - **Backup and rescue.** Back up your configuration and restore it, choosing what comes back. If something goes wrong, a [rescue firmware](https://xkain.github.io/TESTRTS/guide/en/v3/controller/system/rescue-firmware/) lets you reinstall the firmware or reset only what is stuck.
 - **In your language**: 14 languages, downloaded from the interface, and [what you need to add one](https://xkain.github.io/TESTRTS/guide/en/v3/contribute/language-pack/).
@@ -92,7 +95,8 @@
 > - **Slat tilt** in four modes (tilt motor, integrated, tilt only, Euro Tilt), separate up and down tilt times, tilt before or after travel, and a favourite tilt.
 > - **Position computed from the travel times**, followed when a physical remote is pressed, with a "My" favourite position. Variable speed between the end stops is accounted for, with a dead zone near the low end stop.
 > - **Dry contacts as switches**: On/Off, pulse mode, output mode and state wording per device.
-> - **30 devices, 30 rooms, 14 groups, 30 schedules.**
+> - **30 devices, 30 rooms, 14 groups, 14 scenes, 30 schedules.**
+> - **Scenes**: for each device, a position, a tilt or its "My" position. Commands leave one after the other; a Stop on a device drops it from the running scene, the others carry on.
 > - **Whole-home or per-room Open / Stop / Close**, run by the device in a single request.
 > - **A virtual remote for every device and every group**, whose shell is picked from a downloadable catalogue; [suggest a shell](https://xkain.github.io/TESTRTS/guide/en/v3/contribute/draw-a-virtual-remote/#propose).
 > - Each device page shows **the last command sent and the last remote heard**.
@@ -100,7 +104,7 @@
 > #### Schedules
 > - **Run by the device, from its own clock**: no home automation server needed.
 > - At a fixed time, or at **sunrise and sunset** with an offset, computed from the device's latitude and longitude.
-> - Several times per schedule, chosen days, a position or tilt target, for a device or a group.
+> - Several times per schedule, chosen days, a position or tilt target for a device or a group, or a scene to run.
 > - Network time with time zones, half-hour zones included.
 >
 > #### Network
@@ -121,7 +125,7 @@
 >
 > #### Integrations
 > - **[ESPSomfy-RTS Enhanced](https://github.com/xkain/ESPSomfy-RTS-enhanced)** for Home Assistant, which also signs in to a protected device.
-> - **MQTT with Home Assistant discovery**: position while moving, remote signal strength, uptime, schedules, groups set to a percentage and a whole-home command.
+> - **MQTT with Home Assistant discovery**: position while moving, remote signal strength, uptime, schedules, scenes, groups set to a percentage and a whole-home command.
 > - **REST API**, and a **real-time WebSocket** channel for up to 10 clients.
 >
 > #### Firmware and maintenance
@@ -132,9 +136,11 @@
 > - **Backup and selective restore**: the file's content is shown item by item, and you tick what comes back.
 > - **14 languages**: the one chosen at flash time is built in, up to three more install as packs, downloaded or imported from a file.
 > - **Troubleshooting in the browser**: serial output, last crash and cause of the last reboot.
-> - **ESP32, ESP32-S3 and ESP32-C3** on Arduino core 2.0.17; **ESP32-C6** on Arduino core 3 (3.3.12, ESP-IDF 5.5).
+> - **ESP32, ESP32-S3 and ESP32-C3** on Arduino core 2.0.17; **ESP32-C6 and ESP32-C5** on Arduino core 3 (3.3.12, ESP-IDF 5.5).
 > - **Status LED**, plain or addressable RGB, on the board's LED or one you add: a flash for every command or frame received, colour of your choice in RGB.
 > - **Adjustable interface**: light or dark theme, accent colour, dashboard and header, press effect and touch vibration; every page has its own address.
+> - **Sidebar**, automatic, expanded or collapsed, with a search (`/` or Ctrl+K).
+> - **Tile codes**, fixed for the whole of v3: type one in the search, or open it as a direct link (`http://<address>/#ref/9.8`). Showing them on the titles is a preference.
 >
 > </details>
 
@@ -203,7 +209,7 @@ After 10 minutes without activity, the device goes back to its main firmware by 
 
 ## Hardware
 
-Classic ESP32, ESP32-S3, ESP32-C3 and ESP32-C6 are supported. The radio is a CC1101 433 MHz module. Wiring diagrams for each board are on the [components page](https://xkain.github.io/TESTRTS/guide/en/hardware/components/).
+Classic ESP32, ESP32-S3, ESP32-C3, ESP32-C6 and ESP32-C5 are supported. The radio is a CC1101 433 MHz module. Wiring diagrams for each board are on the [components page](https://xkain.github.io/TESTRTS/guide/en/hardware/components/).
 
 Each board's score combines four traits: the number of cores and the internal RAM, which make the network connection stable; native USB, which saves installing a driver; PSRAM, which takes the Wi-Fi and large memory blocks and so frees internal RAM. The detail is in the [web installer](https://xkain.github.io/TESTRTS/installer/), under "Understanding the score".
 
@@ -214,10 +220,11 @@ Each board's score combines four traits: the number of cores and the internal RA
 | **ESP32** | <img src="images/etoiles-4-clair.svg#gh-light-mode-only" alt="4/5" height="16"><img src="images/etoiles-4-sombre.svg#gh-dark-mode-only" alt="4/5" height="16"> Functional | Dual-core · 520 KB RAM |
 | **ESP32-C6** | <img src="images/etoiles-3-clair.svg#gh-light-mode-only" alt="3/5" height="16"><img src="images/etoiles-3-sombre.svg#gh-dark-mode-only" alt="3/5" height="16"> Functional | Single core · 512 KB RAM · native USB |
 | **ESP32-C3** | <img src="images/etoiles-1-clair.svg#gh-light-mode-only" alt="1/5" height="16"><img src="images/etoiles-1-sombre.svg#gh-dark-mode-only" alt="1/5" height="16"> Limited | Single core · 400 KB RAM |
+| **ESP32-C5** | <img src="images/etoiles-1-clair.svg#gh-light-mode-only" alt="1/5" height="16"><img src="images/etoiles-1-sombre.svg#gh-dark-mode-only" alt="1/5" height="16"> Limited | Single core · 384 KB RAM · native USB |
 
 - **Recommended** (5/5): dual-core and full RAM, plus one extra edge (native USB or PSRAM). The network stack runs on its own core, with a comfortable margin.
 - **Functional** (3-4/5): a trade-off. Dual-core with no extra edge, or a single core offset by generous RAM and native USB. A decent margin, though not optimal.
-- **Limited** (1-2/5): a single core with little to offset it. The network stack shares the application's core, with the smallest margin.
+- **Limited** (1-2/5): a single core with little to offset it. The network stack shares the application's core, with the smallest margin: not recommended.
 
 Ready-made units, assembled, flashed and tested, are sold in France only: see the [French README](README_fr.md#boîtiers-prêts-à-lemploi).
 
