@@ -2104,7 +2104,7 @@
     "PROMPT_REBOOT_CONFIRM_SUB": "Commando's en Home Assistant zijn enkele seconden niet beschikbaar. De interface maakt zelf opnieuw verbinding.",
     "PROMPT_FACTORY_TITLE": "De controller resetten?",
     "PROMPT_FACTORY_SUB": "Niets kan ongedaan worden gemaakt: alleen een back-up laat je teruggaan. Gewist worden:",
-    "PROMPT_FACTORY_CONS_DEVICES": "de apparaten, groepen, ruimtes, schema's en gekoppelde afstandsbedieningen",
+    "PROMPT_FACTORY_CONS_DEVICES": "de apparaten, groepen, ruimtes, schema's, scènes en gekoppelde afstandsbedieningen",
     "PROMPT_FACTORY_CONS_SETTINGS": "de instellingen, de beveiliging (pincode, wachtwoord, API-token) en MQTT",
     "PROMPT_FACTORY_CONS_LANGS": "de gedownloade talen en afstandsbedieningsmodellen: alleen de oorspronkelijke taal en de ingebouwde modellen blijven",
     "PROMPT_FACTORY_CONS_MOTORS": "de koppeling met de motoren: ze reageren niet meer tot ze opnieuw zijn gekoppeld of een back-up is hersteld",

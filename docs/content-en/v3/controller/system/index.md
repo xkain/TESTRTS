@@ -1,5 +1,5 @@
 ---
-fr_source: a7ed9f8c39c6
+fr_source: 6ba82fc44d64
 ---
 
 # System
@@ -60,7 +60,7 @@ To go further: [Firmware updates](updates.md) and [Rescue firmware](rescue-firmw
 
 | Tile | What it shows or allows |
 |---|---|
-| **Backup** | `Back up` downloads a `.backup` file with the controller's whole configuration. The tile lists what it contains (devices, groups and rooms, schedules, repeaters, listened remotes, system, network, MQTT and radio settings) and what it never contains. |
+| **Backup** | `Back up` downloads a `.backup` file with the controller's whole configuration. The tile lists what it contains (devices, groups and rooms, schedules, scenes, repeaters, listened remotes, system, network, MQTT and radio settings) and what it never contains. |
 | **Restore** | `Restore a backup` reinstalls all or part of a `.backup` file, this controller's own or that of an old controller it replaces. Before sending, the window shows what the file contains and what it will replace. v3 backups and older v2 backups (v2.4.6 and later) are accepted. |
 | **Reset** | `Reset` erases the configuration to start again like a new controller. The network connection and the radio can be kept. |
 
@@ -73,8 +73,8 @@ restore onto.
     It contains no password, but it does contain the radio addresses and rolling codes of your
     devices. Do not attach it to a forum post or a help request.
 
-The reset opens a window that lists what will be erased: the devices, groups, rooms, schedules
-and linked remotes; the settings, security (PIN, password, API token) and MQTT; the downloaded
+The reset opens a window that lists what will be erased: the devices, groups, rooms, schedules,
+scenes and linked remotes; the settings, security (PIN, password, API token) and MQTT; the downloaded
 languages and remote models; the pairing with the motors, which will no longer respond until they
 are paired again or a backup is restored. It offers a backup, then two buttons, active once the
 confirmation box is ticked:

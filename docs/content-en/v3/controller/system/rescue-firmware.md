@@ -1,5 +1,5 @@
 ---
-fr_source: de46bfd8b6ea
+fr_source: c2e707a687c9
 ---
 
 # Rescue firmware
@@ -25,7 +25,7 @@ firmware thus has 2,368 KB, that is 576 KB more (a third), without giving up onl
 **An update that never leaves the controller with nothing.** The main firmware never writes
 itself. Each update goes through the rescue firmware: the controller restarts on it, receives the
 image, writes it, then restarts on the new firmware. Your configuration (network, security,
-devices, schedules) is not touched. If something goes wrong (upload cut off, image refused, new
+devices, schedules, scenes) is not touched. If something goes wrong (upload cut off, image refused, new
 firmware crashing at startup), the controller comes back on the rescue firmware instead of
 staying unusable.
 
@@ -152,7 +152,7 @@ or **System settings** is ticked, since the name is erased) and the address
 | **Security** | PIN code, username and password |
 | **Radio** | module, pins, frequency, power |
 | **System settings** | MQTT, time, controller name and all preferences, including those of the [status LED](status-led.md) |
-| **Devices, groups and rooms** | with the schedules, repeaters and listened remotes |
+| **Devices, groups and rooms** | with the schedules, scenes, repeaters and listened remotes |
 | **Downloaded languages and remote models** | downloaded languages and remote models; the original language and the built-in models stay. Also erases storage that has become unreadable |
 | **Erase everything** | back to the factory state, rolling codes included: your motors will need to be paired again |
 
@@ -165,8 +165,8 @@ or **System settings** is ticked, since the name is erased) and the address
 
 !!! tip "Before erasing"
 
-    If the controller still works, make a [backup](index.md#backup): devices, groups and
-    schedules only come back with it.
+    If the controller still works, make a [backup](index.md#backup): devices, groups,
+    schedules and scenes only come back with it.
 
 ## 7. Version and update { #update }
 

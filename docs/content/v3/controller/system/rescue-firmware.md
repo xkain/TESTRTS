@@ -23,7 +23,7 @@ ainsi de 2 368 Ko, soit 576 Ko de plus (un tiers), sans renoncer aux mises à jo
 **Une mise à jour qui ne laisse jamais l'appareil sans rien.** Le firmware principal ne s'écrit
 jamais lui-même. Chaque mise à jour passe par le firmware de secours : l'appareil y redémarre,
 reçoit l'image, l'écrit, puis redémarre sur le nouveau firmware. Votre configuration (réseau,
-sécurité, équipements, plannings) n'est pas touchée. Si quelque chose tourne mal (envoi coupé,
+sécurité, équipements, plannings, scènes) n'est pas touchée. Si quelque chose tourne mal (envoi coupé,
 image refusée, nouveau firmware qui plante au démarrage), l'appareil revient sur le firmware de
 secours au lieu de rester inutilisable.
 
@@ -151,7 +151,7 @@ ouvert à rejoindre (le nom de l'appareil, ou `ESPSomfyRTS` quand **Tout effacer
 | **Sécurité** | code PIN, identifiant et mot de passe |
 | **Radio** | module, broches, fréquence, puissance |
 | **Réglages système** | MQTT, heure, nom de l'appareil et toutes les préférences, y compris celles du [témoin LED](status-led.md) |
-| **Équipements, groupes et pièces** | avec les plannings, les répéteurs et les télécommandes écoutées |
+| **Équipements, groupes et pièces** | avec les plannings, les scènes, les répéteurs et les télécommandes écoutées |
 | **Langues et modèles téléchargés** | langues et modèles de télécommande téléchargés ; la langue d'origine et les modèles intégrés restent. Efface aussi un stockage devenu illisible |
 | **Tout effacer** | retour à l'état d'usine, codes tournants compris : vos moteurs devront être réappairés |
 
@@ -165,7 +165,7 @@ ouvert à rejoindre (le nom de l'appareil, ou `ESPSomfyRTS` quand **Tout effacer
 !!! tip "Avant d'effacer"
 
     Si l'appareil fonctionne encore, faites une [sauvegarde](index.md#backup) : équipements,
-    groupes et plannings ne reviennent qu'avec elle.
+    groupes, plannings et scènes ne reviennent qu'avec elle.
 
 ## 7. Version et mise à jour { #update }
 

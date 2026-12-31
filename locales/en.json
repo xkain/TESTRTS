@@ -2104,7 +2104,7 @@
     "PROMPT_REBOOT_CONFIRM_SUB": "Commands and Home Assistant will be unavailable for a few seconds. The interface reconnects on its own.",
     "PROMPT_FACTORY_TITLE": "Reset the controller?",
     "PROMPT_FACTORY_SUB": "This cannot be undone: only a backup can bring things back. Erased:",
-    "PROMPT_FACTORY_CONS_DEVICES": "devices, groups, rooms, schedules and linked remotes",
+    "PROMPT_FACTORY_CONS_DEVICES": "devices, groups, rooms, schedules, scenes and linked remotes",
     "PROMPT_FACTORY_CONS_SETTINGS": "settings, security (PIN, password, API token) and MQTT",
     "PROMPT_FACTORY_CONS_LANGS": "downloaded languages and remote models: only the built-in language and models remain",
     "PROMPT_FACTORY_CONS_MOTORS": "pairing with the motors: they will not respond until paired again or a backup is restored",

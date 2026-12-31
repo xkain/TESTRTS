@@ -2104,7 +2104,7 @@
     "PROMPT_REBOOT_CONFIRM_SUB": "Polecenia i Home Assistant będą niedostępne przez kilka sekund. Interfejs połączy się ponownie sam.",
     "PROMPT_FACTORY_TITLE": "Zresetować sterownik?",
     "PROMPT_FACTORY_SUB": "Tego nie można cofnąć: przywrócić wszystko może tylko kopia zapasowa. Zostaną usunięte:",
-    "PROMPT_FACTORY_CONS_DEVICES": "urządzenia, grupy, pomieszczenia, harmonogramy i powiązane piloty",
+    "PROMPT_FACTORY_CONS_DEVICES": "urządzenia, grupy, pomieszczenia, harmonogramy, sceny i powiązane piloty",
     "PROMPT_FACTORY_CONS_SETTINGS": "ustawienia, zabezpieczenia (PIN, hasło, token API) i MQTT",
     "PROMPT_FACTORY_CONS_LANGS": "pobrane języki i modele pilotów: zostają tylko język i modele wbudowane",
     "PROMPT_FACTORY_CONS_MOTORS": "sparowanie z silnikami: nie będą reagować, dopóki nie zostaną ponownie sparowane albo nie zostanie przywrócona kopia zapasowa",

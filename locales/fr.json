@@ -2104,7 +2104,7 @@
     "PROMPT_REBOOT_CONFIRM_SUB": "Les commandes et Home Assistant seront indisponibles quelques secondes. L'interface se reconnecte seule.",
     "PROMPT_FACTORY_TITLE": "Remettre l'appareil à zéro ?",
     "PROMPT_FACTORY_SUB": "Rien ne pourra être annulé : seule une sauvegarde permet de revenir en arrière. Sont effacés :",
-    "PROMPT_FACTORY_CONS_DEVICES": "les équipements, groupes, pièces, plannings et télécommandes liées",
+    "PROMPT_FACTORY_CONS_DEVICES": "les équipements, groupes, pièces, plannings, scènes et télécommandes liées",
     "PROMPT_FACTORY_CONS_SETTINGS": "les réglages, la sécurité (PIN, mot de passe, jeton d'API) et MQTT",
     "PROMPT_FACTORY_CONS_LANGS": "les langues et modèles de télécommande téléchargés : seuls la langue d'origine et les modèles intégrés restent",
     "PROMPT_FACTORY_CONS_MOTORS": "l'appairage avec les moteurs : ils ne répondront plus tant qu'ils ne sont pas appairés à nouveau ou qu'une sauvegarde n'est pas restaurée",
