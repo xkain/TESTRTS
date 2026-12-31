@@ -2104,7 +2104,7 @@
     "PROMPT_REBOOT_CONFIRM_SUB": "Kommandon och Home Assistant är otillgängliga i några sekunder. Gränssnittet återansluter av sig självt.",
     "PROMPT_FACTORY_TITLE": "Nollställa styrenheten?",
     "PROMPT_FACTORY_SUB": "Inget kan ångras: bara en säkerhetskopia gör det möjligt att gå tillbaka. Följande raderas:",
-    "PROMPT_FACTORY_CONS_DEVICES": "enheter, grupper, rum, scheman och kopplade fjärrkontroller",
+    "PROMPT_FACTORY_CONS_DEVICES": "enheter, grupper, rum, scheman, scener och kopplade fjärrkontroller",
     "PROMPT_FACTORY_CONS_SETTINGS": "inställningar, säkerhet (PIN, lösenord, API-token) och MQTT",
     "PROMPT_FACTORY_CONS_LANGS": "nedladdade språk och fjärrkontrollmodeller: bara det inbyggda språket och de inbyggda modellerna finns kvar",
     "PROMPT_FACTORY_CONS_MOTORS": "parkopplingen med motorerna: de svarar inte förrän de parkopplas igen eller en säkerhetskopia återställs",

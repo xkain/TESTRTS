@@ -2104,7 +2104,7 @@
     "PROMPT_REBOOT_CONFIRM_SUB": "Los comandos y Home Assistant no estarán disponibles durante unos segundos. La interfaz se reconecta sola.",
     "PROMPT_FACTORY_TITLE": "¿Restablecer el aparato?",
     "PROMPT_FACTORY_SUB": "No se podrá deshacer: solo una copia de seguridad permite volver atrás. Se borran:",
-    "PROMPT_FACTORY_CONS_DEVICES": "los equipos, grupos, estancias, programaciones y mandos vinculados",
+    "PROMPT_FACTORY_CONS_DEVICES": "los equipos, grupos, estancias, programaciones, escenas y mandos vinculados",
     "PROMPT_FACTORY_CONS_SETTINGS": "los ajustes, la seguridad (PIN, contraseña, token de API) y MQTT",
     "PROMPT_FACTORY_CONS_LANGS": "los idiomas y modelos de mando descargados: solo quedan el idioma y los modelos integrados",
     "PROMPT_FACTORY_CONS_MOTORS": "el emparejamiento con los motores: no responderán hasta volver a emparejarlos o restaurar una copia de seguridad",

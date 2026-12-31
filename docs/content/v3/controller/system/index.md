@@ -57,7 +57,7 @@ Pour aller plus loin : [Mises à jour du firmware](updates.md) et
 
 | Tuile | Ce qu'elle montre ou permet |
 |---|---|
-| **Sauvegarde** | `Sauvegarder` télécharge un fichier `.backup` avec toute la configuration de l'appareil. La tuile énumère ce qu'il contient (équipements, groupes et pièces, plannings, répéteurs, télécommandes écoutées, paramètres système, réseau, MQTT et radio) et ce qu'il ne contient jamais. |
+| **Sauvegarde** | `Sauvegarder` télécharge un fichier `.backup` avec toute la configuration de l'appareil. La tuile énumère ce qu'il contient (équipements, groupes et pièces, plannings, scènes, répéteurs, télécommandes écoutées, paramètres système, réseau, MQTT et radio) et ce qu'il ne contient jamais. |
 | **Restauration** | `Restaurer une sauvegarde` réinstalle tout ou partie d'un fichier `.backup`, celui de cet appareil ou celui d'un ancien appareil qu'il remplace. Avant l'envoi, la fenêtre montre ce que contient le fichier et ce qu'il remplacera. Les sauvegardes v3 et les anciennes sauvegardes v2 (v2.4.6 et suivantes) sont acceptées. |
 | **Remise à zéro** | `Remettre à zéro` efface la configuration pour repartir comme un appareil neuf. La connexion réseau et la radio peuvent être gardées. |
 
@@ -71,7 +71,7 @@ ceux de l'appareil sur lequel vous restaurez.
     de vos équipements. Ne le joignez pas à un message de forum ni à une demande d'aide.
 
 La remise à zéro ouvre une fenêtre qui liste ce qui sera effacé : les équipements, groupes, pièces,
-plannings et télécommandes liées ; les réglages, la sécurité (PIN, mot de passe, jeton d'API) et
+plannings, scènes et télécommandes liées ; les réglages, la sécurité (PIN, mot de passe, jeton d'API) et
 MQTT ; les langues et modèles de télécommande téléchargés ; l'appairage avec les moteurs, qui ne répondront plus tant qu'ils ne
 sont pas appairés à nouveau ou qu'une sauvegarde n'est pas restaurée. Elle propose une sauvegarde,
 puis deux boutons, actifs une fois la case de confirmation cochée :
