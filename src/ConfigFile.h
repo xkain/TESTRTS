@@ -139,7 +139,7 @@ class ShadeConfigFile : public ConfigFile {
     // first byte is '{'. The positional format remains for shades.cfg and backups 25 to 27.
     bool writeNdjsonLine(JsonFormatter &fmt, char *buff, const char *what);
     bool backupNdjson(SomfyShadeController *s);
-    bool restoreNdjson(SomfyShadeController *s, restore_options_t &opts);
+    bool restoreNdjson(SomfyShadeController *s, restore_options_t &opts, bool apply);
   public:
     // Single rolling-code anti-rollback guard: takes the code read from a file, returns the max
     // with NVS and rewrites NVS if the file is ahead. Shared by the positional and NDJSON readers
@@ -147,6 +147,8 @@ class ShadeConfigFile : public ConfigFile {
     static uint16_t reconcileRollingCode(Preferences &pref, const char *prefId, uint16_t fromFile);
     static bool exists();
     static bool load(SomfyShadeController *somfy, const char *filename = "/shades.cfg");
+    // Read-only verdict on a backup file; restore() calls it first and changes nothing on a refusal.
+    static bool check(const char *filename);
     static bool restore(SomfyShadeController *somfy, const char *filename, restore_options_t &opts);
     bool begin(const char *filename, bool readOnly = false);
     bool begin(bool readOnly = false);
