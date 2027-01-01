@@ -75,9 +75,12 @@ void asyncBodyHandler(AsyncWebServerRequest *request, uint8_t *data, size_t len,
 // in ~AsyncWebServerRequest(), so an fs::File (holding a std::shared_ptr<FileImpl>) would never be
 // destroyed and the LittleFS handle would stay open. Closing belongs to fsUploadLockRelease(),
 // under the same ownership condition as the lock release.
-bool fsUploadLockAcquire(const char *path);
+// fsUploadWrite() refuses past `maxBytes` or past the free space minus FS_UPLOAD_RESERVE.
+// `discard` removes the file, still under the lock: for an upload that failed or was dropped.
+#define FS_UPLOAD_RESERVE 16384
+bool fsUploadLockAcquire(const char *path, size_t maxBytes = SIZE_MAX);
 bool fsUploadWrite(const uint8_t *data, size_t len);
-void fsUploadLockRelease();
+void fsUploadLockRelease(bool discard = false);
 // Short lock for a one-off LittleFS write (remove, rename, backup) from async_tcp: false if another
 // writer holds it; give it back with fsLockGive() as soon as the operation is done.
 bool fsLockTake();

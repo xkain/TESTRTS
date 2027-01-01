@@ -156,8 +156,14 @@ void asyncBodyHandler(AsyncWebServerRequest *request, uint8_t *data, size_t len,
 // See WebCommon.h for these three functions.
 static volatile bool g_fsUploadHoldsLock = false;
 static File g_fsUploadFile;
-bool fsUploadLockAcquire(const char *path) {
+static size_t g_fsUploadBudget = 0;
+bool fsUploadLockAcquire(const char *path, size_t maxBytes) {
   if(fsLocked) return false;
+  // The previous file goes first so its blocks count as free in the budget below.
+  LittleFS.remove(path);
+  size_t total = LittleFS.totalBytes(), used = LittleFS.usedBytes() + FS_UPLOAD_RESERVE;
+  g_fsUploadBudget = total > used ? total - used : 0;
+  if(g_fsUploadBudget > maxBytes) g_fsUploadBudget = maxBytes;
   g_fsUploadFile = LittleFS.open(path, "w");
   if(!g_fsUploadFile) return false;
   fsLocked = true;
@@ -166,15 +172,23 @@ bool fsUploadLockAcquire(const char *path) {
 }
 bool fsUploadWrite(const uint8_t *data, size_t len) {
   if(!g_fsUploadHoldsLock || !g_fsUploadFile) return false;
+  // Never let LittleFS run out of blocks: the prebuilt library divides by zero while logging
+  // "No more free space" (lfs_alloc), so a full filesystem reboots instead of failing the write.
+  if(len > g_fsUploadBudget) { g_fsUploadBudget = 0; return false; }
+  g_fsUploadBudget -= len;
   return g_fsUploadFile.write(data, len) == len;
 }
-void fsUploadLockRelease() {
+void fsUploadLockRelease(bool discard) {
   if(!g_fsUploadHoldsLock) return;
   g_fsUploadHoldsLock = false;
   // Close HERE only: the ownership flag is the only thing that knows whether this handle is still
   // ours. A late disconnect callback (see WebCommon.h) finds it false and leaves another upload's
   // file alone.
-  if(g_fsUploadFile) g_fsUploadFile.close();
+  if(g_fsUploadFile) {
+    String path = discard ? g_fsUploadFile.path() : "";
+    g_fsUploadFile.close();
+    if(discard) LittleFS.remove(path);
+  }
   fsLocked = false;
 }
 bool fsLockTake() {
