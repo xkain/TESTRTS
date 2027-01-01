@@ -284,7 +284,6 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
         bool en = (val > 0);
         if(rule->enabled != en) {
           rule->enabled = en;
-          rule->lastTriggeredMinuteKey = -1;
           rule->verifyAttemptsLeft = 0;
           schedule.isDirty = true;
         }

@@ -182,9 +182,8 @@ int8_t ScheduleRule::fromJSON(JsonObject &obj) {
     else this->timeRef = schedule_time_ref_t::CLOCK;
   }
   jget(obj, "sunOffset", this->sunOffset);
-  // Any change resets the last-trigger minute (the new time may fall on the current minute) and
-  // any resend cycle in progress (its parameters may have changed).
-  this->lastTriggeredMinuteKey = -1;
+  // lastTriggeredMinuteKey is kept: a rule already fired this minute must not fire again because
+  // it was saved. The resend cycle in progress is dropped (its parameters may have changed).
   this->verifyAttemptsLeft = 0;
   if(settings.enableDebugLogs) {
     const char *targetName = "?";
