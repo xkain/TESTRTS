@@ -293,6 +293,7 @@ function shOverlay(div, onClose) {
     // may merge both states and skip the transition (a single requestAnimationFrame is not enough).
     void div.offsetWidth;
     div.classList.add('overlay-entered');
+    setTimeout(() => ui.placeToasts(), 350);
 }
 
 const closeOverlay = (div, callback) => {
