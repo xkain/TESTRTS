@@ -554,14 +554,16 @@ bool SomfyShade::save() {
   // frame order follows causality. Harmless during a move: the movement loop sends this same frame.
   // On addShade() it precedes "shadeAdded": two distinct events, not a duplicate.
   this->emitState();
+  // "shadeState" carries neither the room nor the settings: the lists reload on this one.
+  sockEmit.emitConfigChanged("shade");
   // A GROUP's flags are the OR of its devices' (SomfyGroup::updateFlags): changing `sunSensor` on a
   // device changes hasSunSensor() of its groups, hence their sun button. Here rather than in
   // handleSaveShade because every save() caller is a config change. updateFlags() only emits on change.
   somfy.updateGroupFlags();
   return true;
 }
-bool SomfyRoom::save() { somfy.commit(); return true; }
-bool SomfyGroup::save() { somfy.commit(); return true; }
+bool SomfyRoom::save() { somfy.commit(); sockEmit.emitConfigChanged("room"); return true; }
+bool SomfyGroup::save() { somfy.commit(); sockEmit.emitConfigChanged("group"); return true; }
 bool SomfyShade::isToggle() {
   switch(this->shadeType) {
     case shade_types::garage1:

@@ -2265,6 +2265,7 @@
     "MSG_SAVE_SUCCESS": "Har sparats",
     "MSG_SCENE_SENT": "Skickad",
     "MSG_ADVANCED_UNLOCKED": "Avancerat läge upplåst.",
+    "MSG_REMOVED_ELSEWHERE": "Det här objektet raderades nyss från en annan skärm: dess sida har stängts.",
     "MSG_TXTEST_SHOWN": "Sändningstest visas",
     "GIT_RELEASE_SUCCESS_TITLE": "Uppdateringen är klar",
     "GIT_RELEASE_SUCCESS_1": "ESPSomfy-RTS startar om.",

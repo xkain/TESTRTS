@@ -7,6 +7,7 @@
 // =========================================================================
 class _SomfyScene {
     setSceneList(scenes) {
+        this._listSig.scene = JSON.stringify(scenes);
         this.scenes = scenes || [];
         document.querySelectorAll('[data-scene-sub]').forEach(el => { el.textContent = tr('N_SCENES').replace('{n}', this.scenes.length); });
         this.renderCfgPage('scene');

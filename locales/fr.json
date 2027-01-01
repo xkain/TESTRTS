@@ -2265,6 +2265,7 @@
     "MSG_SAVE_SUCCESS": "Enregistré avec succès",
     "MSG_SCENE_SENT": "Envoyée",
     "MSG_ADVANCED_UNLOCKED": "Mode avancé débloqué.",
+    "MSG_REMOVED_ELSEWHERE": "Cet élément vient d'être supprimé depuis un autre écran : sa fiche a été fermée.",
     "MSG_TXTEST_SHOWN": "Test d'émission affiché",
     "GIT_RELEASE_SUCCESS_TITLE": "Mise à jour terminée",
     "GIT_RELEASE_SUCCESS_1": "ESPSomfy-RTS redémarre.",

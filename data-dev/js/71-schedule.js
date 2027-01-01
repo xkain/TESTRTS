@@ -203,6 +203,7 @@ class _SomfySchedule {
         return shd ? shd.name : `${tr('SUBTAB_DEVICES')} #${sc.targetId}`;
     }
     setScheduleList(schedules) {
+        this._listSig.schedule = JSON.stringify(schedules);
         this.schedules = schedules || [];
         this.renderCfgPage('schedule');
         this._syncScheduleIndicators();

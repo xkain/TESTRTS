@@ -221,6 +221,7 @@ namespace WebScenes {
     }
     scenes.isDirty = true;
     scenes.unlock();
+    sockEmit.emitConfigChanged("scene");
     request->send(200, _encoding_json, "{\"status\":\"SUCCESS\"}");
   }
 

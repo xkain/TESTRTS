@@ -12,6 +12,8 @@
 #include "WebChunkedJson.h"
 #include "WebShadesRest.h"
 #include "../JsonHelpers.h"
+#include "../Sockets.h"
+extern SocketEmitter sockEmit;
 
 extern ConfigSettings settings;
 extern SomfyShadeController somfy;
@@ -1032,6 +1034,7 @@ namespace WebShadesRest {
             group->pairShade(shadeId);
           }
           else group->linkShade(shadeId);
+          sockEmit.emitConfigChanged("group");
           JsonAsyncResponse resp;
           resp.beginResponse(request);
           resp.beginObject();
@@ -1082,6 +1085,7 @@ namespace WebShadesRest {
             return;
           }
           group->unlinkShade(shadeId);
+          sockEmit.emitConfigChanged("group");
           JsonAsyncResponse resp;
           resp.beginResponse(request);
           resp.beginObject();
@@ -1184,6 +1188,7 @@ namespace WebShadesRest {
         }
         // SomfyShadeController::loop() only writes shades.cfg when isDirty is set.
         somfy.isDirty = true;
+        sockEmit.emitConfigChanged("room");
         request->send(200, "application/json", "{\"status\":\"OK\",\"desc\":\"Successfully set room order\"}");
       }
       else {
@@ -1219,6 +1224,7 @@ namespace WebShadesRest {
           }
         }
         somfy.isDirty = true;   // see handleRoomSortOrder
+        sockEmit.emitConfigChanged("shade");
         request->send(200, "application/json", "{\"status\":\"OK\",\"desc\":\"Successfully set shade order\"}");
       }
       else {
@@ -1254,6 +1260,7 @@ namespace WebShadesRest {
           }
         }
         somfy.isDirty = true;   // see handleRoomSortOrder
+        sockEmit.emitConfigChanged("group");
         request->send(200, "application/json", "{\"status\":\"OK\",\"desc\":\"Successfully set group order\"}");
       }
       else {

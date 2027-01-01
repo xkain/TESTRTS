@@ -2265,6 +2265,7 @@
     "MSG_SAVE_SUCCESS": "Zapisano",
     "MSG_SCENE_SENT": "Wysłano",
     "MSG_ADVANCED_UNLOCKED": "Tryb zaawansowany odblokowany.",
+    "MSG_REMOVED_ELSEWHERE": "Ten element został właśnie usunięty na innym ekranie: jego karta została zamknięta.",
     "MSG_TXTEST_SHOWN": "Test nadawania wyświetlony",
     "GIT_RELEASE_SUCCESS_TITLE": "Aktualizacja zakończona",
     "GIT_RELEASE_SUCCESS_1": "ESPSomfy-RTS uruchamia się ponownie.",

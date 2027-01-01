@@ -229,6 +229,7 @@ void SocketEmitter::begin() {
   wsHttp.addHandler(&sockWs);
   Serial.println("Socket Server Started...");
 }
+static void sendConfigChanged();
 void SocketEmitter::loop() {
   // Required guard: also reached from NetManager::setConnected(), which runs on the Arduino/WiFi
   // event task. The main task drains on every pass.
@@ -249,12 +250,37 @@ void SocketEmitter::loop() {
   }
   this->initClients();
   this->drainDeferred();
+  sendConfigChanged();
   this->sendShadeStates();
   // Frees departed clients; WS_EVT_DISCONNECT fires here, so on the main task.
   sockWs.cleanupClients(255);
   xSemaphoreGiveRecursive(g_sockMutex);
 }
 bool SocketEmitter::isDirectEmit() { return onEmitTask(); }
+// Callers are mostly on async_tcp, where every event takes a deferred slot: a flag costs none, and
+// a burst (reorder, several saves) ends as one event per list.
+static volatile uint8_t g_cfgChanged = 0;
+void SocketEmitter::emitConfigChanged(const char *kind) {
+  portENTER_CRITICAL(&g_deferMux);
+  g_cfgChanged |= kind[0] == 'r' ? 1 : kind[0] == 'g' ? 4 : kind[1] == 'h' ? 2 : 8;
+  portEXIT_CRITICAL(&g_deferMux);
+}
+static void sendConfigChanged() {
+  static const char *const kinds[] = { "room", "shade", "group", "scene" };
+  if(!g_cfgChanged) return;
+  portENTER_CRITICAL(&g_deferMux);
+  uint8_t pending = g_cfgChanged;
+  g_cfgChanged = 0;
+  portEXIT_CRITICAL(&g_deferMux);
+  for(uint8_t i = 0; i < 4; i++) {
+    if((pending & (1u << i)) == 0) continue;
+    JsonSockEvent *json = sockEmit.beginEmit("configChanged");
+    json->beginObject();
+    json->addElem("kind", kinds[i]);
+    json->endObject();
+    sockEmit.endEmit();
+  }
+}
 JsonSockEvent *SocketEmitter::beginEmit(const char *evt) {
   // Off the main task: compose in a dedicated slot, no lock and no I/O (see the top of this file).
   if(!onEmitTask()) {

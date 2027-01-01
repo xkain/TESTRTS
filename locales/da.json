@@ -2265,6 +2265,7 @@
     "MSG_SAVE_SUCCESS": "Gemt",
     "MSG_SCENE_SENT": "Sendt",
     "MSG_ADVANCED_UNLOCKED": "Avanceret tilstand låst op.",
+    "MSG_REMOVED_ELSEWHERE": "Dette element er netop blevet slettet fra en anden skærm: dets side er lukket.",
     "MSG_TXTEST_SHOWN": "Afsendelsestest vist",
     "GIT_RELEASE_SUCCESS_TITLE": "Opdatering færdig",
     "GIT_RELEASE_SUCCESS_1": "ESPSomfy-RTS genstarter.",

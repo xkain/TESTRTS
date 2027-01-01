@@ -98,13 +98,35 @@ async function initSockets() {
                             break;
                         case 'roomRemoved':
                             somfy.procRoomRemoved(msg);
+                            somfy.syncLists('room', 'shade', 'group', 'scene');
                             break;
                         case 'roomAdded':
                             somfy.procRoomAdded(msg);
                             break;
                         case 'shadeRemoved':
+                            somfy.syncLists('shade', 'group', 'scene', 'schedule');
                             break;
                         case 'shadeAdded':
+                            somfy.syncLists('shade');
+                            break;
+                        case 'groupRemoved':
+                            somfy.syncLists('group', 'schedule');
+                            break;
+                        case 'groupAdded':
+                            somfy.syncLists('group');
+                            break;
+                        case 'sceneRemoved':
+                            somfy.syncLists('scene', 'schedule');
+                            break;
+                        case 'sceneState':
+                            somfy.syncLists('scene');
+                            break;
+                        case 'scheduleRemoved':
+                        case 'scheduleState':
+                            somfy.syncLists('schedule');
+                            break;
+                        case 'configChanged':
+                            somfy.syncLists(msg.kind);
                             break;
                         case 'ethernet':
                             wifi.procEthernet(msg);

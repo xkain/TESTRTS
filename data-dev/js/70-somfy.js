@@ -10,6 +10,7 @@ class Somfy {
     // checkEmptyState() leaves the display alone, so the empty state does not flash
     // on page load before the data arrives.
     dataLoaded = false;
+    _listSig = {};
     frames = [];
     frameLimit = 300;
     frameCount = 0;
@@ -3566,6 +3567,7 @@ class Somfy {
     }
     procRoomRemoved(room) {
         if (room.roomId === 0) return;
+        if (this._syncCloseLost('room', [room.roomId])) ui.toast({ level: 'info', title: tr('MSG_REMOVED_ELSEWHERE') });
         let r = _rooms.find(x => x.roomId === room.roomId);
         if (typeof r !== 'undefined' && r.roomId === room.roomId) {
             _rooms = _rooms.filter(x => x.roomId !== room.roomId);
@@ -3589,6 +3591,60 @@ class Somfy {
             }
             if (parseInt(rs.getAttribute('data-roomid'), 10) === room.roomId) this.selectRoom(0);
         }
+    }
+    // Lists changed by another client (or by this one: the event comes back to its sender). One
+    // reload per list once the burst is over; a list the device returns unchanged is not redrawn.
+    syncLists(...kinds) {
+        this._syncKinds = this._syncKinds || new Set();
+        kinds.forEach(k => this._syncKinds.add(k));
+        clearTimeout(this._syncTimer);
+        this._syncTimer = setTimeout(() => this._syncRun(), 600);
+    }
+    async _syncRun() {
+        if (this._syncBusy) return this.syncLists();
+        this._syncBusy = true;
+        const kinds = this._syncKinds;
+        let closed = false;
+        this._syncKinds = new Set();
+        const defs = {
+            room: ['/rooms', 'roomId', () => _rooms, l => { this.setRoomsList(l); this._cfgRefresh('shade'); this._cfgRefresh('group'); }],
+            shade: ['/shades', 'shadeId', () => this.shades, l => this.setShadesList(l)],
+            group: ['/groups', 'groupId', () => this.groups, l => this.setGroupsList(l)],
+            scene: ['/scenes', 'id', () => this.scenes, l => this.setSceneList(l)],
+            schedule: ['/schedules', 'id', () => this.schedules, l => this.setScheduleList(l)]
+        };
+        try {
+            for (const k of Object.keys(defs)) {
+                if (!kinds.has(k)) continue;
+                const [url, key, cur, set] = defs[k];
+                const list = await new Promise(res => getJSON(url, (err, l) => res(err || !Array.isArray(l) ? null : l)));
+                if (!list || JSON.stringify(list) === this._listSig[k]) continue;
+                const ids = list.map(x => x[key]);
+                // Before the redraw, which closes a card sheet without a word.
+                if (this._syncCloseLost(k, (cur() || []).map(x => x[key]).filter(id => !ids.includes(id)))) closed = true;
+                const active = parseInt(document.querySelector('.room-pill.active')?.dataset.roomid || '0', 10);
+                set(list);
+                if (active && _rooms.some(r => r.roomId === active)) this.selectRoom(active);
+            }
+        } finally { this._syncBusy = false; }
+        if (closed) ui.toast({ level: 'info', title: tr('MSG_REMOVED_ELSEWHERE') });
+    }
+    // A record whose item was deleted elsewhere is closed: saving it would only fail.
+    _syncCloseLost(k, lost) {
+        let closed = false;
+        const ed = { shade: ['somfyShade', 'spanShadeId', 'showEditShade'], group: ['somfyGroup', 'spanGroupId', 'showEditGroup'], scene: ['somfyScene', 'spanSceneId', 'showEditScene'] }[k];
+        if (ed && get(ed[0]).style.display !== 'none' && lost.includes(parseInt(get(ed[1]).innerText, 10))) { this[ed[2]](false); closed = true; }
+        const cs = this._cardSheet;
+        if (cs && cs.kind === k && lost.includes(cs.id)) { this.closeCardSheet(); closed = true; }
+        const room = get('divEditRoomOverlay');
+        if (k === 'room' && room && lost.includes(parseInt(room.dataset.roomid, 10))) { closeOverlay(room); closed = true; }
+        const sched = get('divEditScheduleOverlay'), steps = ((this._editScheduleModel || {}).steps || []).filter(s => s.id);
+        if (k === 'schedule' && sched && steps.length && steps.every(s => lost.includes(s.id))) {
+            closeOverlay(get('divEditScheduleHourOverlay'));
+            closeOverlay(sched);
+            closed = true;
+        }
+        return closed;
     }
     selectRoom(roomId) {
         document.querySelectorAll('#divHomePnl .dash-house').forEach(h => h.classList.toggle('is-active', roomId === 0));
@@ -3834,6 +3890,7 @@ class Somfy {
     }
 
     setRoomsList(rooms) {
+        this._listSig.room = JSON.stringify(rooms);
         const homeName = tr('NO_ROOM');
         const slider = get('divRoomSelector');
         let divPills = `<div class="room-pill active" data-roomid="0" onclick="somfy.selectRoom(0)"><small class="room-pill-sum">${tr('DASH_SHOW_ALL')}</small></div>`;
@@ -4044,6 +4101,7 @@ class Somfy {
 
         const div = document.createElement('div');
         div.id = 'divEditRoomOverlay';
+        div.dataset.roomid = rid;
         div.className = 'modal-overlay genmod-overlay';
         div.innerHTML = `<div class="message-content genmod-window">${genModalShell({
             id: 'roomWin',
@@ -4203,6 +4261,7 @@ class Somfy {
     // =========================================================================
 
     setShadesList(shades) {
+        this._listSig.shade = JSON.stringify(shades);
         this.shades = shades;
         let divCtl = '';
         this._dashSort(shades);
@@ -5660,6 +5719,7 @@ class Somfy {
     // =========================================================================
 
     setGroupsList(groups) {
+        this._listSig.group = JSON.stringify(groups);
         this.groups = groups;
         let divCtl = '';
         let roomId = document.querySelector('.room-pill.active') ? parseInt(document.querySelector('.room-pill.active').getAttribute('data-roomid'), 10) : 0;

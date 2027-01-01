@@ -84,6 +84,9 @@ class SocketEmitter {
     JsonSockEvent * beginEmit(const char *evt);
     void endEmit(uint8_t num = 255);
     void endEmitRoom(uint8_t num);
+    // A save or a reorder that no other event reports: the other clients reload that list. `kind`:
+    // "room", "shade", "group" or "scene".
+    void emitConfigChanged(const char *kind);
     static void wsEvent(AsyncWebSocket *server, AsyncWebSocketClient *client, AwsEventType type, void *arg, uint8_t *data, size_t len);
 };
 #endif

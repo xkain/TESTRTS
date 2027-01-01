@@ -2265,6 +2265,7 @@
     "MSG_SAVE_SUCCESS": "Saved successfully",
     "MSG_SCENE_SENT": "Sent",
     "MSG_ADVANCED_UNLOCKED": "Advanced mode unlocked.",
+    "MSG_REMOVED_ELSEWHERE": "This item was just deleted from another screen: its record has been closed.",
     "MSG_TXTEST_SHOWN": "Transmission test shown",
     "GIT_RELEASE_SUCCESS_TITLE": "Update complete",
     "GIT_RELEASE_SUCCESS_1": "ESPSomfy-RTS is restarting.",

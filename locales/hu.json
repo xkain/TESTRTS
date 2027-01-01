@@ -2265,6 +2265,7 @@
     "MSG_SAVE_SUCCESS": "Sikeresen mentve",
     "MSG_SCENE_SENT": "Elküldve",
     "MSG_ADVANCED_UNLOCKED": "Haladó mód feloldva.",
+    "MSG_REMOVED_ELSEWHERE": "Ezt az elemet épp most törölték egy másik képernyőn: az adatlapja bezárult.",
     "MSG_TXTEST_SHOWN": "Adásteszt megjelenítve",
     "GIT_RELEASE_SUCCESS_TITLE": "A frissítés befejeződött",
     "GIT_RELEASE_SUCCESS_1": "Az ESPSomfy-RTS újraindul.",

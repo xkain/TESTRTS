@@ -2265,6 +2265,7 @@
     "MSG_SAVE_SUCCESS": "Úspěšně uloženo",
     "MSG_SCENE_SENT": "Odesláno",
     "MSG_ADVANCED_UNLOCKED": "Pokročilý režim odemčen.",
+    "MSG_REMOVED_ELSEWHERE": "Tato položka byla právě smazána na jiné obrazovce: její karta byla zavřena.",
     "MSG_TXTEST_SHOWN": "Test vysílání zobrazen",
     "GIT_RELEASE_SUCCESS_TITLE": "Aktualizace dokončena",
     "GIT_RELEASE_SUCCESS_1": "ESPSomfy-RTS se restartuje.",
