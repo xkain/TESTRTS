@@ -131,7 +131,7 @@ class ScheduleController {
     float _solarCacheLat = 999.0f;
     float _solarCacheLon = 999.0f;
     void _recomputeSolarTimes(const struct tm &dt);
-    bool _getEffectiveTime(ScheduleRule *rule, uint8_t &hour, uint8_t &minute);
+    bool _getEffectiveTime(ScheduleRule *rule, uint8_t &hour, uint8_t &minute, int8_t *dayShift = nullptr);
     // Guards schedules[]/isDirty/schedules.cfg between async_tcp (HTTP handlers /addSchedule,
     // /saveSchedule...) and loop() on loopTask. See lock()/unlock().
     SemaphoreHandle_t _mutex = nullptr;
