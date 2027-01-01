@@ -241,16 +241,18 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
         else if((int)shade->target == 99) radioJobs.shadeCommand(shade->getShadeId(), somfy_commands::Down);
       }
       // -1 clears the favorite. It never reaches setMyPosition(), which would take it as a position to
-      // move to. A favorite without the half being set (no lift on a tilt-only device, no slats) is ignored.
+      // move to, nor does the value already stored, which it would take as a second press and forget.
+      // A favorite without the half being set (no lift on a tilt-only device, no slats) is ignored.
       else if(strcmp(command, "mypos") == 0) {
         if(val == -1) shade->clearMyPosition();
-        else if(val >= 0 && shade->tiltType != tilt_types::tiltonly)
+        else if(val >= 0 && shade->tiltType != tilt_types::tiltonly && shade->transformPosition(shade->myPos) != val)
           shade->setMyPosition(shade->transformPosition(val),
             shade->tiltType == tilt_types::none ? -1.0f : shade->myTiltPos);
       }
       else if(strcmp(command, "myTiltPos") == 0) {
         if(shade->tiltType == tilt_types::none) return;
         if(val == -1) shade->clearMyPosition();
+        else if(shade->transformPosition(shade->myTiltPos) == val && (shade->myPos >= 0.0f || shade->tiltType == tilt_types::tiltonly)) return;
         // No height stored yet: the current one.
         else if(val >= 0) shade->setMyPosition(shade->myPos >= 0.0f ? shade->myPos : shade->currentPos,
           shade->transformPosition(val));
