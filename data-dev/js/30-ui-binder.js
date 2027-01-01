@@ -266,8 +266,10 @@ class UIBinder {
         };
     }
     // Request error text in the interface language, as HTML: user input (owner, for instance) is
-    // escaped here. Used by the banner and by onConfirm dialogs.
-    errorText(err) {
+    // escaped here. Used by the banner and by onConfirm dialogs. An untranslated answer of the
+    // device (desc without ERR_<code>, raw body) is English: '' here, plain text with raw, which
+    // serviceError() puts in the technical details.
+    errorText(err, raw = false) {
         if (err && (err.noResponse || err instanceof TypeError)) return '';
         let msg = '', locale = false;
         if (typeof err === 'string' && err.startsWith('{')) {
@@ -316,7 +318,9 @@ class UIBinder {
 
         // Generic English HTTP status text (Unauthorized, Not Found...): the translated title already says it.
         if (err && typeof err === 'object' && err.code === undefined && msg === httpStatusText[err.htmlError]) msg = '';
-        return locale ? msg : escHtml(msg);
+        const device = !locale && !(err && typeof err === 'object' && err.htmlError === undefined);
+        if (raw) return device ? msg : '';
+        return locale ? msg : device ? '' : escHtml(msg);
     }
     _errorKind(err) {
         const o = err && typeof err === 'object' ? err : {};
@@ -340,7 +344,7 @@ class UIBinder {
             level: kind === 'unreadable' || kind === 'refused' ? 'warn' : 'danger',
             title: this.errorTitle(err),
             text: this.errorText(err),
-            details: [o.service, kind === 'none' ? '' : o.htmlError].filter(Boolean).join(' · ')
+            details: [this.errorText(err, true), o.service, kind === 'none' ? '' : o.htmlError].filter(Boolean).join(' · ')
         });
     }
     // Top banner, above windows: request errors and lost connection. A banner with an id replaces the

@@ -2317,6 +2317,7 @@
     "ERR_HOSTNAME_LENGTH": "De hostnaam mag maximaal 31 tekens lang zijn.",
     "ERR_NTP_LENGTH": "De NTP-server mag maximaal 64 tekens lang zijn.",
     "ERR_LOGIN_LOCKED": "Te veel pogingen. Opnieuw proberen over",
+    "ERR_LOGIN_CREDENTIALS": "Gebruikersnaam of wachtwoord ongeldig",
     "ERR_PIN_INVALID": "Ongeldige pincode",
     "ERR_PIN_INVALID_DESC": "De pincode moet precies 4 cijfers bevatten. Voer een volledige code in.",
     "ERR_USERNAME_MISSING": "Gebruikersnaam ontbreekt",

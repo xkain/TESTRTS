@@ -2317,6 +2317,7 @@
     "ERR_HOSTNAME_LENGTH": "Název hostitele může mít nejvýše 31 znaků.",
     "ERR_NTP_LENGTH": "Server NTP může mít nejvýše 64 znaků.",
     "ERR_LOGIN_LOCKED": "Příliš mnoho pokusů. Zkuste to znovu za",
+    "ERR_LOGIN_CREDENTIALS": "Neplatné uživatelské jméno nebo heslo",
     "ERR_PIN_INVALID": "Neplatný kód PIN",
     "ERR_PIN_INVALID_DESC": "Kód PIN musí mít přesně 4 číslice. Zadejte celý kód.",
     "ERR_USERNAME_MISSING": "Chybí uživatelské jméno",

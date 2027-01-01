@@ -2317,6 +2317,7 @@
     "ERR_HOSTNAME_LENGTH": "O comprimento máximo do nome de anfitrião é de 31 caracteres.",
     "ERR_NTP_LENGTH": "O comprimento máximo do servidor NTP é de 64 caracteres.",
     "ERR_LOGIN_LOCKED": "Demasiadas tentativas. Tente novamente dentro de",
+    "ERR_LOGIN_CREDENTIALS": "Utilizador ou palavra-passe inválidos",
     "ERR_PIN_INVALID": "Código PIN inválido",
     "ERR_PIN_INVALID_DESC": "O código PIN tem de ter exatamente 4 algarismos. Introduza um código completo.",
     "ERR_USERNAME_MISSING": "Nome de utilizador em falta",
