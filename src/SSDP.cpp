@@ -69,11 +69,6 @@ static const char _ssdp_device_schema_template[] PROGMEM =
   "<deviceList></deviceList>"
   "</device>";
 static const char _ssdp_schema_template[] PROGMEM =
-  "HTTP/1.1 200 OK\r\n"
-  "Content-Type: text/xml\r\n"
-  "Connection: close\r\n"
-  "Access-Control-Allow-Origin: *\r\n"
-  "\r\n"
   "<?xml version=\"1.0\"?>"
   "<root xmlns=\"urn:schemas-upnp-org:device-1-0\">"
   "<specVersion>"
