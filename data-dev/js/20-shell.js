@@ -484,7 +484,7 @@ class SaveBar {
         el.querySelector('.save-bar-save-btn').onclick = () => this.onSave();
     }
     static _value(d, v) {
-        if (d.secret) return '••••';
+        if (d.secret) return v === null ? tr('NONE') : '••••';
         return v === '' || v == null ? tr('SAVEBAR_EMPTY') : String(v);
     }
     static detail(d) {
@@ -1216,7 +1216,18 @@ function clearSecretField(input) {
     input.value = '';
     input.dataset.secretDummy = 'false';
     input.dataset.hadValue = 'false';
+    delete input.dataset.secretClear;
     if (eye) eye.style.display = '';
+}
+// An emptied field means "unchanged": removing a stored secret is this explicit action
+// (.secret-clear-btn). Typing a value afterwards sets a new secret instead.
+function clearStoredSecret(input) {
+    clearSecretField(input);
+    input.dataset.secretClear = 'true';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+function secretCleared(input) {
+    return !!input && input.dataset.secretClear === 'true' && input.value === '';
 }
 // initSecretField() adds listeners: once per field only.
 function resetSecretField(input, hasValue) {

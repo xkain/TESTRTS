@@ -345,7 +345,8 @@ namespace WebNetwork {
             }
             // Empty = unchanged, as WifiSettings::fromJSON() reads it: not a reason to reboot.
             const char *pass = objWifi["passphrase"] | "";
-            if(*pass && strcmp(pass, settings.WIFI.passphrase) != 0) {
+            if(*pass ? strcmp(pass, settings.WIFI.passphrase) != 0
+                     : ((objWifi["passphraseClear"] | false) && settings.WIFI.passphrase[0])) {
               if(WiFi.softAPgetStationNum() == 0) reboot = true;
             }
           }

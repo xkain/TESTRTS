@@ -551,7 +551,7 @@ class Wifi {
             field('host', 'GENERAL_HOSTNAME', get('fldHostname'), s.hostname || '', get('fldHostname').value.trim()),
             field('conn', 'CONNEXION_TYPE', get('cbHardwired'), savedMode, this._pending ? savedMode : this._mode(), (v) => modeKeys[v] ? tr(modeKeys[v]) : ''),
             field('conn', 'CONNEXION_WIFI_SSID', get('fldSsid'), w.ssid || '', get('fldSsid').value),
-            field('conn', 'SECURITY_PASSWORD', get('fldPassphrase'), '', secretValue(get('fldPassphrase')), undefined, true),
+            field('conn', 'SECURITY_PASSWORD', get('fldPassphrase'), '', secretCleared(get('fldPassphrase')) ? null : secretValue(get('fldPassphrase')), undefined, true),
             field('conn', 'CONNEXION_HIDDEN_SSID', get('cbHiddenSSID'), !!w.hidden, get('cbHiddenSSID').checked, yesNo),
             field('conn', 'CONNEXION_ROAMING', get('cbRoaming'), !!w.roaming, get('cbRoaming').checked, yesNo),
             field('conn', 'SETTINGS_BOARD_TYPE', get('selETHBoardType'), String(e.boardType ?? 0), board, selText('selETHBoardType'))
@@ -844,7 +844,10 @@ class Wifi {
             obj.ethernet.hardwired = cbHardwired.checked;
         }
         // Dummy mask = unchanged: the firmware keeps the passphrase on an empty string.
-        if (obj.wifi) obj.wifi.passphrase = secretValue(get('fldPassphrase'));
+        if (obj.wifi) {
+            obj.wifi.passphrase = secretValue(get('fldPassphrase'));
+            if (secretCleared(get('fldPassphrase'))) obj.wifi.passphraseClear = true;
+        }
         delete obj.ip;
         if (opts && opts.hostname) obj.hostname = opts.hostname;
 
@@ -984,7 +987,7 @@ class Wifi {
         if (!this._settings) return;
         const s = this._settings, w = obj.wifi || {};
         s.connType = obj.connType;
-        s.wifi = Object.assign({}, s.wifi, { ssid: w.ssid, hidden: w.hidden, roaming: w.roaming, hasPassphrase: this._hasPassphrase || !!w.passphrase });
+        s.wifi = Object.assign({}, s.wifi, { ssid: w.ssid, hidden: w.hidden, roaming: w.roaming, hasPassphrase: !w.passphraseClear && (this._hasPassphrase || !!w.passphrase) });
         s.ethernet = Object.assign({}, s.ethernet, obj.ethernet);
         this._applySettings();
         this.updateDirtyCount();

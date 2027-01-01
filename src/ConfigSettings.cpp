@@ -520,6 +520,8 @@ bool MQTTSettings::fromJSON(JsonObject &obj) {
   // may carry "mqtts://".
   this->parseValueString(obj, "hostname", this->hostname, sizeof(this->hostname));
   this->parseValueString(obj, "username", this->username, sizeof(this->username));
+  // An empty password means "unchanged": removing it needs its own flag, as apPasswordClear.
+  if(obj["passwordClear"] | false) this->password[0] = '\0';
   this->parseSecretString(obj, "password", this->password, sizeof(this->password));
   this->parseValueString(obj, "rootTopic", this->rootTopic, sizeof(this->rootTopic));
   this->parseValueString(obj, "discoTopic", this->discoTopic, sizeof(this->discoTopic));
@@ -794,6 +796,7 @@ bool WifiSettings::begin() {
 }
 bool WifiSettings::fromJSON(JsonObject &obj) {
   this->parseValueString(obj, "ssid", this->ssid, sizeof(this->ssid));
+  if(obj["passphraseClear"] | false) this->passphrase[0] = '\0';
   this->parseSecretString(obj, "passphrase", this->passphrase, sizeof(this->passphrase));
   // Opening the AP needs its own flag: an empty apPassword means "unchanged", and the client sends
   // it empty on every save of the connection page, so saving anything else would clear it.
