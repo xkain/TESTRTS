@@ -141,6 +141,7 @@ namespace WebScenes {
     DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
     if(err) { webServer.handleDeserializationError(request, err); return; }
     JsonObject obj = doc.as<JsonObject>();
+    if(!jnameOk(obj, true)) { webServer.sendError(request, 400, "A name is required."); return; }
     scenes.lock();
     SomfyScene *scene = scenes.addScene();
     if(!scene) {
@@ -172,6 +173,7 @@ namespace WebScenes {
     JsonObject obj = doc.as<JsonObject>();
     uint8_t id = 255;
     jget(obj, "id", id);
+    if(!jnameOk(obj, false)) { webServer.sendError(request, 400, "A name is required."); return; }
     scenes.lock();
     SomfyScene *scene = scenes.getSceneById(id);
     if(!scene) {

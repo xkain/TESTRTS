@@ -106,6 +106,9 @@ enum class gpio_flags_t : byte {
 #define SWITCH_PULSE_MIN_MS 50
 #define SWITCH_PULSE_MAX_MS 10000
 #define TILT_DEAD_MAX_MS 5000
+// Ceiling of a travel or tilt time taken from a request: an hour, far above any motor and far below
+// the int32 the position engine computes in. 0 stays valid: no time, the position is reached at once.
+#define SHADE_TIME_MAX_MS 3600000
 // Tilt by motor steps (80-bit RTS, integrated tilt): a step frame carries at most 127 steps.
 #define TILT_STEPS_MAX 127
 // Pause after a lift move before the first step frame, so that the motor is at rest when the
@@ -604,6 +607,8 @@ class SomfyShadeController {
     // Own addresses of devices and groups, listened remotes and repeaters (not linkedRemotes).
     // exceptShadeId/exceptGroupId 255 = the caller is not of that type.
     bool isRemoteAddressInUse(uint32_t address, uint8_t exceptShadeId, uint8_t exceptGroupId);
+    // The address a device or a group transmits with, as opposed to a remote it only listens to.
+    bool isDeviceAddress(uint32_t address, uint8_t exceptShadeId, uint8_t exceptGroupId);
     bool fixRemoteAddresses();
     SomfyShadeController();
     Transceiver transceiver;

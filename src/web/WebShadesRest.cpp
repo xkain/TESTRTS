@@ -21,6 +21,19 @@ extern Web webServer;
 extern ScheduleController schedule;
 
 namespace WebShadesRest {
+  // Codes from -50 down are refused input, answered 400 with their own message; the older codes
+  // keep the 500 "Data Error." their clients read.
+  static void sendDataError(AsyncWebServerRequest *request, int8_t code) {
+    const char *desc = code == -50 ? "A name is required."
+      : code == -51 ? "A travel or tilt time is out of range (0 to 3600000 ms)."
+      : code == -52 ? "stepSize must be between 1 and 65535."
+      : code == -53 ? "Unknown room."
+      : code == -54 ? "A group member is unknown or listed twice."
+      : "Data Error.";
+    snprintf(g_content, sizeof(g_content), "{\"status\":\"DATA\",\"desc\":\"%s\", \"code\":%d}", desc, code);
+    request->send(code <= -50 ? 400 : 500, _encoding_json, g_content);
+  }
+  static const char _nameRequired[] = "A name is required.";
 
   void handleGetRooms(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
@@ -328,9 +341,7 @@ namespace WebShadesRest {
                 resp.endObject();
                 resp.endResponse();
               }
-              else {
-                request->send(500, _encoding_json, "{\"status\":\"DATA\",\"desc\":\"Data Error.\"}");
-              }
+              else webServer.sendError(request, 400, _nameRequired);
             }
             else {
               webServer.sendError(request, 500, "Room Id not found.");
@@ -403,8 +414,7 @@ namespace WebShadesRest {
                 resp.endResponse();
               }
               else {
-                snprintf(g_content, sizeof(g_content), "{\"status\":\"DATA\",\"desc\":\"Data Error.\", \"code\":%d}", err);
-                request->send(500, _encoding_json, g_content);
+                sendDataError(request, err);
               }
             }
             else {
@@ -477,8 +487,7 @@ namespace WebShadesRest {
                 resp.endResponse();
               }
               else {
-                snprintf(g_content, sizeof(g_content), "{\"status\":\"DATA\",\"desc\":\"Data Error.\", \"code\":%d}", err);
-                request->send(500, _encoding_json, g_content);
+                sendDataError(request, err);
               }
             }
             else {
@@ -569,6 +578,10 @@ namespace WebShadesRest {
       }
       else {
         JsonObject obj = doc.as<JsonObject>();
+        if (!jnameOk(obj, true)) {
+          webServer.sendError(request, 400, _nameRequired);
+          return;
+        }
         DBG_PRINTLN("Counting rooms");
         if (somfy.getNextRoomId() == 0) {
           webServer.sendError(request, 500, "Maximum number of rooms reached.", "ROOM_LIMIT_REACHED");
@@ -624,8 +637,7 @@ namespace WebShadesRest {
           if (!shade) {
             // DATA error: same shape as handleSaveShade, so the code reaches the client.
             if (derr != 0) {
-              snprintf(g_content, sizeof(g_content), "{\"status\":\"DATA\",\"desc\":\"Data Error.\", \"code\":%d}", derr);
-              request->send(500, _encoding_json, g_content);
+              sendDataError(request, derr);
             }
             else
               webServer.sendError(request, 500, "Error adding shade.");
@@ -673,8 +685,7 @@ namespace WebShadesRest {
           group = somfy.addGroup(obj, derr);
           if (!group) {
             if (derr != 0) {
-              snprintf(g_content, sizeof(g_content), "{\"status\":\"DATA\",\"desc\":\"Data Error.\", \"code\":%d}", derr);
-              request->send(500, _encoding_json, g_content);
+              sendDataError(request, derr);
             }
             else
               webServer.sendError(request, 500, "Error adding group.");
@@ -801,7 +812,10 @@ namespace WebShadesRest {
           if (obj.containsKey("roomId")) {
             SomfyRoom* room = somfy.getRoomById(obj["roomId"]);
             if (room) {
-              room->fromJSON(obj);
+              if (!room->fromJSON(obj)) {
+                webServer.sendError(request, 400, _nameRequired);
+                return;
+              }
               room->save();
               JsonAsyncResponse resp;
               resp.beginResponse(request);
@@ -857,8 +871,7 @@ namespace WebShadesRest {
                 resp.endResponse();
               }
               else {
-                snprintf(g_content, sizeof(g_content), "{\"status\":\"DATA\",\"desc\":\"Data Error.\", \"code\":%d}", err);
-                request->send(500, _encoding_json, g_content);
+                sendDataError(request, err);
               }
             }
             else {
@@ -909,8 +922,7 @@ namespace WebShadesRest {
                 resp.endResponse();
               }
               else {
-                snprintf(g_content, sizeof(g_content), "{\"status\":\"DATA\",\"desc\":\"Data Error.\", \"code\":%d}", err);
-                request->send(500, _encoding_json, g_content);
+                sendDataError(request, err);
               }
             }
             else {
@@ -968,8 +980,7 @@ namespace WebShadesRest {
               }
               else {
                 schedule.unlock();
-                snprintf(g_content, sizeof(g_content), "{\"status\":\"DATA\",\"desc\":\"Data Error.\", \"code\":%d}", err);
-                request->send(500, _encoding_json, g_content);
+                sendDataError(request, err);
               }
             }
             else {

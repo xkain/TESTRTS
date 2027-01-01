@@ -417,8 +417,9 @@ namespace WebRadioCommands {
       JsonObject obj = doc.as<JsonObject>();
       uint8_t shadeId = reqId(request, "shadeId", obj);
       uint8_t groupId = reqId(request, "groupId", obj);
-      if(reqInt(request, "rollingCode", 0, 65535, rollingCode, obj) < 0) {
-        webServer.sendError(request, 400, "Invalid rolling code.");
+      // Absent is refused too: the default would reset the counter to 0.
+      if(reqInt(request, "rollingCode", 0, 65535, rollingCode, obj) <= 0) {
+        webServer.sendError(request, 400, "A rolling code between 0 and 65535 is required.");
         return;
       }
       // A group also transmits with its own counter (NVS "ShadeCodes", keyed by its address).
@@ -768,13 +769,12 @@ namespace WebRadioCommands {
           if (obj.containsKey("shadeId")) {
             SomfyShade* shade = somfy.getShadeById(obj["shadeId"]);
             if (shade) {
-              if (!obj.containsKey("remoteAddress")) {
-                webServer.sendError(request, 500, "Remote address not provided.");
+              long address = 0, rcode = 0;
+              if (jsonInt(obj["remoteAddress"], 1, 0xFFFFFF, address) <= 0 || jsonInt(obj["rollingCode"], 0, 65535, rcode) < 0) {
+                webServer.sendError(request, 400, "A remote address between 1 and 16777215 is required, and a rolling code up to 65535.");
                 return;
               }
-              int8_t code = obj.containsKey("rollingCode")
-                ? shade->linkRemote(obj["remoteAddress"], obj["rollingCode"])
-                : shade->linkRemote(obj["remoteAddress"]);
+              int8_t code = shade->linkRemote(address, rcode);
               if (code != 0) {
                 // A 200 with the unchanged shade would make the wizard show "linked".
                 char buf[80];

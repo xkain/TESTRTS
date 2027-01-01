@@ -16,6 +16,13 @@
 extern SomfyShadeController somfy;
 extern ConfigSettings settings;
 
+// -50: blank name. -53: a room that does not exist (0 = none).
+static int8_t checkNameRoom(JsonObject &obj, bool nameRequired) {
+  if(!jnameOk(obj, nameRequired)) return -50;
+  long n = 0;
+  if(jsonInt(obj["roomId"], 0, 254, n) < 0 || (n != 0 && !somfy.getRoomById(n))) return -53;
+  return 0;
+}
 int8_t SomfyShade::validateJSON(JsonObject &obj) {
   int8_t ret = 0;
   shade_types type = this->shadeType;
@@ -29,6 +36,19 @@ int8_t SomfyShade::validateJSON(JsonObject &obj) {
     if(somfy.isRemoteAddressInUse(addr, this->getShadeId(), 255)) ret = -14;
   }
   if(ret != 0) return ret;
+  // No id yet = creation, see addShade().
+  if((ret = checkNameRoom(obj, this->getShadeId() == 255)) != 0) return ret;
+  static const char *const times[] = {"upTime", "downTime", "tiltTimeUp", "tiltTimeDown", "slackUp", "slackDown", "upMidTime", "downMidTime"};
+  long n;
+  for(const char *k : times) if(jsonInt(obj[k], 0, SHADE_TIME_MAX_MS, n) < 0) return -51;
+  if(jsonInt(obj["stepSize"], 1, 65535, n) < 0) return -52;
+  // A linked remote is listened to, never transmitted from: it may be shared between devices, but
+  // not be the address of one, whose every command the listener would then take for itself.
+  for(JsonVariant v : obj["linkedAddresses"].as<JsonArray>()) {
+    uint32_t a = v.as<uint32_t>();
+    if(a > 0xFFFFFF) return -15;
+    if(somfy.isDeviceAddress(a, 255, 255)) return -14;
+  }
   if(obj.containsKey("shadeType")) {
     if(obj["shadeType"].is<const char *>()) {
       if(strncmp(obj["shadeType"].as<const char *>(), "roller", 7) == 0)
@@ -363,6 +383,7 @@ void SomfyShade::toJSON(JsonFormatter &json, bool secrets) {
 }
 
 bool SomfyRoom::fromJSON(JsonObject &obj) {
+  if(!jnameOk(obj, false)) return false;
   jgetName(obj, "name", this->name, sizeof(this->name));
   jget(obj, "sortOrder", this->sortOrder);
   return true;
@@ -384,11 +405,19 @@ int8_t SomfyGroup::validateJSON(JsonObject &obj) {
   // The members of a paired group know its address, those of a free group do not.
   if(obj.containsKey("groupType") && this->linkedShades[0] != 0
       && toGroupType(obj["groupType"].as<uint8_t>()) != this->groupType) return -20;
-  // A motor that knows the group address leaves through /unlinkFromGroup, once it has forgotten it.
-  if(this->isFree() && this->pairedShades && obj.containsKey("linkedShades")) {
+  int8_t ret = checkNameRoom(obj, false);
+  if(ret != 0) return ret;
+  if(obj.containsKey("linkedShades")) {
+    if(!obj["linkedShades"].is<JsonArray>()) return -54;
+    // A member listed twice would get every order of the group twice.
     uint32_t kept = 0;
-    for(JsonVariant v : obj["linkedShades"].as<JsonArray>()) kept |= shadeBit(v.is<JsonObject>() ? v["shadeId"].as<uint8_t>() : v.as<uint8_t>());
-    if(this->pairedShades & ~kept) return -21;
+    for(JsonVariant v : obj["linkedShades"].as<JsonArray>()) {
+      uint8_t id = v.is<JsonObject>() ? v["shadeId"].as<uint8_t>() : v.as<uint8_t>();
+      if(!somfy.getShadeById(id) || (kept & shadeBit(id))) return -54;
+      kept |= shadeBit(id);
+    }
+    // A motor that knows the group address leaves through /unlinkFromGroup, once it has forgotten it.
+    if(this->isFree() && (this->pairedShades & ~kept)) return -21;
   }
   return 0;
 }
@@ -424,11 +453,8 @@ int8_t SomfyGroup::fromJSON(JsonObject &obj) {
     for(JsonVariant v : arr) {
       // Same bound as linkedAddresses above: stack array, direct overflow.
       if(i >= SOMFY_MAX_GROUPED_SHADES) break;
-      uint8_t shadeId = v.is<JsonObject>() ? v["shadeId"].as<uint8_t>() : v.as<uint8_t>();
-      // 0 = "free slot" and 255 = "no device" sentinels do not belong in the list. Ids matching no
-      // device are dropped too, or sendCommand()/emitState() would iterate over orphan references.
-      if(shadeId == 0 || shadeId == 255 || !somfy.getShadeById(shadeId)) continue;
-      linkedShades[i++] = shadeId;
+      // Existing and unique: validateJSON() above.
+      linkedShades[i++] = v.is<JsonObject>() ? v["shadeId"].as<uint8_t>() : v.as<uint8_t>();
     }
     memcpy(this->linkedShades, linkedShades, sizeof(this->linkedShades));
     this->settleType();

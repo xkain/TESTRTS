@@ -143,6 +143,8 @@ bool SomfyRemote::setRemoteModel(const char *id) {
   return true;
 }
 int8_t SomfyShade::linkRemote(uint32_t address, uint16_t rollingCode) {
+  if(address == 0 || address > 0xFFFFFF) return -15;
+  if(somfy.isDeviceAddress(address, 255, 255)) return -14;
   // Check to see if the remote is already linked. If it is
   // just return true after setting the rolling code
   for(uint8_t i = 0; i < SOMFY_MAX_LINKED_REMOTES; i++) {
