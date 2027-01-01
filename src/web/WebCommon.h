@@ -5,6 +5,7 @@
 #ifndef webcommon_h
 #define webcommon_h
 #include <ESPAsyncWebServer.h>
+#include <ArduinoJson.h>
 
 // Constants shared by the Web* route modules. Defined once in Web.cpp; modules declare them
 // extern here instead of duplicating the literals.
@@ -94,5 +95,19 @@ String asyncGetBody(AsyncWebServerRequest *request);
 // The buffer is MODIFIED by the parse: log the body before parsing.
 char *asyncBodyPtr(AsyncWebServerRequest *request);
 size_t asyncBodyLen(AsyncWebServerRequest *request);
+// Parses the body if there is one; on a malformed body answers the error itself and returns false.
+bool asyncReadJson(AsyncWebServerRequest *request, JsonDocument &doc);
+// One bounded integer, from the URL first, else from the JSON body: -1 refused, 0 absent, 1 read.
+// Every id, position and count of a route goes through here, never through atoi() or as<T>().
+int8_t reqLong(AsyncWebServerRequest *request, const char *key, long lo, long hi, long &out, JsonObjectConst obj = JsonObjectConst());
+template<typename T> inline int8_t reqInt(AsyncWebServerRequest *request, const char *key, long lo, long hi, T &dst, JsonObjectConst obj = JsonObjectConst()) {
+  long v;
+  int8_t r = reqLong(request, key, lo, hi, v, obj);
+  if(r > 0) dst = (T)v;
+  return r;
+}
+// 255 when the id is absent, 0 when it is not a number in 1..254: both miss every lookup, so a bad
+// id answers "not found" instead of landing on another record.
+uint8_t reqId(AsyncWebServerRequest *request, const char *key, JsonObjectConst obj = JsonObjectConst());
 
 #endif

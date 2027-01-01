@@ -249,7 +249,7 @@ namespace WebShadesRest {
     if(!webServer.isAuthenticated(request, false)) return;
     if (request->method() == AsyncHttp::GET) {
       if (request->hasArg("scheduleId")) {
-        int scheduleId = atoi(request->arg("scheduleId").c_str());
+        uint8_t scheduleId = reqId(request, "scheduleId");
         schedule.lock();
         ScheduleRule* rule = schedule.getScheduleById(scheduleId);
         if (rule) {
@@ -282,7 +282,7 @@ namespace WebShadesRest {
     if(!webServer.isAuthenticated(request, method != AsyncHttp::GET)) return;
     if (method == AsyncHttp::GET) {
       if (request->hasArg("roomId")) {
-        int roomId = atoi(request->arg("roomId").c_str());
+        uint8_t roomId = reqId(request, "roomId");
         SomfyRoom* room = somfy.getRoomById(roomId);
         if (room) {
           JsonAsyncResponse resp;
@@ -356,7 +356,7 @@ namespace WebShadesRest {
     if(!webServer.isAuthenticated(request, method != AsyncHttp::GET)) return;
     if (method == AsyncHttp::GET) {
       if (request->hasArg("shadeId")) {
-        int shadeId = atoi(request->arg("shadeId").c_str());
+        uint8_t shadeId = reqId(request, "shadeId");
         SomfyShade* shade = somfy.getShadeById(shadeId);
         if (shade) {
           JsonAsyncResponse resp;
@@ -431,7 +431,7 @@ namespace WebShadesRest {
     if(!webServer.isAuthenticated(request, method != AsyncHttp::GET)) return;
     if (method == AsyncHttp::GET) {
       if (request->hasArg("groupId")) {
-        int groupId = atoi(request->arg("groupId").c_str());
+        uint8_t groupId = reqId(request, "groupId");
         SomfyGroup* group = somfy.getGroupById(groupId);
         if (group) {
           JsonAsyncResponse resp;
@@ -741,7 +741,7 @@ namespace WebShadesRest {
     WebRequestMethodComposite method = request->method();
     if (method == AsyncHttp::GET || method == AsyncHttp::POST) {
       if (request->hasArg("groupId")) {
-        int groupId = atoi(request->arg("groupId").c_str());
+        uint8_t groupId = reqId(request, "groupId");
         SomfyGroup* group = somfy.getGroupById(groupId);
         if (group) {
           JsonAsyncResponse resp;
@@ -1100,34 +1100,9 @@ namespace WebShadesRest {
   static void handleDeleteRoom(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
-    WebRequestMethodComposite method = request->method();
-    uint8_t roomId = 0;
-    if (method == AsyncHttp::GET || method == AsyncHttp::PUT || method == AsyncHttp::POST) {
-      if (request->hasArg("roomId")) {
-        roomId = atoi(request->arg("roomId").c_str());
-      }
-      else if (asyncHasBody(request)) {
-        DBG_PRINTLN("Deleting a Room");
-        DynamicJsonDocument doc(256);
-        DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
-        if (err) {
-          webServer.handleDeserializationError(request, err);
-          return;
-        }
-        else {
-          JsonObject obj = doc.as<JsonObject>();
-          if(!jget(obj, "roomId", roomId))
-           {
-            webServer.sendError(request, 500, "No room id was supplied.");
-            return;
-          }
-        }
-      }
-      else {
-        webServer.sendError(request, 500, "No room object supplied.");
-        return;
-      }
-    }
+    DynamicJsonDocument doc(256);
+    if(!asyncReadJson(request, doc)) return;
+    uint8_t roomId = reqId(request, "roomId", doc.as<JsonObject>());
     SomfyRoom* room = somfy.getRoomById(roomId);
     if (!room) webServer.sendError(request, 500, "Room with the specified id not found.");
     else {
@@ -1139,34 +1114,9 @@ namespace WebShadesRest {
   static void handleDeleteShade(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
-    WebRequestMethodComposite method = request->method();
-    uint8_t shadeId = 255;
-    if (method == AsyncHttp::GET || method == AsyncHttp::PUT || method == AsyncHttp::POST) {
-      if (request->hasArg("shadeId")) {
-        shadeId = atoi(request->arg("shadeId").c_str());
-      }
-      else if (asyncHasBody(request)) {
-        DBG_PRINTLN("Deleting a shade");
-        DynamicJsonDocument doc(256);
-        DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
-        if (err) {
-          webServer.handleDeserializationError(request, err);
-          return;
-        }
-        else {
-          JsonObject obj = doc.as<JsonObject>();
-          if(!jget(obj, "shadeId", shadeId))
-           {
-            webServer.sendError(request, 500, "No shade id was supplied.");
-            return;
-          }
-        }
-      }
-      else {
-        webServer.sendError(request, 500, "No shade object supplied.");
-        return;
-      }
-    }
+    DynamicJsonDocument doc(256);
+    if(!asyncReadJson(request, doc)) return;
+    uint8_t shadeId = reqId(request, "shadeId", doc.as<JsonObject>());
     SomfyShade* shade = somfy.getShadeById(shadeId);
     if (!shade) webServer.sendError(request, 500, "Shade with the specified id not found.");
     else if(shade->isInGroup()) {
@@ -1181,34 +1131,9 @@ namespace WebShadesRest {
   static void handleDeleteGroup(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
-    WebRequestMethodComposite method = request->method();
-    uint8_t groupId = 255;
-    if (method == AsyncHttp::GET || method == AsyncHttp::PUT || method == AsyncHttp::POST) {
-      if (request->hasArg("groupId")) {
-        groupId = atoi(request->arg("groupId").c_str());
-      }
-      else if (asyncHasBody(request)) {
-        DBG_PRINTLN("Deleting a group");
-        DynamicJsonDocument doc(256);
-        DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
-        if (err) {
-          webServer.handleDeserializationError(request, err);
-          return;
-        }
-        else {
-          JsonObject obj = doc.as<JsonObject>();
-          if(!jget(obj, "groupId", groupId))
-           {
-            webServer.sendError(request, 500, "No group id was supplied.");
-            return;
-          }
-        }
-      }
-      else {
-        webServer.sendError(request, 500, "No group object supplied.");
-        return;
-      }
-    }
+    DynamicJsonDocument doc(256);
+    if(!asyncReadJson(request, doc)) return;
+    uint8_t groupId = reqId(request, "groupId", doc.as<JsonObject>());
     SomfyGroup * group = somfy.getGroupById(groupId);
     if (!group) webServer.sendError(request, 500, "Group with the specified id not found.");
     else {
@@ -1220,34 +1145,10 @@ namespace WebShadesRest {
   static void handleDeleteSchedule(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
-    WebRequestMethodComposite method = request->method();
-    uint8_t scheduleId = 255;
-    if (method == AsyncHttp::GET || method == AsyncHttp::PUT || method == AsyncHttp::POST) {
-      if (request->hasArg("scheduleId")) {
-        scheduleId = atoi(request->arg("scheduleId").c_str());
-      }
-      else if (asyncHasBody(request)) {
-        DBG_PRINTLN("Deleting a schedule");
-        DynamicJsonDocument doc(256);
-        DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
-        if (err) {
-          webServer.handleDeserializationError(request, err);
-          return;
-        }
-        else {
-          JsonObject obj = doc.as<JsonObject>();
-          if(!jget(obj, "id", scheduleId))
-           {
-            webServer.sendError(request, 500, "No schedule id was supplied.");
-            return;
-          }
-        }
-      }
-      else {
-        webServer.sendError(request, 500, "No schedule object supplied.");
-        return;
-      }
-    }
+    DynamicJsonDocument doc(256);
+    if(!asyncReadJson(request, doc)) return;
+    uint8_t scheduleId = reqId(request, "scheduleId", doc.as<JsonObject>());
+    if(scheduleId == 255) scheduleId = reqId(request, "id", doc.as<JsonObject>());
     if (!schedule.getScheduleById(scheduleId)) webServer.sendError(request, 500, "Schedule with the specified id not found.");
     else {
       schedule.deleteSchedule(scheduleId);

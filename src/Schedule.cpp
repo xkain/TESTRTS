@@ -121,11 +121,10 @@ void ScheduleRule::sanitize() {
   if(this->sunOffset < -720) this->sunOffset = -720;
 }
 int8_t ScheduleRule::validateJSON(JsonObject &obj) {
-  if(obj.containsKey("hour") && obj["hour"].as<uint8_t>() > 23) return -1;
-  if(obj.containsKey("minute") && obj["minute"].as<uint8_t>() > 59) return -1;
-  if(obj.containsKey("targetPos") && obj["targetPos"].as<uint8_t>() > 100) return -1;
-  if(obj.containsKey("targetTilt") && obj["targetTilt"].as<int8_t>() > 100) return -1; // -1 = not applicable, valid
-  if(obj.containsKey("retries") && obj["retries"].as<uint8_t>() > 10) return -1;
+  long n;
+  // targetTilt -1 = not applicable, valid.
+  if(jsonInt(obj["hour"], 0, 23, n) < 0 || jsonInt(obj["minute"], 0, 59, n) < 0 || jsonInt(obj["targetPos"], 0, 100, n) < 0
+    || jsonInt(obj["targetTilt"], -1, 100, n) < 0 || jsonInt(obj["retries"], 0, 10, n) < 0) return -1;
   if(obj.containsKey("timeRef")) {
     if(!obj["timeRef"].is<const char *>()) return -1;
     const char *r = obj["timeRef"];

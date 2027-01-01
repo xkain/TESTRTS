@@ -15,6 +15,17 @@ template<typename TObj, typename T> inline bool jget(TObj &obj, const char *key,
   dst = v.template as<T>();
   return true;
 }
+// A bounded integer from a JSON value: -1 refused, 0 absent, 1 read. as<uint8_t>() answers 0 to 300,
+// -1 or "abc", which callers took for "fully open" or midnight. A numeric string is accepted.
+inline int8_t jsonInt(JsonVariantConst v, long lo, long hi, long &out) {
+  if(v.isNull()) return 0;
+  if(v.is<const char *>()) return parseBounded(v.as<const char *>(), lo, hi, out) ? 1 : -1;
+  if(!v.is<double>()) return -1;
+  double d = v.as<double>();
+  if(d < lo || d > hi) return -1;
+  out = (long)d;
+  return 1;
+}
 // "If the key holds a string, copy it": another type (number, null) converts to a nullptr
 // const char*, which strlcpy would dereference -- a reboot on {"name": 5}.
 template<typename TObj> inline bool jgetStr(TObj &obj, const char *key, char *dst, size_t size) {

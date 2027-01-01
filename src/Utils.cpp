@@ -22,6 +22,17 @@ size_t strlcpyName(char *dst, const char *src, size_t size) {
   return r;
 }
 
+bool parseBounded(const char *s, long lo, long hi, long &out) {
+  if(!s) return false;
+  char *endp = nullptr;
+  long v = strtol(s, &endp, 10);
+  if(endp == s) return false;
+  while(*endp == ' ' || *endp == '\t' || *endp == '\r' || *endp == '\n') endp++;
+  if(*endp != '\0' || v < lo || v > hi) return false;
+  out = v;
+  return true;
+}
+
 /*********************************************************************
  * Timestamp class members
  ********************************************************************/

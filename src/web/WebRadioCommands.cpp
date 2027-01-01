@@ -19,229 +19,161 @@ extern Web webServer;
 
 namespace WebRadioCommands {
 
+  static const char _err_position[] = "A position between 0 and 100 is required.";
+  static bool isCommandMethod(AsyncWebServerRequest *request) {
+    WebRequestMethodComposite method = request->method();
+    if(method == AsyncHttp::GET || method == AsyncHttp::PUT || method == AsyncHttp::POST) return true;
+    webServer.rejectMethod(request);
+    return false;
+  }
+  // -1 unknown, 0 absent, 1 read.
+  static int8_t reqCommand(AsyncWebServerRequest *request, JsonObjectConst obj, somfy_commands &command) {
+    if(request->hasArg("command")) return translateSomfyCommand(request->arg("command").c_str(), command) ? 1 : -1;
+    JsonVariantConst v = obj["command"];
+    if(v.isNull()) return 0;
+    return translateSomfyCommand(v.as<const char *>(), command) ? 1 : -1;
+  }
+  // What a command route is asked to do: a known `command`, else a `target` in 0..100 (255 when
+  // it is a command). Anything else is answered 400 here: it used to go out as My or as "open".
+  static bool readOrder(AsyncWebServerRequest *request, JsonObjectConst obj, somfy_commands &command, uint8_t &target) {
+    target = 255;
+    int8_t r = reqCommand(request, obj, command);
+    if(r == 0) r = reqInt(request, "target", 0, 100, target, obj);
+    if(r <= 0) webServer.sendError(request, 400, "A known command or a target between 0 and 100 is required.");
+    return r > 0;
+  }
+  static bool readRepeat(AsyncWebServerRequest *request, JsonObjectConst obj, int8_t &repeat, uint8_t &stepSize) {
+    repeat = -1;
+    stepSize = 0;
+    if(reqInt(request, "repeat", -1, 127, repeat, obj) >= 0 && reqInt(request, "stepSize", 0, 255, stepSize, obj) >= 0) return true;
+    webServer.sendError(request, 400, "repeat or stepSize out of range.");
+    return false;
+  }
+
   void handleShadeCommand(AsyncWebServerRequest *request) {
     if (request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, false)) return;
-    WebRequestMethodComposite method = request->method();
-    uint8_t shadeId = 255;
-    uint8_t target = 255;
-    uint8_t stepSize = 0;
-    int8_t repeat = -1;
-    somfy_commands command = somfy_commands::My;
-    if (method == AsyncHttp::GET || method == AsyncHttp::PUT || method == AsyncHttp::POST) {
-      if (request->hasArg("shadeId")) {
-        shadeId = atoi(request->arg("shadeId").c_str());
-        if (request->hasArg("command")) command = translateSomfyCommand(request->arg("command"));
-        else if (request->hasArg("target")) target = atoi(request->arg("target").c_str());
-        if (request->hasArg("repeat")) repeat = atoi(request->arg("repeat").c_str());
-        if(request->hasArg("stepSize")) stepSize = atoi(request->arg("stepSize").c_str());
-      }
-      else if (asyncHasBody(request)) {
-        DBG_PRINTLN("Sending Shade Command");
-        if(settings.enableDebugLogs) { Serial.print("Received:"); Serial.println(asyncBodyPtr(request)); }
-        DynamicJsonDocument doc(512);
-        DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
-        if (err) {
-          webServer.handleDeserializationError(request, err);
-          return;
-        }
-        else {
-          JsonObject obj = doc.as<JsonObject>();
-          if(!jget(obj, "shadeId", shadeId))
-           {
-            webServer.sendError(request, 500, "No shade id was supplied.");
-            return;
-          }
-          if (obj.containsKey("command")) {
-              const char *scmd = obj["command"] | "";
-              command = translateSomfyCommand(scmd);
-          }
-          else if (obj.containsKey("target")) {
-              target = obj["target"].as<uint8_t>();
-          }
-          jget(obj, "repeat", repeat);
-          jget(obj, "stepSize", stepSize);
-        }
-      }
-      else {
-        webServer.sendError(request, 500, "No shade object supplied.");
-        return;
-      }
-      SomfyShade* shade = somfy.getShadeById(shadeId);
-      if (shade) {
-        bool queued = target <= 100
-            ? radioJobs.shadeTarget(shadeId, shade->transformPosition(target))
-            : radioJobs.shadeCommand(shadeId, command, repeat > 0 ? repeat : RADIO_REPEAT_DEFAULT, stepSize);
-        if(!queued) {
-          webServer.sendError(request, 503, "Radio queue full.");
-          return;
-        }
-        JsonAsyncResponse resp;
-        resp.beginResponse(request);
-        resp.beginObject();
-        // Route at level `false`, secrets only at CONFIG level, like /shades: otherwise "config only"
-        // mode would leak the address and rolling code without a key (same in the routes below).
-        shade->toJSONRef(resp, webServer.checkAuth(request, true));
-        resp.endObject();
-        resp.endResponse();
-      }
-      else {
-          webServer.sendError(request, 500, "Shade with the specified id not found.");
-      }
+    if(!isCommandMethod(request)) return;
+    DynamicJsonDocument doc(512);
+    if(!asyncReadJson(request, doc)) return;
+    JsonObject obj = doc.as<JsonObject>();
+    uint8_t shadeId = reqId(request, "shadeId", obj);
+    uint8_t target, stepSize;
+    int8_t repeat;
+    somfy_commands command;
+    SomfyShade* shade = somfy.getShadeById(shadeId);
+    if(!shade) {
+      webServer.sendError(request, 500, "Shade with the specified id not found.");
+      return;
     }
-    else
-      webServer.rejectMethod(request);
+    if(!readOrder(request, obj, command, target) || !readRepeat(request, obj, repeat, stepSize)) return;
+    bool queued = target <= 100
+        ? radioJobs.shadeTarget(shadeId, shade->transformPosition(target))
+        : radioJobs.shadeCommand(shadeId, command, repeat > 0 ? repeat : RADIO_REPEAT_DEFAULT, stepSize);
+    if(!queued) {
+      webServer.sendError(request, 503, "Radio queue full.");
+      return;
+    }
+    JsonAsyncResponse resp;
+    resp.beginResponse(request);
+    resp.beginObject();
+    // Route at level `false`, secrets only at CONFIG level, like /shades: otherwise "config only"
+    // mode would leak the address and rolling code without a key (same in the routes below).
+    shade->toJSONRef(resp, webServer.checkAuth(request, true));
+    resp.endObject();
+    resp.endResponse();
   }
 
   void handleRepeatCommand(AsyncWebServerRequest *request) {
-    WebRequestMethodComposite method = request->method();
-    if (method == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
+    if (request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, false)) return;
-    uint8_t shadeId = 255;
-    uint8_t groupId = 255;
-    uint8_t stepSize = 0;
-    int8_t repeat = -1;
-    somfy_commands command = somfy_commands::My;
-    if (method == AsyncHttp::GET || method == AsyncHttp::PUT || method == AsyncHttp::POST) {
-      if(request->hasArg("shadeId")) shadeId = atoi(request->arg("shadeId").c_str());
-      else if(request->hasArg("groupId")) groupId = atoi(request->arg("groupId").c_str());
-      if(request->hasArg("command")) command = translateSomfyCommand(request->arg("command"));
-      if(request->hasArg("repeat")) repeat = atoi(request->arg("repeat").c_str());
-      if(request->hasArg("stepSize")) stepSize = atoi(request->arg("stepSize").c_str());
-      if(shadeId == 255 && groupId == 255 && asyncHasBody(request)) {
-        DynamicJsonDocument doc(512);
-        DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
-        if (err) {
-          webServer.handleDeserializationError(request, err);
-          return;
-        }
-        else {
-          JsonObject obj = doc.as<JsonObject>();
-          jget(obj, "shadeId", shadeId);
-          jget(obj, "groupId", groupId);
-          jget(obj, "stepSize", stepSize);
-          if (obj.containsKey("command")) {
-              const char *scmd = obj["command"] | "";
-              command = translateSomfyCommand(scmd);
-          }
-          jget(obj, "repeat", repeat);
-        }
+    if(!isCommandMethod(request)) return;
+    DynamicJsonDocument doc(512);
+    if(!asyncReadJson(request, doc)) return;
+    JsonObject obj = doc.as<JsonObject>();
+    uint8_t shadeId = reqId(request, "shadeId", obj);
+    uint8_t groupId = reqId(request, "groupId", obj);
+    uint8_t stepSize;
+    int8_t repeat;
+    somfy_commands command;
+    if(reqCommand(request, obj, command) <= 0) {
+      webServer.sendError(request, 400, "A known command is required.");
+      return;
+    }
+    if(!readRepeat(request, obj, repeat, stepSize)) return;
+    if(shadeId != 255 || groupId == 255) {
+      SomfyShade *shade = somfy.getShadeById(shadeId);
+      if(!shade) {
+        webServer.sendError(request, 500, "Shade reference could not be found.");
+        return;
       }
-      if(shadeId != 255) {
-        SomfyShade *shade = somfy.getShadeById(shadeId);
-        if(!shade) {
-          webServer.sendError(request, 500, "Shade reference could not be found.");
-          return;
-        }
-        if(shade->shadeType == shade_types::garage1 && command == somfy_commands::Prog) command = somfy_commands::Toggle;
-        if(!shade->isLastCommand(command)) {
-          shade->sendCommand(command, repeat >= 0 ? repeat : shade->repeats, stepSize);
-        }
-        else {
-          shade->repeatFrame(repeat >= 0 ? repeat : shade->repeats);
-        }
-        JsonAsyncResponse resp;
-        resp.beginResponse(request);
-        resp.beginObject();
-        shade->toJSONRef(resp, webServer.checkAuth(request, true));
-        resp.endObject();
-        resp.endResponse();
+      if(shade->shadeType == shade_types::garage1 && command == somfy_commands::Prog) command = somfy_commands::Toggle;
+      if(!shade->isLastCommand(command)) {
+        shade->sendCommand(command, repeat >= 0 ? repeat : shade->repeats, stepSize);
       }
-      else if(groupId != 255) {
-        SomfyGroup * group = somfy.getGroupById(groupId);
-        if(!group) {
-          webServer.sendError(request, 500, "Group reference could not be found.");
-          return;
-        }
-        // Held key: a free group has no frame of its own to repeat, except Prog while pairing.
-        // Nor has a paired group just stopped member by member: its My would move those at rest.
-        if(group->isFree() ? command != somfy_commands::Prog : command == somfy_commands::My && group->haltAt != 0) {}
-        else if(!group->isLastCommand(command)) {
-          group->sendCommand(command, repeat >= 0 ? repeat : group->repeats, stepSize);
-        }
-        else
-          group->repeatFrame(repeat >= 0 ? repeat : group->repeats);
-        JsonAsyncResponse resp;
-        resp.beginResponse(request);
-        resp.beginObject();
-        group->toJSONRef(resp, webServer.checkAuth(request, true));
-        resp.endObject();
-        resp.endResponse();
+      else {
+        shade->repeatFrame(repeat >= 0 ? repeat : shade->repeats);
       }
+      JsonAsyncResponse resp;
+      resp.beginResponse(request);
+      resp.beginObject();
+      shade->toJSONRef(resp, webServer.checkAuth(request, true));
+      resp.endObject();
+      resp.endResponse();
     }
     else {
-      webServer.rejectMethod(request);
+      SomfyGroup * group = somfy.getGroupById(groupId);
+      if(!group) {
+        webServer.sendError(request, 500, "Group reference could not be found.");
+        return;
+      }
+      // Held key: a free group has no frame of its own to repeat, except Prog while pairing.
+      // Nor has a paired group just stopped member by member: its My would move those at rest.
+      if(group->isFree() ? command != somfy_commands::Prog : command == somfy_commands::My && group->haltAt != 0) {}
+      else if(!group->isLastCommand(command)) {
+        group->sendCommand(command, repeat >= 0 ? repeat : group->repeats, stepSize);
+      }
+      else
+        group->repeatFrame(repeat >= 0 ? repeat : group->repeats);
+      JsonAsyncResponse resp;
+      resp.beginResponse(request);
+      resp.beginObject();
+      group->toJSONRef(resp, webServer.checkAuth(request, true));
+      resp.endObject();
+      resp.endResponse();
     }
   }
 
   void handleGroupCommand(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, false)) return;
-    WebRequestMethodComposite method = request->method();
-    uint8_t groupId = 255;
-    uint8_t stepSize = 0;
-    int8_t repeat = -1;
-    uint8_t target = 255;
-    somfy_commands command = somfy_commands::My;
-    if (method == AsyncHttp::GET || method == AsyncHttp::PUT || method == AsyncHttp::POST) {
-      if (request->hasArg("groupId")) {
-        groupId = atoi(request->arg("groupId").c_str());
-        if (request->hasArg("command")) command = translateSomfyCommand(request->arg("command"));
-        else if (request->hasArg("target")) target = atoi(request->arg("target").c_str());
-        if(request->hasArg("repeat")) repeat = atoi(request->arg("repeat").c_str());
-        if(request->hasArg("stepSize")) stepSize = atoi(request->arg("stepSize").c_str());
-      }
-      else if (asyncHasBody(request)) {
-        DBG_PRINTLN("Sending Group Command");
-        if(settings.enableDebugLogs) { Serial.print("Received:"); Serial.println(asyncBodyPtr(request)); }
-        DynamicJsonDocument doc(256);
-        DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
-        if (err) {
-          webServer.handleDeserializationError(request, err);
-          return;
-        }
-        else {
-          JsonObject obj = doc.as<JsonObject>();
-          if(!jget(obj, "groupId", groupId))
-           {
-            webServer.sendError(request, 500, "No group id was supplied.");
-            return;
-          }
-          if (obj.containsKey("command")) {
-            const char *scmd = obj["command"] | "";
-            command = translateSomfyCommand(scmd);
-          }
-          else if (obj.containsKey("target")) target = obj["target"].as<uint8_t>();
-          jget(obj, "repeat", repeat);
-          jget(obj, "stepSize", stepSize);
-        }
-      }
-      else {
-        webServer.sendError(request, 500, "No group object supplied.");
-        return;
-      }
-      SomfyGroup * group = somfy.getGroupById(groupId);
-      if (group) {
-        bool queued = target <= 100
-            ? radioJobs.groupTarget(groupId, (float)target, -1.0f)
-            : radioJobs.groupCommand(groupId, command, repeat >= 0 ? repeat : RADIO_REPEAT_DEFAULT, stepSize);
-        if(!queued) {
-          webServer.sendError(request, 503, "Radio queue full.");
-          return;
-        }
-        JsonAsyncResponse resp;
-        resp.beginResponse(request);
-        resp.beginObject();
-        group->toJSONRef(resp, webServer.checkAuth(request, true));
-        resp.endObject();
-        resp.endResponse();
-      }
-      else {
-        webServer.sendError(request, 500, "Group with the specified id not found.");
-      }
+    if(!isCommandMethod(request)) return;
+    DynamicJsonDocument doc(256);
+    if(!asyncReadJson(request, doc)) return;
+    JsonObject obj = doc.as<JsonObject>();
+    uint8_t groupId = reqId(request, "groupId", obj);
+    uint8_t target, stepSize;
+    int8_t repeat;
+    somfy_commands command;
+    SomfyGroup * group = somfy.getGroupById(groupId);
+    if(!group) {
+      webServer.sendError(request, 500, "Group with the specified id not found.");
+      return;
     }
-    else
-      webServer.rejectMethod(request);
+    if(!readOrder(request, obj, command, target) || !readRepeat(request, obj, repeat, stepSize)) return;
+    bool queued = target <= 100
+        ? radioJobs.groupTarget(groupId, (float)target, -1.0f)
+        : radioJobs.groupCommand(groupId, command, repeat >= 0 ? repeat : RADIO_REPEAT_DEFAULT, stepSize);
+    if(!queued) {
+      webServer.sendError(request, 503, "Radio queue full.");
+      return;
+    }
+    JsonAsyncResponse resp;
+    resp.beginResponse(request);
+    resp.beginObject();
+    group->toJSONRef(resp, webServer.checkAuth(request, true));
+    resp.endObject();
+    resp.endResponse();
   }
 
   void handleHomeCommand(AsyncWebServerRequest *request) {
@@ -261,7 +193,7 @@ namespace WebRadioCommands {
     else if(strcmp(scmd, "stop") == 0) cmd = somfy_commands::My;
     else { webServer.sendError(request, 400, "Command must be up, down or stop."); return; }
     uint8_t roomId = 255;
-    jget(obj, "roomId", roomId);
+    if(reqInt(request, "roomId", 0, 255, roomId, obj) < 0) { webServer.sendError(request, 400, "Invalid room id."); return; }
     if(radioJobs.homeCommand(cmd, roomId) > 0) { webServer.sendError(request, 503, "Radio queue full."); return; }
     request->send(200, _encoding_json, "{\"status\":\"SUCCESS\"}");
   }
@@ -269,143 +201,87 @@ namespace WebRadioCommands {
   void handleTiltCommand(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, false)) return;
-    WebRequestMethodComposite method = request->method();
-    uint8_t shadeId = 255;
-    uint8_t target = 255;
-    somfy_commands command = somfy_commands::My;
-    if (method == AsyncHttp::GET || method == AsyncHttp::PUT || method == AsyncHttp::POST) {
-      if (request->hasArg("shadeId")) {
-        shadeId = atoi(request->arg("shadeId").c_str());
-        if (request->hasArg("command")) command = translateSomfyCommand(request->arg("command"));
-        else if(request->hasArg("target")) target = atoi(request->arg("target").c_str());
-      }
-      else if (asyncHasBody(request)) {
-        DBG_PRINTLN("Sending Shade Tilt Command");
-        if(settings.enableDebugLogs) { Serial.print("Received:"); Serial.println(asyncBodyPtr(request)); }
-        DynamicJsonDocument doc(256);
-        DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
-        if (err) {
-          webServer.handleDeserializationError(request, err);
-          return;
-        }
-        else {
-          JsonObject obj = doc.as<JsonObject>();
-          if(!jget(obj, "shadeId", shadeId))
-           {
-            webServer.sendError(request, 500, "No shade id was supplied.");
-            return;
-          }
-          if (obj.containsKey("command")) {
-            const char *scmd = obj["command"] | "";
-            command = translateSomfyCommand(scmd);
-          }
-          else if(obj.containsKey("target")) {
-            target = obj["target"].as<uint8_t>();
-          }
-        }
-      }
-      else {
-        webServer.sendError(request, 500, "No shade object supplied.");
-        return;
-      }
-      SomfyShade* shade = somfy.getShadeById(shadeId);
-      if (shade) {
-        bool queued = target <= 100
-            ? radioJobs.shadeTiltTarget(shadeId, shade->transformPosition(target))
-            : radioJobs.shadeTilt(shadeId, command);
-        if(!queued) {
-          webServer.sendError(request, 503, "Radio queue full.");
-          return;
-        }
-        JsonAsyncResponse resp;
-        resp.beginResponse(request);
-        resp.beginObject();
-        shade->toJSONRef(resp, webServer.checkAuth(request, true));
-        resp.endObject();
-        resp.endResponse();
-      }
-      else {
-        webServer.sendError(request, 500, "Shade with the specified id not found.");
-      }
+    if(!isCommandMethod(request)) return;
+    DynamicJsonDocument doc(256);
+    if(!asyncReadJson(request, doc)) return;
+    JsonObject obj = doc.as<JsonObject>();
+    uint8_t shadeId = reqId(request, "shadeId", obj);
+    uint8_t target;
+    somfy_commands command;
+    SomfyShade* shade = somfy.getShadeById(shadeId);
+    if(!shade) {
+      webServer.sendError(request, 500, "Shade with the specified id not found.");
+      return;
     }
-    else
-      webServer.rejectMethod(request);
+    if(!readOrder(request, obj, command, target)) return;
+    bool queued = target <= 100
+        ? radioJobs.shadeTiltTarget(shadeId, shade->transformPosition(target))
+        : radioJobs.shadeTilt(shadeId, command);
+    if(!queued) {
+      webServer.sendError(request, 503, "Radio queue full.");
+      return;
+    }
+    JsonAsyncResponse resp;
+    resp.beginResponse(request);
+    resp.beginObject();
+    shade->toJSONRef(resp, webServer.checkAuth(request, true));
+    resp.endObject();
+    resp.endResponse();
   }
 
   void handleSetPositions(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, false)) return;
-    uint8_t shadeId = (request->hasArg("shadeId")) ? atoi(request->arg("shadeId").c_str()) : 255;
-    int8_t pos = (request->hasArg("position")) ? atoi(request->arg("position").c_str()) : -1;
-    int8_t tiltPos = (request->hasArg("tiltPosition")) ? atoi(request->arg("tiltPosition").c_str()) : -1;
-    if(asyncHasBody(request)) {
-      DynamicJsonDocument doc(512);
-      DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
-      if (err) {
-        webServer.handleDeserializationError(request, err);
-        return;
-      }
-      else {
-        JsonObject obj = doc.as<JsonObject>();
-        jget(obj, "shadeId", shadeId);
-        jget(obj, "position", pos);
-        jget(obj, "tiltPosition", tiltPos);
-      }
+    DynamicJsonDocument doc(512);
+    if(!asyncReadJson(request, doc)) return;
+    JsonObject obj = doc.as<JsonObject>();
+    int8_t pos = -1, tiltPos = -1;
+    SomfyShade *shade = somfy.getShadeById(reqId(request, "shadeId", obj));
+    if(!shade) {
+      webServer.sendError(request, 500, "An invalid shadeId was provided");
+      return;
     }
-    if(shadeId != 255) {
-      SomfyShade *shade = somfy.getShadeById(shadeId);
-      if(shade) {
-        if(pos >= 0) shade->target = shade->currentPos = shade->transformPosition(constrain(pos, 0, 100));
-        if(tiltPos >= 0 && shade->tiltType != tilt_types::none) shade->tiltTarget = shade->currentTiltPos = shade->transformPosition(constrain(tiltPos, 0, 100));
-        shade->emitState();
-        JsonAsyncResponse resp;
-        resp.beginResponse(request);
-        resp.beginObject();
-        shade->toJSON(resp, webServer.checkAuth(request, true));
-        resp.endObject();
-        resp.endResponse();
-      }
-      else
-        webServer.sendError(request, 500, "An invalid shadeId was provided");
+    if(reqInt(request, "position", 0, 100, pos, obj) < 0 || reqInt(request, "tiltPosition", 0, 100, tiltPos, obj) < 0) {
+      webServer.sendError(request, 400, _err_position);
+      return;
     }
-    else {
-      webServer.sendError(request, 500, "shadeId was not provided");
-    }
+    if(pos >= 0) shade->target = shade->currentPos = shade->transformPosition(pos);
+    if(tiltPos >= 0 && shade->tiltType != tilt_types::none) shade->tiltTarget = shade->currentTiltPos = shade->transformPosition(tiltPos);
+    shade->emitState();
+    JsonAsyncResponse resp;
+    resp.beginResponse(request);
+    resp.beginObject();
+    shade->toJSON(resp, webServer.checkAuth(request, true));
+    resp.endObject();
+    resp.endResponse();
   }
 
   void handleSetSensor(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, false)) return;
-    uint8_t shadeId = (request->hasArg("shadeId")) ? atoi(request->arg("shadeId").c_str()) : 255;
-    uint8_t groupId = (request->hasArg("groupId")) ? atoi(request->arg("groupId").c_str()) : 255;
+    DynamicJsonDocument doc(512);
+    if(!asyncReadJson(request, doc)) return;
+    JsonObject obj = doc.as<JsonObject>();
+    uint8_t shadeId = reqId(request, "shadeId", obj);
+    uint8_t groupId = reqId(request, "groupId", obj);
     int8_t sunny = (request->hasArg("sunny")) ? toBoolean(request->arg("sunny").c_str(), false) ? 1 : 0 : -1;
     int8_t windy = (request->hasArg("windy")) ? atoi(request->arg("windy").c_str()) : -1;
-    int8_t repeat = (request->hasArg("repeat")) ? atoi(request->arg("repeat").c_str()) : -1;
-    if(asyncHasBody(request)) {
-      DynamicJsonDocument doc(512);
-      DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
-      if (err) {
-        webServer.handleDeserializationError(request, err);
-        return;
-      }
-      else {
-        JsonObject obj = doc.as<JsonObject>();
-        jget(obj, "shadeId", shadeId);
-        jget(obj, "groupId", groupId);
-        if(obj.containsKey("sunny")) {
-          if(obj["sunny"].is<bool>())
-            sunny = obj["sunny"].as<bool>() ? 1 : 0;
-          else
-            sunny = obj["sunny"].as<int8_t>();
-        }
-        if(obj.containsKey("windy")) {
-          if(obj["windy"].is<bool>())
-            windy = obj["windy"].as<bool>() ? 1 : 0;
-          else
-            windy = obj["windy"].as<int8_t>();
-        }
-        jget(obj, "repeat", repeat);
-      }
+    int8_t repeat = -1;
+    if(reqInt(request, "repeat", -1, 127, repeat, obj) < 0) {
+      webServer.sendError(request, 400, "repeat or stepSize out of range.");
+      return;
+    }
+    if(obj.containsKey("sunny")) {
+      if(obj["sunny"].is<bool>())
+        sunny = obj["sunny"].as<bool>() ? 1 : 0;
+      else
+        sunny = obj["sunny"].as<int8_t>();
+    }
+    if(obj.containsKey("windy")) {
+      if(obj["windy"].is<bool>())
+        windy = obj["windy"].as<bool>() ? 1 : 0;
+      else
+        windy = obj["windy"].as<int8_t>();
     }
     if(shadeId != 255) {
       SomfyShade *shade = somfy.getShadeById(shadeId);
@@ -450,84 +326,50 @@ namespace WebRadioCommands {
   static void handleSetMyPosition(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
-    WebRequestMethodComposite method = request->method();
-    uint8_t shadeId = 255;
+    if(!isCommandMethod(request)) return;
+    DynamicJsonDocument doc(256);
+    if(!asyncReadJson(request, doc)) return;
+    JsonObject obj = doc.as<JsonObject>();
     int8_t pos = -1;
     int8_t tilt = -1;
-    bool learn = false;
-    if (method == AsyncHttp::GET || method == AsyncHttp::PUT || method == AsyncHttp::POST) {
-      if (request->hasArg("shadeId")) {
-        shadeId = atoi(request->arg("shadeId").c_str());
-        if(request->hasArg("pos")) pos = atoi(request->arg("pos").c_str());
-        learn = request->hasArg("learn") && request->arg("learn") == "true";
-        if(request->hasArg("tilt")) tilt = atoi(request->arg("tilt").c_str());
-      }
-      else if (asyncHasBody(request)) {
-        DynamicJsonDocument doc(256);
-        DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
-        if (err) {
-          webServer.handleDeserializationError(request, err);
-          return;
-        }
-        else {
-          JsonObject obj = doc.as<JsonObject>();
-          if(!jget(obj, "shadeId", shadeId))
-           {
-            // A second send() replaces the response already set (the last one wins): every error
-            // must return.
-            webServer.sendError(request, 500, "No shade id was supplied.");
-            return;
-          }
-          jget(obj, "pos", pos);
-          jget(obj, "tilt", tilt);
-          learn = obj["learn"] | false;
-        }
-      }
-      else {
-        webServer.sendError(request, 500, "No shade object supplied.");
+    bool learn = request->hasArg("learn") ? request->arg("learn") == "true" : (obj["learn"] | false);
+    SomfyShade* shade = somfy.getShadeById(reqId(request, "shadeId", obj));
+    // A second send() replaces the response already set (the last one wins): every error must return.
+    if(!shade) {
+      webServer.sendError(request, 500, "Shade with the specified id not found.");
+      return;
+    }
+    // `tilt` -1 = no slat favorite, what the UI sends for a device without slats.
+    if(reqInt(request, "pos", 0, 100, pos, obj) <= 0 || reqInt(request, "tilt", -1, 100, tilt, obj) < 0) {
+      webServer.sendError(request, 400, _err_position);
+      return;
+    }
+    // Falls back to myTiltPos, never myPos: a /setMyPosition without `tilt` would otherwise
+    // store the favorite height as the favorite tilt. -1 keeps the "not set" meaning.
+    // myTiltPos is already internal, only a supplied tilt goes through transformPosition().
+    float myTilt = tilt >= 0 ? shade->transformPosition(tilt) : shade->myTiltPos;
+    if(shade->tiltType == tilt_types::none) myTilt = -1.0f;
+    if(!shade->supportsMyPosition()) {
+      webServer.sendError(request, 500, "This shade type does not support a my position.");
+      return;
+    }
+    // learn: the motor already has its My position and the device is stopped there; it is
+    // stored without transmitting (see SomfyShade::learnMyPosition).
+    if(learn) {
+      if(!shade->learnMyPosition(shade->transformPosition(pos), myTilt)) {
+        webServer.sendError(request, 500, "The my position can only be learned on an idle shade without simulated my.");
         return;
       }
-      SomfyShade* shade = somfy.getShadeById(shadeId);
-      if (shade) {
-        // Falls back to myTiltPos, never myPos: a /setMyPosition without `tilt` would otherwise
-        // store the favorite height as the favorite tilt. -1 keeps the "not set" meaning.
-        // myTiltPos is already internal, only a supplied tilt goes through transformPosition().
-        float myTilt = tilt >= 0 ? shade->transformPosition(tilt) : shade->myTiltPos;
-        if(shade->tiltType == tilt_types::none) myTilt = -1.0f;
-        if(pos < 0 || pos > 100) {
-          webServer.sendError(request, 500, "A position between 0 and 100 is required.");
-          return;
-        }
-        if(!shade->supportsMyPosition()) {
-          webServer.sendError(request, 500, "This shade type does not support a my position.");
-          return;
-        }
-        // learn: the motor already has its My position and the device is stopped there; it is
-        // stored without transmitting (see SomfyShade::learnMyPosition).
-        if(learn) {
-          if(!shade->learnMyPosition(shade->transformPosition(pos), myTilt)) {
-            webServer.sendError(request, 500, "The my position can only be learned on an idle shade without simulated my.");
-            return;
-          }
-        }
-        else shade->setMyPosition(shade->transformPosition(pos), myTilt);
-        {
-          JsonAsyncResponse resp;
-          resp.beginResponse(request);
-          resp.beginObject();
-          // toJSON(), not toJSONRef() which omits myPos/myTiltPos: the client needs them to refresh
-          // without waiting for a socket broadcast.
-          shade->toJSON(resp);
-          resp.endObject();
-          resp.endResponse();
-        }
-      }
-      else {
-        webServer.sendError(request, 500, "Shade with the specified id not found.");
-      }
     }
-    else
-      webServer.rejectMethod(request);
+    else shade->setMyPosition(shade->transformPosition(pos), myTilt);
+    JsonAsyncResponse resp;
+    resp.beginResponse(request);
+    resp.beginObject();
+    // toJSON(), not toJSONRef() which omits myPos/myTiltPos: the client needs them to refresh
+    // without waiting for a socket broadcast.
+    shade->toJSON(resp);
+    resp.endObject();
+    resp.endResponse();
   }
 
   static void handleSetFavorites(AsyncWebServerRequest *request) {
@@ -569,26 +411,15 @@ namespace WebRadioCommands {
     if(!webServer.isAuthenticated(request, true)) return;
     WebRequestMethodComposite method = request->method();
     if (method == AsyncHttp::PUT || method == AsyncHttp::POST) {
-      uint8_t shadeId = 255;
-      uint8_t groupId = 255;
       uint16_t rollingCode = 0;
-      if (asyncHasBody(request)) {
-        StaticJsonDocument<129> doc;
-        DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
-        if (err) {
-          webServer.handleDeserializationError(request, err);
-          return;
-        }
-        else {
-          JsonObject obj = doc.as<JsonObject>();
-          jget(obj, "shadeId", shadeId);
-          jget(obj, "groupId", groupId);
-          jget(obj, "rollingCode", rollingCode);
-        }
-      }
-      else if (request->hasArg("shadeId")) {
-        shadeId = atoi(request->arg("shadeId").c_str());
-        rollingCode = atoi(request->arg("rollingCode").c_str());
+      StaticJsonDocument<129> doc;
+      if(!asyncReadJson(request, doc)) return;
+      JsonObject obj = doc.as<JsonObject>();
+      uint8_t shadeId = reqId(request, "shadeId", obj);
+      uint8_t groupId = reqId(request, "groupId", obj);
+      if(reqInt(request, "rollingCode", 0, 65535, rollingCode, obj) < 0) {
+        webServer.sendError(request, 400, "Invalid rolling code.");
+        return;
       }
       // A group also transmits with its own counter (NVS "ShadeCodes", keyed by its address).
       if (groupId != 255) {
@@ -629,23 +460,12 @@ namespace WebRadioCommands {
   static void handleSetPaired(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
-    uint8_t shadeId = 255;
     bool paired = false;
-    if(asyncHasBody(request)) {
-      DynamicJsonDocument doc(512);
-      DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
-      if(err) {
-          webServer.handleDeserializationError(request, err);
-          return;
-      }
-      else {
-        JsonObject obj = doc.as<JsonObject>();
-        jget(obj, "shadeId", shadeId);
-        jget(obj, "paired", paired);
-      }
-    }
-    else if (request->hasArg("shadeId"))
-      shadeId = atoi(request->arg("shadeId").c_str());
+    DynamicJsonDocument doc(512);
+    if(!asyncReadJson(request, doc)) return;
+    JsonObject obj = doc.as<JsonObject>();
+    uint8_t shadeId = reqId(request, "shadeId", obj);
+    jget(obj, "paired", paired);
     if(request->hasArg("paired"))
       paired = toBoolean(request->arg("paired").c_str(), false);
     SomfyShade* shade = nullptr;
@@ -670,21 +490,9 @@ namespace WebRadioCommands {
     if(!webServer.isAuthenticated(request, true)) return;
     WebRequestMethodComposite method = request->method();
     if (method == AsyncHttp::PUT || method == AsyncHttp::POST) {
-      uint8_t shadeId = 255;
-      if (asyncHasBody(request)) {
-        DynamicJsonDocument doc(512);
-        DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
-        if (err) {
-          webServer.handleDeserializationError(request, err);
-          return;
-        }
-        else {
-          JsonObject obj = doc.as<JsonObject>();
-          jget(obj, "shadeId", shadeId);
-        }
-      }
-      else if (request->hasArg("shadeId"))
-        shadeId = atoi(request->arg("shadeId").c_str());
+      DynamicJsonDocument doc(512);
+      if(!asyncReadJson(request, doc)) return;
+      uint8_t shadeId = reqId(request, "shadeId", doc.as<JsonObject>());
       SomfyShade* shade = nullptr;
       if (shadeId != 255) shade = somfy.getShadeById(shadeId);
       if (!shade) {
@@ -1117,30 +925,24 @@ namespace WebRadioCommands {
     if (method == AsyncHttp::GET || method == AsyncHttp::PUT || method == AsyncHttp::POST) {
       somfy_frame_t frame;
       uint8_t repeats = 0;
+      StaticJsonDocument<128> doc;
+      if(!asyncReadJson(request, doc)) return;
+      JsonObject obj = doc.as<JsonObject>();
+      if(reqCommand(request, obj, frame.cmd) < 0) {
+        webServer.sendError(request, 400, "A known command is required.");
+        return;
+      }
       if (request->hasArg("address")) {
         frame.remoteAddress = atoi(request->arg("address").c_str());
         if (request->hasArg("encKey")) frame.encKey = atoi(request->arg("encKey").c_str());
-        if (request->hasArg("command")) frame.cmd = translateSomfyCommand(request->arg("command"));
         if (request->hasArg("rcode")) frame.rollingCode = atoi(request->arg("rcode").c_str());
         if (request->hasArg("repeats")) repeats = atoi(request->arg("repeats").c_str());
       }
-      else if (asyncHasBody(request)) {
-        StaticJsonDocument<128> doc;
-        DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
-        if (err) {
-          webServer.handleDeserializationError(request, err);
-          return;
-        }
-        else {
-          JsonObject obj = doc.as<JsonObject>();
-          String scmd;
-          jget(obj, "address", frame.remoteAddress);
-          jget(obj, "command", scmd);
-          jget(obj, "repeats", repeats);
-          jget(obj, "rcode", frame.rollingCode);
-          jget(obj, "encKey", frame.encKey);
-          frame.cmd = translateSomfyCommand(scmd.c_str());
-        }
+      else {
+        jget(obj, "address", frame.remoteAddress);
+        jget(obj, "repeats", repeats);
+        jget(obj, "rcode", frame.rollingCode);
+        jget(obj, "encKey", frame.encKey);
       }
       if (frame.remoteAddress > 0 && frame.rollingCode > 0) {
         if (radioJobs.rawFrame(frame.remoteAddress, frame.cmd, frame.rollingCode, frame.encKey, repeats))
