@@ -827,7 +827,14 @@ namespace WebSystem {
   // and the handler falls back to "Upload failed".
   // `writeFailed`: EVERY LittleFS write result must be kept, otherwise a short or refused write
   // (full partition, bad sector, lost handle) would truncate the file unnoticed.
-  struct UploadState { bool success = false; bool rejected = false; bool writeFailed = false; };
+  // `tooBig`: announced size over the limit, refused before any write.
+  struct UploadState { bool success = false; bool rejected = false; bool writeFailed = false; bool tooBig = false; };
+  // Same limit as the interface (uploadFile). The announced size also counts the multipart framing.
+  #define MAX_SHADES_UPLOAD 65536
+  static void sendUploadFailed(AsyncWebServerRequest *request, UploadState *state) {
+    if(state && state->tooBig) webServer.sendError(request, 413, "File too large");
+    else webServer.sendError(request, 500, "Upload failed");
+  }
 
 
   static void handleRestore(AsyncWebServerRequest *request) {
@@ -835,7 +842,7 @@ namespace WebSystem {
     if(!webServer.isAuthenticated(request, true)) return;
     UploadState *state = (UploadState *)request->_tempObject;
     if(!state || !state->success) {
-      webServer.sendError(request, 500, "Upload failed");
+      sendUploadFailed(request, state);
       return;
     }
     // Options validated BEFORE responding: an invalid JSON must not produce a second response.
@@ -879,7 +886,8 @@ namespace WebSystem {
       // handler's isAuthenticated(): otherwise an unauthenticated POST would set fsLocked and write
       // its whole body to /shades.tmp. checkAuth() because no response can be sent mid-reception;
       // `rejected` makes the handler fail normally, nothing written.
-      state->rejected = fsLocked || !webServer.checkAuth(request, true);
+      state->tooBig = request->contentLength() > MAX_SHADES_UPLOAD + 2048;
+      state->rejected = state->tooBig || fsLocked || !webServer.checkAuth(request, true);
       request->_tempObject = state;
       if(state->rejected) return;
       // Chunked LittleFS writer on async_tcp: a concurrent write from loopTask (scheduling, Somfy
@@ -889,8 +897,8 @@ namespace WebSystem {
       // onDisconnect fires on CONNECTION close, possibly long after this upload.
       // The acquisition is CHECKED: loopTask may have taken the lock since the fsLocked test above.
       // It also opens the file once.
-      if(!fsUploadLockAcquire("/shades.tmp")) { state->rejected = true; return; }
-      request->onDisconnect([]() { fsUploadLockRelease(); });
+      if(!fsUploadLockAcquire("/shades.tmp", MAX_SHADES_UPLOAD)) { state->rejected = true; return; }
+      request->onDisconnect([]() { fsUploadLockRelease(true); });
       DBG_PRINTF("Restore: %s\n", filename.c_str());
     }
     UploadState *state = (UploadState *)request->_tempObject;
@@ -898,7 +906,7 @@ namespace WebSystem {
     if(!fsUploadWrite(data, len)) state->writeFailed = true;
     if (final) {
       state->success = !state->writeFailed;
-      fsUploadLockRelease();
+      fsUploadLockRelease(state->writeFailed);
       // async_tcp stack check on the upload path (multipart parser + chunked LittleFS writes).
       // See CONFIG_ASYNC_TCP_STACK_SIZE in platformio.ini.
       ConfigSettings::reportAsyncTcpStackLow("upload /restore");
@@ -912,10 +920,9 @@ namespace WebSystem {
     if(!webServer.isAuthenticated(request, true)) return;
     UploadState *state = (UploadState *)request->_tempObject;
     if(!state || !state->success) {
-      // No LittleFS.remove("/shades.tmp") here, unlike /uploadLang with its temp file: this path
-      // is shared (/restore uses it, and the /shades.tmp route serves it). Removing it on a failed
-      // upload could destroy another operation's work; the next upload truncates it anyway ("w").
-      webServer.sendError(request, 500, "Upload failed");
+      // No LittleFS.remove("/shades.tmp") here: the path is shared with /restore, and the upload
+      // that wrote it already discarded it under its own lock.
+      sendUploadFailed(request, state);
       return;
     }
     // Read back by SomfyShadeController::loop(), not here: the model is only rewritten on
@@ -935,13 +942,14 @@ namespace WebSystem {
       // handler's isAuthenticated(): otherwise an unauthenticated POST would set fsLocked and write
       // its whole body to /shades.tmp. checkAuth() because no response can be sent mid-reception;
       // `rejected` makes the handler fail normally, nothing written.
-      state->rejected = fsLocked || !webServer.checkAuth(request, true);
+      state->tooBig = request->contentLength() > MAX_SHADES_UPLOAD + 2048;
+      state->rejected = state->tooBig || fsLocked || !webServer.checkAuth(request, true);
       request->_tempObject = state;
       if(state->rejected) return;
       // Same FS critical section as handleRestoreBody(). Released on the final chunk, so before
       // the file is read back, which needs the filesystem free.
-      if(!fsUploadLockAcquire("/shades.tmp")) { state->rejected = true; return; }
-      request->onDisconnect([]() { fsUploadLockRelease(); });
+      if(!fsUploadLockAcquire("/shades.tmp", MAX_SHADES_UPLOAD)) { state->rejected = true; return; }
+      request->onDisconnect([]() { fsUploadLockRelease(true); });
       DBG_PRINTF("Update: shades.cfg\n");
     }
     UploadState *state = (UploadState *)request->_tempObject;
@@ -950,7 +958,7 @@ namespace WebSystem {
     if(!fsUploadWrite(data, len)) state->writeFailed = true;
     if (final) {
       state->success = !state->writeFailed;
-      fsUploadLockRelease();
+      fsUploadLockRelease(state->writeFailed);
     }
   }
 
