@@ -4120,6 +4120,7 @@ class Somfy {
     }
     saveRoom(div, o) {
         if (!o.name || o.name.length > 20) return ui.errorMessage(get('divSomfySettings'), tr('ERR_ROOM_NAME_INVALID'));
+        if (o.name.includes(',')) return ui.errorMessage(get('divSomfySettings'), tr('ERR_NAME_COMMA'));
         const moves = (roomId) => o.items.filter(it => it.on !== (o.isEdit && it.roomId === o.rid)).map(it => ({
             url: it.kind === 'shade' ? '/saveShade' : '/saveGroup',
             body: Object.assign(it.kind === 'shade' ? { shadeId: it.id } : { groupId: it.id }, { roomId: it.on ? roomId : 0 })
@@ -5514,6 +5515,7 @@ class Somfy {
         }
 
         if (!obj.name || obj.name.length > 20) return ui.fieldError('fldShadeName', tr('ERR_DEVICE_NAME_INVALID'));
+        if (obj.name.includes(',')) return ui.fieldError('fldShadeName', tr('ERR_NAME_COMMA'));
         if (isNaN(obj.remoteAddress) || obj.remoteAddress < 1 || obj.remoteAddress > 16777215)
             return ui.fieldError('fldShadeAddress', tr('ERR_REMOTE_ADDRESS_INVALID'));
         // sId is NaN on creation: nothing is excluded from the scan, on purpose. The name goes into an
@@ -5842,6 +5844,7 @@ class Somfy {
         isNew = isNaN(groupId) || groupId >= 255;
 
         if (!obj.name || obj.name.length > 20) return ui.fieldError('fldGroupName', tr('ERR_DEVICE_NAME_INVALID'));
+        if (obj.name.includes(',')) return ui.fieldError('fldGroupName', tr('ERR_NAME_COMMA'));
         if (isNaN(obj.remoteAddress) || obj.remoteAddress < 1 || obj.remoteAddress > 16777215)
             return ui.fieldError('fldGroupAddress', tr('ERR_REMOTE_ADDRESS_INVALID'));
         // groupId is NaN on creation: same exclusion as saveShade.
@@ -6140,6 +6143,7 @@ class Somfy {
         const addr = Number(fld.dataset.address), old = (this.repeaterNames || {})[addr] || '';
         const name = fld.value.trim();
         if (name === old) return;
+        if (name.includes(',')) { fld.value = old; return ui.errorMessage(tr('ERR_NAME_COMMA')); }
         putJSON('/renameRepeater', { address: addr, name: name }, (err, data) => {
             if (err) { ui.serviceError(err); fld.value = old; return; }
             this.setRepeaterList(data);
@@ -6248,8 +6252,10 @@ class Somfy {
         div.querySelectorAll('[data-ll="listen"]').forEach(b => b.onclick = () => this._listenerListen(div));
         const save = div.querySelector('[data-ll="save"]');
         if (save) save.onclick = () => {
+            const name = div.querySelector('#fldListenerName').value.trim();
+            if (name.includes(',')) return ui.errorMessage(tr('ERR_NAME_COMMA'));
             const overlay = ui.waitMessage(div);
-            putJSON('/linkListener', { address: Number(frame.address), name: div.querySelector('#fldListenerName').value.trim() }, (err, data) => {
+            putJSON('/linkListener', { address: Number(frame.address), name: name }, (err, data) => {
                 overlay.remove();
                 if (err) { ui.serviceError(err); return; }
                 closeOverlay(div);
@@ -6276,6 +6282,7 @@ class Somfy {
         if (!l) return;
         const name = fld.value.trim();
         if (name === (l.name || '')) return;
+        if (name.includes(',')) { fld.value = l.name || ''; return ui.errorMessage(tr('ERR_NAME_COMMA')); }
         putJSON('/renameListener', { address: Number(l.address), name: name }, (err, data) => {
             if (err) { ui.serviceError(err); fld.value = l.name || ''; return; }
             this.setListenerList(data);

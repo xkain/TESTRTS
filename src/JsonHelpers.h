@@ -23,4 +23,11 @@ template<typename TObj> inline bool jgetStr(TObj &obj, const char *key, char *ds
   strlcpyUtf8(dst, v, size);
   return true;
 }
+// jgetStr for a name stored in shades.cfg: see strlcpyName().
+template<typename TObj> inline bool jgetName(TObj &obj, const char *key, char *dst, size_t size) {
+  const char *v = obj[key] | (const char *)nullptr;
+  if(!v) return false;
+  strlcpyName(dst, v, size);
+  return true;
+}
 #endif

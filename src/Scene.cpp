@@ -70,7 +70,7 @@ static const char *modeName(scene_step_mode_t m) {
 }
 int8_t SomfyScene::fromJSON(JsonObject &obj) {
   SomfyScene tmp = *this;
-  jgetStr(obj, "name", tmp.name, sizeof(tmp.name));
+  jgetName(obj, "name", tmp.name, sizeof(tmp.name));
   if(obj.containsKey("roomId")) {
     uint8_t roomId = obj["roomId"] | (uint8_t)0;
     if(roomId != 0 && !somfy.getRoomById(roomId)) return -1;

@@ -329,6 +329,7 @@ class ShadeSetup {
         const obj = Object.assign({ name: c.name.trim(), shadeType: c.fam.type(c.axes), roomId: c.roomId, proto: c.proto, bitLength: c.bits, remoteAddress: c.addr, setupSteps: pairMode.expert() ? SETUP_BIT.dir | SETUP_BIT.opts : 0 },
             c.fam.settings ? c.fam.settings(c.axes, c) : {}, c.rc ? { remoteModel: c.rc } : {});
         if (!obj.name || obj.name.length > 20) return ui.errorMessage(body, tr('ERR_DEVICE_NAME_INVALID'));
+        if (obj.name.includes(',')) return ui.errorMessage(body, tr('ERR_NAME_COMMA'));
         if (isNaN(obj.remoteAddress) || obj.remoteAddress < 1 || obj.remoteAddress > 16777215) return ui.errorMessage(body, tr('ERR_REMOTE_ADDRESS_INVALID'));
         const owner = somfy.remoteAddressOwner(obj.remoteAddress, NaN, 255);
         if (owner) return ui.errorMessage(body, tr(owner.isGroup ? 'ERR_REMOTE_ADDRESS_USED_GROUP' : 'ERR_REMOTE_ADDRESS_USED_DEVICE').replace('{name}', escHtml(owner.name)));
@@ -457,8 +458,8 @@ class ShadeSetup {
             // Remote and name stay greyed out until the type is complete: the suggested name and the
             // commissioning list depend on it.
             html = `${head(tr('SETUP_W_CREATE_H'))}${sec(1, tr('SETUP_TYPE_Q'), typeSec)}${sec(2, tr('SETUP_W_REMOTE_H'), remSec, off)}${sec(3, tr('SETUP_W_NAME_H'), nameSec, off)}`;
-            ok = typeOk && c.remote !== 'listen' && !!name && c.name.length <= 20;
-            hint = !sel ? tr('SETUP_W_HINT_TYPE') : !typeOk ? tr('SETUP_W_HINT_AXES') : c.remote === 'listen' ? tr('SETUP_W_HINT_LISTEN') : !name ? tr('GSETUP_W_HINT_NAME') : '';
+            ok = typeOk && c.remote !== 'listen' && !!name && c.name.length <= 20 && !name.includes(',');
+            hint = name.includes(',') ? tr('ERR_NAME_COMMA') : !sel ? tr('SETUP_W_HINT_TYPE') : !typeOk ? tr('SETUP_W_HINT_AXES') : c.remote === 'listen' ? tr('SETUP_W_HINT_LISTEN') : !name ? tr('GSETUP_W_HINT_NAME') : '';
             primary = 'SETUP_W_CREATE_BTN';
         } else {
             const skipIn = T.state === 'done' || T.id === 'opts' ? '' : `<button type="button" class="wiz-link wiz-skip-in" onclick="shadeSetup.skip()">${tr('SETUP_SKIP')}</button>`;
@@ -826,6 +827,7 @@ class ShadeSetup {
         const own = (this.editShade && this.editShade.linkedRemotes || []).find(x => Number(x.remoteAddress) === addr);
         const old = own && own.name || '';
         if (name === old) return;
+        if (name.includes(',')) { fld.value = old; return ui.errorMessage(tr('ERR_NAME_COMMA')); }
         putJSON('/renameRemote', { address: addr, name: name }, (err, data) => {
             if (err) { ui.serviceError(err); fld.value = old; return; }
             // A remote can be linked to several devices: one name for all of them.

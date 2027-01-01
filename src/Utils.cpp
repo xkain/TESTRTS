@@ -13,6 +13,15 @@ bool secureEquals(const char *a, const char *b) {
   return diff == 0;
 }
 
+size_t strlcpyName(char *dst, const char *src, size_t size) {
+  size_t r = strlcpyUtf8(dst, src ? src : "", size);
+  for(char *p = dst; *p; p++) {
+    if(*p == ',' || *p == '\n' || *p == '\r') *p = ' ';
+  }
+  _rtrim(dst);
+  return r;
+}
+
 /*********************************************************************
  * Timestamp class members
  ********************************************************************/

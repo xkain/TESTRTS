@@ -391,6 +391,7 @@ class _SomfyScene {
         const g = get, sId = g('spanSceneId').innerText, id = parseInt(sId, 10), isNew = isNaN(id);
         const obj = ui.fromElement(g('somfyScene'));
         if (!obj.name || obj.name.length > 20) return ui.fieldError('fldSceneName', tr('ERR_SCENE_NAME_INVALID'));
+        if (obj.name.includes(',')) return ui.fieldError('fldSceneName', tr('ERR_NAME_COMMA'));
         obj.steps = this._scnSteps;
         if (!isNew) obj.id = id;
         putJSONSync(isNew ? '/addScene' : '/saveScene', obj, (err, scene) => {

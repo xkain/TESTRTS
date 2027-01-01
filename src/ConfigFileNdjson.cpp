@@ -337,7 +337,7 @@ static void ndjsonApplyShade(JsonObject &obj, SomfyShade *shade) {
   jget(obj, "paired", shade->paired);
   if(obj.containsKey("shadeType")) shade->shadeType = toShadeType(obj["shadeType"].as<uint8_t>());
   if(obj.containsKey("remoteAddress")) shade->setRemoteAddress(obj["remoteAddress"].as<uint32_t>());
-  if(obj.containsKey("name")) strlcpyUtf8(shade->name, obj["name"] | "", sizeof(shade->name));
+  if(obj.containsKey("name")) strlcpyName(shade->name, obj["name"] | "", sizeof(shade->name));
   if(obj.containsKey("tiltType")) shade->tiltType = toTiltType(obj["tiltType"].as<uint8_t>());
   if(obj.containsKey("proto")) shade->proto = toRadioProto(obj["proto"].as<uint8_t>());
   if(obj.containsKey("bitLength")) {
@@ -444,7 +444,7 @@ static void ndjsonApplyGroup(JsonObject &obj, SomfyGroup *group) {
   group->setGroupId(obj["groupId"] | (uint8_t)255);
   if(obj.containsKey("groupType")) group->groupType = toGroupType(obj["groupType"].as<uint8_t>());
   if(obj.containsKey("remoteAddress")) group->setRemoteAddress(obj["remoteAddress"].as<uint32_t>());
-  if(obj.containsKey("name")) strlcpyUtf8(group->name, obj["name"] | "", sizeof(group->name));
+  if(obj.containsKey("name")) strlcpyName(group->name, obj["name"] | "", sizeof(group->name));
   if(obj.containsKey("proto")) group->proto = toRadioProto(obj["proto"].as<uint8_t>());
   if(obj.containsKey("bitLength")) {
     uint8_t bl = obj["bitLength"].as<uint8_t>();
@@ -479,7 +479,7 @@ static void ndjsonApplyGroup(JsonObject &obj, SomfyGroup *group) {
 
 static void ndjsonApplySchedule(JsonObject &obj, ScheduleRule *rule) {
   rule->setId(obj["scheduleId"] | (uint8_t)255);
-  if(obj.containsKey("name")) strlcpyUtf8(rule->name, obj["name"] | "", sizeof(rule->name));
+  if(obj.containsKey("name")) strlcpyName(rule->name, obj["name"] | "", sizeof(rule->name));
   jget(obj, "dayMask", rule->dayMask);
   jget(obj, "hour", rule->hour);
   jget(obj, "minute", rule->minute);
@@ -629,7 +629,7 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
         SomfyRoom *room = &s->rooms[roomIdx];
         room->roomId = obj["roomId"] | (uint8_t)0;
         if(room->roomId == 0) continue;
-        strlcpyUtf8(room->name, obj["name"] | "", sizeof(room->name));
+        strlcpyName(room->name, obj["name"] | "", sizeof(room->name));
         room->sortOrder = obj["sortOrder"] | (uint8_t)(room->roomId - 1);
         roomIdx++;
       }
