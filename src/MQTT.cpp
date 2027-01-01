@@ -133,28 +133,23 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
   extract(entityId, sizeof(entityId));
   extract(command, sizeof(command));
 
-  size_t vlen = (length < sizeof(value) - 1) ? length : sizeof(value) - 1;
-  memcpy(value, payload, vlen);
-  value[vlen] = '\0';
-  // Not atoi(): it silently returns 0 on anything it cannot parse, so "ON", "open" or an empty
-  // payload on `shades/N/target/set` would send the device to position 0 (fully open). strtol()
-  // plus a check that the WHOLE string was consumed (trailing whitespace tolerated, some MQTT
-  // clients add it): anything that is not an integer is ignored.
-  char *endp = nullptr;
-  long lval = strtol(value, &endp, 10);
-  while(*endp == ' ' || *endp == '\t' || *endp == '\r' || *endp == '\n') endp++;
-  if(endp == value || *endp != '\0') return;
-  // Per-command bounds are applied below; this clamp only keeps an out-of-range value from
-  // overflowing the int conversion.
-  int val = (int)constrain(lval, -1000L, 1000L);
+  // A payload too long for the buffer is refused, not cut: "00000000099" read as 9.
+  if(length >= sizeof(value)) return;
+  memcpy(value, payload, length);
+  value[length] = '\0';
+  // Not atoi(): "ON", "open" or an empty payload on `shades/N/target/set` would send the device to
+  // position 0 (fully open). Out of -1..100 is ignored too, not clamped onto a move; -1 only means
+  // something to `direction` and to the favorites. Same reading for the id: 275 is not device 19.
+  long val, id;
+  if(!parseBounded(value, -1, 100, val)) return;
+  if(!parseBounded(entityId, 0, 254, id)) id = 255;
+  const bool pct = val >= 0;
 
   if(strcmp(entityType, "shades") == 0) {
-    SomfyShade* shade = somfy.getShadeById(atoi(entityId));
+    SomfyShade* shade = somfy.getShadeById(id);
     if (shade) {
-      // Explicit clamp per command: the value comes from the network and the downstream setters
-      // all assume a validated range.
-      if(strcmp(command, "target") == 0) radioJobs.shadeTarget(shade->getShadeId(), shade->transformPosition(constrain(val, 0, 100)));
-      else if(strcmp(command, "tiltTarget") == 0) radioJobs.shadeTiltTarget(shade->getShadeId(), shade->transformPosition(constrain(val, 0, 100)));
+      if(strcmp(command, "target") == 0) { if(pct) radioJobs.shadeTarget(shade->getShadeId(), shade->transformPosition(val)); }
+      else if(strcmp(command, "tiltTarget") == 0) { if(pct) radioJobs.shadeTiltTarget(shade->getShadeId(), shade->transformPosition(val)); }
       else if(strcmp(command, "direction") == 0) {
         radioJobs.shadeCommand(shade->getShadeId(), val < 0 ? somfy_commands::Up : val > 0 ? somfy_commands::Down : somfy_commands::My);
       }
@@ -169,7 +164,7 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
       else if(strcmp(command, "mypos") == 0) {
         if(val == -1) shade->clearMyPosition();
         else if(val >= 0 && shade->tiltType != tilt_types::tiltonly)
-          shade->setMyPosition(shade->transformPosition(constrain(val, 0, 100)),
+          shade->setMyPosition(shade->transformPosition(val),
             shade->tiltType == tilt_types::none ? -1.0f : shade->myTiltPos);
       }
       else if(strcmp(command, "myTiltPos") == 0) {
@@ -177,15 +172,17 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
         if(val == -1) shade->clearMyPosition();
         // No height stored yet: the current one.
         else if(val >= 0) shade->setMyPosition(shade->myPos >= 0.0f ? shade->myPos : shade->currentPos,
-          shade->transformPosition(constrain(val, 0, 100)));
+          shade->transformPosition(val));
       }
       else if(strcmp(command, "sunFlag") == 0) radioJobs.shadeCommand(shade->getShadeId(), val > 0 ? somfy_commands::SunFlag : somfy_commands::Flag);
       else if(strcmp(command, "position") == 0) {
-        shade->target = shade->currentPos = shade->transformPosition((float)constrain(val, 0, 100));
+        if(!pct) return;
+        shade->target = shade->currentPos = shade->transformPosition((float)val);
         shade->emitState();
       }
       else if(strcmp(command, "tiltPosition") == 0) {
-        shade->tiltTarget = shade->currentTiltPos = shade->transformPosition((float)constrain(val, 0, 100));
+        if(!pct) return;
+        shade->tiltTarget = shade->currentTiltPos = shade->transformPosition((float)val);
         shade->emitState();
       }
       else if(strcmp(command, "sunny") == 0) radioJobs.shadeSensor(shade->getShadeId(), -1, constrain(val, 0, 1), shade->repeats);
@@ -193,13 +190,13 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
     }
   }
   else if(strcmp(entityType, "groups") == 0) {
-    SomfyGroup* group = somfy.getGroupById(atoi(entityId));
+    SomfyGroup* group = somfy.getGroupById(id);
     if (group) {
       if(strcmp(command, "direction") == 0) {
         if(val == 0) radioJobs.groupStop(group->getGroupId());
         else radioJobs.groupCommand(group->getGroupId(), val < 0 ? somfy_commands::Up : somfy_commands::Down);
       }
-      else if(strcmp(command, "target") == 0) radioJobs.groupTarget(group->getGroupId(), (float)constrain(val, 0, 100), -1.0f);
+      else if(strcmp(command, "target") == 0) { if(pct) radioJobs.groupTarget(group->getGroupId(), (float)val, -1.0f); }
       // `Flag` does p_sunFlag(false) and `SunFlag` does p_sunFlag(true) (SomfyDispatch.cpp), and the
       // device PUBLISHES `sunFlag: 1` when the flag is set (SomfyExpose.cpp): 1 must send SunFlag,
       // otherwise a controller writing back the value it read would toggle the group state.
@@ -209,7 +206,6 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
     }
   }
   else if(strcmp(entityType, "scenes") == 0) {
-    uint8_t id = (uint8_t)atoi(entityId);
     if(strcmp(command, "apply") == 0 && val > 0) {
       scenes.lock();
       bool found = scenes.getSceneById(id) != nullptr;
@@ -219,13 +215,12 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
   }
   else if(strcmp(entityType, "home") == 0) {
     if(strcmp(command, "direction") == 0) {
-      uint8_t roomId = (uint8_t)atoi(entityId);
-      radioJobs.homeCommand(val < 0 ? somfy_commands::Up : val > 0 ? somfy_commands::Down : somfy_commands::My, roomId == 0 ? 255 : roomId);
+      if(id == 255) return;
+      radioJobs.homeCommand(val < 0 ? somfy_commands::Up : val > 0 ? somfy_commands::Down : somfy_commands::My, id == 0 ? 255 : id);
     }
   }
   else if(strcmp(entityType, "schedules") == 0) {
     if(strcmp(command, "enabled") == 0) {
-      uint8_t id = (uint8_t)atoi(entityId);
       bool found = false;
       schedule.lock();
       ScheduleRule *rule = schedule.getScheduleById(id);

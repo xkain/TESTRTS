@@ -120,6 +120,9 @@ bool secureEquals(const char *a, const char *b);
 // back as the end of the field or of the record, and the reader trims the right side. Both are
 // applied here, so the name shown before a reboot is the one read back after it.
 size_t strlcpyName(char *dst, const char *src, size_t size);
+// The WHOLE string is one decimal integer within [lo, hi], trailing blanks tolerated. atoi() and a
+// cast to uint8_t turned 300 into 44 and "abc" into 0: another device moved, another record went.
+bool parseBounded(const char *s, long lo, long hi, long &out);
 // reboot is atomic: read by loop() on loopTask, written by web handlers on async_tcp. rebootTime is
 // a plain uint32_t: writers set it BEFORE reboot=true, and seq_cst ordering makes a reader that sees
 // reboot==true also see the final rebootTime.

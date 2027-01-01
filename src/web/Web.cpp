@@ -21,6 +21,7 @@
 #include "Web.h"
 #include "FwInfo.h"
 #include "WebCommon.h"
+#include "../JsonHelpers.h"
 #include "WebStatic.h"
 #include "WebAuth.h"
 #include "WebI18n.h"
@@ -213,6 +214,22 @@ char *asyncBodyPtr(AsyncWebServerRequest *request) {
 }
 size_t asyncBodyLen(AsyncWebServerRequest *request) {
   return request->_tempObject ? strlen((char *)request->_tempObject) : 0;
+}
+bool asyncReadJson(AsyncWebServerRequest *request, JsonDocument &doc) {
+  if(!asyncHasBody(request)) return true;
+  DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
+  if(!err) return true;
+  webServer.handleDeserializationError(request, err);
+  return false;
+}
+int8_t reqLong(AsyncWebServerRequest *request, const char *key, long lo, long hi, long &out, JsonObjectConst obj) {
+  if(request->hasArg(key)) return parseBounded(request->arg(key).c_str(), lo, hi, out) ? 1 : -1;
+  return jsonInt(obj[key], lo, hi, out);
+}
+uint8_t reqId(AsyncWebServerRequest *request, const char *key, JsonObjectConst obj) {
+  long v;
+  int8_t r = reqLong(request, key, 1, 254, v, obj);
+  return r > 0 ? (uint8_t)v : r < 0 ? 0 : 255;
 }
 
 // Set by build_data_image.py::_set_build_cache_flag as a CPPDEFINE: 1 on a clean release (?v=

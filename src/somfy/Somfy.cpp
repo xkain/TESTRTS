@@ -47,19 +47,19 @@ static const cmd_name_t CMD_PREFIXES[] = {
   {"sd", somfy_commands::StepDown}, {"sen", somfy_commands::Sensor}, {"p", somfy_commands::Prog},
   {"u", somfy_commands::Up}, {"d", somfy_commands::Down}, {"m", somfy_commands::My}, {"f", somfy_commands::Flag},
   {"s", somfy_commands::SunFlag}, {"t", somfy_commands::Toggle}};
-somfy_commands translateSomfyCommand(const String& string) {
-    const char *s = string.c_str();
-    for(const cmd_name_t &c : CMD_NAMES) if(strcasecmp(s, c.name) == 0) return c.cmd;
+bool translateSomfyCommand(const char *s, somfy_commands &cmd) {
+    if(!s || !*s) return false;
+    for(const cmd_name_t &c : CMD_NAMES) if(strcasecmp(s, c.name) == 0) { cmd = c.cmd; return true; }
     // A prefix matches all lowercase or all uppercase, not mixed case.
     for(const cmd_name_t &c : CMD_PREFIXES) {
         size_t n = strlen(c.name);
-        if(strncmp(s, c.name, n) == 0) return c.cmd;
         bool upper = true;
         for(size_t k = 0; k < n; k++) if(s[k] != toupper((unsigned char)c.name[k])) { upper = false; break; }
-        if(upper) return c.cmd;
+        if(upper || strncmp(s, c.name, n) == 0) { cmd = c.cmd; return true; }
     }
-    if(string.length() == 1) return static_cast<somfy_commands>(strtol(s, nullptr, 16));
-    return somfy_commands::My;
+    if(s[1] != '\0' || !isxdigit((unsigned char)s[0])) return false;
+    cmd = static_cast<somfy_commands>(strtol(s, nullptr, 16));
+    return true;
 }
 const char *translateSomfyCommand(const somfy_commands cmd) {
     switch (cmd) {

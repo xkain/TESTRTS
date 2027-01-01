@@ -114,21 +114,18 @@ namespace WebScenes {
   }
 
   static uint8_t sceneIdOf(AsyncWebServerRequest *request) {
-    if(request->hasArg("sceneId")) return (uint8_t)atoi(request->arg("sceneId").c_str());
-    if(!asyncHasBody(request)) return 255;
+    uint8_t id = reqId(request, "sceneId");
+    if(id != 255 || !asyncHasBody(request)) return id;
     DynamicJsonDocument doc(256);
     if(deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request))) return 255;
-    JsonObject obj = doc.as<JsonObject>();
-    uint8_t id = 255;
-    jget(obj, "id", id);
-    return id;
+    return reqId(request, "id", doc.as<JsonObject>());
   }
 
   void handleScene(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, false)) return;
     if(request->method() != AsyncHttp::GET) { webServer.rejectMethod(request); return; }
-    uint8_t id = request->hasArg("sceneId") ? (uint8_t)atoi(request->arg("sceneId").c_str()) : 255;
+    uint8_t id = reqId(request, "sceneId");
     scenes.lock();
     SomfyScene *scene = scenes.getSceneById(id);
     if(scene) sendScene(request, scene);

@@ -40,7 +40,8 @@ enum class somfy_commands : byte {
     Stop = 0xF1
 };
 const char *translateSomfyCommand(const somfy_commands cmd);
-somfy_commands translateSomfyCommand(const String& string);
+// False on a name it does not know: the caller refuses, it used to get My and send it.
+bool translateSomfyCommand(const char *s, somfy_commands &cmd);
 
 #define MAX_TIMINGS 300
 #define MAX_RX_BUFFER 3
@@ -126,8 +127,7 @@ struct somfy_frame_t {
     int rssi = 0;
     byte lqi = 0x0;
     // Required initializer: handleSendRemoteCommand() treats `command` as optional, so without it
-    // the frame would carry a stack-garbage opcode (Prog can pair or unpair a device). `My` matches
-    // translateSomfyCommand("") in Somfy.cpp, i.e. the JSON path of the same handler.
+    // the frame would carry a stack-garbage opcode (Prog can pair or unpair a device).
     somfy_commands cmd = somfy_commands::My;
     uint32_t remoteAddress = 0;
     uint16_t rollingCode = 0;
