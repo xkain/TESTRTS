@@ -1,5 +1,5 @@
 ---
-fr_source: c2e707a687c9
+fr_source: 49debe6ce6bd
 ---
 
 # Rescue firmware
@@ -87,7 +87,8 @@ same address, same name (for example `http://espsomfyrts.local`), same PIN code 
 
 After the **three cuts**, it **also** opens an **open** Wi-Fi network, named
 **`ESPSomfy-RESCUE`**, at the address `192.168.4.1`. A captive portal usually offers to open the
-page on your phone.
+page on your phone. This network can take **up to a minute** to appear: the controller first
+tries to join your usual network.
 
 If the controller has **no network** and you got there through the button, it opens **its usual
 access point** again, with the same name and the same password; the controller answers at

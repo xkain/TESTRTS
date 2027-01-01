@@ -86,7 +86,8 @@ adresse, même nom (par exemple `http://espsomfyrts.local`), même code PIN ou m
 
 Après les **trois coupures**, il ouvre **en plus** un réseau Wi-Fi **ouvert**, nommé
 **`ESPSomfy-RESCUE`**, à l'adresse `192.168.4.1`. Un portail captif propose généralement d'ouvrir la
-page sur votre téléphone.
+page sur votre téléphone. Ce réseau peut mettre **jusqu'à une minute** à apparaître : l'appareil
+essaie d'abord de rejoindre votre réseau habituel.
 
 Si l'appareil n'a **pas de réseau** et que vous y êtes arrivé par le bouton, il rouvre **son point
 d'accès habituel**, avec le même nom et le même mot de passe ; l'appareil répond à `192.168.4.1`.
