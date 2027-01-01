@@ -118,6 +118,7 @@ static int8_t sockSlotOf(uint32_t id) {
 // Same deterministic computation as Web::checkAuth() (HMAC secret+IP+credentials), so no session
 // to store. Runs on async_tcp, before the WebSocket upgrade.
 static bool sockHandshakeAuthorized(AsyncWebServerRequest *request) {
+  if(webServer.fromForeignSite(request)) return false;
   if(sockEmit.connectedClients() >= SOCK_MAX_CLIENTS) return false;
   // Security disabled, or "config only" mode (the socket carries state/control, not configuration):
   // nothing to check -- see Web::checkAuth(request, false).
