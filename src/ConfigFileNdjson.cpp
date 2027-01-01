@@ -58,6 +58,7 @@ bool ShadeConfigFile::backupNdjson(SomfyShadeController *s) {
   fmt.addElem("profile", settings.hardwareProfile);
   Timestamp ts;
   fmt.addElem("created", ts.getISOTime());
+  fmt.addElem("end", true);
   ok &= this->writeNdjsonLine(fmt, buff, "meta");
 
   open();
@@ -314,6 +315,11 @@ bool ShadeConfigFile::backupNdjson(SomfyShadeController *s) {
   }
   scenes.unlock();
 
+  // Announced by `end` in the meta line: without it the reader refuses the file as cut short.
+  open();
+  fmt.addElem("rec", "end");
+  ok &= this->writeNdjsonLine(fmt, buff, "end");
+
   free(buff);
   return ok;
 }
@@ -514,29 +520,29 @@ static bool sameChipFamily(const char *a, const char *b) {
   return strcmp(fam(a), fam(b)) == 0;
 }
 
-bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &opts) {
+// apply == false only checks the file and writes nothing: ShadeConfigFile::check() runs it before
+// any restore, so a refused file leaves the model untouched.
+bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &opts, bool apply) {
   char *line = (char *)malloc(NDJSON_LINE_BUF);
   if(!line) return false;
   DynamicJsonDocument *doc = new DynamicJsonDocument(NDJSON_DOC_SIZE);
   if(!doc || doc->capacity() == 0) { free(line); delete doc; return false; }
 
-  bool metaSeen = false, failed = false, otherChip = false;
+  bool metaSeen = false, failed = false, otherChip = false, wantEnd = false, endSeen = false;
   char metaServerId[10] = "";
   uint8_t roomIdx = 0, shadeIdx = 0, groupIdx = 0, schedIdx = 0, sceneIdx = 0;
 
   // The file is authoritative for optional collections: an NDJSON backup describes the full
   // state, so no lines means "none", not "unknown".
-  if(opts.repeaters) {
+  if(apply && opts.repeaters) {
     memset(s->repeaters, 0x00, sizeof(uint32_t) * SOMFY_MAX_REPEATERS);
     memset(s->repeaterNames, 0x00, sizeof(s->repeaterNames));
   }
-  if(opts.listeners) {
+  if(apply && opts.listeners) {
     for(uint8_t i = 0; i < SOMFY_MAX_LISTENERS; i++) s->listeners[i] = somfy_listener_t();
   }
-  if(opts.shades) {
+  if(apply && opts.shades) {
     for(uint8_t i = 0; i < SOMFY_MAX_REMOTE_NAMES; i++) s->remoteNames[i] = somfy_remote_name_t();
-  }
-  if(opts.shades) {
     schedule.lock();
     for(uint8_t i = 0; i < SOMFY_MAX_SCHEDULES; i++) schedule.schedules[i].clear();
     schedule.unlock();
@@ -563,8 +569,9 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
     }
     DeserializationError err = deserializeJson(*doc, line, n);
     if(err) {
-      if(!metaSeen) { failed = true; break; }   // unreadable first line = file refused
-      Serial.printf("[CFG] unreadable NDJSON line (%s) -- skipped\n", err.c_str());
+      // A line cut short is invalid JSON: the whole file is refused, not applied up to there.
+      if(!metaSeen || err != DeserializationError::NoMemory) { failed = true; break; }
+      Serial.println("[CFG] NDJSON line too big for the document -- skipped");
       continue;
     }
     JsonObject obj = doc->as<JsonObject>();
@@ -574,14 +581,17 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
       if(strcmp(rec, "meta") != 0) { failed = true; break; }
       strlcpy(metaServerId, obj["serverId"] | "", sizeof(metaServerId));
       otherChip = obj.containsKey("chip") && !sameChipFamily(obj["chip"] | "", settings.chipModel);
+      wantEnd = obj["end"] | false;
       metaSeen = true;
       // Listeners, read after the devices, are checked against the restored content only.
-      if(opts.shades) {
+      if(apply && opts.shades) {
         for(uint8_t i = 0; i < SOMFY_MAX_SHADES; i++) s->shades[i].clear();
         for(uint8_t i = 0; i < SOMFY_MAX_GROUPS; i++) s->groups[i].clear();
       }
       continue;
     }
+    if(strcmp(rec, "end") == 0) endSeen = true;
+    if(!apply) continue;
     if(strcmp(rec, "settings") == 0) {
       if(opts.settings) ndjsonApplySettings(obj);
     }
@@ -686,11 +696,14 @@ bool ShadeConfigFile::restoreNdjson(SomfyShadeController *s, restore_options_t &
     // Unknown `rec`: silently ignored, this rule replaces version checks.
   }
 
-  if(failed) {
-    Serial.println("[CFG] NDJSON backup has no readable meta line -- restore refused");
+  // Backups written before the end record carry no `end` in meta: for those, a cut falling exactly
+  // between two lines cannot be told from a smaller configuration.
+  if(!metaSeen || (wantEnd && !endSeen)) failed = true;
+  if(failed || !apply) {
+    if(failed) Serial.println("[CFG] NDJSON backup unreadable or cut short -- refused");
     free(line);
     delete doc;
-    return false;
+    return !failed;
   }
 
   // Slots beyond the file content are cleared, as in restoreFile().

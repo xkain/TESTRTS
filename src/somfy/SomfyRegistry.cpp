@@ -653,9 +653,11 @@ void SomfyShadeController::loop() {
       bool ok = ShadeConfigFile::restore(this, "/shades.tmp", this->restoreOpts);
       fsLocked = false;
       Serial.printf("[CFG] restore %s\n", ok ? "applied" : "refused");
-      this->commit();
-      rebootDelay.rebootTime = millis() + 1000;
-      rebootDelay.reboot = true;
+      if(ok) {
+        this->commit();
+        rebootDelay.rebootTime = millis() + 1000;
+        rebootDelay.reboot = true;
+      }
     }
   }
   if(this->loadPending) {

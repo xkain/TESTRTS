@@ -630,13 +630,31 @@ bool ShadeConfigFile::load(SomfyShadeController *s, const char *filename) {
   }
   return success;
 }
+bool ShadeConfigFile::check(const char *filename) {
+  ShadeConfigFile file;
+  restore_options_t opts;
+  bool ok = file.begin(filename, true);
+  if(ok && file.file.peek() == '{') ok = file.restoreNdjson(nullptr, opts, false);
+  else if(ok && (ok = file.validate())) {
+    // Positional: the file must at least hold the records its header announces. Only rooms,
+    // devices and groups are counted, the sizes declared for the later records are unreliable.
+    config_header_t &h = file.header;
+    uint32_t need = h.length + (uint32_t)h.shadeRecords * h.shadeRecordSize;
+    if(h.version > 10) need += (uint32_t)h.groupRecords * h.groupRecordSize;
+    if(h.version >= 19) need += (uint32_t)h.roomRecords * h.roomRecordSize;
+    ok = file.file.size() >= need;
+  }
+  file.end();
+  return ok;
+}
 bool ShadeConfigFile::restore(SomfyShadeController *s, const char *filename, restore_options_t &opts) {
+  if(!check(filename)) return false;
   ShadeConfigFile file;
   if(file.begin(filename, true)) {
     // The first byte tells the formats apart: `{` = NDJSON (fmt 1), a digit = positional
     // (generations 25 to 27).
     bool ndjson = file.file.peek() == '{';
-    bool success = ndjson ? file.restoreNdjson(s, opts) : file.restoreFile(s, filename, opts);
+    bool success = ndjson ? file.restoreNdjson(s, opts, true) : file.restoreFile(s, filename, opts);
     if(success && !ndjson && opts.shades) {
       scenes.lock();
       for(uint8_t i = 0; i < SOMFY_MAX_SCENES; i++) scenes.scenes[i].clear();

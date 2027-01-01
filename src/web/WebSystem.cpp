@@ -867,8 +867,21 @@ namespace WebSystem {
       webServer.sendError(request, 503, "A restore is already in progress.");
       return;
     }
+    // Verdict BEFORE responding: the pass is read-only, so it can run here on async_tcp. A refused
+    // file is dropped, nothing is queued and the device does not reboot.
+    if(!fsLockTake()) {
+      webServer.sendError(request, 503, "Filesystem busy");
+      return;
+    }
+    bool valid = ShadeConfigFile::check("/shades.tmp");
+    if(!valid) LittleFS.remove("/shades.tmp");
+    fsLockGive();
+    if(!valid) {
+      webServer.sendError(request, 400, "Backup file unreadable or incomplete", "INVALID_FILE_BACKUP");
+      return;
+    }
     // Restore rewrites the whole model: it runs on loopTask (SomfyShadeController::loop), which
-    // commits then reboots.
+    // checks the file again, commits then reboots.
     somfy.requestRestore(opts);
     request->send(200, _encoding_json, "{\"status\":\"Success\",\"desc\":\"Restoring Shade settings\"}");
   }

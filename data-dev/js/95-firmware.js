@@ -1592,14 +1592,21 @@ class Firmware {
                 if (inProgressNotice) inProgressNotice.style.display = 'none';
                 btnCancel.style.display = '';
                 btnCancel.innerText = tr('BT_CLOSE');
-                let desc = '';
-                try { desc = JSON.parse(xhr.responseText).desc || ''; } catch (e) { /* non-JSON body */ }
-                ui.serviceError(el, { htmlError: xhr.status, service: `POST ${service}`, desc: desc || xhr.statusText || httpStatusText[xhr.status || 500] });
+                let body = {};
+                try { body = JSON.parse(xhr.responseText) || {}; } catch (e) { /* non-JSON body */ }
+                ui.serviceError(el, { htmlError: xhr.status, service: `POST ${service}`, code: body.code, desc: body.desc || xhr.statusText || httpStatusText[xhr.status || 500] });
                 return;
             }
             if (service === '/restore') {
-                await somfy.init();
+                // The device reboots ~1 s after the 200; socket.onopen reloads the data.
                 closeOverlay(get('divUploadFile'));
+                ui.closeBanner('service');
+                document.querySelectorAll('.socket-wait').forEach(w => w.remove());
+                ui.waitMessage(get('divContainer'), 'WAIT_MSG_REBOOTING', {
+                    steps: [['WAIT_STEP_REBOOT', 'cur'], ['WAIT_STEP_RECONNECT', 'todo']],
+                    note: 'WAIT_MSG_DONT_UNPLUG'
+                }).classList.add('socket-wait');
+                expectReboot();
             }
             else {
                 // The device reboots ~500 ms after the 200 (rebootDelay). socket-wait makes this the
