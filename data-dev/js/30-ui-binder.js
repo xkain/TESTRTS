@@ -562,8 +562,8 @@ class UIBinder {
             if (el.querySelector('.msg-alert')) closeOverlay(el);
         });
     }
-    // Short message at the bottom: one stack (language suggestions included), above the save bar
-    // or the footer when on screen. title: text, detail: HTML. A toast with an id shows only once;
+    // Short message at the bottom: one stack (language suggestions included), above the save bar,
+    // the footer or a window footer when on screen. title: text, detail: HTML. A toast with an id shows only once;
     // duration 0 = until close().
     toast(o) {
         if (typeof o === 'string') o = { title: o };
@@ -621,8 +621,11 @@ class UIBinder {
     placeToasts() {
         const stack = get('divToastStack');
         if (!stack) return;
-        const covered = [...document.querySelectorAll('.save-bar, .button-container-footerHtml')]
-            .map(b => b.getBoundingClientRect()).filter(r => r.height > 0 && r.top < innerHeight)
+        // Window footers too, when they reach the bottom of the screen (side panel, full-screen
+        // window on a phone): the stack sits above windows and must leave their buttons free.
+        const box = stack.getBoundingClientRect();
+        const covered = [...document.querySelectorAll('.save-bar, .button-container-footerHtml, .msg-foot, .genmod-foot, .side-panel-foot')]
+            .map(b => b.getBoundingClientRect()).filter(r => r.height > 0 && r.top < innerHeight && innerHeight - r.bottom < 90 && r.right > box.left && r.left < box.right)
             .map(r => innerHeight - r.top);
         stack.style.setProperty('--toast-offset', Math.max(0, ...covered) + 'px');
     }
