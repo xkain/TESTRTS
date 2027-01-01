@@ -2317,6 +2317,7 @@
     "ERR_HOSTNAME_LENGTH": "La longitud máxima del nombre de host es de 31 caracteres.",
     "ERR_NTP_LENGTH": "La longitud máxima del servidor NTP es de 64 caracteres.",
     "ERR_LOGIN_LOCKED": "Demasiados intentos. Reintentar en",
+    "ERR_LOGIN_CREDENTIALS": "Usuario o contraseña no válidos",
     "ERR_PIN_INVALID": "Código PIN inválido",
     "ERR_PIN_INVALID_DESC": "El código PIN debe tener exactamente 4 dígitos. Por favor, introduzca un código completo.",
     "ERR_USERNAME_MISSING": "No se ha proporcionado nombre de usuario",

@@ -341,7 +341,7 @@ class Security {
                     });
                 }
                 else {
-                    let text = tr(log.msg);
+                    let text = tr(sec.type === 1 ? 'ERR_PIN_INVALID' : 'ERR_LOGIN_CREDENTIALS');
                     if (log.maxAttempts) text += ` (${tr('LOGIN_ATTEMPT_LABEL')} ${log.attempt}/${log.maxAttempts})`;
                     this._rejectPin();
                     msg.innerHTML = text;

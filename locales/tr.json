@@ -2317,6 +2317,7 @@
     "ERR_HOSTNAME_LENGTH": "Ana bilgisayar adı en fazla 31 karakter olabilir.",
     "ERR_NTP_LENGTH": "NTP sunucusu en fazla 64 karakter olabilir.",
     "ERR_LOGIN_LOCKED": "Çok fazla deneme. Yeniden deneme süresi:",
+    "ERR_LOGIN_CREDENTIALS": "Geçersiz kullanıcı adı veya parola",
     "ERR_PIN_INVALID": "Geçersiz PIN kodu",
     "ERR_PIN_INVALID_DESC": "PIN kodu tam olarak 4 rakam içermelidir. Lütfen eksiksiz bir kod girin.",
     "ERR_USERNAME_MISSING": "Kullanıcı adı eksik",

@@ -2317,6 +2317,7 @@
     "ERR_HOSTNAME_LENGTH": "A gépnév legfeljebb 31 karakter hosszú lehet.",
     "ERR_NTP_LENGTH": "Az NTP-szerver legfeljebb 64 karakter hosszú lehet.",
     "ERR_LOGIN_LOCKED": "Túl sok próbálkozás. Újrapróbálkozás ennyi idő múlva:",
+    "ERR_LOGIN_CREDENTIALS": "Érvénytelen felhasználónév vagy jelszó",
     "ERR_PIN_INVALID": "Érvénytelen PIN-kód",
     "ERR_PIN_INVALID_DESC": "A PIN-kódnak pontosan 4 számjegyből kell állnia. Adj meg egy teljes kódot.",
     "ERR_USERNAME_MISSING": "Hiányzó felhasználónév",

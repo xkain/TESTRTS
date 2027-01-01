@@ -2317,6 +2317,7 @@
     "ERR_HOSTNAME_LENGTH": "Värdnamnet får vara högst 31 tecken långt.",
     "ERR_NTP_LENGTH": "NTP-servern får vara högst 64 tecken lång.",
     "ERR_LOGIN_LOCKED": "För många försök. Försök igen om",
+    "ERR_LOGIN_CREDENTIALS": "Ogiltigt användarnamn eller lösenord",
     "ERR_PIN_INVALID": "Ogiltig PIN-kod",
     "ERR_PIN_INVALID_DESC": "PIN-koden måste bestå av exakt 4 siffror. Ange en fullständig kod.",
     "ERR_USERNAME_MISSING": "Användarnamn saknas",
