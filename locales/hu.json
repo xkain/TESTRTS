@@ -2339,6 +2339,7 @@
     "ERR_NETMASK_INVALID": "Érvénytelen alhálózati maszk. A várt formátum: XXX.XXX.XXX.XXX.",
     "ERR_GATEWAY_REQUIRED": "Az átjáróhoz érvényes IP-címet kell megadnod.",
     "ERR_GATEWAY_INVALID": "Érvénytelen átjáró IP-cím. A várt formátum: XXX.XXX.XXX.XXX.",
+    "ERR_GATEWAY_SUBNET": "Az átjárónak az eszközzel azonos alhálózat egy másik címének kell lennie.",
     "ERR_DNS1_INVALID": "Érvénytelen 1. DNS-szerver IP-cím. A várt formátum: XXX.XXX.XXX.XXX.",
     "ERR_DNS2_INVALID": "Érvénytelen 2. DNS-szerver IP-cím. A várt formátum: XXX.XXX.XXX.XXX.",
     "ERR_WIFI_SSID_INVALID": "Érvénytelen SSID",

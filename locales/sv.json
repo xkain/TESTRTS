@@ -2339,6 +2339,7 @@
     "ERR_NETMASK_INVALID": "Ogiltig nätmask. Förväntat format är XXX.XXX.XXX.XXX.",
     "ERR_GATEWAY_REQUIRED": "Du måste ange en giltig IP-adress för gatewayen.",
     "ERR_GATEWAY_INVALID": "Ogiltig IP-adress för gatewayen. Förväntat format är XXX.XXX.XXX.XXX.",
+    "ERR_GATEWAY_SUBNET": "Gatewayen måste vara en annan adress i samma subnät som enheten.",
     "ERR_DNS1_INVALID": "Ogiltig IP-adress för DNS-server 1. Förväntat format är XXX.XXX.XXX.XXX.",
     "ERR_DNS2_INVALID": "Ogiltig IP-adress för DNS-server 2. Förväntat format är XXX.XXX.XXX.XXX.",
     "ERR_WIFI_SSID_INVALID": "Ogiltigt SSID",

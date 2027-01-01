@@ -2339,6 +2339,7 @@
     "ERR_NETMASK_INVALID": "Dirección IP de máscara de subred inválida. El formato esperado es XXX.XXX.XXX.XXX.",
     "ERR_GATEWAY_REQUIRED": "Debes proporcionar una dirección IP válida para la puerta de enlace.",
     "ERR_GATEWAY_INVALID": "Dirección IP de puerta de enlace inválida. El formato esperado es XXX.XXX.XXX.XXX.",
+    "ERR_GATEWAY_SUBNET": "La puerta de enlace debe ser otra dirección de la misma subred que el dispositivo.",
     "ERR_DNS1_INVALID": "Dirección IP del servidor DNS 1 inválida. El formato esperado es XXX.XXX.XXX.XXX.",
     "ERR_DNS2_INVALID": "Dirección IP del servidor DNS 2 inválida. El formato esperado es XXX.XXX.XXX.XXX.",
     "ERR_WIFI_SSID_INVALID": "SSID inválido",

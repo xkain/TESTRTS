@@ -2339,6 +2339,7 @@
     "ERR_NETMASK_INVALID": "Ongeldig IP-adres voor het subnetmasker. Het verwachte formaat is XXX.XXX.XXX.XXX.",
     "ERR_GATEWAY_REQUIRED": "Je moet een geldig IP-adres opgeven voor de gateway.",
     "ERR_GATEWAY_INVALID": "Ongeldig IP-adres voor de gateway. Het verwachte formaat is XXX.XXX.XXX.XXX.",
+    "ERR_GATEWAY_SUBNET": "De gateway moet een ander adres in hetzelfde subnet als het apparaat zijn.",
     "ERR_DNS1_INVALID": "Ongeldig IP-adres voor DNS-server 1. Het verwachte formaat is XXX.XXX.XXX.XXX.",
     "ERR_DNS2_INVALID": "Ongeldig IP-adres voor DNS-server 2. Het verwachte formaat is XXX.XXX.XXX.XXX.",
     "ERR_WIFI_SSID_INVALID": "Ongeldige SSID",

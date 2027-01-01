@@ -2339,6 +2339,7 @@
     "ERR_NETMASK_INVALID": "Endereço IP da máscara de sub-rede inválido. O formato esperado é XXX.XXX.XXX.XXX.",
     "ERR_GATEWAY_REQUIRED": "Tem de indicar um endereço IP válido para o gateway.",
     "ERR_GATEWAY_INVALID": "Endereço IP do gateway inválido. O formato esperado é XXX.XXX.XXX.XXX.",
+    "ERR_GATEWAY_SUBNET": "O gateway deve ser outro endereço da mesma sub-rede do dispositivo.",
     "ERR_DNS1_INVALID": "Endereço IP do servidor DNS 1 inválido. O formato esperado é XXX.XXX.XXX.XXX.",
     "ERR_DNS2_INVALID": "Endereço IP do servidor DNS 2 inválido. O formato esperado é XXX.XXX.XXX.XXX.",
     "ERR_WIFI_SSID_INVALID": "SSID inválido",

@@ -285,6 +285,42 @@ namespace WebNetwork {
     }
   }
 
+  static bool parseIPv4(const char *s, IPAddress &out) {
+    uint8_t b[4];
+    for(uint8_t i = 0; i < 4; i++) {
+      if(!isdigit((unsigned char)*s)) return false;
+      uint16_t n = 0;
+      while(isdigit((unsigned char)*s)) { n = n * 10 + (*s++ - '0'); if(n > 255) return false; }
+      if(*s++ != (i < 3 ? '.' : '\0')) return false;
+      b[i] = n;
+    }
+    out = IPAddress(b[0], b[1], b[2], b[3]);
+    return true;
+  }
+  // Reads an "ip" payload over `next` (a copy of settings.IP) and returns an error code, or nullptr.
+  // With DHCP the addresses are not taken: settings.IP holds the ones obtained from the network.
+  static const char *readIP(JsonObject &obj, IPSettings &next) {
+    static const char *keys[] = {"ip", "subnet", "gateway", "dns1", "dns2"};
+    static const char *codes[] = {"STATIC_IP_INVALID", "NETMASK_INVALID", "GATEWAY_INVALID", "DNS1_INVALID", "DNS2_INVALID"};
+    IPAddress *dest[] = {&next.ip, &next.subnet, &next.gateway, &next.dns1, &next.dns2};
+    jget(obj, "dhcp", next.dhcp);
+    for(uint8_t i = 0; i < 5; i++) {
+      if(!obj.containsKey(keys[i])) continue;
+      const char *val = obj[keys[i]] | "";
+      IPAddress a(0, 0, 0, 0);
+      if(*val && !parseIPv4(val, a)) return codes[i];
+      if(!next.dhcp) *dest[i] = a;
+    }
+    if(next.dhcp) return nullptr;
+    const uint32_t ip = ntohl((uint32_t)next.ip), gw = ntohl((uint32_t)next.gateway);
+    const uint32_t host = ~ntohl((uint32_t)next.subnet);
+    // Contiguous mask that leaves room for a network and a broadcast address.
+    if(host == 0xFFFFFFFF || (host & (host + 1)) || host < 3) return codes[1];
+    if(!(ip & host) || (ip & host) == host) return codes[0];
+    if(((gw ^ ip) & ~host) || !(gw & host) || (gw & host) == host || gw == ip) return "GATEWAY_SUBNET";
+    return nullptr;
+  }
+
   static void handleSetNetwork(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
@@ -394,7 +430,10 @@ namespace WebNetwork {
       JsonObject obj = doc.as<JsonObject>();
       WebRequestMethodComposite method = request->method();
       if (method == AsyncHttp::POST || method == AsyncHttp::PUT) {
-        settings.IP.fromJSON(obj);
+        IPSettings next = settings.IP;
+        const char *code = readIP(obj, next);
+        if(code) { webServer.sendError(request, 400, "Invalid IP settings", code); return; }
+        settings.IP = next;
         settings.IP.save();
         request->send(200, "application/json", "{\"status\":\"OK\",\"desc\":\"Successfully set Network Settings\"}");
       }

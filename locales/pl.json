@@ -2339,6 +2339,7 @@
     "ERR_NETMASK_INVALID": "Nieprawidłowa maska podsieci. Oczekiwany format to XXX.XXX.XXX.XXX.",
     "ERR_GATEWAY_REQUIRED": "Musisz podać prawidłowy adres IP bramy.",
     "ERR_GATEWAY_INVALID": "Nieprawidłowy adres IP bramy. Oczekiwany format to XXX.XXX.XXX.XXX.",
+    "ERR_GATEWAY_SUBNET": "Brama musi być innym adresem w tej samej podsieci co urządzenie.",
     "ERR_DNS1_INVALID": "Nieprawidłowy adres IP serwera DNS 1. Oczekiwany format to XXX.XXX.XXX.XXX.",
     "ERR_DNS2_INVALID": "Nieprawidłowy adres IP serwera DNS 2. Oczekiwany format to XXX.XXX.XXX.XXX.",
     "ERR_WIFI_SSID_INVALID": "Nieprawidłowy SSID",

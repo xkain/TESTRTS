@@ -650,6 +650,13 @@ class Wifi {
         }
         if (obj.dns1 && !valid(obj.dns1)) { ui.fieldError('fldDNS1', tr('ERR_DNS1_INVALID')); return false; }
         if (obj.dns2 && !valid(obj.dns2)) { ui.fieldError('fldDNS2', tr('ERR_DNS2_INVALID')); return false; }
+        // Same rules as the firmware (readIP, WebNetwork.cpp), which answers 400 otherwise.
+        const num = (a) => a.split('.').reduce((v, p) => v * 256 + parseInt(p, 10), 0);
+        const host = ~num(obj.subnet) >>> 0, ipn = num(obj.ip), gw = num(obj.gateway);
+        const part = (a) => (a & host) >>> 0;
+        if (host === 0xFFFFFFFF || (host & (host + 1)) !== 0 || host < 3) { ui.fieldError('fldSubnetMask', tr('ERR_NETMASK_INVALID')); return false; }
+        if (part(ipn) === 0 || part(ipn) === host) { ui.fieldError('fldIPAddress', tr('ERR_STATIC_IP_INVALID')); return false; }
+        if (((gw ^ ipn) & ~host) !== 0 || part(gw) === 0 || part(gw) === host || gw === ipn) { ui.fieldError('fldGateway', tr('ERR_GATEWAY_SUBNET')); return false; }
         return true;
     }
     // Hero shows what the device does now, not what is configured.

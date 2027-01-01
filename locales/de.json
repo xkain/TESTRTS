@@ -2339,6 +2339,7 @@
     "ERR_NETMASK_INVALID": "Ungültige Subnetzmaske. Das erwartete Format ist XXX.XXX.XXX.XXX.",
     "ERR_GATEWAY_REQUIRED": "Sie müssen eine gültige IP-Adresse für das Gateway angeben.",
     "ERR_GATEWAY_INVALID": "Ungültige Gateway-IP-Adresse. Das erwartete Format ist XXX.XXX.XXX.XXX.",
+    "ERR_GATEWAY_SUBNET": "Das Gateway muss eine andere Adresse im selben Subnetz wie das Gerät sein.",
     "ERR_DNS1_INVALID": "Ungültige IP-Adresse für DNS-Server 1. Das erwartete Format ist XXX.XXX.XXX.XXX.",
     "ERR_DNS2_INVALID": "Ungültige IP-Adresse für DNS-Server 2. Das erwartete Format ist XXX.XXX.XXX.XXX.",
     "ERR_WIFI_SSID_INVALID": "Ungültige SSID",
