@@ -8,6 +8,7 @@
 #include "Utils.h"
 #include "ConfigSettings.h"
 #include "Somfy.h"
+#include "../JsonHelpers.h"
 #include "ConfigFile.h"
 #include "FwInfo.h"
 #include "Schedule.h"
@@ -255,7 +256,7 @@ uint32_t SomfyShadeController::getNextRemoteAddress(uint8_t id) {
   while(this->isRemoteAddressInUse(address, 255, 255)) address++;
   return address;
 }
-bool SomfyShadeController::isRemoteAddressInUse(uint32_t address, uint8_t exceptShadeId, uint8_t exceptGroupId) {
+bool SomfyShadeController::isDeviceAddress(uint32_t address, uint8_t exceptShadeId, uint8_t exceptGroupId) {
   if(address == 0) return false; // "no address" sentinel, see SomfyShade::clear().
   for(uint8_t i = 0; i < SOMFY_MAX_SHADES; i++) {
     if(this->shades[i].getShadeId() == 255) continue;
@@ -267,6 +268,11 @@ bool SomfyShadeController::isRemoteAddressInUse(uint32_t address, uint8_t except
     if(this->groups[i].getGroupId() == exceptGroupId) continue;
     if(this->groups[i].getRemoteAddress() == address) return true;
   }
+  return false;
+}
+bool SomfyShadeController::isRemoteAddressInUse(uint32_t address, uint8_t exceptShadeId, uint8_t exceptGroupId) {
+  if(address == 0) return false;
+  if(this->isDeviceAddress(address, exceptShadeId, exceptGroupId)) return true;
   for(uint8_t i = 0; i < SOMFY_MAX_LISTENERS; i++) {
     if(this->listeners[i].address == address) return true;
   }
@@ -310,6 +316,8 @@ SomfyShade *SomfyShadeController::addShade(JsonObject &obj, int8_t &err) {
       shade->clear();
       return nullptr;
     }
+    // Same as addGroup(): a device never transmits from address 0.
+    if(shade->getRemoteAddress() == 0) shade->setRemoteAddress(this->getNextRemoteAddress(shadeId));
     shade->sortOrder = this->getMaxShadeOrder() + 1;
     shade->setShadeId(shadeId);
     this->isDirty = true;
@@ -516,7 +524,8 @@ SomfyRoom *SomfyShadeController::addRoom() {
 }
 
 SomfyGroup *SomfyShadeController::addGroup(JsonObject &obj, int8_t &err) {
-  err = 0;
+  err = jnameOk(obj, true) ? 0 : -50;
+  if(err != 0) return nullptr;
   SomfyGroup *group = this->addGroup();
   if(group) {
     err = group->fromJSON(obj);

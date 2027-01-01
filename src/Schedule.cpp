@@ -124,7 +124,8 @@ int8_t ScheduleRule::validateJSON(JsonObject &obj) {
   long n;
   // targetTilt -1 = not applicable, valid.
   if(jsonInt(obj["hour"], 0, 23, n) < 0 || jsonInt(obj["minute"], 0, 59, n) < 0 || jsonInt(obj["targetPos"], 0, 100, n) < 0
-    || jsonInt(obj["targetTilt"], -1, 100, n) < 0 || jsonInt(obj["retries"], 0, 10, n) < 0) return -1;
+    || jsonInt(obj["targetTilt"], -1, 100, n) < 0 || jsonInt(obj["retries"], 0, 10, n) < 0
+    || jsonInt(obj["dayMask"], 1, 127, n) < 0) return -1;
   if(obj.containsKey("timeRef")) {
     if(!obj["timeRef"].is<const char *>()) return -1;
     const char *r = obj["timeRef"];
@@ -320,6 +321,8 @@ ScheduleRule *ScheduleController::addSchedule() {
   return nullptr;
 }
 ScheduleRule *ScheduleController::addSchedule(JsonObject &obj) {
+  // A new rule needs a target and at least one day: the defaults are "nothing" and "never".
+  if(obj["targetId"].isNull() || obj["dayMask"].isNull()) return nullptr;
   this->lock();
   ScheduleRule *rule = this->addSchedule();
   if(rule) {

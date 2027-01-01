@@ -41,4 +41,9 @@ template<typename TObj> inline bool jgetName(TObj &obj, const char *key, char *d
   strlcpyName(dst, v, size);
   return true;
 }
+// A name a record may take: never blank once stored, absent only where it is not required.
+template<typename TObj> inline bool jnameOk(TObj &obj, bool required) {
+  char n[21];
+  return jgetName(obj, "name", n, sizeof(n)) ? n[0] != '\0' : !required;
+}
 #endif
