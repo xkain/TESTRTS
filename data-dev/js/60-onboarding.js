@@ -201,6 +201,9 @@ class Onboarding {
         const cbFallback = get('cbFallbackWireless');
         if (cbFallback) cbFallback.checked = (this._mode === 'both');
         wifi.useEthernetClicked();
+        // Same for the credentials: loadNetwork() puts the stored ones back.
+        if (this._ssid) this.onSsid(this._ssid);
+        if (this._pass) this.onPass(this._pass);
     }
     _populateEthBoardTypes() {
         const sel = get('onbEthBoard');

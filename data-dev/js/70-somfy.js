@@ -338,7 +338,8 @@ class Somfy {
                 // Taken from /controller so it follows SOMFY_MAX_SCHEDULES in the firmware.
                 this.maxSchedules = somfy.maxSchedules - 2;
 
-                ui.toElement(get('divTransceiverSettings'), somfy);
+                const radioPage = get('divTransceiverSettings'), keepRadio = !!radioPage.querySelector('.is-dirty');
+                if (!keepRadio) ui.toElement(radioPage, somfy);
 
                 if (typeof this.updateRadioGraph === 'function') {
                     this.updateRadioGraph();
@@ -348,20 +349,20 @@ class Somfy {
                 // First reference of what the board runs: /controller just gave it, no need to ask /getRadio.
                 if (somfy.transceiver && somfy.transceiver.config)
                     this._radioApplied = Object.assign({}, somfy.transceiver.config);
-                this.openTxManualIfCustom();
+                if (!keepRadio) this.openTxManualIfCustom();
 
                 const selBoard = get('selRadioBoardType');
-                if (selBoard) {
+                if (selBoard && !keepRadio) {
                     this.loadRadioBoardTypes(selBoard);
                 }
 
-                if (somfy.transceiver && somfy.transceiver.config) this.showRadioBoard(selBoard);
+                if (somfy.transceiver && somfy.transceiver.config && !keepRadio) this.showRadioBoard(selBoard);
 
                 const cbEnableRadio = get('cbEnableRadio');
                 const row = get('divRadioEnableColor');
 
                 const isConfigEnabled = !!(somfy.transceiver && somfy.transceiver.config && somfy.transceiver.config.enabled);
-                if (cbEnableRadio) {
+                if (cbEnableRadio && !keepRadio) {
                     cbEnableRadio.checked = isConfigEnabled;
                     cbEnableRadio.parentElement.classList.remove('sel-pending');
                 }
@@ -375,8 +376,8 @@ class Somfy {
                 this.updateWelcomeSteps();
                 this.setVRRadioState(isConfigEnabled && !!isRadioInit);
 
-                this.setRadioEnabled(isConfigEnabled);
-                watchDirty(get('divTransceiverSettings'));
+                this.setRadioEnabled(keepRadio ? cbEnableRadio.checked : isConfigEnabled);
+                watchDirty(radioPage, keepRadio);
 
                 this.setRoomsList(somfy.rooms);
                 this.setShadesList(somfy.shades);
@@ -3856,9 +3857,14 @@ class Somfy {
         get('divHomePnl').classList.toggle('no-rooms', rooms.length === 0);
         document.querySelector('.dash-rooms-label .dash-rooms-count').textContent = tr('N_ROOMS').replace('{n}', rooms.length);
 
-        get('selShadeRoom').innerHTML = divOpts;
-        get('selGroupRoom').innerHTML = divOpts;
-        get('selSceneRoom').innerHTML = divOpts;
+        // An open sheet keeps its room: a rebuilt select falls back to "no room", which the next
+        // save would send.
+        ['selShadeRoom', 'selGroupRoom', 'selSceneRoom'].forEach(id => {
+            const sel = get(id), v = sel.value;
+            sel.innerHTML = divOpts;
+            if (v) sel.value = v;
+            if (sel.selectedIndex < 0) sel.value = '0';
+        });
 
         this.checkEmptyState();
         this.updateRoomCounts();

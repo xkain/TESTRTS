@@ -41,7 +41,8 @@ class Firmware {
         const tile = get('fwAutoRebootTile');
         if (!tile || !s || typeof s.arMode !== 'number') return;
         this._ar = { arMode: s.arMode, arHour: s.arHour, arMinute: s.arMinute, arDays: s.arDays, arHeapKb: s.arHeapKb };
-        this.revertAutoReboot();
+        if (tile.querySelector('.is-dirty')) this.updateAutoRebootDirty();
+        else this.revertAutoReboot();
     }
     revertAutoReboot() {
         const tile = get('fwAutoRebootTile'), ar = this._ar;

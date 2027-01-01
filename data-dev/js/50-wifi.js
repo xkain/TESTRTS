@@ -212,8 +212,9 @@ class Wifi {
                 return;
             }
             this._settings = settings;
-            this._applySettings();
-            watchDirty(get('divNetAdapter'));
+            const page = get('divNetAdapter'), keep = !!page.querySelector('.is-dirty');
+            if (!keep) this._applySettings();
+            watchDirty(page, keep);
             this.updateDirtyCount();
         });
     }

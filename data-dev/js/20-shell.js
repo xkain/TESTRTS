@@ -369,15 +369,16 @@ function _recomputeIsDirty() {
 }
 
 // Call AFTER the form is filled, so programmatic filling is not marked dirty. Calling it again on
-// the same container resets its state without adding listeners.
-function watchDirty(container) {
+// the same container resets its state without adding listeners. `keep`: the form was left as is
+// (reload over unsaved input when the socket reopens), so its marks stay.
+function watchDirty(container, keep) {
     if (!container) return;
     if (!_dirtyWatchContainers.has(container)) {
         _dirtyWatchContainers.add(container);
         container.addEventListener('input', _markDirty);
         container.addEventListener('change', _markDirty);
     }
-    container.querySelectorAll('.is-dirty').forEach(el => el.classList.remove('is-dirty'));
+    if (!keep) container.querySelectorAll('.is-dirty').forEach(el => el.classList.remove('is-dirty'));
     _recomputeIsDirty();
     _notifyDirtyCount();
 }
