@@ -237,7 +237,8 @@ void NetManager::loop() {
       if(ctype == conn_types_t::wifi) {
         // An async scan overwrites the global scan state: never start it during a blocking scan
         // elsewhere. Active at 120 ms/channel (see WIFI_SCAN_MS_PER_CHAN): it gates boot connection.
-        if(!_apScanning && this->lockScan(0)) {
+        bool apBusy = this->softAPOpened && (uint32_t)(millis() - this->lastWifiScan) < SSID_SCAN_INTERVAL;
+        if(!_apScanning && !apBusy && this->lockScan(0)) {
           if(WiFi.scanNetworks(true, false, false, WIFI_SCAN_MS_PER_CHAN, 0, settings.WIFI.ssid) == -1) _apScanning = true;
           this->unlockScan();
         }
@@ -276,6 +277,7 @@ bool NetManager::changeAP(const uint8_t *bssid, const int32_t channel) {
   wdtReset(); // Make sure we do not reboot here.
   if(SSDP.isStarted) SSDP.end();
   mqtt.disconnect();
+  this->disconnectTime = millis();
   WiFi.disconnect(false, true);
   this->connType = conn_types_t::unset;
   this->_connecting = true;
@@ -717,8 +719,9 @@ void NetManager::networkEvent(WiFiEvent_t event) {
     case ARDUINO_EVENT_WIFI_STA_CONNECTED:    DBG_PRINTLN(F("WiFi connected")); break;
     case ARDUINO_EVENT_WIFI_STA_DISCONNECTED:
       DBG_PRINTF("WiFi disconnected (%d)\n", net.connecting());
+      // A failed attempt fires this event too: only a lost connection restarts the AP delay.
+      if(net.connType != conn_types_t::unset) net.disconnectTime = millis();
       net.connType = conn_types_t::unset;
-      net.disconnectTime = millis();
       net.clearConnecting();
       break;
     case ARDUINO_EVENT_WIFI_STA_AUTHMODE_CHANGE: DBG_PRINTLN(F("WiFi auth changed")); break;
@@ -748,8 +751,8 @@ void NetManager::networkEvent(WiFiEvent_t event) {
     case ARDUINO_EVENT_ETH_CONNECTED:    DBG_PRINTLN(F("Ethernet connected")); break;
     case ARDUINO_EVENT_ETH_DISCONNECTED:
       DBG_PRINTLN(F("Ethernet disconnected"));
+      if(net.connType != conn_types_t::unset) net.disconnectTime = millis();
       net.connType = conn_types_t::unset;
-      net.disconnectTime = millis();
       net.clearConnecting();
       break;
     case ARDUINO_EVENT_ETH_START:
