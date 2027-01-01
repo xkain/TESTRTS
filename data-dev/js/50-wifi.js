@@ -591,7 +591,7 @@ class Wifi {
     }
     // Hostname, AP password and IP apply without a reboot; the connection goes last since it may
     // cut the session.
-    savePage() {
+    async savePage() {
         const diffs = this._netFields(), has = (g) => diffs.some(f => f.group === g);
         const m = this._mode();
         if ((m === 1 || m === 3) && !get('fldSsid').value.trim()) return ui.fieldError('fldSsid', tr('ERR_WIFI_SSID_INVALID'));
@@ -611,8 +611,15 @@ class Wifi {
         const ip = { dhcp: get('cbNetDhcp').checked };
         ['ip', 'subnet', 'gateway', 'dns1', 'dns2'].forEach((k, i) => { ip[k] = get(['fldIPAddress', 'fldSubnetMask', 'fldGateway', 'fldDNS1', 'fldDNS2'][i]).value.trim(); });
         if (has('ip') && !this._validateIp(ip)) return;
+        // The device reboots to take a new addressing: say where to find it before anything is sent.
+        if (has('ip') && !this.isHotspot) {
+            const where = ip.dhcp ? `${tr('SAVEWIFI_ACCES_AFTER')}<br><b>http://${escHtml(this._currentHostname().toLowerCase())}.local</b><br>${tr('SAVEWIFI_AFTER_DESC_2')}`
+                : `${tr('NETSAVE_NEW_ADDR')}<br><b>http://${escHtml(ip.ip)}</b>`;
+            if (!await ui.confirm({ icon: 'svg-restart', title: tr('PROMPT_REBOOT_CONFIRM_TITLE'),
+                desc: `<p>${tr('DHCP_OVERLAY_REBOOT_INFO')}</p><p>${where}</p>`, confirm: tr('BT_REBOOT') })) return;
+        }
 
-        const put = (url, body) => new Promise((resolve, reject) => putJSONSync(url, body, (err) => err ? reject(err) : resolve()));
+        const put = (url, body) => new Promise((resolve, reject) => putJSONSync(url, body, (err, resp) => err ? reject(err) : resolve(resp)));
         let chain = Promise.resolve();
         if (has('host')) chain = chain
             .then(() => put('/setNetwork', { hostname: host }))
@@ -625,15 +632,29 @@ class Wifi {
                 this._settings.wifi = Object.assign({}, this._settings.wifi, { hasApPassword: this._hasApPassword });
                 resetSecretField(get('fldAPPassword'), this._hasApPassword);
             });
-        if (has('ip')) chain = chain
+        // With a connection change the addressing rides in the same /setNetwork: one reboot.
+        let reboot = false;
+        if (has('ip') && !has('conn')) chain = chain
             .then(() => put('/setIP', ip))
-            .then(() => { this._settings.ip = ip; this._ipData = ip; });
+            .then((resp) => { this._settings.ip = ip; reboot = !!(resp && resp.reboot); });
         chain.then(() => {
-            if (has('conn')) { this.saveNetwork(); return; }
+            if (has('conn')) { this._pendingIp = has('ip') ? ip : null; this.saveNetwork(); return; }
             ui.toast(tr('MSG_SAVE_SUCCESS'));
             this.updateDirtyCount();
             this._renderHero();
+            if (reboot) this._ipReboot(ip);
         }).catch(err => ui.serviceError(err));
+    }
+    // The hero keeps the address in use until the device is back. A page opened by address
+    // follows the device to its new one.
+    _ipReboot(ip) {
+        if (!document.querySelector('.socket-wait')) ui.waitMessage(get('divContainer'), 'WAIT_MSG_REBOOTING', {
+            steps: [['WAIT_STEP_REBOOT', 'cur'], ['WAIT_STEP_RECONNECT', 'todo']]
+        }).classList.add('socket-wait');
+        expectReboot();
+        const here = window.location.hostname;
+        if (!ip.dhcp && ip.ip !== here && /^\d+(\.\d+){3}$/.test(here))
+            setTimeout(() => { window.location.href = `http://${ip.ip}/${window.location.hash}`; }, 15000);
     }
     _validateIp(obj) {
         if (obj.dhcp) return true;
@@ -855,7 +876,8 @@ class Wifi {
             obj.wifi.passphrase = secretValue(get('fldPassphrase'));
             if (secretCleared(get('fldPassphrase'))) obj.wifi.passphraseClear = true;
         }
-        delete obj.ip;
+        if (this._pendingIp) obj.ip = this._pendingIp; else delete obj.ip;
+        this._pendingIp = null;
         if (opts && opts.hostname) obj.hostname = opts.hostname;
 
         const eth = obj.ethernet;
@@ -970,6 +992,7 @@ class Wifi {
                 logger.debug("Network settings updated:", response);
                 clearDirty();
                 this._rebaseline(obj);
+                if (obj.ip) this._ipReboot(obj.ip);
             });
         };
         // In AP mode the network save drops the hotspot, so the onboarding flag is persisted
@@ -995,6 +1018,7 @@ class Wifi {
         const s = this._settings, w = obj.wifi || {};
         s.connType = obj.connType;
         s.wifi = Object.assign({}, s.wifi, { ssid: w.ssid, hidden: w.hidden, roaming: w.roaming, hasPassphrase: !w.passphraseClear && (this._hasPassphrase || !!w.passphrase) });
+        if (obj.ip) s.ip = obj.ip;
         s.ethernet = Object.assign({}, s.ethernet, obj.ethernet);
         this._applySettings();
         this.updateDirtyCount();

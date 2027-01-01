@@ -320,6 +320,16 @@ namespace WebNetwork {
     if(((gw ^ ip) & ~host) || !(gw & host) || (gw & host) == host || gw == ip) return "GATEWAY_SUBNET";
     return nullptr;
   }
+  // True when the addressing in use has to change: the caller reboots, as NetManager only
+  // configures the interface when it connects.
+  static bool applyIP(const IPSettings &next) {
+    IPSettings &cur = settings.IP;
+    if(next.dhcp == cur.dhcp && (next.dhcp || (next.ip == cur.ip && next.subnet == cur.subnet
+      && next.gateway == cur.gateway && next.dns1 == cur.dns1 && next.dns2 == cur.dns2))) return false;
+    cur = next;
+    cur.save();
+    return true;
+  }
 
   static void handleSetNetwork(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
@@ -350,6 +360,12 @@ namespace WebNetwork {
             request->send(400, "application/json", body);
             return;
           }
+        }
+        IPSettings nextIP = settings.IP;
+        if(obj.containsKey("ip")) {
+          JsonObject objIP = obj["ip"];
+          const char *code = readIP(objIP, nextIP);
+          if(code) { webServer.sendError(request, 400, "Invalid IP settings", code); return; }
         }
         bool reboot = false;
         // Saved before the connection type: a reboot scheduled below picks it up.
@@ -397,6 +413,7 @@ namespace WebNetwork {
           settings.Ethernet.fromJSON(objEth);
           settings.Ethernet.save();
         }
+        if(applyIP(nextIP) && WiFi.softAPgetStationNum() == 0) reboot = true;
         if (reboot) {
           DBG_PRINTLN("Rebooting ESP for new Network settings...");
           rebootDelay.rebootTime = millis() + 1000;
@@ -433,9 +450,12 @@ namespace WebNetwork {
         IPSettings next = settings.IP;
         const char *code = readIP(obj, next);
         if(code) { webServer.sendError(request, 400, "Invalid IP settings", code); return; }
-        settings.IP = next;
-        settings.IP.save();
-        request->send(200, "application/json", "{\"status\":\"OK\",\"desc\":\"Successfully set Network Settings\"}");
+        const bool reboot = applyIP(next) && WiFi.softAPgetStationNum() == 0;
+        if(reboot) {
+          rebootDelay.rebootTime = millis() + 1000;
+          rebootDelay.reboot = true;
+        }
+        request->send(200, "application/json", reboot ? "{\"status\":\"OK\",\"reboot\":true}" : "{\"status\":\"OK\",\"reboot\":false}");
       }
       else {
         webServer.sendError(request, 405, "Invalid HTTP Method: ");
