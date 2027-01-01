@@ -64,7 +64,7 @@ static const char _ssdp_device_schema_template[] PROGMEM =
   "<manufacturerURL>%s</manufacturerURL>"
   "<modelDescription>ESPSomfy RTS Controller</modelDescription>"
   "<firmwareVersion>%s</firmwareVersion>"
-  "<UDN>%s</UDN>"
+  "<UDN>uuid:%s</UDN>"
   "<serviceList></serviceList>"
   "<deviceList></deviceList>"
   "</device>";
