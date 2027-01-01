@@ -456,9 +456,6 @@ class SomfyShade : public SomfyRemote {
     // Time of the last position publish, to throttle during a move.
     uint32_t lastMqttMove = 0;
     uint32_t lastMqttRssi = 0;
-    // Slots for which the broker may hold retained topics (bit i = slot i+1), all set at boot: only
-    // those are cleared, instead of 4 messages per empty slot on each connect.
-    uint16_t pubRemoteSlots = 0xFFFF;
     void publishRemotes();
     void publishRemoteState();
     void publishRemoteDisco(uint8_t slot, bool present);

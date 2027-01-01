@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 #include <Arduino.h>
+#include <Preferences.h>
 #include "Scene.h"
 #include "ConfigFile.h"
 #include "ConfigSettings.h"
@@ -148,9 +149,26 @@ void SceneController::loop() {
   if(this->isDirty && millis() - this->lastCommit > 1000) this->commit();
   this->_processMqtt();
 }
+// Ids published to the broker, persisted like the schedule mask: only a scene that was announced
+// and is gone gets cleared on connect. No key yet = every id counts as published once.
+static uint16_t sceneMask(bool store, uint16_t mask) {
+  Preferences pref;
+  pref.begin("mqttpub", false);
+  if(!store) mask = pref.getUShort("scenes", SCENE_ALL_IDS);
+  else if(!pref.isKey("scenes") || pref.getUShort("scenes", 0) != mask) pref.putUShort("scenes", mask);
+  pref.end();
+  return mask;
+}
 void SceneController::markMqttResync() {
-  this->_mqttPublished = SCENE_ALL_IDS;
-  this->_mqttDirty = SCENE_ALL_IDS;
+  this->_mqttPublished = sceneMask(false, 0);
+  uint16_t existing = 0;
+  this->lock();
+  for(uint8_t i = 0; i < SOMFY_MAX_SCENES; i++) {
+    uint8_t id = this->scenes[i].getId();
+    if(id >= 1 && id <= SOMFY_MAX_SCENES) existing |= (1U << (id - 1));
+  }
+  this->unlock();
+  this->_mqttDirty = existing | this->_mqttPublished;
   this->_mqttIndexDirty = true;
 }
 void SceneController::_processMqtt() {
@@ -170,6 +188,7 @@ void SceneController::_processMqtt() {
     this->unlock();
     strlcat(ids, "]", sizeof(ids));
     mqtt.publish("scenes", ids, true);
+    sceneMask(true, this->_mqttPublished);
     this->_mqttIndexDirty = false;
     return;
   }

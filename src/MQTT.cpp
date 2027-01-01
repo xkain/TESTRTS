@@ -36,6 +36,15 @@ static volatile uint32_t s_dnsIp = 0;
 static volatile uint8_t s_dnsGen = 0;
 static volatile int8_t s_dnsState = 0;
 
+// Old discovery forms are read back, never cleared blindly. <disco>/<component>/<object>/config
+// (v2.6.0 and older, v3 betas) is shared by every device on the broker: only a config carrying
+// this serverId goes. <root>/<disco>/... (v2.5.3 to v2.5.8) sits under this device's own root.
+#define MQTT_LEGACY_WINDOW_MS 15000
+#define MQTT_LEGACY_BUFFER 1024
+static const char * const LEGACY_COMPONENTS[] = { "cover", "switch", "sensor" };
+static uint32_t s_legacyStart = 0;
+static bool s_legacyFound = false;
+
 static void dnsFound(const char *, const ip_addr_t *addr, void *arg) {
   if((uint8_t)(uintptr_t)arg != s_dnsGen) return;
   if(addr && IP_IS_V4(addr)) {
@@ -80,6 +89,39 @@ const char* MQTTClass::makeTopic(const char* topic) {
   return top;
 }
 
+static bool sweepLegacyDisco(const char *topic, const byte *payload, uint32_t length) {
+  const size_t tl = strlen(topic);
+  if(tl < 8 || strcmp(topic + tl - 7, "/config") != 0) return false;
+  const char *disco = settings.MQTT.discoTopic;
+  const size_t dl = strlen(disco), rl = strlen(settings.MQTT.rootTopic);
+  bool mine;
+  if(strncmp(topic, settings.MQTT.rootTopic, rl) == 0 && topic[rl] == '/'
+     && strncmp(topic + rl + 1, disco, dl) == 0 && topic[rl + 1 + dl] == '/') mine = length > 0;
+  else if(strncmp(topic, disco, dl) == 0 && topic[dl] == '/') {
+    char id[24];
+    const int n = snprintf(id, sizeof(id), "\"mqtt_%s_", settings.serverId);
+    mine = memmem(payload, length, id, n) != nullptr;
+  }
+  else return false;
+  char own[128];
+  // Copied first: topic and payload live in the buffer that publish() reuses.
+  if(mine && strlcpy(own, topic, sizeof(own)) < sizeof(own)) {
+    mqttClient.publish(own, (const uint8_t *)"", 0, true);
+    s_legacyFound = true;
+    if(!s_legacyStart) s_legacyStart = millis() | 1;
+  }
+  return true;
+}
+static void legacySubscribe(bool on) {
+  char topic[160];
+  for(const char *c : LEGACY_COMPONENTS) {
+    snprintf(topic, sizeof(topic), "%s/%s/+/config", settings.MQTT.discoTopic, c);
+    if(on) mqttClient.subscribe(topic); else mqttClient.unsubscribe(topic);
+  }
+  snprintf(topic, sizeof(topic), "%s/%s/#", settings.MQTT.rootTopic, settings.MQTT.discoTopic);
+  if(on) mqttClient.subscribe(topic); else mqttClient.unsubscribe(topic);
+}
+
 bool MQTTClass::begin() { MqttLockGuard lock; this->suspended = false; return true; }
 bool MQTTClass::end() { MqttLockGuard lock; this->suspended = true; this->disconnect(); return true; }
 
@@ -91,6 +133,18 @@ bool MQTTClass::loop() {
   }
   wdtReset();
   if(settings.MQTT.enabled) mqttClient.loop();
+  if(s_legacyStart && (uint32_t)(millis() - s_legacyStart) >= MQTT_LEGACY_WINDOW_MS) {
+    s_legacyStart = 0;
+    if(mqttClient.connected()) legacySubscribe(false);
+    mqttClient.setBufferSize(MQTT_MAX_PACKET_SIZE);
+    // Home Assistant refused the new entries while the old ones held their unique_id.
+    if(s_legacyFound) {
+      s_legacyFound = false;
+      somfy.publish();
+      schedule.markMqttResync();
+      scenes.markMqttResync();
+    }
+  }
   if(settings.MQTT.enabled && mqttClient.connected()) {
     uint32_t ip = (uint32_t)settings.IP.ip;
     if(ip != this->pubIp) {
@@ -114,6 +168,7 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
   // reads 64 KB past the broker buffer. A PUBLISH without a topic name is invalid MQTT, but the
   // broker (or whatever impersonates it) can still send one.
   if(len == 0) return;
+  if(sweepLegacyDisco(topic, payload, length)) return;
   uint16_t ndx = len - 1;
   uint8_t slashes = 0;
   while(ndx > 0 && slashes < 4) {
@@ -360,6 +415,13 @@ bool MQTTClass::finishConnect() {
     this->subscribe("home/+/direction/set");
 
     mqttClient.setCallback(MQTTClass::receive);
+    s_legacyFound = false;
+    s_legacyStart = 0;
+    if(settings.MQTT.pubDisco) {
+      mqttClient.setBufferSize(MQTT_LEGACY_BUFFER);
+      legacySubscribe(true);
+      s_legacyStart = millis() | 1;
+    }
     // A successful connection re-arms the diagnostic below, otherwise a later failure with the
     // SAME error would stay silent.
     this->lastConnState = MQTT_CONNECTED;
@@ -496,31 +558,19 @@ bool MQTTClass::unpublishDisco(const char *topic) {
   MqttLockGuard lock;
   if(!mqttClient.connected()) return false;
   wdtReset();
-  bool ok = mqttClient.publish(topic, (const uint8_t *)"", 0, true);
-  // Also the old root-prefixed form, which updated installs may still carry: nothing else would
-  // ever clear it. Same reasoning as the `SunSensor` alias in SomfyExpose.cpp.
-  mqttClient.publish(makeTopic(topic), (const uint8_t *)"", 0, true);
-  return ok;
+  return mqttClient.publish(topic, (const uint8_t *)"", 0, true);
 }
-static void entityDiscoTopic(char *topic, size_t len, const char *component, const char *object, bool withServerId) {
-  if(withServerId) snprintf(topic, len, "%s/%s/%s/%s/config", settings.MQTT.discoTopic, component, settings.serverId, object);
-  else snprintf(topic, len, "%s/%s/%s/config", settings.MQTT.discoTopic, component, object);
+static void entityDiscoTopic(char *topic, size_t len, const char *component, const char *object) {
+  snprintf(topic, len, "%s/%s/%s/%s/config", settings.MQTT.discoTopic, component, settings.serverId, object);
 }
 bool MQTTClass::publishEntityDisco(const char *component, const char *object, JsonObject &obj) {
   char topic[128];
-  // The old form goes FIRST: published after, it would make Home Assistant drop the entity.
-  entityDiscoTopic(topic, sizeof(topic), component, object, false);
-  this->unpublishDisco(topic);
-  entityDiscoTopic(topic, sizeof(topic), component, object, true);
+  entityDiscoTopic(topic, sizeof(topic), component, object);
   return this->publishDisco(topic, obj, true);
 }
 void MQTTClass::unpublishEntityDisco(const char *component, const char *object) {
-  MqttLockGuard lock;
-  if(!mqttClient.connected()) return;
   char topic[128];
-  entityDiscoTopic(topic, sizeof(topic), component, object, true);
-  mqttClient.publish(topic, (const uint8_t *)"", 0, true);
-  entityDiscoTopic(topic, sizeof(topic), component, object, false);
+  entityDiscoTopic(topic, sizeof(topic), component, object);
   this->unpublishDisco(topic);
 }
 
