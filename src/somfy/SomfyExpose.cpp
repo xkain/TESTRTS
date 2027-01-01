@@ -273,8 +273,12 @@ void SomfyShade::publishRemoteDisco(uint8_t slot, bool present) {
   // A remote name shows up at the next discovery publish; unique_id does not change.
   const char *rname = somfy.remoteName(this->linkedRemotes[slot - 1].getRemoteAddress());
   if(rname[0] && this->name[0] != '\0') snprintf(buf, sizeof(buf), "%s %s", this->name, rname);
-  else if(this->name[0] != '\0') snprintf(buf, sizeof(buf), "%s telecommande %u", this->name, slot);
-  else snprintf(buf, sizeof(buf), "Equipement %u telecommande %u", this->shadeId, slot);
+  else {
+    // MQTT discovery has no translations: the firmware sends the texts itself.
+    const bool fr = strcmp(settings.language, "fr") == 0;
+    if(this->name[0] != '\0') snprintf(buf, sizeof(buf), fr ? "%s telecommande %u" : "%s remote %u", this->name, slot);
+    else snprintf(buf, sizeof(buf), fr ? "Equipement %u telecommande %u" : "Device %u remote %u", this->shadeId, slot);
+  }
   obj["name"] = buf;
   snprintf(buf, sizeof(buf), "mqtt_%s_shade%u_remote%u", settings.serverId, this->shadeId, slot);
   obj["unique_id"] = buf;
@@ -858,7 +862,7 @@ void SomfyShadeController::publishListenerDisco(somfy_listener_t *l) {
   mqtt.discoDevice(obj);
   if(l->name[0] != '\0') obj["name"] = l->name;
   else {
-    snprintf(buf, sizeof(buf), "Telecommande %u", (unsigned)l->address);
+    snprintf(buf, sizeof(buf), strcmp(settings.language, "fr") == 0 ? "Telecommande %u" : "Remote %u", (unsigned)l->address);
     obj["name"] = buf;
   }
   snprintf(buf, sizeof(buf), "mqtt_%s_listener%u", settings.serverId, (unsigned)l->address);
