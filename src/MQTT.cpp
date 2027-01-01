@@ -45,6 +45,14 @@ static const char * const LEGACY_COMPONENTS[] = { "cover", "switch", "sensor" };
 static uint32_t s_legacyStart = 0;
 static bool s_legacyFound = false;
 
+// A root being left is read back too, family by family: <root>/# could hold someone else's topics.
+#define MQTT_LEAVE_IDLE_MS 2000
+#define MQTT_LEAVE_MAX_MS 30000
+static const char * const ROOT_FAMILIES[] = { "shades", "groups", "rooms", "schedules", "scenes" };
+static const char * const ROOT_VALUES[] = { "ipAddress", "host", "firmware", "serverId", "mac", "uptime" };
+static char s_leaveRoot[65];
+static uint32_t s_leaveStart = 0, s_leaveLast = 0;
+
 static void dnsFound(const char *, const ip_addr_t *addr, void *arg) {
   if((uint8_t)(uintptr_t)arg != s_dnsGen) return;
   if(addr && IP_IS_V4(addr)) {
@@ -66,6 +74,13 @@ extern NetManager net;
 extern ScheduleController schedule;
 extern SceneController scenes;
 extern rebootDelay_t rebootDelay;
+
+static bool up() { return !s_leaveStart && mqttClient.connected(); }
+static void clearRetained(const char *topic) {
+  char own[128];
+  // Copied first: the topic lives in the buffer that publish() reuses.
+  if(strlcpy(own, topic, sizeof(own)) < sizeof(own)) mqttClient.publish(own, (const uint8_t *)"", 0, true);
+}
 
 // Guards mqttClient / g_content / the static buffer of makeTopic(): web handlers call
 // mqtt.publish() (via shade->emitCommand()) from async_tcp while net.loop() -> mqtt.loop() runs on
@@ -103,10 +118,8 @@ static bool sweepLegacyDisco(const char *topic, const byte *payload, uint32_t le
     mine = memmem(payload, length, id, n) != nullptr;
   }
   else return false;
-  char own[128];
-  // Copied first: topic and payload live in the buffer that publish() reuses.
-  if(mine && strlcpy(own, topic, sizeof(own)) < sizeof(own)) {
-    mqttClient.publish(own, (const uint8_t *)"", 0, true);
+  if(mine) {
+    clearRetained(topic);
     s_legacyFound = true;
     if(!s_legacyStart) s_legacyStart = millis() | 1;
   }
@@ -127,12 +140,14 @@ bool MQTTClass::end() { MqttLockGuard lock; this->suspended = true; this->discon
 
 bool MQTTClass::loop() {
   MqttLockGuard lock;
+  if(s_leaveStart && (!mqttClient.connected() || (uint32_t)(millis() - s_leaveLast) >= MQTT_LEAVE_IDLE_MS
+     || (uint32_t)(millis() - s_leaveStart) >= MQTT_LEAVE_MAX_MS)) this->disconnect();
   if(settings.MQTT.enabled && !rebootDelay.reboot && !this->suspended && !mqttClient.connected()) {
     wdtReset();
     if(net.connected()) this->connect();
   }
   wdtReset();
-  if(settings.MQTT.enabled) mqttClient.loop();
+  if(settings.MQTT.enabled || s_leaveStart) mqttClient.loop();
   if(s_legacyStart && (uint32_t)(millis() - s_legacyStart) >= MQTT_LEGACY_WINDOW_MS) {
     s_legacyStart = 0;
     if(mqttClient.connected()) legacySubscribe(false);
@@ -145,7 +160,7 @@ bool MQTTClass::loop() {
       scenes.markMqttResync();
     }
   }
-  if(settings.MQTT.enabled && mqttClient.connected()) {
+  if(settings.MQTT.enabled && up()) {
     uint32_t ip = (uint32_t)settings.IP.ip;
     if(ip != this->pubIp) {
       this->publish("ipAddress", settings.IP.ip.toString().c_str(), true);
@@ -168,6 +183,12 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
   // reads 64 KB past the broker buffer. A PUBLISH without a topic name is invalid MQTT, but the
   // broker (or whatever impersonates it) can still send one.
   if(len == 0) return;
+  if(s_leaveStart) {
+    const size_t rl = strlen(s_leaveRoot);
+    if(length && strncmp(topic, s_leaveRoot, rl) == 0 && topic[rl] == '/') clearRetained(topic);
+    s_leaveLast = millis();
+    return;
+  }
   if(sweepLegacyDisco(topic, payload, length)) return;
   uint16_t ndx = len - 1;
   uint8_t slashes = 0;
@@ -481,32 +502,54 @@ bool MQTTClass::disconnect() {
   }
   this->abortConnect();
   this->pubIp = 0;
+  s_leaveStart = 0;
   return true;
+}
+
+// Called once the new settings are in place: nothing else may be published on this connection.
+void MQTTClass::leave(const char *root) {
+  MqttLockGuard lock;
+  if(!mqttClient.connected()) { this->disconnect(); return; }
+  char topic[96];
+  snprintf(topic, sizeof(topic), "%s/status", root);
+  mqttClient.publish(topic, "offline", true);
+  for(const char *v : ROOT_VALUES) {
+    snprintf(topic, sizeof(topic), "%s/%s", root, v);
+    mqttClient.publish(topic, (const uint8_t *)"", 0, true);
+  }
+  for(const char *f : ROOT_FAMILIES) {
+    snprintf(topic, sizeof(topic), "%s/%s/#", root, f);
+    mqttClient.subscribe(topic);
+  }
+  strlcpy(s_leaveRoot, root, sizeof(s_leaveRoot));
+  // Never ahead of millis(): loop() subtracts it on another task, possibly within the same ms.
+  s_leaveLast = millis();
+  s_leaveStart = (s_leaveLast - 1) | 1;
 }
 
 bool MQTTClass::subscribe(const char *topic) {
   MqttLockGuard lock;
-  if(!mqttClient.connected()) return false;
+  if(!up()) return false;
   wdtReset();
   return mqttClient.subscribe(makeTopic(topic));
 }
 
 bool MQTTClass::unsubscribe(const char *topic) {
   MqttLockGuard lock;
-  if(!mqttClient.connected()) return false;
+  if(!up()) return false;
   return mqttClient.unsubscribe(makeTopic(topic));
 }
 
 bool MQTTClass::publish(const char *topic, const char *payload, bool retain) {
   MqttLockGuard lock;
-  if(!mqttClient.connected()) return false;
+  if(!up()) return false;
   wdtReset();
   return mqttClient.publish(makeTopic(topic), payload, retain);
 }
 
 bool MQTTClass::unpublish(const char *topic) {
   MqttLockGuard lock;
-  if(!mqttClient.connected()) return false;
+  if(!up()) return false;
   wdtReset();
   return mqttClient.publish(makeTopic(topic), (const uint8_t *)"", 0, true);
 }
@@ -519,7 +562,7 @@ bool MQTTClass::publish(const char *topic, bool val, bool retain) { return this-
 
 bool MQTTClass::publishBuffer(const char *topic, uint8_t *data, uint16_t len, bool retain, bool absolute) {
   MqttLockGuard lock;
-  if(!mqttClient.connected()) return false;
+  if(!up()) return false;
   wdtReset();
   mqttClient.beginPublish(absolute ? topic : makeTopic(topic), len, retain);
   mqttClient.write(data, len);
@@ -555,7 +598,7 @@ bool MQTTClass::publishDisco(const char *topic, JsonObject &obj, bool retain) {
 }
 bool MQTTClass::unpublishDisco(const char *topic) {
   MqttLockGuard lock;
-  if(!mqttClient.connected()) return false;
+  if(!up()) return false;
   wdtReset();
   return mqttClient.publish(topic, (const uint8_t *)"", 0, true);
 }
@@ -573,4 +616,4 @@ void MQTTClass::unpublishEntityDisco(const char *component, const char *object) 
   this->unpublishDisco(topic);
 }
 
-bool MQTTClass::connected() { MqttLockGuard lock; return settings.MQTT.enabled && mqttClient.connected(); }
+bool MQTTClass::connected() { MqttLockGuard lock; return settings.MQTT.enabled && up(); }

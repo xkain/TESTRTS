@@ -502,29 +502,28 @@ namespace WebNetwork {
       DBG_PRINT(F("HTTP Method: "));
       DBG_PRINTLN(request->method());
       if (method == AsyncHttp::POST || method == AsyncHttp::PUT) {
-        // Root topic checked here, before any side effect. fromJSON() refuses the same thing below
-        // and is authoritative, but the discovery sweep that follows must not run for a payload
-        // that will be rejected anyway.
-        if(obj.containsKey("rootTopic") && !MQTTSettings::isValidRootTopic(obj["rootTopic"] | "")) {
+        // Read into a copy first: a refused payload has no side effect, and the two can be compared.
+        MQTTSettings next = settings.MQTT;
+        if(!next.fromJSON(obj)) {
           webServer.sendError(request, 400, "Invalid MQTT root topic");
           return;
         }
+        MQTTSettings &old = settings.MQTT;
+        const bool newBroker = !next.enabled || strcmp(next.hostname, old.hostname) != 0 || next.port != old.port;
         // Home Assistant discovery entries removed BEFORE applying the new settings: it is the only
         // moment MQTT is still connected AND pubDisco/discoTopic still name the published entries.
-        // After fromJSON() the firmware can no longer name them: they would stay retained on the
+        // After that the firmware can no longer name them: they would stay retained on the
         // broker and HA would keep entities for a device that no longer announces itself.
-        const char *newDiscoTopic = obj["discoTopic"] | settings.MQTT.discoTopic;
-        const bool discoTurnedOff = obj.containsKey("pubDisco") && !obj["pubDisco"].as<bool>();
-        if(discoTurnedOff || strcmp(newDiscoTopic, settings.MQTT.discoTopic) != 0) {
+        if(newBroker || !next.pubDisco || strcmp(next.discoTopic, old.discoTopic) != 0) {
           somfy.unpublishDisco();
           schedule.unpublishDisco();
           scenes.unpublishDisco();
         }
-        if(!settings.MQTT.fromJSON(obj)) {
-          webServer.sendError(request, 400, "Invalid MQTT root topic");
-          return;
-        }
-        mqtt.disconnect();
+        char oldRoot[sizeof(old.rootTopic)];
+        strlcpy(oldRoot, old.rootTopic, sizeof(oldRoot));
+        old = next;
+        if(newBroker || strcmp(oldRoot, old.rootTopic) != 0) mqtt.leave(oldRoot);
+        else mqtt.disconnect();
         mqtt.lastConnState = -1;
         // save() result checked: an NVS write can fail (see the NVS invariants in
         // ConfigSettings.h). Answering 200 on a lost save shows success while the old settings
