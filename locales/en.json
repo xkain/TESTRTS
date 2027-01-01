@@ -2339,6 +2339,7 @@
     "ERR_NETMASK_INVALID": "Invalid subnet mask IP address. Expected format is XXX.XXX.XXX.XXX.",
     "ERR_GATEWAY_REQUIRED": "You must provide a valid IP address for the gateway.",
     "ERR_GATEWAY_INVALID": "Invalid gateway IP address. Expected format is XXX.XXX.XXX.XXX.",
+    "ERR_GATEWAY_SUBNET": "The gateway must be another address in the same subnet as the device.",
     "ERR_DNS1_INVALID": "Invalid DNS server 1 IP address. Expected format is XXX.XXX.XXX.XXX.",
     "ERR_DNS2_INVALID": "Invalid DNS server 2 IP address. Expected format is XXX.XXX.XXX.XXX.",
     "ERR_WIFI_SSID_INVALID": "Invalid SSID",

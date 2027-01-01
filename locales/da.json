@@ -2339,6 +2339,7 @@
     "ERR_NETMASK_INVALID": "Ugyldig IP-adresse for undernetmasken. Det forventede format er XXX.XXX.XXX.XXX.",
     "ERR_GATEWAY_REQUIRED": "Du skal angive en gyldig IP-adresse for gatewayen.",
     "ERR_GATEWAY_INVALID": "Ugyldig IP-adresse for gatewayen. Det forventede format er XXX.XXX.XXX.XXX.",
+    "ERR_GATEWAY_SUBNET": "Gatewayen skal være en anden adresse i samme undernet som enheden.",
     "ERR_DNS1_INVALID": "Ugyldig IP-adresse for DNS-server 1. Det forventede format er XXX.XXX.XXX.XXX.",
     "ERR_DNS2_INVALID": "Ugyldig IP-adresse for DNS-server 2. Det forventede format er XXX.XXX.XXX.XXX.",
     "ERR_WIFI_SSID_INVALID": "Ugyldigt SSID",

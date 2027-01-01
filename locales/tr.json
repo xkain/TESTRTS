@@ -2339,6 +2339,7 @@
     "ERR_NETMASK_INVALID": "Geçersiz alt ağ maskesi IP adresi. Beklenen biçim XXX.XXX.XXX.XXX.",
     "ERR_GATEWAY_REQUIRED": "Ağ geçidi için geçerli bir IP adresi girmelisiniz.",
     "ERR_GATEWAY_INVALID": "Geçersiz ağ geçidi IP adresi. Beklenen biçim XXX.XXX.XXX.XXX.",
+    "ERR_GATEWAY_SUBNET": "Ağ geçidi, cihazla aynı alt ağda başka bir adres olmalıdır.",
     "ERR_DNS1_INVALID": "Geçersiz DNS sunucusu 1 IP adresi. Beklenen biçim XXX.XXX.XXX.XXX.",
     "ERR_DNS2_INVALID": "Geçersiz DNS sunucusu 2 IP adresi. Beklenen biçim XXX.XXX.XXX.XXX.",
     "ERR_WIFI_SSID_INVALID": "Geçersiz SSID",

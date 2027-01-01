@@ -2339,6 +2339,7 @@
     "ERR_NETMASK_INVALID": "Neplatná IP adresa masky podsítě. Očekávaný formát je XXX.XXX.XXX.XXX.",
     "ERR_GATEWAY_REQUIRED": "Pro bránu musíte zadat platnou IP adresu.",
     "ERR_GATEWAY_INVALID": "Neplatná IP adresa brány. Očekávaný formát je XXX.XXX.XXX.XXX.",
+    "ERR_GATEWAY_SUBNET": "Brána musí být jiná adresa ve stejné podsíti jako zařízení.",
     "ERR_DNS1_INVALID": "Neplatná IP adresa serveru DNS 1. Očekávaný formát je XXX.XXX.XXX.XXX.",
     "ERR_DNS2_INVALID": "Neplatná IP adresa serveru DNS 2. Očekávaný formát je XXX.XXX.XXX.XXX.",
     "ERR_WIFI_SSID_INVALID": "Neplatné SSID",

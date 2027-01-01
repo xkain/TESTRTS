@@ -2339,6 +2339,7 @@
     "ERR_NETMASK_INVALID": "Adresse IP du masque de sous-réseau invalide. Le format attendu est XXX.XXX.XXX.XXX.",
     "ERR_GATEWAY_REQUIRED": "Vous devez fournir une adresse IP valide pour la passerelle.",
     "ERR_GATEWAY_INVALID": "Adresse IP de la passerelle invalide. Le format attendu est XXX.XXX.XXX.XXX.",
+    "ERR_GATEWAY_SUBNET": "La passerelle doit être une autre adresse du même sous-réseau que l'appareil.",
     "ERR_DNS1_INVALID": "Adresse IP du serveur DNS 1 invalide. Le format attendu est XXX.XXX.XXX.XXX.",
     "ERR_DNS2_INVALID": "Adresse IP du serveur DNS 2 invalide. Le format attendu est XXX.XXX.XXX.XXX.",
     "ERR_WIFI_SSID_INVALID": "SSID invalide",

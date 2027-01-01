@@ -2339,6 +2339,7 @@
     "ERR_NETMASK_INVALID": "Неправильна IP-адреса маски підмережі. Очікуваний формат: XXX.XXX.XXX.XXX.",
     "ERR_GATEWAY_REQUIRED": "Потрібно вказати правильну IP-адресу для шлюзу.",
     "ERR_GATEWAY_INVALID": "Неправильна IP-адреса шлюзу. Очікуваний формат: XXX.XXX.XXX.XXX.",
+    "ERR_GATEWAY_SUBNET": "Шлюз має бути іншою адресою в тій самій підмережі, що й пристрій.",
     "ERR_DNS1_INVALID": "Неправильна IP-адреса сервера DNS 1. Очікуваний формат: XXX.XXX.XXX.XXX.",
     "ERR_DNS2_INVALID": "Неправильна IP-адреса сервера DNS 2. Очікуваний формат: XXX.XXX.XXX.XXX.",
     "ERR_WIFI_SSID_INVALID": "Неправильний SSID",
