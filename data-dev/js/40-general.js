@@ -1533,7 +1533,7 @@ class General {
             descKey: 'LANG_MODAL_TITLE_DESC',
             sectionKey: 'LANG_MODAL_SECTION',
             stateKey: tr('LANG_MODAL_STATE_ACTIVE'),
-            stateValue: langLabel(document.documentElement.lang || window.__defaultLangCode || 'en'),
+            stateValue: escHtml(langLabel(document.documentElement.lang || window.__defaultLangCode || 'en')),
             stateNote: document.documentElement.lang || '',
             hintKey: 'LANG_MODAL_HINT',
             footId: 'langFoot',
@@ -1652,8 +1652,8 @@ class General {
             const cls = (entry.installed ? '' : ' is-remote') + (off ? ' is-disabled' : '') + (entry.code === sel ? ' selected' : '');
             return `<div class="icon-pack-tile${cls}" data-lang="${entry.code}" onclick="general.selectLang('${entry.code}')">
                 <span class="lang-catalog-code">${entry.code}</span>
-                <div class="icon-pack-name">${label}</div>
-                <div class="icon-pack-meta">${english}</div>
+                <div class="icon-pack-name">${escHtml(label)}</div>
+                <div class="icon-pack-meta">${escHtml(english)}</div>
                 <div class="lang-catalog-progress" id="langProgress_${entry.code}">
                     <div class="progress-bar"><div class="progress-bar-fill"></div></div>
                     <span class="progress-bar-value">0%</span>
@@ -1694,8 +1694,8 @@ class General {
         const stateEl = get('langState');
         if (stateEl) {
             stateEl.innerHTML = sel === activeLang
-                ? genModalState(tr('LANG_MODAL_STATE_ACTIVE'), langLabel(activeLang), activeLang)
-                : genModalState(tr('LANG_MODAL_STATE_PICKED'), langLabel(sel), sel);
+                ? genModalState(tr('LANG_MODAL_STATE_ACTIVE'), escHtml(langLabel(activeLang)), activeLang)
+                : genModalState(tr('LANG_MODAL_STATE_PICKED'), escHtml(langLabel(sel)), sel);
         }
 
         let actions = '';
@@ -1842,7 +1842,7 @@ class General {
         this._langBusy = true;
         get('langFoot').innerHTML = '';
         const stateEl = get('langState'), hintEl = get('langHint');
-        if (stateEl) stateEl.innerHTML = genModalState(tr('LANG_MODAL_STATE_DOWNLOAD'), langLabel(code), code);
+        if (stateEl) stateEl.innerHTML = genModalState(tr('LANG_MODAL_STATE_DOWNLOAD'), escHtml(langLabel(code)), code);
         if (hintEl) hintEl.textContent = tr('LANG_MODAL_HINT_BUSY');
     }
     clearLangProgress() {

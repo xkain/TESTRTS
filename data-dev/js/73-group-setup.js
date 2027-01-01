@@ -377,7 +377,7 @@ class GroupSetup {
         });
     }
     async linkWired(sh, un, group) {
-        if (un && !await ui.confirm({ title: this.t('GSETUP_T_UNLINK', { name: escHtml(sh.name) }), confirm: tr('GSETUP_UNGRP_BTN') })) return;
+        if (un && !await ui.confirm({ title: this.t('GSETUP_T_UNLINK', { name: sh.name }), confirm: tr('GSETUP_UNGRP_BTN') })) return;
         const gid = un ? group.groupId : this.s.group.groupId;
         putJSONSync(un ? '/unlinkFromGroup' : '/linkToGroup', { groupId: gid, shadeId: sh.shadeId }, (err) => {
             if (err) return ui.serviceError(err);
