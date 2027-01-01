@@ -94,7 +94,7 @@ class MQTT {
             field('MQTT_HOST', 'fldMqttHost', s.hostname || '', val('fldMqttHost')),
             field('MQTT_PORT', 'fldMqttPort', String(s.port ?? ''), val('fldMqttPort')),
             field('MQTT_USERNAME', 'fldMqttUsername', s.username || '', val('fldMqttUsername')),
-            field('SECURITY_PASSWORD', 'fldMqttPassword', '', secretValue(get('fldMqttPassword')), undefined, true),
+            field('SECURITY_PASSWORD', 'fldMqttPassword', '', secretCleared(get('fldMqttPassword')) ? null : secretValue(get('fldMqttPassword')), undefined, true),
             field('MQTT_ROOT_TOPIC', 'fldMqttTopic', s.rootTopic || '', val('fldMqttTopic')),
             field('MQTT_CLIENT_ID', 'fldMqttClientId', s.clientId || '', val('fldMqttClientId')),
             field('MQTT_PUB_DISCOVERY', 'cbPubDisco', !!s.pubDisco, get('cbPubDisco').checked, yesNo),
@@ -124,6 +124,7 @@ class MQTT {
         let obj = ui.fromElement(d);
         // Empty string if the dummy mask was never cleared (password unchanged).
         obj.mqtt.password = secretValue(get('fldMqttPassword'));
+        if (secretCleared(get('fldMqttPassword'))) obj.mqtt.passwordClear = true;
 
         if (obj.mqtt.enabled && (typeof obj.mqtt.hostname !== 'string' || obj.mqtt.hostname.length === 0)) {
             return ui.fieldError('fldMqttHost', tr('ERR_MQTT_HOSTNAME_REQUIRED'));

@@ -967,6 +967,7 @@
                                                 <div class="gen-input-box dirty-target">
                                                     <input id="fldPassphrase" class="gen-input" name="passphrase" type="password" maxlength="64" autocomplete="new-password" data-bind="wifi.passphrase">
                                                     <div class="password-eye" onclick="security.toggleFieldPassword('fldPassphrase', this)"><svg class="pwd-icon pwd-iconeye"><use href="#svg-eyeOff"></use></svg></div>
+                                                    <button type="button" class="secret-clear-btn" onclick="clearStoredSecret(get('fldPassphrase'));" tr="BT_CLEAR" title=""><svg><use href="#svg-trash"></use></svg></button>
                                                 </div>
                                             </div>
                                         </div>
@@ -1219,6 +1220,7 @@
                                                     <div class="gen-input-box dirty-target">
                                                         <input id="fldMqttPassword" class="gen-input" name="mqtt-password" type="password" maxlength="32" autocomplete="new-password">
                                                         <div class="password-eye" onclick="security.toggleFieldPassword('fldMqttPassword', this)"><svg class="pwd-icon pwd-iconeye"><use href="#svg-eyeOff"></use></svg></div>
+                                                        <button type="button" class="secret-clear-btn" onclick="clearStoredSecret(get('fldMqttPassword'));" tr="BT_CLEAR" title=""><svg><use href="#svg-trash"></use></svg></button>
                                                     </div>
                                                 </div>
                                             </div>
