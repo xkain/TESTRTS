@@ -1489,7 +1489,7 @@ class General {
         const btn = get('btnOpenLangManager');
         if (btn) btn.disabled = true;
 
-        return deviceFetch('/setLang?lang=' + lang)
+        return deviceFetch('/setLang?lang=' + lang, { method: 'POST' })
         .then(resp => {
             if (resp.status !== "ok") throw new Error('unexpected /setLang response: ' + JSON.stringify(resp));
             if (!reload) {

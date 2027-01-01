@@ -42,6 +42,7 @@ public:
   // same handler.
   void sendError(AsyncWebServerRequest *request, int httpCode, const char *desc, const char *errCode = nullptr);
   void rejectMethod(AsyncWebServerRequest *request);
+  bool isWriteMethod(AsyncWebServerRequest *request);
   bool refuseIfLowMemory(AsyncWebServerRequest *request);
   void openListeners();
   // No "apikey" echo header: the client computes the same deterministic token itself (HMAC of IP

@@ -354,6 +354,14 @@ void Web::sendError(AsyncWebServerRequest *request, int httpCode, const char *de
   request->send(httpCode, _encoding_json, buf);
 }
 void Web::rejectMethod(AsyncWebServerRequest *request) { this->sendError(request, 405, "Invalid Http method"); }
+// A browser sends a cross-site GET (image, link) to a plain-HTTP LAN address without Origin nor
+// Sec-Fetch-Site: fromForeignSite() cannot see it. Nothing that writes or deletes may accept GET.
+bool Web::isWriteMethod(AsyncWebServerRequest *request) {
+  WebRequestMethodComposite method = request->method();
+  if(method == AsyncHttp::PUT || method == AsyncHttp::POST) return true;
+  this->rejectMethod(request);
+  return false;
+}
 // operator new aborts on failure (LinkTrim.cpp): under a burst of connections a ~2.2 KB
 // serialization state is enough to reboot the device. Refuse before allocating.
 #define WEB_MIN_HEAP_BYTES 8192

@@ -115,6 +115,7 @@ namespace WebNetwork {
   static void handleTestLed(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
+    if(!webServer.isWriteMethod(request)) return;
     #if LED_PROFILE_FIXED
     bool started = statusLed.test((int8_t)LED_PROFILE_PIN, LED_PROFILE_ACTIVE_LOW, false, "#ffffff", 0);
     #else
