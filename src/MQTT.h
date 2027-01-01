@@ -38,6 +38,9 @@ public:
   bool end();
   bool connect();
   bool disconnect();
+  // Instead of disconnect() when the root topic, the broker or `enabled` changed: marks `root`
+  // offline, clears what this device retained under it, then disconnects from loop().
+  void leave(const char *root);
   bool connected();
   bool unpublish(const char *topic);
   bool publish(const char *topic, const char *payload, bool retain = false);
