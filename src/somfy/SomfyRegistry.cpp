@@ -368,21 +368,12 @@ bool SomfyShadeController::linkRepeater(uint32_t address) {
   // False only when the list is full and the address was not in it.
   return bSet;
 }
-// The name is written as-is into a fixed-width shades.cfg field (writeString): a comma or a newline
-// would read as the end of the field or record. Replaced by a space rather than refused, so
-// "Terrace, zone 3" stays readable.
-static void setCfgName(char *dst, size_t len, const char *name) {
-  strlcpyUtf8(dst, name ? name : "", len);
-  for(char *p = dst; *p; p++) {
-    if(*p == ',' || *p == '\n' || *p == '\r') *p = ' ';
-  }
-}
-static void setListenerName(somfy_listener_t *l, const char *name) { setCfgName(l->name, sizeof(l->name), name); }
+static void setListenerName(somfy_listener_t *l, const char *name) { strlcpyName(l->name, name, sizeof(l->name)); }
 bool SomfyShadeController::renameRepeater(uint32_t address, const char *name) {
   if(address == 0) return false;
   for(uint8_t i = 0; i < SOMFY_MAX_REPEATERS; i++) {
     if(this->repeaters[i] == address) {
-      setCfgName(this->repeaterNames[i], sizeof(this->repeaterNames[i]), name);
+      strlcpyName(this->repeaterNames[i], name, sizeof(this->repeaterNames[i]));
       this->isDirty = true;
       return true;
     }
@@ -418,7 +409,7 @@ bool SomfyShadeController::renameRemote(uint32_t address, const char *name) {
   }
   if(!slot) return false;
   slot->address = address;
-  setCfgName(slot->name, sizeof(slot->name), name);
+  strlcpyName(slot->name, name, sizeof(slot->name));
   this->isDirty = true;
   return true;
 }

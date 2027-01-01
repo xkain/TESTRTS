@@ -157,7 +157,7 @@ int8_t ScheduleRule::validateJSON(JsonObject &obj) {
 int8_t ScheduleRule::fromJSON(JsonObject &obj) {
   int8_t rc = this->validateJSON(obj);
   if(rc != 0) return rc;
-  jgetStr(obj, "name", this->name, sizeof(this->name));
+  jgetName(obj, "name", this->name, sizeof(this->name));
   jget(obj, "dayMask", this->dayMask);
   jget(obj, "hour", this->hour);
   jget(obj, "minute", this->minute);

@@ -308,8 +308,11 @@ bool ConfigFile::writeString(const char *val, size_t len, const char tok) {
   int slen = strlen(val);
   // Truncated to the field width: a longer value would shift the whole record.
   if(slen > (int)len - 1) slen = (int)len - 1;
-  if(slen > 0)
-    if(this->file.write((uint8_t *)val, slen) != slen) { this->failed = true; return false; }
+  for(int i = 0; i < slen; i++) {
+    // A separator inside the value would shift every field after it on the next read.
+    char c = (val[i] == CFG_VALUE_SEP || val[i] == CFG_REC_END) ? ' ' : val[i];
+    if(this->file.write((uint8_t)c) != 1) { this->failed = true; return false; }
+  }
   while(slen < (int)len - 1) {
     if(this->file.write(' ') != 1) { this->failed = true; return false; }
     slen++;

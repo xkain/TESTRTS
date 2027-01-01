@@ -113,7 +113,7 @@ int8_t SomfyShade::fromJSON(JsonObject &obj) {
   shade_types oldType = this->shadeType;
   int8_t err = this->validateJSON(obj);
   if(err == 0) {
-    jgetStr(obj, "name", this->name, sizeof(this->name));
+    jgetName(obj, "name", this->name, sizeof(this->name));
     jget(obj, "roomId", this->roomId);
     jget(obj, "upTime", this->upTime);
     jget(obj, "downTime", this->downTime);
@@ -363,7 +363,7 @@ void SomfyShade::toJSON(JsonFormatter &json, bool secrets) {
 }
 
 bool SomfyRoom::fromJSON(JsonObject &obj) {
-  jgetStr(obj, "name", this->name, sizeof(this->name));
+  jgetName(obj, "name", this->name, sizeof(this->name));
   jget(obj, "sortOrder", this->sortOrder);
   return true;
 }
@@ -395,7 +395,7 @@ int8_t SomfyGroup::validateJSON(JsonObject &obj) {
 int8_t SomfyGroup::fromJSON(JsonObject &obj) {
   int8_t err = this->validateJSON(obj);
   if(err != 0) return err;
-  jgetStr(obj, "name", this->name, sizeof(this->name));
+  jgetName(obj, "name", this->name, sizeof(this->name));
   if(obj.containsKey("groupType")) this->groupType = toGroupType(obj["groupType"].as<uint8_t>());
   jget(obj, "roomId", this->roomId);
   if(obj.containsKey("remoteAddress")) this->setRemoteAddress(obj["remoteAddress"]);

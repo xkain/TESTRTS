@@ -104,8 +104,8 @@ class GroupSetup {
               <div class="gen-field"><label class="gen-field-label" for="gsetupBits">${tr('BIT')}</label><div class="gen-input-box"><select id="gsetupBits" class="gen-input" onchange="groupSetup.c.bits = parseInt(this.value, 10)">${[56, 80].map(v => `<option value="${v}"${c.bits === v ? ' selected' : ''}>${v}</option>`).join('')}</select></div></div>
               <div class="gen-field"><label class="gen-field-label" for="gsetupAddr">${tr('GROUP_ID')}</label><div class="gen-input-box"><input id="gsetupAddr" class="gen-input" type="number" min="1" max="16777215" value="${c.addr}" oninput="groupSetup.c.addr = parseInt(this.value, 10)"></div></div>
               </div></details>`;
-            ok = name.length > 0 && c.name.length <= 20;
-            if (!ok) hint = tr('GSETUP_W_HINT_NAME');
+            ok = name.length > 0 && c.name.length <= 20 && !name.includes(',');
+            if (!ok) hint = tr(name.includes(',') ? 'ERR_NAME_COMMA' : 'GSETUP_W_HINT_NAME');
         } else if (step === 1) {
             const shades = somfy.shades || [];
             main.innerHTML = `${head(tr('GSETUP_MEMBERS_Q'))}<p class="wiz-lead">${tr(shades.length ? 'GSETUP_MEMBERS_DESC' : 'GSETUP_NO_DEVICE')}</p>

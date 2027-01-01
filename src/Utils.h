@@ -116,6 +116,10 @@ bool secureEquals(const char *a, const char *b);
   if(r >= size) _trimPartialUtf8(dst); // truncated
   return r;
 }
+// For a name bound for a fixed-width shades.cfg field (writeString): a comma or a newline would read
+// back as the end of the field or of the record, and the reader trims the right side. Both are
+// applied here, so the name shown before a reboot is the one read back after it.
+size_t strlcpyName(char *dst, const char *src, size_t size);
 // reboot is atomic: read by loop() on loopTask, written by web handlers on async_tcp. rebootTime is
 // a plain uint32_t: writers set it BEFORE reboot=true, and seq_cst ordering makes a reader that sees
 // reboot==true also see the final rebootTime.

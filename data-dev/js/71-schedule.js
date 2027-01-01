@@ -995,7 +995,8 @@ class _SomfySchedule {
 
         const checks = [
             [dayMask === 0, 'ERR_SCHEDULE_NO_DAYS'],
-            [!targetType || isNaN(targetId), 'ERR_SCHEDULE_NO_TARGET']
+            [!targetType || isNaN(targetId), 'ERR_SCHEDULE_NO_TARGET'],
+            [overlayEl.querySelector('#fldScheduleName').value.includes(','), 'ERR_NAME_COMMA']
         ];
         const error = checks.find(c => c[0]);
         if (error) return ui.errorMessage(tr(error[1]));
