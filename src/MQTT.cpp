@@ -183,6 +183,9 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
   // reads 64 KB past the broker buffer. A PUBLISH without a topic name is invalid MQTT, but the
   // broker (or whatever impersonates it) can still send one.
   if(len == 0) return;
+  // PubSubClient 2.8 does not hand over the fixed header: it sits before the topic, behind one or
+  // two length bytes. Read now, the sweeps below reuse the buffer.
+  const bool retained = topic[2 + len + length < 128 ? -3 : -4] & 0x01;
   if(s_leaveStart) {
     const size_t rl = strlen(s_leaveRoot);
     if(length && strncmp(topic, s_leaveRoot, rl) == 0 && topic[rl] == '/') clearRetained(topic);
@@ -190,6 +193,8 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
     return;
   }
   if(sweepLegacyDisco(topic, payload, length)) return;
+  // A retained command would be replayed on every connection.
+  if(retained) return;
   uint16_t ndx = len - 1;
   uint8_t slashes = 0;
   while(ndx > 0 && slashes < 4) {
