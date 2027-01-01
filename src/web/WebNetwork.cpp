@@ -342,7 +342,9 @@ namespace WebNetwork {
             if(objWifi.containsKey("ssid") && strcmp(objWifi["ssid"] | "", settings.WIFI.ssid) != 0) {
               if(WiFi.softAPgetStationNum() == 0) reboot = true;
             }
-            if(objWifi.containsKey("passphrase") && strcmp(objWifi["passphrase"] | "", settings.WIFI.passphrase) != 0) {
+            // Empty = unchanged, as WifiSettings::fromJSON() reads it: not a reason to reboot.
+            const char *pass = objWifi["passphrase"] | "";
+            if(*pass && strcmp(pass, settings.WIFI.passphrase) != 0) {
               if(WiFi.softAPgetStationNum() == 0) reboot = true;
             }
           }
