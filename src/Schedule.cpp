@@ -569,6 +569,8 @@ void ScheduleController::_publishRuleDisco(const mqtt_rule_t &snap) {
   char buf[72];
   snprintf(base, sizeof(base), "%s/schedules/%u", settings.MQTT.rootTopic, snap.id);
   const char *label = snap.name[0] != '\0' ? snap.name : nullptr;
+  // MQTT discovery has no translations: the firmware sends the texts itself.
+  const bool fr = strcmp(settings.language, "fr") == 0;
 
   // All rules of one schedule share the SAME name in the UI (groupKeyOf), so HA would get
   // duplicate entity names. The trigger tells them apart: the time for a clock rule, the phase and
@@ -577,13 +579,13 @@ void ScheduleController::_publishRuleDisco(const mqtt_rule_t &snap) {
   if(snap.timeRef == schedule_time_ref_t::CLOCK)
     snprintf(when, sizeof(when), " %02u:%02u", snap.hour, snap.minute);
   else {
-    const char *phase = (snap.timeRef == schedule_time_ref_t::SUNRISE) ? "lever" : "coucher";
+    const char *phase = (snap.timeRef == schedule_time_ref_t::SUNRISE) ? (fr ? "lever" : "sunrise") : (fr ? "coucher" : "sunset");
     if(snap.sunOffset == 0) snprintf(when, sizeof(when), " %s", phase);
     else snprintf(when, sizeof(when), " %s%+d", phase, (int)snap.sunOffset);
   }
   char title[48];
   if(label) snprintf(title, sizeof(title), "%s%s", label, when);
-  else snprintf(title, sizeof(title), "Planning %u%s", snap.id, when);
+  else snprintf(title, sizeof(title), fr ? "Planning %u%s" : "Schedule %u%s", snap.id, when);
 
   DynamicJsonDocument doc(1024);
   JsonObject obj = doc.to<JsonObject>();
@@ -608,7 +610,7 @@ void ScheduleController::_publishRuleDisco(const mqtt_rule_t &snap) {
   obj = doc.to<JsonObject>();
   obj["~"] = base;
   mqtt.discoDevice(obj);
-  snprintf(buf, sizeof(buf), "%s heure", title);
+  snprintf(buf, sizeof(buf), fr ? "%s heure" : "%s time", title);
   obj["name"] = buf;
   snprintf(buf, sizeof(buf), "mqtt_%s_schedule%u_next", settings.serverId, snap.id);
   obj["unique_id"] = buf;
@@ -623,7 +625,7 @@ void ScheduleController::_publishRuleDisco(const mqtt_rule_t &snap) {
   obj = doc.to<JsonObject>();
   obj["~"] = base;
   mqtt.discoDevice(obj);
-  snprintf(buf, sizeof(buf), "%s dernier declenchement", title);
+  snprintf(buf, sizeof(buf), fr ? "%s dernier declenchement" : "%s last run", title);
   obj["name"] = buf;
   snprintf(buf, sizeof(buf), "mqtt_%s_schedule%u_run", settings.serverId, snap.id);
   obj["unique_id"] = buf;
