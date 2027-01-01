@@ -1,5 +1,5 @@
 ---
-fr_source: b110d80d31da
+fr_source: 390a7a94cba5
 ---
 
 # Factory Reset
@@ -72,5 +72,8 @@ the beginning.
 
 !!! important "Important"
 
-    **Availability:** this two-level system has existed since **v2.5.1**. Earlier versions do not
-    offer this manual reset.
+    **Availability:** this two-level system has existed since **v2.5.1**.
+
+    **In v2.5.0, there is only one level, and it erases everything:** 4 cycles, devices included.
+    Do not use it there just to reset the network. Earlier versions do not offer this manual
+    reset.

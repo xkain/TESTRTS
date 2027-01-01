@@ -70,7 +70,10 @@ reprendre au début.
 
 !!! important "Important"
 
-    **Disponibilité :** ce système à deux paliers existe depuis la **v2.5.1**. Les versions
-    antérieures ne proposent pas cette réinitialisation manuelle.
+    **Disponibilité :** ce système à deux paliers existe depuis la **v2.5.1**.
+
+    **En v2.5.0, il n'y a qu'un palier, et il efface tout :** 4 cycles, équipements compris.
+    N'y tentez pas une simple réinitialisation du réseau. Les versions antérieures ne proposent
+    pas cette réinitialisation manuelle.
 
 
