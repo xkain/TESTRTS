@@ -61,6 +61,30 @@ static void storeRoomMask(uint32_t mask) {
   }
   pref.end();
 }
+// Remote slots for which the broker may hold retained topics (bit i = slot i+1), by device id.
+// Persisted, or every boot would clear the 15 slots of every device; without a stored blob (first
+// boot on this firmware) every slot counts as published once.
+static uint16_t s_pubRemotes[SOMFY_MAX_SHADES];
+static uint16_t &pubRemoteSlots(uint8_t shadeId) {
+  static bool loaded = false;
+  static uint16_t none;
+  if(!loaded) {
+    memset(s_pubRemotes, 0xFF, sizeof(s_pubRemotes));
+    Preferences pref;  // local instance: see the invariant at the top of ConfigSettings.h
+    pref.begin(MQTT_PUB_NAMESPACE, false);
+    if(pref.getBytesLength("remotes") == sizeof(s_pubRemotes)) pref.getBytes("remotes", s_pubRemotes, sizeof(s_pubRemotes));
+    pref.end();
+    loaded = true;
+  }
+  if(shadeId < 1 || shadeId > SOMFY_MAX_SHADES) { none = 0xFFFF; return none; }
+  return s_pubRemotes[shadeId - 1];
+}
+static void storePubRemotes() {
+  Preferences pref;  // local instance: see the invariant at the top of ConfigSettings.h
+  pref.begin(MQTT_PUB_NAMESPACE, false);
+  pref.putBytes("remotes", s_pubRemotes, sizeof(s_pubRemotes));
+  pref.end();
+}
 
 void SomfyRoom::publish() {
   if(mqtt.connected()) {
@@ -210,24 +234,29 @@ void SomfyShade::publishMovementState() {
 void SomfyShade::publishRemotes() {
   if(!mqtt.connected()) return;
   char rtopic[24];
+  uint16_t &slots = pubRemoteSlots(this->shadeId);
+  const uint16_t before = slots;
   for(uint8_t i = 0; i < SOMFY_MAX_LINKED_REMOTES; i++) {
     uint32_t addr = this->linkedRemotes[i].getRemoteAddress();
     const uint16_t bit = (uint16_t)(1U << i);
-    if(addr == 0 && !(this->pubRemoteSlots & bit)) continue;
+    if(addr == 0 && !(slots & bit)) continue;
     this->linkedRemotes[i].pubRssi = 127;
     snprintf(rtopic, sizeof(rtopic), "remotes/%u/address", (unsigned)(i + 1));
     if(addr != 0) {
       this->publish(rtopic, addr, true);
-      this->pubRemoteSlots |= bit;
+      slots |= bit;
     }
     else {
       SomfyShade::unpublish(this->shadeId, rtopic);
       snprintf(rtopic, sizeof(rtopic), "remotes/%u/rssi", (unsigned)(i + 1));
       SomfyShade::unpublish(this->shadeId, rtopic);
-      this->pubRemoteSlots &= ~bit;
+      slots &= ~bit;
     }
     this->publishRemoteDisco(i + 1, addr != 0);
   }
+  // A connection lost on the way leaves the slots to be cleared again.
+  if(!mqtt.connected()) slots = before;
+  else if(slots != before) storePubRemotes();
 }
 void SomfyShade::publishRemoteDisco(uint8_t slot, bool present) {
   if(!mqtt.connected()) return;
@@ -261,7 +290,9 @@ void SomfyShade::publishRemoteDisco(uint8_t slot, bool present) {
 void SomfyShade::unpublishRemoteDisco(uint8_t id) {
   if(!mqtt.connected()) return;
   char object[8];
+  const uint16_t slots = pubRemoteSlots(id);
   for(uint8_t slot = 1; slot <= SOMFY_MAX_LINKED_REMOTES; slot++) {
+    if(!(slots & (1U << (slot - 1)))) continue;
     snprintf(object, sizeof(object), "%ur%u", id, slot);
     mqtt.unpublishEntityDisco("sensor", object);
   }
@@ -507,7 +538,9 @@ void SomfyShade::unpublish(uint8_t id) {
     SomfyShade::unpublish(id, "windy");
     SomfyShade::unpublish(id, "sunny");
     char rtopic[24];
+    uint16_t &slots = pubRemoteSlots(id);
     for(uint8_t i = 1; i <= SOMFY_MAX_LINKED_REMOTES; i++) {
+      if(!(slots & (1U << (i - 1)))) continue;
       snprintf(rtopic, sizeof(rtopic), "remotes/%u/address", (unsigned)i);
       SomfyShade::unpublish(id, rtopic);
       snprintf(rtopic, sizeof(rtopic), "remotes/%u/rssi", (unsigned)i);
@@ -524,6 +557,7 @@ void SomfyShade::unpublish(uint8_t id) {
       SomfyShade::unpublishRemoteDisco(id);
       SomfyShade::unpublishSlotsDisco(id);
     }
+    if(slots != 0 && mqtt.connected()) { slots = 0; storePubRemotes(); }
   }
 }
 void SomfyGroup::unpublish(uint8_t id) {
