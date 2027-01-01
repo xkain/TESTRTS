@@ -2265,6 +2265,7 @@
     "MSG_SAVE_SUCCESS": "Salvato correttamente",
     "MSG_SCENE_SENT": "Inviata",
     "MSG_ADVANCED_UNLOCKED": "Modalità avanzata sbloccata.",
+    "MSG_REMOVED_ELSEWHERE": "Questo elemento è appena stato eliminato da un altro schermo: la sua scheda è stata chiusa.",
     "MSG_TXTEST_SHOWN": "Test di trasmissione mostrato",
     "GIT_RELEASE_SUCCESS_TITLE": "Aggiornamento completato",
     "GIT_RELEASE_SUCCESS_1": "ESPSomfy-RTS si sta riavviando.",

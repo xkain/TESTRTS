@@ -2265,6 +2265,7 @@
     "MSG_SAVE_SUCCESS": "Erfolgreich gespeichert",
     "MSG_SCENE_SENT": "Gesendet",
     "MSG_ADVANCED_UNLOCKED": "Erweiterter Modus freigeschaltet.",
+    "MSG_REMOVED_ELSEWHERE": "Dieses Element wurde gerade auf einem anderen Bildschirm gelöscht: Sein Datenblatt wurde geschlossen.",
     "MSG_TXTEST_SHOWN": "Sendetest angezeigt",
     "GIT_RELEASE_SUCCESS_TITLE": "Update abgeschlossen",
     "GIT_RELEASE_SUCCESS_1": "ESPSomfy-RTS startet neu.",

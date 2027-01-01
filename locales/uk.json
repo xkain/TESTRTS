@@ -2265,6 +2265,7 @@
     "MSG_SAVE_SUCCESS": "Успішно збережено",
     "MSG_SCENE_SENT": "Надіслано",
     "MSG_ADVANCED_UNLOCKED": "Розширений режим розблоковано.",
+    "MSG_REMOVED_ELSEWHERE": "Цей елемент щойно видалено з іншого екрана: його картку закрито.",
     "MSG_TXTEST_SHOWN": "Тест передавання показано",
     "GIT_RELEASE_SUCCESS_TITLE": "Оновлення завершено",
     "GIT_RELEASE_SUCCESS_1": "ESPSomfy-RTS перезапускається.",

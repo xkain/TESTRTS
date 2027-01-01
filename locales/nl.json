@@ -2265,6 +2265,7 @@
     "MSG_SAVE_SUCCESS": "Opgeslagen",
     "MSG_SCENE_SENT": "Verzonden",
     "MSG_ADVANCED_UNLOCKED": "Geavanceerde modus ontgrendeld.",
+    "MSG_REMOVED_ELSEWHERE": "Dit item is zojuist op een ander scherm verwijderd: de fiche is gesloten.",
     "MSG_TXTEST_SHOWN": "Zendtest weergegeven",
     "GIT_RELEASE_SUCCESS_TITLE": "Update voltooid",
     "GIT_RELEASE_SUCCESS_1": "ESPSomfy-RTS herstart.",
