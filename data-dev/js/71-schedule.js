@@ -1095,7 +1095,7 @@ class _SomfySchedule {
         if (!existing) return run();
         ui.confirm({ title: tr('PROMPT_SCHEDULE_MERGE'), confirm: tr('BT_MERGE'),
             desc: `<p>${tr('PROMPT_SCHEDULE_MERGE_CONFIRM')
-                .replace('{target}', this.scheduleTargetName(model))
+                .replace('{target}', escHtml(this.scheduleTargetName(model)))
                 .replace('{n}', existing.steps.length + model.steps.length)}</p>` }).then(ok => { if (ok) run(); });
     }
     // One PUT at a time, stopping at the first error: each call writes a config file, parallel
@@ -1134,7 +1134,7 @@ class _SomfySchedule {
         if (!group) return;
         const desc = `${this.scheduleGroupTimesText(group)} – ${this.scheduleTargetName(group)}`;
         if (!await ui.confirm({ level: 'danger', icon: 'svg-trash', title: tr('PROMPT_DELETE_SCHEDULE'), confirm: tr('BT_DELETE_SCHEDULE'),
-            desc: `<p>${tr('PROMPT_DELETE_SCHEDULE_DESC').replace('{SCHEDULE_DESC}', desc)}</p>` })) return;
+            desc: `<p>${tr('PROMPT_DELETE_SCHEDULE_DESC').replace('{SCHEDULE_DESC}', escHtml(desc))}</p>` })) return;
         const ops = group.steps.map(({ sc }) => ({ url: '/deleteSchedule', body: { id: sc.id } }));
         this._putSequence(ops, (err) => {
             if (err) ui.serviceError(err);

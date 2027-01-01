@@ -665,7 +665,7 @@ class Firmware {
         if (!this._installedSeen) {
             this._installedSeen = true;
             if (new URLSearchParams(location.search).has('installed')) {
-                ui.toast({ title: tr('GIT_RELEASE_SUCCESS_TITLE'), detail: tr('MSG_FW_INSTALLED').replace('%1', `v${info.appVersion?.name || ''}`) });
+                ui.toast({ title: tr('GIT_RELEASE_SUCCESS_TITLE'), detail: tr('MSG_FW_INSTALLED').replace('%1', escHtml(`v${info.appVersion?.name || ''}`)) });
                 history.replaceState(null, '', location.pathname + location.hash);
             }
         }
@@ -705,7 +705,7 @@ class Firmware {
             await this.updateInstallMode(inst);
             general.reload();
         }
-        catch (e) { ui.errorMessage(`${tr('ERR_INSTALL_MODE_REPAIR')} (${e.message})`); }
+        catch (e) { ui.errorMessage(`${tr('ERR_INSTALL_MODE_REPAIR')} (${escHtml(e.message)})`); }
         finally { wait.remove(); }
     }
 
@@ -932,7 +932,7 @@ class Firmware {
         this._pendingInstall = null;
         clearOverlayLock(div);
         closeOverlay(div);
-        ui.errorMessage(msg);
+        ui.errorMessage(escHtml(msg));
     }
     // The version the device reports tells whether the image took. Otherwise it refused the image
     // or the bootloader rolled back to the previous slot (FwInfo::loopRollback).
@@ -1133,7 +1133,7 @@ class Firmware {
         }
         catch (e) {
             wait.remove();
-            ui.errorMessage(e.message);
+            ui.errorMessage(escHtml(e.message));
         }
     }
 
@@ -1380,11 +1380,11 @@ class Firmware {
     }
     formatInlineMarkdown(txt) {
         if (!txt) return '';
-        return txt
+        return escHtml(txt)
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*(.*?)\*/g, '<i>$1</i>')
         .replace(/`([^`]+)`/g, '<code class="md-code-inline">$1</code>')
-        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" class="md-link">$1</a>')
+        .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" class="md-link">$1</a>')
         .replace(/(?<!["=>])(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" class="md-link-auto">$1</a>');
     }
     parseMarkdown(bodyText) {
@@ -1645,7 +1645,7 @@ class Firmware {
                 if (inProgressNotice) inProgressNotice.style.display = 'none';
                 btnCancel.style.display = '';
                 btnCancel.innerText = tr('BT_CLOSE');
-                ui.errorMessage(e.message);
+                ui.errorMessage(escHtml(e.message));
                 return;
             }
             label.textContent = '';

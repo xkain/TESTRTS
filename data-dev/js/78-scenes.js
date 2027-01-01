@@ -180,7 +180,7 @@ class _SomfyScene {
     async runDashScene(id) {
         const sc = (this.scenes || []).find(x => x.id === id);
         if (!sc) return;
-        if (sc.confirm && !await ui.confirm({ icon: 'svg-scene', title: tr('PROMPT_APPLY_SCENE').replace('{name}', escHtml(sc.name)),
+        if (sc.confirm && !await ui.confirm({ icon: 'svg-scene', title: tr('PROMPT_APPLY_SCENE').replace('{name}', sc.name),
             desc: `<p>${escHtml(this._sceneWhere(sc))} · ${tr('N_DEVICES').replace('{n}', sc.steps.length)}</p>`, confirm: tr('BT_APPLY_SCENE') })) return;
         this.applyScene(id);
     }
@@ -211,7 +211,7 @@ class _SomfyScene {
         if (!sc) return;
         this.updateScheduleList(async () => {
             const n = (this.schedules || []).filter(x => x.targetType === 'scene' && x.targetId === id).length;
-            if (!await ui.confirm({ level: 'danger', icon: 'svg-trash', title: tr('PROMPT_DELETE_NAMED').replace('{name}', escHtml(sc.name)),
+            if (!await ui.confirm({ level: 'danger', icon: 'svg-trash', title: tr('PROMPT_DELETE_NAMED').replace('{name}', sc.name),
                 desc: `<p>${tr('PROMPT_IRREVERSIBLE')}</p>`, confirm: tr('BT_DELETE'),
                 cons: n > 0 ? [tr('PROMPT_DELETE_TARGET_SCHEDULES').replace('{n}', n)] : [] })) return;
             putJSONSync('/deleteScene', { id: id }, (err) => {

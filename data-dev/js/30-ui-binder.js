@@ -269,7 +269,7 @@ class UIBinder {
     // escaped here. Used by the banner and by onConfirm dialogs.
     errorText(err) {
         if (err && (err.noResponse || err instanceof TypeError)) return '';
-        let msg = '';
+        let msg = '', locale = false;
         if (typeof err === 'string' && err.startsWith('{')) {
             // A truncated body is not JSON: show the raw text rather than throw.
             let e = null;
@@ -292,7 +292,7 @@ class UIBinder {
                 msg = typeof err.desc !== 'undefined' ? err.desc : err.message;
                 if (typeof err.code === 'number') {
                     const e = errors.find(x => x.code === err.code);
-                    if (e) msg = e.desc;
+                    if (e) { msg = e.desc; locale = true; }
                 }
             }
         }
@@ -311,14 +311,12 @@ class UIBinder {
                 line2: escHtml(String(err.line2 ?? '')),
                 owner: escHtml(proprio)
             };
-            msg = modele
-                ? modele.replace(/\{(pin|line2|line|owner)\}/g, (m, k) => champs[k])
-                : escHtml(msg);
+            if (modele) { msg = modele.replace(/\{(pin|line2|line|owner)\}/g, (m, k) => champs[k]); locale = true; }
         }
 
         // Generic English HTTP status text (Unauthorized, Not Found...): the translated title already says it.
         if (err && typeof err === 'object' && err.code === undefined && msg === httpStatusText[err.htmlError]) msg = '';
-        return msg;
+        return locale ? msg : escHtml(msg);
     }
     _errorKind(err) {
         const o = err && typeof err === 'object' ? err : {};
