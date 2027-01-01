@@ -23,8 +23,10 @@ class MQTT {
             } else {
                 this._settings = settings;
                 this.storedRootTopic = settings.rootTopic || '';
-                this._applySettings();
-                watchDirty(get('divMQTT'));
+                // Unsaved input is kept: only the saved reference moves, the bar shows the gap.
+                const page = get('divMQTT'), keep = !!page.querySelector('.is-dirty');
+                if (!keep) this._applySettings();
+                watchDirty(page, keep);
                 this.updateDirtyCount();
             }
         });

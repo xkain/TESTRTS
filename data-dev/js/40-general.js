@@ -563,10 +563,13 @@ class General {
             this.updateLedBadge();
 
             // Position for sunrise/sunset schedules: geoLat=99 is the firmware's "not set" value.
+            const keep = !!get('divSystemOptions').querySelector('.is-dirty');
             this._geoSettings = { geoLat: settings.geoLat, geoLon: settings.geoLon };
-            this._renderGeo();
-            this._renderFeedback();
-            this._renderTileCodes();
+            if (!keep) {
+                this._renderGeo();
+                this._renderFeedback();
+                this._renderTileCodes();
+            }
             this._lastSettings = settings;
             firmware.renderAutoReboot(settings);
 
@@ -603,7 +606,7 @@ class General {
 
             this._generalReady = false;
             loadLang(() => {
-                ui.toElement(pnl, { general: settings });
+                ui.toElement(keep ? get('divFirmware') : pnl, { general: settings });
                 // uPnP lives in Connection > Advanced, outside #divSystemSettings.
                 get('cbSsdpBroadcast').checked = !!settings.ssdpBroadcast;
 
@@ -625,9 +628,10 @@ class General {
                 localStorage.setItem('themeMode', this._savedTheme);
             }
             this._setCatSaved(settings.catColors || '');
-            this.revertClientPreviews();
+            if (!keep) this.revertClientPreviews();
 
-            watchDirty(pnl);
+            // Security and auto-reboot marks are theirs: never cleared from here.
+            watchDirty(pnl, true);
             // Back from the external position page (GEO_HELPER_URL): prefill after watchDirty so it
             // counts as an unsaved change; never save without the user.
             if (_pendingGeoFromUrl) {
