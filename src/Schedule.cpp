@@ -101,6 +101,7 @@ void ScheduleRule::clear() {
   this->enabled = true;
   this->retries = 0;
   this->lastTriggeredMinuteKey = -1;
+  this->lastRunEpoch = 0;
   this->verifyAttemptsLeft = 0;
   this->verifyWindowStart = 0;
   this->lastVerifyAt = 0;
@@ -724,13 +725,16 @@ void ScheduleController::_recomputeSolarTimes(const struct tm &dt) {
   }
 }
 // False when the solar event is unavailable today (no location, polar day/night): the rule is
-// then skipped rather than fired at a misleading default time.
-bool ScheduleController::_getEffectiveTime(ScheduleRule *rule, uint8_t &hour, uint8_t &minute) {
+// then skipped rather than fired at a misleading default time. dayShift tells when the offset
+// crosses midnight: +1 = the day after the rule's day, -1 = the day before.
+bool ScheduleController::_getEffectiveTime(ScheduleRule *rule, uint8_t &hour, uint8_t &minute, int8_t *dayShift) {
   int16_t base = (rule->timeRef == schedule_time_ref_t::SUNRISE) ? this->_sunriseLocalMin : this->_sunsetLocalMin;
   if(base < 0) return false;
   int32_t total = (int32_t)base + rule->sunOffset;
-  while(total < 0) total += 1440;
-  while(total >= 1440) total -= 1440;
+  int8_t shift = 0;
+  while(total < 0) { total += 1440; shift--; }
+  while(total >= 1440) { total -= 1440; shift++; }
+  if(dayShift) *dayShift = shift;
   hour = (uint8_t)(total / 60);
   minute = (uint8_t)(total % 60);
   return true;
@@ -765,8 +769,14 @@ void ScheduleController::checkSchedules() {
       if(this->schedules[i].timeRef != schedule_time_ref_t::CLOCK) this->markMqttDirty(this->schedules[i].getId());
     }
   }
-  uint8_t todayMask = 1 << dt.tm_wday; // tm_wday: 0=Sunday ... 6=Saturday
-  int32_t minuteKey = dt.tm_yday * 1440 + dt.tm_hour * 60 + dt.tm_min;
+  int16_t nowMin = dt.tm_hour * 60 + dt.tm_min;
+  int32_t minuteKey = dt.tm_yday * 1440 + nowMin;
+  // Minutes a forward clock change (DST) has just skipped: a rule set inside them fires now.
+  time_t prevT = time(nullptr) - 60;
+  struct tm prevDt;
+  localtime_r(&prevT, &prevDt);
+  int16_t skipped = nowMin - (prevDt.tm_hour * 60 + prevDt.tm_min) - 1;
+  if(skipped < 0) skipped = 0;
   uint8_t activeCount = 0;
   for(uint8_t i = 0; i < SOMFY_MAX_SCHEDULES; i++)
     if(this->schedules[i].getId() != 255 && this->schedules[i].enabled) activeCount++;
@@ -774,26 +784,29 @@ void ScheduleController::checkSchedules() {
   if(settings.enableDebugLogs) {
     char buf[24];
     strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", &dt);
-    Serial.printf("Schedules: check at %s (day bit=%u)\n", buf, todayMask);
+    Serial.printf("Schedules: check at %s (day %d)\n", buf, dt.tm_wday);
   }
   for(uint8_t i = 0; i < SOMFY_MAX_SCHEDULES; i++) {
     ScheduleRule *rule = &this->schedules[i];
     if(rule->getId() == 255) continue;
     if(!rule->enabled) { DBG_PRINTF("Schedule %u: disabled, skipped\n", rule->getId()); continue; }
-    if((rule->dayMask & todayMask) == 0) {
-      DBG_PRINTF("Schedule %u: not scheduled today (dayMask=%u, day bit=%u)\n", rule->getId(), rule->dayMask, todayMask);
-      continue;
-    }
     uint8_t effHour, effMinute;
+    int8_t dayShift = 0;
     if(rule->timeRef == schedule_time_ref_t::CLOCK) {
       effHour = rule->hour;
       effMinute = rule->minute;
     }
-    else if(!this->_getEffectiveTime(rule, effHour, effMinute)) {
+    else if(!this->_getEffectiveTime(rule, effHour, effMinute, &dayShift)) {
       DBG_PRINTF("Schedule %u: solar time unavailable (position not configured, or polar day/night), skipped\n", rule->getId());
       continue;
     }
-    if(effHour != (uint8_t)dt.tm_hour || effMinute != (uint8_t)dt.tm_min) continue;
+    // tm_wday: 0=Sunday ... 6=Saturday. A solar offset past midnight belongs to the neighbouring day.
+    if((rule->dayMask & (1 << ((dt.tm_wday + 7 - dayShift) % 7))) == 0) {
+      DBG_PRINTF("Schedule %u: not scheduled today (dayMask=%u, day %d)\n", rule->getId(), rule->dayMask, dt.tm_wday);
+      continue;
+    }
+    int16_t late = nowMin - (effHour * 60 + effMinute);
+    if(late < 0 || late > skipped) continue;
     if(rule->lastTriggeredMinuteKey == minuteKey) { DBG_PRINTF("Schedule %u: already triggered this minute\n", rule->getId()); continue; }
     rule->lastTriggeredMinuteKey = minuteKey;
     DBG_PRINTF("Schedule %u (%s): triggering at %02u:%02u\n", rule->getId(), rule->name, effHour, effMinute);
