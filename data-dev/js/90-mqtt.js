@@ -59,7 +59,7 @@ class MQTT {
         get('codeMqttStatus').textContent = root + '/status';
         get('codeMqttPos').textContent = root + '/shades/1/position';
         get('codeMqttCmd').textContent = root + '/shades/1/target/set';
-        get('codeMqttDisco').textContent = dTopic + '/cover/1/config';
+        get('codeMqttDisco').textContent = `${dTopic}/cover/${window.__serverId || '…'}/1/config`;
         get('mqttPrevDisco').hidden = !disco;
         get('mqttPrevDiscoOff').hidden = disco;
         get('fldDiscoTopic').disabled = !disco;
