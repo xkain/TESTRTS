@@ -461,7 +461,7 @@ namespace WebI18n {
   void registerRoutes(AsyncWebServer &server) {
     server.on("/lang", AsyncHttp::GET, handleLang);
     server.on("/langDefault", AsyncHttp::GET, handleLangDefault);
-    server.on("/setLang", AsyncHttp::GET, handleSetLang);
+    server.on("/setLang", AsyncHttp::POST, handleSetLang);
     server.on("/setPendingLang", AsyncHttp::POST, handleSetPendingLang);
     server.on("/setOnboardingDone", AsyncHttp::POST, handleSetOnboardingDone);
     server.on("/getInstalledLangs", AsyncHttp::GET, handleGetInstalledLangs);

@@ -197,6 +197,7 @@ namespace WebScenes {
   static void handleDeleteScene(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
+    if(!webServer.isWriteMethod(request)) return;
     uint8_t id = sceneIdOf(request);
     if(!scenes.deleteScene(id)) { webServer.sendError(request, 404, "Scene not found."); return; }
     schedule.deleteSchedulesForTarget(schedule_target_t::SCENE, id);

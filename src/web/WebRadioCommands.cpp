@@ -326,7 +326,7 @@ namespace WebRadioCommands {
   static void handleSetMyPosition(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
-    if(!isCommandMethod(request)) return;
+    if(!webServer.isWriteMethod(request)) return;
     DynamicJsonDocument doc(256);
     if(!asyncReadJson(request, doc)) return;
     JsonObject obj = doc.as<JsonObject>();
@@ -375,6 +375,7 @@ namespace WebRadioCommands {
   static void handleSetFavorites(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
+    if(!webServer.isWriteMethod(request)) return;
     if(!asyncHasBody(request)) {
       webServer.sendError(request, 500, "No shade object supplied.");
       return;
@@ -461,6 +462,7 @@ namespace WebRadioCommands {
   static void handleSetPaired(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
+    if(!webServer.isWriteMethod(request)) return;
     bool paired = false;
     DynamicJsonDocument doc(512);
     if(!asyncReadJson(request, doc)) return;
@@ -922,7 +924,7 @@ namespace WebRadioCommands {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
     WebRequestMethodComposite method = request->method();
-    if (method == AsyncHttp::GET || method == AsyncHttp::PUT || method == AsyncHttp::POST) {
+    if (method == AsyncHttp::PUT || method == AsyncHttp::POST) {
       somfy_frame_t frame;
       uint8_t repeats = 0;
       StaticJsonDocument<128> doc;
@@ -961,6 +963,7 @@ namespace WebRadioCommands {
   static void handleBeginFrequencyScan(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
+    if(!webServer.isWriteMethod(request)) return;
     // Deferred to loopTask (see SomfyRadioDriver.h): calling beginFrequencyScan() here would run it
     // on async_tcp, truly in parallel with processFrequencyScan() on loopTask, on the same radio.
     somfy.transceiver.requestFrequencyScan(true);
@@ -975,6 +978,7 @@ namespace WebRadioCommands {
   static void handleEndFrequencyScan(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
+    if(!webServer.isWriteMethod(request)) return;
     somfy.transceiver.requestFrequencyScan(false); // deferred, see handleBeginFrequencyScan
     JsonAsyncResponse resp;
     resp.beginResponse(request);

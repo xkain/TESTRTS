@@ -1115,6 +1115,7 @@ namespace WebShadesRest {
   static void handleDeleteRoom(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
+    if(!webServer.isWriteMethod(request)) return;
     DynamicJsonDocument doc(256);
     if(!asyncReadJson(request, doc)) return;
     uint8_t roomId = reqId(request, "roomId", doc.as<JsonObject>());
@@ -1129,6 +1130,7 @@ namespace WebShadesRest {
   static void handleDeleteShade(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
+    if(!webServer.isWriteMethod(request)) return;
     DynamicJsonDocument doc(256);
     if(!asyncReadJson(request, doc)) return;
     uint8_t shadeId = reqId(request, "shadeId", doc.as<JsonObject>());
@@ -1146,6 +1148,7 @@ namespace WebShadesRest {
   static void handleDeleteGroup(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
+    if(!webServer.isWriteMethod(request)) return;
     DynamicJsonDocument doc(256);
     if(!asyncReadJson(request, doc)) return;
     uint8_t groupId = reqId(request, "groupId", doc.as<JsonObject>());
@@ -1160,6 +1163,7 @@ namespace WebShadesRest {
   static void handleDeleteSchedule(AsyncWebServerRequest *request) {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, true)) return;
+    if(!webServer.isWriteMethod(request)) return;
     DynamicJsonDocument doc(256);
     if(!asyncReadJson(request, doc)) return;
     uint8_t scheduleId = reqId(request, "scheduleId", doc.as<JsonObject>());
