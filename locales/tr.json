@@ -2416,7 +2416,7 @@
     "ERR_LISTENER_REPEATER": "Bu kumanda zaten tekrarlayıcı olarak tanımlı.",
     "ERR_REPEATER_FULL": "Tekrarlayıcı listesi dolu.",
     "ERR_REMOTES_FULL": "Bu cihazın tüm kumanda yerleri dolu. Başka bir kumanda eklemek için birinin bağlantısını kaldırın.",
-    "ERR_REMOTE_NAMES_FULL": "Başka bir kumanda adı için yer kalmadı. Yer açmak için başka bir kumandanın adını silin.",
+    "ERR_REMOTE_NAMES_FULL": "Sınıra ulaşıldı: cihaz en fazla {MAX} kumanda adı saklar. Yer açmak için başka bir kumandanın adını silin.",
     "ERR_MY_LEARN_REFUSED": "Favori konum kaydedilmedi: cihaz durmuş olmalı ve My konumu benzetimli olmamalı.",
     "ERR_GROUP_TYPE_LOCKED": "Bir grubun türü, içinde cihaz bulunduğu sürece artık değiştirilemez.",
     "ERR_GROUP_MEMBER_PAIRED": "Grupla eşleştirilmiş bir cihaz bu listeden çıkarılamaz: motorunun önce grup adresini unutması gerekir. Sayfayı yeniden yükleyin, ardından o cihazda “Gruptan çıkar” seçeneğini kullanın.",

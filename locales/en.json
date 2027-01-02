@@ -2416,7 +2416,7 @@
     "ERR_LISTENER_REPEATER": "This remote is already set as a repeater.",
     "ERR_REPEATER_FULL": "The repeater list is full.",
     "ERR_REMOTES_FULL": "All remote slots of this device are in use. Unlink one to add another.",
-    "ERR_REMOTE_NAMES_FULL": "No room for another remote name. Clear the name of another remote to free one.",
+    "ERR_REMOTE_NAMES_FULL": "Limit reached: the controller keeps {MAX} remote names at most. Clear the name of another remote to free a slot.",
     "ERR_MY_LEARN_REFUSED": "Favorite position not saved: the device must be stopped and its My must not be simulated.",
     "ERR_GROUP_TYPE_LOCKED": "A group's type can no longer change while it contains devices.",
     "ERR_GROUP_MEMBER_PAIRED": "A device paired with the group cannot be removed from this list: its motor must first forget the group address. Reload the page, then use “Remove from the group” on that device.",

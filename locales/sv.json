@@ -2416,7 +2416,7 @@
     "ERR_LISTENER_REPEATER": "Den här fjärrkontrollen är redan angiven som repeater.",
     "ERR_REPEATER_FULL": "Listan över repeatrar är full.",
     "ERR_REMOTES_FULL": "Alla fjärrkontrollplatser för den här enheten är upptagna. Koppla bort en för att lägga till en annan.",
-    "ERR_REMOTE_NAMES_FULL": "Det finns inte plats för fler fjärrkontrollnamn. Radera namnet på en annan fjärrkontroll för att frigöra en plats.",
+    "ERR_REMOTE_NAMES_FULL": "Gränsen är nådd: enheten sparar högst {MAX} fjärrkontrollnamn. Radera namnet på en annan fjärrkontroll för att frigöra en plats.",
     "ERR_MY_LEARN_REFUSED": "Favoritpositionen sparades inte: enheten måste stå stilla och dess My får inte vara simulerad.",
     "ERR_GROUP_TYPE_LOCKED": "En grupps typ kan inte längre ändras så länge den innehåller enheter.",
     "ERR_GROUP_MEMBER_PAIRED": "En enhet som är parkopplad med gruppen kan inte tas bort från den här listan: motorn måste först glömma gruppens adress. Ladda om sidan och använd sedan ”Ta bort ur gruppen” på enheten.",

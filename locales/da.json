@@ -2416,7 +2416,7 @@
     "ERR_LISTENER_REPEATER": "Denne fjernbetjening er allerede angivet som repeater.",
     "ERR_REPEATER_FULL": "Listen over repeatere er fuld.",
     "ERR_REMOTES_FULL": "Alle denne enheds pladser til fjernbetjeninger er optaget. Fjern tilknytningen af en for at tilføje en anden.",
-    "ERR_REMOTE_NAMES_FULL": "Der er ikke plads til endnu et fjernbetjeningsnavn. Slet navnet på en anden fjernbetjening for at frigøre en plads.",
+    "ERR_REMOTE_NAMES_FULL": "Grænsen er nået: enheden gemmer højst {MAX} fjernbetjeningsnavne. Slet navnet på en anden fjernbetjening for at frigøre en plads.",
     "ERR_MY_LEARN_REFUSED": "Favoritposition ikke gemt: enheden skal stå stille, og dens My må ikke være simuleret.",
     "ERR_GROUP_TYPE_LOCKED": "En gruppes type kan ikke længere ændres, så længe den indeholder enheder.",
     "ERR_GROUP_MEMBER_PAIRED": "En enhed, der er parret med gruppen, kan ikke fjernes fra denne liste: Motoren skal først glemme gruppens adresse. Genindlæs siden, og brug derefter „Fjern fra gruppen“ på enheden.",

@@ -2416,7 +2416,7 @@
     "ERR_LISTENER_REPEATER": "Deze afstandsbediening is al als repeater ingesteld.",
     "ERR_REPEATER_FULL": "De lijst met repeaters is vol.",
     "ERR_REMOTES_FULL": "Alle plaatsen voor afstandsbedieningen van dit apparaat zijn bezet. Koppel er een los om een andere toe te voegen.",
-    "ERR_REMOTE_NAMES_FULL": "Geen plaats meer voor nog een naam van een afstandsbediening. Wis de naam van een andere afstandsbediening om er een vrij te maken.",
+    "ERR_REMOTE_NAMES_FULL": "Limiet bereikt: het apparaat bewaart maximaal {MAX} namen van afstandsbedieningen. Wis de naam van een andere afstandsbediening om een plaats vrij te maken.",
     "ERR_MY_LEARN_REFUSED": "Favoriete positie niet opgeslagen: het apparaat moet stilstaan en zijn My mag niet gesimuleerd zijn.",
     "ERR_GROUP_TYPE_LOCKED": "Het type van een groep kan niet meer veranderen zolang de groep apparaten bevat.",
     "ERR_GROUP_MEMBER_PAIRED": "Een apparaat dat aan de groep is gekoppeld, kan niet via deze lijst worden verwijderd: de motor moet eerst het groepsadres vergeten. Laad de pagina opnieuw en gebruik dan ‘Uit de groep halen’ bij dat apparaat.",

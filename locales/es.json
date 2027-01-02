@@ -2416,7 +2416,7 @@
     "ERR_LISTENER_REPEATER": "Este mando ya está configurado como repetidor.",
     "ERR_REPEATER_FULL": "La lista de repetidores está llena.",
     "ERR_REMOTES_FULL": "Todas las plazas de mando de este equipo están ocupadas. Desvincule uno para añadir otro.",
-    "ERR_REMOTE_NAMES_FULL": "No queda sitio para otro nombre de mando. Borre el nombre de otro mando para liberar uno.",
+    "ERR_REMOTE_NAMES_FULL": "Límite alcanzado: el dispositivo guarda como máximo {MAX} nombres de mandos. Borre el nombre de otro mando para liberar un sitio.",
     "ERR_MY_LEARN_REFUSED": "Posición favorita no guardada: el equipo debe estar parado y su My no debe estar simulado.",
     "ERR_GROUP_TYPE_LOCKED": "El tipo de un grupo ya no puede cambiar mientras contenga dispositivos.",
     "ERR_GROUP_MEMBER_PAIRED": "Un dispositivo emparejado con el grupo no se puede quitar desde esta lista: su motor debe olvidar primero la dirección del grupo. Recargue la página y use «Quitar del grupo» en ese dispositivo.",

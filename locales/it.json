@@ -2416,7 +2416,7 @@
     "ERR_LISTENER_REPEATER": "Questo telecomando è già impostato come ripetitore.",
     "ERR_REPEATER_FULL": "L'elenco dei ripetitori è pieno.",
     "ERR_REMOTES_FULL": "Tutti i posti per telecomandi di questo dispositivo sono occupati. Scollegane uno per aggiungerne un altro.",
-    "ERR_REMOTE_NAMES_FULL": "Non c'è più posto per un altro nome di telecomando. Cancella il nome di un altro telecomando per liberarne uno.",
+    "ERR_REMOTE_NAMES_FULL": "Limite raggiunto: il dispositivo conserva al massimo {MAX} nomi di telecomandi. Cancella il nome di un altro telecomando per liberare un posto.",
     "ERR_MY_LEARN_REFUSED": "Posizione preferita non salvata: il dispositivo deve essere fermo e il suo My non deve essere simulato.",
     "ERR_GROUP_TYPE_LOCKED": "Il tipo di un gruppo non può più cambiare finché contiene dispositivi.",
     "ERR_GROUP_MEMBER_PAIRED": "Un dispositivo abbinato al gruppo non si rimuove da questo elenco: il suo motore deve prima dimenticare l'indirizzo del gruppo. Ricarica la pagina, poi usa «Rimuovi dal gruppo» su quel dispositivo.",

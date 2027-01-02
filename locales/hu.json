@@ -2416,7 +2416,7 @@
     "ERR_LISTENER_REPEATER": "Ez a távirányító már átjátszóként van megadva.",
     "ERR_REPEATER_FULL": "Az átjátszók listája megtelt.",
     "ERR_REMOTES_FULL": "Az eszköz összes távirányítóhelye foglalt. Egy újabb hozzáadásához válassz le egyet.",
-    "ERR_REMOTE_NAMES_FULL": "Nincs hely újabb távirányítónévnek. Töröld egy másik távirányító nevét, hogy felszabaduljon egy hely.",
+    "ERR_REMOTE_NAMES_FULL": "Elérted a korlátot: az eszköz legfeljebb {MAX} távirányítónevet tárol. Töröld egy másik távirányító nevét, hogy felszabaduljon egy hely.",
     "ERR_MY_LEARN_REFUSED": "A kedvenc pozíció nem lett elmentve: az eszköznek állnia kell, és a My nem lehet szimulált.",
     "ERR_GROUP_TYPE_LOCKED": "A csoport típusa már nem módosítható, amíg eszközöket tartalmaz.",
     "ERR_GROUP_MEMBER_PAIRED": "A csoporttal párosított eszköz nem távolítható el ebből a listából: a motorjának előbb el kell felejtenie a csoport címét. Töltsd újra az oldalt, majd használd az eszközön az „Eltávolítás a csoportból” lehetőséget.",

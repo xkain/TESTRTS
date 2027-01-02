@@ -2416,7 +2416,7 @@
     "ERR_LISTENER_REPEATER": "Cette télécommande est déjà déclarée comme répéteur.",
     "ERR_REPEATER_FULL": "La liste des répéteurs est pleine.",
     "ERR_REMOTES_FULL": "Toutes les places de télécommande de cet équipement sont prises. Déliez-en une pour en ajouter une autre.",
-    "ERR_REMOTE_NAMES_FULL": "Plus de place pour un nom de télécommande de plus. Effacez le nom d'une autre télécommande pour en libérer une.",
+    "ERR_REMOTE_NAMES_FULL": "Limite atteinte : l'appareil retient {MAX} noms de télécommandes au plus. Effacez le nom d'une autre télécommande pour libérer une place.",
     "ERR_MY_LEARN_REFUSED": "Position favorite non enregistrée : l'équipement doit être à l'arrêt et son My ne doit pas être simulé.",
     "ERR_GROUP_TYPE_LOCKED": "Le type d'un groupe ne peut plus changer tant qu'il contient des équipements.",
     "ERR_GROUP_MEMBER_PAIRED": "Un équipement appairé au groupe ne se retire pas de cette liste : son moteur doit d'abord oublier l'adresse du groupe. Rechargez la page, puis utilisez « Retirer du groupe » sur cet équipement.",

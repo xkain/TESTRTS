@@ -2416,7 +2416,7 @@
     "ERR_LISTENER_REPEATER": "Tento ovladač je už nastaven jako opakovač.",
     "ERR_REPEATER_FULL": "Seznam opakovačů je plný.",
     "ERR_REMOTES_FULL": "Všechna místa pro ovladače tohoto zařízení jsou obsazena. Chcete-li přidat další, jeden odpojte.",
-    "ERR_REMOTE_NAMES_FULL": "Pro další název ovladače už není místo. Smažte název jiného ovladače, aby se místo uvolnilo.",
+    "ERR_REMOTE_NAMES_FULL": "Limit dosažen: zařízení uchovává nejvýše {MAX} názvů ovladačů. Smažte název jiného ovladače, aby se uvolnilo místo.",
     "ERR_MY_LEARN_REFUSED": "Oblíbená poloha nebyla uložena: zařízení musí stát a jeho My nesmí být simulované.",
     "ERR_GROUP_TYPE_LOCKED": "Typ skupiny už nelze změnit, dokud obsahuje zařízení.",
     "ERR_GROUP_MEMBER_PAIRED": "Zařízení spárované se skupinou nelze z tohoto seznamu odebrat: jeho motor musí nejprve zapomenout adresu skupiny. Načtěte stránku znovu a pak u tohoto zařízení použijte „Odebrat ze skupiny“.",

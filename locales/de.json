@@ -2416,7 +2416,7 @@
     "ERR_LISTENER_REPEATER": "Diese Fernbedienung ist bereits als Repeater eingerichtet.",
     "ERR_REPEATER_FULL": "Die Repeater-Liste ist voll.",
     "ERR_REMOTES_FULL": "Alle Fernbedienungsplätze dieses Geräts sind belegt. Trennen Sie eine, um eine weitere hinzuzufügen.",
-    "ERR_REMOTE_NAMES_FULL": "Kein Platz für einen weiteren Fernbedienungsnamen. Löschen Sie den Namen einer anderen Fernbedienung, um einen Platz freizugeben.",
+    "ERR_REMOTE_NAMES_FULL": "Limit erreicht: Das Gerät speichert höchstens {MAX} Fernbedienungsnamen. Löschen Sie den Namen einer anderen Fernbedienung, um einen Platz freizugeben.",
     "ERR_MY_LEARN_REFUSED": "Favoritenposition nicht gespeichert: Das Gerät muss stillstehen und sein My darf nicht simuliert sein.",
     "ERR_GROUP_TYPE_LOCKED": "Der Typ einer Gruppe lässt sich nicht mehr ändern, solange sie Geräte enthält.",
     "ERR_GROUP_MEMBER_PAIRED": "Ein an die Gruppe angelerntes Gerät lässt sich nicht über diese Liste entfernen: Sein Motor muss zuerst die Gruppenadresse vergessen. Laden Sie die Seite neu und verwenden Sie dann „Aus der Gruppe entfernen“ bei diesem Gerät.",

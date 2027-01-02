@@ -2416,7 +2416,7 @@
     "ERR_LISTENER_REPEATER": "Ten pilot jest już ustawiony jako powtarzany przez przekaźnik.",
     "ERR_REPEATER_FULL": "Lista przekaźników sygnału jest pełna.",
     "ERR_REMOTES_FULL": "Wszystkie miejsca na piloty tego urządzenia są zajęte. Odłącz jeden, aby dodać inny.",
-    "ERR_REMOTE_NAMES_FULL": "Brak miejsca na kolejną nazwę pilota. Usuń nazwę innego pilota, aby zwolnić miejsce.",
+    "ERR_REMOTE_NAMES_FULL": "Osiągnięto limit: urządzenie przechowuje maksymalnie {MAX} nazw pilotów. Usuń nazwę innego pilota, aby zwolnić miejsce.",
     "ERR_MY_LEARN_REFUSED": "Pozycja ulubiona nie została zapisana: urządzenie musi być zatrzymane, a jego My nie może być symulowane.",
     "ERR_GROUP_TYPE_LOCKED": "Typu grupy nie można już zmienić, dopóki zawiera ona urządzenia.",
     "ERR_GROUP_MEMBER_PAIRED": "Urządzenia sparowanego z grupą nie można usunąć z tej listy: jego silnik musi najpierw zapomnieć adres grupy. Odśwież stronę, a następnie użyj opcji „Usuń z grupy” przy tym urządzeniu.",

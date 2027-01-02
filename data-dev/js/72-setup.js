@@ -829,7 +829,12 @@ class ShadeSetup {
         if (name === old) return;
         if (name.includes(',')) { fld.value = old; return ui.errorMessage(tr('ERR_NAME_COMMA')); }
         putJSON('/renameRemote', { address: addr, name: name }, (err, data) => {
-            if (err) { ui.serviceError(err); fld.value = old; return; }
+            if (err) {
+                fld.value = old;
+                if (err.code === 'REMOTE_NAMES_FULL') ui.errorMessage(tr('ERR_REMOTE_NAMES_FULL').replace('{MAX}', somfy.maxRemoteNames || 64));
+                else ui.serviceError(err);
+                return;
+            }
             // A remote can be linked to several devices: one name for all of them.
             [this.editShade, ...(somfy.shades || [])].forEach(sh => (sh && sh.linkedRemotes || [])
                 .forEach(x => { if (Number(x.remoteAddress) === addr) x.name = data.name; }));
