@@ -302,6 +302,7 @@ struct UploadState {
   size_t tagMatched = 0, tagHex = 0;
   bool isInstall = false;
   bool begun = false;
+  bool done = false;
   const char *error = nullptr;
 } up;
 
@@ -375,8 +376,13 @@ static void handleUploadChunk() {
   if(u.status == UPLOAD_FILE_START) {
     up = UploadState();
     if(!checkAuth()) { reject("auth"); return; }
-    up.hasDigest = server.hasHeader("X-Firmware-SHA256") && parseDigest(server.header("X-Firmware-SHA256"), up.expected);
-    if(up.hasDigest) { mbedtls_sha256_init(&up.sha); SHA_START(&up.sha); }
+    // A digest that cannot be read is a refusal, not an image taken unchecked.
+    if(server.hasHeader("X-Firmware-SHA256")) {
+      if(!parseDigest(server.header("X-Firmware-SHA256"), up.expected)) { reject("sha256"); return; }
+      up.hasDigest = true;
+      mbedtls_sha256_init(&up.sha);
+      SHA_START(&up.sha);
+    }
     if(!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH)) reject("begin");
     else up.begun = true;
   }
@@ -401,6 +407,7 @@ static void handleUploadChunk() {
     }
     if(!Update.end(true)) reject("end");
     else {
+      up.done = true;
       Preferences p;
       if(p.begin("rst_logic", false)) { p.remove("ok"); p.end(); }
     }
@@ -411,9 +418,12 @@ static void handleUploadChunk() {
 }
 
 static void handleUploadDone() {
+  // Without a file part handleUploadChunk() never ran: nothing was checked, nothing was written.
+  if(!up.rejected && !up.done) { up.rejected = true; up.error = checkAuth() ? "file" : "auth"; }
   if(up.rejected) {
     server.send(strcmp(up.error, "auth") == 0 ? 401 : 400, "application/json",
                 String("{\"status\":\"ERROR\",\"desc\":\"") + up.error + "\"}");
+    up = UploadState();
     return;
   }
   server.send(200, "application/json", "{\"status\":\"SUCCESS\"}");

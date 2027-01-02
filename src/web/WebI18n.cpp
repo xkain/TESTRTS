@@ -330,6 +330,13 @@ namespace WebI18n {
       request->send(400, _encoding_json, "{\"error\":\"invalid code\"}");
       return;
     }
+    // Again here: a `code` form field sent after the file was not readable at the first chunk.
+    if(isFactoryLang(code) || !langSlotAvailable(code)) {
+      fsRemoveTemp(tempPath);
+      if(isFactoryLang(code)) request->send(400, _encoding_json, "{\"error\":\"factory language is built in\"}");
+      else sendLangLimit(request);
+      return;
+    }
     if(!fsLockTake()) {
       webServer.sendError(request, 503, "Filesystem update in progress");
       return;
