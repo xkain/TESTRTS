@@ -70,7 +70,7 @@ namespace WebScenes {
     if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
     if(!webServer.isAuthenticated(request, false)) return;
     WebRequestMethodComposite method = request->method();
-    if(method != AsyncHttp::POST && method != AsyncHttp::GET) { request->send(404, _encoding_text, _response_404); return; }
+    if(method != AsyncHttp::POST && method != AsyncHttp::GET) { webServer.rejectMethod(request); return; }
     if(webServer.refuseIfLowMemory(request)) return;
     auto st = std::make_shared<ScenesChunkState>();
     scenes.lock();
@@ -146,7 +146,7 @@ namespace WebScenes {
     SomfyScene *scene = scenes.addScene();
     if(!scene) {
       scenes.unlock();
-      webServer.sendError(request, 500, "Maximum number of scenes reached.", "SCENE_LIMIT_REACHED");
+      webServer.sendError(request, 409, "Maximum number of scenes reached.", "SCENE_LIMIT_REACHED");
       return;
     }
     int8_t rc = scene->fromJSON(obj);
