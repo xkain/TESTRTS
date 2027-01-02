@@ -316,6 +316,9 @@ class UIBinder {
             if (modele) { msg = modele.replace(/\{(pin|line2|line|owner)\}/g, (m, k) => champs[k]); locale = true; }
         }
 
+        // 503 without a code: every such answer of the firmware means "busy, retry".
+        if (!locale && err && typeof err === 'object' && err.code === undefined && err.htmlError === 503) { msg = tr('ERR_DEVICE_BUSY'); locale = true; }
+
         // Generic English HTTP status text (Unauthorized, Not Found...): the translated title already says it.
         if (err && typeof err === 'object' && err.code === undefined && msg === httpStatusText[err.htmlError]) msg = '';
         const device = !locale && !(err && typeof err === 'object' && err.htmlError === undefined);
@@ -326,7 +329,7 @@ class UIBinder {
         const o = err && typeof err === 'object' ? err : {};
         if (o.noResponse || err instanceof TypeError) return 'none';
         if (o.code === 'RESP_MALFORMED' || o.code === 'RESP_TRUNCATED') return 'unreadable';
-        if (o.code !== undefined || (o.htmlError >= 400 && o.htmlError < 500)) return 'refused';
+        if (o.code !== undefined || (o.htmlError >= 400 && o.htmlError < 500) || o.htmlError === 503) return 'refused';
         return 'failed';
     }
     errorTitle(err) {
@@ -344,7 +347,8 @@ class UIBinder {
             level: kind === 'unreadable' || kind === 'refused' ? 'warn' : 'danger',
             title: this.errorTitle(err),
             text: this.errorText(err),
-            details: [this.errorText(err, true), o.service, kind === 'none' ? '' : o.htmlError].filter(Boolean).join(' · ')
+            // A translated refusal keeps the device's own words here (the reason of a refused image).
+            details: [this.errorText(err, true) || ((typeof o.code === 'string' || o.htmlError === 503) && typeof o.desc === 'string' && o.desc !== httpStatusText[o.htmlError] ? o.desc : ''), o.service, kind === 'none' ? '' : o.htmlError].filter(Boolean).join(' · ')
         });
     }
     // Top banner, above windows: request errors and lost connection. A banner with an id replaces the

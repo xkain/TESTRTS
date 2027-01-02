@@ -358,7 +358,7 @@ namespace WebRadioCommands {
     // stored without transmitting (see SomfyShade::learnMyPosition).
     if(learn) {
       if(!shade->learnMyPosition(shade->transformPosition(pos), myTilt)) {
-        webServer.sendError(request, 409, "The my position can only be learned on an idle shade without simulated my.");
+        webServer.sendError(request, 409, "The my position can only be learned on an idle shade without simulated my.", "MY_LEARN_REFUSED");
         return;
       }
     }
@@ -583,7 +583,7 @@ namespace WebRadioCommands {
       char name[sizeof(somfy.remoteNames[0].name)];
       if(!readListenerBody(request, address, name, sizeof(name))) return;
       if(!somfy.isLinkedRemote(address)) webServer.sendError(request, 404, "Remote is not linked.");
-      else if(!somfy.renameRemote(address, name)) webServer.sendError(request, 409, "No room for another remote name.");
+      else if(!somfy.renameRemote(address, name)) webServer.sendError(request, 409, "No room for another remote name.", "REMOTE_NAMES_FULL");
       else {
         JsonAsyncResponse resp;
         resp.beginResponse(request);
