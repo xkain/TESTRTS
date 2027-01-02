@@ -10,6 +10,7 @@
 #include "Web.h"
 #include "WebCommon.h"
 #include "WebRadioCommands.h"
+#include "WebShadesRest.h"
 #include "somfy/RadioJobs.h"
 #include "../JsonHelpers.h"
 
@@ -63,7 +64,7 @@ namespace WebRadioCommands {
     somfy_commands command;
     SomfyShade* shade = somfy.getShadeById(shadeId);
     if(!shade) {
-      webServer.sendError(request, 500, "Shade with the specified id not found.");
+      webServer.sendError(request, 404, "Shade with the specified id not found.");
       return;
     }
     if(!readOrder(request, obj, command, target) || !readRepeat(request, obj, repeat, stepSize)) return;
@@ -104,7 +105,7 @@ namespace WebRadioCommands {
     if(shadeId != 255 || groupId == 255) {
       SomfyShade *shade = somfy.getShadeById(shadeId);
       if(!shade) {
-        webServer.sendError(request, 500, "Shade reference could not be found.");
+        webServer.sendError(request, 404, "Shade reference could not be found.");
         return;
       }
       if(shade->shadeType == shade_types::garage1 && command == somfy_commands::Prog) command = somfy_commands::Toggle;
@@ -124,7 +125,7 @@ namespace WebRadioCommands {
     else {
       SomfyGroup * group = somfy.getGroupById(groupId);
       if(!group) {
-        webServer.sendError(request, 500, "Group reference could not be found.");
+        webServer.sendError(request, 404, "Group reference could not be found.");
         return;
       }
       // Held key: a free group has no frame of its own to repeat, except Prog while pairing.
@@ -157,7 +158,7 @@ namespace WebRadioCommands {
     somfy_commands command;
     SomfyGroup * group = somfy.getGroupById(groupId);
     if(!group) {
-      webServer.sendError(request, 500, "Group with the specified id not found.");
+      webServer.sendError(request, 404, "Group with the specified id not found.");
       return;
     }
     if(!readOrder(request, obj, command, target) || !readRepeat(request, obj, repeat, stepSize)) return;
@@ -181,7 +182,7 @@ namespace WebRadioCommands {
     if(!webServer.isAuthenticated(request, false)) return;
     WebRequestMethodComposite method = request->method();
     if(method != AsyncHttp::PUT && method != AsyncHttp::POST) { webServer.rejectMethod(request); return; }
-    if(!asyncHasBody(request)) { webServer.sendError(request, 500, "No command supplied."); return; }
+    if(!asyncHasBody(request)) { webServer.sendError(request, 400, "No command supplied."); return; }
     DynamicJsonDocument doc(256);
     DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
     if(err) { webServer.handleDeserializationError(request, err); return; }
@@ -210,7 +211,7 @@ namespace WebRadioCommands {
     somfy_commands command;
     SomfyShade* shade = somfy.getShadeById(shadeId);
     if(!shade) {
-      webServer.sendError(request, 500, "Shade with the specified id not found.");
+      webServer.sendError(request, 404, "Shade with the specified id not found.");
       return;
     }
     if(!readOrder(request, obj, command, target)) return;
@@ -238,7 +239,7 @@ namespace WebRadioCommands {
     int8_t pos = -1, tiltPos = -1;
     SomfyShade *shade = somfy.getShadeById(reqId(request, "shadeId", obj));
     if(!shade) {
-      webServer.sendError(request, 500, "An invalid shadeId was provided");
+      webServer.sendError(request, 404, "An invalid shadeId was provided");
       return;
     }
     if(reqInt(request, "position", 0, 100, pos, obj) < 0 || reqInt(request, "tiltPosition", 0, 100, tiltPos, obj) < 0) {
@@ -298,7 +299,7 @@ namespace WebRadioCommands {
         resp.endResponse();
       }
       else
-        webServer.sendError(request, 500, "An invalid shadeId was provided");
+        webServer.sendError(request, 404, "An invalid shadeId was provided");
 
     }
     else if(groupId != 255) {
@@ -316,10 +317,10 @@ namespace WebRadioCommands {
         resp.endResponse();
       }
       else
-        webServer.sendError(request, 500, "An invalid groupId was provided");
+        webServer.sendError(request, 404, "An invalid groupId was provided");
     }
     else {
-      webServer.sendError(request, 500, "shadeId was not provided");
+      webServer.sendError(request, 400, "shadeId was not provided");
     }
   }
 
@@ -336,7 +337,7 @@ namespace WebRadioCommands {
     SomfyShade* shade = somfy.getShadeById(reqId(request, "shadeId", obj));
     // A second send() replaces the response already set (the last one wins): every error must return.
     if(!shade) {
-      webServer.sendError(request, 500, "Shade with the specified id not found.");
+      webServer.sendError(request, 404, "Shade with the specified id not found.");
       return;
     }
     // `tilt` -1 = no slat favorite, what the UI sends for a device without slats.
@@ -350,14 +351,14 @@ namespace WebRadioCommands {
     float myTilt = tilt >= 0 ? shade->transformPosition(tilt) : shade->myTiltPos;
     if(shade->tiltType == tilt_types::none) myTilt = -1.0f;
     if(!shade->supportsMyPosition()) {
-      webServer.sendError(request, 500, "This shade type does not support a my position.");
+      webServer.sendError(request, 400, "This shade type does not support a my position.");
       return;
     }
     // learn: the motor already has its My position and the device is stopped there; it is
     // stored without transmitting (see SomfyShade::learnMyPosition).
     if(learn) {
       if(!shade->learnMyPosition(shade->transformPosition(pos), myTilt)) {
-        webServer.sendError(request, 500, "The my position can only be learned on an idle shade without simulated my.");
+        webServer.sendError(request, 409, "The my position can only be learned on an idle shade without simulated my.");
         return;
       }
     }
@@ -377,7 +378,7 @@ namespace WebRadioCommands {
     if(!webServer.isAuthenticated(request, true)) return;
     if(!webServer.isWriteMethod(request)) return;
     if(!asyncHasBody(request)) {
-      webServer.sendError(request, 500, "No shade object supplied.");
+      webServer.sendError(request, 400, "No shade object supplied.");
       return;
     }
     DynamicJsonDocument doc(512);
@@ -389,12 +390,12 @@ namespace WebRadioCommands {
     JsonObject obj = doc.as<JsonObject>();
     uint8_t shadeId = 255;
     if(!jget(obj, "shadeId", shadeId)) {
-      webServer.sendError(request, 500, "No shade id was supplied.");
+      webServer.sendError(request, 400, "No shade id was supplied.");
       return;
     }
     SomfyShade *shade = somfy.getShadeById(shadeId);
     if(!shade) {
-      webServer.sendError(request, 500, "Shade with the specified id not found.");
+      webServer.sendError(request, 404, "Shade with the specified id not found.");
       return;
     }
     if(obj.containsKey("pos")) SomfyShade::setFavorites(shade->favPos, obj["pos"].as<JsonArray>());
@@ -427,7 +428,7 @@ namespace WebRadioCommands {
       if (groupId != 255) {
         SomfyGroup* group = somfy.getGroupById(groupId);
         if (!group) {
-          webServer.sendError(request, 500, "Group not found to set rolling code");
+          webServer.sendError(request, 404, "Group not found to set rolling code");
           return;
         }
         group->setRollingCode(rollingCode);
@@ -442,7 +443,7 @@ namespace WebRadioCommands {
       SomfyShade* shade = nullptr;
       if (shadeId != 255) shade = somfy.getShadeById(shadeId);
       if (!shade) {
-        webServer.sendError(request, 500, "Shade not found to set rolling code");
+        webServer.sendError(request, 404, "Shade not found to set rolling code");
       }
       else {
         shade->setRollingCode(rollingCode);
@@ -474,7 +475,7 @@ namespace WebRadioCommands {
     SomfyShade* shade = nullptr;
     if (shadeId != 255) shade = somfy.getShadeById(shadeId);
     if (!shade) {
-      webServer.sendError(request, 500, "Shade not found to pair");
+      webServer.sendError(request, 404, "Shade not found to pair");
     }
     else {
       shade->paired = paired;
@@ -499,7 +500,7 @@ namespace WebRadioCommands {
       SomfyShade* shade = nullptr;
       if (shadeId != 255) shade = somfy.getShadeById(shadeId);
       if (!shade) {
-        webServer.sendError(request, 500, "Shade not found to unpair");
+        webServer.sendError(request, 404, "Shade not found to unpair");
       }
       else {
         if(!radioJobs.shadeCommand(shadeId, somfy_commands::Prog, shade->bitLength == 56 ? 7 : 1)) {
@@ -546,9 +547,9 @@ namespace WebRadioCommands {
       bool known = false;
       for(uint8_t i = 0; i < SOMFY_MAX_REPEATERS; i++) known |= somfy.repeaters[i] == address;
       if(!known && somfy.isRemoteAddressInUse(address, 255, 255))
-        request->send(500, _encoding_json, "{\"status\":\"DATA\",\"desc\":\"Data Error.\", \"code\":-14}");
+        WebShadesRest::sendDataError(request, -14);
       else if(!somfy.linkRepeater(address))
-        request->send(500, _encoding_json, "{\"status\":\"DATA\",\"desc\":\"Data Error.\", \"code\":-18}");
+        WebShadesRest::sendDataError(request, -18);
       else {
         // linkRepeater() is also used when loading shades.cfg, so it does not mark anything dirty.
         somfy.isDirty = true;
@@ -632,7 +633,7 @@ namespace WebRadioCommands {
       if(request->hasArg("name")) strlcpyUtf8(name, request->arg("name").c_str(), nameLen);
     }
     if(address == 0) {
-      webServer.sendError(request, 500, "No remote address was supplied.");
+      webServer.sendError(request, 400, "No remote address was supplied.");
       return false;
     }
     return true;
@@ -657,10 +658,7 @@ namespace WebRadioCommands {
       if(!readListenerBody(request, address, name, sizeof(name))) return;
       int8_t code = somfy.linkListener(address, name);
       if(code != 0) {
-        // Same shape as the /addShade data errors, so the code reaches the client.
-        char buf[80];
-        snprintf(buf, sizeof(buf), "{\"status\":\"DATA\",\"desc\":\"Data Error.\", \"code\":%d}", code);
-        request->send(500, _encoding_json, buf);
+        WebShadesRest::sendDataError(request, code);
         return;
       }
       somfy.publishListeners();
@@ -734,18 +732,18 @@ namespace WebRadioCommands {
               resp.endResponse();
             }
             else {
-              webServer.sendError(request, 500, "Shade Id not found.");
+              webServer.sendError(request, 404, "Shade Id not found.");
               return;
             }
           }
           else {
-            webServer.sendError(request, 500, "No shade id was supplied.");
+            webServer.sendError(request, 400, "No shade id was supplied.");
             return;
           }
         }
       }
       else {
-        webServer.sendError(request, 500, "No remote object supplied.");
+        webServer.sendError(request, 400, "No remote object supplied.");
         return;
       }
     }
@@ -779,9 +777,7 @@ namespace WebRadioCommands {
               int8_t code = shade->linkRemote(address, rcode);
               if (code != 0) {
                 // A 200 with the unchanged shade would make the wizard show "linked".
-                char buf[80];
-                snprintf(buf, sizeof(buf), "{\"status\":\"DATA\",\"desc\":\"Data Error.\", \"code\":%d}", code);
-                request->send(500, _encoding_json, buf);
+                WebShadesRest::sendDataError(request, code);
                 return;
               }
               JsonAsyncResponse resp;
@@ -792,18 +788,18 @@ namespace WebRadioCommands {
               resp.endResponse();
             }
             else {
-              webServer.sendError(request, 500, "Shade Id not found.");
+              webServer.sendError(request, 404, "Shade Id not found.");
               return;
             }
           }
           else {
-            webServer.sendError(request, 500, "No shade id was supplied.");
+            webServer.sendError(request, 400, "No shade id was supplied.");
             return;
           }
         }
       }
       else {
-        webServer.sendError(request, 500, "No remote object supplied.");
+        webServer.sendError(request, 400, "No remote object supplied.");
         return;
       }
     }
@@ -953,7 +949,7 @@ namespace WebRadioCommands {
           webServer.sendError(request, 503, "Radio queue full.");
       }
       else
-        webServer.sendError(request, 500, "No address or rolling code provided");
+        webServer.sendError(request, 400, "No address or rolling code provided");
     }
     else {
       webServer.rejectMethod(request);

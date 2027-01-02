@@ -21,6 +21,8 @@ namespace WebShadesRest {
   void handleGroup(AsyncWebServerRequest *request);
   void handleSchedule(AsyncWebServerRequest *request);
   void handleSaveSchedule(AsyncWebServerRequest *request);
+  // {"status":"DATA","code":n}: a refused value, or a full table.
+  void sendDataError(AsyncWebServerRequest *request, int8_t code);
   void registerRoutes(AsyncWebServer &server);
 }
 #endif

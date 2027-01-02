@@ -21,9 +21,8 @@ extern Web webServer;
 extern ScheduleController schedule;
 
 namespace WebShadesRest {
-  // Codes from -50 down are refused input, answered 400 with their own message; the older codes
-  // keep the 500 "Data Error." their clients read.
-  static void sendDataError(AsyncWebServerRequest *request, int8_t code) {
+  // Refused input is a 400; -16, -18 and -19 are a full table, a 409 like the *_LIMIT_REACHED.
+  void sendDataError(AsyncWebServerRequest *request, int8_t code) {
     const char *desc = code == -50 ? "A name is required."
       : code == -51 ? "A travel or tilt time is out of range (0 to 3600000 ms)."
       : code == -52 ? "stepSize must be between 1 and 65535."
@@ -31,7 +30,7 @@ namespace WebShadesRest {
       : code == -54 ? "A group member is unknown or listed twice."
       : "Data Error.";
     snprintf(g_content, sizeof(g_content), "{\"status\":\"DATA\",\"desc\":\"%s\", \"code\":%d}", desc, code);
-    request->send(code <= -50 ? 400 : 500, _encoding_json, g_content);
+    request->send(code == -16 || code == -18 || code == -19 ? 409 : 400, _encoding_json, g_content);
   }
   static const char _nameRequired[] = "A name is required.";
 
@@ -47,10 +46,7 @@ namespace WebShadesRest {
       resp.endArray();
       resp.endResponse();
     }
-    else {
-      request->send(404, _encoding_text, _response_404);
-      return;
-    }
+    else webServer.rejectMethod(request);
   }
 
   // --- Chunked serialization of /shades ---
@@ -134,10 +130,7 @@ namespace WebShadesRest {
           return written;
         }));
     }
-    else {
-      request->send(404, _encoding_text, _response_404);
-      return;
-    }
+    else webServer.rejectMethod(request);
   }
 
   // --- Chunked serialization of /groups ---
@@ -235,10 +228,7 @@ namespace WebShadesRest {
           return written;
         }));
     }
-    else {
-      request->send(404, _encoding_text, _response_404);
-      return;
-    }
+    else webServer.rejectMethod(request);
   }
 
   void handleGetSchedules(AsyncWebServerRequest *request) {
@@ -253,10 +243,7 @@ namespace WebShadesRest {
       resp.endArray();
       resp.endResponse();
     }
-    else {
-      request->send(404, _encoding_text, _response_404);
-      return;
-    }
+    else webServer.rejectMethod(request);
   }
 
   void handleSchedule(AsyncWebServerRequest *request) {
@@ -278,11 +265,11 @@ namespace WebShadesRest {
         }
         else {
           schedule.unlock();
-          webServer.sendError(request, 500, "Schedule Id not found.");
+          webServer.sendError(request, 404, "Schedule Id not found.");
         }
       }
       else {
-        webServer.sendError(request, 500, "You must supply a valid schedule id.");
+        webServer.sendError(request, 400, "You must supply a valid schedule id.");
       }
     }
     else {
@@ -308,12 +295,12 @@ namespace WebShadesRest {
           resp.endResponse();
         }
         else {
-          webServer.sendError(request, 500, "Room Id not found.");
+          webServer.sendError(request, 404, "Room Id not found.");
           return;
         }
       }
       else {
-        webServer.sendError(request, 500, "You must supply a valid room id.");
+        webServer.sendError(request, 400, "You must supply a valid room id.");
       }
     }
     else if (method == AsyncHttp::PUT || method == AsyncHttp::POST) {
@@ -344,18 +331,18 @@ namespace WebShadesRest {
               else webServer.sendError(request, 400, _nameRequired);
             }
             else {
-              webServer.sendError(request, 500, "Room Id not found.");
+              webServer.sendError(request, 404, "Room Id not found.");
               return;
             }
           }
           else {
-            webServer.sendError(request, 500, "No room id was supplied.");
+            webServer.sendError(request, 400, "No room id was supplied.");
             return;
           }
         }
       }
       else {
-        webServer.sendError(request, 500, "No room object supplied.");
+        webServer.sendError(request, 400, "No room object supplied.");
         return;
       }
     }
@@ -380,12 +367,12 @@ namespace WebShadesRest {
           resp.endResponse();
         }
         else {
-          webServer.sendError(request, 500, "Shade Id not found.");
+          webServer.sendError(request, 404, "Shade Id not found.");
           return;
         }
       }
       else {
-        webServer.sendError(request, 500, "You must supply a valid shade id.");
+        webServer.sendError(request, 400, "You must supply a valid shade id.");
       }
     }
     else if (method == AsyncHttp::PUT || method == AsyncHttp::POST) {
@@ -418,18 +405,18 @@ namespace WebShadesRest {
               }
             }
             else {
-              webServer.sendError(request, 500, "Shade Id not found.");
+              webServer.sendError(request, 404, "Shade Id not found.");
               return;
             }
           }
           else {
-            webServer.sendError(request, 500, "No shade id was supplied.");
+            webServer.sendError(request, 400, "No shade id was supplied.");
             return;
           }
         }
       }
       else {
-        webServer.sendError(request, 500, "No shade object supplied.");
+        webServer.sendError(request, 400, "No shade object supplied.");
         return;
       }
     }
@@ -454,12 +441,12 @@ namespace WebShadesRest {
           resp.endResponse();
         }
         else {
-          webServer.sendError(request, 500, "Group Id not found.");
+          webServer.sendError(request, 404, "Group Id not found.");
           return;
         }
       }
       else {
-        webServer.sendError(request, 500, "You must supply a valid shade id.");
+        webServer.sendError(request, 400, "You must supply a valid shade id.");
       }
     }
     else if (method == AsyncHttp::PUT || method == AsyncHttp::POST) {
@@ -491,18 +478,18 @@ namespace WebShadesRest {
               }
             }
             else {
-              webServer.sendError(request, 500, "Group Id not found.");
+              webServer.sendError(request, 404, "Group Id not found.");
               return;
             }
           }
           else {
-            webServer.sendError(request, 500, "No group id was supplied.");
+            webServer.sendError(request, 400, "No group id was supplied.");
             return;
           }
         }
       }
       else {
-        webServer.sendError(request, 500, "No group object supplied.");
+        webServer.sendError(request, 400, "No group object supplied.");
         return;
       }
     }
@@ -584,7 +571,7 @@ namespace WebShadesRest {
         }
         DBG_PRINTLN("Counting rooms");
         if (somfy.getNextRoomId() == 0) {
-          webServer.sendError(request, 500, "Maximum number of rooms reached.", "ROOM_LIMIT_REACHED");
+          webServer.sendError(request, 409, "Maximum number of rooms reached.", "ROOM_LIMIT_REACHED");
           return;
         }
         else {
@@ -606,7 +593,7 @@ namespace WebShadesRest {
       resp.endResponse();
     }
     else {
-      webServer.sendError(request, 500, "Error saving Somfy Room.");
+      webServer.rejectMethod(request);
     }
   }
 
@@ -627,7 +614,7 @@ namespace WebShadesRest {
         JsonObject obj = doc.as<JsonObject>();
         DBG_PRINTLN("Counting shades");
         if (somfy.getNextShadeId() == 255) {
-          webServer.sendError(request, 500, "Maximum number of shades reached.", "DEVICE_LIMIT_REACHED");
+          webServer.sendError(request, 409, "Maximum number of shades reached.", "DEVICE_LIMIT_REACHED");
           return;
         }
         else {
@@ -655,7 +642,7 @@ namespace WebShadesRest {
       resp.endResponse();
     }
     else {
-      webServer.sendError(request, 500, "Error saving Somfy Shade.");
+      webServer.rejectMethod(request);
     }
   }
 
@@ -676,7 +663,7 @@ namespace WebShadesRest {
         JsonObject obj = doc.as<JsonObject>();
         DBG_PRINTLN("Counting shades");
         if (somfy.getNextGroupId() == 255) {
-          webServer.sendError(request, 500, "Maximum number of groups reached.", "GROUP_LIMIT_REACHED");
+          webServer.sendError(request, 409, "Maximum number of groups reached.", "GROUP_LIMIT_REACHED");
           return;
         }
         else {
@@ -703,7 +690,7 @@ namespace WebShadesRest {
       resp.endResponse();
     }
     else {
-      webServer.sendError(request, 500, "Error saving Somfy Group.");
+      webServer.rejectMethod(request);
     }
   }
 
@@ -723,13 +710,13 @@ namespace WebShadesRest {
       else {
         JsonObject obj = doc.as<JsonObject>();
         if (schedule.getNextScheduleId() == 255) {
-          webServer.sendError(request, 500, "Maximum number of schedules reached.", "SCHEDULE_LIMIT_REACHED");
+          webServer.sendError(request, 409, "Maximum number of schedules reached.", "SCHEDULE_LIMIT_REACHED");
           return;
         }
         else {
           rule = schedule.addSchedule(obj);
           if (!rule) {
-            webServer.sendError(request, 500, "Error adding schedule. Check the target shade/group id and value ranges.");
+            webServer.sendError(request, 400, "Error adding schedule. Check the target shade/group id and value ranges.");
             return;
           }
         }
@@ -744,7 +731,7 @@ namespace WebShadesRest {
       resp.endResponse();
     }
     else {
-      webServer.sendError(request, 500, "Error saving Schedule.");
+      webServer.rejectMethod(request);
     }
   }
 
@@ -784,14 +771,15 @@ namespace WebShadesRest {
           resp.endResponse();
         }
         else {
-          webServer.sendError(request, 500, "Group Id not found.");
+          webServer.sendError(request, 404, "Group Id not found.");
           return;
         }
       }
       else {
-        webServer.sendError(request, 500, "You must supply a valid group id.");
+        webServer.sendError(request, 400, "You must supply a valid group id.");
       }
     }
+    else webServer.rejectMethod(request);
   }
 
   static void handleSaveRoom(AsyncWebServerRequest *request) {
@@ -825,21 +813,22 @@ namespace WebShadesRest {
               resp.endResponse();
             }
             else {
-              webServer.sendError(request, 500, "Room Id not found.");
+              webServer.sendError(request, 404, "Room Id not found.");
               return;
             }
           }
           else {
-            webServer.sendError(request, 500, "No room id was supplied.");
+            webServer.sendError(request, 400, "No room id was supplied.");
             return;
           }
         }
       }
       else {
-        webServer.sendError(request, 500, "No room object supplied.");
+        webServer.sendError(request, 400, "No room object supplied.");
         return;
       }
     }
+    else webServer.rejectMethod(request);
   }
 
   static void handleSaveShade(AsyncWebServerRequest *request) {
@@ -875,21 +864,22 @@ namespace WebShadesRest {
               }
             }
             else {
-              webServer.sendError(request, 500, "Shade Id not found.");
+              webServer.sendError(request, 404, "Shade Id not found.");
               return;
             }
           }
           else {
-            webServer.sendError(request, 500, "No shade id was supplied.");
+            webServer.sendError(request, 400, "No shade id was supplied.");
             return;
           }
         }
       }
       else {
-        webServer.sendError(request, 500, "No shade object supplied.");
+        webServer.sendError(request, 400, "No shade object supplied.");
         return;
       }
     }
+    else webServer.rejectMethod(request);
   }
 
   static void handleSaveGroup(AsyncWebServerRequest *request) {
@@ -926,21 +916,22 @@ namespace WebShadesRest {
               }
             }
             else {
-              webServer.sendError(request, 500, "Group Id not found.");
+              webServer.sendError(request, 404, "Group Id not found.");
               return;
             }
           }
           else {
-            webServer.sendError(request, 500, "No group id was supplied.");
+            webServer.sendError(request, 400, "No group id was supplied.");
             return;
           }
         }
       }
       else {
-        webServer.sendError(request, 500, "No group object supplied.");
+        webServer.sendError(request, 400, "No group object supplied.");
         return;
       }
     }
+    else webServer.rejectMethod(request);
   }
 
   void handleSaveSchedule(AsyncWebServerRequest *request) {
@@ -985,20 +976,21 @@ namespace WebShadesRest {
             }
             else {
               schedule.unlock();
-              webServer.sendError(request, 500, "Schedule Id not found.");
+              webServer.sendError(request, 404, "Schedule Id not found.");
             }
           }
           else {
-            webServer.sendError(request, 500, "No schedule id was supplied.");
+            webServer.sendError(request, 400, "No schedule id was supplied.");
             return;
           }
         }
       }
       else {
-        webServer.sendError(request, 500, "No schedule object supplied.");
+        webServer.sendError(request, 400, "No schedule object supplied.");
         return;
       }
     }
+    else webServer.rejectMethod(request);
   }
 
   static void handleLinkToGroup(AsyncWebServerRequest *request) {
@@ -1019,27 +1011,27 @@ namespace WebShadesRest {
           uint8_t shadeId = obj.containsKey("shadeId") ? obj["shadeId"] : 0;
           uint8_t groupId = obj.containsKey("groupId") ? obj["groupId"] : 0;
           if(groupId == 0) {
-            webServer.sendError(request, 500, "Group id not provided.");
+            webServer.sendError(request, 400, "Group id not provided.");
             return;
           }
           if(shadeId == 0) {
-            webServer.sendError(request, 500, "Shade id not provided.");
+            webServer.sendError(request, 400, "Shade id not provided.");
             return;
           }
           SomfyGroup * group = somfy.getGroupById(groupId);
           if(!group) {
-            webServer.sendError(request, 500, "Group id not found.");
+            webServer.sendError(request, 404, "Group id not found.");
             return;
           }
           SomfyShade * shade = somfy.getShadeById(shadeId);
           if(!shade) {
-            webServer.sendError(request, 500, "Shade id not found.");
+            webServer.sendError(request, 404, "Shade id not found.");
             return;
           }
           // On a free group, `paired` says that the motor has learnt the group address.
           if(obj["paired"] | false) {
             if(shade->isDryContact() || shade->isToggle()) {
-              webServer.sendError(request, 500, "This device cannot be paired with a group.");
+              webServer.sendError(request, 400, "This device cannot be paired with a group.");
               return;
             }
             group->pairShade(shadeId);
@@ -1055,10 +1047,11 @@ namespace WebShadesRest {
         }
       }
       else {
-        webServer.sendError(request, 500, "No linking object supplied.");
+        webServer.sendError(request, 400, "No linking object supplied.");
         return;
       }
     }
+    else webServer.rejectMethod(request);
   }
 
   static void handleUnlinkFromGroup(AsyncWebServerRequest *request) {
@@ -1078,21 +1071,21 @@ namespace WebShadesRest {
           uint8_t shadeId = obj.containsKey("shadeId") ? obj["shadeId"] : 0;
           uint8_t groupId = obj.containsKey("groupId") ? obj["groupId"] : 0;
           if(groupId == 0) {
-            webServer.sendError(request, 500, "Group id not provided.");
+            webServer.sendError(request, 400, "Group id not provided.");
             return;
           }
           if(shadeId == 0) {
-            webServer.sendError(request, 500, "Shade id not provided.");
+            webServer.sendError(request, 400, "Shade id not provided.");
             return;
           }
           SomfyGroup * group = somfy.getGroupById(groupId);
           if(!group) {
-            webServer.sendError(request, 500, "Group id not found.");
+            webServer.sendError(request, 404, "Group id not found.");
             return;
           }
           SomfyShade * shade = somfy.getShadeById(shadeId);
           if(!shade) {
-            webServer.sendError(request, 500, "Shade id not found.");
+            webServer.sendError(request, 404, "Shade id not found.");
             return;
           }
           group->unlinkShade(shadeId);
@@ -1106,10 +1099,11 @@ namespace WebShadesRest {
         }
       }
       else {
-        webServer.sendError(request, 500, "No unlinking object supplied.");
+        webServer.sendError(request, 400, "No unlinking object supplied.");
         return;
       }
     }
+    else webServer.rejectMethod(request);
   }
 
   static void handleDeleteRoom(AsyncWebServerRequest *request) {
@@ -1120,7 +1114,7 @@ namespace WebShadesRest {
     if(!asyncReadJson(request, doc)) return;
     uint8_t roomId = reqId(request, "roomId", doc.as<JsonObject>());
     SomfyRoom* room = somfy.getRoomById(roomId);
-    if (!room) webServer.sendError(request, 500, "Room with the specified id not found.");
+    if (!room) webServer.sendError(request, 404, "Room with the specified id not found.");
     else {
       somfy.deleteRoom(roomId);
       request->send(200, _encoding_json, "{\"status\":\"SUCCESS\",\"desc\":\"Room deleted.\"}");
@@ -1135,9 +1129,9 @@ namespace WebShadesRest {
     if(!asyncReadJson(request, doc)) return;
     uint8_t shadeId = reqId(request, "shadeId", doc.as<JsonObject>());
     SomfyShade* shade = somfy.getShadeById(shadeId);
-    if (!shade) webServer.sendError(request, 500, "Shade with the specified id not found.");
+    if (!shade) webServer.sendError(request, 404, "Shade with the specified id not found.");
     else if(shade->isInGroup()) {
-      webServer.sendError(request, 400, "This shade is a member of a group and cannot be deleted.", "DEVICE_IN_GROUP");
+      webServer.sendError(request, 409, "This shade is a member of a group and cannot be deleted.", "DEVICE_IN_GROUP");
     }
     else {
       somfy.deleteShade(shadeId);
@@ -1153,7 +1147,7 @@ namespace WebShadesRest {
     if(!asyncReadJson(request, doc)) return;
     uint8_t groupId = reqId(request, "groupId", doc.as<JsonObject>());
     SomfyGroup * group = somfy.getGroupById(groupId);
-    if (!group) webServer.sendError(request, 500, "Group with the specified id not found.");
+    if (!group) webServer.sendError(request, 404, "Group with the specified id not found.");
     else {
       somfy.deleteGroup(groupId);
       request->send(200, _encoding_json, "{\"status\":\"SUCCESS\",\"desc\":\"Group deleted.\"}");
@@ -1168,7 +1162,7 @@ namespace WebShadesRest {
     if(!asyncReadJson(request, doc)) return;
     uint8_t scheduleId = reqId(request, "scheduleId", doc.as<JsonObject>());
     if(scheduleId == 255) scheduleId = reqId(request, "id", doc.as<JsonObject>());
-    if (!schedule.getScheduleById(scheduleId)) webServer.sendError(request, 500, "Schedule with the specified id not found.");
+    if (!schedule.getScheduleById(scheduleId)) webServer.sendError(request, 404, "Schedule with the specified id not found.");
     else {
       schedule.deleteSchedule(scheduleId);
       request->send(200, _encoding_json, "{\"status\":\"SUCCESS\",\"desc\":\"Schedule deleted.\"}");

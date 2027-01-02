@@ -356,10 +356,7 @@ namespace WebSystem {
           return written;
         }));
     }
-    else {
-      request->send(404, _encoding_text, _response_404);
-      return;
-    }
+    else webServer.rejectMethod(request);
   }
 
   // --- Chunked /discovery serialization, same pattern as /controller ---
@@ -543,7 +540,7 @@ namespace WebSystem {
       net.needsBroadcast = true;
     }
     else
-      request->send(500, _encoding_text, "Invalid http method");
+      webServer.rejectMethod(request);
   }
 
   // The File stays open for the whole transfer: a second /backup rewriting /controller.backup under
@@ -814,7 +811,7 @@ namespace WebSystem {
       webServer.sendError(request, 400, "Confirmation missing");
       return;
     }
-    if(fsLocked) { webServer.sendError(request, 409, "File system busy"); return; }
+    if(fsLocked) { webServer.sendError(request, 503, "File system busy"); return; }
     rebootDelay.wipe = (doc["keepNetwork"] | false) ? 1 : 2;
     rebootDelay.rebootTime = millis() + 500;
     rebootDelay.reboot = true;
