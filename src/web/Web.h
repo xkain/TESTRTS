@@ -22,7 +22,7 @@ public:
   //   filename alone does not exist.
   // - alwaysGzipped = true: only for files that never exist uncompressed; looks up the .gz
   //   directly instead of a failed exists() then fallback on every request. Not for
-  //   shades.cfg/tmp, which may exist uncompressed.
+  //   shades.cfg, which may exist uncompressed.
   // Default Cache-Control: no-cache, must-revalidate.
   // - isRootDocument = true: index.html, the only file that references the versioned URLs.
   //   Forces "no-store, no-cache, must-revalidate, max-age=0" and adds CSP and

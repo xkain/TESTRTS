@@ -19,7 +19,9 @@ static void stampLocked() {
   char ts[16];
   int k;
   time_t now = time(nullptr);
-  if(now > 1700000000) {
+  // The clock survives a restart, the time zone does not: until NTPSettings::apply() sets TZ a
+  // local time would come out in UTC, so those lines keep the uptime form.
+  if(now > 1700000000 && getenv("TZ")) {
     struct tm t;
     localtime_r(&now, &t);
     k = snprintf(ts, sizeof(ts), "%02d:%02d:%02d ", t.tm_hour, t.tm_min, t.tm_sec);
