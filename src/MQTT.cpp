@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 #include <WiFi.h>
+#include <ETH.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 #include <esp_task_wdt.h>
@@ -420,7 +421,8 @@ bool MQTTClass::finishConnect() {
     this->publish("host", settings.hostname, true);
     this->publish("firmware", settings.fwVersion.name, true);
     this->publish("serverId", settings.serverId, true);
-    this->publish("mac", net.mac, true);
+    // The device's own address, as /loginContext gives it. net.mac is the BSSID of the access point.
+    this->publish("mac", (net.connType == conn_types_t::ethernet ? ETH.macAddress() : WiFi.macAddress()).c_str(), true);
     this->pubIp = (uint32_t)settings.IP.ip;
     this->publish("uptime", (uint32_t)(millis() / 1000), true);
     this->lastUptimePub = millis();
