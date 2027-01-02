@@ -136,7 +136,14 @@ static void legacySubscribe(bool on) {
 }
 
 bool MQTTClass::begin() { MqttLockGuard lock; this->suspended = false; return true; }
-bool MQTTClass::end() { MqttLockGuard lock; this->suspended = true; this->disconnect(); return true; }
+bool MQTTClass::end() {
+  MqttLockGuard lock;
+  this->suspended = true;
+  // The clean disconnect below cancels the last will: say it ourselves.
+  this->publish("status", "offline", true);
+  this->disconnect();
+  return true;
+}
 
 bool MQTTClass::loop() {
   MqttLockGuard lock;
