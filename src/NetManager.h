@@ -50,6 +50,9 @@ public:
   bool _connecting = false;
   bool ethStarted = false;
   bool wifiFallback = false;
+  // ETH.begin() failed: it frees nothing on failure, so a second call cannot succeed before a
+  // reboot. The wired path steps aside for the access point or the Wi-Fi fallback.
+  bool ethFailed = false;
   bool openingSoftAP = false;
   // Atomic: read by web handlers on async_tcp while written here on the main task (net.loop()).
   std::atomic<bool> softAPOpened{false};

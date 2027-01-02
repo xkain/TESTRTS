@@ -151,7 +151,7 @@ conn_types_t NetManager::preferredConnType() {
       return conn_types_t::ap;
 #if SOMFY_HAS_ETHERNET
     case conn_types_t::ethernetpref:
-      return settings.WIFI.ssid[0] != '\0' && (!ETH.linkUp() && this->ethStarted) ? conn_types_t::wifi : conn_types_t::ethernet;
+      return settings.WIFI.ssid[0] != '\0' && !ETH.linkUp() && (this->ethStarted || this->ethFailed) ? conn_types_t::wifi : conn_types_t::ethernet;
     case conn_types_t::ethernet:
       return ETH.linkUp() || !this->ethStarted ? conn_types_t::ethernet : conn_types_t::ap;
 #else
@@ -473,6 +473,8 @@ bool NetManager::connectWired() {
       static_cast<eth_phy_type_t>(settings.Ethernet.phyType), static_cast<eth_clock_mode_t>(settings.Ethernet.CLKMode))) { 
       Serial.println("Ethernet Begin failed");
       this->ethStarted = false;
+      this->ethFailed = true;
+      this->_connecting = false;
       if(settings.connType == conn_types_t::ethernetpref) {
         this->wifiFallback = true;
         return connectWiFi();
@@ -589,7 +591,7 @@ bool NetManager::connect(conn_types_t ctype) {
   wdtReset();
   if(this->connecting()) return true;
   if(this->disconnectTime == 0) this->disconnectTime = millis();
-  if(ctype == conn_types_t::ethernet && this->connType != conn_types_t::ethernet) {
+  if(ctype == conn_types_t::ethernet && this->connType != conn_types_t::ethernet && !this->ethFailed) {
     this->connectWired();
   }
   else if(ctype == conn_types_t::ap || (!this->connected() && (int32_t)(millis() - this->disconnectTime) >= (int32_t)CONNECT_TIMEOUT)) {
