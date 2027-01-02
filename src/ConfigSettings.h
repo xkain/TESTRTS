@@ -267,6 +267,9 @@ class MQTTSettings: BaseSettings {
     char discoTopic[65] = "homeassistant";
     // Client id sent to the broker. Empty = fallback to "client-<mac>", unique per device.
     char clientId[65] = "";
+    // What a change made while disconnected left on the broker, swept on the next connection to it.
+    char leaveRoot[65] = "";
+    char leaveDisco[65] = "";
     // The root topic is the ONLY thing scoping this device on the broker: empty, makeTopic() would
     // publish and subscribe at the broker root, where any publisher could drive the devices.
     // Also rejects wildcards (`+`, `#`, which widen a subscription), a leading `/` or `$` (empty

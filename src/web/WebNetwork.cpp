@@ -579,11 +579,8 @@ namespace WebNetwork {
           schedule.unpublishDisco();
           scenes.unpublishDisco();
         }
-        char oldRoot[sizeof(old.rootTopic)];
-        strlcpy(oldRoot, old.rootTopic, sizeof(oldRoot));
-        old = next;
-        if(newBroker || strcmp(oldRoot, old.rootTopic) != 0) mqtt.leave(oldRoot);
-        else mqtt.disconnect();
+        std::swap(old, next);
+        mqtt.changed(next, true);
         mqtt.lastConnState = -1;
         // save() result checked: an NVS write can fail (see the NVS invariants in
         // ConfigSettings.h). Answering 200 on a lost save shows success while the old settings

@@ -14,6 +14,7 @@
 #include "Schedule.h"
 #include "Scene.h"
 #include "RadioJobs.h"
+#include "MQTT.h"
 
 // Controller lifecycle and CRUD: config file load/save (begin/commit/writeBackup), creation and
 // deletion of devices/groups/rooms/repeaters, id and radio address allocation, and the main loop()
@@ -25,6 +26,7 @@ extern ConfigSettings settings;
 extern ScheduleController schedule;
 extern SceneController scenes;
 extern rebootDelay_t rebootDelay;
+extern MQTTClass mqtt;
 
 SomfyShadeController::SomfyShadeController() {
   memset(this->m_shadeIds, 255, sizeof(this->m_shadeIds));
@@ -650,6 +652,7 @@ void SomfyShadeController::loop() {
     bool expected = false;
     if(fsLocked.compare_exchange_strong(expected, true)) {
       this->restorePending = false;
+      MQTTSettings before = settings.MQTT;
       bool ok = ShadeConfigFile::restore(this, "/shades.tmp", this->restoreOpts);
       // The upload holds every address and rolling code: it does not outlive its use.
       LittleFS.remove("/shades.tmp");
@@ -657,6 +660,7 @@ void SomfyShadeController::loop() {
       Serial.printf("[CFG] restore %s\n", ok ? "applied" : "refused");
       if(ok) {
         this->commit();
+        if(mqtt.changed(before, false)) settings.MQTT.save();
         rebootDelay.rebootTime = millis() + 1000;
         rebootDelay.reboot = true;
       }
