@@ -16,6 +16,9 @@ private:
   int connFd = -1;
   uint32_t connIp = 0;
   uint32_t connStepStart = 0;
+  // This connection goes to the broker that was left, only to sweep it.
+  bool toOld = false;
+  uint8_t oldTries = 0;
   bool openSocket(uint32_t ip);
   bool finishConnect();
   bool failConnect(int st);
@@ -40,12 +43,12 @@ public:
   bool connect();
   bool disconnect();
   // Marks `root` offline, clears what this device retained under it and its discovery entries under
-  // `disco` (either may be empty), then disconnects from loop(). `owed`: the sweep is the one the
-  // settings remember, and a root is only swept once its serverId is read back as this device's.
-  void leave(const char *root, const char *disco, bool owed = false);
+  // `disco` (either may be empty), then disconnects from loop(). A root is only swept once its
+  // serverId is read back as this device's. `owed`: the sweep is the one the settings remember.
+  void leave(const char *root, const char *disco, bool owed);
   bool leaving();
-  // With the old settings, once the new ones are in place: leaves what they no longer name or,
-  // when disconnected, remembers it for the next connection. True when the settings must be saved.
+  // With the old settings, once the new ones are in place: leaves what they no longer name and
+  // remembers it until the sweep is over. True when the settings must be saved.
   bool changed(const MQTTSettings &old, bool reconnect);
   bool connected();
   bool unpublish(const char *topic);
