@@ -462,36 +462,22 @@ function setSidebarRadioState(on) {
     cell.querySelector('.sb-foot-val').textContent = tr(on ? 'LANG_MODAL_ACTIVE' : 'DISABLED_F');
 }
 var errors = [
-    { code: -10, key: 'ERR_PIN_TRANSCEIVER' },
-    { code: -11, key: 'ERR_PIN_ETHERNET' },
-    { code: -12, key: 'ERR_PIN_MOTOR' },
+    // One entry per numeric "code" the firmware sends ({"status":"DATA"}): a number it does not send
+    // must not stay here, the next firmware code to take it would be shown with the wrong text.
     // The UI usually catches -14 before sending (remoteAddressOwner): this entry is for direct REST calls.
-    { code: -13, key: 'ERR_PIN_UNUSABLE' },
     { code: -14, key: 'ERR_REMOTE_ADDRESS_IN_USE' },
-    // SomfyShadeController::linkListener, which also returns -14 for an equipment or group address.
     { code: -15, key: 'ERR_LISTENER_ADDRESS' },
     { code: -16, key: 'ERR_LISTENER_FULL' },
     { code: -17, key: 'ERR_LISTENER_REPEATER' },
     { code: -18, key: 'ERR_REPEATER_FULL' },
     { code: -19, key: 'ERR_REMOTES_FULL' },
-    { code: -21, key: 'ERR_GIT_FLASH_WRITE' },
-    { code: -22, key: 'ERR_GIT_FLASH_ERASE' },
-    { code: -23, key: 'ERR_GIT_FLASH_READ' },
-    { code: -24, key: 'ERR_GIT_SPACE' },
-    { code: -25, key: 'ERR_GIT_FILE_SIZE' },
-    { code: -26, key: 'ERR_GIT_TIMEOUT' },
-    { code: -27, key: 'ERR_GIT_MD5' },
-    { code: -28, key: 'ERR_GIT_MAGIC_BYTE' },
-    { code: -29, key: 'ERR_GIT_ACTIVATE' },
-    { code: -30, key: 'ERR_GIT_PARTITION' },
-    { code: -31, key: 'ERR_GIT_ARGUMENT' },
-    { code: -32, key: 'ERR_GIT_ABORTED' },
-    { code: -40, key: 'ERR_GIT_HTTP' },
-    { code: -41, key: 'ERR_GIT_BUFFER' },
-    { code: -42, key: 'ERR_GIT_CONNECT' },
-    { code: -43, key: 'ERR_GIT_DL_TIMEOUT' },
-    { code: -46, key: 'ERR_GIT_LOW_HEAP' },
-    { code: -47, key: 'ERR_LANG_NO_SPACE' }
+    { code: -20, key: 'ERR_GROUP_TYPE_LOCKED' },
+    { code: -21, key: 'ERR_GROUP_MEMBER_PAIRED' },
+    { code: -50, key: 'ERR_NAME_REQUIRED' },
+    { code: -51, key: 'ERR_TRAVEL_TIME_RANGE' },
+    { code: -52, key: 'ERR_STEP_SIZE_RANGE' },
+    { code: -53, key: 'ERR_ROOM_UNKNOWN' },
+    { code: -54, key: 'ERR_GROUP_MEMBERS_INVALID' }
 ].map(err => {
 
     return {
