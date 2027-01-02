@@ -52,10 +52,11 @@ static bool s_legacyFound = false;
 // A discovery entry larger than the buffer is dropped by PubSubClient, never handed over.
 #define MQTT_LEAVE_BUFFER (MQTT_MAX_RESPONSE + 160)
 static const char * const ROOT_FAMILIES[] = { "shades", "groups", "rooms", "schedules", "scenes" };
-static const char * const ROOT_VALUES[] = { "ipAddress", "host", "firmware", "serverId", "mac", "uptime" };
+// serverId is cleared last, once the sweep is over: a sweep cut short needs it to resume.
+static const char * const ROOT_VALUES[] = { "ipAddress", "host", "firmware", "mac", "uptime" };
 static char s_leaveRoot[65], s_leaveDisco[65];
 static uint32_t s_leaveStart = 0, s_leaveLast = 0;
-static bool s_leaveOwed = false, s_leaveProbe = false;
+static bool s_leaveOwed = false, s_leaveProbe = false, s_leaveKeep = false;
 
 static void dnsFound(const char *, const ip_addr_t *addr, void *arg) {
   if((uint8_t)(uintptr_t)arg != s_dnsGen) return;
@@ -185,10 +186,24 @@ bool MQTTClass::loop() {
   MqttLockGuard lock;
   if(s_leaveStart && (!mqttClient.connected() || (uint32_t)(millis() - s_leaveLast) >= MQTT_LEAVE_IDLE_MS
      || (uint32_t)(millis() - s_leaveStart) >= MQTT_LEAVE_MAX_MS)) {
-    if(s_leaveOwed && mqttClient.connected()) {
-      settings.MQTT.leaveRoot[0] = settings.MQTT.leaveDisco[0] = '\0';
-      settings.MQTT.save();
-      this->lastConnect = millis() - MQTT_RETRY_MS;
+    MQTTSettings &m = settings.MQTT;
+    if(mqttClient.connected()) {
+      if(s_leaveRoot[0] && !s_leaveProbe) {
+        char topic[96];
+        snprintf(topic, sizeof(topic), "%s/serverId", s_leaveRoot);
+        mqttClient.publish(topic, (const uint8_t *)"", 0, true);
+      }
+      if(s_leaveOwed) {
+        m.leaveRoot[0] = m.leaveDisco[0] = '\0';
+        m.save();
+        this->lastConnect = millis() - MQTT_RETRY_MS;
+      }
+    }
+    // Cut short on the broker the device stays on: owed to the next connection.
+    else if(s_leaveKeep && !m.leaveRoot[0] && !m.leaveDisco[0]) {
+      strlcpy(m.leaveRoot, s_leaveRoot, sizeof(m.leaveRoot));
+      strlcpy(m.leaveDisco, s_leaveDisco, sizeof(m.leaveDisco));
+      m.save();
     }
     this->disconnect();
   }
@@ -584,7 +599,7 @@ void MQTTClass::leave(const char *root, const char *disco, bool owed) {
   if(!s_leaveStart) {
     s_leaveRoot[0] = s_leaveDisco[0] = '\0';
     s_leaveOwed = owed;
-    s_leaveProbe = false;
+    s_leaveProbe = s_leaveKeep = false;
     s_legacyStart = 0;
     mqttClient.setBufferSize(MQTT_LEAVE_BUFFER);
   }
@@ -618,7 +633,10 @@ bool MQTTClass::changed(const MQTTSettings &old, bool reconnect) {
   const bool rootGone = gone || strcmp(now.rootTopic, old.rootTopic) != 0;
   const bool discoGone = old.pubDisco && (gone || !now.pubDisco || strcmp(now.discoTopic, old.discoTopic) != 0);
   if(mqttClient.connected()) {
-    if(rootGone || discoGone) this->leave(rootGone ? old.rootTopic : "", discoGone ? old.discoTopic : "");
+    if(rootGone || discoGone) {
+      this->leave(rootGone ? old.rootTopic : "", discoGone ? old.discoTopic : "");
+      s_leaveKeep = sameBroker;
+    }
     else if(reconnect) this->disconnect();
     return false;
   }
