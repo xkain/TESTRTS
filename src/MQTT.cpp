@@ -51,12 +51,16 @@ static bool s_legacyFound = false;
 #define MQTT_LEAVE_MAX_MS 30000
 // A discovery entry larger than the buffer is dropped by PubSubClient, never handed over.
 #define MQTT_LEAVE_BUFFER (MQTT_MAX_RESPONSE + 160)
+// A broker that was left may be gone for good: so many attempts per boot, a minute apart when
+// MQTT is off, before each connection to the current broker otherwise.
+#define MQTT_LEAVE_TRIES 30
+#define MQTT_LEAVE_RETRY_MS 60000
 static const char * const ROOT_FAMILIES[] = { "shades", "groups", "rooms", "schedules", "scenes" };
 // serverId is cleared last, once the sweep is over: a sweep cut short needs it to resume.
 static const char * const ROOT_VALUES[] = { "ipAddress", "host", "firmware", "mac", "uptime" };
 static char s_leaveRoot[65], s_leaveDisco[65];
 static uint32_t s_leaveStart = 0, s_leaveLast = 0;
-static bool s_leaveOwed = false, s_leaveProbe = false, s_leaveKeep = false;
+static bool s_leaveOwed = false, s_leaveProbe = false;
 
 static void dnsFound(const char *, const ip_addr_t *addr, void *arg) {
   if((uint8_t)(uintptr_t)arg != s_dnsGen) return;
@@ -81,6 +85,12 @@ extern SceneController scenes;
 extern rebootDelay_t rebootDelay;
 
 static bool up() { return !s_leaveStart && mqttClient.connected(); }
+static bool owes() { return settings.MQTT.leaveRoot[0] || settings.MQTT.leaveDisco[0]; }
+// What is owed sits on a broker the current settings do not connect to.
+static bool owesElsewhere() {
+  const MQTTSettings &m = settings.MQTT;
+  return owes() && m.leaveHost[0] && (!m.enabled || strcmp(m.leaveHost, m.hostname) != 0 || m.leavePort != m.port);
+}
 static void clearRetained(const char *topic) {
   char own[128];
   // Copied first: the topic lives in the buffer that publish() reuses.
@@ -194,20 +204,15 @@ bool MQTTClass::loop() {
         mqttClient.publish(topic, (const uint8_t *)"", 0, true);
       }
       if(s_leaveOwed) {
-        m.leaveRoot[0] = m.leaveDisco[0] = '\0';
+        m.leaveRoot[0] = m.leaveDisco[0] = m.leaveHost[0] = m.leaveUser[0] = m.leavePass[0] = '\0';
         m.save();
-        this->lastConnect = millis() - MQTT_RETRY_MS;
+        this->lastConnect = millis() - MQTT_LEAVE_RETRY_MS;
       }
-    }
-    // Cut short on the broker the device stays on: owed to the next connection.
-    else if(s_leaveKeep && !m.leaveRoot[0] && !m.leaveDisco[0]) {
-      strlcpy(m.leaveRoot, s_leaveRoot, sizeof(m.leaveRoot));
-      strlcpy(m.leaveDisco, s_leaveDisco, sizeof(m.leaveDisco));
-      m.save();
     }
     this->disconnect();
   }
-  if(settings.MQTT.enabled && !rebootDelay.reboot && !this->suspended && !mqttClient.connected()) {
+  const bool old = owesElsewhere() && this->oldTries < MQTT_LEAVE_TRIES;
+  if((settings.MQTT.enabled || old) && !rebootDelay.reboot && !this->suspended && !mqttClient.connected()) {
     wdtReset();
     if(net.connected()) this->connect();
   }
@@ -391,18 +396,24 @@ bool MQTTClass::connect() {
   MqttLockGuard lock;
   wdtReset();
   if(mqttClient.connected()) return true;
-  if(!settings.MQTT.enabled || this->suspended) {
+  const MQTTSettings &m = settings.MQTT;
+  const bool old = owesElsewhere() && this->oldTries < MQTT_LEAVE_TRIES;
+  if((!m.enabled && !old) || this->suspended) {
     this->abortConnect();
     return false;
   }
   if(this->connStep == CONN_IDLE) {
-    if(millis() - this->lastConnect < MQTT_RETRY_MS) return false;
+    if(millis() - this->lastConnect < (m.enabled ? MQTT_RETRY_MS : MQTT_LEAVE_RETRY_MS)) return false;
+    // The old broker first, then the current one whatever came of it.
+    this->toOld = old && !(m.enabled && this->toOld);
+    if(this->toOld) this->oldTries++;
+    const char *host = this->toOld ? m.leaveHost : m.hostname;
     // Set BEFORE the attempt, not only on success: otherwise `lastConnect` stays 0 until a first
     // success, the 10 s guard above blocks nothing, and a new attempt starts on EVERY pass.
     this->lastConnect = this->connStepStart = millis();
     IPAddress ip;
-    if(ip.fromString(settings.MQTT.hostname)) return this->openSocket((uint32_t)ip);
-    strlcpy(s_dnsHost, settings.MQTT.hostname, sizeof(s_dnsHost));
+    if(ip.fromString(host)) return this->openSocket((uint32_t)ip);
+    strlcpy(s_dnsHost, host, sizeof(s_dnsHost));
     s_dnsState = 0;
     s_dnsGen = s_dnsGen + 1;
     if(tcpip_try_callback(dnsStart, (void *)(uintptr_t)s_dnsGen) != ERR_OK) return this->failConnect(MQTT_CONNECT_FAILED);
@@ -438,7 +449,7 @@ bool MQTTClass::openSocket(uint32_t ip) {
   struct sockaddr_in addr = {};
   addr.sin_family = AF_INET;
   addr.sin_addr.s_addr = ip;
-  addr.sin_port = htons(settings.MQTT.port);
+  addr.sin_port = htons(this->toOld ? settings.MQTT.leavePort : settings.MQTT.port);
   if(lwip_connect(this->connFd, (struct sockaddr *)&addr, sizeof(addr)) < 0 && errno != EINPROGRESS)
     return this->failConnect(MQTT_CONNECT_FAILED);
   this->connStep = CONN_TCP;
@@ -464,16 +475,23 @@ bool MQTTClass::finishConnect() {
     snprintf(this->clientId, sizeof(this->clientId), "client-%08x%08x", (uint32_t)((mac >> 32) & 0xFFFFFFFF), (uint32_t)(mac & 0xFFFFFFFF));
   }
 
-  mqttClient.setServer(IPAddress(this->connIp), settings.MQTT.port);
+  MQTTSettings &m = settings.MQTT;
+  mqttClient.setServer(IPAddress(this->connIp), this->toOld ? m.leavePort : m.port);
   // PubSubClient's default MQTT_SOCKET_TIMEOUT is 15 SECONDS -- exactly the task watchdog panic
   // threshold (WDT_TIMEOUT_SEC). mqttClient.connect() below AND mqttClient.loop() (main task, via
   // NetManager::loop()) wait up to that limit without feeding the watchdog, so a broker that stops
   // answering mid-exchange would reboot the device. 2 s is far above a normal LAN round trip and
   // well below the watchdog. Set here rather than in begin() so every reconnection reapplies it.
   mqttClient.setSocketTimeout(2);
+  if(this->toOld) {
+    // No will: it would put a `status` of the current root on a broker that never held it.
+    if(!mqttClient.connect(this->clientId, m.leaveUser, m.leavePass)) return this->failConnect(mqttClient.state());
+    mqttClient.setCallback(MQTTClass::receive);
+    this->leave(m.leaveRoot, m.leaveDisco, true);
+    return true;
+  }
   if(mqttClient.connect(this->clientId, settings.MQTT.username, settings.MQTT.password, makeTopic("status"), 0, true, "offline")) {
-    MQTTSettings &m = settings.MQTT;
-    if(m.leaveRoot[0] || m.leaveDisco[0]) {
+    if(owes() && !owesElsewhere()) {
       // Named again by the current settings: published anew, nothing to sweep.
       if(strcmp(m.leaveRoot, m.rootTopic) == 0) m.leaveRoot[0] = '\0';
       if(m.pubDisco && strcmp(m.leaveDisco, m.discoTopic) == 0) m.leaveDisco[0] = '\0';
@@ -482,6 +500,7 @@ bool MQTTClass::finishConnect() {
         this->leave(m.leaveRoot, m.leaveDisco, true);
         return true;
       }
+      m.leaveHost[0] = m.leaveUser[0] = m.leavePass[0] = '\0';
       m.save();
     }
     this->publish("status", "online", true);
@@ -542,6 +561,11 @@ bool MQTTClass::finishConnect() {
 
 bool MQTTClass::failConnect(int st) {
   this->abortConnect();
+  // Neither logged nor shown as the state of the current broker, which is tried next.
+  if(this->toOld) {
+    if(settings.MQTT.enabled) this->lastConnect = millis() - MQTT_RETRY_MS;
+    return false;
+  }
   if(st != this->lastConnState) {
     this->lastConnState = st;
     Serial.printf("MQTT: connection to %s:%u failed (state=%d)%s\n",
@@ -599,18 +623,15 @@ void MQTTClass::leave(const char *root, const char *disco, bool owed) {
   if(!s_leaveStart) {
     s_leaveRoot[0] = s_leaveDisco[0] = '\0';
     s_leaveOwed = owed;
-    s_leaveProbe = s_leaveKeep = false;
+    s_leaveProbe = false;
     s_legacyStart = 0;
     mqttClient.setBufferSize(MQTT_LEAVE_BUFFER);
   }
   if(root[0] && !s_leaveRoot[0]) {
     strlcpy(s_leaveRoot, root, sizeof(s_leaveRoot));
-    if(owed) {
-      s_leaveProbe = true;
-      snprintf(topic, sizeof(topic), "%s/serverId", root);
-      mqttClient.subscribe(topic);
-    }
-    else leaveRoot();
+    s_leaveProbe = true;
+    snprintf(topic, sizeof(topic), "%s/serverId", root);
+    mqttClient.subscribe(topic);
   }
   if(disco[0] && !s_leaveDisco[0]) {
     strlcpy(s_leaveDisco, disco, sizeof(s_leaveDisco));
@@ -632,25 +653,23 @@ bool MQTTClass::changed(const MQTTSettings &old, bool reconnect) {
   const bool gone = !now.enabled || !sameBroker;
   const bool rootGone = gone || strcmp(now.rootTopic, old.rootTopic) != 0;
   const bool discoGone = old.pubDisco && (gone || !now.pubDisco || strcmp(now.discoTopic, old.discoTopic) != 0);
-  if(mqttClient.connected()) {
-    if(rootGone || discoGone) {
-      this->leave(rootGone ? old.rootTopic : "", discoGone ? old.discoTopic : "");
-      s_leaveKeep = sameBroker;
-    }
-    else if(reconnect) this->disconnect();
-    return false;
-  }
-  if(reconnect) this->disconnect();
+  // Connected to the old settings, not to a broker being swept.
+  const bool live = mqttClient.connected() && !this->toOld;
   bool dirty = false;
-  if(!sameBroker) {
-    // The broker that holds them is no longer the one this device will reach.
-    dirty = now.leaveRoot[0] || now.leaveDisco[0];
-    now.leaveRoot[0] = now.leaveDisco[0] = '\0';
+  // One thing owed at a time: the oldest stays. Kept until its sweep is over, so that a cut
+  // connection or a restart resumes it.
+  if(old.enabled && (rootGone || discoGone) && !owes()) {
+    strlcpy(now.leaveRoot, rootGone ? old.rootTopic : "", sizeof(now.leaveRoot));
+    strlcpy(now.leaveDisco, discoGone ? old.discoTopic : "", sizeof(now.leaveDisco));
+    strlcpy(now.leaveHost, old.hostname, sizeof(now.leaveHost));
+    now.leavePort = old.port;
+    strlcpy(now.leaveUser, old.username, sizeof(now.leaveUser));
+    strlcpy(now.leavePass, old.password, sizeof(now.leavePass));
+    dirty = true;
   }
-  else if(old.enabled) {
-    if(rootGone && !now.leaveRoot[0]) { strlcpy(now.leaveRoot, old.rootTopic, sizeof(now.leaveRoot)); dirty = true; }
-    if(discoGone && !now.leaveDisco[0]) { strlcpy(now.leaveDisco, old.discoTopic, sizeof(now.leaveDisco)); dirty = true; }
-  }
+  if(live && (rootGone || discoGone)) this->leave(rootGone ? old.rootTopic : "", discoGone ? old.discoTopic : "", dirty);
+  else if(reconnect) this->disconnect();
+  this->oldTries = 0;
   return dirty;
 }
 
