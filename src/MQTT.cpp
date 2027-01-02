@@ -49,10 +49,13 @@ static bool s_legacyFound = false;
 // A root being left is read back too, family by family: <root>/# could hold someone else's topics.
 #define MQTT_LEAVE_IDLE_MS 2000
 #define MQTT_LEAVE_MAX_MS 30000
+// A discovery entry larger than the buffer is dropped by PubSubClient, never handed over.
+#define MQTT_LEAVE_BUFFER (MQTT_MAX_RESPONSE + 160)
 static const char * const ROOT_FAMILIES[] = { "shades", "groups", "rooms", "schedules", "scenes" };
 static const char * const ROOT_VALUES[] = { "ipAddress", "host", "firmware", "serverId", "mac", "uptime" };
-static char s_leaveRoot[65];
+static char s_leaveRoot[65], s_leaveDisco[65];
 static uint32_t s_leaveStart = 0, s_leaveLast = 0;
+static bool s_leaveOwed = false, s_leaveProbe = false;
 
 static void dnsFound(const char *, const ip_addr_t *addr, void *arg) {
   if((uint8_t)(uintptr_t)arg != s_dnsGen) return;
@@ -105,6 +108,38 @@ const char* MQTTClass::makeTopic(const char* topic) {
   return top;
 }
 
+static bool under(const char *topic, const char *prefix) {
+  const size_t n = strlen(prefix);
+  return n && strncmp(topic, prefix, n) == 0 && topic[n] == '/';
+}
+static void leaveRoot() {
+  char topic[96];
+  s_leaveProbe = false;
+  snprintf(topic, sizeof(topic), "%s/status", s_leaveRoot);
+  mqttClient.publish(topic, "offline", true);
+  for(const char *v : ROOT_VALUES) {
+    snprintf(topic, sizeof(topic), "%s/%s", s_leaveRoot, v);
+    mqttClient.publish(topic, (const uint8_t *)"", 0, true);
+  }
+  for(const char *f : ROOT_FAMILIES) {
+    snprintf(topic, sizeof(topic), "%s/%s/#", s_leaveRoot, f);
+    mqttClient.subscribe(topic);
+  }
+}
+static void leaveSweep(const char *topic, const byte *payload, uint32_t length) {
+  const size_t n = strlen(settings.serverId);
+  if(under(topic, s_leaveRoot)) {
+    if(!s_leaveProbe) clearRetained(topic);
+    else if(length == n && memcmp(payload, settings.serverId, n) == 0) leaveRoot();
+  }
+  else if(under(topic, s_leaveDisco)) {
+    // <disco>/<component>/<serverId>/<object>/config, <disco>/event/<serverId>_l<address>/config
+    const char *p = strchr(topic + strlen(s_leaveDisco) + 1, '/');
+    if(p && strncmp(p + 1, settings.serverId, n) == 0 && (p[n + 1] == '/' || (p[n + 1] == '_' && p[n + 2] == 'l')))
+      clearRetained(topic);
+  }
+}
+
 static bool sweepLegacyDisco(const char *topic, const byte *payload, uint32_t length) {
   const size_t tl = strlen(topic);
   if(tl < 8 || strcmp(topic + tl - 7, "/config") != 0) return false;
@@ -149,7 +184,14 @@ bool MQTTClass::end() {
 bool MQTTClass::loop() {
   MqttLockGuard lock;
   if(s_leaveStart && (!mqttClient.connected() || (uint32_t)(millis() - s_leaveLast) >= MQTT_LEAVE_IDLE_MS
-     || (uint32_t)(millis() - s_leaveStart) >= MQTT_LEAVE_MAX_MS)) this->disconnect();
+     || (uint32_t)(millis() - s_leaveStart) >= MQTT_LEAVE_MAX_MS)) {
+    if(s_leaveOwed && mqttClient.connected()) {
+      settings.MQTT.leaveRoot[0] = settings.MQTT.leaveDisco[0] = '\0';
+      settings.MQTT.save();
+      this->lastConnect = millis() - MQTT_RETRY_MS;
+    }
+    this->disconnect();
+  }
   if(settings.MQTT.enabled && !rebootDelay.reboot && !this->suspended && !mqttClient.connected()) {
     wdtReset();
     if(net.connected()) this->connect();
@@ -195,8 +237,7 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
   // two length bytes. Read now, the sweeps below reuse the buffer.
   const bool retained = topic[2 + len + length < 128 ? -3 : -4] & 0x01;
   if(s_leaveStart) {
-    const size_t rl = strlen(s_leaveRoot);
-    if(length && strncmp(topic, s_leaveRoot, rl) == 0 && topic[rl] == '/') clearRetained(topic);
+    if(length) leaveSweep(topic, payload, length);
     s_leaveLast = millis();
     return;
   }
@@ -416,6 +457,18 @@ bool MQTTClass::finishConnect() {
   // well below the watchdog. Set here rather than in begin() so every reconnection reapplies it.
   mqttClient.setSocketTimeout(2);
   if(mqttClient.connect(this->clientId, settings.MQTT.username, settings.MQTT.password, makeTopic("status"), 0, true, "offline")) {
+    MQTTSettings &m = settings.MQTT;
+    if(m.leaveRoot[0] || m.leaveDisco[0]) {
+      // Named again by the current settings: published anew, nothing to sweep.
+      if(strcmp(m.leaveRoot, m.rootTopic) == 0) m.leaveRoot[0] = '\0';
+      if(m.pubDisco && strcmp(m.leaveDisco, m.discoTopic) == 0) m.leaveDisco[0] = '\0';
+      if(m.leaveRoot[0] || m.leaveDisco[0]) {
+        mqttClient.setCallback(MQTTClass::receive);
+        this->leave(m.leaveRoot, m.leaveDisco, true);
+        return true;
+      }
+      m.save();
+    }
     this->publish("status", "online", true);
     this->publish("ipAddress", settings.IP.ip.toString().c_str(), true);
     this->publish("host", settings.hostname, true);
@@ -518,29 +571,69 @@ bool MQTTClass::disconnect() {
   }
   this->abortConnect();
   this->pubIp = 0;
+  if(s_leaveStart) mqttClient.setBufferSize(MQTT_MAX_PACKET_SIZE);
   s_leaveStart = 0;
   return true;
 }
 
-// Called once the new settings are in place: nothing else may be published on this connection.
-void MQTTClass::leave(const char *root) {
+// Nothing else may be published on this connection. A second call while leaving only adds to it.
+void MQTTClass::leave(const char *root, const char *disco, bool owed) {
   MqttLockGuard lock;
   if(!mqttClient.connected()) { this->disconnect(); return; }
-  char topic[96];
-  snprintf(topic, sizeof(topic), "%s/status", root);
-  mqttClient.publish(topic, "offline", true);
-  for(const char *v : ROOT_VALUES) {
-    snprintf(topic, sizeof(topic), "%s/%s", root, v);
-    mqttClient.publish(topic, (const uint8_t *)"", 0, true);
+  char topic[160];
+  if(!s_leaveStart) {
+    s_leaveRoot[0] = s_leaveDisco[0] = '\0';
+    s_leaveOwed = owed;
+    s_leaveProbe = false;
+    s_legacyStart = 0;
+    mqttClient.setBufferSize(MQTT_LEAVE_BUFFER);
   }
-  for(const char *f : ROOT_FAMILIES) {
-    snprintf(topic, sizeof(topic), "%s/%s/#", root, f);
+  if(root[0] && !s_leaveRoot[0]) {
+    strlcpy(s_leaveRoot, root, sizeof(s_leaveRoot));
+    if(owed) {
+      s_leaveProbe = true;
+      snprintf(topic, sizeof(topic), "%s/serverId", root);
+      mqttClient.subscribe(topic);
+    }
+    else leaveRoot();
+  }
+  if(disco[0] && !s_leaveDisco[0]) {
+    strlcpy(s_leaveDisco, disco, sizeof(s_leaveDisco));
+    snprintf(topic, sizeof(topic), "%s/+/%s/+/config", disco, settings.serverId);
+    mqttClient.subscribe(topic);
+    snprintf(topic, sizeof(topic), "%s/event/+/config", disco);
     mqttClient.subscribe(topic);
   }
-  strlcpy(s_leaveRoot, root, sizeof(s_leaveRoot));
   // Never ahead of millis(): loop() subtracts it on another task, possibly within the same ms.
   s_leaveLast = millis();
-  s_leaveStart = (s_leaveLast - 1) | 1;
+  if(!s_leaveStart) s_leaveStart = (s_leaveLast - 1) | 1;
+}
+bool MQTTClass::leaving() { return s_leaveStart != 0; }
+
+bool MQTTClass::changed(const MQTTSettings &old, bool reconnect) {
+  MqttLockGuard lock;
+  MQTTSettings &now = settings.MQTT;
+  const bool sameBroker = strcmp(now.hostname, old.hostname) == 0 && now.port == old.port;
+  const bool gone = !now.enabled || !sameBroker;
+  const bool rootGone = gone || strcmp(now.rootTopic, old.rootTopic) != 0;
+  const bool discoGone = old.pubDisco && (gone || !now.pubDisco || strcmp(now.discoTopic, old.discoTopic) != 0);
+  if(mqttClient.connected()) {
+    if(rootGone || discoGone) this->leave(rootGone ? old.rootTopic : "", discoGone ? old.discoTopic : "");
+    else if(reconnect) this->disconnect();
+    return false;
+  }
+  if(reconnect) this->disconnect();
+  bool dirty = false;
+  if(!sameBroker) {
+    // The broker that holds them is no longer the one this device will reach.
+    dirty = now.leaveRoot[0] || now.leaveDisco[0];
+    now.leaveRoot[0] = now.leaveDisco[0] = '\0';
+  }
+  else if(old.enabled) {
+    if(rootGone && !now.leaveRoot[0]) { strlcpy(now.leaveRoot, old.rootTopic, sizeof(now.leaveRoot)); dirty = true; }
+    if(discoGone && !now.leaveDisco[0]) { strlcpy(now.leaveDisco, old.discoTopic, sizeof(now.leaveDisco)); dirty = true; }
+  }
+  return dirty;
 }
 
 bool MQTTClass::subscribe(const char *topic) {

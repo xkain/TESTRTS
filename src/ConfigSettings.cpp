@@ -547,6 +547,8 @@ bool MQTTSettings::save() {
   ok &= nvsPutOk(pref.putBool("pubDisco", this->pubDisco));
   ok &= nvsPutOk(pref.putString("discoTopic", this->discoTopic), this->discoTopic);
   ok &= nvsPutOk(pref.putString("clientId", this->clientId), this->clientId);
+  if(this->leaveRoot[0]) ok &= nvsPutOk(pref.putString("leaveRoot", this->leaveRoot), this->leaveRoot);
+  if(this->leaveDisco[0]) ok &= nvsPutOk(pref.putString("leaveDisco", this->leaveDisco), this->leaveDisco);
   pref.end();
   if(!ok) Serial.println("[NVS] MQTTSettings::save(): at least one value was NOT persisted");
   return ok;
@@ -563,6 +565,8 @@ bool MQTTSettings::load() {
   this->pubDisco = pref.getBool("pubDisco", false);
   pref.getString("discoTopic", this->discoTopic, sizeof(this->discoTopic));
   pref.getString("clientId", this->clientId, sizeof(this->clientId));
+  pref.getString("leaveRoot", this->leaveRoot, sizeof(this->leaveRoot));
+  pref.getString("leaveDisco", this->leaveDisco, sizeof(this->leaveDisco));
   // An empty root topic already in NVS is rewritten here, or makeTopic() would silently fall back
   // to the broker root on every boot. The Preferences session is still open for writing.
   if(this->ensureRootTopic()) pref.putString("rootTopic", this->rootTopic);

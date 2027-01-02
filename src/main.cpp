@@ -136,13 +136,20 @@ static void rebootNow() {
   ESP.restart();
 }
 
+// A root being left is swept before the restart: 10 s more at most.
+static bool rebootDue() {
+  if(!rebootDelay.reboot) return false;
+  const int32_t late = (int32_t)(millis() - rebootDelay.rebootTime);
+  return late >= 0 && (late >= 10000 || !mqtt.leaving());
+}
+
 void loop() {
   // Power-cut detection window: runs HERE, alongside the rest of the boot instead of behind a
   // blocking wait. No-op once closed (after BOOT_TIMEOUT). At the top of the loop, before the
   // restart path below: the indicator must be serviced at a steady rate.
   recovery.loopDetection();
 
-  if (rebootDelay.reboot && (int32_t)(millis() - rebootDelay.rebootTime) >= 0) {
+  if (rebootDue()) {
     if(settings.enableDebugLogs) {
       Serial.print("Rebooting after ");
       Serial.print(rebootDelay.rebootTime);
@@ -216,6 +223,6 @@ void loop() {
     timing = millis();
   }
 
-  if (rebootDelay.reboot && (int32_t)(millis() - rebootDelay.rebootTime) >= 0) rebootNow();
+  if (rebootDue()) rebootNow();
   wdtReset();
 }
