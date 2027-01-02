@@ -789,7 +789,7 @@ namespace WebSystem {
     if(err) {
       char desc[64];
       snprintf(desc, sizeof(desc), "Install mode rejected: %s", err);
-      webServer.sendError(request, 400, desc);
+      webServer.sendError(request, 400, desc, "INSTALL_IMAGE_REJECTED");
     }
     else request->send(200, "application/json", "{\"status\":\"SUCCESS\",\"desc\":\"Install mode updated\"}");
     // Radio and MQTT were stopped on the first packet: restart cleanly, as after an update. A
