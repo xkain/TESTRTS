@@ -52,6 +52,17 @@ static char g_response[SOCK_MAX_RESPONSE];
 //
 static sock_defer_slot_t g_deferSlots[SOCK_DEFER_SLOTS];
 
+// A published event leaves its slot for a heap copy of its exact length: the main task stays away
+// for the whole write of shades.cfg, and six slots held until the drain lost the end of any burst.
+struct sock_defer_node_t {
+  sock_defer_node_t *next;
+  uint8_t num;
+  int8_t room;
+  char text[];
+};
+static sock_defer_node_t *g_deferHead = nullptr, *g_deferTail = nullptr;
+static volatile uint8_t g_deferCount = 0;
+
 // Fallback when all slots are busy: the caller gets an object that accepts writes and keeps none
 // (see JsonSockEvent::beginDiscard). Shared between tasks without a lock, which is safe because in
 // sink mode _safecat() returns BEFORE any write: the object is never read or emitted.
@@ -267,13 +278,13 @@ void SocketEmitter::emitConfigChanged(const char *kind) {
   portEXIT_CRITICAL(&g_deferMux);
 }
 static void sendConfigChanged() {
-  static const char *const kinds[] = { "room", "shade", "group", "scene" };
+  static const char *const kinds[] = { "room", "shade", "group", "scene", "schedule" };
   if(!g_cfgChanged) return;
   portENTER_CRITICAL(&g_deferMux);
   uint8_t pending = g_cfgChanged;
   g_cfgChanged = 0;
   portEXIT_CRITICAL(&g_deferMux);
-  for(uint8_t i = 0; i < 4; i++) {
+  for(uint8_t i = 0; i < 5; i++) {
     if((pending & (1u << i)) == 0) continue;
     JsonSockEvent *json = sockEmit.beginEmit("configChanged");
     json->beginObject();
@@ -282,15 +293,39 @@ static void sendConfigChanged() {
     sockEmit.endEmit();
   }
 }
+// Off the main task. Without memory for the copy, the slot itself waits for the drain.
+static void publishDeferred(sock_defer_slot_t *slot, uint8_t num, int8_t room) {
+  slot->json.closeEvent();
+  slot->num = num;
+  slot->room = room;
+  size_t len = strlen(slot->buf);
+  sock_defer_node_t *node = nullptr;
+  if(!slot->json.overflowed() && g_deferCount < SOCK_DEFER_QUEUE)
+    node = (sock_defer_node_t *)malloc(sizeof(sock_defer_node_t) + len + 1);
+  if(!node) { slot->state = SOCK_SLOT_READY; return; }
+  memcpy(node->text, slot->buf, len + 1);
+  node->next = nullptr;
+  node->num = num;
+  node->room = room;
+  portENTER_CRITICAL(&g_deferMux);
+  if(g_deferTail) g_deferTail->next = node; else g_deferHead = node;
+  g_deferTail = node;
+  g_deferCount++;
+  slot->owner = nullptr;
+  slot->state = SOCK_SLOT_FREE;
+  portEXIT_CRITICAL(&g_deferMux);
+}
 JsonSockEvent *SocketEmitter::beginEmit(const char *evt) {
   // Off the main task: compose in a dedicated slot, no lock and no I/O (see the top of this file).
   if(!onEmitTask()) {
     sock_defer_slot_t *slot = acquireDeferSlot();
     if(!slot) {
       // All slots busy: the event is dropped rather than waited for (waiting would bring back the
-      // blocking this mechanism removes). Acceptable: these are states a later emit refreshes, or
-      // event echoes whose loss is cosmetic.
+      // blocking this mechanism removes). The clients are told to reload their lists.
       g_droppedEmits++;
+      portENTER_CRITICAL(&g_deferMux);
+      g_cfgChanged = 0x1F;
+      portEXIT_CRITICAL(&g_deferMux);
       if((g_droppedEmits % 50) == 1)
         Serial.printf("Deferred socket send dropped (no free slot, total %lu)\n",
           (unsigned long)g_droppedEmits);
@@ -309,11 +344,7 @@ void SocketEmitter::endEmit(uint8_t num) {
   if(!onEmitTask()) {
     sock_defer_slot_t *slot = currentDeferSlot();
     // No slot: beginEmit() returned the sink, nothing to publish.
-    if(!slot) return;
-    slot->json.closeEvent();
-    slot->num = num;
-    slot->room = -1;
-    slot->state = SOCK_SLOT_READY;   // publish: from here on the slot belongs to the drain
+    if(slot) publishDeferred(slot, num, -1);
     return;
   }
   this->json.endEvent(num);
@@ -322,11 +353,7 @@ void SocketEmitter::endEmit(uint8_t num) {
 void SocketEmitter::endEmitRoom(uint8_t room) {
   if(!onEmitTask()) {
     sock_defer_slot_t *slot = currentDeferSlot();
-    if(!slot) return;
-    slot->json.closeEvent();
-    slot->num = 255;
-    slot->room = (room < SOCK_MAX_ROOMS) ? (int8_t)room : -1;
-    slot->state = SOCK_SLOT_READY;
+    if(slot) publishDeferred(slot, 255, (room < SOCK_MAX_ROOMS) ? (int8_t)room : -1);
     return;
   }
   if(room < SOCK_MAX_ROOMS) {
@@ -340,6 +367,30 @@ void SocketEmitter::endEmitRoom(uint8_t room) {
 void SocketEmitter::drainDeferred() {
   // Main task only (called from loop(), under g_sockMutex): the only place where content composed
   // elsewhere reaches sockWs.
+  while(g_deferHead) {
+    // A client takes one message per acknowledgement: held back while one of them is half full,
+    // unless the queue itself is full (the library then closes the client that no longer reads).
+    bool busy = false;
+    for(uint8_t c = 0; c < SOCK_MAX_CLIENTS && g_deferCount < SOCK_DEFER_QUEUE; c++) {
+      AsyncWebSocketClient *cl = sockClient(c);
+      if(cl && cl->queueLen() >= WS_MAX_QUEUED_MESSAGES / 2) busy = true;
+    }
+    if(busy) break;
+    portENTER_CRITICAL(&g_deferMux);
+    sock_defer_node_t *node = g_deferHead;
+    g_deferHead = node->next;
+    if(!g_deferHead) g_deferTail = nullptr;
+    g_deferCount--;
+    portEXIT_CRITICAL(&g_deferMux);
+    if(node->room >= 0) {
+      room_t *r = &this->rooms[node->room];
+      for(uint8_t c = 0; c < sizeof(r->clients); c++) {
+        if(r->clients[c] != 255) sockSendFrame(r->clients[c], node->text);
+      }
+    }
+    else sockSendFrame(node->num, node->text);
+    free(node);
+  }
   for(uint8_t i = 0; i < SOCK_DEFER_SLOTS; i++) {
     sock_defer_slot_t *slot = &g_deferSlots[i];
     if(slot->state != SOCK_SLOT_READY) continue;

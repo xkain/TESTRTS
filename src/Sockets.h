@@ -21,14 +21,16 @@ struct room_t {
   bool leave(uint8_t num);
   void clear();
 };
-// Number of deferred emits that can be in flight at once (see the top of Sockets.cpp). Each slot
-// has its OWN composition buffer, hence the static RAM cost (SOCK_DEFER_SLOTS x SOCK_DEFER_BUF).
-// Sized on the longest sequential BURST off the main task, not on the task count:
+// Composition buffers of the deferred emits (see the top of Sockets.cpp). Each slot has its OWN
+// buffer, hence the static RAM cost (SOCK_DEFER_SLOTS x SOCK_DEFER_BUF). A published event moves
+// to the heap queue below; a slot stays taken until the drain only when that copy cannot be made.
 // NetManager::setConnected() (Arduino/WiFi event task) chains up to 4 emits before the main task
-// can drain -- "ethernet", then emitSockets(255) with wifiStrength/ethernet + emitHeap. 6 leaves a
-// margin plus one concurrent async_tcp emit. Beyond that, events are dropped (counted and logged),
-// never waited for.
+// can drain: 6 keeps that burst whole even without heap, plus one concurrent async_tcp emit.
 #define SOCK_DEFER_SLOTS 6
+// Published events waiting for the main task, each in a heap block of its own length (~300 bytes
+// for a device). Beyond that and the slots, events are dropped (counted and logged), never waited
+// for, and every list is announced as changed.
+#define SOCK_DEFER_QUEUE 24
 // Buffer of the DIRECT path (g_response, main task). Sized by the largest event of the firmware:
 // "remoteFrame" and its pulse array (see Transceiver::emitFrame).
 #define SOCK_MAX_RESPONSE 2048
