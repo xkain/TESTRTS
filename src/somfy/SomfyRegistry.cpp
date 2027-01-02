@@ -651,6 +651,8 @@ void SomfyShadeController::loop() {
     if(fsLocked.compare_exchange_strong(expected, true)) {
       this->restorePending = false;
       bool ok = ShadeConfigFile::restore(this, "/shades.tmp", this->restoreOpts);
+      // The upload holds every address and rolling code: it does not outlive its use.
+      LittleFS.remove("/shades.tmp");
       fsLocked = false;
       Serial.printf("[CFG] restore %s\n", ok ? "applied" : "refused");
       if(ok) {
@@ -665,6 +667,7 @@ void SomfyShadeController::loop() {
     if(fsLocked.compare_exchange_strong(expected, true)) {
       this->loadPending = false;
       bool ok = ShadeConfigFile::load(this, "/shades.tmp");
+      LittleFS.remove("/shades.tmp");
       fsLocked = false;
       Serial.printf("[CFG] shades.tmp %s\n", ok ? "loaded" : "refused");
       if(ok) this->commit();

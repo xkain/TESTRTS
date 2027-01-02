@@ -40,16 +40,11 @@ namespace WebStatic {
       webServer.applyAssetHeaders(response, false, false);
       request->send(response);
     });
-    // Filesystem files: shades.cfg/tmp (diagnostics, never gzipped).
+    // Filesystem file: shades.cfg (diagnostics, never gzipped).
     server.on("/shades.cfg", [](AsyncWebServerRequest *request) {
       if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
       if(!webServer.isAuthenticated(request, true)) return;
       webServer.handleStreamFile(request, "/shades.cfg", _encoding_text);
-    });
-    server.on("/shades.tmp", [](AsyncWebServerRequest *request) {
-      if(request->method() == AsyncHttp::OPTIONS) { request->send(200, "OK"); return; }
-      if(!webServer.isAuthenticated(request, true)) return;
-      webServer.handleStreamFile(request, "/shades.tmp", _encoding_text);
     });
     // No bitmap image route: the UI only uses SVG, all inline in the index.html sprite. A future
     // image goes into EMBEDDED_ROUTES (build_data_image.py), not the filesystem.

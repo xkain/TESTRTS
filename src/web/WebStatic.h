@@ -8,7 +8,7 @@
 
 // Static files: the page, its JS/CSS, the favicon, the factory language and the language
 // manifest, compiled into the application (WebAssets.h, included here only), plus the
-// shades.cfg/shades.tmp exports read from the filesystem.
+// shades.cfg export read from the filesystem.
 namespace WebStatic {
   void registerRoutes(AsyncWebServer &server);
   const uint8_t *defaultLangGz(size_t &len);

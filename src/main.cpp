@@ -54,6 +54,8 @@ void setup() {
   // Erase all).
   if (LittleFS.begin(true)) {
     Serial.println("File system mounted successfully");
+    // A restore or an upload cut by a reboot, or left by an older version: never reused.
+    LittleFS.remove("/shades.tmp");
   } else {
     // Even formatting failed: Install mode can erase the partition (Languages), and without it the
     // device still boots, the UI being in the app image.
